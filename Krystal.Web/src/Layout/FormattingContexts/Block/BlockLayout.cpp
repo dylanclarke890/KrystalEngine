@@ -10076,7 +10076,8 @@ namespace krys::web::layout
           auto end = PlaceRowsInColumns(*columns, container, contentOrigin.Y(), rows);
           _endsOfRows.insert_or_assign(&container, end);
           result.Height += end - unbrokenEnd;
-          // The areas of absolutely positioned boxes go where the columns have their rows.
+          // The areas of absolutely positioned boxes go where the columns have their first rows, as high as
+          // they were.
           for (const auto &outOfFlow : tracks.OutOfFlowItems)
           {
             auto &area = _gridOutOfFlowAreas.find(outOfFlow.Box)->second.Item;
@@ -10086,10 +10087,10 @@ namespace krys::web::layout
               if (outOfFlow.RowStart == top)
               {
                 area.RowStart = rows[index].Top - contentOrigin.Y();
-              }
-              if (outOfFlow.RowEnd == top + unbrokenRows[index].Height)
-              {
-                area.RowEnd = rows[index].Top + rows[index].Height - contentOrigin.Y();
+                if (outOfFlow.RowEnd)
+                {
+                  area.RowEnd = *outOfFlow.RowEnd + rows[index].Top - unbrokenRows[index].Top;
+                }
               }
             }
           }
@@ -15288,7 +15289,6 @@ namespace krys::web::layout
           auto position = (isHorizontal ? horizontal : vertical).Position();
           return isAnchoredAlong(isHorizontal)
                  || (position != css::used::SelfPosition::Normal
-                     && position != css::used::SelfPosition::Stretch
                      && !(isHorizontal ? style.Left() : style.Top()).IsAuto()
                      && !(isHorizontal ? style.Right() : style.Bottom()).IsAuto()
                      && !(isHorizontal ? style.MarginLeft() : style.MarginTop()).IsAuto()

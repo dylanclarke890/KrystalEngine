@@ -25379,4 +25379,428 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
        u8R"html(x; margin-top: 95px; break-inside: avoid'></div></div><div rect="200 50 100 5" s)html"
        u8R"html(tyle='height: 5px'></div></div>)html"});
   }
+
+  TEST_CASE("BlockLayout: boxes positioned around anchors outside their containing blocks",
+            "[Layout][BlockLayout][css-anchor-position-1:position-area]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { position: relative; width: 100px; hei)html"
+      u8R"html(ght: 90px; margin: 80px } .a { position: absolute; left: -60px; top: -50px; widt)html"
+      u8R"html(h: 30px; height: 25px; anchor-name: --a } .p { position: absolute; position-anch)html"
+      u8R"html(or: --a; position-area: span-all; min-width: 7px; min-height: 6px; place-self: s)html"
+      u8R"html(tretch })html",
+      {u8R"html(<div class=c rect="80 80 100 90"><div class=a rect="20 30 30 25"></div><div clas)html"
+       u8R"html(s=p rect="20 30 160 140"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { position: relative; width: 100px; hei)html"
+      u8R"html(ght: 90px; margin: 80px; direction: rtl } .a { position: absolute; left: -60px; )html"
+      u8R"html(top: -50px; width: 30px; height: 25px; anchor-name: --a } .p { position: absolut)html"
+      u8R"html(e; position-anchor: --a; inset: 0; place-self: anchor-center; width: 130px; heig)html"
+      u8R"html(ht: 120px })html",
+      {u8R"html(<div class=c rect="80 80 100 90"><div class=a rect="20 30 30 25"></div><div clas)html"
+       u8R"html(s=p rect="50 80 130 120"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { position: relative; width: 100px; hei)html"
+      u8R"html(ght: 90px; margin: 80px } .a { position: absolute; left: -60px; top: 150px; widt)html"
+      u8R"html(h: 30px; height: 25px; anchor-name: --a } .p { position: absolute; position-anch)html"
+      u8R"html(or: --a; position-area: span-left span-bottom; min-width: 7px; min-height: 6px; )html"
+      u8R"html(place-self: stretch })html",
+      {u8R"html(<div class=c rect="80 80 100 90"><div class=a rect="20 230 30 25"></div><div cla)html"
+       u8R"html(ss=p rect="20 230 30 25"></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: positioned boxes too large for their insets stay in their containing blocks",
+            "[Layout][BlockLayout][css-align-3:auto-safety-position]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: start; width: 95px; height: 8)html"
+      u8R"html(8px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="45 42 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: start; width: )html"
+      u8R"html(95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="45 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: start; width: 95px; height: 88)html"
+      u8R"html(px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: start; width: 9)html"
+      u8R"html(5px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: end; width: 95px; height: 88p)html"
+      u8R"html(x })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 40 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: end; width: 95)html"
+      u8R"html(px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 37 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: end; width: 95px; height: 88px)html"
+      u8R"html( })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 40 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: end; width: 95p)html"
+      u8R"html(x; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 37 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: center; width: 95px; height: )html"
+      u8R"html(88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="42.5 41 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: center; width:)html"
+      u8R"html( 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 33.5 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: center; width: 95px; height: 8)html"
+      u8R"html(8px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="42.5 41 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: center; width: )html"
+      u8R"html(95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="40 33.5 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: normal; width: 95px; height: )html"
+      u8R"html(88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: normal; width:)html"
+      u8R"html( 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: normal; width: 95px; height: 8)html"
+      u8R"html(8px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: normal; width: )html"
+      u8R"html(95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: stretch; width: 95px; height:)html"
+      u8R"html( 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="45 42 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: stretch; width)html"
+      u8R"html(: 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="45 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: stretch; width: 95px; height: )html"
+      u8R"html(88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: stretch; width:)html"
+      u8R"html( 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 30 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: safe end; width: 95px; height)html"
+      u8R"html(: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: safe end; widt)html"
+      u8R"html(h: 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 37 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: safe end; width: 95px; height:)html"
+      u8R"html( 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 60 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: safe end; width)html"
+      u8R"html(: 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="60 37 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: 20px; place-self: unsafe end; width: 95px; heig)html"
+      u8R"html(ht: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="25 22 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: visible })html"
+      u8R"html( .p { position: absolute; inset: -10px 30px 5px 20px; place-self: unsafe end; wi)html"
+      u8R"html(dth: 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="15 37 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: 20px; place-self: unsafe end; width: 95px; heigh)html"
+      u8R"html(t: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="25 22 95 88"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .o { width: 200px; height: 150px; padding:)html"
+      u8R"html( 40px } .c { position: relative; width: 100px; height: 90px; overflow: hidden } )html"
+      u8R"html(.p { position: absolute; inset: -10px 30px 5px 20px; place-self: unsafe end; wid)html"
+      u8R"html(th: 95px; height: 88px })html",
+      {u8R"html(<div class=o rect="0 0 280 230"><div class=c rect="40 40 100 90"><div class=p re)html"
+       u8R"html(ct="15 37 95 88"></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: positioned boxes in several rows of grids that columns break",
+            "[Layout][BlockLayout][css-grid-2:pagination]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; bottom: 0; width: 9px; min-heig)html"
+      u8R"html(ht: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 45 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 2; bottom: 0; width: 9px; min-heig)html"
+      u8R"html(ht: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 45 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; bottom: 0; width: 9px; min-)html"
+      u8R"html(height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 15 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; inset: 0; width: 9px; min-heigh)html"
+      u8R"html(t: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p></div></div><div rect="100 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; inset: 0; width: 9px; min-h)html"
+      u8R"html(eight: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p></div></div><div rect="100 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; align-self: end; width: 9px; mi)html"
+      u8R"html(n-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 45 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 2; align-self: end; width: 9px; mi)html"
+      u8R"html(n-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 45 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 30px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; align-self: end; width: 9px)html"
+      u8R"html(; min-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m rect="0 0 100 30"></div)html"
+       u8R"html(><div class=n rect="100 0 100 50"></div><div class=p rect="100 15 9 5"></div></d)html"
+       u8R"html(iv><div rect="100 50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; bottom: 0; width: 9px; min-heig)html"
+      u8R"html(ht: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 45 9 5"></div></div><div rect="200 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 2; bottom: 0; width: 9px; min-heig)html"
+      u8R"html(ht: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 45 9 5"></div></div><div rect="200 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; bottom: 0; width: 9px; min-)html"
+      u8R"html(height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 0 9 5"></div></div><div rect="200 5)html"
+       u8R"html(0 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; inset: 0; width: 9px; min-heigh)html"
+      u8R"html(t: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p></div></div><div rect="200 50 100 4" style='h)html"
+       u8R"html(eight: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; inset: 0; width: 9px; min-h)html"
+      u8R"html(eight: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p></div></div><div rect="200 50 100 4" style='h)html"
+       u8R"html(eight: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1; align-self: end; width: 9px; mi)html"
+      u8R"html(n-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 45 9 5"></div></div><div rect="200 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 2; align-self: end; width: 9px; mi)html"
+      u8R"html(n-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 45 9 5"></div></div><div rect="200 )html"
+       u8R"html(50 100 4" style='height: 4px'></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .c { columns: 4; column-gap: 0; column-fil)html"
+      u8R"html(l: auto; width: 400px; height: 60px } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template-rows: auto auto } .m { height: 75px } .n { height: 50px; break-insid)html"
+      u8R"html(e: avoid } .p { position: absolute; grid-row: 1 / 3; align-self: end; width: 9px)html"
+      u8R"html(; min-height: 5px })html",
+      {u8R"html(<div class=c rect="0 0 400 60"><div class=g><div class=m></div><div class=n rect)html"
+       u8R"html(="200 0 100 50"></div><div class=p rect="200 0 9 5"></div></div><div rect="200 5)html"
+       u8R"html(0 100 4" style='height: 4px'></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: margins, trimmed ends and grid lines on one side alone",
+            "[Layout][BlockLayout][css-grid-2:abspos]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template: 30px 40px / 50px 60px; padding: 5px; width: 130px } .q { position: )html"
+      u8R"html(absolute; width: 6px; height: 7px; grid-row-start: 2; inset: 0 })html",
+      {u8R"html(<div class=g rect="0 0 140 80"><div rect="5 5 50 30" style='padding: 3px'>a<div )html"
+       u8R"html(class=q rect="0 35 6 7"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .g { display: grid; position: relative; gr)html"
+      u8R"html(id-template: 30px 40px / 50px 60px; padding: 5px; width: 130px } .q { position: )html"
+      u8R"html(absolute; width: 6px; height: 7px; grid-row-end: 2; bottom: 0; right: 0 })html",
+      {u8R"html(<div class=g rect="0 0 140 80"><div rect="5 5 50 30" style='padding: 3px'>a<div )html"
+       u8R"html(class=q rect="134 28 6 7"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .g { display: grid; width: 160px; grid-tem)html"
+      u8R"html(plate-columns: 80px } .a { margin-bottom: 25%; writing-mode: horizontal-tb })html",
+      {u8R"html(<div class=g rect="0 0 160 40"><div class=a rect="0 0 80 10">aa</div><div rect=")html"
+       u8R"html(0 30 80 10">b</div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .b { block-step-size: 20px; margin: 4px 0;)html"
+      u8R"html( block-step-insert: padding-box } .n { height: 5px; margin: 7px 0 })html",
+      {u8R"html(<div rect="0 9 60 45" style='width: 60px'><div rect="0 9 60 4" style='height: 4p)html"
+       u8R"html(x; margin: 9px 0'></div><div class=b rect="0 22 60 20">aa<br>b</div><div class=n)html"
+       u8R"html( rect="0 49 60 5"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .b { block-step-size: 20px; margin: 4px 0;)html"
+      u8R"html( block-step-align: start } .n { height: 5px; margin: 7px 0 })html",
+      {u8R"html(<div rect="0 9 60 45" style='width: 60px'><div rect="0 9 60 4" style='height: 4p)html"
+       u8R"html(x; margin: 9px 0'></div><div class=b rect="0 22 60 20">aa<br>b</div><div class=n)html"
+       u8R"html( rect="0 49 60 5"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .b { block-step-size: 20px; margin: 4px 0;)html"
+      u8R"html( block-step-round: down } .n { height: 5px; margin: 7px 0 })html",
+      {u8R"html(<div rect="0 9 60 45" style='width: 60px'><div rect="0 9 60 4" style='height: 4p)html"
+       u8R"html(x; margin: 9px 0'></div><div class=b rect="0 22 60 20">aa<br>b</div><div class=n)html"
+       u8R"html( rect="0 49 60 5"></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/1 Ahem } .t { text-indent: 20px hanging; width: 60p)html"
+      u8R"html(x; display: block })html",
+      {u8R"html(<div class=t rect="0 0 60 50">aa bb cc<div rect="0 20 60 10">dd ee</div>ff gg</d)html"
+       u8R"html(iv>)html"});
+  }
 }
