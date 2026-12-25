@@ -6987,7 +6987,7 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(/style><u style="float: left; width: 30px; height: 40px"></u><div style="overf)html"
         u8R"html(low: clip; border: 1px solid">text</div><div style="overflow: clip; width: 50p)html"
         u8R"html(x; float: left"><u style="float: left; width: 30px; height: 40px"></u>f</div><)html"
-        u8R"html(span style="display: inline-block; overflow: clip"><u style="float: left; widt)html"
+        u8R"html(span style="display: inline-block"><u style="float: left; widt)html"
         u8R"html(h: 30px; height: 40px"></u>i</span>)html");
     }
     SECTION("clipped overflow of the body")
@@ -6997,6 +6997,22 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
         u8R"html(/style><body style="overflow: clip"><p>one</p><u style="float: left; width: 30)html"
         u8R"html(px; height: 40px"></u></body>)html");
     }
+  }
+
+  TEST_CASE("BlockLayout: inline-blocks that clip sit on their text's baseline",
+            "[Layout][BlockLayout][css-align-3:baseline-export]")
+  {
+    // The render tree has them on their bottom edge, as if they were scroll containers (KNOWN-ISSUES.md).
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 8px; font: 16px/20px "Liberation Sans" } .u { float: left; width:)html"
+      u8R"html( 30px; height: 40px } .a { overflow: clip; border: 1px solid } .b { overflow: cl)html"
+      u8R"html(ip; width: 50px; float: left } .v { float: left; width: 30px; height: 40px } .s )html"
+      u8R"html({ display: inline-block; overflow: clip } .w { float: left; width: 30px; height:)html"
+      u8R"html( 40px })html",
+      {u8R"html(<div rect="8 8 784 62"><u class=u rect="8 8 30 40"></u><div class=a rect="8 8 78)html"
+       u8R"html(4 22">text</div><div class=b rect="38 30 50 40"><u class=v rect="38 30 30 40"></)html"
+       u8R"html(u>f</div><span class=s rect="88 30 33.5625 40"><u class=w rect="88 30 30 40"></u)html"
+       u8R"html(>i</span></div>)html"});
   }
 
   TEST_CASE("BlockLayout: a floated fieldset too short for its scrollbar is contained at its height",
@@ -19064,5 +19080,784 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
       u8R"html(50px })html",
       {u8R"html(<div rect="0 0 800 100"><div class=g rect="0 0 100 100"><div class='i a' rect="0)html"
        u8R"html( 0 100 50"></div><div rect="0 0 100 50" class=i></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: align-content in block containers",
+            "[Layout][BlockLayout][css-align-3:distribution-block]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: start; margin: 5p)html"
+      u8R"html(x } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: start; margin: 5p)html"
+      u8R"html(x; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: start; height: 15)html"
+      u8R"html(px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: start; width: 100px; height: 60px; position: relative } .b { position: abs)html"
+      u8R"html(olute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 0 20)html"
+       u8R"html( 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: start; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 5 8 8" width=8 height=8></canvas><span rect="56.515625 4 18.546875 11"> x <c)html"
+       u8R"html(anvas rect="67.078125 5 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: start; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 9 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: center; margin: 5)html"
+      u8R"html(px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: center; margin: 5)html"
+      u8R"html(px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 30 79)html"
+       u8R"html(0 10"><div class=f rect="5 30 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: center; height: 1)html"
+      u8R"html(5px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: center; width: 100px; height: 60px; position: relative } .b { position: ab)html"
+      u8R"html(solute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 30 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: center; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 22.5 8 8" width=8 height=8></canvas><span rect="56.515625 21.5 18.546875 11")html"
+       u8R"html(> x <canvas rect="67.078125 22.5 8 8" width=8 height=8></canvas></span></div></d)html"
+       u8R"html(iv>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: center; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 19 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: end; margin: 5px )html"
+      u8R"html(} .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: end; margin: 5px;)html"
+      u8R"html( height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 45 79)html"
+       u8R"html(0 10"><div class=f rect="5 45 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: end; height: 15px)html"
+      u8R"html( } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: end; width: 100px; height: 60px; position: relative } .b { position: absol)html"
+      u8R"html(ute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 60 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: end; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 40 8 8" width=8 height=8></canvas><span rect="56.515625 39 18.546875 11"> x )html"
+       u8R"html(<canvas rect="67.078125 40 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: end; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 29 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: baseline; margin:)html"
+      u8R"html( 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: baseline; margin:)html"
+      u8R"html( 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: baseline; height:)html"
+      u8R"html( 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: baseline; width: 100px; height: 60px; position: relative } .b { position: )html"
+      u8R"html(absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 0 20)html"
+       u8R"html( 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: baseline; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 5 8 8" width=8 height=8></canvas><span rect="56.515625 4 18.546875 11"> x <c)html"
+       u8R"html(anvas rect="67.078125 5 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: baseline; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 9 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: flex-end; margin:)html"
+      u8R"html( 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: flex-end; margin:)html"
+      u8R"html( 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 45 79)html"
+       u8R"html(0 10"><div class=f rect="5 45 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: flex-end; height:)html"
+      u8R"html( 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: flex-end; width: 100px; height: 60px; position: relative } .b { position: )html"
+      u8R"html(absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 60 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: flex-end; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 40 8 8" width=8 height=8></canvas><span rect="56.515625 39 18.546875 11"> x )html"
+       u8R"html(<canvas rect="67.078125 40 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: flex-end; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 29 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: unsafe center; ma)html"
+      u8R"html(rgin: 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: unsafe center; ma)html"
+      u8R"html(rgin: 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px)html"
+      u8R"html( })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 30 79)html"
+       u8R"html(0 10"><div class=f rect="5 30 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: unsafe center; he)html"
+      u8R"html(ight: 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 0 800)html"
+       u8R"html( 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: unsafe center; width: 100px; height: 60px; position: relative } .b { posit)html"
+      u8R"html(ion: absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 30 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: unsafe center; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 22.5 8 8" width=8 height=8></canvas><span rect="56.515625 21.5 18.546875 11")html"
+       u8R"html(> x <canvas rect="67.078125 22.5 8 8" width=8 height=8></canvas></span></div></d)html"
+       u8R"html(iv>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: unsafe center; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 19 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: safe end; margin:)html"
+      u8R"html( 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: safe end; margin:)html"
+      u8R"html( 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 45 79)html"
+       u8R"html(0 10"><div class=f rect="5 45 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: safe end; height:)html"
+      u8R"html( 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: safe end; width: 100px; height: 60px; position: relative } .b { position: )html"
+      u8R"html(absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 60 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: safe end; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 40 8 8" width=8 height=8></canvas><span rect="56.515625 39 18.546875 11"> x )html"
+       u8R"html(<canvas rect="67.078125 40 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: safe end; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 29 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-between; ma)html"
+      u8R"html(rgin: 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-between; ma)html"
+      u8R"html(rgin: 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px)html"
+      u8R"html( })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-between; he)html"
+      u8R"html(ight: 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-between; width: 100px; height: 60px; position: relative } .b { posit)html"
+      u8R"html(ion: absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 0 20)html"
+       u8R"html( 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: space-between; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 5 8 8" width=8 height=8></canvas><span rect="56.515625 4 18.546875 11"> x <c)html"
+       u8R"html(anvas rect="67.078125 5 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-between; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 9 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-around; mar)html"
+      u8R"html(gin: 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-around; mar)html"
+      u8R"html(gin: 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px )html"
+      u8R"html(})html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 30 79)html"
+       u8R"html(0 10"><div class=f rect="5 30 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-around; hei)html"
+      u8R"html(ght: 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-around; width: 100px; height: 60px; position: relative } .b { positi)html"
+      u8R"html(on: absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 30 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: space-around; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 22.5 8 8" width=8 height=8></canvas><span rect="56.515625 21.5 18.546875 11")html"
+       u8R"html(> x <canvas rect="67.078125 22.5 8 8" width=8 height=8></canvas></span></div></d)html"
+       u8R"html(iv>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-around; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 19 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: normal; margin: 5)html"
+      u8R"html(px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 10 800 10"><div class=a rect="5 10 790 10"><div class=i rect="5 10 )html"
+       u8R"html(790 10"><div class=f rect="5 10 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: normal; margin: 5)html"
+      u8R"html(px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 10 800 60"><div class=a rect="5 10 790 60"><div class=i rect="5 10 )html"
+       u8R"html(790 10"><div class=f rect="5 10 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: normal; height: 1)html"
+      u8R"html(5px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 10 800 15"><div class=a rect="0 10 800 15"><div class=i rect="0 10 )html"
+       u8R"html(800 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: normal; width: 100px; height: 60px; position: relative } .b { position: ab)html"
+      u8R"html(solute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 0 20)html"
+       u8R"html( 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: normal; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 5 8 8" width=8 height=8></canvas><span rect="56.515625 4 18.546875 11"> x <c)html"
+       u8R"html(anvas rect="67.078125 5 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: normal; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 9 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: stretch; margin: )html"
+      u8R"html(5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: stretch; margin: )html"
+      u8R"html(5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: stretch; height: )html"
+      u8R"html(15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: stretch; width: 100px; height: 60px; position: relative } .b { position: a)html"
+      u8R"html(bsolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 0 20)html"
+       u8R"html( 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: stretch; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 5 8 8" width=8 height=8></canvas><span rect="56.515625 4 18.546875 11"> x <c)html"
+       u8R"html(anvas rect="67.078125 5 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: stretch; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 9 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-evenly; mar)html"
+      u8R"html(gin: 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-evenly; mar)html"
+      u8R"html(gin: 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px )html"
+      u8R"html(})html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 30 79)html"
+       u8R"html(0 10"><div class=f rect="5 30 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: space-evenly; hei)html"
+      u8R"html(ght: 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-evenly; width: 100px; height: 60px; position: relative } .b { positi)html"
+      u8R"html(on: absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 30 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: space-evenly; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 22.5 8 8" width=8 height=8></canvas><span rect="56.515625 21.5 18.546875 11")html"
+       u8R"html(> x <canvas rect="67.078125 22.5 8 8" width=8 height=8></canvas></span></div></d)html"
+       u8R"html(iv>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: space-evenly; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 19 5 11">y</i></div>)html"});
+    // `last baseline` falls back to the end, which Chrome doesn't do.
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: last baseline; ma)html"
+      u8R"html(rgin: 5px } .i { margin-top: 10px } .f { float: left; height: 20px })html",
+      {u8R"html(<div rect="0 5 800 30"><div class=a rect="5 5 790 30"><div class=i rect="5 15 79)html"
+       u8R"html(0 10"><div class=f rect="5 15 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: last baseline; ma)html"
+      u8R"html(rgin: 5px; height: 60px } .i { margin-top: 10px } .f { float: left; height: 20px)html"
+      u8R"html( })html",
+      {u8R"html(<div rect="0 5 800 60"><div class=a rect="5 5 790 60"><div class=i rect="5 45 79)html"
+       u8R"html(0 10"><div class=f rect="5 45 17.046875 20">FLT</div>BLOCK</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { align-content: last baseline; he)html"
+      u8R"html(ight: 15px } .i { margin: 10px 0 5px })html",
+      {u8R"html(<div rect="0 0 800 15"><div class=a rect="0 0 800 15"><div class=i rect="0 10 80)html"
+       u8R"html(0 20">BLOCK<br>x</div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: last baseline; width: 100px; height: 60px; position: relative } .b { posit)html"
+      u8R"html(ion: absolute; width: 20px; height: 20px })html",
+      {u8R"html(<div rect="0 0 800 62">x<div class=a rect="5 0 100 60"><div class=b rect="5 60 2)html"
+       u8R"html(0 20"></div></div><i rect="105 51 5 11">y</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: list-item; align-conten)html"
+      u8R"html(t: last baseline; height: 45px; margin: 5px 20px })html",
+      {u8R"html(<div rect="0 5 800 45"><div class=a rect="20 5 760 45">STRT <canvas rect="48.515)html"
+       u8R"html(625 40 8 8" width=8 height=8></canvas><span rect="56.515625 39 18.546875 11"> x )html"
+       u8R"html(<canvas rect="67.078125 40 8 8" width=8 height=8></canvas></span></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block; align-con)html"
+      u8R"html(tent: last baseline; height: 40px })html",
+      {u8R"html(<div rect="0 0 800 40">x<div class=a rect="5 0 11.125 40">ab<br>cd</div><i rect=)html"
+       u8R"html("16.125 29 5 11">y</i></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: inline-blocks' baselines from the scroll containers in them",
+            "[Layout][BlockLayout][css-align-3:baseline-export]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 50px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font)html"
+      u8R"html(-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 73"><i rect="0 62 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 62 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4)html"
+      u8R"html(px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font-)html"
+      u8R"html(size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 31"><i rect="0 20 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 20 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font-s)html"
+      u8R"html(ize: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 50px; width: 100px; border: solid; border-width: 2px 3px)html"
+      u8R"html( 4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; fon)html"
+      u8R"html(t-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 8px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font)html"
+      u8R"html(-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font-s)html"
+      u8R"html(ize: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 73"><i rect="0 62 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 62 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: block; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 31"><i rect="0 20 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 20 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 50px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-)html"
+      u8R"html(size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4)html"
+      u8R"html(px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-s)html"
+      u8R"html(ize: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-siz)html"
+      u8R"html(e: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 50px; width: 100px; border: solid; border-width: 2px 3px)html"
+      u8R"html( 4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font)html"
+      u8R"html(-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 8px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-)html"
+      u8R"html(size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: flex; font-siz)html"
+      u8R"html(e: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 50px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-)html"
+      u8R"html(size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4)html"
+      u8R"html(px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-s)html"
+      u8R"html(ize: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-siz)html"
+      u8R"html(e: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 50px; width: 100px; border: solid; border-width: 2px 3px)html"
+      u8R"html( 4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font)html"
+      u8R"html(-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 8px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-)html"
+      u8R"html(size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-si)html"
+      u8R"html(ze: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: grid; font-siz)html"
+      u8R"html(e: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 50px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-bloc)html"
+      u8R"html(k; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 73"><i rect="0 62 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 73"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 62 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4)html"
+      u8R"html(px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-block)html"
+      u8R"html(; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 31"><i rect="0 20 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 31"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 20 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-block;)html"
+      u8R"html( font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-block; )html"
+      u8R"html(font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 50px; width: 100px; border: solid; border-width: 2px 3px)html"
+      u8R"html( 4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-blo)html"
+      u8R"html(ck; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 8px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-bloc)html"
+      u8R"html(k; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-block;)html"
+      u8R"html( font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 73"><i rect="0 62 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 73"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 62 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-block; )html"
+      u8R"html(font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 31"><i rect="0 20 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 31"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 20 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 50px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex)html"
+      u8R"html(; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: hidden; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4)html"
+      u8R"html(px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex;)html"
+      u8R"html( font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex; )html"
+      u8R"html(font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: clip; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex; f)html"
+      u8R"html(ont-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 50px; width: 100px; border: solid; border-width: 2px 3px)html"
+      u8R"html( 4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-fle)html"
+      u8R"html(x; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: visible; height: 8px; width: 100px; border: solid; border-width: 2px 3px )html"
+      u8R"html(4px 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex)html"
+      u8R"html(; font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 50px; width: 100px; border: solid; border-width: 2px 3px 4p)html"
+      u8R"html(x 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex; )html"
+      u8R"html(font-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 71"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 71"><div class=c rect="12.328125 1 121 67">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { font: 10px/10px 'Liberation Sans' } .a { display: inline-block } .c { ove)html"
+      u8R"html(rflow: auto; height: 8px; width: 100px; border: solid; border-width: 2px 3px 4px)html"
+      u8R"html( 5px; padding: 4px 5px 7px 8px; margin: 1px 2px 3px 4px; display: inline-flex; f)html"
+      u8R"html(ont-size: 20px; line-height: 24px })html",
+      {u8R"html(<div rect="0 0 800 29"><i rect="0 17 5.546875 11">a</i> <div class=a rect="8.328)html"
+       u8R"html(125 0 127 29"><div class=c rect="12.328125 1 121 25">block</div></div> <i rect=")html"
+       u8R"html(138.10938 17 5.546875 11">b</i></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: a flex container's end padding goes after its items where they were laid out",
+            "[Layout][BlockLayout][css-overflow-3:scrollable]")
+  {
+    // A relatively positioned item moves over it, and doesn't move it.
+    RegisterAhem();
+    for (const auto *style : {u8"flex-direction: row", u8"flex-direction: column"})
+    {
+      ResolverFixture fixture {utf8_string(u8"<!DOCTYPE html><style>body { margin: 0 } .f { display: flex; "
+                                           u8"overflow: auto; padding: 10px; width: "
+                                           u8"60px; height: 60px } .f > * { position: relative; flex: none; "
+                                           u8"width: 60px; height: 60px; bottom: "
+                                           u8"-10px; right: -10px }</style><div class=f style='")
+                               + style + u8"'><div></div></div>"};
+      (void)fixture.Document->UpdateLayout();
+      auto tree = BoxTree::Build(*fixture.Document);
+      auto root = LayoutBoxTree(tree, BlockLayoutViewportSize);
+      const auto &container = root.Children[0].Children[0].Children[0];
+      CAPTURE(utf8_string(style));
+      CHECK_FALSE(container.HasVerticalScrollbar);
+      CHECK_FALSE(container.HasHorizontalScrollbar);
+    }
   }
 }

@@ -158,6 +158,13 @@ namespace krys::web::layout
       return true;
     }
 
+    // So does a block container whose content is aligned in it.
+    // @see https://drafts.csswg.org/css-align-3/#distribution-block
+    if (IsBlockContainer() && !_style.AlignContent().IsNormal())
+    {
+      return true;
+    }
+
     // A block box that establishes an independent formatting context establishes a new block formatting
     // context for its contents.
     if (IsBlockBox() && EstablishesIndependentFormattingContext())

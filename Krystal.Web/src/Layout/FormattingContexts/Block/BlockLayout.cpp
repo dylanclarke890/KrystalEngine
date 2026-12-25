@@ -4150,6 +4150,38 @@ namespace krys::web::layout
         return height == _definiteContentHeights.end() ? null : height->second;
       }
 
+      /// @brief How far `align-content` moves the content of @p box down in it, if it's a block container
+      /// with @p space around its content. A cell's is aligned by its row.
+      /// @see https://drafts.csswg.org/css-align-3/#distribution-block
+      KRYS_NODISCARD LayoutUnit BlockContentAlignmentOffset(const ElementBox &box,
+                                                            LayoutUnit space) const noexcept
+      {
+        // FIXME: Content that columns break isn't aligned.
+        const auto &style = box.Style();
+        if (style.AlignContent().IsNormal() || !box.IsBlockContainer() || box.IsFlexBox()
+            || box.IsGridFormattingContext() || box.IsTableCell() || box.IsTableBox() || box.IsMathBox()
+            || box.IsReplacedBox() || TextControlOf(_tree.GeneratingElement(box)))
+        {
+          return 0_lu;
+        }
+        auto alignment = css::ToUsed<css::used::ContentAlignment>(
+          style.AlignContent(), css::used::ContentPosition::Normal,
+          css::used::ContentAlignmentContext {LogicalBoxAxis::Block, style.GetWritingMode()});
+        if (alignment.IsNormal() || alignment.IsStartward())
+        {
+          return 0_lu;
+        }
+        // By default it's safe, but in a scroll container, which can reach what overflows its start.
+        if (space <= 0
+            && (alignment.Overflow() == css::used::OverflowAlignment::Safe
+                || (alignment.Overflow() == css::used::OverflowAlignment::Default && !box.IsScrollContainer())
+                || alignment.Position() == css::used::ContentPosition::Normal))
+        {
+          return 0_lu;
+        }
+        return alignment.IsCentered() ? space / 2 : space;
+      }
+
       /// @brief The content height @p box is given while it's measured, by what lays it out.
       KRYS_NODISCARD Maybe<LayoutUnit> GivenContentHeight(const ElementBox &box) const noexcept
       {
@@ -5176,8 +5208,9 @@ namespace krys::web::layout
             auto relativeOffset = RelativePositionOffset(childBox, flowWidth, definiteHeight);
             laidOut.Fragment.BorderBoxRect.Move(relativeOffset);
             auto childBaselines = ColumnPlacements::Baselines {};
-            // A child that holds lines but has none with content gives no baseline; otherwise one whose
-            // overflow isn't visible has its bottom margin edge as its baseline.
+            // A child that holds lines but has none with content gives no baseline; otherwise a block scroll
+            // container has its bottom margin edge as its baseline.
+            // @see https://drafts.csswg.org/css-align-3/#baseline-export
             if (!HoldsLines(childBox) || laidOut.Baseline)
             {
               const auto *childControl = TextControlOf(_tree.GeneratingElement(childBox));
@@ -5185,8 +5218,8 @@ namespace krys::web::layout
               {
                 // A `textarea` gives no baseline.
               }
-              else if (!childControl && !childBox.IsFieldset()
-                       && BlockLayoutBlockOverflow(childBox.Style()) != css::computed::Overflow::Visible)
+              else if (!childControl && !childBox.IsFieldset() && childBox.IsScrollContainer()
+                       && !childBox.IsFlexBox() && !childBox.IsGridFormattingContext())
               {
                 childBaselines.Inline = finalTop + rect.Height() + laidOut.Margin.Bottom;
               }
@@ -5549,6 +5582,20 @@ namespace krys::web::layout
             fragment.Children.insert(fragment.Children.begin() + static_cast<ptrdiff_t>(placeholderIndex),
                                      krys::move(placeholder->Fragment));
           }
+        }
+        if (auto offset = BlockContentAlignmentOffset(box, height - contentHeight);
+            offset && !columns && !columnFlow && !measuresContentHeight)
+        {
+          MoveTableCellContent(fragment, offset);
+          for (auto *own : {&baseline, &firstBaseline, &lastBaseline})
+          {
+            if (*own)
+            {
+              **own += offset;
+            }
+          }
+          clientBottom += offset;
+          _alignmentStartOverflows.insert_or_assign(&box, LayoutSize(0_lu, std::max(0_lu, -offset)));
         }
         geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
         geometry.SetContentBoxWidth(usedWidth);
@@ -11111,8 +11158,8 @@ namespace krys::web::layout
         {
           for (auto &item : line.Items)
           {
-            result.ItemsBottom =
-              std::max(result.ItemsBottom, item.Fragment.BorderBoxRect.MaxY() + item.Edges.Margin.Bottom);
+            result.ItemsBottom = std::max(result.ItemsBottom, item.Top + item.Fragment.BorderBoxRect.Height()
+                                                                + item.Edges.Margin.Bottom);
             fragment.Children.push_back(krys::move(item.Fragment));
           }
         }
@@ -12728,9 +12775,9 @@ namespace krys::web::layout
           return;
         }
         const auto *control = TextControlOf(_tree.GeneratingElement(box));
-        // An inline-block's baseline is its last line box's, unless it has none or its overflow isn't
-        // visible (a file input's or fieldset's doesn't count, as in Chrome), when it's the bottom margin
-        // edge (which the line takes when the box gives none).
+        // An inline-block's baseline is its last line box's, unless it has none or it's a scroll container
+        // (a file input or fieldset doesn't count, as in Chrome), when it's the bottom margin edge (which the
+        // line takes when the box gives none).
         // @see https://www.w3.org/TR/CSS2/visudet.html#propdef-vertical-align
         // An inline table's is its first row's, an inline flex container's its first line's, and an inline
         // grid container's its first row's.
@@ -12741,7 +12788,7 @@ namespace krys::web::layout
                           ? laidOut.FirstBaseline
                         : (control && IsSingleLineTextControl(*control)) || box.IsImplicitFlexBox()
                             || FileInputOf(_tree.GeneratingElement(box)) || box.IsFieldset()
-                            || (!control && css::computed::IsOverflowVisible(box.Style()))
+                            || (!control && !box.IsScrollContainer())
                           ? laidOut.Baseline
                           : null;
         if (!box.IsFloatingPositioned() && baseline)
