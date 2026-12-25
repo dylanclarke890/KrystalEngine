@@ -800,6 +800,7 @@ set(KRYSTAL_WEB_TESTS_LOADER_HEADERS
   include/Krystal.Web.Tests/Loader/LoadTestUtils.hpp
   include/Krystal.Web.Tests/Loader/NavigationTestUtils.hpp
   include/Krystal.Web.Tests/Loader/PageInFrameFixture.hpp
+  include/Krystal.Web.Tests/Painting/PlacementPages.hpp
   include/Krystal.Web.Tests/Loader/TestLoader.hpp
 )
 
@@ -881,6 +882,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Painting/Boxes/BorderPainter.cpp
   tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
+  tests/Painting/HitTesting/FragmentHitTest.cpp
   tests/Painting/Placement/ElementGeometry.cpp
   tests/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
