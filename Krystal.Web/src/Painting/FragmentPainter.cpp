@@ -1995,20 +1995,20 @@ namespace krys::web::painting
       rect.Contract({border.Left() + scrollbars.Left() + scrollbars.Right() + border.Right(),
                      border.Top() + scrollbars.Top() + scrollbars.Bottom() + border.Bottom()});
       rect.Move(border.Left() + scrollbars.Left(), border.Top() + scrollbars.Top());
-      if (clip.Part)
-      {
-        rect.Intersect(*clip.Part);
-      }
+      auto part = clip.Part.value_or(rect);
       auto overflowX = style.OverflowX();
       auto overflowY = style.OverflowY();
       if (overflowX == css::computed::Overflow::Clip && overflowY == css::computed::Overflow::Visible)
       {
         ExpandToInfiniteY(rect);
+        ExpandToInfiniteY(part);
       }
       else if (overflowY == css::computed::Overflow::Clip && overflowX == css::computed::Overflow::Visible)
       {
         ExpandToInfiniteX(rect);
+        ExpandToInfiniteX(part);
       }
+      rect.Intersect(part);
       return rect;
     }
 
@@ -4505,7 +4505,7 @@ namespace krys::web::painting
       {
         auto ruleLogicalLeft = ltr ? 0_lu : contentWidth;
         auto columnLogicalLeft = ruleLogicalLeft;
-        auto height = set.ColumnHeight;
+        auto height = set.ColumnHeight + set.RuleOverflow;
         if (set.IsLast)
         {
           const auto &content = fragment.ContentBoxRect;
@@ -4827,23 +4827,53 @@ namespace krys::web::painting
                               const FragmentPaintScope &scope, float deviceScaleFactor,
                               const layout::Box *inlineBox = nullptr) noexcept;
 
-    /// @brief Puts the fragments of each box that columns break together in @p positioned, layers in tree
-    /// order but for the columns they're in: where its first is.
-    void PutBrokenLayersTogether(List<PositionedFragment> &positioned) noexcept
+    /// @brief Where a box is in the tree: its place in each of its ancestors' children, from the root down,
+    /// by `order` in a flex or grid container.
+    using LayerTreePosition = List<Pair<int32, size_t>>;
+
+    /// @brief Puts @p positioned, layers in tree order but for the columns they're in, in tree order, with
+    /// the fragments of each box that columns break together.
+    void PutBrokenLayersInTreeOrder(List<PositionedFragment> &positioned) noexcept
     {
-      HashMap<const layout::Box *, size_t> order;
       auto boxOf = [](const PositionedFragment &layer)
       {
         return layer.InlineBox ? layer.InlineBox : layer.Fragment->GeneratingBox.get();
       };
+      HashMap<const layout::Box *, size_t> indexInParent;
+      auto placeOf = [&](const layout::Box &box) -> Pair<int32, size_t>
+      {
+        const auto &parent = box.Parent();
+        if (!indexInParent.contains(&box))
+        {
+          auto index = size_t {0};
+          for (const auto *child = parent.FirstChild(); child; child = child->NextSibling())
+          {
+            indexInParent.insert_or_assign(child, index++);
+          }
+        }
+        auto hasOrder =
+          (parent.IsFlexBox() || parent.IsGridFormattingContext()) && !box.IsOutOfFlowPositioned();
+        return {hasOrder ? box.Style().Order().Value : 0, indexInParent[&box]};
+      };
+      HashMap<const layout::Box *, LayerTreePosition> places;
       for (const auto &layer : positioned)
       {
-        (void)order.try_emplace(boxOf(layer), order.size());
+        auto [place, isNew] = places.try_emplace(boxOf(layer));
+        if (!isNew)
+        {
+          continue;
+        }
+        for (const auto *box = place->first; !Is<layout::InitialContainingBlock>(*box); box = &box->Parent())
+        {
+          place->second.push_back(placeOf(*box));
+        }
+        std::ranges::reverse(place->second);
       }
-      if (order.size() < positioned.size())
+      if (places.size() < positioned.size())
       {
-        std::ranges::stable_sort(positioned, {},
-                                 [&](const PositionedFragment &layer) { return order.at(boxOf(layer)); });
+        std::ranges::stable_sort(
+          positioned, [&](const PositionedFragment &a, const PositionedFragment &b)
+          { return std::ranges::lexicographical_compare(places.at(boxOf(a)), places.at(boxOf(b))); });
       }
     }
 
@@ -4870,7 +4900,7 @@ namespace krys::web::painting
         contentOffset -= scrolled;
       }
       CollectPositionedFragments(fragment, contentOffset, positioned, scope, nullptr, clips);
-      PutBrokenLayersTogether(positioned);
+      PutBrokenLayersInTreeOrder(positioned);
       return positioned;
     }
 

@@ -149,6 +149,10 @@ namespace krys::web::layout
                     {
                       auto top = std::max(set.Top - before, 0_lu);
                       auto bottom = std::min(set.Top - before + set.ColumnHeight, height);
+                      if (set.Top - before + set.ColumnHeight > height)
+                      {
+                        set.RuleOverflow = 0_lu;
+                      }
                       set.Top = top;
                       set.ColumnHeight = bottom - top;
                       return bottom <= top;
@@ -229,6 +233,10 @@ namespace krys::web::layout
       auto &lastRow = multicol.ColumnSets[row++];
       lastRow.ColumnCount = static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
       lastRow.RuledColumnCount = static_cast<uint32>(ruledColumns[set]) - rows.ColumnsBeforeLastRow();
+      if (ruledColumns[set] > rows.ColumnCount())
+      {
+        lastRow.RuleOverflow = std::max(rows.ColumnHeight - lastRow.ColumnHeight, 0_lu);
+      }
     }
   }
 

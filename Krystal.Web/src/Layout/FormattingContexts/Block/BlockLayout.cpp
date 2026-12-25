@@ -4331,6 +4331,22 @@ namespace krys::web::layout
                || isOfContainingBlock(style.LogicalMaxHeight());
       }
 
+      /// @brief Whether the height of something in @p box depends on its: a percentage of it, or `stretch`.
+      KRYS_NODISCARD static bool HoldsHeightsOfContainingBlock(const ElementBox &box) noexcept
+      {
+        for (auto *child = box.FirstChild(); child; child = child->NextSibling())
+        {
+          const auto *childBox = DynamicDowncast<ElementBox>(*child);
+          if (childBox && !childBox->IsOutOfFlowPositioned()
+              && (HasHeightOfContainingBlock(childBox->Style())
+                  || (childBox->IsAnonymous() && HoldsHeightsOfContainingBlock(*childBox))))
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+
       /// @brief Whether @p box's minimum and maximum widths may depend on its height: with a height in it
       /// that's a percentage or `stretch`, a box in an orthogonal flow, or a flex item or stretched grid item
       /// with a ratio.
@@ -5437,8 +5453,9 @@ namespace krys::web::layout
         auto height = definiteHeight && !box.IsTableCell() ? *definiteHeight : contentHeight;
         if (columns && definiteHeight && box.IsTableCell())
         {
-          // In a column flow it takes up its row's height there, so that it breaks where its row does.
-          height = std::max(height, *definiteHeight);
+          // In a column flow it takes up its row's height there, so that it breaks where its row does; and no
+          // more than that for what's as high as it says.
+          height = HoldsHeightsOfContainingBlock(box) ? *definiteHeight : std::max(height, *definiteHeight);
         }
         if (isLimitedByContent)
         {
@@ -5496,8 +5513,9 @@ namespace krys::web::layout
           // What's below its content comes to the flow after that: the rest of its height, where that can
           // break, and its bottom border and padding, which don't come apart from what's right above them.
           auto endOfContent = columnFlowTop + contentBottom;
-          // A flex container's rows can reach further than its content does.
-          if (auto rows = _endsOfRows.find(&box); columnFlow->CloneCount() && rows != _endsOfRows.end())
+          // A flex container's or grid's rows can reach further than its content does.
+          if (auto rows = _endsOfRows.find(&box);
+              rows != _endsOfRows.end() && (columnFlow->CloneCount() || box.IsGridFormattingContext()))
           {
             endOfContent = std::max(endOfContent, columnFlowTop + rows->second);
           }
@@ -5833,6 +5851,12 @@ namespace krys::web::layout
           if (!columnFlow)
           {
             return layOut(childTop);
+          }
+          if (hasClearance && childTop > contentBottom)
+          {
+            // Clearance takes up the flow, across breaks too.
+            childTop =
+              columnFlow->Fill(columnFlowTop + contentBottom, columnFlowTop + childTop, true) - columnFlowTop;
           }
           // Columns can break between it and what comes before, if that doesn't avoid it, or above it where
           // clearance leaves a gap.
@@ -6297,6 +6321,9 @@ namespace krys::web::layout
         /// @brief Whether percentages of its height don't resolve, though its container gives it one.
         bool HasIndefiniteHeight {false};
 
+        /// @brief Whether it's as high as its content, whatever its style says.
+        bool HasContentHeight {false};
+
         /// @brief The last row it spans.
         size_t LastRow {0};
 
@@ -6336,6 +6363,7 @@ namespace krys::web::layout
         {
           _indefiniteFlexedHeights.insert(item.Box);
         }
+        auto measuresAuto = item.HasContentHeight && !height && _autoHeightBoxes.insert(item.Box).second;
         auto edges = item.CellEdges ? *item.CellEdges : ItemBoxEdges(*item.Box, item.ContainingBlockWidth);
         if (item.ContentOffset)
         {
@@ -6348,6 +6376,10 @@ namespace krys::web::layout
           height ? Maybe<LayoutUnit>(*height - edges.VerticalBorderAndPadding()) : null,
           item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null);
         _indefiniteFlexedHeights.erase(item.Box);
+        if (measuresAuto)
+        {
+          _autoHeightBoxes.erase(item.Box);
+        }
         return laidOut;
       }
 
@@ -6364,7 +6396,8 @@ namespace krys::web::layout
       KRYS_NODISCARD auto PlaceAsHighAsItWas(const ColumnRowItem &item, const TPlace &place) noexcept
       {
         auto height = item.Fragment->BorderBoxRect.Height();
-        if (item.HasFixedHeight || (item.IsStretched && IsUnbreakableItem(*item.Box)))
+        if (item.HasFixedHeight || (item.IsStretched && IsUnbreakableItem(*item.Box))
+            || (!item.HasIndefiniteHeight && !item.IsStretched && HoldsHeightsOfContainingBlock(*item.Box)))
         {
           return place(Maybe<LayoutUnit>(height));
         }
@@ -6408,9 +6441,9 @@ namespace krys::web::layout
 
       /// @brief Where a row or an item goes in @p columnFlow, @p gap below what's before it, which ends at
       /// @p end there. Like margins, what's between them ends with its column, and goes after a break. What's
-      /// above the first, if @p isFirst, stays, but for the item's own margin, @p marginAbove.
+      /// above the first, if @p isFirst, stays.
       KRYS_NODISCARD static LayoutUnit EndOfRowGap(ColumnFlow &columnFlow, LayoutUnit end, LayoutUnit gap,
-                                                   bool isFirst, LayoutUnit marginAbove = 0_lu) noexcept
+                                                   bool isFirst) noexcept
       {
         if (gap <= 0)
         {
@@ -6420,9 +6453,7 @@ namespace krys::web::layout
         {
           return columnFlow.EndOfMargin(end, end + gap);
         }
-        auto margin = std::clamp(marginAbove, 0_lu, gap);
-        auto start = gap > margin ? columnFlow.Fill(end, end + gap - margin, true) : end;
-        return std::min(start + margin, std::max(start, columnFlow.EndOfColumnAt(start)));
+        return columnFlow.Fill(end, end + gap, true);
       }
 
       /// @brief An item laid out in a column flow, how far it reaches there, where its margin box ends in its
@@ -6464,9 +6495,13 @@ namespace krys::web::layout
           unbrokenEnd = *item.Top + item.Fragment->BorderBoxRect.Height();
           auto forcedTop =
             !isFirst && breakBefore == ColumnBreak::Force ? columnFlow.ForceBreak(end) : Maybe<LayoutUnit> {};
-          auto top = forcedTop ? *forcedTop
-                               : EndOfRowGap(columnFlow, end, gap, isFirst,
-                                             ItemBoxEdges(*item.Box, item.ContainingBlockWidth).Margin.Top);
+          // Its margin above takes up the flow, across breaks too, unlike what else is between the items.
+          auto marginAbove = std::max(ItemBoxEdges(*item.Box, item.ContainingBlockWidth).Margin.Top, 0_lu);
+          auto top = forcedTop ? *forcedTop : EndOfRowGap(columnFlow, end, gap - marginAbove, isFirst);
+          if (marginAbove > 0)
+          {
+            top = columnFlow.Fill(top, top + marginAbove, true);
+          }
           auto appeal = isFirst && gap <= 0                 ? firstAppeal
                         : breakBefore == ColumnBreak::Avoid ? BreakAppeal::Avoided
                                                             : BreakAppeal::Allowed;
@@ -6564,13 +6599,16 @@ namespace krys::web::layout
           auto start = columnFlow.BeginFloat(containerTop + top - marginAbove);
           placed.LaidOut = LayoutInColumns(
             columnFlow, *item.Box, item.ContainingBlockWidth, containerTop, top, itemAppeal,
-            [&](LayoutUnit laidOutTop) { return LayOutRowItem(item, laidOutTop, height); }, undo,
-            marginAbove);
+            [&](LayoutUnit laidOutTop) { return LayOutRowItem(item, laidOutTop, height); }, undo);
           auto borderBottom = containerTop + placed.LaidOut.Fragment.BorderBoxRect.MaxY();
           auto bottom = columnFlow.Continue(borderBottom);
           // What it says it holds beyond its columns isn't in its own height.
           placed.Overflow = std::max(borderBottom - bottom, columns.Placements.Blocks[item.Box].Overflow);
-          placed.End = columnFlow.EndOfMargin(bottom, bottom + item.Margin.Bottom) - containerTop;
+          // A grid item's margins are part of its row; the ends of columns cut a flex item's below it off.
+          placed.End = (container.IsGridFormattingContext()
+                          ? columnFlow.Continue(bottom + item.Margin.Bottom)
+                          : columnFlow.EndOfMargin(bottom, bottom + item.Margin.Bottom))
+                       - containerTop;
           placed.MarginCut = bottom + item.Margin.Bottom - containerTop - placed.End;
           placed.Extent = columnFlow.EndFloat(krys::move(start));
           columns.ParallelBoxes.pop_back();
@@ -6608,8 +6646,11 @@ namespace krys::web::layout
                         : breakBefore == ColumnBreak::Avoid     ? BreakAppeal::Avoided
                                                                 : BreakAppeal::Allowed;
           // The first row of a container that ends in this column stays there with it.
-          itemAppeal = appeal == BreakAppeal::LastResort && columnFlow.IsConfined() ? BreakAppeal::LastResort
-                                                                                    : BreakAppeal::Allowed;
+          // With no better place to break before a row that avoids a break there, its items break instead.
+          itemAppeal =
+            appeal == BreakAppeal::Avoided && !columnFlow.HasBreakBetterThanAvoided() ? BreakAppeal::Avoided
+            : appeal == BreakAppeal::LastResort && columnFlow.IsConfined() ? BreakAppeal::LastResort
+                                                                           : BreakAppeal::Allowed;
           List<PlacedColumnRowItem> placedItems;
           auto top = PlaceRowTogether(
             columnFlow, forcedTop ? *forcedTop : EndOfRowGap(columnFlow, containerTop + end, gap, !index),
@@ -6639,9 +6680,11 @@ namespace krys::web::layout
                 {
                   return placed.Extent;
                 }
-                // Nothing would be left of the row if none stayed.
-                auto isInLaterColumn = containerTop + placed.LaidOut.Fragment.BorderBoxRect.Y()
-                                       >= columnFlow.EndOfColumnAt(placedTop);
+                // Nothing would be left of the row if none stayed. A flex item that only its margin has go
+                // to a later column leaves that behind.
+                auto endOfColumn = columnFlow.EndOfColumnAt(placedTop);
+                auto isInLaterColumn = containerTop + placed.LaidOut.Fragment.BorderBoxRect.Y() >= endOfColumn
+                                       && (!container.IsFlexBox() || containerTop + itemTop < endOfColumn);
                 shortOfRoom =
                   isInLaterColumn && (placedItems.empty() || shortOfRoom) ? Maybe(placed.Extent) : null;
                 placedItems.push_back(krys::move(placed));
@@ -6685,7 +6728,11 @@ namespace krys::web::layout
             auto itemEnd = item.LastRow == index
                              ? rowEnd
                              : rowTop + rows[item.LastRow].Top + rows[item.LastRow].Height - row.Top;
-            if (item.IsStretched && !placed.Overflow && placed.End < itemEnd)
+            // Percentages in it are of the height it comes to have.
+            if (item.IsStretched && !placed.Overflow
+                && (placed.End < itemEnd
+                    || (placed.End == itemEnd && !item.CellEdges
+                        && HoldsHeightsOfContainingBlock(*item.Box))))
             {
               const auto &rect = placed.LaidOut.Fragment.BorderBoxRect;
               auto itemTop = containerTop + rect.Y();
@@ -9340,9 +9387,10 @@ namespace krys::web::layout
           _orthogonalWidths.erase(&item);
         }
 
-        KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept override
+        KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth,
+                                               Maybe<LayoutUnit> areaHeight) noexcept override
         {
-          auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats);
+          auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, areaHeight, _floats);
           auto size = laidOut.Fragment.BorderBoxRect.Size();
           return {size.Width(),
                   size.Height(),
@@ -9692,8 +9740,6 @@ namespace krys::web::layout
           laidOut.Fragment.BorderBoxRect = LayoutRect(location, size);
           fragment.Children.push_back(krys::move(laidOut.Fragment));
         }
-        SortByOrder(container, fragment);
-
         if (auto *columns = PaginatingColumns(container);
             columns && !columns->Flow.IsRestarting() && baselineItems.empty())
         {
@@ -9740,12 +9786,33 @@ namespace krys::web::layout
             rows[masonryRows ? 0 : area.Rows.StartLine()].Items.push_back(krys::move(rowItem));
           }
           auto unbrokenEnd = rows.back().Top + rows.back().Height;
-          result.Height += PlaceRowsInColumns(*columns, container, contentOrigin.Y(), rows) - unbrokenEnd;
+          auto unbrokenRows = rows;
+          auto end = PlaceRowsInColumns(*columns, container, contentOrigin.Y(), rows);
+          _endsOfRows.insert_or_assign(&container, end);
+          result.Height += end - unbrokenEnd;
+          // The areas of absolutely positioned boxes go where the columns have their rows.
+          for (const auto &outOfFlow : tracks.OutOfFlowItems)
+          {
+            auto &area = _gridOutOfFlowAreas.find(outOfFlow.Box)->second.Item;
+            for (size_t index = 0; index < rows.size() && !columns->Flow.IsRestarting(); ++index)
+            {
+              auto top = unbrokenRows[index].Top - contentOrigin.Y();
+              if (outOfFlow.RowStart == top)
+              {
+                area.RowStart = rows[index].Top - contentOrigin.Y();
+              }
+              if (outOfFlow.RowEnd == top + unbrokenRows[index].Height)
+              {
+                area.RowEnd = rows[index].Top + rows[index].Height - contentOrigin.Y();
+              }
+            }
+          }
           for (size_t index = 0; index < baselineItems.size(); ++index)
           {
             baselineItems[index].Height = fragment.Children[firstItem + index].BorderBoxRect.Height();
           }
         }
+        SortByOrder(container, fragment);
 
         // The container's first baseline is that of the first item in its first row, by columns, that's
         // aligned by its first baseline there, or else of the first item in that row; its last baseline the
@@ -10988,6 +11055,8 @@ namespace krys::web::layout
             rowItem.ContainingBlockWidth = width;
             rowItem.ContainingBlockHeight = definiteHeight;
             rowItem.HasIndefiniteHeight = isColumn && !definiteHeight && !item.DefiniteBasis;
+            rowItem.HasContentHeight = isColumn && !definiteHeight && !item.DefiniteBasis
+                                       && !BlockLayoutFlowHeight(*item.Box).IsAuto();
             if (!isColumn)
             {
               rowItem.Margin = item.Edges.Margin;
@@ -11050,6 +11119,16 @@ namespace krys::web::layout
             {
               auto lineItems = itemsOf(lines.front());
               end = PlaceColumnItemsInColumns(*columns, container, contentOrigin.Y(), lineItems);
+              // The end of its column cuts off the last item's margin below it.
+              if (auto marginBelow = lines.front().Items.empty() || reversed
+                                       ? 0_lu
+                                       : lines.front().Items.back().Edges.Margin.Bottom;
+                  marginBelow > 0 && !columns->Flow.IsRestarting())
+              {
+                auto flowTop = FlowTopOf(container);
+                unbrokenEnd += marginBelow;
+                end = columns->Flow.EndOfMargin(flowTop + end, flowTop + end + marginBelow) - flowTop;
+              }
             }
             else if (lines.size() > 1)
             {
@@ -13484,6 +13563,8 @@ namespace krys::web::layout
         auto *columnFlow = columns ? &columns->Flow : nullptr;
         auto columnFlowTop = columns ? FlowTopOf(container) : 0_lu;
         auto columnLines = Maybe<BlockLayoutColumnLines> {};
+        // How far a `<br>` ending the last line goes past it to clear floats.
+        auto clearanceBelow = 0_lu;
         auto *previousColumnLines = std::exchange(_inlineContentColumnLines, nullptr);
         auto layOutLines = [&]
         {
@@ -13549,7 +13630,9 @@ namespace krys::web::layout
           auto inlineFormattingContext =
             InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
           inlineFormattingContext.GetLayoutState().SetNestedListMarkerOffsets(nestedListMarkerOffsets);
-          return inlineFormattingContext.Layout(constraints);
+          auto content = inlineFormattingContext.Layout(constraints);
+          clearanceBelow = LayoutUnit(inlineFormattingContext.GetLayoutState().ClearGapAfterLastLine());
+          return content;
         };
         auto flowBefore = flow;
         auto lineClampBefore = _lineClamp;
@@ -13798,7 +13881,12 @@ namespace krys::web::layout
             auto bottom = lineFragment.LineBoxRect.MaxY();
             if (columnFlow)
             {
-              bottom = columnFlow->Continue(columnFlowTop + bottom) - columnFlowTop;
+              auto end = columnFlow->Continue(columnFlowTop + bottom);
+              bottom = columnFlow->Fill(end, end + clearanceBelow, true) - columnFlowTop;
+            }
+            else
+            {
+              bottom += clearanceBelow;
             }
             flow.MoveTo(bottom - contentTopLeft.Y());
             break;

@@ -8810,4 +8810,40 @@ namespace krys::boo::tests
         u8R"html(le><fieldset class=k style='border:8px solid #c35;background:#8cf'><legend style='height:4px;width:20px'></legend>a<br>b</fieldset><div class='k l' style='border:8px solid #c35;background:#8c)html"
         u8R"html(f;height:auto'>c</div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: layers, clips and rules in columns",
+            "[FragmentPainting][css-multicol-1:the-multi-column-model]")
+  {
+    // Layers that start in different columns are painted in tree order; what clips along one axis does in
+    // columns past its end too; and rules reach as far as absolutely positioned boxes make columns go on.
+    CheckScenesPaintLike(
+      "column-layers",
+      {{u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v class=c style='columns:2;background:red'><div style='position:relative;height:200px'><di)html"
+        u8R"html(v class=a style='width:50px;height:200px;background:red'></div><div class=a style='top:100)html"
+        u8R"html(px;width:50px;height:100px;background:red'></div><div class=a style='width:50px;height:200)html"
+        u8R"html(px;background:green'></div></div></div>)html",
+        u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v style='width:100px;height:100px;background:green'></div>)html"},
+       {u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v class=c style='columns:4;background:red'><div style='overflow-x:clip;height:200px'><div )html"
+        u8R"html(style='width:100px;background:red'><div style='width:25px;height:400px;background:green'><)html"
+        u8R"html(/div></div></div></div>)html",
+        u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v style='width:100px;height:100px;background:green'></div>)html"},
+       {u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v class=c style='columns:2;background:red'><div style='position:relative;height:100px'><di)html"
+        u8R"html(v class=a style='width:25px;height:200px;background:red'></div><div style='height:100px'><)html"
+        u8R"html(/div></div><div style='position:relative;margin-top:-100px;height:200px;background:green'>)html"
+        u8R"html(</div></div>)html",
+        u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v style='width:100px;height:100px;background:green'></div>)html"},
+       {u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v class=c style='columns:2;column-gap:4px;column-rule:4px solid green;background:red'><div)html"
+        u8R"html( style='columns:4;column-gap:4px;column-rule:4px solid green;column-fill:auto'><div style=)html"
+        u8R"html('position:relative;height:450px'><div class=a style='width:9px;height:800px;background:gre)html"
+        u8R"html(en'></div></div></div></div>)html",
+        u8R"html(<style>.c{width:100px;height:100px;gap:0;column-fill:auto}.a{position:absolute}</style><di)html"
+        u8R"html(v style='width:100px;height:100px;background:green'></div>)html"}});
+  }
 }

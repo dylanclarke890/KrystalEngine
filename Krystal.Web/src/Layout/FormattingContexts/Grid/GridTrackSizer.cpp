@@ -1013,7 +1013,7 @@ namespace krys::web::layout
               && !item->Style().GridTemplateColumns().AutoRepeatSizes.empty())
           {
             auto areaWidth = ColumnAreaWidth(*item);
-            auto laidOut = _measurer.LaidOut(*item, areaWidth);
+            auto laidOut = _measurer.LaidOut(*item, areaWidth, null);
             auto widthAxis = css::GridDirectionAlong(_style.GetWritingMode(), item->Style().GetWritingMode(),
                                                      GridTrackSizingDirection::Columns);
             PlaceSubgrid(*item,
@@ -2194,7 +2194,7 @@ namespace krys::web::layout
         auto known = _areaWidthsLaidOutIn.find(&item);
         if (known == _areaWidthsLaidOutIn.end() || known->second != areaWidth)
         {
-          _lastLayouts.insert_or_assign(&item, _measurer.LaidOut(item, areaWidth));
+          _lastLayouts.insert_or_assign(&item, _measurer.LaidOut(item, areaWidth, null));
           _areaWidthsLaidOutIn.insert_or_assign(&item, areaWidth);
         }
         return _lastLayouts.find(&item)->second;
@@ -2931,23 +2931,26 @@ namespace krys::web::layout
           _grid.SetArea(*item, masonryAxis == GridTrackSizingDirection::Rows ? GridArea {masonrySpan, span}
                                                                              : GridArea {span, masonrySpan});
 
-          // Its margin box along the masonry axis.
+          // Its margin box along the masonry axis, in its area across that.
           auto size = 0_lu;
+          auto areaBreadth = ComputeGridSpanSize(
+            Tracks(gridAxis), span, null,
+            GuttersSize(gridAxis, span.StartLine(), span.IntegerSpan(), AvailableSpace(gridAxis)));
           if (masonryAxis == GridTrackSizingDirection::Rows)
           {
-            auto areaWidth = ComputeGridSpanSize(
-              Tracks(gridAxis), span, null,
-              GuttersSize(gridAxis, span.StartLine(), span.IntegerSpan(), AvailableSpace(gridAxis)));
+            auto areaWidth = areaBreadth;
             size = LayOut(*item, areaWidth).Height + _measurer.Margins(*item, masonryAxis, areaWidth);
           }
           else
           {
             const auto &width = item->Style().Width();
-            auto widths = _measurer.PreferredWidths(*item, null);
+            auto orthogonalWidth = _measurer.OrthogonalWidth(*item, areaBreadth);
+            auto widths = orthogonalWidth ? GridItemWidths {*orthogonalWidth, *orthogonalWidth}
+                                          : _measurer.PreferredWidths(*item, areaBreadth);
             auto areaWidth = AvailableSpace(masonryAxis).value_or(0_lu);
             size = phase != GridSizerMasonryPhase::Layout && (width.IsAuto() || width.IsPercentOrCalculated())
                      ? (phase == GridSizerMasonryPhase::MinContent ? widths.Minimum : widths.Maximum)
-                     : LayOut(*item, areaWidth).Width;
+                     : _measurer.LaidOut(*item, areaWidth, areaBreadth).Width;
             size += _measurer.Margins(*item, masonryAxis, areaWidth);
           }
 

@@ -223,8 +223,7 @@ namespace krys::web::layout
       LayoutUnit MinimumHeight;
       Maybe<LayoutUnit> Shortage {};
 
-      /// @brief Whether its containing block ends in the set too.
-      /// FIXME: If not, it should go on in the columns after the spanner.
+      /// @brief Whether its containing block starts and ends in the set. If not, balancing doesn't count it.
       bool IsWithinSet {true};
     };
 
@@ -329,6 +328,7 @@ namespace krys::web::layout
       /// breaks around it.
       size_t _set {0};
       size_t _runCount {0};
+      size_t _lastOutOfFlowSet {0};
       List<size_t> _avoidedBreaks;
       List<Clone> _clones;
     };
@@ -351,6 +351,10 @@ namespace krys::web::layout
     List<Break> _breaks;
     List<Overflow> _overflows;
     List<OutOfFlow> _outOfFlows;
+
+    /// @brief The last set that an absolutely positioned box being laid out can go on in, past spanners: the
+    /// one its containing block ends in.
+    size_t _lastOutOfFlowSet {0};
 
     /// @brief The boxes with cloned decorations being laid out, from the outermost.
     List<Clone> _clones;
@@ -413,6 +417,10 @@ namespace krys::web::layout
     /// goes.
     KRYS_NODISCARD LayoutUnit LeaveColumn(LayoutUnit offset, BreakAppeal appeal,
                                           const FloatExtent &shortOfRoom) noexcept;
+
+    /// @brief Whether there's a better place to break in the column so far than one that `break-before` or
+    /// `break-after` avoids.
+    KRYS_NODISCARD bool HasBreakBetterThanAvoided() const noexcept;
 
     /// @brief Takes something as TryPlace does that's @p height high wherever it goes. Returns where it goes.
     KRYS_NODISCARD LayoutUnit Place(LayoutUnit offset, LayoutUnit height, BreakAppeal appeal) noexcept;
@@ -614,6 +622,10 @@ namespace krys::web::layout
     {
       return _sets[_position._set];
     }
+
+    /// @brief Which set @p offset, in what's being laid out, is in: the one the flow has got to, or for an
+    /// absolutely positioned box, one after it.
+    KRYS_NODISCARD size_t SetIndexFor(LayoutUnit offset) const noexcept;
 
     /// @brief The top of the column of @p set that @p offset is in.
     KRYS_NODISCARD static LayoutUnit ColumnTopAt(const Set &set, LayoutUnit offset) noexcept;

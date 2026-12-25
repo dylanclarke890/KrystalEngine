@@ -3998,29 +3998,29 @@ namespace krys::web::layout::tests
        u8R"html(<div rects="0 60 90 40 | 110 0 90 100 | 220 0 90 10" class=k style='height:150px;)html"
        u8R"html(justify-content:center'><p rects="110 30 90 20" style='margin-top:10px'>ab</p></div>)html"
        u8R"html(<p rects="220 10 90 20">ab</p></div>)html"});
-    // A row that only its items' bottom margins don't fit in ends with its column, where Chrome has it go to
-    // the next.
+    // A flex line that only its items' bottom margins don't fit in ends with its column, where Chrome has it
+    // go to the next; a grid's goes on there.
     CheckColumnRects(
       u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
       u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
       u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
       u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
       {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
-       u8R"html(<div rects="0 60 90 40 | 110 0 90 20" class=g><p rects="0 60 90 40" )html"
-       u8R"html(style='margin-bottom:10px'>ab<br>ab</p><p rects="110 0 90 20">ab</p></div>)html"
-       u8R"html(<p rects="110 20 90 20">ab</p></div>)html",
+       u8R"html(<div rects="0 60 90 40 | 110 0 90 30" class=g><p rects="0 60 90 40" )html"
+       u8R"html(style='margin-bottom:10px'>ab<br>ab</p><p rects="110 10 90 20">ab</p></div>)html"
+       u8R"html(<p rects="110 30 90 20">ab</p></div>)html",
        u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 60">ab<br>ab<br>ab</p>)html"
        u8R"html(<div rects="0 60 90 40" class=f><p rects="0 60 20 40" )html"
        u8R"html(style='margin-bottom:10px'>ab<br>ab</p></div><p rects="110 0 90 20">ab</p></div>)html"});
-    // What only margins push past the end of a column goes to the top of the next.
+    // The margin above a flex item goes on in the next column.
     CheckColumnRects(
       u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
       u8R"html( widows: 1; height: 100px; column-fill: auto } p { margin: 0 } .f { display: flex } )html"
       u8R"html(.k { display: flex; flex-direction: column } .g { display: grid } table { )html"
       u8R"html(border-spacing: 0 } td, th { padding: 0 })html",
       {u8R"html(<div class=c rects="0 0 200 100"><p rects="0 0 90 80">ab<br>ab<br>ab<br>ab</p>)html"
-       u8R"html(<div rects="0 80 90 20 | 110 0 90 20" class=k><p rects="110 0 90 20" )html"
-       u8R"html(style='margin-top:30px'>ab</p></div><p rects="110 20 90 20">ab</p></div>)html"});
+       u8R"html(<div rects="0 80 90 20 | 110 0 90 30" class=k><p rects="110 10 90 20" )html"
+       u8R"html(style='margin-top:30px'>ab</p></div><p rects="110 30 90 20">ab</p></div>)html"});
     // An item that justification leaves no room for goes to the next column whole.
     CheckColumnRects(
       u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
@@ -7292,7 +7292,8 @@ namespace krys::web::layout::tests
        u8R"html(<div rects="0 60 90 20 | 110 0 90 50" class=g><p rects="0 60 90 20 | 110 0 90 20" )html"
        u8R"html(style='margin-bottom:10px'>ab<br>ab</p><p rects="110 30 90 20">ab</p></div>)html"
        u8R"html(<p rects="110 50 90 20">ab</p></div>)html"});
-    // One whose containing block goes on after a spanner stays in the columns before it.
+    // One whose containing block goes on after a spanner does too, but balancing doesn't count it, as
+    // Chrome's does.
     CheckColumnRects(
       u8R"html(.c { columns: 2; width: 200px; column-gap: 20px; line-height: 20px; orphans: 1;)html"
       u8R"html( widows: 1; } p { margin: 0 } .f { display: flex } .k { display: flex;)html"
@@ -7301,16 +7302,16 @@ namespace krys::web::layout::tests
       {u8R"html(<div class=c rects="0 0 200 110"><p rects="0 0 90 60 | 110 0 90 )html"
        u8R"html(40">ab<br>ab<br>ab<br>ab<br>ab</p><div rects="0 60 200 10" style='column-span:all;)html"
        u8R"html(height:10px'></div><div rects="110 60 90 0 | 0 70 90 40 | 110 70 90 20" )html"
-       u8R"html(style='position:relative'><div rects="130 0 20 80" style='position:absolute;)html"
+       u8R"html(style='position:relative'><div rects="130 0 20 40 | 20 70 20 20" style='position:absolute;)html"
        u8R"html(left:20px;bottom:100%'><p rects="130 0 20 20">ab</p>)html"
-       u8R"html(<p rects="130 60 20 20" style='break-before:column'>ab</p></div>)html"
+       u8R"html(<p rects="20 70 20 20" style='break-before:column'>ab</p></div>)html"
        u8R"html(<p rects="0 70 90 40 | 110 70 90 20">ab<br>ab<br>ab</p></div>)html"
        u8R"html(<p rects="110 90 90 20">ab</p></div>)html",
        u8R"html(<div class=c rects="0 0 200 80"><div rects="0 0 90 40 | 110 0 90 20 | 0 60 90 20 | )html"
-       u8R"html(110 60 90 20" style='position:relative'><p rects="0 0 90 40 | 110 0 90 )html"
+       u8R"html(110 60 90 20 | 220 60 90 0 | 330 60 90 0 | 440 60 90 0" style='position:relative'><p rects="0 0 90 40 | 110 0 90 )html"
        u8R"html(20">ab<br>ab<br>ab</p><div rects="0 40 200 20" style='column-span:all;'>ab</div>)html"
        u8R"html(<p rects="0 60 90 20 | 110 60 90 20">ab<br>ab</p>)html"
-       u8R"html(<div rects="5 0 20 40 | 115 0 20 120" style='position:absolute;left:5px;)html"
+       u8R"html(<div rects="5 0 20 40 | 115 0 20 20 | 5 60 20 20 | 115 60 20 20 | 225 60 20 20 | 335 60 20 20 | 445 60 20 20" style='position:absolute;left:5px;)html"
        u8R"html(top:0'>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab<br>ab</div></div></div>)html"});
   }
 

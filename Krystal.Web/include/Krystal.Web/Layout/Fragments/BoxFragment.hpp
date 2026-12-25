@@ -212,6 +212,10 @@ namespace krys::web::layout
     /// @brief Whether nothing comes after it, so that its rules reach down to the container's content box's
     /// bottom.
     bool IsLast {false};
+
+    /// @brief How far below its columns its rules reach, for columns that only absolutely positioned boxes go
+    /// on in, which are as high as there's room for.
+    LayoutUnit RuleOverflow {};
   };
 
   /// @brief A box that columns break, as if they didn't: what its fragments make end to end.

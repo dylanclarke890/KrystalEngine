@@ -195,8 +195,10 @@ namespace krys::web::layout
     /// anything is measured.
     virtual void TrimMargins(const ElementBox &item, GridItemTrimmedMargins trimmed) noexcept = 0;
 
-    /// @brief @p item laid out in a grid area @p areaWidth wide, with percentage heights in it unresolved.
-    KRYS_NODISCARD virtual GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth) noexcept = 0;
+    /// @brief @p item laid out in a grid area @p areaWidth wide, and @p areaHeight high if that's known; or
+    /// else with percentage heights in it unresolved.
+    KRYS_NODISCARD virtual GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth,
+                                                   Maybe<LayoutUnit> areaHeight) noexcept = 0;
 
     /// @brief @p item's margins in @p direction that aren't auto, with percentages of @p areaWidth.
     KRYS_NODISCARD virtual LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
