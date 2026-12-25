@@ -1,0 +1,293 @@
+﻿#include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
+
+namespace krys::web::layout
+{
+  KRYS_NODISCARD BoxSide BlockLayoutPhysicalSide(WritingMode writingMode, LogicalBoxSide side) noexcept
+  {
+    if (!writingMode.IsLogicalLeftLineLeft())
+    {
+      if (side == LogicalBoxSide::LogicalLeft)
+      {
+        side = LogicalBoxSide::LogicalRight;
+      }
+      else if (side == LogicalBoxSide::LogicalRight)
+      {
+        side = LogicalBoxSide::LogicalLeft;
+      }
+    }
+    return MapSideLogicalToPhysical(writingMode, side);
+  }
+
+  KRYS_NODISCARD BlockLayoutEdges BlockLayoutLogicalEdges(const BlockLayoutEdges &physical,
+                                                          WritingMode writingMode) noexcept
+  {
+    auto side = [&](LogicalBoxSide logicalSide)
+    {
+      switch (BlockLayoutPhysicalSide(writingMode, logicalSide))
+      {
+        case BoxSide::Top:    return physical.Top;
+        case BoxSide::Right:  return physical.Right;
+        case BoxSide::Bottom: return physical.Bottom;
+        case BoxSide::Left:   return physical.Left;
+      }
+      return 0_lu;
+    };
+    return {side(LogicalBoxSide::BlockStart), side(LogicalBoxSide::LogicalRight),
+            side(LogicalBoxSide::BlockEnd), side(LogicalBoxSide::LogicalLeft)};
+  }
+
+  KRYS_NODISCARD LayoutRect BlockLayoutPhysicalRect(const LayoutRect &rect, WritingMode writingMode,
+                                                    LayoutSize physicalSize) noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsBlockFlipped()
+               ? LayoutRect(rect.X(), physicalSize.Height() - rect.MaxY(), rect.Width(), rect.Height())
+               : rect;
+    }
+    auto x = writingMode.IsBlockFlipped() ? physicalSize.Width() - rect.MaxY() : rect.Y();
+    auto y = writingMode.IsLogicalLeftLineLeft() ? rect.X() : physicalSize.Height() - rect.MaxX();
+    return LayoutRect(x, y, rect.Height(), rect.Width());
+  }
+
+  KRYS_NODISCARD LayoutRect BlockLayoutLogicalRect(const LayoutRect &rect, WritingMode writingMode,
+                                                   LayoutSize physicalSize) noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return writingMode.IsBlockFlipped()
+               ? LayoutRect(rect.X(), physicalSize.Height() - rect.MaxY(), rect.Width(), rect.Height())
+               : rect;
+    }
+    auto x = writingMode.IsLogicalLeftLineLeft() ? rect.Y() : physicalSize.Height() - rect.MaxY();
+    auto y = writingMode.IsBlockFlipped() ? physicalSize.Width() - rect.MaxX() : rect.X();
+    return LayoutRect(x, y, rect.Height(), rect.Width());
+  }
+
+  KRYS_NODISCARD LayoutRect BlockLayoutRectInFlow(const LayoutRect &rect, WritingMode writingMode,
+                                                  WritingMode flowWritingMode, LayoutSize size) noexcept
+  {
+    if (writingMode == flowWritingMode)
+    {
+      return rect;
+    }
+    auto physicalSize = writingMode.IsVertical() ? size.TransposedSize() : size;
+    return BlockLayoutLogicalRect(BlockLayoutPhysicalRect(rect, writingMode, physicalSize), flowWritingMode,
+                                  physicalSize);
+  }
+
+  KRYS_NODISCARD RectEdges<LayoutUnit> BlockLayoutPhysicalEdges(const RectEdges<LayoutUnit> &logical,
+                                                                WritingMode writingMode) noexcept
+  {
+    auto physical = RectEdges<LayoutUnit> {};
+    physical[BlockLayoutPhysicalSide(writingMode, LogicalBoxSide::BlockStart)] = logical.Top();
+    physical[BlockLayoutPhysicalSide(writingMode, LogicalBoxSide::LogicalRight)] = logical.Right();
+    physical[BlockLayoutPhysicalSide(writingMode, LogicalBoxSide::BlockEnd)] = logical.Bottom();
+    physical[BlockLayoutPhysicalSide(writingMode, LogicalBoxSide::LogicalLeft)] = logical.Left();
+    return physical;
+  }
+
+  KRYS_NODISCARD WritingMode BlockLayoutParentWritingMode(const Box &box) noexcept
+  {
+    const auto &parent = box.Parent();
+    return Is<InitialContainingBlock>(parent) ? box.Style().GetWritingMode()
+                                              : parent.Style().GetWritingMode();
+  }
+
+  KRYS_NODISCARD WritingMode BlockLayoutFlowWritingMode(const Box &box) noexcept
+  {
+    const auto &parent = box.Parent();
+    auto writingMode = box.Style().GetWritingMode();
+    if (Is<InitialContainingBlock>(parent))
+    {
+      return writingMode;
+    }
+    auto parentWritingMode = parent.Style().GetWritingMode();
+    return box.IsOutOfFlowPositioned() && writingMode.IsVertical() != parentWritingMode.IsVertical()
+             ? writingMode
+             : parentWritingMode;
+  }
+
+  void ConvertBlockLayoutFragmentToPhysical(BoxFragment &fragment, WritingMode writingMode) noexcept
+  {
+    auto size = fragment.BorderBoxRect.Size();
+    auto physical = [&](const LayoutRect &rect)
+    {
+      return BlockLayoutPhysicalRect(rect, writingMode, size);
+    };
+    fragment.ContentBoxRect = physical(fragment.ContentBoxRect);
+    if (fragment.Unbroken)
+    {
+      fragment.Unbroken->BorderBox = physical(fragment.Unbroken->BorderBox);
+      fragment.Unbroken->ContentBox = physical(fragment.Unbroken->ContentBox);
+    }
+    fragment.ScrollableOverflow = physical(fragment.ScrollableOverflow);
+    if (fragment.DecorationRect)
+    {
+      fragment.DecorationRect = physical(*fragment.DecorationRect);
+    }
+    if (fragment.LegendGap)
+    {
+      fragment.LegendGap = physical(*fragment.LegendGap);
+    }
+    fragment.LegendSpace = BlockLayoutPhysicalEdges(fragment.LegendSpace, writingMode);
+    if (fragment.CollapsedBorder)
+    {
+      fragment.CollapsedBorder = BlockLayoutPhysicalEdges(*fragment.CollapsedBorder, writingMode);
+    }
+    fragment.ScrollbarSpace = BlockLayoutPhysicalEdges(fragment.ScrollbarSpace, writingMode);
+    if (fragment.CellsBackgroundRect)
+    {
+      fragment.CellsBackgroundRect = physical(*fragment.CellsBackgroundRect);
+    }
+    for (auto &column : fragment.TableColumns)
+    {
+      column.Rect = physical(column.Rect);
+    }
+    for (auto &line : fragment.CollapsedBorders)
+    {
+      line.Rect = physical(line.Rect);
+      auto logicalSide = line.Side == BoxSide::Top      ? LogicalBoxSide::BlockStart
+                         : line.Side == BoxSide::Right  ? LogicalBoxSide::LogicalRight
+                         : line.Side == BoxSide::Bottom ? LogicalBoxSide::BlockEnd
+                                                        : LogicalBoxSide::LogicalLeft;
+      line.Side = BlockLayoutPhysicalSide(writingMode, logicalSide);
+    }
+    for (auto &line : fragment.Lines)
+    {
+      auto content = physical(LayoutRect(0_lu, line.ContentTop, 0_lu, line.ContentBottom - line.ContentTop));
+      line.ContentTop = writingMode.IsVertical() ? content.X() : content.Y();
+      line.ContentBottom = writingMode.IsVertical() ? content.MaxX() : content.MaxY();
+      line.LineBoxRect = physical(line.LineBoxRect);
+      line.RootInlineBoxRect = physical(line.RootInlineBoxRect);
+      line.ScrollableOverflow = physical(line.ScrollableOverflow);
+      if (line.EllipsisRect)
+      {
+        line.EllipsisRect = physical(*line.EllipsisRect);
+      }
+      for (auto &item : line.Items)
+      {
+        // Text is painted from where it is between layout units, as the render tree paints it from its
+        // display boxes, so its origin is mapped as a rect is, in floats.
+        auto textWidth = item.Rect.Width().ToFloat();
+        auto textHeight = item.Rect.Height().ToFloat();
+        item.Rect = physical(item.Rect);
+        item.InkOverflow = physical(item.InkOverflow);
+        // Along the line from its physical left or top.
+        if (writingMode.IsInlineFlipped() && writingMode.IsVertical())
+        {
+          auto lineSize = size.Height().ToFloat();
+          auto left = item.LineLeft;
+          item.LineLeft = lineSize - item.LineRight;
+          item.LineRight = lineSize - left;
+        }
+        if (writingMode.IsVertical())
+        {
+          auto left = item.TextLeft;
+          auto top = item.TextTop;
+          item.TextLeft = writingMode.IsBlockFlipped() ? size.Width().ToFloat() - (top + textHeight) : top;
+          item.TextTop =
+            writingMode.IsLogicalLeftLineLeft() ? left : size.Height().ToFloat() - (left + textWidth);
+        }
+      }
+    }
+    for (auto &child : fragment.Children)
+    {
+      child.BorderBoxRect = physical(child.BorderBoxRect);
+      // Its margins are on the sides of the flow it's in.
+      child.Margin = BlockLayoutPhysicalEdges(child.Margin, BlockLayoutFlowWritingMode(*child.GeneratingBox));
+      ConvertBlockLayoutFragmentToPhysical(child, child.GeneratingBox->Style().GetWritingMode());
+    }
+  }
+
+  KRYS_NODISCARD bool BlockLayoutIsOrthogonal(const Box &box) noexcept
+  {
+    return box.Style().GetWritingMode().IsVertical() != BlockLayoutFlowWritingMode(box).IsVertical();
+  }
+
+  KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesInFlow(const BlockLayoutEdges &edges,
+                                                         WritingMode writingMode,
+                                                         WritingMode flowWritingMode) noexcept
+  {
+    auto physical = BlockLayoutPhysicalEdges({edges.Top, edges.Right, edges.Bottom, edges.Left}, writingMode);
+    return BlockLayoutLogicalEdges({physical.Top(), physical.Right(), physical.Bottom(), physical.Left()},
+                                   flowWritingMode);
+  }
+
+  KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesOnFlowSides(const Box &box,
+                                                              const BlockLayoutEdges &edges) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box)
+             ? BlockLayoutEdgesInFlow(edges, box.Style().GetWritingMode(), BlockLayoutFlowWritingMode(box))
+             : edges;
+  }
+
+  KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowWidth(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalHeight() : box.Style().LogicalWidth();
+  }
+
+  KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowHeight(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalWidth() : box.Style().LogicalHeight();
+  }
+
+  KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinWidth(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinHeight() : box.Style().LogicalMinWidth();
+  }
+
+  KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinHeight(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinWidth() : box.Style().LogicalMinHeight();
+  }
+
+  KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxWidth(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxHeight() : box.Style().LogicalMaxWidth();
+  }
+
+  KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxHeight(const Box &box) noexcept
+  {
+    return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxWidth() : box.Style().LogicalMaxHeight();
+  }
+
+  KRYS_NODISCARD const css::computed::MarginEdge &BlockLayoutMargin(const Box &box,
+                                                                    LogicalBoxSide side) noexcept
+  {
+    const auto &style = box.Style();
+    switch (BlockLayoutPhysicalSide(BlockLayoutFlowWritingMode(box), side))
+    {
+      case BoxSide::Top:    return style.MarginTop();
+      case BoxSide::Right:  return style.MarginRight();
+      case BoxSide::Bottom: return style.MarginBottom();
+      case BoxSide::Left:   break;
+    }
+    return style.MarginLeft();
+  }
+
+  KRYS_NODISCARD const css::computed::InsetEdge &
+    BlockLayoutLogicalInset(const Box &box, const css::ComputedStyle &style, LogicalBoxSide side) noexcept
+  {
+    switch (BlockLayoutPhysicalSide(BlockLayoutFlowWritingMode(box), side))
+    {
+      case BoxSide::Top:    return style.Top();
+      case BoxSide::Right:  return style.Right();
+      case BoxSide::Bottom: return style.Bottom();
+      case BoxSide::Left:   break;
+    }
+    return style.Left();
+  }
+
+  KRYS_NODISCARD css::computed::Overflow BlockLayoutInlineOverflow(const css::ComputedStyle &style) noexcept
+  {
+    return style.GetWritingMode().IsHorizontal() ? style.OverflowX() : style.OverflowY();
+  }
+
+  KRYS_NODISCARD css::computed::Overflow BlockLayoutBlockOverflow(const css::ComputedStyle &style) noexcept
+  {
+    return style.GetWritingMode().IsHorizontal() ? style.OverflowY() : style.OverflowX();
+  }
+}

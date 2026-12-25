@@ -3633,6 +3633,19 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 
 set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Block/BlockLayout.hpp
+  include/Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp
+  include/Krystal.Web/BoxLayout/Block/BoxSizing.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockFlow.hpp
+  include/Krystal.Web/BoxLayout/Block/BoxQueries.hpp
+  include/Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp
+  include/Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp
+  include/Krystal.Web/BoxLayout/Block/ReplacedSizing.hpp
+  include/Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp
+  include/Krystal.Web/BoxLayout/Table/TableGrid.hpp
+  include/Krystal.Web/BoxLayout/Table/CollapsedBorders.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatQueries.hpp
+  include/Krystal.Web/BoxLayout/Positioned/GridOutOfFlowArea.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnLines.hpp
   include/Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp
   include/Krystal.Web/BoxLayout/Fragments/MathFragment.hpp
   include/Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp
@@ -3749,6 +3762,17 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Block/BlockLayout.cpp
+  src/BoxLayout/Block/FlowCoordinates.cpp
+  src/BoxLayout/Block/BoxSizing.cpp
+  src/BoxLayout/Block/BlockFlow.cpp
+  src/BoxLayout/Block/BoxQueries.cpp
+  src/BoxLayout/Flex/FlexAlignment.cpp
+  src/BoxLayout/Positioned/RelativePosition.cpp
+  src/BoxLayout/Block/ReplacedSizing.cpp
+  src/BoxLayout/Inline/ListMarkerBounds.cpp
+  src/BoxLayout/Table/TableGrid.cpp
+  src/BoxLayout/Table/CollapsedBorders.cpp
+  src/BoxLayout/Floats/FloatQueries.cpp
   src/BoxLayout/Columns/ColumnFlow.cpp
   src/BoxLayout/Columns/ColumnFragments.cpp
   src/BoxLayout/FormControls/FileInputLayout.cpp
