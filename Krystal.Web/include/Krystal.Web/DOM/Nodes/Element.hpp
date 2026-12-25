@@ -1186,11 +1186,12 @@ namespace krys::web
     /// @brief The element's `::before` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *BeforePseudoElement() const noexcept;
 
-    /// @brief The scroll position of the element's layer, kept while the element has no renderer.
-    KRYS_NODISCARD PointI SavedLayerScrollPosition() const noexcept;
+    /// @brief How far the element's box is scrolled, if that's a scroll container. It's kept while the
+    /// element has no such box, for the next.
+    KRYS_NODISCARD PointI BoxScrollPosition() const noexcept;
 
-    /// @brief Keeps the layer's scroll position while the element has no renderer.
-    void SetSavedLayerScrollPosition(const PointI &position) noexcept;
+    /// @brief Notes how far its box is scrolled, which the box's scroller does.
+    void SetBoxScrollPosition(const PointI &position) noexcept;
 
     /// @brief The element's `::after` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;

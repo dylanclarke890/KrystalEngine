@@ -50,6 +50,12 @@ namespace krys::web::painting
   KRYS_NODISCARD Maybe<LayoutSize> ContentSizeOf(const FragmentPlacement &placement,
                                                  const Element &element) noexcept;
 
+  /// @brief What @p element's content can be scrolled over, relative to its border box, or null if it has no
+  /// box of its own: its client box, and what overflows it past its ends.
+  /// @see https://drafts.csswg.org/cssom-view/#scrolling-area
+  KRYS_NODISCARD Maybe<LayoutRect> ScrollAreaOf(const FragmentPlacement &placement,
+                                                const Element &element) noexcept;
+
   /// @brief The size of @p element's scrolling area, or null if it has no box or an inline one.
   /// @see https://drafts.csswg.org/cssom-view/#scrolling-area
   KRYS_NODISCARD Maybe<LayoutSize> ScrollSizeOf(const FragmentPlacement &placement,

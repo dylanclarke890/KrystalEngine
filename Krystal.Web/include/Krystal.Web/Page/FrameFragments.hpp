@@ -22,6 +22,7 @@ namespace krys::web
   class HitTestRequest;
   class HitTestResult;
   class GraphicsContext;
+  class ScrollTree;
 
   /// @brief A document's box tree, and the fragments it's laid out into.
   class FrameFragments
@@ -33,6 +34,7 @@ namespace krys::web
     layout::BoxFragment _root;
     /// @brief Where the fragments are, if nothing has scrolled since.
     UniquePtr<painting::FragmentPlacement> _placement;
+    UniquePtr<ScrollTree> _scrollTree;
 
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
@@ -43,6 +45,9 @@ namespace krys::web
 
     /// @brief Where they are in @p view, scrolled as far as it and its scroll containers are.
     KRYS_NODISCARD const painting::FragmentPlacement &PlacementIn(const FrameView &view) noexcept;
+
+    /// @brief Their scroll containers.
+    KRYS_NODISCARD const ScrollTree &ScrollContainersIn(const FrameView &view) noexcept;
 
     /// @brief Forgets where they are, as something has scrolled.
     void DropPlacement() noexcept;

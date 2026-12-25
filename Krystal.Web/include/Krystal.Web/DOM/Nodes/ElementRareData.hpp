@@ -68,7 +68,7 @@ namespace krys::web::dom
 
   private:
     uint16 _childIndex {0};
-    PointI _savedLayerScrollPosition;
+    PointI _boxScrollPosition;
     UniquePtr<css::ComputedStyle> _computedStyle;
     UniquePtr<css::ComputedStyle> _displayContentsOrNoneStyle;
     RefPtr<PseudoElement> _beforePseudoElement;
@@ -284,15 +284,16 @@ namespace krys::web::dom
 
     void SetBeforePseudoElement(RefPtr<PseudoElement> pseudoElement) noexcept;
 
-    /// @brief The scroll position of the element's layer, kept while the element has no renderer.
-    KRYS_NODISCARD PointI SavedLayerScrollPosition() const noexcept
+    /// @brief How far the element's box is scrolled, if that's a scroll container. It's kept while the
+    /// element has no such box, for the next.
+    KRYS_NODISCARD PointI BoxScrollPosition() const noexcept
     {
-      return _savedLayerScrollPosition;
+      return _boxScrollPosition;
     }
 
-    void SetSavedLayerScrollPosition(PointI position) noexcept
+    void SetBoxScrollPosition(PointI position) noexcept
     {
-      _savedLayerScrollPosition = position;
+      _boxScrollPosition = position;
     }
 
     void SetAfterPseudoElement(RefPtr<PseudoElement> pseudoElement) noexcept;

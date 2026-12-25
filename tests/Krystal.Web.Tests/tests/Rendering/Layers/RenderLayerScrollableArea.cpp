@@ -135,7 +135,7 @@ namespace krys::web::tests
                                           ScrollPositionChangeOptions::CreateProgrammaticUnclamped());
       CHECK(scrollableArea.GetScrollPosition() == ScrollPosition(10, 20));
       CHECK(scrollableArea.VerticalScrollbar()->CurrentPos() == 20);
-      CHECK(fixture.ById(u8"scroll").SavedLayerScrollPosition() == PointI(10, 20));
+      CHECK(fixture.ById(u8"scroll").BoxScrollPosition() == PointI(10, 20));
       CHECK(BoxOf(fixture, u8"child").Layer()->Location() == LayoutPoint(-10, -20));
       CHECK(BoxOf(fixture, u8"scroll").ScrollLeft() == 10);
       CHECK(BoxOf(fixture, u8"scroll").ScrollTop() == 20);

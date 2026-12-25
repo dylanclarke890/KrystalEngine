@@ -4010,6 +4010,7 @@ set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp
   include/Krystal.Web/Page/Scrolling/ScrollOptions.hpp
   include/Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp
+  include/Krystal.Web/Page/Scrolling/ScrollTree.hpp
   include/Krystal.Web/Page/Settings.hpp
   include/Krystal.Web/Page/VisualViewport.hpp
 )
@@ -4024,6 +4025,7 @@ set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/Scrolling/ScrollBehavior.cpp
   src/Page/Scrolling/ScrollingConstraints.cpp
   src/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
+  src/Page/Scrolling/ScrollTree.cpp
   src/Page/Settings.cpp
   src/Page/VisualViewport.cpp
 )

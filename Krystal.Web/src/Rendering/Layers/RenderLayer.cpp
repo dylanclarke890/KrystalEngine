@@ -4610,16 +4610,9 @@ namespace krys::web
 
   RenderLayerScrollableArea *RenderLayer::EnsureLayerScrollableArea() noexcept
   {
-    bool hadScrollableArea = GetScrollableArea();
-
     if (!_scrollableArea)
     {
       _scrollableArea = CreateUnique<RenderLayerScrollableArea>(*this);
-    }
-
-    if (!hadScrollableArea)
-    {
-      _scrollableArea->RestoreScrollPosition();
     }
 
     return _scrollableArea.get();

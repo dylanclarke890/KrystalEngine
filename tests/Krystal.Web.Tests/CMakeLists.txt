@@ -823,6 +823,7 @@ set(KRYSTAL_WEB_TESTS_MATHML_SOURCES
 set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
   tests/Page/Scrolling/ScrollAnchoringController.cpp
   tests/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
+  tests/Page/Scrolling/ScrollTree.cpp
   tests/Page/Frame.cpp
   tests/Page/FrameView.cpp
   tests/Page/FrameViewScrolling.cpp

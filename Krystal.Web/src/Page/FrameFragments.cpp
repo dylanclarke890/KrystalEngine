@@ -6,6 +6,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -29,7 +30,7 @@ namespace krys::web
                                   painting::FragmentScrollStates &states) noexcept;
 
     /// @brief Gathers how far the scroll containers under @p fragment are scrolled.
-    // FIXME: The render tree's layers keep that until scroll containers have a home of their own.
+    // FIXME: List boxes keep that themselves, and the render tree's layers keep the scrollbars.
     void CollectScrollStates(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
                              painting::FragmentScrollStates &states) noexcept
     {
@@ -48,10 +49,12 @@ namespace krys::web
         {
           auto opacity = OverlayOpacityOf(area->VerticalScrollbar() ? area->VerticalScrollbar()
                                                                     : area->HorizontalScrollbar());
-          if (area->GetScrollPosition() != ScrollPosition {} || opacity != 1.f)
+          auto position = layer && area == layer->GetScrollableArea() ? element->BoxScrollPosition()
+                                                                      : area->GetScrollPosition();
+          if (position != ScrollPosition {} || opacity != 1.f)
           {
             states.insert_or_assign(child.GeneratingBox.get(),
-                                    painting::FragmentScrollState {area->GetScrollPosition(), opacity});
+                                    painting::FragmentScrollState {position, opacity});
           }
         }
         if (child.SVG)
@@ -94,6 +97,15 @@ namespace krys::web
         CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view), ToView(view));
     }
     return *_placement;
+  }
+
+  const ScrollTree &FrameFragments::ScrollContainersIn(const FrameView &view) noexcept
+  {
+    if (!_scrollTree)
+    {
+      _scrollTree = CreateUnique<ScrollTree>(_tree, _root, PlacementIn(view));
+    }
+    return *_scrollTree;
   }
 
   void FrameFragments::DropPlacement() noexcept

@@ -1063,7 +1063,7 @@ namespace krys::web
         return false;
       }
 
-      return SavedLayerScrollPosition().IsZero();
+      return BoxScrollPosition().IsZero();
     };
 
     if (canShortCircuitScroll())
@@ -2945,18 +2945,18 @@ namespace krys::web
     return GetElementRareData() ? GetElementRareData()->BeforePseudoElement() : nullptr;
   }
 
-  PointI Element::SavedLayerScrollPosition() const noexcept
+  PointI Element::BoxScrollPosition() const noexcept
   {
-    return GetElementRareData() ? GetElementRareData()->SavedLayerScrollPosition() : PointI();
+    return GetElementRareData() ? GetElementRareData()->BoxScrollPosition() : PointI();
   }
 
-  void Element::SetSavedLayerScrollPosition(const PointI &position) noexcept
+  void Element::SetBoxScrollPosition(const PointI &position) noexcept
   {
     if (position.IsZero() && !GetElementRareData())
     {
       return;
     }
-    EnsureElementRareData().SetSavedLayerScrollPosition(position);
+    EnsureElementRareData().SetBoxScrollPosition(position);
   }
 
   PseudoElement *Element::AfterPseudoElement() const noexcept

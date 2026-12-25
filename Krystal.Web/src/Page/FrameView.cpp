@@ -929,6 +929,11 @@ namespace krys::web
     return &_fragments->PlacementIn(*this);
   }
 
+  const ScrollTree *FrameView::ScrollContainers() noexcept
+  {
+    return Placement() ? &_fragments->ScrollContainersIn(*this) : nullptr;
+  }
+
   Maybe<bool> FrameView::HitTestFragments(const HitTestRequest &request, const HitTestLocation &location,
                                           HitTestResult &result) noexcept
   {

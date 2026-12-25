@@ -239,6 +239,21 @@ namespace krys::web::painting
     {
       return client->Size();
     }
+    auto area = *ScrollAreaOf(placement, element);
+    // A fieldset's legend is outside what it scrolls.
+    const auto &legend = fragment.LegendSpace;
+    area.Contract({legend.Left() + legend.Right(), legend.Top() + legend.Bottom()});
+    return area.Size();
+  }
+
+  Maybe<LayoutRect> ScrollAreaOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    auto client = ClientBoxOf(placement, element);
+    if (!client)
+    {
+      return null;
+    }
+    const auto &fragment = *BoxFragmentOf(placement, element);
     auto area = *client;
     auto writingMode = fragment.GeneratingBox->GetWritingMode();
     auto partOffset = LayoutSize {};
@@ -269,9 +284,6 @@ namespace krys::web::painting
       auto bottom = writingMode.IsAnyTopToBottom() ? std::max(area.MaxY(), overflow.MaxY()) : area.MaxY();
       area = LayoutRect(left, top, right - left, bottom - top);
     }
-    // A fieldset's legend is outside what it scrolls.
-    const auto &legend = fragment.LegendSpace;
-    area.Contract({legend.Left() + legend.Right(), legend.Top() + legend.Bottom()});
-    return area.Size();
+    return area;
   }
 }

@@ -330,7 +330,7 @@ namespace krys::web::dom
       }
       css::Styleable::FromElement(*element).ElementWasRemoved();
       element->NodeDocument().UserActionElements().ClearAllForElement(*element);
-      element->SetSavedLayerScrollPosition({});
+      element->SetBoxScrollPosition({});
       element->ClearBeforePseudoElement();
       element->ClearAfterPseudoElement();
       ResetEffectiveTextDirectionAfterRemoval(*element);

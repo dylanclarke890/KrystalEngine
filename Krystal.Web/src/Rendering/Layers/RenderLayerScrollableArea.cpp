@@ -109,31 +109,14 @@ namespace krys::web
     }
     (void)StopAnimatedScroll();
 
-    auto &renderer = _layer.Renderer();
-    if (auto *element = renderer.GetElement())
-    {
-      element->SetSavedLayerScrollPosition(_scrollPosition);
-    }
-
     DestroyScrollbar(ScrollbarOrientation::Horizontal);
     DestroyScrollbar(ScrollbarOrientation::Vertical);
   }
 
-  void RenderLayerScrollableArea::RestoreScrollPosition() noexcept
+  ScrollPosition RenderLayerScrollableArea::GetScrollPosition() const noexcept
   {
-    auto *element = _layer.Renderer().GetElement();
-    if (!element)
-    {
-      return;
-    }
-
-    if (_layer.GetRenderBox())
-    {
-      // We save and restore only the scrollOffset as the other scroll values are recalculated.
-      _scrollPosition = element->SavedLayerScrollPosition();
-    }
-
-    element->SetSavedLayerScrollPosition({});
+    const auto *element = _layer.Renderer().GetElement();
+    return element ? element->BoxScrollPosition() : _anonymousScrollPosition;
   }
 
   bool RenderLayerScrollableArea::ShouldPlaceVerticalScrollbarOnLeft() const noexcept
@@ -160,14 +143,14 @@ namespace krys::web
   void RenderLayerScrollableArea::ScrollToXPosition(int32 x,
                                                     const ScrollPositionChangeOptions &options) noexcept
   {
-    ScrollPosition position(x, _scrollPosition.Y());
+    ScrollPosition position(x, GetScrollPosition().Y());
     SetScrollPosition(position, options);
   }
 
   void RenderLayerScrollableArea::ScrollToYPosition(int32 y,
                                                     const ScrollPositionChangeOptions &options) noexcept
   {
-    ScrollPosition position(_scrollPosition.X(), y);
+    ScrollPosition position(GetScrollPosition().X(), y);
     SetScrollPosition(position, options);
   }
 
@@ -329,21 +312,25 @@ namespace krys::web
       }
     }
 
-    if (_scrollPosition == newPosition && GetScrollAnimationStatus() == ScrollAnimationStatus::NotAnimating)
+    if (GetScrollPosition() == newPosition
+        && GetScrollAnimationStatus() == ScrollAnimationStatus::NotAnimating)
     {
       return;
     }
 
-    _scrollPosition = newPosition;
+    auto *scrolledElement = _layer.Renderer().GetElement();
+    if (scrolledElement)
+    {
+      scrolledElement->SetBoxScrollPosition(newPosition);
+    }
+    else
+    {
+      _anonymousScrollPosition = newPosition;
+    }
     _layer.Renderer().View().FrameView().DropPlacement();
     _layer.SetSelfAndDescendantsNeedPositionUpdate();
 
     auto &renderer = _layer.Renderer();
-    if (auto *element = renderer.GetElement())
-    {
-      element->SetSavedLayerScrollPosition(_scrollPosition);
-    }
-
     RenderView &view = renderer.View();
 
     // Update the positions of our child layers (if needed as only fixed layers should be impacted by a
