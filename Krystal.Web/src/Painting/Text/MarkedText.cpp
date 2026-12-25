@@ -23,21 +23,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
+#include "Krystal.Web/Painting/Text/MarkedText.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
-#include "Krystal.Web/CSS/Pseudo/PseudoElementRequest.hpp"
-#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/DOM/Nodes/Document.hpp"
-#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
-#include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
-#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Selection/RenderHighlight.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -152,114 +141,5 @@ namespace krys::web
                                });
     }
     return result;
-  }
-
-  List<MarkedText> MarkedText::CollectForHighlights(const RenderText &renderer,
-                                                    const TextBoxSelectableRange &selectableRange,
-                                                    PaintPhase phase) noexcept
-  {
-    List<MarkedText> markedTexts;
-    RenderHighlight renderHighlight;
-    auto &parentRenderer = *renderer.Parent();
-    auto &parentStyle = parentRenderer.Style();
-    auto &document = renderer.GetDocument();
-    if (auto *highlightRegistry = document.HighlightRegistryIfExists())
-    {
-      for (auto &highlightName : highlightRegistry->HighlightNames())
-      {
-        auto renderStyle = parentRenderer.GetUncachedPseudoStyle(
-          css::PseudoElementRequest(css::PseudoElementType::Highlight, highlightName), &parentStyle);
-        if (!renderStyle)
-        {
-          continue;
-        }
-        if (renderStyle->TextDecorationLineInEffect().IsNone() && phase == PaintPhase::Decoration)
-        {
-          continue;
-        }
-        auto *highlight = highlightRegistry->Get(highlightName);
-        for (auto &highlightRange : highlight->HighlightRanges())
-        {
-          if (!renderHighlight.SetRenderRange(*highlightRange))
-          {
-            continue;
-          }
-          // A collapsed range highlights nothing, live or static.
-          if (highlightRange->Range().Collapsed())
-          {
-            continue;
-          }
-          // A range in another tree, or an invalid static range, is ignored.
-          // https://drafts.csswg.org/css-highlight-api-1/#range-invalidation
-          auto &range = highlightRange->Range();
-          if (&dom::TreeQueries::ShadowIncludingRoot(*range.StartContainer()) != &document
-              || &dom::TreeQueries::ShadowIncludingRoot(*range.EndContainer()) != &document)
-          {
-            continue;
-          }
-          if (auto *staticRange = DynamicDowncast<dom::StaticRange>(range);
-              staticRange && !staticRange->IsValid())
-          {
-            continue;
-          }
-          // FIXME: Potentially move this check elsewhere, to where we collect this range information.
-          auto hasRenderer = [&]
-          {
-            for (auto &node : dom::IntersectingNodes(dom::CreateSimpleRange(highlightRange->Range())))
-            {
-              if (node.Renderer())
-              {
-                return true;
-              }
-            }
-            return false;
-          }();
-          if (!hasRenderer)
-          {
-            continue;
-          }
-
-          auto [highlightStart, highlightEnd] = renderHighlight.RangeForTextBox(renderer, selectableRange);
-
-          if (highlightStart < highlightEnd)
-          {
-            // Kept in paint order: by priority, then by registration, so the most recently registered of
-            // equal priority is on top. https://drafts.csswg.org/css-highlight-api-1/#priorities
-            int32 currentPriority = highlight->Priority();
-            auto it = std::ranges::upper_bound(markedTexts, currentPriority, {}, &MarkedText::Priority);
-            markedTexts.insert(
-              it, MarkedText(highlightStart, highlightEnd, Type::Highlight, highlightName, currentPriority));
-          }
-        }
-      }
-    }
-
-    auto appendMarkedTextHighlights = [&](const HighlightRegistry &registry, Type markedTextType)
-    {
-      for (auto &[name, highlight] : registry.Map())
-      {
-        for (auto &highlightRange : highlight->HighlightRanges())
-        {
-          if (!renderHighlight.SetRenderRange(*highlightRange))
-          {
-            continue;
-          }
-
-          auto [highlightStart, highlightEnd] = renderHighlight.RangeForTextBox(renderer, selectableRange);
-          if (highlightStart < highlightEnd)
-          {
-            markedTexts.emplace_back(highlightStart, highlightEnd, markedTextType);
-          }
-        }
-      }
-    };
-
-    if (auto *registry = document.FragmentHighlightRegistryIfExists())
-    {
-      appendMarkedTextHighlights(*registry, Type::FragmentHighlight);
-    }
-
-    // (There are no text extraction or app highlights; see DIFFERENCES.md.)
-    return markedTexts;
   }
 }

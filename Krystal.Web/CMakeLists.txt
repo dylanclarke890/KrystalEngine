@@ -4215,7 +4215,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/MathML/RenderMathMLSpace.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLToken.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLUnderOver.hpp
-  include/Krystal.Web/Rendering/MotionPath.hpp
+  include/Krystal.Web/Painting/Effects/MotionPath.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp
@@ -4226,20 +4226,23 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Painting/CSSFilterChain.hpp
   include/Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp
   include/Krystal.Web/Rendering/Painting/GapRects.hpp
-  include/Krystal.Web/Rendering/Painting/ImageQualityController.hpp
+  include/Krystal.Web/Painting/ImageQualityController.hpp
   include/Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp
-  include/Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp
-  include/Krystal.Web/Rendering/Painting/MarkedText.hpp
+  include/Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp
+  include/Krystal.Web/Painting/Text/MarkedText.hpp
   include/Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp
   include/Krystal.Web/Rendering/Painting/OutlinePainter.hpp
   include/Krystal.Web/Rendering/Painting/PaintInfo.hpp
-  include/Krystal.Web/Rendering/Painting/PaintPhase.hpp
-  include/Krystal.Web/Rendering/Painting/StyledMarkedText.hpp
+  include/Krystal.Web/Painting/PaintPhase.hpp
+  include/Krystal.Web/Painting/Text/StyledMarkedText.hpp
   include/Krystal.Web/Rendering/Painting/TextBoxPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextPaintStyle.hpp
-  include/Krystal.Web/Rendering/PathOperation.hpp
+  include/Krystal.Web/Rendering/Painting/RenderTextStyles.hpp
+  include/Krystal.Web/Rendering/Painting/InlineBoxDecorations.hpp
+  include/Krystal.Web/Rendering/RenderTransformData.hpp
+  include/Krystal.Web/Painting/Text/TextDecorationPainter.hpp
+  include/Krystal.Web/Painting/Text/TextPainter.hpp
+  include/Krystal.Web/Painting/Text/TextPaintStyle.hpp
+  include/Krystal.Web/Painting/Effects/PathOperation.hpp
   include/Krystal.Web/Rendering/PositionedLayoutConstraints.hpp
   include/Krystal.Web/Rendering/ReferencedSVGResources.hpp
   include/Krystal.Web/Rendering/RenderBlock.hpp
@@ -4358,7 +4361,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Tables/RenderTableSection.hpp
   include/Krystal.Web/Rendering/Tables/TableLayout.hpp
   include/Krystal.Web/Rendering/TextBoxTrimmer.hpp
-  include/Krystal.Web/Rendering/TransformOperationData.hpp
+  include/Krystal.Web/Painting/Effects/TransformOperationData.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilderBlock.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilderBlockFlow.hpp
@@ -4438,7 +4441,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/MathML/RenderMathMLSpace.cpp
   src/Rendering/MathML/RenderMathMLToken.cpp
   src/Rendering/MathML/RenderMathMLUnderOver.cpp
-  src/Rendering/MotionPath.cpp
+  src/Painting/Effects/MotionPath.cpp
   src/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   src/Rendering/MultiColumn/RenderMultiColumnSet.cpp
   src/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.cpp
@@ -4448,18 +4451,21 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Painting/Boxes/BorderShape.cpp
   src/Rendering/Painting/CSSFilterChain.cpp
   src/Rendering/Painting/EllipsisBoxPainter.cpp
-  src/Rendering/Painting/ImageQualityController.cpp
+  src/Painting/ImageQualityController.cpp
   src/Rendering/Painting/InlineBoxPainter.cpp
-  src/Rendering/Painting/InlineTextBoxStyle.cpp
-  src/Rendering/Painting/MarkedText.cpp
+  src/Painting/Text/InlineTextBoxStyle.cpp
+  src/Painting/Text/MarkedText.cpp
   src/Rendering/Painting/NinePieceImagePainter.cpp
   src/Rendering/Painting/OutlinePainter.cpp
-  src/Rendering/Painting/StyledMarkedText.cpp
+  src/Painting/Text/StyledMarkedText.cpp
   src/Rendering/Painting/TextBoxPainter.cpp
-  src/Rendering/Painting/TextDecorationPainter.cpp
-  src/Rendering/Painting/TextPainter.cpp
-  src/Rendering/Painting/TextPaintStyle.cpp
-  src/Rendering/PathOperation.cpp
+  src/Rendering/Painting/RenderTextStyles.cpp
+  src/Rendering/Painting/InlineBoxDecorations.cpp
+  src/Rendering/RenderTransformData.cpp
+  src/Painting/Text/TextDecorationPainter.cpp
+  src/Painting/Text/TextPainter.cpp
+  src/Painting/Text/TextPaintStyle.cpp
+  src/Painting/Effects/PathOperation.cpp
   src/Rendering/PositionedLayoutConstraints.cpp
   src/Rendering/ReferencedSVGResources.cpp
   src/Rendering/RenderBlock.cpp
@@ -4561,7 +4567,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Tables/RenderTableRow.cpp
   src/Rendering/Tables/RenderTableSection.cpp
   src/Rendering/TextBoxTrimmer.cpp
-  src/Rendering/TransformOperationData.cpp
   src/Rendering/Updating/RenderTreeBuilder.cpp
   src/Rendering/Updating/RenderTreeBuilderBlock.cpp
   src/Rendering/Updating/RenderTreeBuilderBlockFlow.cpp

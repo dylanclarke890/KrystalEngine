@@ -38,11 +38,13 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPaintStyle.hpp"
+#include "Krystal.Web/Rendering/Painting/InlineBoxDecorations.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderTextStyles.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -355,7 +357,7 @@ namespace krys::web
     }
 
     auto markedTexts =
-      MarkedText::CollectForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Background);
+      CollectMarkedTextsForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Background);
 
     auto hasSelectionWithNonCustomUnderline = _haveSelection && !_compositionWithCustomUnderlines;
     if (hasSelectionWithNonCustomUnderline && !_paintInfo.Context().PaintingDisabled())
@@ -366,8 +368,7 @@ namespace krys::web
         markedTexts.push_back(krys::move(selectionMarkedText));
       }
     }
-    auto styledMarkedTexts =
-      StyledMarkedText::SubdivideAndResolve(markedTexts, _renderer, _isFirstLine, _paintInfo);
+    auto styledMarkedTexts = SubdivideAndResolve(markedTexts, _renderer, _isFirstLine, _paintInfo);
 
     // Coalesce styles of adjacent marked texts to minimize the number of drawing commands.
     auto coalescedStyledMarkedTexts =
@@ -443,7 +444,7 @@ namespace krys::web
     auto hasTextDecoration = !_style.TextDecorationLineInEffect().IsNone();
     auto hasHighlightDecoration =
       _document.HasHighlight()
-      && !MarkedText::CollectForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Decoration)
+      && !CollectMarkedTextsForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Decoration)
             .empty();
     // (There are no spelling and grammar errors to decorate; see DIFFERENCES.md.)
     auto hasDecoration = hasTextDecoration || hasHighlightDecoration;
@@ -472,8 +473,7 @@ namespace krys::web
     {
       auto markedText = MarkedText {startPosition, endPosition, MarkedText::Type::Unmarked};
       auto styledMarkedText = StyledMarkedText {
-        markedText,
-        StyledMarkedText::ComputeStyleForUnmarkedMarkedText(_renderer, _style, _isFirstLine, _paintInfo)};
+        markedText, ComputeStyleForUnmarkedText(_renderer, _style, _isFirstLine, _paintInfo)};
       PaintForeground(styledMarkedText);
       return;
     }
@@ -490,7 +490,7 @@ namespace krys::web
         // FIXME: Dragged content, once it's drawn translucent. (There are no document markers or transparent
         // content; see DIFFERENCES.md.)
         auto highlights =
-          MarkedText::CollectForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Foreground);
+          CollectMarkedTextsForHighlights(_renderer, _selectableRange, MarkedText::PaintPhase::Foreground);
         markedTexts.insert(markedTexts.end(), highlights.begin(), highlights.end());
       }
     }
@@ -505,8 +505,7 @@ namespace krys::web
       }
     }
 
-    auto styledMarkedTexts =
-      StyledMarkedText::SubdivideAndResolve(markedTexts, _renderer, _isFirstLine, _paintInfo);
+    auto styledMarkedTexts = SubdivideAndResolve(markedTexts, _renderer, _isFirstLine, _paintInfo);
 
     // ... now remove the selection marked text if we are excluding selection.
     if (!_isPrinting && _paintInfo.PaintBehavior.contains(PaintBehavior::ExcludeSelection))
@@ -967,8 +966,8 @@ namespace krys::web
 
       auto computedDecorationStyle = [&]
       {
-        return TextDecorationPainter::StylesForRenderer(inlineBox->Renderer(),
-                                                        boxStyle.TextDecorationLineInEffect(), _isFirstLine);
+        return TextDecorationStylesForRenderer(inlineBox->Renderer(), boxStyle.TextDecorationLineInEffect(),
+                                               _isFirstLine);
       };
       if (!IsDecoratingBoxForBackground(*inlineBox, boxStyle))
       {
@@ -1234,31 +1233,5 @@ namespace krys::web
     auto &textContent = TextBox().GetBox().GetText();
     return textContent.IsAtShapingBoundaryStart() || textContent.IsAtShapingBoundaryEnd()
            || textContent.IsInsideShapingBoundary();
-  }
-
-  SizeF TextBoxPainter::RotateShadowOffset(
-    const css::SpaceSeparated<css::XAndY<css::computed::Length<css::All>>> &offset, WritingMode writingMode,
-    const css::ZoomFactor &zoomFactor) noexcept
-  {
-    if (writingMode.IsHorizontal())
-    {
-      return {
-        offset->x().ResolveZoom(zoomFactor),
-        offset->y().ResolveZoom(zoomFactor),
-      };
-    }
-
-    if (writingMode.IsLineOverLeft())
-    { // sideways-lr
-      return {
-        -offset->y().ResolveZoom(zoomFactor),
-        offset->x().ResolveZoom(zoomFactor),
-      };
-    }
-
-    return {
-      offset->y().ResolveZoom(zoomFactor),
-      -offset->x().ResolveZoom(zoomFactor),
-    };
   }
 }

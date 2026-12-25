@@ -20,9 +20,9 @@
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 

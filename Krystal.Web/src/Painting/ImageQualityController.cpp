@@ -23,11 +23,9 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
+#include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
@@ -58,28 +56,5 @@ namespace krys::web
   {
     auto quality = AppliesTo(image) ? InterpolationQualityFromStyle(style) : null;
     return quality.value_or(InterpolationQuality::Default);
-  }
-
-  InterpolationQuality ImageQualityController::ChooseInterpolationQualityForSVG(
-    GraphicsContext &context, const RenderElement &renderElement, Image &image) noexcept
-  {
-    return ChooseInterpolationQuality(context, renderElement, image);
-  }
-
-  InterpolationQuality ImageQualityController::ChooseInterpolationQuality(GraphicsContext &context,
-                                                                          const RenderElement &renderer,
-                                                                          Image &image) noexcept
-  {
-    if (!AppliesTo(image) || context.PaintingDisabled())
-    {
-      return InterpolationQuality::Default;
-    }
-
-    if (auto styleInterpolation = InterpolationQualityFromStyle(renderer.Style()))
-    {
-      return *styleInterpolation;
-    }
-
-    return InterpolationQuality::Default;
   }
 }

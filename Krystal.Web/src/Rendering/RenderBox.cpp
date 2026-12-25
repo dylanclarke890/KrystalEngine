@@ -66,6 +66,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderBoxFragmentInfo.hpp"
@@ -92,6 +93,7 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
@@ -99,7 +101,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
 #include <cmath>
 
@@ -6212,7 +6213,7 @@ namespace krys::web
                                  const RectF &boundingBox,
                                  EnumSet<css::TransformResolverOption> options) const noexcept
   {
-    css::TransformResolver::ApplyTransform(t, style, TransformOperationData(boundingBox, this), options);
+    css::TransformResolver::ApplyTransform(t, style, TransformDataForRenderer(boundingBox, this), options);
   }
 
   RectF RenderBox::ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept

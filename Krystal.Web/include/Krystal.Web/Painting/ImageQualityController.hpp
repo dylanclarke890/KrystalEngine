@@ -36,9 +36,7 @@ namespace krys::web::css
 
 namespace krys::web
 {
-  class GraphicsContext;
   class Image;
-  class RenderElement;
 
   /// @brief Chooses how images are interpolated when they're drawn scaled.
   // FIXME: Low quality while an image is resized live (the per-renderer layer sizes and the high quality
@@ -57,13 +55,5 @@ namespace krys::web
     /// @brief How @p image is interpolated where it's drawn with @p style.
     KRYS_NODISCARD static InterpolationQuality
       InterpolationQualityFor(const Image &image, const css::ComputedStyle &style) noexcept;
-
-    /// @brief How an SVG `<image>` drawing @p image is interpolated.
-    KRYS_NODISCARD static InterpolationQuality
-      ChooseInterpolationQualityForSVG(GraphicsContext &, const RenderElement &, Image &) noexcept;
-
-    /// @brief How @p image is interpolated when @p renderer draws it.
-    KRYS_NODISCARD static InterpolationQuality
-      ChooseInterpolationQuality(GraphicsContext &, const RenderElement &renderer, Image &image) noexcept;
   };
 }

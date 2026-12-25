@@ -881,12 +881,12 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Painting/BorderPainter.cpp
   tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
-  tests/Rendering/Painting/ImageQualityController.cpp
+  tests/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
-  tests/Rendering/Painting/MarkedText.cpp
+  tests/Painting/Text/MarkedText.cpp
   tests/Rendering/Painting/OutlinePainter.cpp
   tests/Rendering/Painting/TextBoxPainter.cpp
-  tests/Rendering/Painting/TextDecorationPainter.cpp
+  tests/Painting/Text/TextDecorationPainter.cpp
   tests/Rendering/Replaced/RenderHTMLCanvas.cpp
   tests/Rendering/Replaced/RenderImage.cpp
   tests/Rendering/Selection/RenderSelection.cpp

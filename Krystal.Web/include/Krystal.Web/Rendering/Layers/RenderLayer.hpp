@@ -66,11 +66,11 @@
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Layers/ClipRect.hpp"
 #include "Krystal.Web/Rendering/Layers/LayerFragment.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
 namespace krys::web::css

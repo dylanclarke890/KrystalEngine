@@ -28,9 +28,9 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
-#include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Web/Painting/Text/MarkedText.hpp"
+#include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPaintStyle.hpp"
 
 namespace krys::web::css
 {
@@ -39,9 +39,6 @@ namespace krys::web::css
 
 namespace krys::web
 {
-  struct PaintInfo;
-  class RenderText;
-
   /// @brief A marked text with how it's painted.
   struct StyledMarkedText final : MarkedText
   {
@@ -66,13 +63,6 @@ namespace krys::web
     }
 
     /// @brief @p textsToSubdivide split so they don't partly overlap, each with the style of the frontmost
-    /// marked text covering it.
-    KRYS_NODISCARD static List<StyledMarkedText> SubdivideAndResolve(const List<MarkedText> &textsToSubdivide,
-                                                                     const RenderText &renderer,
-                                                                     bool isFirstLine,
-                                                                     const PaintInfo &paintInfo);
-
-    /// @brief @p textsToSubdivide split so they don't partly overlap, each with the style of the frontmost
     /// marked text covering it: @p resolve gives a marked text's style over the one under it, which is
     /// @p baseStyle where nothing else covers it.
     KRYS_NODISCARD static List<StyledMarkedText>
@@ -92,11 +82,5 @@ namespace krys::web
 
     KRYS_NODISCARD static List<StyledMarkedText>
       CoalesceAdjacentWithEqualDecorations(const List<StyledMarkedText> &markedTexts);
-
-    /// @brief How @p renderer's text is painted where it isn't marked.
-    KRYS_NODISCARD static Style ComputeStyleForUnmarkedMarkedText(const RenderText &renderer,
-                                                                  const css::ComputedStyle &lineStyle,
-                                                                  bool isFirstLine,
-                                                                  const PaintInfo &paintInfo) noexcept;
   };
 }

@@ -23,16 +23,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Inline/Computed/TextEdge.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
-#include "Krystal.Web/Infra/TagName.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
-#include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web
 {
@@ -43,163 +37,6 @@ namespace krys::web
       const css::ComputedStyle &LineStyle;
       Maybe<TextUnderlinePositionUnder> TextUnderlinePositionUnder;
     };
-
-    KRYS_NODISCARD bool IsAncestorAndWithinBlock(const RenderInline &ancestor,
-                                                 const RenderObject *child) noexcept
-    {
-      const RenderObject *object = child;
-      while (object && (!object->IsRenderBlock() || object->IsInline()))
-      {
-        if (object == &ancestor)
-        {
-          return true;
-        }
-        object = object->Parent();
-      }
-      return false;
-    }
-
-    KRYS_NODISCARD float
-      MinLogicalTopForTextDecorationLineUnder(const inline_iterator::LineBoxIterator &lineBox,
-                                              float textRunLogicalTop,
-                                              const RenderElement &decoratingBoxRendererForUnderline) noexcept
-    {
-      auto minLogicalTop = textRunLogicalTop;
-      for (auto run = lineBox->LineLeftmostLeafBox(); run; run.TraverseLineRightwardOnLine())
-      {
-        if (run->Renderer().IsOutOfFlowPositioned())
-        {
-          continue; // Positioned placeholders don't affect calculations.
-        }
-
-        if (!run->Style().TextDecorationLineInEffect().HasUnderline())
-        {
-          continue; // If the text decoration isn't in effect on the child, then it must be outside of
-                    // |decoratingBoxRendererForUnderline|'s hierarchy.
-        }
-
-        if (auto *renderInline = DynamicDowncast<RenderInline>(decoratingBoxRendererForUnderline);
-            renderInline && !IsAncestorAndWithinBlock(*renderInline, &run->Renderer()))
-        {
-          continue;
-        }
-
-        if (run->IsText()
-            || run->Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
-        {
-          minLogicalTop = std::min<float>(minLogicalTop, run->LogicalTop());
-        }
-      }
-      return minLogicalTop;
-    }
-
-    KRYS_NODISCARD float MaxLogicalBottomForTextDecorationLineUnder(
-      const inline_iterator::LineBoxIterator &lineBox, float textRunLogicalBottom,
-      const RenderElement &decoratingBoxRendererForUnderline) noexcept
-    {
-      auto maxLogicalBottom = textRunLogicalBottom;
-      for (auto run = lineBox->LineLeftmostLeafBox(); run; run.TraverseLineRightwardOnLine())
-      {
-        if (run->Renderer().IsOutOfFlowPositioned())
-        {
-          continue; // Positioned placeholders don't affect calculations.
-        }
-
-        if (!run->Style().TextDecorationLineInEffect().HasUnderline())
-        {
-          continue; // If the text decoration isn't in effect on the child, then it must be outside of
-                    // |decoratingBoxRendererForUnderline|'s hierarchy.
-        }
-
-        if (auto *renderInline = DynamicDowncast<RenderInline>(decoratingBoxRendererForUnderline);
-            renderInline && !IsAncestorAndWithinBlock(*renderInline, &run->Renderer()))
-        {
-          continue;
-        }
-
-        if (run->IsText()
-            || run->Style().TextDecorationSkipInk() == css::computed::TextDecorationSkipInk::None)
-        {
-          maxLogicalBottom = std::max<float>(maxLogicalBottom, run->LogicalBottom());
-        }
-      }
-      return maxLogicalBottom;
-    }
-
-    KRYS_NODISCARD const RenderElement *
-      EnclosingRendererWithTextDecoration(const RenderText &renderer) noexcept
-    {
-      for (auto *ancestor = renderer.Parent(); ancestor; ancestor = ancestor->Parent())
-      {
-        if (ancestor->IsRenderBlock())
-        {
-          return ancestor;
-        }
-
-        if (!ancestor->IsRenderInline())
-        {
-          // We should always find either the block container or an inline box ancestor inbetween.
-          return nullptr;
-        }
-
-        auto isDecoratingInlineBox = [&]
-        {
-          auto *element = DynamicDowncast<HTMLElement>(ancestor->GetElement());
-          if (element
-              && (Is<HTMLAnchorElement>(*element) || element->TagQualifiedName().TagName() == TagName::font))
-          {
-            // <font> and <a> are always considered decorating boxes.
-            return true;
-          }
-          return ancestor->Style().TextDecorationLine().HasUnderline();
-        };
-        if (isDecoratingInlineBox())
-        {
-          return ancestor;
-        }
-      }
-
-      return nullptr;
-    }
-
-    KRYS_NODISCARD float BoxOffsetFromBottomMost(const inline_iterator::LineBoxIterator &lineBox,
-                                                 const RenderElement &decoratingInlineBoxRenderer,
-                                                 float boxLogicalTop, float boxLogicalBottom) noexcept
-    {
-      if (decoratingInlineBoxRenderer.GetWritingMode().IsLineInverted())
-      {
-        return boxLogicalTop
-               - MinLogicalTopForTextDecorationLineUnder(lineBox, boxLogicalTop, decoratingInlineBoxRenderer);
-      }
-      return MaxLogicalBottomForTextDecorationLineUnder(lineBox, boxLogicalBottom,
-                                                        decoratingInlineBoxRenderer)
-             - boxLogicalBottom;
-    }
-
-    KRYS_NODISCARD float TextRunOffsetFromBottomMost(const inline_iterator::LineBoxIterator &lineBox,
-                                                     const RenderText &renderer, float textBoxLogicalTop,
-                                                     float textBoxLogicalBottom) noexcept
-    {
-      auto *decoratingBoxRendererForUnderline = EnclosingRendererWithTextDecoration(renderer);
-      if (!decoratingBoxRendererForUnderline)
-      {
-        return 0.f;
-      }
-
-      return BoxOffsetFromBottomMost(lineBox, *decoratingBoxRendererForUnderline, textBoxLogicalTop,
-                                     textBoxLogicalBottom);
-    }
-
-    KRYS_NODISCARD float InlineBoxContentBoxHeight(const inline_iterator::InlineBox &inlineBox) noexcept
-    {
-      auto contentBoxHeight = inlineBox.LogicalHeight();
-      if (!inlineBox.IsRootInlineBox())
-      {
-        contentBoxHeight -=
-          (inlineBox.Renderer().BorderAndPaddingBefore() + inlineBox.Renderer().BorderAndPaddingAfter());
-      }
-      return contentBoxHeight;
-    }
 
     KRYS_NODISCARD float DefaultGap(const css::ComputedStyle &style) noexcept
     {
@@ -392,27 +229,6 @@ namespace krys::web
     return ComputedInkOverflowForDecorations(style, underlineOffset);
   }
 
-  GlyphOverflow InkOverflowForDecorations(const inline_iterator::LineBoxIterator &lineBox,
-                                          const RenderText &renderer, float textBoxLogicalTop,
-                                          float textBoxLogicalBottom) noexcept
-  {
-    auto &style = lineBox->IsFirst() ? renderer.FirstLineStyle() : renderer.Style();
-    auto textUnderlinePositionUnder = Maybe<TextUnderlinePositionUnder> {};
-
-    if (IsAlignedForUnder(style))
-    {
-      auto textRunOffset =
-        TextRunOffsetFromBottomMost(lineBox, renderer, textBoxLogicalTop, textBoxLogicalBottom);
-      textUnderlinePositionUnder =
-        TextUnderlinePositionUnder {textBoxLogicalBottom - textBoxLogicalTop, textRunOffset};
-    }
-
-    auto underlineOffset = style.TextDecorationLineInEffect().HasUnderline()
-                             ? Maybe<float>(ComputedUnderlineOffset({style, textUnderlinePositionUnder}))
-                             : null;
-    return ComputedInkOverflowForDecorations(style, underlineOffset);
-  }
-
   GlyphOverflow InkOverflowForDecorations(const css::ComputedStyle &style) noexcept
   {
     auto underlineOffset = style.TextDecorationLineInEffect().HasUnderline()
@@ -459,19 +275,6 @@ namespace krys::web
     return 0.f;
   }
 
-  float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                          const css::ComputedStyle &style) noexcept
-  {
-    if (!IsAlignedForUnder(style))
-    {
-      return UnderlineOffsetForDecoratingBox(style, 0.f, 0.f, inlineBox.IsRootInlineBox());
-    }
-    auto textRunOffset = BoxOffsetFromBottomMost(inlineBox.GetLineBox(), inlineBox.Renderer(),
-                                                 inlineBox.LogicalTop(), inlineBox.LogicalBottom());
-    return UnderlineOffsetForDecoratingBox(style, InlineBoxContentBoxHeight(inlineBox), textRunOffset,
-                                           inlineBox.IsRootInlineBox());
-  }
-
   float UnderlineOffsetForDecoratingBox(const css::ComputedStyle &style, float contentBoxHeight,
                                         float offsetFromBottomMost, bool isRootInlineBox) noexcept
   {
@@ -480,16 +283,6 @@ namespace krys::web
                                  {style, TextUnderlinePositionUnder {contentBoxHeight, offsetFromBottomMost}})
                              : ComputedUnderlineOffset({style, {}});
     return underlineOffset - (!isRootInlineBox ? TextBoxEdgeAdjustmentForUnderline(style) : 0.f);
-  }
-
-  float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                         const css::ComputedStyle &style) noexcept
-  {
-    if (!style.GetWritingMode().IsVerticalTypographic())
-    {
-      return {};
-    }
-    return OverlineOffsetForDecoratingBox(style, InlineBoxContentBoxHeight(inlineBox));
   }
 
   float OverlineOffsetForDecoratingBox(const css::ComputedStyle &style, float contentBoxHeight) noexcept

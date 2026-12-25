@@ -22,10 +22,10 @@
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 
 namespace krys::web
 {

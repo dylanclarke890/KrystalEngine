@@ -35,14 +35,6 @@ namespace krys::web::css
 
 namespace krys::web
 {
-  class RenderText;
-
-  namespace inline_iterator
-  {
-    class InlineBox;
-    class LineBoxIterator;
-  }
-
   KRYS_NODISCARD inline float WavyOffsetFromDecoration() noexcept
   {
     return 1.f;
@@ -77,25 +69,9 @@ namespace krys::web
   KRYS_NODISCARD GlyphOverflow InkOverflowForDecorations(
     const css::ComputedStyle &style, TextUnderlinePositionUnder textUnderlinePositionUnder) noexcept;
 
-  /// @brief The ink overflow of the text decorations of @p renderer's text box from @p textBoxLogicalTop to
-  /// @p textBoxLogicalBottom on @p lineBox.
-  KRYS_NODISCARD GlyphOverflow InkOverflowForDecorations(const inline_iterator::LineBoxIterator &lineBox,
-                                                         const RenderText &renderer, float textBoxLogicalTop,
-                                                         float textBoxLogicalBottom) noexcept;
-
   /// @brief Whether underlines are aligned as for `text-underline-position: under` in a decorating box with
   /// @p decoratingBoxStyle.
   KRYS_NODISCARD bool IsAlignedForUnder(const css::ComputedStyle &decoratingBoxStyle) noexcept;
-
-  /// @brief How far below the top of @p inlineBox's content an underline of its decorations (with @p style)
-  /// is drawn.
-  KRYS_NODISCARD float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                                         const css::ComputedStyle &style) noexcept;
-
-  /// @brief How far below the top of @p inlineBox's content an overline of its decorations (with @p style) is
-  /// drawn: only moved in vertical typographic modes.
-  KRYS_NODISCARD float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
-                                                        const css::ComputedStyle &style) noexcept;
 
   /// @brief How far below the top of a decorating box's content an underline of its decorations (with
   /// @p style) is drawn, for a box without a renderer: @p contentBoxHeight is its content box's height and

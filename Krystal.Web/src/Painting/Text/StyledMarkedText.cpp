@@ -23,34 +23,17 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
-#include "Krystal.Web/CSS/Pseudo/PseudoElementRequest.hpp"
-#include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <algorithm>
 #include <utility>
 
 namespace krys::web
 {
-  static void ComputeStyleForPseudoElementStyle(StyledMarkedText::Style &style,
-                                                const css::ComputedStyle *pseudoElementStyle,
-                                                const PaintInfo &paintInfo) noexcept
-  {
-    if (!pseudoElementStyle)
-    {
-      return;
-    }
-    StyledMarkedText::ApplyHighlightPseudoElementStyle(style, *pseudoElementStyle, paintInfo.PaintBehavior);
-  }
-
   void StyledMarkedText::ApplyHighlightPseudoElementStyle(Style &style,
                                                           const css::ComputedStyle &pseudoElementStyleRef,
                                                           EnumSet<PaintBehavior> paintBehavior) noexcept
@@ -80,97 +63,6 @@ namespace krys::web
       style.TextDecorationStyles.Linethrough.DecorationColor = color;
       style.TextDecorationStyles.Linethrough.DecorationStyle = decorationStyle;
     }
-  }
-
-  KRYS_NODISCARD static StyledMarkedText ResolveStyleForMarkedText(const MarkedText &markedText,
-                                                                   const StyledMarkedText::Style &baseStyle,
-                                                                   const RenderText &renderer,
-                                                                   const css::ComputedStyle &lineStyle,
-                                                                   const PaintInfo &paintInfo) noexcept
-  {
-    auto style = baseStyle;
-    switch (markedText.MarkedType)
-    {
-      // NOLINTNEXTLINE(bugprone-branch-clone): the grammar and spelling cases have their own note.
-      // NOLINTNEXTLINE(bugprone-branch-clone): the grammar and spelling cases have their own note.
-      // NOLINTNEXTLINE(bugprone-branch-clone): the grammar and spelling cases have their own note.
-      case MarkedText::Type::Correction:
-      case MarkedText::Type::DictationAlternatives:
-      case MarkedText::Type::Unmarked:              break;
-      case MarkedText::Type::GrammarError:
-      case MarkedText::Type::SpellingError:
-        // (::grammar-error and ::spelling-error never apply, as there are no document markers; see
-        // DIFFERENCES.md.)
-        break;
-      case MarkedText::Type::Highlight:
-      {
-        auto renderStyle = renderer.Parent()->GetUncachedPseudoStyle(
-          css::PseudoElementRequest(css::PseudoElementType::Highlight, markedText.HighlightName),
-          &renderer.Style());
-        ComputeStyleForPseudoElementStyle(style, renderStyle.get(), paintInfo);
-        break;
-      }
-      case MarkedText::Type::FragmentHighlight:
-      {
-        if (auto *renderStyle = renderer.TargetTextPseudoStyle())
-        {
-          ComputeStyleForPseudoElementStyle(style, renderStyle, paintInfo);
-          break;
-        }
-
-        style.BackgroundColor =
-          RenderTheme::Singleton().AnnotationHighlightBackgroundColor(css::ColorOption::UseSystemAppearance);
-        style.TextStyles.FillColor =
-          RenderTheme::Singleton().AnnotationHighlightForegroundColor(css::ColorOption::UseSystemAppearance);
-        break;
-      }
-      case MarkedText::Type::TextExtractionHighlight:
-        // FIXME: This just uses the same color as annotation highlights for now, but we may eventually
-        // require a different appearance.
-        style.BackgroundColor =
-          RenderTheme::Singleton().AnnotationHighlightBackgroundColor(css::ColorOption::UseSystemAppearance);
-        style.TextStyles.FillColor =
-          RenderTheme::Singleton().AnnotationHighlightForegroundColor(css::ColorOption::UseSystemAppearance);
-        break;
-      case MarkedText::Type::TextMatch:
-        // Text matches always use the light system appearance.
-        style.BackgroundColor =
-          RenderTheme::Singleton().TextSearchHighlightColor(css::ColorOption::UseSystemAppearance);
-        break;
-      case MarkedText::Type::DraggedContent:     style.Alpha = 0.25; break;
-      case MarkedText::Type::TransparentContent: style.Alpha = 0.0; break;
-      case MarkedText::Type::Selection:
-      {
-        style.TextStyles =
-          ComputeTextSelectionPaintStyle(style.TextStyles, renderer, lineStyle, paintInfo, style.TextShadow);
-
-        Colour selectionBackgroundColor = renderer.SelectionBackgroundColor();
-        style.BackgroundColor = selectionBackgroundColor;
-        if (selectionBackgroundColor.IsValid() && selectionBackgroundColor.IsVisible()
-            && style.TextStyles.FillColor == selectionBackgroundColor)
-        {
-          style.BackgroundColor = selectionBackgroundColor.InvertedColourWithAlpha(1.0);
-        }
-        break;
-      }
-    }
-    StyledMarkedText styledMarkedText = markedText;
-    styledMarkedText.MarkedStyle = krys::move(style);
-    return styledMarkedText;
-  }
-
-  StyledMarkedText::Style
-    StyledMarkedText::ComputeStyleForUnmarkedMarkedText(const RenderText &renderer,
-                                                        const css::ComputedStyle &lineStyle, bool isFirstLine,
-                                                        const PaintInfo &paintInfo) noexcept
-  {
-    StyledMarkedText::Style markedStyle;
-    markedStyle.TextDecorationStyles = TextDecorationPainter::StylesForRenderer(
-      renderer, lineStyle.TextDecorationLineInEffect(), isFirstLine, paintInfo.PaintBehavior);
-    markedStyle.TextStyles = ComputeTextPaintStyle(renderer, lineStyle, paintInfo);
-    markedStyle.TextShadow = paintInfo.ForceTextColor() ? css::computed::TextShadow {css::keywords::None {}}
-                                                        : lineStyle.TextShadow();
-    return markedStyle;
   }
 
   KRYS_NODISCARD static TextDecorationPainter::Styles
@@ -297,21 +189,6 @@ namespace krys::web
       }
       ++index;
     }
-  }
-
-  List<StyledMarkedText> StyledMarkedText::SubdivideAndResolve(const List<MarkedText> &textsToSubdivide,
-                                                               const RenderText &renderer, bool isFirstLine,
-                                                               const PaintInfo &paintInfo)
-  {
-    if (textsToSubdivide.empty())
-    {
-      return {};
-    }
-    auto &lineStyle = isFirstLine ? renderer.FirstLineStyle() : renderer.Style();
-    auto baseStyle = ComputeStyleForUnmarkedMarkedText(renderer, lineStyle, isFirstLine, paintInfo);
-    return SubdivideAndResolve(
-      textsToSubdivide, baseStyle, [&](const MarkedText &markedText, const Style &style)
-      { return ResolveStyleForMarkedText(markedText, style, renderer, lineStyle, paintInfo).MarkedStyle; });
   }
 
   List<StyledMarkedText>

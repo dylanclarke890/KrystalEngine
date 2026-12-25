@@ -22,9 +22,9 @@
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include <algorithm>

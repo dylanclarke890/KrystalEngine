@@ -23,20 +23,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
-#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGModelObject.hpp"
+#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 
 namespace krys::web
 {
-  TransformOperationData::TransformOperationData(RectF boundingBox, const RenderElement *renderer) noexcept
-      : BoundingBox(boundingBox)
-  {
-    if (renderer)
-    {
-      MotionPathData = MotionPath::MotionPathDataForRenderer(*renderer);
-      IsSVGRenderer = Is<LegacyRenderSVGModelObject>(*renderer);
-      Zoom = renderer->Style().UsedZoomForLength();
-    }
-  }
+  class RenderElement;
+
+  /// @brief What a transform or motion path needs to know about @p renderer's box, @p boundingBox: its motion
+  /// path data, whether it's an SVG renderer and its zoom. Just the box if there's no renderer.
+  KRYS_NODISCARD TransformOperationData TransformDataForRenderer(RectF boundingBox,
+                                                                 const RenderElement *renderer) noexcept;
 }

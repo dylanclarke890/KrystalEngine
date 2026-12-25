@@ -6,7 +6,7 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
 #include <cmath>
 
 namespace krys::web::layout

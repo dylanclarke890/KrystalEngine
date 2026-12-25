@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
+﻿#include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 

@@ -11,8 +11,8 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 
 namespace krys::web::painting
 {

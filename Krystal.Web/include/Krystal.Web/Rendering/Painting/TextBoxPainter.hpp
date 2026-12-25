@@ -34,8 +34,8 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineContentBoxPath.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
-#include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
+#include "Krystal.Web/Painting/Text/MarkedText.hpp"
+#include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -99,11 +99,6 @@ namespace krys::web
     ~TextBoxPainter() noexcept;
 
     void Paint() noexcept;
-
-    /// @brief A shadow's offset turned into the line's coordinates under @p writingMode.
-    KRYS_NODISCARD static SizeF
-      RotateShadowOffset(const css::SpaceSeparated<css::XAndY<css::computed::Length<css::All>>> &offset,
-                         WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept;
 
   protected:
     KRYS_NODISCARD const inline_iterator::InlineContentBoxPath &TextBox() const noexcept

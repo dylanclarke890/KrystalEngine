@@ -5,9 +5,10 @@
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
@@ -133,7 +134,7 @@ namespace krys::web
       return _supplementalTransform ? *_supplementalTransform : AffineTransform {};
     }
     return AnimatedLocalTransform(renderer->Style(),
-                                  TransformOperationData(renderer->TransformReferenceBoxRect(), renderer));
+                                  TransformDataForRenderer(renderer->TransformReferenceBoxRect(), renderer));
   }
 
   AffineTransform

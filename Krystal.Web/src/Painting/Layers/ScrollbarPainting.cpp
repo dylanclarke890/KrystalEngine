@@ -28,9 +28,9 @@
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 #include <algorithm>

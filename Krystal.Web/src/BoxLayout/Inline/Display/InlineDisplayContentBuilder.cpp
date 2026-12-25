@@ -42,7 +42,7 @@
 #include "Krystal.Web/CSS/Text/Used/HyphenateCharacter.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 
 #include <algorithm>
 #include <ranges>

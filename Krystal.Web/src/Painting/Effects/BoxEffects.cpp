@@ -13,8 +13,8 @@
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
 
 #include <algorithm>
 #include <ranges>

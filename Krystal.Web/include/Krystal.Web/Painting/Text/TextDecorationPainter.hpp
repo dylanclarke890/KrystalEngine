@@ -28,8 +28,8 @@
 #include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextDecorationLine.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::css
@@ -41,7 +41,6 @@ namespace krys::web
 {
   class FontCascade;
   class GraphicsContext;
-  class RenderObject;
   struct TextRun;
 
   /// @brief Paints text decorations (underlines, overlines and line-throughs) and their shadows: underlines
@@ -110,17 +109,6 @@ namespace krys::web
     /// @brief The colour decorations are painted in with @p style.
     KRYS_NODISCARD static Colour DecorationColor(const css::ComputedStyle &style,
                                                  EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
-
-    /// @brief The colour and style of each of @p requestedDecorations as they apply to @p renderer: from it
-    /// and the ancestors they propagate from.
-    /// @param firstLineStyle Whether the renderer is on the first line, so ancestors' first line styles
-    /// override their styles.
-    /// FIXME: Decorations from highlight pseudo-elements' styles come with marked text. (There are no
-    /// spelling and grammar errors; see DIFFERENCES.md.)
-    KRYS_NODISCARD static Styles StylesForRenderer(const RenderObject &renderer,
-                                                   css::computed::TextDecorationLine requestedDecorations,
-                                                   bool firstLineStyle = false,
-                                                   EnumSet<PaintBehavior> paintBehavior = {}) noexcept;
 
     /// @brief The decorations @p style has a colour for.
     KRYS_NODISCARD static css::computed::TextDecorationLine

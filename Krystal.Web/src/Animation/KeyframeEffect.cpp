@@ -72,10 +72,11 @@
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -2997,7 +2998,7 @@ namespace krys::web
     }
 
     auto rendererBox = SnapRectToDevicePixels(box->BorderBoxRect(), box->GetDocument().DeviceScaleFactor());
-    TransformOperationData transformOperationData(rendererBox, box);
+    auto transformOperationData = TransformDataForRenderer(rendererBox, box);
     LayoutRect cumulativeBounds;
 
     const auto *unanimatedStyle = [&]() -> const css::ComputedStyle *

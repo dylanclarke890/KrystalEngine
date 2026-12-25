@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright (C) 2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2014-2025 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,33 +25,27 @@
 
 #pragma once
 
-#include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
+#include "Krystal.Core/Attributes.hpp"
+
+namespace krys::web::css
+{
+  class ComputedStyle;
+}
+
+namespace krys::web::inline_iterator
+{
+  class InlineBox;
+}
 
 namespace krys::web
 {
-  class RenderElement;
+  /// @brief How far below the top of @p inlineBox's content an underline of its decorations (with @p style)
+  /// is drawn.
+  KRYS_NODISCARD float UnderlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
+                                                         const css::ComputedStyle &style) noexcept;
 
-  /// @brief What a transform or motion path needs to know about the box it applies to.
-  struct TransformOperationData
-  {
-    RectF BoundingBox;
-    Maybe<web::MotionPathData> MotionPathData;
-    bool IsSVGRenderer {false};
-
-    /// @brief The zoom the box's lengths are used at.
-    css::ZoomFactor Zoom {1.0f, 1.0f};
-
-    explicit TransformOperationData(RectF boundingBox,
-                                    Maybe<web::MotionPathData> motionPathData = std::nullopt,
-                                    bool isSVGRenderer = false) noexcept
-        : BoundingBox(boundingBox), MotionPathData(motionPathData), IsSVGRenderer(isSVGRenderer)
-    {
-    }
-
-    /// @brief The data for @p renderer's box, with its motion path data, whether it's an SVG renderer and its
-    /// zoom.
-    TransformOperationData(RectF boundingBox, const RenderElement *renderer) noexcept;
-  };
+  /// @brief How far below the top of @p inlineBox's content an overline of its decorations (with @p style) is
+  /// drawn: only moved in vertical typographic modes.
+  KRYS_NODISCARD float OverlineOffsetForTextBoxPainting(const inline_iterator::InlineBox &inlineBox,
+                                                        const css::ComputedStyle &style) noexcept;
 }

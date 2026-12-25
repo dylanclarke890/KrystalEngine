@@ -20,7 +20,7 @@
 #include "Krystal.Web/Painting/SVG/SVGInkBounds.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include <algorithm>
 #include <cmath>

@@ -7,7 +7,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
-#include "Krystal.Web/Rendering/Painting/MarkedText.hpp"
+#include "Krystal.Web/Painting/Text/MarkedText.hpp"
 #include <algorithm>
 
 namespace krys::web

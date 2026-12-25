@@ -49,9 +49,9 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include <algorithm>
 #include <ranges>
 #include <utility>

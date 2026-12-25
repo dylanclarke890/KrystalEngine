@@ -24,14 +24,14 @@
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
 #include "Krystal.Web/Painting/Effects/FilterPainter.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/FlowPainting.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 
 #include <algorithm>
 #include <ranges>

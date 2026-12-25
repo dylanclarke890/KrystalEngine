@@ -28,13 +28,13 @@
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
+#include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPaintStyle.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
-#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>

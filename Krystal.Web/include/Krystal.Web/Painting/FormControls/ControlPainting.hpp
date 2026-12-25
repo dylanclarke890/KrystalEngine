@@ -20,7 +20,7 @@
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
-#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 
 namespace krys::web::painting
 {

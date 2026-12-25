@@ -20,15 +20,14 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CombinedText.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
-#include "Krystal.Web/Rendering/RenderCombineText.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -49,7 +48,7 @@ namespace krys::web
     }
 
     const auto &zoomFactor = renderStyle.UsedZoomForLength();
-    auto shadowOffset = TextBoxPainter::RotateShadowOffset(
+    auto shadowOffset = RotateShadowOffset(
       shadow->Location, ignoreWritingMode ? WritingMode() : renderStyle.GetWritingMode(), zoomFactor);
     auto shadowRadius = shadow->Blur.ResolveZoom(zoomFactor);
     auto shadowColor = renderStyle.ColorResolvingCurrentColor(shadow->Color);
@@ -283,5 +282,30 @@ namespace krys::web
   {
     krys_debug_assert(start < end);
     PaintTextAndEmphasisMarksIfNeeded(textRun, boxRect, textOrigin, start, end, _style, _shadow);
+  }
+
+  SizeF RotateShadowOffset(const css::SpaceSeparated<css::XAndY<css::computed::Length<css::All>>> &offset,
+                           WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept
+  {
+    if (writingMode.IsHorizontal())
+    {
+      return {
+        offset->x().ResolveZoom(zoomFactor),
+        offset->y().ResolveZoom(zoomFactor),
+      };
+    }
+
+    if (writingMode.IsLineOverLeft())
+    { // sideways-lr
+      return {
+        -offset->y().ResolveZoom(zoomFactor),
+        offset->x().ResolveZoom(zoomFactor),
+      };
+    }
+
+    return {
+      offset->y().ResolveZoom(zoomFactor),
+      -offset->x().ResolveZoom(zoomFactor),
+    };
   }
 }

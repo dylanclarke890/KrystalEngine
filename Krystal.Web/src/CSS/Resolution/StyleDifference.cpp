@@ -31,7 +31,7 @@
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 
 namespace krys::web::css
 {

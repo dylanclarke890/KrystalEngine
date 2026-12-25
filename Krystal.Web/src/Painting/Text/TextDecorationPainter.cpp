@@ -20,15 +20,12 @@
  *
  */
 
-#include "Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp"
+#include "Krystal.Web/Painting/Text/TextDecorationPainter.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
-#include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
 
 namespace krys::web
 {
@@ -271,7 +268,7 @@ namespace krys::web
         auto shadowExtent = css::computed::PaintingExtent(shadow, zoomFactor);
         auto shadowRect = clipRect;
         shadowRect.Inflate(shadowExtent);
-        auto shadowOffset = TextBoxPainter::RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
+        auto shadowOffset = RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
         shadowRect.Move(shadowOffset);
         clipRect.Unite(shadowRect);
         extraOffset =
@@ -336,7 +333,7 @@ namespace krys::web
         }
         auto shadowColor = style.ColorResolvingCurrentColor(shadow.Color);
 
-        auto shadowOffset = TextBoxPainter::RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
+        auto shadowOffset = RotateShadowOffset(shadow.Location, _writingMode, zoomFactor);
         shadowOffset.Expand(0, -extraOffset);
         const float blur = shadow.Blur.ResolveZoom(zoomFactor);
         _context.SetDropShadow({.Offset = shadowOffset,
@@ -390,81 +387,6 @@ namespace krys::web
     }
   }
 
-  KRYS_NODISCARD static bool IsAnchor(const Node *node) noexcept
-  {
-    auto *element = DynamicDowncast<HTMLElement>(node);
-    return element && Is<HTMLAnchorElement>(*element);
-  }
-
-  static void CollectStylesForRenderer(TextDecorationPainter::Styles &result, const RenderObject &renderer,
-                                       css::computed::TextDecorationLine remainingDecorations,
-                                       bool firstLineStyle, EnumSet<PaintBehavior> paintBehavior) noexcept
-  {
-    using Flag = css::computed::TextDecorationLine::Flag;
-
-    auto extractDecorations =
-      [&](const css::ComputedStyle &style, css::computed::TextDecorationLine decorations)
-    {
-      if (!decorations.ContainsAny({Flag::Underline, Flag::Overline, Flag::LineThrough}))
-      {
-        return;
-      }
-
-      auto color = TextDecorationPainter::DecorationColor(style, paintBehavior);
-      auto decorationStyle = style.TextDecorationStyle();
-
-      if (decorations.HasUnderline())
-      {
-        remainingDecorations.Remove(Flag::Underline);
-        result.Underline.DecorationColor = color;
-        result.Underline.DecorationStyle = decorationStyle;
-      }
-      if (decorations.HasOverline())
-      {
-        remainingDecorations.Remove(Flag::Overline);
-        result.Overline.DecorationColor = color;
-        result.Overline.DecorationStyle = decorationStyle;
-      }
-      if (decorations.HasLineThrough())
-      {
-        remainingDecorations.Remove(Flag::LineThrough);
-        result.Linethrough.DecorationColor = color;
-        result.Linethrough.DecorationStyle = decorationStyle;
-      }
-    };
-
-    auto styleForRenderer = [&](const RenderObject &renderer) -> const css::ComputedStyle &
-    {
-      return firstLineStyle ? renderer.FirstLineStyle() : renderer.Style();
-    };
-
-    const RenderObject *current = &renderer;
-    do
-    {
-      const auto &style = styleForRenderer(*current);
-      extractDecorations(style, style.TextDecorationLine());
-
-      if (current->Style().Display() == css::computed::Display::RubyAnnotation)
-      {
-        return;
-      }
-
-      current = current->Parent();
-
-      if (remainingDecorations.IsNone())
-      {
-        break;
-      }
-
-    } while (current && !IsAnchor(current->GetNode()));
-
-    // If we bailed out, use the element we bailed out at (typically a <font> or <a> element).
-    if (!remainingDecorations.IsNone() && current)
-    {
-      extractDecorations(styleForRenderer(*current), remainingDecorations);
-    }
-  }
-
   Colour TextDecorationPainter::DecorationColor(const css::ComputedStyle &style,
                                                 EnumSet<PaintBehavior> paintBehavior) noexcept
   {
@@ -479,24 +401,6 @@ namespace krys::web
     }
 
     return style.ColorResolvingCurrentColor(css::PropertyId::TextDecorationColor);
-  }
-
-  TextDecorationPainter::Styles TextDecorationPainter::StylesForRenderer(
-    const RenderObject &renderer, css::computed::TextDecorationLine requestedDecorations, bool firstLineStyle,
-    EnumSet<PaintBehavior> paintBehavior) noexcept
-  {
-    if (requestedDecorations.IsNone())
-    {
-      return {};
-    }
-
-    Styles result;
-    CollectStylesForRenderer(result, renderer, requestedDecorations, false, paintBehavior);
-    if (firstLineStyle)
-    {
-      CollectStylesForRenderer(result, renderer, requestedDecorations, true, paintBehavior);
-    }
-    return result;
   }
 
   css::computed::TextDecorationLine TextDecorationPainter::TextDecorationsInEffectForStyle(

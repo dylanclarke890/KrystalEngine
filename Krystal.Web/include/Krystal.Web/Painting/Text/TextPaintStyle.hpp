@@ -42,8 +42,6 @@ namespace krys::web
   constexpr float DefaultMiterLimit = 4;
 
   class GraphicsContext;
-  struct PaintInfo;
-  class RenderText;
 
   /// @brief The colours and stroke text is painted with.
   struct TextPaintStyle
@@ -68,17 +66,6 @@ namespace krys::web
   /// @brief Whether @p textColor reads against @p backgroundColor (a contrast ratio of 4.5:1 or more).
   KRYS_NODISCARD bool TextColorIsLegibleAgainstBackgroundColor(const Colour &textColor,
                                                                const Colour &backgroundColor) noexcept;
-
-  /// @brief How @p renderer's text is painted on a line styled @p lineStyle.
-  KRYS_NODISCARD TextPaintStyle ComputeTextPaintStyle(const RenderText &renderer,
-                                                      const css::ComputedStyle &lineStyle,
-                                                      const PaintInfo &paintInfo) noexcept;
-
-  /// @brief How the selected part of @p renderer's text is painted: @p textPaintStyle with the selection's
-  /// colours, stroke and (into @p selectionShadow) shadow.
-  KRYS_NODISCARD TextPaintStyle ComputeTextSelectionPaintStyle(
-    const TextPaintStyle &textPaintStyle, const RenderText &renderer, const css::ComputedStyle &lineStyle,
-    const PaintInfo &paintInfo, css::computed::TextShadow &selectionShadow) noexcept;
 
   enum FillColorType
   {

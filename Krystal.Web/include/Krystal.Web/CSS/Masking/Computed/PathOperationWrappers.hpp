@@ -32,7 +32,7 @@
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Masking/Specified/Types/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
-#include "Krystal.Web/Rendering/PathOperation.hpp"
+#include "Krystal.Web/Painting/Effects/PathOperation.hpp"
 
 namespace krys::web::css::computed
 {

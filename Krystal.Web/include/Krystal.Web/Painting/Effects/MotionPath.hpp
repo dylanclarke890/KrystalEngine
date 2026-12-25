@@ -37,7 +37,6 @@ namespace krys::web
   class BoxPathOperation;
   class Path;
   class RayPathOperation;
-  class RenderElement;
   class ShapePathOperation;
   struct TransformOperationData;
 
@@ -67,11 +66,6 @@ namespace krys::web
     KRYS_NODISCARD static MotionPathData
       MotionPathDataInContainingBlock(const css::ComputedStyle &style, const RoundedRect &containingBlockRect,
                                       PointF offset) noexcept;
-
-    /// @brief Where @p renderer sits relative to the containing block its `offset-path` is resolved against,
-    /// or nothing if it has no path that needs it (none, a `path()`, or a renderer without a layer model).
-    KRYS_NODISCARD static Maybe<MotionPathData>
-      MotionPathDataForRenderer(const RenderElement &renderer) noexcept;
 
     KRYS_NODISCARD static bool
       NeedsUpdateAfterContainingBlockLayout(const css::computed::OffsetPath &) noexcept;

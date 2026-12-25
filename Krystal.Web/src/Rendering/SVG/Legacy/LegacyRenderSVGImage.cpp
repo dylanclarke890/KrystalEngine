@@ -35,11 +35,11 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/HitTesting/PointerEventsHitRules.hpp"
 #include "Krystal.Web/Rendering/LayoutRepainter.hpp"
-#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
@@ -266,9 +266,8 @@ namespace krys::web
     ImageElement().PreserveAspectRatio().FitImage(destRect, srcRect);
 
     // FIXME: The HDR content and dynamic range limit options, once there are any.
-    ImagePaintingOptions options = {
-      GetImageOrientation(),
-      ImageQualityController::ChooseInterpolationQualityForSVG(paintInfo.Context(), *this, *image)};
+    ImagePaintingOptions options = {GetImageOrientation(),
+                                    ImageQualityController::InterpolationQualityFor(*image, Style())};
 
     auto &context = paintInfo.Context();
     (void)context.DrawImage(*image, destRect, srcRect, options);

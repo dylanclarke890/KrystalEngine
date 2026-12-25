@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
+﻿#include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Image.Tests/TestImages.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
@@ -32,7 +32,7 @@ namespace krys::web::tests
       REQUIRE(renderer);
       auto *image = renderer->GetCachedImage()->ImageForRenderer(renderer);
       REQUIRE(image);
-      CHECK(ImageQualityController::ChooseInterpolationQualityForSVG(recorder, *renderer, *image)
+      CHECK(ImageQualityController::InterpolationQualityFor(*image, renderer->Style())
             == renderer->ChooseInterpolationQuality(recorder, *image, nullptr, LayoutSize(6, 4)));
       return renderer->ChooseInterpolationQuality(recorder, *image, nullptr, LayoutSize(6, 4));
     };

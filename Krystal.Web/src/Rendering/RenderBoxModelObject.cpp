@@ -42,10 +42,10 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
-#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -1377,11 +1377,11 @@ namespace krys::web
     Paint(maskInfo, scrolledPaintRect.Location() - localOffset);
   }
 
-  InterpolationQuality RenderBoxModelObject::ChooseInterpolationQuality(GraphicsContext &context,
-                                                                        Image &image, const void *,
+  InterpolationQuality RenderBoxModelObject::ChooseInterpolationQuality(GraphicsContext &, Image &image,
+                                                                        const void *,
                                                                         const LayoutSize &) const noexcept
   {
-    return ImageQualityController::ChooseInterpolationQuality(context, *this, image);
+    return ImageQualityController::InterpolationQualityFor(image, Style());
   }
 
   bool RenderBoxModelObject::BorderObscuresBackgroundEdge(const SizeF &contextScale) const noexcept

@@ -23,22 +23,20 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Rendering/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Maths/Extras.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Paint/PathMeasure.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Motion/Computed/OffsetPath.hpp"
 #include "Krystal.Web/CSS/Motion/Computed/OffsetPosition.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/RayIntersection.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
-#include "Krystal.Web/Rendering/PathOperation.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Effects/PathOperation.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -46,32 +44,6 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD PointF MotionPathOffsetFromContainer(const RenderObject &renderer,
-                                                        const RenderBlock &container,
-                                                        const RectF &referenceRect) noexcept
-    {
-      auto offsetFromContainingBlock = renderer.OffsetFromContainer(container, LayoutPoint());
-      return PointF(PointF(offsetFromContainingBlock) - referenceRect.Location());
-    }
-
-    KRYS_NODISCARD RoundedRect
-      ContainingBlockRectForRenderer(const RenderObject &renderer, const RenderBlock &container,
-                                     const css::computed::OffsetPath &offsetPath) noexcept
-    {
-      if (auto box = offsetPath.TryBox())
-      {
-        auto referenceRect = container.ReferenceBoxRect(box->ReferenceBox());
-        auto borderShape = BorderShape::ShapeForBorderRect(container.Style(), LayoutRect(referenceRect));
-        return borderShape.DeprecatedPixelSnappedRoundedRect(container.GetDocument().DeviceScaleFactor());
-      }
-
-      auto referenceBox = offsetPath.SwitchOn([](const css::keywords::None &)
-                                              { return css::computed::GeometryBox::BoxMissing; },
-                                              [](const auto &path) { return path.ReferenceBox(); });
-      return RoundedRect {SnapRectToDevicePixelsIfNeeded(container.ReferenceBoxRect(referenceBox),
-                                                         Downcast<RenderLayerModelObject>(renderer))};
-    }
-
     KRYS_NODISCARD PointF NormalPositionForOffsetPath(const css::computed::OffsetPath &offsetPath,
                                                       const RectF &referenceRect) noexcept
     {
@@ -133,23 +105,6 @@ namespace krys::web
           : startingPositionForOffsetPosition(offsetPosition, referenceRect);
     }
     return data;
-  }
-
-  Maybe<MotionPathData> MotionPath::MotionPathDataForRenderer(const RenderElement &renderer) noexcept
-  {
-    const auto &offsetPath = renderer.Style().OffsetPath();
-    if (!Is<RenderLayerModelObject>(renderer) || !NeedsContainingBlock(offsetPath))
-    {
-      return null;
-    }
-    auto *container = renderer.ContainingBlock();
-    if (!container)
-    {
-      return null;
-    }
-    auto rect = ContainingBlockRectForRenderer(renderer, *container, offsetPath);
-    return MotionPathDataInContainingBlock(renderer.Style(), rect,
-                                           MotionPathOffsetFromContainer(renderer, *container, rect.Rect()));
   }
 
   KRYS_NODISCARD static PathMeasure MeasureAtDistance(const Path &path, float distanceValue) noexcept

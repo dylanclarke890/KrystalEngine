@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web::css::tests

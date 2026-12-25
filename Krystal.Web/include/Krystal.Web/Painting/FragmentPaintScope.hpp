@@ -6,8 +6,8 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
 
 namespace krys::web::dom
 {

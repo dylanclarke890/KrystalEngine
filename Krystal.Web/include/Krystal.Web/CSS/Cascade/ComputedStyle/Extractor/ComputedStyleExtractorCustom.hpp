@@ -59,9 +59,10 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -1706,7 +1707,8 @@ namespace krys::web::css
         builder,
         TransformResolver::ComputeTransform(
           state.Style,
-          TransformOperationData(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer), {}),
+          TransformDataForRenderer(state.Renderer->TransformReferenceBoxRect(state.Style), state.Renderer),
+          {}),
         state.Style);
       return;
     }

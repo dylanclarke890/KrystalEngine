@@ -33,9 +33,6 @@
 
 namespace krys::web
 {
-  class RenderText;
-  struct TextBoxSelectableRange;
-
   /// @brief A range of a text box's text painted in its own way (unmarked text, selection, document markers,
   /// highlights), by byte offsets into the box's text.
   /// FIXME: Collecting dragged content (`collectForDraggedAndTransparentContent`), once it's drawn
@@ -100,12 +97,5 @@ namespace krys::web
     /// `OverlapStrategy::Frontmost` only the one painted last.
     KRYS_NODISCARD static List<MarkedText> Subdivide(const List<MarkedText> &markedTexts,
                                                      OverlapStrategy overlapStrategy = OverlapStrategy::None);
-
-    /// @brief The parts of @p renderer's text box (@p selectableRange) its document's highlights cover: the
-    /// custom highlights styled by `::highlight()` (for @p phase), in priority order, then the text
-    /// fragments' highlights.
-    KRYS_NODISCARD static List<MarkedText> CollectForHighlights(const RenderText &renderer,
-                                                                const TextBoxSelectableRange &selectableRange,
-                                                                PaintPhase phase) noexcept;
   };
 }

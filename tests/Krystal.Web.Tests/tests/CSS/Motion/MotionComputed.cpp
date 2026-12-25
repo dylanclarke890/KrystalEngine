@@ -16,9 +16,9 @@
 #include "Krystal.Web/CSS/Values/Traits/Internals/OptionalLike.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
-#include "Krystal.Web/Rendering/PathOperation.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/PathOperation.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 
 namespace krys::web::css::tests
 {

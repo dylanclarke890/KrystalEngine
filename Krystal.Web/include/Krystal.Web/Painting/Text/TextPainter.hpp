@@ -27,7 +27,12 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/RotationDirection.hpp"
 #include "Krystal.Web/CSS/TextDecoration/Computed/TextShadow.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPaintStyle.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/Number.hpp"
+#include "Krystal.Web/CSS/Values/Generic/XAndY.hpp"
+#include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
+#include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
+#include "Krystal.Web/Painting/Text/TextPaintStyle.hpp"
+#include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::css
 {
@@ -143,4 +148,9 @@ namespace krys::web
   private:
     KRYS_NODISCARD bool ShadowIsCompletelyCoveredByText(bool textIsOpaque) const noexcept;
   };
+
+  /// @brief A shadow's offset turned into the line's coordinates under @p writingMode.
+  KRYS_NODISCARD SizeF
+    RotateShadowOffset(const css::SpaceSeparated<css::XAndY<css::computed::Length<css::All>>> &offset,
+                       WritingMode writingMode, const css::ZoomFactor &zoomFactor) noexcept;
 }
