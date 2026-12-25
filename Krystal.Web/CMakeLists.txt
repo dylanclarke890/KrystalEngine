@@ -3962,28 +3962,28 @@ set(KRYSTAL_WEB_PAGE_SOURCES
 )
 
 set(KRYSTAL_WEB_PAINTING_HEADERS
-  include/Krystal.Web/Painting/FilterPainter.hpp
-  include/Krystal.Web/Painting/FragmentHighlights.hpp
+  include/Krystal.Web/Painting/Effects/FilterPainter.hpp
+  include/Krystal.Web/Painting/Text/FragmentHighlights.hpp
   include/Krystal.Web/Painting/FragmentPainter.hpp
   include/Krystal.Web/Painting/FragmentPaintScope.hpp
-  include/Krystal.Web/Painting/ListBoxPainter.hpp
-  include/Krystal.Web/Painting/MathPainter.hpp
-  include/Krystal.Web/Painting/SVGBrush.hpp
-  include/Krystal.Web/Painting/SVGInkBounds.hpp
-  include/Krystal.Web/Painting/SVGPainter.hpp
-  include/Krystal.Web/Painting/SVGTextPainter.hpp
+  include/Krystal.Web/Painting/FormControls/ListBoxPainter.hpp
+  include/Krystal.Web/Painting/Math/MathPainter.hpp
+  include/Krystal.Web/Painting/SVG/SVGBrush.hpp
+  include/Krystal.Web/Painting/SVG/SVGInkBounds.hpp
+  include/Krystal.Web/Painting/SVG/SVGPainter.hpp
+  include/Krystal.Web/Painting/SVG/SVGTextPainter.hpp
 )
 
 set(KRYSTAL_WEB_PAINTING_SOURCES
-  src/Painting/FilterPainter.cpp
-  src/Painting/FragmentHighlights.cpp
+  src/Painting/Effects/FilterPainter.cpp
+  src/Painting/Text/FragmentHighlights.cpp
   src/Painting/FragmentPainter.cpp
-  src/Painting/ListBoxPainter.cpp
-  src/Painting/MathPainter.cpp
-  src/Painting/SVGBrush.cpp
-  src/Painting/SVGInkBounds.cpp
-  src/Painting/SVGPainter.cpp
-  src/Painting/SVGTextPainter.cpp
+  src/Painting/FormControls/ListBoxPainter.cpp
+  src/Painting/Math/MathPainter.cpp
+  src/Painting/SVG/SVGBrush.cpp
+  src/Painting/SVG/SVGInkBounds.cpp
+  src/Painting/SVG/SVGPainter.cpp
+  src/Painting/SVG/SVGTextPainter.cpp
 )
 
 set(KRYSTAL_WEB_PLATFORM_HEADERS

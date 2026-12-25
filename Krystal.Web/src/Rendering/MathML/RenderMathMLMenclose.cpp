@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Painting/MathPainter.hpp"
+#include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include <algorithm>
 #include <numbers>

@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Painting/MathPainter.hpp"
+﻿#include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/MathFragment.hpp"
 #include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"

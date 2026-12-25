@@ -1,11 +1,11 @@
-﻿#include "Krystal.Web/Painting/SVGInkBounds.hpp"
+﻿#include "Krystal.Web/Painting/SVG/SVGInkBounds.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
-#include "Krystal.Web/Painting/SVGPainter.hpp"
-#include "Krystal.Web/Painting/SVGTextPainter.hpp"
+#include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
+#include "Krystal.Web/Painting/SVG/SVGTextPainter.hpp"
 #include <algorithm>
 #include <numbers>
 

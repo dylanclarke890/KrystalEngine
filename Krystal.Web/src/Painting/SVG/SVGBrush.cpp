@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Painting/SVGBrush.hpp"
+﻿#include "Krystal.Web/Painting/SVG/SVGBrush.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -6,7 +6,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
-#include "Krystal.Web/Painting/SVGPainter.hpp"
+#include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 
 namespace krys::web::painting
 {

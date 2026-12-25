@@ -1,4 +1,4 @@
-﻿#include "Krystal.Web/Painting/FilterPainter.hpp"
+﻿#include "Krystal.Web/Painting/Effects/FilterPainter.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -11,8 +11,8 @@
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
-#include "Krystal.Web/Painting/SVGInkBounds.hpp"
-#include "Krystal.Web/Painting/SVGPainter.hpp"
+#include "Krystal.Web/Painting/SVG/SVGInkBounds.hpp"
+#include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 
 namespace krys::web::painting
