@@ -3632,83 +3632,83 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_LAYOUT_HEADERS
-  include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp
-  include/Krystal.Web/Layout/Fragments/BoxFragment.hpp
-  include/Krystal.Web/Layout/Fragments/MathFragment.hpp
-  include/Krystal.Web/Layout/Fragments/SVGFragment.hpp
-  include/Krystal.Web/Layout/Fragments/SVGResource.hpp
-  include/Krystal.Web/Layout/Fragments/SVGTextFragment.hpp
-  include/Krystal.Web/Layout/LayoutTree/BoxTree.hpp
-  include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
-  include/Krystal.Web/Layout/Floats/FloatShape.hpp
-  include/Krystal.Web/Layout/Floats/FloatingContext.hpp
-  include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/ColumnFlow.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/ColumnFragments.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/ListBoxLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/MenuListLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/TextControlLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/SVG/SVGLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/SVG/SVGTextLayout.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockLayout.hpp
+  include/Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/MathFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGResource.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp
+  include/Krystal.Web/BoxLayout/Tree/BoxTree.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatAvoider.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatingContext.hpp
+  include/Krystal.Web/BoxLayout/Floats/PlacedFloats.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockFormattingState.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp
+  include/Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp
+  include/Krystal.Web/BoxLayout/Math/MathLayout.hpp
+  include/Krystal.Web/BoxLayout/SVG/SVGLayout.hpp
+  include/Krystal.Web/BoxLayout/SVG/SVGTextLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexRect.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp
-  include/Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp
+  include/Krystal.Web/BoxLayout/FormattingConstraints.hpp
+  include/Krystal.Web/BoxLayout/FormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridTrackSizer.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/AbstractLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/AvailableLineWidthOverride.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContentBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayLine.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentBreaker.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentCache.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/TextChunkStarts.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentConstrainer.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineItemsBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLayoutState.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineQuirks.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/IntrinsicWidthHandler.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/LineLayoutResult.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/RangeBasedLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingState.hpp
+  include/Krystal.Web/BoxLayout/Inline/AbstractLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/AvailableLineWidthOverride.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContent.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContentBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLine.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentAligner.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentBreaker.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp
+  include/Krystal.Web/BoxLayout/Inline/TextChunkStarts.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentConstrainer.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingUtils.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItemsBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLayoutState.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLevelBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLine.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBoxBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBoxVerticalAligner.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineTypes.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineQuirks.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineRect.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineSoftLineBreakItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineTextItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/IntrinsicWidthHandler.hpp
+  include/Krystal.Web/BoxLayout/Inline/Invalidation/InlineDamage.hpp
+  include/Krystal.Web/BoxLayout/Inline/Invalidation/InlineInvalidation.hpp
+  include/Krystal.Web/BoxLayout/Inline/LineLayoutResult.hpp
+  include/Krystal.Web/BoxLayout/Inline/RangeBasedLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/Ruby/RubyFormattingContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextBreakingPositionCache.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextBreakingPositionContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp
+  include/Krystal.Web/BoxLayout/Inline/TextOnlySimpleLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/FormattingState.hpp
   include/Krystal.Web/Layout/LayoutOptions.hpp
   include/Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp
   include/Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp
@@ -3729,84 +3729,84 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp
   include/Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp
   include/Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp
-  include/Krystal.Web/Layout/LayoutState.hpp
-  include/Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutChildIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutContainingBlockChainIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutDescendantIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutGeometryRect.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/SVGTextBoxes.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutIterator.hpp
-  include/Krystal.Web/Layout/LayoutUnits.hpp
-  include/Krystal.Web/Layout/MarginTypes.hpp
+  include/Krystal.Web/BoxLayout/LayoutState.hpp
+  include/Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutChildIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutContainingBlockChainIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutDescendantIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutGeometryRect.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/SVGTextBoxes.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutIterator.hpp
+  include/Krystal.Web/BoxLayout/LayoutUnits.hpp
+  include/Krystal.Web/BoxLayout/MarginTypes.hpp
 )
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
-  src/Layout/FormattingContexts/Block/BlockLayout.cpp
-  src/Layout/FormattingContexts/Block/ColumnFlow.cpp
-  src/Layout/FormattingContexts/Block/ColumnFragments.cpp
-  src/Layout/FormattingContexts/Block/FileInputLayout.cpp
-  src/Layout/FormattingContexts/Block/ListBoxLayout.cpp
-  src/Layout/FormattingContexts/Block/MenuListLayout.cpp
-  src/Layout/FormattingContexts/Block/SliderLayout.cpp
-  src/Layout/FormattingContexts/Block/TextControlLayout.cpp
-  src/Layout/FormattingContexts/Math/MathLayout.cpp
-  src/Layout/FormattingContexts/SVG/SVGLayout.cpp
-  src/Layout/FormattingContexts/SVG/SVGTextLayout.cpp
-  src/Layout/Fragments/BoxFragment.cpp
-  src/Layout/Fragments/SVGTextFragment.cpp
-  src/Layout/LayoutTree/BoxTree.cpp
-  src/Layout/Floats/FloatAvoider.cpp
-  src/Layout/Floats/FloatShape.cpp
-  src/Layout/Floats/FloatingContext.cpp
-  src/Layout/Floats/PlacedFloats.cpp
-  src/Layout/FormattingContexts/Block/BlockFormattingState.cpp
+  src/BoxLayout/Block/BlockLayout.cpp
+  src/BoxLayout/Columns/ColumnFlow.cpp
+  src/BoxLayout/Columns/ColumnFragments.cpp
+  src/BoxLayout/FormControls/FileInputLayout.cpp
+  src/BoxLayout/FormControls/ListBoxLayout.cpp
+  src/BoxLayout/FormControls/MenuListLayout.cpp
+  src/BoxLayout/FormControls/SliderLayout.cpp
+  src/BoxLayout/FormControls/TextControlLayout.cpp
+  src/BoxLayout/Math/MathLayout.cpp
+  src/BoxLayout/SVG/SVGLayout.cpp
+  src/BoxLayout/SVG/SVGTextLayout.cpp
+  src/BoxLayout/Fragments/BoxFragment.cpp
+  src/BoxLayout/Fragments/SVGTextFragment.cpp
+  src/BoxLayout/Tree/BoxTree.cpp
+  src/BoxLayout/Floats/FloatAvoider.cpp
+  src/BoxLayout/Floats/FloatShape.cpp
+  src/BoxLayout/Floats/FloatingContext.cpp
+  src/BoxLayout/Floats/PlacedFloats.cpp
+  src/BoxLayout/Block/BlockFormattingState.cpp
   src/Layout/FormattingContexts/Flex/FlexFormattingContext.cpp
   src/Layout/FormattingContexts/Flex/FlexFormattingUtils.cpp
   src/Layout/FormattingContexts/Flex/FlexLayout.cpp
-  src/Layout/FormattingContexts/FormattingContext.cpp
+  src/BoxLayout/FormattingContext.cpp
   src/Layout/FormattingContexts/Grid/GridFormattingContext.cpp
   src/Layout/FormattingContexts/Grid/GridLayout.cpp
   src/Layout/FormattingContexts/Grid/GridLayoutUtils.cpp
-  src/Layout/FormattingContexts/Grid/GridTrackSizer.cpp
+  src/BoxLayout/Grid/GridTrackSizer.cpp
   src/Layout/FormattingContexts/Grid/ImplicitGrid.cpp
   src/Layout/FormattingContexts/Grid/PlacedGridItem.cpp
   src/Layout/FormattingContexts/Grid/TrackSizingAlgorithm.cpp
   src/Layout/FormattingContexts/Grid/UnplacedGridItem.cpp
-  src/Layout/FormattingContexts/Inline/AbstractLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayContentBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentAligner.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentBreaker.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentConstrainer.cpp
-  src/Layout/FormattingContexts/Inline/InlineFormattingContext.cpp
-  src/Layout/FormattingContexts/Inline/InlineFormattingUtils.cpp
-  src/Layout/FormattingContexts/Inline/InlineItem.cpp
-  src/Layout/FormattingContexts/Inline/InlineItemsBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineLevelBox.cpp
-  src/Layout/FormattingContexts/Inline/InlineLine.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBox.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineQuirks.cpp
-  src/Layout/FormattingContexts/Inline/InlineTextItem.cpp
-  src/Layout/FormattingContexts/Inline/IntrinsicWidthHandler.cpp
-  src/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.cpp
-  src/Layout/FormattingContexts/Inline/RangeBasedLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.cpp
-  src/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.cpp
-  src/Layout/FormattingContexts/Inline/Text/TextUtil.cpp
-  src/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.cpp
-  src/Layout/FormattingState.cpp
+  src/BoxLayout/Inline/AbstractLineBuilder.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayBox.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayContent.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayContentBuilder.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayLineBuilder.cpp
+  src/BoxLayout/Inline/InlineContentAligner.cpp
+  src/BoxLayout/Inline/InlineContentBreaker.cpp
+  src/BoxLayout/Inline/InlineContentConstrainer.cpp
+  src/BoxLayout/Inline/InlineFormattingContext.cpp
+  src/BoxLayout/Inline/InlineFormattingUtils.cpp
+  src/BoxLayout/Inline/InlineItem.cpp
+  src/BoxLayout/Inline/InlineItemsBuilder.cpp
+  src/BoxLayout/Inline/InlineLevelBox.cpp
+  src/BoxLayout/Inline/InlineLine.cpp
+  src/BoxLayout/Inline/InlineLineBox.cpp
+  src/BoxLayout/Inline/InlineLineBoxBuilder.cpp
+  src/BoxLayout/Inline/InlineLineBoxVerticalAligner.cpp
+  src/BoxLayout/Inline/InlineLineBuilder.cpp
+  src/BoxLayout/Inline/InlineQuirks.cpp
+  src/BoxLayout/Inline/InlineTextItem.cpp
+  src/BoxLayout/Inline/IntrinsicWidthHandler.cpp
+  src/BoxLayout/Inline/Invalidation/InlineInvalidation.cpp
+  src/BoxLayout/Inline/RangeBasedLineBuilder.cpp
+  src/BoxLayout/Inline/Ruby/RubyFormattingContext.cpp
+  src/BoxLayout/Inline/Text/TextBreakingPositionCache.cpp
+  src/BoxLayout/Inline/Text/TextUtil.cpp
+  src/BoxLayout/Inline/TextOnlySimpleLineBuilder.cpp
+  src/BoxLayout/FormattingState.cpp
   src/Layout/Integration/Flex/LayoutIntegrationFlexLayout.cpp
   src/Layout/Integration/Grid/LayoutIntegrationGridLayout.cpp
   src/Layout/Integration/Inline/InlineIteratorBox.cpp
@@ -3824,13 +3824,13 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/Integration/LayoutIntegrationBoxTreeUpdater.cpp
   src/Layout/Integration/LayoutIntegrationFormattingContextLayout.cpp
   src/Layout/Integration/LayoutIntegrationUtils.cpp
-  src/Layout/LayoutState.cpp
-  src/Layout/LayoutTree/LayoutBox.cpp
-  src/Layout/LayoutTree/LayoutBoxGeometry.cpp
-  src/Layout/LayoutTree/LayoutElementBox.cpp
-  src/Layout/LayoutTree/LayoutInitialContainingBlock.cpp
-  src/Layout/LayoutTree/LayoutInlineTextBox.cpp
-  src/Layout/LayoutTree/SVGTextBoxes.cpp
+  src/BoxLayout/LayoutState.cpp
+  src/BoxLayout/Tree/LayoutBox.cpp
+  src/BoxLayout/Tree/LayoutBoxGeometry.cpp
+  src/BoxLayout/Tree/LayoutElementBox.cpp
+  src/BoxLayout/Tree/LayoutInitialContainingBlock.cpp
+  src/BoxLayout/Tree/LayoutInlineTextBox.cpp
+  src/BoxLayout/Tree/SVGTextBoxes.cpp
 )
 
 set(KRYSTAL_WEB_LOADER_HEADERS

@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContentPainter.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"

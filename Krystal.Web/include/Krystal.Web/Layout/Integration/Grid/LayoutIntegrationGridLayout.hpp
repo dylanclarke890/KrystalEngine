@@ -29,7 +29,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 
 namespace krys::web::layout

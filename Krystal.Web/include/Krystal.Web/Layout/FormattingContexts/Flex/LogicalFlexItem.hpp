@@ -28,10 +28,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::layout

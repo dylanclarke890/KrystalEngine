@@ -28,10 +28,10 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Text/Bidi.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp"
 
 namespace krys::web::css

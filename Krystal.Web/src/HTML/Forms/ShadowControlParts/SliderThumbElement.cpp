@@ -31,6 +31,7 @@
 
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
@@ -48,7 +49,6 @@
 #include "Krystal.Web/Input/TouchEvents/Touch.hpp"
 #include "Krystal.Web/Input/TouchEvents/TouchEvent.hpp"
 #include "Krystal.Web/Input/TouchEvents/TouchList.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Block/SliderLayout.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"

@@ -30,10 +30,10 @@
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineLineTypes.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web

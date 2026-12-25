@@ -25,13 +25,13 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp"
 #include "Krystal.Core/Assert.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include <algorithm>
 
 namespace krys::web::layout

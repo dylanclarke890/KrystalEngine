@@ -1,10 +1,10 @@
 ﻿#include "Krystal.Web/Painting/SVGBrush.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
-#include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
-#include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 

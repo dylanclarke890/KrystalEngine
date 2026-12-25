@@ -1,4 +1,7 @@
 ﻿#include "Krystal.Web/Painting/FragmentHighlights.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
@@ -15,9 +18,6 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
-#include "Krystal.Web/Layout/Fragments/BoxFragment.hpp"
-#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <algorithm>

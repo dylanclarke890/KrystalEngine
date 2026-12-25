@@ -19,6 +19,7 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderFileUploadControl.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -28,7 +29,6 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Block/FileInputLayout.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"

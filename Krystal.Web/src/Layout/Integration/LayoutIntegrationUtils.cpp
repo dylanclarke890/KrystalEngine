@@ -24,9 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
 
 namespace krys::web::layout
 {

@@ -1,11 +1,11 @@
 ﻿#include "Krystal.Web/Painting/MathPainter.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/MathFragment.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Math/MathLayout.hpp"
-#include "Krystal.Web/Layout/Fragments/MathFragment.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMencloseElement.hpp"
 #include <numbers>
 

@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp"
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 
 namespace krys::web::layout
 {

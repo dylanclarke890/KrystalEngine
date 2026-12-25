@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Painting/SVGInkBounds.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
-#include "Krystal.Web/Layout/Fragments/SVGFragment.hpp"
-#include "Krystal.Web/Layout/Fragments/SVGResource.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Painting/SVGPainter.hpp"
 #include "Krystal.Web/Painting/SVGTextPainter.hpp"
 #include <algorithm>

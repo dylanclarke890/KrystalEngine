@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/TextRuns/StringTruncator.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
 

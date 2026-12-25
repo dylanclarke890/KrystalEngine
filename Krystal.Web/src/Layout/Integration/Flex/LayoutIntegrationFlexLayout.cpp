@@ -24,6 +24,10 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
@@ -34,10 +38,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"

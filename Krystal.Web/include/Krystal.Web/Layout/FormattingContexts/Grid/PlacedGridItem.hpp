@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/CSS/Box/Computed/Margin.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/MaximumSize.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/CSS/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 
 namespace krys::web::layout
 {

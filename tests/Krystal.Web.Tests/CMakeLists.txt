@@ -745,34 +745,34 @@ set(KRYSTAL_WEB_TESTS_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
-  include/Krystal.Web.Tests/Layout/LayoutTestUtils.hpp
-  include/Krystal.Web.Tests/Layout/SVGFixture.hpp
+  include/Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp
+  include/Krystal.Web.Tests/BoxLayout/SVGFixture.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
-  tests/Layout/FormattingContexts/Block/BlockLayout.cpp
-  tests/Layout/FormattingContexts/Block/ColumnFlow.cpp
-  tests/Layout/FormattingContexts/Block/ColumnLayout.cpp
-  tests/Layout/FormattingContexts/Block/FileInputLayout.cpp
-  tests/Layout/FormattingContexts/Block/SliderLayout.cpp
-  tests/Layout/FormattingContexts/Math/MathLayout.cpp
-  tests/Layout/FormattingContexts/SVG/SVGLayout.cpp
-  tests/Layout/FormattingContexts/SVG/SVGTextLayout.cpp
-  tests/Layout/Floats/FloatingContext.cpp
-  tests/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.cpp
-  tests/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.cpp
-  tests/Layout/FormattingContexts/Inline/Text/TextUtil.cpp
-  tests/Layout/FormattingContexts/Inline/InlineContentAligner.cpp
-  tests/Layout/FormattingContexts/Inline/InlineContentConstrainer.cpp
-  tests/Layout/FormattingContexts/Inline/InlineFormattingContext.cpp
-  tests/Layout/FormattingContexts/Inline/InlineItemsBuilder.cpp
+  tests/BoxLayout/Block/BlockLayout.cpp
+  tests/BoxLayout/Columns/ColumnFlow.cpp
+  tests/BoxLayout/Columns/ColumnLayout.cpp
+  tests/BoxLayout/FormControls/FileInputLayout.cpp
+  tests/BoxLayout/FormControls/SliderLayout.cpp
+  tests/BoxLayout/Math/MathLayout.cpp
+  tests/BoxLayout/SVG/SVGLayout.cpp
+  tests/BoxLayout/SVG/SVGTextLayout.cpp
+  tests/BoxLayout/Floats/FloatingContext.cpp
+  tests/BoxLayout/Inline/Invalidation/InlineInvalidation.cpp
+  tests/BoxLayout/Inline/Ruby/RubyFormattingContext.cpp
+  tests/BoxLayout/Inline/Text/TextUtil.cpp
+  tests/BoxLayout/Inline/InlineContentAligner.cpp
+  tests/BoxLayout/Inline/InlineContentConstrainer.cpp
+  tests/BoxLayout/Inline/InlineFormattingContext.cpp
+  tests/BoxLayout/Inline/InlineItemsBuilder.cpp
   tests/Layout/Integration/Inline/LayoutIntegrationLineLayout.cpp
   tests/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationBoxTreeUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationUtils.cpp
-  tests/Layout/LayoutTree/LayoutBoxGeometry.cpp
-  tests/Layout/LayoutState.cpp
-  tests/Layout/LayoutTestUtils.cpp
+  tests/BoxLayout/Tree/LayoutBoxGeometry.cpp
+  tests/BoxLayout/LayoutState.cpp
+  tests/BoxLayout/LayoutTestUtils.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_LOADER_HEADERS

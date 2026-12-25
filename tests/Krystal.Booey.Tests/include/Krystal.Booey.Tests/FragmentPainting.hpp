@@ -1,12 +1,12 @@
 ﻿#pragma once
 
 #include "Krystal.Booey.Tests/RepaintFixture.hpp"
+#include "Krystal.Web/BoxLayout/Block/BlockLayout.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
-#include "Krystal.Web/Layout/LayoutTree/BoxTree.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"

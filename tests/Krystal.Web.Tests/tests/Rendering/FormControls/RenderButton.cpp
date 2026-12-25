@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 
