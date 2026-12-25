@@ -8995,4 +8995,15 @@ namespace krys::boo::tests
        {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><canvas width=20 height=20 style='display:block;block-step-size:100px;background:lime'></canvas><div class=o></div>)html",
         u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin:40px 0;width:20px;height:20px;background:lime'></div><div class=o></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: column rules move with aligned columns",
+            "[FragmentPainting][css-align-3:distribution-block]")
+  {
+    CheckScenesPaintAlike(
+      "aligned-column-rules",
+      {{u8R"html(<!DOCTYPE html><style>body{margin:0}</style><div style='height:80px;align-content:unsafe end;column-span:none;columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div><div style='column-span:all;height:20px'></div></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}</style><div style='margin-top:40px;columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}</style><table style='border-spacing:0'><td style='padding:0;height:80px;vertical-align:bottom'><div style='columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div></div></table>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}</style><div style='margin-top:60px;columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div></div>)html"}});
+  }
 }

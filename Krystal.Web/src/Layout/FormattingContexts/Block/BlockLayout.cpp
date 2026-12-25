@@ -2469,6 +2469,14 @@ namespace krys::web::layout
       for (auto &child : fragment.Children)
       {
         child.BorderBoxRect.Move(0_lu, offset);
+        if (child.ColumnRowTop)
+        {
+          *child.ColumnRowTop += offset;
+        }
+      }
+      for (auto &columnSet : fragment.ColumnSets)
+      {
+        columnSet.Top += offset;
       }
       for (auto &line : fragment.Lines)
       {
@@ -5753,7 +5761,8 @@ namespace krys::web::layout
           }
         }
         if (auto offset = BlockContentAlignmentOffset(box, height - contentHeight);
-            offset && !columns && !columnFlow && !measuresContentHeight)
+            offset && !measuresContentHeight
+            && (inColumnPass ? !IsBrokenByOuterColumns(box, height + verticalBorderAndPadding) : !columnFlow))
         {
           MoveTableCellContent(fragment, offset);
           for (auto *own : {&baseline, &firstBaseline, &lastBaseline})
@@ -6126,6 +6135,16 @@ namespace krys::web::layout
         flow.HasContentBefore = true;
         flow.BreakAfter = columnFlow ? BreakAfter(child) : ColumnBreak::Auto;
         return laidOut;
+      }
+
+      /// @brief Whether the columns around a multi-column container that's being laid out in its own break
+      /// its border box, @p height high.
+      KRYS_NODISCARD bool IsBrokenByOuterColumns(const ElementBox &container, LayoutUnit height) noexcept
+      {
+        auto *outer = _columns->Outer;
+        return outer
+               && OuterFlowOffset(*outer, container, height)
+                    > outer->Flow.EndOfColumnAt(OuterFlowOffset(*outer, container, 0_lu));
       }
 
       /// @brief Widens the vertical margins of @p child, laid out as @p laidOut, for its margin box to be a
