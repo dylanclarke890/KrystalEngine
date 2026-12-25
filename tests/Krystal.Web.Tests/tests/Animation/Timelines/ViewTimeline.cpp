@@ -194,7 +194,26 @@ namespace krys::web::tests
       u8"top:10px;margin-bottom:5px'><div style='height:8px'></div><div id=subject></div></div></div>"
       u8"<div class=spacer></div></div>",
       u8"<div id=scroller><div class=spacer></div><div style='height:150px;padding-top:80px'><div id=subject "
-      u8"style='position:sticky;bottom:0'></div></div><div class=spacer></div></div>");
+      u8"style='position:sticky;bottom:0'></div></div><div class=spacer></div></div>",
+      // Sticky at both ends, and with nowhere to go.
+      u8"<div id=scroller><div class=spacer></div><div style='height:250px;padding-top:80px'><div id=subject "
+      u8"style='position:sticky;top:-20px;bottom:-30px'></div></div><div class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><div style='height:50px'><div id=subject "
+      u8"style='position:sticky;top:0;bottom:0'></div></div><div class=spacer></div></div>",
+      // Larger than the scrollport, with scroll padding, in columns' and tables' boxes.
+      u8"<div id=scroller style='scroll-padding:10px 0 20%'><div class=spacer></div><div id=subject "
+      u8"style='height:170px'></div><div class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><table style='border-spacing:3px'><tr><td><div id=subject "
+      u8"style='width:20px'></div></td></tr></table><div class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><div style='display:flex;height:90px;align-items:end'>"
+      u8"<div id=subject style='width:20px'></div></div><div class=spacer></div></div>",
+      // An inline box, a transformed one's child, and a scroller in another.
+      u8"<div id=scroller><div class=spacer></div>xx <span id=subject style='padding:0 3px'>yy</span><div "
+      u8"class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><div style='transform:scale(2);height:80px'><div "
+      u8"id=subject></div></div><div class=spacer></div></div>",
+      u8"<div style='overflow:hidden;height:90px'><div class=spacer></div><div id=scroller><div "
+      u8"class=spacer></div><div id=subject></div><div class=spacer></div></div></div>");
     INFO(reinterpret_cast<const char *>(body));
     AnimationPageFixture fixture {utf8_string(Style) + body};
     auto &settings = fixture.Document->GetSettings();
@@ -226,5 +245,22 @@ namespace krys::web::tests
       INFO(i);
       CHECK(actual[i] == Catch::Approx(expected[i]).margin(0.001));
     }
+  }
+
+  TEST_CASE("ViewTimeline: an inline subject is measured from its padding", "[Animation][ViewTimeline]")
+  {
+    // The render tree measures from the top of its text.
+    AnimationPageFixture fixture {
+      u8"<!DOCTYPE html><style>body{margin:0;font:16px/20px Ahem}#scroller{overflow:scroll;width:100px;"
+      u8"height:100px;scrollbar-width:none}.spacer{height:200px}</style><div id=scroller><div class=spacer>"
+      u8"</div><span id=subject style='padding:3px'>yy</span><div class=spacer></div></div>"};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    auto timeline = CreateTimeline(fixture);
+    auto rect = fixture.ById(u8"subject").GetBoundingClientRect();
+    CHECK(Px(*timeline->StartOffset()) == rect->Y() - 100);
+    CHECK(Px(*timeline->EndOffset()) == rect->Y() + rect->Height());
+    timeline->DetachFromDocument();
   }
 }

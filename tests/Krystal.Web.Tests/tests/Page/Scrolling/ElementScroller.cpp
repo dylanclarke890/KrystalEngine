@@ -17,6 +17,9 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
+#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <tuple>
 
 namespace krys::web::tests
@@ -424,5 +427,63 @@ namespace krys::web::tests
     CHECK(scrolled.ScrollLeft() == -8);
     scrolled.ScrollTo(100, 0);
     CHECK(scrolled.ScrollLeft() == 0);
+  }
+
+  TEST_CASE("ElementScroller: snap positions are the render tree's", "[ElementScroller][css-scroll-snap]")
+  {
+    auto content = GENERATE(
+      as<utf8_string> {},
+      // Margins and padding, areas larger than the scrollport, and both axes.
+      u8R"html(<div id=s style="scroll-snap-type: both mandatory; scroll-padding: 10px 5% 20px 7px"><i style="left: 40px; top: 150px; scroll-margin: 5px 6px 7px 8px"></i><i style="left: 300px; top: 220px; width: 180px; height: 170px"></i><i style="left: 20px; top: 500px; scroll-snap-align: center end"></i></div>)html",
+      u8R"html(<div id=s dir=rtl style="scroll-snap-type: x mandatory"><i style="right: 150px; top: 0"></i><i style="right: 320px; top: 0; scroll-snap-align: end"></i></div>)html",
+      u8R"html(<div id=s style="writing-mode: vertical-lr; scroll-snap-type: block mandatory"><i style="left: 150px; top: 0"></i><i style="left: 330px; top: 0; scroll-snap-align: end"></i></div>)html",
+      // Transforms count.
+      u8R"html(<div id=s style="scroll-snap-type: y mandatory"><i style="top: 100px; transform: translateY(35px)"></i><i style="top: 300px; transform: scale(2)"></i><i style="top: 500px; transform: rotate(45deg)"></i></div>)html",
+      // Only what the scroller moves, and the innermost scroller's.
+      u8R"html(<div id=s style="scroll-snap-type: y mandatory"><i style="top: 120px"></i><div style="overflow: hidden; height: 60px; position: relative"><i style="top: 30px"></i></div><i style="position: fixed; top: 40px"></i></div>)html",
+      u8R"html(<div id=s style="position: static; scroll-snap-type: y mandatory"><i style="top: 120px"></i><p></p><p></p></div>)html",
+      // In lines, tables, flex containers and columns.
+      u8R"html(<div id=s style="scroll-snap-type: y mandatory"><p></p><b style="display: inline-block; width: 60px; height: 40px"></b><br><b style="display: inline-block; width: 60px; height: 40px"></b><p></p></div>)html",
+      u8R"html(<div id=s style="scroll-snap-type: y mandatory; border: 5px solid; padding: 9px"><table><tr><td><b style="display: block; height: 90px; width: 30px"></b></td></tr><tr><td><b style="display: block; height: 90px; width: 30px"></b></td></tr></table></div>)html",
+      u8R"html(<div id=s style="scroll-snap-type: x mandatory; display: flex"><b style="flex: 0 0 70px; height: 20px"></b><b style="flex: 0 0 90px; height: 20px; order: -1"></b><b style="flex: 0 0 80px; height: 20px"></b></div>)html");
+    INFO(reinterpret_cast<const char *>(content.c_str()));
+    PageInFrameFixture fixture(
+      u8R"html(<style>body { margin: 10px } #s { position: relative; width: 150px; height: 140px; overflow: scroll; scrollbar-width: none } #s::after { content: ""; display: block; flex: 0 0 800px; width: 800px; height: 800px } i { position: absolute; width: 50px; height: 40px; scroll-snap-align: start } b { scroll-snap-align: start } p { height: 100px; margin: 0; scroll-snap-align: center }</style>)html"
+        + content,
+      {400, 400});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto &scrolled = fixture.ById(u8"s");
+    (void)fixture.Document->UpdateLayout();
+    auto positionsWith = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      // A layout of its own, as the setting doesn't call for one.
+      REQUIRE(!scrolled.SetAttribute(u8"class", usesBoxLayout ? u8"on" : u8"off").HasException());
+      scrolled.Renderer()->SetNeedsLayout();
+      (void)fixture.Document->UpdateLayout();
+      ScrollableArea *area = fixture.Document->View()->ScrollerOf(scrolled);
+      if (!area)
+      {
+        area = Downcast<RenderBox>(*scrolled.Renderer()).Layer()->GetScrollableArea();
+      }
+      List<int32> positions;
+      const auto *animator = area->ExistingScrollAnimator();
+      REQUIRE(animator);
+      REQUIRE(animator->SnapOffsetsInfo());
+      for (const auto &offset : animator->SnapOffsetsInfo()->HorizontalSnapOffsets)
+      {
+        positions.push_back(RoundToInt(offset.Offset));
+      }
+      positions.push_back(-1);
+      for (const auto &offset : animator->SnapOffsetsInfo()->VerticalSnapOffsets)
+      {
+        positions.push_back(RoundToInt(offset.Offset));
+      }
+      return positions;
+    };
+    auto expected = positionsWith(false);
+    CHECK(positionsWith(true) == expected);
+    CHECK(expected.size() > 1uz);
   }
 }
