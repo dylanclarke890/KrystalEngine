@@ -98,6 +98,7 @@
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
@@ -796,6 +797,13 @@ namespace krys::web
       return quads;
     }
 
+    /// @brief What scrolls @p element in its box layout, or null if that isn't in use.
+    KRYS_NODISCARD ElementScroller *ScrollerFor(Element &element) noexcept
+    {
+      auto *view = element.NodeDocument().View();
+      return view ? view->ScrollerOf(element) : nullptr;
+    }
+
     /// @brief @p value, a length of @p element's box, in its CSS pixels, rounded.
     KRYS_NODISCARD int32 PlacedMetric(const painting::FragmentPlacement &placement, const Element &element,
                                       LayoutUnit value) noexcept
@@ -1062,6 +1070,11 @@ namespace krys::web
       {
         return false;
       }
+      const auto *scroller = GetElementRareData() ? GetElementRareData()->Scroller() : nullptr;
+      if (scroller && scroller->GetScrollAnimationStatus() == ScrollAnimationStatus::Animating)
+      {
+        return false;
+      }
 
       return BoxScrollPosition().IsZero();
     };
@@ -1119,8 +1132,14 @@ namespace krys::web
     auto animated = UseSmoothScrolling(scrollToOptions.Behavior.value_or(ScrollBehavior::Auto), this)
                       ? ScrollIsAnimated::Yes
                       : ScrollIsAnimated::No;
-    renderer->SetScrollPosition(scrollPosition, ScrollPositionChangeOptions::CreateProgrammaticWithOptions(
-                                                  animated, snapPointSelectionMethod));
+    auto positionOptions =
+      ScrollPositionChangeOptions::CreateProgrammaticWithOptions(animated, snapPointSelectionMethod);
+    if (auto *scroller = ScrollerFor(*this))
+    {
+      scroller->ScrollToPosition(scrollPosition, positionOptions);
+      return;
+    }
+    renderer->SetScrollPosition(scrollPosition, positionOptions);
   }
 
   void Element::ScrollTo(double x, double y) noexcept
@@ -1158,6 +1177,11 @@ namespace krys::web
       return 0;
     }
 
+    if (const auto *scroller = ScrollerFor(*this))
+    {
+      return css::used::AdjustForAbsoluteZoom(scroller->GetScrollPosition().Y(), *ExistingComputedStyle());
+    }
+
     if (auto *renderer = RenderBoxOf(*this))
     {
       return css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
@@ -1190,6 +1214,12 @@ namespace krys::web
     if (auto *renderer = RenderBoxOf(*this))
     {
       int32 clampedTop = ClampToInteger(newTop * renderer->Style().UsedZoom());
+      if (auto *scroller = ScrollerFor(*this))
+      {
+        scroller->ScrollToPosition(ScrollPosition(scroller->GetScrollPosition().X(), clampedTop), options);
+        scroller->SetScrollShouldClearLatchedState(true);
+        return;
+      }
       renderer->SetScrollTop(clampedTop, options);
       if (auto *scrollableArea = renderer->HasLayer() ? renderer->Layer()->GetScrollableArea() : nullptr)
       {
@@ -1213,6 +1243,11 @@ namespace krys::web
         return AdjustContentsScrollPositionOrSizeForZoom(frame->View()->ContentsScrollPosition().X(), *frame);
       }
       return 0;
+    }
+
+    if (const auto *scroller = ScrollerFor(*this))
+    {
+      return css::used::AdjustForAbsoluteZoom(scroller->GetScrollPosition().X(), *ExistingComputedStyle());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1247,6 +1282,12 @@ namespace krys::web
     if (auto *renderer = RenderBoxOf(*this))
     {
       int32 clampedLeft = ClampToInteger(newLeft * renderer->Style().UsedZoom());
+      if (auto *scroller = ScrollerFor(*this))
+      {
+        scroller->ScrollToPosition(ScrollPosition(clampedLeft, scroller->GetScrollPosition().Y()), options);
+        scroller->SetScrollShouldClearLatchedState(true);
+        return;
+      }
       renderer->SetScrollLeft(clampedLeft, options);
       if (auto *scrollableArea = renderer->HasLayer() ? renderer->Layer()->GetScrollableArea() : nullptr)
       {
@@ -2948,6 +2989,11 @@ namespace krys::web
   PointI Element::BoxScrollPosition() const noexcept
   {
     return GetElementRareData() ? GetElementRareData()->BoxScrollPosition() : PointI();
+  }
+
+  ElementScroller &Element::EnsureScroller() noexcept
+  {
+    return EnsureElementRareData().EnsureScroller(*this);
   }
 
   void Element::SetBoxScrollPosition(const PointI &position) noexcept

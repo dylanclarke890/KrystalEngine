@@ -10,11 +10,21 @@
 #include "Krystal.Web/HTML/CustomElements/CustomStateSet.hpp"
 #include "Krystal.Web/HTML/Interaction/PopoverData.hpp"
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 
 namespace krys::web::dom
 {
   ElementRareData::ElementRareData() noexcept = default;
+
+  ElementScroller &ElementRareData::EnsureScroller(Element &element) noexcept
+  {
+    if (!_scroller)
+    {
+      _scroller = CreateUnique<ElementScroller>(element);
+    }
+    return *_scroller;
+  }
 
   ElementRareData::~ElementRareData() noexcept
   {

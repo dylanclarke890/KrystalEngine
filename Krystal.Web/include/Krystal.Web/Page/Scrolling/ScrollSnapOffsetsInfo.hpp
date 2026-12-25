@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
@@ -85,6 +86,25 @@ namespace krys::web
       ClosestSnapOffset(ScrollEventAxis axis, const LayoutSize &viewportSize, LayoutPoint destination,
                         float velocity, Maybe<LayoutUnit> originalOffset = null) const noexcept;
   };
+
+  /// @brief A box that a scroll container may snap to.
+  struct SnapBox
+  {
+    web::Element *SnapElement {nullptr};
+
+    const css::ComputedStyle *Style {nullptr};
+
+    /// @brief The bounding box of its border box, relative to the scroll container's border box when that
+    /// isn't scrolled.
+    LayoutRect Bounds;
+  };
+
+  /// @brief Gives @p scrollableArea, whose box has @p style, the snap offsets of @p boxes, or none if it
+  /// isn't a scroll snap container.
+  /// @param viewportRect The optimal viewing region's starting point, in border box coordinates.
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-type
+  void UpdateSnapOffsets(ScrollableArea &scrollableArea, const css::ComputedStyle &style,
+                         const LayoutRect &viewportRect, Span<const SnapBox> boxes) noexcept;
 
   /// @brief Gives @p scrollableArea the snap offsets of the boxes that snap in @p scrollingElementBox, or
   /// none if it isn't a scroll snap container.

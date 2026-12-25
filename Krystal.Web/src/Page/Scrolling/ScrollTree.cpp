@@ -5,6 +5,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -15,37 +16,40 @@ namespace krys::web
   namespace
   {
     template <typename TFunction>
-    void ForEachScrollContainer(const layout::BoxFragment &fragment, const TFunction &function) noexcept;
+    void ForEachBox(const layout::BoxFragment &fragment, const TFunction &function) noexcept;
 
-    /// @brief Does it for those in the `<foreignObject>`s in @p svg.
+    /// @brief Does it for the boxes in the `<foreignObject>`s in @p svg.
     template <typename TFunction>
-    void ForEachScrollContainerInSVG(const layout::SVGFragment &svg, const TFunction &function) noexcept
+    void ForEachBoxInSVG(const layout::SVGFragment &svg, const TFunction &function) noexcept
     {
       if (svg.ForeignContent)
       {
-        ForEachScrollContainer(*svg.ForeignContent, function);
+        ForEachBox(*svg.ForeignContent, function);
       }
       for (const auto &child : svg.Children)
       {
-        ForEachScrollContainerInSVG(child, function);
+        ForEachBoxInSVG(child, function);
       }
     }
 
     template <typename TFunction>
-    void ForEachScrollContainer(const layout::BoxFragment &fragment, const TFunction &function) noexcept
+    void ForEachBox(const layout::BoxFragment &fragment, const TFunction &function) noexcept
     {
       for (const auto &child : fragment.Children)
       {
-        if (child.GeneratingBox->IsScrollContainer())
-        {
-          function(*child.GeneratingBox);
-        }
+        function(*child.GeneratingBox);
         if (child.SVG)
         {
-          ForEachScrollContainerInSVG(child.SVG->Content, function);
+          ForEachBoxInSVG(child.SVG->Content, function);
         }
-        ForEachScrollContainer(child, function);
+        ForEachBox(child, function);
       }
+    }
+
+    KRYS_NODISCARD uint64 NextScrollTreeId() noexcept
+    {
+      static uint64 last = 0;
+      return ++last;
     }
 
     /// @brief The size of @p area in whole pixels.
@@ -68,45 +72,82 @@ namespace krys::web
 
   ScrollTree::ScrollTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          const painting::FragmentPlacement &placement) noexcept
+      : _id(NextScrollTreeId())
   {
-    ForEachScrollContainer(root,
-                           [&](const layout::Box &box)
-                           {
-                             const auto *element = tree.GeneratingElement(box);
-                             // One that columns break has a fragment in each.
-                             if (!element || _indices.contains(element))
-                             {
-                               return;
-                             }
-                             auto client = painting::ClientBoxOf(placement, *element);
-                             auto area = painting::ScrollAreaOf(placement, *element);
-                             if (!client || !area)
-                             {
-                               return;
-                             }
-                             _indices.insert_or_assign(element, _nodes.size());
-                             _nodes.push_back({.Container = &box,
-                                               .ScrolledElement = element,
-                                               .Parent = null,
-                                               .VisibleSize = RoundedAreaSize(*client),
-                                               .ContentsSize = RoundedAreaSize(*area),
-                                               .Origin = PointI(RoundToInt(client->X() - area->X()),
-                                                                RoundToInt(client->Y() - area->Y()))});
-                           });
+    List<const layout::Box *> snapBoxes;
+    auto takeBox = [&](const layout::Box &box)
+    {
+      auto *element = tree.GeneratingElement(box);
+      if (element && !box.Style().ScrollSnapAlign().IsNone())
+      {
+        snapBoxes.push_back(&box);
+      }
+      // One that columns break has a fragment in each.
+      if (!element || !box.IsScrollContainer() || _indices.contains(element))
+      {
+        return;
+      }
+      auto client = painting::ClientBoxOf(placement, *element);
+      auto area = painting::ScrollAreaOf(placement, *element);
+      if (!client || !area)
+      {
+        return;
+      }
+      _indices.insert_or_assign(element, _nodes.size());
+      _byContainer.insert_or_assign(&box, _nodes.size());
+      _nodes.push_back(
+        {.Container = &box,
+         .ScrolledElement = element,
+         .Parent = null,
+         .VisibleSize = RoundedAreaSize(*client),
+         .ContentsSize = RoundedAreaSize(*area),
+         .Origin = PointI(RoundToInt(client->X() - area->X()), RoundToInt(client->Y() - area->Y())),
+         .SnapElements = {}});
+    };
+    ForEachBox(root, takeBox);
     for (auto &node : _nodes)
     {
-      // By containing blocks: an absolutely positioned box doesn't move with what's between it and its own.
-      const auto *box = node.Container;
-      while (!Is<layout::InitialContainingBlock>(*box) && !node.Parent)
+      node.Parent = IndexAround(*node.Container);
+    }
+    for (const auto *box : snapBoxes)
+    {
+      auto *element = tree.GeneratingElement(*box);
+      if (auto index = IndexAround(*box);
+          index && !std::ranges::contains(_nodes[*index].SnapElements, element))
       {
-        box = box->IsOutOfFlowPositioned() ? &box->OutOfFlowContainingBlock() : &box->Parent();
-        const auto *element = box->IsScrollContainer() ? tree.GeneratingElement(*box) : nullptr;
-        if (auto index = element ? _indices.find(element) : _indices.end(); index != _indices.end())
-        {
-          node.Parent = index->second;
-        }
+        _nodes[*index].SnapElements.push_back(element);
       }
     }
+  }
+
+  Maybe<size_t> ScrollTree::IndexAround(const layout::Box &box) const noexcept
+  {
+    const auto *around = &box;
+    while (!Is<layout::InitialContainingBlock>(*around))
+    {
+      around = around->IsOutOfFlowPositioned() ? &around->OutOfFlowContainingBlock() : &around->Parent();
+      if (auto index = _byContainer.find(around); index != _byContainer.end())
+      {
+        return index->second;
+      }
+    }
+    return null;
+  }
+
+  List<Element *> ScrollTree::ElementsFrom(Maybe<size_t> index) const noexcept
+  {
+    List<Element *> elements;
+    for (; index; index = _nodes[*index].Parent)
+    {
+      elements.push_back(_nodes[*index].ScrolledElement);
+    }
+    return elements;
+  }
+
+  List<Element *> ScrollTree::ElementsFrom(const Element &element) const noexcept
+  {
+    auto index = _indices.find(&element);
+    return ElementsFrom(index == _indices.end() ? null : Maybe<size_t>(index->second));
   }
 
   const ScrollNode *ScrollTree::NodeOf(const Element &element) const noexcept

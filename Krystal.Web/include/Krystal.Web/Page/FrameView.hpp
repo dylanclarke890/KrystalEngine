@@ -35,6 +35,7 @@ namespace krys::web::painting
 namespace krys::web
 {
   class Frame;
+  class ElementScroller;
   class FrameFragments;
   class ScrollTree;
   class HitTestResult;
@@ -131,6 +132,8 @@ namespace krys::web
     HashSet<const RenderElement *> _slowRepaintObjects;
     /// @brief The areas with a smooth scroll to service.
     List<WeakPtr<ScrollableArea>> _scrollableAreasForAnimatedScroll;
+    /// @brief The elements that have scrollers, which each layout has new limits for.
+    List<WeakPtr<Element>> _elementsWithScrollers;
     /// @brief Renderers fixed or sticky to the viewport, which stay put when the contents move. Keyed by
     /// address; renderers remove themselves.
     HashSet<const RenderLayerModelObject *> _viewportConstrainedObjects;
@@ -732,6 +735,13 @@ namespace krys::web
 
     /// @brief The scroll containers of the document's box layout, or null when `Placement` is.
     KRYS_NODISCARD const ScrollTree *ScrollContainers() noexcept;
+
+    /// @brief What scrolls @p element's box, or null if it isn't a scroll container or `Placement` is null.
+    // FIXME: List boxes, which their renderers still scroll.
+    KRYS_NODISCARD ElementScroller *ScrollerOf(Element &element) noexcept;
+
+    /// @brief Gives the scrollers what a new layout has for them, which may stop them short or snap them.
+    void UpdateScrollersAfterLayout() noexcept;
 
     /// @brief Finds what's at @p location, in the document, among its fragments, and gives whether it found
     /// anything that nothing under it is looked for past; or null if box layout isn't in use.

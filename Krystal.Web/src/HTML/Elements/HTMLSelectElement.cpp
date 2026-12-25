@@ -2188,7 +2188,7 @@ namespace krys::web
     }
     else if (event.Type() == event_names::MouseUp && mouseEvent && mouseEvent->Button() == 0
              && NodeDocument().Frame()
-             && NodeDocument().Frame()->GetEventHandler().AutoscrollRenderer() != Renderer())
+             && NodeDocument().Frame()->GetEventHandler().AutoscrollTarget() != this)
     {
       // The press or drag ended outside the options.
       if (_lastOnChangeSelection.empty())

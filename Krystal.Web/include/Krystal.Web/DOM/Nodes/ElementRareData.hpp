@@ -23,6 +23,7 @@ namespace krys::web::css
 
 namespace krys::web
 {
+  class ElementScroller;
   class DOMStringMap;
   class DOMTokenList;
   class Element;
@@ -69,6 +70,7 @@ namespace krys::web::dom
   private:
     uint16 _childIndex {0};
     PointI _boxScrollPosition;
+    UniquePtr<ElementScroller> _scroller;
     UniquePtr<css::ComputedStyle> _computedStyle;
     UniquePtr<css::ComputedStyle> _displayContentsOrNoneStyle;
     RefPtr<PseudoElement> _beforePseudoElement;
@@ -295,6 +297,15 @@ namespace krys::web::dom
     {
       _boxScrollPosition = position;
     }
+
+    /// @brief What scrolls the element's box, or null if nothing has yet.
+    KRYS_NODISCARD const ElementScroller *Scroller() const noexcept
+    {
+      return _scroller.get();
+    }
+
+    /// @brief What scrolls the element's box, made if there's none yet.
+    KRYS_NODISCARD ElementScroller &EnsureScroller(Element &element) noexcept;
 
     void SetAfterPseudoElement(RefPtr<PseudoElement> pseudoElement) noexcept;
 

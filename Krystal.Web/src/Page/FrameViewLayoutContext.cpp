@@ -302,6 +302,7 @@ namespace krys::web
     _frameView.ScheduleResizeEventIfNeeded();
     _frameView.LayoutOrVisualViewportChanged();
     _frameView.UpdateSnapOffsetsAndResnap();
+    _frameView.UpdateScrollersAfterLayout();
     // The cache brings itself up to date (on its own timer) with the changes it deferred until now.
     if (auto *document = Document())
     {

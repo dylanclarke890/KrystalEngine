@@ -59,7 +59,8 @@ namespace krys::web
 
   private:
     Timer _autoscrollTimer;
-    WeakPtr<RenderBox> _autoscrollRenderer;
+    /// @brief The element whose box it scrolls, or the document, for the viewport.
+    WeakPtr<Node> _target;
     AutoscrollType _autoscrollType {AutoscrollType::None};
     PointI _dragAndDropAutoscrollReferencePosition;
     MonotonicTime::duration _dragAndDropAutoscrollStartTime {};
@@ -71,7 +72,8 @@ namespace krys::web
 
     ~AutoscrollController() noexcept;
 
-    KRYS_NODISCARD RenderBox *AutoscrollRenderer() const noexcept;
+    /// @brief The element whose box is being autoscrolled, or the document if the viewport is, or null.
+    KRYS_NODISCARD Node *AutoscrollTarget() const noexcept;
 
     KRYS_NODISCARD bool AutoscrollInProgress() const noexcept;
 
@@ -81,10 +83,12 @@ namespace krys::web
 
     /// @brief Finds the box to autoscroll again after a scroll passed on to an enclosing box: the nearest one
     /// that can autoscroll from what's under the pan's start (or the box itself, for other autoscrolls).
-    void UpdateAutoscrollRenderer() noexcept;
+    void UpdateAutoscrollTarget() noexcept;
 
-    /// @brief Starts panning @p scrollable from @p lastKnownMousePosition (in the window).
-    void StartPanScrolling(RenderBox &scrollable, const PointI &lastKnownMousePosition) noexcept;
+    /// @brief Starts panning the nearest box around @p node that can be, or the viewport, from
+    /// @p lastKnownMousePosition (in the window).
+    /// @return Whether there's one.
+    bool StartPanScrolling(Node &node, const PointI &lastKnownMousePosition) noexcept;
 
     /// @brief A mouse button was released: stops panning, unless it's the release of the press that started
     /// it and the mouse hasn't moved away.
@@ -101,6 +105,10 @@ namespace krys::web
     void AutoscrollTimerFired() noexcept;
 
     void StartAutoscrollTimer() noexcept;
+
+    /// @brief Pans the target towards @p mousePosition from the pan's start, and what's around it if it's at
+    /// its end.
+    void Pan(const PointI &mousePosition) noexcept;
 
     void UpdatePanScrollState(Frame &frame, const PointI &lastKnownMousePosition) noexcept;
   };

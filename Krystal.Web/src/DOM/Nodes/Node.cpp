@@ -789,17 +789,9 @@ namespace krys::web
       }
     }
 
-    for (auto *renderer = Renderer(); renderer; renderer = renderer->Parent())
+    if (auto *frame = NodeDocument().Frame())
     {
-      auto *renderBox = DynamicDowncast<RenderBox>(*renderer);
-      if (renderBox && renderBox->CanBeScrolledAndHasScrollableArea())
-      {
-        if (auto *frame = NodeDocument().Frame())
-        {
-          frame->GetEventHandler().StartPanScrolling(*renderBox);
-        }
-        break;
-      }
+      frame->GetEventHandler().StartPanScrolling(*this);
     }
   }
 

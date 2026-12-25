@@ -861,7 +861,7 @@ namespace krys::web::tests
       (void)fixture.Move(50, 10);
       (void)fixture.Press(50, 10, MouseButton::Middle);
       REQUIRE(fixture.Handler().PanScrollInProgress());
-      CHECK(fixture.Handler().AutoscrollRenderer() == box.Renderer());
+      CHECK(fixture.Handler().AutoscrollTarget() == &box);
       (void)fixture.Move(50, 95);
       for (int32 i = 0; i < 10 && view->ScrollY() < 60; ++i)
       {
@@ -870,7 +870,7 @@ namespace krys::web::tests
       CHECK(box.ScrollTop() == 10);
       REQUIRE(view->ScrollY() >= 60);
       // The box has moved away from under the start, so the view pans.
-      CHECK(fixture.Handler().AutoscrollRenderer() == fixture.Document->GetRenderView());
+      CHECK(fixture.Handler().AutoscrollTarget() == fixture.Document.get());
     }
 
     SECTION("a list box")

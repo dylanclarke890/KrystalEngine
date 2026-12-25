@@ -74,6 +74,7 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
@@ -101,6 +102,11 @@ namespace krys::web
       if (auto *renderListBox = DynamicDowncast<RenderListBox>(box))
       {
         return renderListBox;
+      }
+      auto *element = box.GetElement();
+      if (auto *scroller = element ? box.View().FrameView().ScrollerOf(*element) : nullptr)
+      {
+        return scroller;
       }
       return box.HasLayer() ? box.Layer()->GetScrollableArea() : nullptr;
     }
@@ -3712,14 +3718,14 @@ namespace krys::web
     return FlooredPointI(_lastKnownMousePosition.value_or(PointD()));
   }
 
-  RenderBox *EventHandler::AutoscrollRenderer() const noexcept
+  Node *EventHandler::AutoscrollTarget() const noexcept
   {
-    return _autoscrollController->AutoscrollRenderer();
+    return _autoscrollController->AutoscrollTarget();
   }
 
-  void EventHandler::UpdateAutoscrollRenderer() noexcept
+  void EventHandler::UpdateAutoscrollTarget() noexcept
   {
-    _autoscrollController->UpdateAutoscrollRenderer();
+    _autoscrollController->UpdateAutoscrollTarget();
   }
 
   bool EventHandler::PanScrollInProgress() const noexcept
@@ -3727,11 +3733,11 @@ namespace krys::web
     return _autoscrollController->PanScrollInProgress();
   }
 
-  void EventHandler::StartPanScrolling(RenderBox &renderer) noexcept
+  void EventHandler::StartPanScrolling(Node &node) noexcept
   {
-    if (_lastKnownMousePosition)
+    if (_lastKnownMousePosition
+        && _autoscrollController->StartPanScrolling(node, FlooredPointI(*_lastKnownMousePosition)))
     {
-      _autoscrollController->StartPanScrolling(renderer, FlooredPointI(*_lastKnownMousePosition));
       InvalidateClick();
     }
   }
@@ -3743,7 +3749,7 @@ namespace krys::web
 
   bool EventHandler::IsAutoscrolling() const noexcept
   {
-    return _autoscrollController->AutoscrollRenderer() != nullptr;
+    return _autoscrollController->AutoscrollTarget() != nullptr;
   }
 
   void EventHandler::StopAutoscrollTimer(bool rendererIsBeingDestroyed) noexcept

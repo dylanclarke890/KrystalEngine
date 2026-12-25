@@ -396,10 +396,10 @@ namespace krys::web
 
     KRYS_NODISCARD PointI TargetPositionInWindowForSelectionAutoscroll() const noexcept;
 
-    KRYS_NODISCARD RenderBox *AutoscrollRenderer() const noexcept;
+    KRYS_NODISCARD Node *AutoscrollTarget() const noexcept;
 
     /// @brief Finds the box to autoscroll again, after a scroll passed on from it to an enclosing box.
-    void UpdateAutoscrollRenderer() noexcept;
+    void UpdateAutoscrollTarget() noexcept;
 
     void SetMouseDownMayStartAutoscroll() noexcept
     {
@@ -414,7 +414,7 @@ namespace krys::web
     KRYS_NODISCARD bool PanScrollInProgress() const noexcept;
 
     /// @brief Starts pan scrolling @p renderer from the mouse's position.
-    void StartPanScrolling(RenderBox &renderer) noexcept;
+    void StartPanScrolling(Node &node) noexcept;
 
     void StopAutoscrollTimer(bool rendererIsBeingDestroyed = false) noexcept;
 

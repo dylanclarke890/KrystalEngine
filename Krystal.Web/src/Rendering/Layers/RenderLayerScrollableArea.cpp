@@ -220,7 +220,7 @@ namespace krys::web
           }
         }
 
-        renderer.View().FrameView().Frame().GetEventHandler().UpdateAutoscrollRenderer();
+        renderer.View().FrameView().Frame().GetEventHandler().UpdateAutoscrollTarget();
       }
     }
     else
@@ -289,6 +289,12 @@ namespace krys::web
     auto *box = _layer.GetRenderBox();
     if (!box || !box->GetElement())
     {
+      return;
+    }
+    // Its element's scroller snaps, when the box layout is in use.
+    if (box->GetDocument().GetSettings().UsesBoxLayout)
+    {
+      ClearSnapOffsets();
       return;
     }
     UpdateSnapOffsetsForScrollableArea(*this, *box, box->PaddingBoxRect());

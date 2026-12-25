@@ -985,9 +985,6 @@ namespace krys::web
     /// out of the box.
     KRYS_NODISCARD SizeI CalculateAutoscrollDirection(const PointI &windowPoint) const noexcept;
 
-    /// @brief @p renderer or its nearest ancestor that can autoscroll.
-    KRYS_NODISCARD static RenderBox *FindAutoscrollable(RenderObject *renderer) noexcept;
-
     virtual void StopAutoscroll() noexcept
     {
     }

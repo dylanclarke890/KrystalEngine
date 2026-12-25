@@ -145,6 +145,7 @@ namespace krys::web::dom
 
 namespace krys::web
 {
+  class ElementScroller;
   class DOMRectList;
   class DOMStringMap;
   class DOMTokenList;
@@ -1192,6 +1193,9 @@ namespace krys::web
 
     /// @brief Notes how far its box is scrolled, which the box's scroller does.
     void SetBoxScrollPosition(const PointI &position) noexcept;
+
+    /// @brief What scrolls its box, made if there's none yet. `FrameView::ScrollerOf` gives it its limits.
+    KRYS_NODISCARD ElementScroller &EnsureScroller() noexcept;
 
     /// @brief The element's `::after` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;

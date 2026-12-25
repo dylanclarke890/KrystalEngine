@@ -185,7 +185,9 @@ namespace krys::web
 
   void RenderBox::WillBeDestroyed() noexcept
   {
-    if (auto *frame = GetDocument().Frame(); frame && frame->GetEventHandler().AutoscrollRenderer() == this)
+    const Node *node = IsRenderView() ? &GetDocument() : GetNode();
+    if (auto *frame = GetDocument().Frame();
+        frame && node && frame->GetEventHandler().AutoscrollTarget() == node)
     {
       frame->GetEventHandler().StopAutoscrollTimer(true);
     }
@@ -4218,20 +4220,6 @@ namespace krys::web
     }
 
     return windowAutoscrollPoint - windowPoint;
-  }
-
-  RenderBox *RenderBox::FindAutoscrollable(RenderObject *renderer) noexcept
-  {
-    while (renderer)
-    {
-      if (auto *box = DynamicDowncast<RenderBox>(*renderer); box && box->CanAutoscroll())
-      {
-        break;
-      }
-      renderer = renderer->Parent();
-    }
-
-    return DynamicDowncast<RenderBox>(renderer);
   }
 
   bool RenderBox::CanBeScrolledAndHasScrollableArea() const noexcept

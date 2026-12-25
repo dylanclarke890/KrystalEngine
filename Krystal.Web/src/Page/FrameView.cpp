@@ -28,6 +28,7 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Images/ImageDocument.hpp"
 #include "Krystal.Web/HTML/Interaction/FindRevealAlgorithms.hpp"
@@ -37,9 +38,11 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Page/VisualViewport.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
@@ -932,6 +935,58 @@ namespace krys::web
   const ScrollTree *FrameView::ScrollContainers() noexcept
   {
     return Placement() ? &_fragments->ScrollContainersIn(*this) : nullptr;
+  }
+
+  ElementScroller *FrameView::ScrollerOf(Element &element) noexcept
+  {
+    const auto *tree = Is<HTMLSelectElement>(element) ? nullptr : ScrollContainers();
+    const auto *node = tree ? tree->NodeOf(element) : nullptr;
+    if (!node)
+    {
+      return nullptr;
+    }
+    auto &scroller = element.EnsureScroller();
+    if (std::ranges::none_of(_elementsWithScrollers,
+                             [&](const auto &existing) { return existing.get() == &element; }))
+    {
+      _elementsWithScrollers.push_back(CreateWeakPtr<Element>(&element));
+    }
+    scroller.TakeLayout(*node, *tree);
+    return &scroller;
+  }
+
+  void FrameView::UpdateScrollersAfterLayout() noexcept
+  {
+    auto *document = Frame().Document();
+    auto *renderView = document ? document->GetRenderView() : nullptr;
+    // Without scrollers or something to snap to there's nothing to lay the boxes out for yet.
+    if (!renderView || (_elementsWithScrollers.empty() && renderView->BoxesWithScrollSnapPositions().empty()))
+    {
+      return;
+    }
+    const auto *tree = ScrollContainers();
+    if (!tree)
+    {
+      return;
+    }
+    List<WeakPtr<Element>> elements;
+    for (const auto &node : tree->Nodes())
+    {
+      if (!node.SnapElements.empty())
+      {
+        elements.push_back(CreateWeakPtr<Element>(node.ScrolledElement));
+      }
+    }
+    std::erase_if(_elementsWithScrollers, [](const auto &element) { return !element; });
+    elements.insert(elements.end(), _elementsWithScrollers.begin(), _elementsWithScrollers.end());
+    for (const auto &element : elements)
+    {
+      if (element && !ScrollerOf(*element))
+      {
+        // Its box is gone, or isn't a scroll container any more.
+        (void)element->EnsureScroller().StopAnimatedScroll();
+      }
+    }
   }
 
   Maybe<bool> FrameView::HitTestFragments(const HitTestRequest &request, const HitTestLocation &location,
@@ -2177,9 +2232,48 @@ namespace krys::web
     EnumSet<BoxAxis> isFixed =
       insideFixed ? EnumSet<BoxAxis> {BoxAxis::Horizontal, BoxAxis::Vertical} : EnumSet<BoxAxis> {};
 
+    auto &view = renderer.View().FrameView();
+    const auto *tree = view.ScrollContainers();
+    if (tree)
+    {
+      // The scroll containers around it, and its own, for what's in that.
+      const Element *element = nullptr;
+      for (const auto *parent = &renderer; !element && parent; parent = parent->Parent())
+      {
+        element = DynamicDowncast<Element>(parent->GetNode());
+      }
+      const auto *own = element ? tree->NodeOf(*element) : nullptr;
+      auto fragments =
+        element ? view.Placement()->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+      auto index = own ? Maybe<size_t>(static_cast<size_t>(own - tree->Nodes().data()))
+                       : (fragments.empty() ? null : tree->IndexAround(fragments.front().GeneratingBox()));
+      for (auto *scrolledElement : tree->ElementsFrom(index))
+      {
+        const auto &style = *scrolledElement->ExistingComputedStyle();
+        auto hides = style.OverflowX() == css::computed::Overflow::Hidden
+                     && style.OverflowY() == css::computed::Overflow::Hidden;
+        auto *scroller = view.ScrollerOf(*scrolledElement);
+        // Dragging a selection only scrolls what the user could, or could edit.
+        if (scroller && view.Frame().GetEventHandler().AutoscrollInProgress() && !scroller->CanAutoscroll())
+        {
+          continue;
+        }
+        if (!scroller || (hides && adjustedOptions.AllowOverflowHidden == AllowScrollingOverflowHidden::No))
+        {
+          continue;
+        }
+        AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, style);
+        adjustedRect = scroller->ScrollRectToVisible(adjustedRect, adjustedOptions);
+        if (adjustedOptions.VisibilityCheckRect)
+        {
+          adjustedOptions.VisibilityCheckRect->SetLocation(adjustedRect.Location());
+        }
+      }
+    }
+
     for (; layer; layer = layer->EnclosingContainingBlockLayer(CrossFrameBoundaries::No))
     {
-      if (layer->ShouldTryToScrollForScrollIntoView(adjustedOptions))
+      if (!tree && layer->ShouldTryToScrollForScrollIntoView(adjustedOptions))
       {
         AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, layer->Renderer().Style());
         adjustedRect = layer->EnsureLayerScrollableArea()->ScrollRectToVisible(adjustedRect, adjustedOptions);
