@@ -6858,6 +6858,20 @@ namespace krys::web::layout
           _textBoxTrim = textBoxTrim;
         };
         auto itemAppeal = BreakAppeal::Allowed;
+        auto endOfRowsFirstColumn = LayoutUnit::Max();
+        // Moving a flex item that no column has room for doesn't keep it whole, so one that's aligned into a
+        // later column than its row starts in breaks where it is.
+        auto breaksWhereItIs = [&](const ColumnRowItem &item, LayoutUnit itemTop)
+        {
+          if (!container.IsFlexBox() || itemTop < endOfRowsFirstColumn || !AvoidsBreaksInside(*item.Box)
+              || IsMonolithic(*item.Box, _tree.GeneratingElement(*item.Box)))
+          {
+            return false;
+          }
+          auto nextColumnTop = columnFlow.NextColumnTopAt(itemTop);
+          return item.Fragment->BorderBoxRect.Height()
+                 > columnFlow.EndOfColumnAt(nextColumnTop) - nextColumnTop;
+        };
         auto placeAt = [&](const ColumnRowItem &item, LayoutUnit top, Maybe<LayoutUnit> height)
         {
           undo();
@@ -6866,7 +6880,8 @@ namespace krys::web::layout
           columns.ParallelBoxes.push_back(item.Box);
           auto start = columnFlow.BeginFloat(containerTop + top - marginAbove);
           placed.LaidOut = LayoutInColumns(
-            columnFlow, *item.Box, item.ContainingBlockWidth, containerTop, top, itemAppeal,
+            columnFlow, *item.Box, item.ContainingBlockWidth, containerTop, top,
+            breaksWhereItIs(item, containerTop + top) ? BreakAppeal::LastResort : itemAppeal,
             [&](LayoutUnit laidOutTop) { return LayOutRowItem(item, laidOutTop, height); }, undo);
           auto borderBottom = containerTop + placed.LaidOut.Fragment.BorderBoxRect.MaxY();
           auto bottom = columnFlow.Continue(borderBottom);
@@ -6926,6 +6941,7 @@ namespace krys::web::layout
             [&](LayoutUnit placedTop) -> Maybe<ColumnFlow::FloatExtent>
             {
               placedItems.clear();
+              endOfRowsFirstColumn = columnFlow.EndOfColumnAt(placedTop);
               auto shortOfRoom = Maybe<ColumnFlow::FloatExtent> {};
               for (const auto &item : row.Items)
               {
@@ -6964,7 +6980,7 @@ namespace krys::web::layout
             break;
           }
 
-          // Content that overflows its column doesn't make the row higher.
+          // Content that overflows its column doesn't make the row higher, unless the row ends before that.
           auto rowTop = top - containerTop;
           auto overflow = 0_lu;
           for (size_t itemIndex = 0; itemIndex < row.Items.size(); ++itemIndex)
@@ -6972,7 +6988,9 @@ namespace krys::web::layout
             const auto &item = row.Items[itemIndex];
             const auto &placed = placedItems[itemIndex];
             rowEnds[item.LastRow] = std::max(rowEnds[item.LastRow], placed.End);
-            overflow = std::max(overflow, placed.Overflow);
+            auto endOfColumn =
+              columnFlow.EndOfColumnAt(containerTop + placed.LaidOut.Fragment.BorderBoxRect.Y());
+            overflow = std::max(overflow, std::min(placed.Overflow, top + row.Height - endOfColumn));
           }
           auto rowEnd = columnFlow.EndOfHeight(containerTop + rowTop, row.Height - overflow) - containerTop;
           if (!row.HasFixedHeight)

@@ -9006,4 +9006,80 @@ namespace krys::boo::tests
        {u8R"html(<!DOCTYPE html><style>body{margin:0}</style><table style='border-spacing:0'><td style='padding:0;height:80px;vertical-align:bottom'><div style='columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div></div></table>)html",
         u8R"html(<!DOCTYPE html><style>body{margin:0}</style><div style='margin-top:60px;columns:2;column-gap:10px;column-rule:4px solid red;width:110px'><div style='height:40px;background:lime'></div></div>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: markers of list items that are pseudo-elements match the render tree's",
+            "[FragmentPainting][css-lists-3:marker-pseudo]")
+  {
+    CheckScenesMatchRenderTree(
+      "pseudo-element-markers",
+      {u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;text-transform:uppercase}div::before{content:'x';display:list-item;list-style:inside 'abc '}</style><div>y</div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;font-variant-numeric:oldstyle-nums proportional-nums;font-family:'Constantia'}div::before{content:'x';display:list-item;list-style:outside decimal}</style><div>y</div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;unicode-bidi:bidi-override;direction:rtl;width:200px}div::before{content:'xy';display:list-item;list-style:inside 'ab1 '}</style><div>y</div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;white-space:normal}div::before{content:'x';display:list-item;list-style:inside 'a   b  '}</style><div>y</div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;width:30px}div::before{content:'x';display:list-item;list-style:inside 'ab cd ef '}</style><div>y</div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}div{margin-left:60px;}div::after{content:'x';display:list-item;list-style:outside lower-roman;counter-set:list-item 3}</style><div>y</div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: backgrounds that scroll with their content match the render tree's",
+            "[FragmentPainting][css-backgrounds-3:valdef-background-attachment-local]")
+  {
+    CheckScenesMatchRenderTree(
+      "local-backgrounds",
+      {u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#a{width:120px;height:80px;overflow:hidden;border:6px dashed red;scrollbar-width:none;margin:20px;box-shadow:0 0 8px 6px blue;background:linear-gradient(lime,blue) local;}</style><div id=a><div style='height:200px;width:90px'></div></div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#a{width:120px;height:80px;overflow:hidden;border:6px solid rgb(255 0 0/50%);scrollbar-width:none;margin:20px;box-shadow:inset 0 0 8px 6px blue;background:linear-gradient(lime,blue) local;}</style><div id=a><div style='height:200px;width:90px'></div></div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#a{width:120px;height:80px;overflow:scroll;border:5px dotted navy;scrollbar-width:none;margin:20px;box-shadow:8px 8px 0 teal;background:linear-gradient(lime,blue) local, orange;}</style><div id=a><div style='height:200px;width:90px'></div></div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#a{width:120px;height:80px;overflow:hidden;border:9px dashed navy;scrollbar-width:none;margin:20px;box-shadow:0 0 0 9px teal;background:linear-gradient(lime,blue) local, pink;border-radius:20px;border-left-width:3px}</style><div id=a><div style='height:200px;width:90px'></div></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: boxes on motion paths inside others match the render tree's",
+            "[FragmentPainting][motion-1:offset-path-property]")
+  {
+    CheckScenesMatchRenderTree("nested-motion-paths", {u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}.c{position:relative;width:200px;height:150px;padding:9px;background:#eee}i{display:block;width:20px;height:12px;background:teal}</style><div class=c><div style='margin:15px 0 0 25px;border:3px solid'><b style='display:block;padding:7px'>a</b><div style='padding:4px'><i style='offset-path:ray(120deg closest-side);offset-distance:60%'></i></div><i style='position:absolute;offset-path:circle(30px at 60px 70px);offset-distance:30%'></i></div><i style='offset-path:inset(10px);offset-distance:40%'></i></div>)html", u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}i{display:block;width:20px;height:12px;background:teal}</style><svg width=250 height=180><foreignObject x=20 y=15 width=200 height=150><div style='width:150px;height:100px;background:#eee'><div style='padding:6px'><i style='offset-path:circle(30px at 60px 50px);offset-distance:30%'></i></div><i style='offset-path:ray(45deg farthest-side);offset-distance:50%'></i></div></foreignObject></svg>)html", u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}i{display:block;width:20px;height:12px;background:teal}</style><div style='position:relative;width:150px;height:100px;background:#eee;margin:20px'><div style='transform:translate(9px,5px);padding:6px'><i style='offset-path:inset(5px round 9px);offset-distance:70%'></i></div><p style='margin:0 0 0 30px'><i style='offset-path:ray(200deg sides);offset-distance:50%'></i></p></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: subgrids in a `<foreignObject>` match the render tree's",
+            "[FragmentPainting][css-grid-2:subgrid-box-alignment]")
+  {
+    CheckScenesMatchRenderTree(
+      "subgrids-in-foreign-objects",
+      {u8R"html(<!DOCTYPE html><style>body{margin:0}#g{display:grid;grid-template:40px 50px/60px 70px;background:#eee}#s{display:grid;grid-area:1/1/3/3;grid-template:subgrid/subgrid;background:pink;width:20px;height:300px}#s div{background:teal;margin:3px}</style><svg width=200 height=150><foreignObject x=5 y=6 width=180 height=130><div id=g><div id=s><div></div><div></div><div></div><div></div></div></div></foreignObject></svg>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0}#g{display:grid;grid-template:40px 50px/60px 70px;background:#eee}#s{display:grid;grid-area:1/1/3/3;grid-template:subgrid/subgrid;background:pink;align-self:end;justify-self:center;max-height:5px}#s div{background:teal;margin:3px}</style><svg width=200 height=150><foreignObject x=5 y=6 width=180 height=130><div id=g><div id=s><div></div><div></div><div></div><div></div></div></div></foreignObject></svg>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: one-way clips match the render tree's in columns and around what's positioned",
+            "[FragmentPainting][css-overflow-3:overflow-properties]")
+  {
+    CheckScenesMatchRenderTree(
+      "one-way-clips",
+      {u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#c{columns:2;column-gap:0;column-fill:auto;width:240px;height:60px}#a{overflow-y:clip;height:90px;width:60px;background:#eee}</style><div id=c><div id=a><div style='width:100px;height:160px;background:linear-gradient(lime,blue)'></div></div></div>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px 'Arial'}#c{columns:2;column-gap:0;column-fill:auto;width:240px;height:60px}#a{overflow-x:clip;height:90px;width:60px;background:#eee}</style><div id=c><div id=a><div style='width:100px;height:100px;background:linear-gradient(lime,blue)'></div></div></div>)html",
+       u8R"html(<!DOCTYPE html><style>html{overflow:clip}body{margin:0;height:100px;overflow:clip;width:100px}</style><div style='position:absolute;left:60px;top:60px;width:90px;height:90px;background:teal'></div><div style='width:200px;height:30px;background:orange'></div>)html"});
+  }
+
+  TEST_CASE("FragmentPainting: text split into inline boxes looks as it does whole",
+            "[FragmentPainting][css-text-3:boundary-shaping]")
+  {
+    CheckScenesPaintAlike(
+      "split-text",
+      {{u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl>س<b style='font-weight:normal'>ل</b>ا<span>م ع</span>لي</p>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl>سلام علي</p>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl><span>سل</span><span>ام</span> <span>ع</span>لي</p>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl>سلام علي</p>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=ltr>س<b style='font-weight:normal'>ل</b>ا<span>م ع</span>لي</p>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=ltr>سلام علي</p>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=ltr><span>سل</span><span>ام</span> <span>ع</span>لي</p>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=ltr>سلام علي</p>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl><span>سل</span><span>ام</span> <span>ع</span>لي abc س<b style='font-weight:normal'>ل</b>ا<span>م ع</span>لي</p>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}p{margin:4px;font:32px 'Arial'}</style><p dir=rtl>سلام علي abc سلام علي</p>)html"}});
+  }
+
+  TEST_CASE(
+    "FragmentPainting: image buttons without images and strokes scaled by an `<svg>` match the render tree's",
+    "[FragmentPainting][svg-2:VectorEffectProperty]")
+  {
+    CheckScenesMatchRenderTree(
+      "image-buttons-and-svg-strokes",
+      {u8R"html(<!DOCTYPE html><style>body{margin:0;font:16px Arial}</style><input type=image><input type=image alt='abc'><input type=image style='width:50px;height:30px' alt=''>)html",
+       u8R"html(<!DOCTYPE html><style>body{margin:0}</style><svg viewBox='0 0 50 40' width=200 height=160 style='vector-effect:non-scaling-stroke'><rect x=5 y=5 width=30 height=20 fill=pink stroke=teal stroke-width=4 /><g style='mix-blend-mode:multiply'><circle cx=30 cy=20 r=12 fill=orange stroke=navy stroke-width=3 /></g></svg>)html"});
+  }
 }
