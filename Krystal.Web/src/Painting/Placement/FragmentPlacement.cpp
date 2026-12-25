@@ -82,6 +82,16 @@ namespace krys::web::painting
     return SVG ? static_cast<const layout::Box &>(*SVG->GeneratingBox) : *Fragment->GeneratingBox;
   }
 
+  bool PlacedFragment::IsPastBoxEnd() const noexcept
+  {
+    if (!IsBox() || Fragment->IsFirstForBox || Fragment->IsLastForBox)
+    {
+      return false;
+    }
+    const auto &size = Fragment->BorderBoxRect;
+    return (Fragment->GeneratingBox->GetWritingMode().IsHorizontal() ? size.Height() : size.Width()) == 0;
+  }
+
   const FragmentPlacement *PlacementOf(const Node &node) noexcept
   {
     auto *view = node.NodeDocument().View();
@@ -535,6 +545,10 @@ namespace krys::web::painting
     for (size_t index = 0; index < fragments.size(); ++index)
     {
       const auto &placed = fragments[index];
+      if (placed.IsPastBoxEnd())
+      {
+        continue;
+      }
       auto rect = placed.Rect;
       // Blocks in a row in an inline box are in one of its fragments.
       while (placed.HoldsBlock && index + 1 < fragments.size() && fragments[index + 1].HoldsBlock

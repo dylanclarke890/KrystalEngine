@@ -80,6 +80,7 @@ namespace krys::web::painting
     }
     auto skipsTables = box.IsPositioned();
     auto zoom = box.Style().UsedZoom();
+    const layout::Box *skipTo = box.SpannedColumnContainer();
     for (auto *ancestor = element.ParentElementInComposedTree(); ancestor;
          ancestor = ancestor->ParentElementInComposedTree())
     {
@@ -89,6 +90,11 @@ namespace krys::web::painting
         continue;
       }
       const auto &aroundBox = around.front().GeneratingBox();
+      if (skipTo && skipTo != &aroundBox)
+      {
+        continue;
+      }
+      skipTo = nullptr;
       if (IsBodyElement(*ancestor) || IsContainingBlock(around.front(), isFixed)
           || (!skipsTables && (Is<HTMLTableElement>(*ancestor) || Is<HTMLTableCellElement>(*ancestor)))
           || aroundBox.Style().UsedZoom() != zoom)
@@ -98,6 +104,11 @@ namespace krys::web::painting
       if (document.DocumentElement() == ancestor)
       {
         return nullptr;
+      }
+      // What's between a spanner and the columns it spans isn't around it.
+      if (const auto *container = aroundBox.SpannedColumnContainer())
+      {
+        skipTo = container;
       }
     }
     return nullptr;
@@ -210,15 +221,34 @@ namespace krys::web::painting
       return client->Size();
     }
     auto area = *client;
-    if (!fragment.ScrollableOverflow.IsEmpty())
+    auto writingMode = fragment.GeneratingBox->GetWritingMode();
+    auto partOffset = LayoutSize {};
+    auto partEnd = LayoutSize {};
+    for (const auto &placed : placement.FragmentsOf(element))
     {
-      const auto &overflow = fragment.ScrollableOverflow;
-      auto writingMode = fragment.GeneratingBox->GetWritingMode();
+      const auto &part = *placed.Fragment;
+      if (!placed.IsBox() || part.ScrollableOverflow.IsEmpty())
+      {
+        continue;
+      }
+      // Where it would be if columns didn't break the box.
+      auto overflow = part.ScrollableOverflow;
+      if (part.Unbroken)
+      {
+        // What's past its end goes on from what's in the column before.
+        partOffset = placed.IsPastBoxEnd() ? partEnd : -ToLayoutSize(part.Unbroken->BorderBox.Location());
+      }
+      overflow.Move(partOffset);
+      partEnd =
+        writingMode.IsHorizontal()
+          ? LayoutSize(partOffset.Width(), overflow.MaxY())
+          : LayoutSize(writingMode.IsBlockFlipped() ? overflow.X() : overflow.MaxX(), partOffset.Height());
       // What overflows its start can't be scrolled to.
-      auto startsAtRight = !writingMode.IsLogicalLeftInlineStart() && writingMode.IsHorizontal();
-      auto left = startsAtRight ? std::min(area.X(), overflow.X()) : area.X();
-      auto right = startsAtRight ? area.MaxX() : std::max(area.MaxX(), overflow.MaxX());
-      area = LayoutRect(left, area.Y(), right - left, std::max(area.MaxY(), overflow.MaxY()) - area.Y());
+      auto left = writingMode.IsAnyLeftToRight() ? area.X() : std::min(area.X(), overflow.X());
+      auto right = writingMode.IsAnyLeftToRight() ? std::max(area.MaxX(), overflow.MaxX()) : area.MaxX();
+      auto top = writingMode.IsAnyTopToBottom() ? area.Y() : std::min(area.Y(), overflow.Y());
+      auto bottom = writingMode.IsAnyTopToBottom() ? std::max(area.MaxY(), overflow.MaxY()) : area.MaxY();
+      area = LayoutRect(left, top, right - left, bottom - top);
     }
     // A fieldset's legend is outside what it scrolls.
     const auto &legend = fragment.LegendSpace;

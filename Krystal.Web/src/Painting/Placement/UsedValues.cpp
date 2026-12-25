@@ -186,6 +186,16 @@ namespace krys::web::painting
     {
       return layout::SVGReferenceBoxOf(*first.SVG, css::computed::ToGeometryBox(transformBox));
     }
-    return first.IsBox() ? Maybe<RectF>(RectF(TransformReferenceBoxOf(*first.Fragment, transformBox))) : null;
+    if (!first.IsBox())
+    {
+      return null;
+    }
+    // Columns don't change what it's given relative to.
+    auto box = TransformReferenceBoxOf(*first.Fragment, transformBox);
+    if (first.Fragment->Unbroken)
+    {
+      box.SetSize(UsedSizeOf(*first.Fragment, box.Size() == first.Fragment->ContentBoxRect.Size()));
+    }
+    return RectF(box);
   }
 }

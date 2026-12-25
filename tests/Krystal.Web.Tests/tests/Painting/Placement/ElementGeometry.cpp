@@ -86,6 +86,9 @@ namespace krys::web::painting::tests
         Page {
           u8"form controls",
           u8R"html(<fieldset style='width:160px'><legend>legend</legend><input value=text><button>push</button><textarea rows=2 cols=8></textarea><select><option>one</select><input type=checkbox><progress></progress></fieldset>)html"},
+        Page {
+          u8"overflow in columns",
+          u8R"html(<div style='columns:3;width:330px;height:60px'><div style='width:50px;height:60px'><div style='width:50px;height:150px'></div></div></div>)html"},
         Page {u8"lists and generated content",
               u8R"html(<style>q::before { content: 'xx' }</style><ul><li>one<li><q>two</q></ul>)html"},
         Page {
@@ -373,6 +376,30 @@ namespace krys::web::painting::tests
       INFO(std::string(page.Name.begin(), page.Name.end()) << listed);
       CHECK(differences == 0);
     }
+  }
+
+  TEST_CASE("Box layout answers what's around boxes that columns break", "[Painting][Placement]")
+  {
+    PageInFrameFixture fixture(
+      u8"<body style='margin:0'><div id=columns "
+      u8"style='columns:2;width:210px;column-gap:10px;position:relative'>"
+      u8"<div style='height:20px'></div><div style='position:relative;margin-left:5px'>"
+      u8"<div style='column-span:all;height:20px;margin-left:7px'><i id=in "
+      u8"style='display:block;width:9px'>a</i>"
+      u8"</div></div></div>"
+      u8"<div style='columns:3;writing-mode:vertical-rl;width:60px;height:330px'><div id=broken "
+      u8"style='width:60px;height:50px'><div style='width:150px;height:50px'></div></div></div>");
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    settings.UsesBoxLayout = true;
+    // What the spanner is in, between the columns and it, isn't around it.
+    auto &in = fixture.ById(u8"in");
+    CHECK(in.OffsetParent() == &fixture.ById(u8"columns"));
+    CHECK(in.OffsetLeft() == 7);
+    CHECK(in.OffsetTop() == 10);
+    // Its overflow goes on in the third column.
+    CHECK(fixture.ById(u8"broken").ScrollWidth() == 150);
+    CHECK(fixture.ById(u8"broken").ScrollHeight() == 50);
   }
 
   TEST_CASE("Box layout hits boxes where they're drawn", "[Painting][HitTesting]")

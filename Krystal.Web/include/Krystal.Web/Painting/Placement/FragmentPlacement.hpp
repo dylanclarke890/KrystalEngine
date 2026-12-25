@@ -85,6 +85,9 @@ namespace krys::web::painting
 
     /// @brief The box it's a fragment of.
     KRYS_NODISCARD const layout::Box &GeneratingBox() const noexcept;
+
+    /// @brief Whether it's only there for what goes on past its box's end in another column.
+    KRYS_NODISCARD bool IsPastBoxEnd() const noexcept;
   };
 
   /// @brief A box's overflow clip or `clip`, and where it is.

@@ -216,6 +216,11 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-position-3/#absolute-positioning-containing-block
     KRYS_NODISCARD bool IsContainingBlockForOutOfFlowPosition() const noexcept;
 
+    /// @brief The multi-column container that this spans the columns of, which is its containing block
+    /// whatever is between them, or null if it doesn't.
+    /// @see https://drafts.csswg.org/css-multicol-1/#column-span
+    KRYS_NODISCARD const ElementBox *SpannedColumnContainer() const noexcept;
+
     /// @brief The box that contains it if it's absolutely positioned: the nearest that can.
     KRYS_NODISCARD const ElementBox &OutOfFlowContainingBlock() const noexcept;
 

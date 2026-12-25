@@ -441,16 +441,14 @@ namespace krys::web::layout
            || IsContainingBlockForFixedPosition();
   }
 
-  /// @brief The multi-column container that @p box spans the columns of, or null if it doesn't.
-  /// @see https://drafts.csswg.org/css-multicol-1/#column-span
-  static const ElementBox *SpannedColumnContainer(const ElementBox &box) noexcept
+  const ElementBox *Box::SpannedColumnContainer() const noexcept
   {
-    if (box.Style().ColumnSpan() != css::computed::ColumnSpan::All || !box.IsBlockLevelBox()
-        || box.IsFloatingOrOutOfFlowPositioned())
+    if (Style().ColumnSpan() != css::computed::ColumnSpan::All || !IsBlockLevelBox()
+        || IsFloatingOrOutOfFlowPositioned())
     {
       return nullptr;
     }
-    for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
+    for (const auto *ancestor = &Parent(); !Is<InitialContainingBlock>(*ancestor);
          ancestor = &ancestor->Parent())
     {
       if (ancestor->IsInlineBox())
@@ -483,7 +481,7 @@ namespace krys::web::layout
     {
       // A spanner's containing block is the multi-column container, whatever is between them.
       // @see https://drafts.csswg.org/css-multicol-1/#column-span
-      const auto *container = SpannedColumnContainer(*ancestor);
+      const auto *container = ancestor->SpannedColumnContainer();
       ancestor = container ? container : &ancestor->Parent();
     }
     return *ancestor;
