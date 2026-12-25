@@ -939,7 +939,7 @@ namespace krys::web
 
   ElementScroller *FrameView::ScrollerOf(Element &element) noexcept
   {
-    const auto *tree = Is<HTMLSelectElement>(element) ? nullptr : ScrollContainers();
+    const auto *tree = ScrollContainers();
     const auto *node = tree ? tree->NodeOf(element) : nullptr;
     if (!node)
     {
@@ -1504,7 +1504,8 @@ namespace krys::web
     {
       // The elements' scrollers are in place of their layers'.
       auto *layerArea = usesScrollers ? DynamicDowncast<RenderLayerScrollableArea>(*area) : nullptr;
-      if (!layerArea || !layerArea->Layer().Renderer().GetElement())
+      if (!(usesScrollers && area->IsRenderListBoxArea())
+          && (!layerArea || !layerArea->Layer().Renderer().GetElement()))
       {
         areas.push_back(CreateWeakPtr(area));
       }
@@ -2263,7 +2264,8 @@ namespace krys::web
       {
         element = DynamicDowncast<Element>(parent->GetNode());
       }
-      const auto *own = element ? tree->NodeOf(*element) : nullptr;
+      // A list box has revealed its row by now, and isn't scrolled to its own box.
+      const auto *own = element && !Is<HTMLSelectElement>(*element) ? tree->NodeOf(*element) : nullptr;
       auto fragments =
         element ? view.Placement()->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
       auto index = own ? Maybe<size_t>(static_cast<size_t>(own - tree->Nodes().data()))

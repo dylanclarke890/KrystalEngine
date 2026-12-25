@@ -3,6 +3,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -35,10 +36,10 @@
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/HitTesting/PointerEventsHitRules.hpp"
@@ -212,20 +213,13 @@ namespace krys::web::painting
       {
         const auto &box = *fragment.GeneratingBox;
         auto *element = _scope.Tree->GeneratingElement(box);
-        // FIXME: List boxes, which their renderers still scroll.
-        if (Is<HTMLSelectElement>(element))
-        {
-          RenderBlock *renderer = DynamicDowncast<RenderListBox>(element->Renderer());
-          auto ignored = HitTestResult(_result->GetHitTestLocation());
-          return renderer
-                 && renderer->IsPointInOverflowControl(result ? *result : ignored, _space.Location.Point(),
-                                                       location);
-        }
-        if (!element || !box.IsScrollContainer())
+        auto isListBox = layout::ListBoxOf(element) != nullptr;
+        if (!element || !(box.IsScrollContainer() || isListBox))
         {
           return false;
         }
-        auto rects = FragmentScrollbarRectsOf(fragment, LayoutRect({}, fragment.BorderBoxRect.Size()));
+        auto rects =
+          FragmentScrollbarRectsOf(fragment, LayoutRect({}, fragment.BorderBoxRect.Size()), isListBox);
         auto point = RoundedPointI(_space.Location.Point() - ToLayoutSize(location));
         if (rects.Resizer.Contains(point))
         {
@@ -1135,8 +1129,8 @@ namespace krys::web::painting
     if (auto *select = DynamicDowncast<HTMLSelectElement>(*result.InnerNode());
         select && !result.GetScrollbar())
     {
-      auto *listBox = DynamicDowncast<RenderListBox>(select->Renderer());
-      auto index = listBox ? listBox->ListIndexAtOffset(ToLayoutSize(result.LocalPoint())) : -1;
+      auto rows = ListBoxRows::Of(placement, *select);
+      auto index = rows ? rows->IndexAt(result.LocalPoint()) : -1;
       if (index >= 0)
       {
         auto *option = select->ListItems()[static_cast<size_t>(index)].get();

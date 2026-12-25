@@ -124,7 +124,8 @@ namespace krys::web
 
   ScrollPosition RenderLayerScrollableArea::GetScrollPosition() const noexcept
   {
-    const auto *element = _layer.Renderer().GetElement();
+    // A list box scrolls itself.
+    const auto *element = _layer.Renderer().IsRenderListBox() ? nullptr : _layer.Renderer().GetElement();
     return element ? element->BoxScrollPosition() : _anonymousScrollPosition;
   }
 
@@ -333,7 +334,7 @@ namespace krys::web
       return;
     }
 
-    auto *scrolledElement = _layer.Renderer().GetElement();
+    auto *scrolledElement = _layer.Renderer().IsRenderListBox() ? nullptr : _layer.Renderer().GetElement();
     if (scrolledElement)
     {
       scrolledElement->SetBoxScrollPosition(newPosition);

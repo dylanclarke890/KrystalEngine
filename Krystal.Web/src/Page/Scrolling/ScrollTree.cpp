@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -99,7 +100,8 @@ namespace krys::web
         snapBoxes.push_back(&box);
       }
       // One that columns break has a fragment in each.
-      if (!element || !box.IsScrollContainer() || _indices.contains(element))
+      const auto *listBox = layout::ListBoxOf(element);
+      if (!element || !(box.IsScrollContainer() || listBox) || _indices.contains(element))
       {
         return;
       }
@@ -109,14 +111,25 @@ namespace krys::web
       {
         return;
       }
+      auto visible = RoundedAreaSize(*client);
+      auto contents = RoundedAreaSize(*area);
+      if (listBox)
+      {
+        // It scrolls its rows through its content box.
+        auto rows = layout::ListBoxContentHeight(*listBox, box.Style());
+        auto hidden =
+          std::max(0, (rows - painting::BoxFragmentOf(placement, *element)->ContentBoxRect.Height()).Ceil());
+        contents.SetHeight(std::max(0, rows.ToInt()));
+        visible.SetHeight(contents.Height() - hidden);
+      }
       _indices.insert_or_assign(element, _nodes.size());
       _byContainer.insert_or_assign(&box, _nodes.size());
       _nodes.push_back(
         {.Container = &box,
          .ScrolledElement = element,
          .Parent = null,
-         .VisibleSize = RoundedAreaSize(*client),
-         .ContentsSize = RoundedAreaSize(*area),
+         .VisibleSize = visible,
+         .ContentsSize = contents,
          .Origin = PointI(RoundToInt(client->X() - area->X()), RoundToInt(client->Y() - area->Y())),
          .SnapElements = {}});
     };

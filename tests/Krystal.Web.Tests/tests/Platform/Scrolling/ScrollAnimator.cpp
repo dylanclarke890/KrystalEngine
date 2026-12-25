@@ -9,6 +9,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollOptions.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
@@ -399,7 +400,8 @@ namespace krys::web::tests
       u8"<option>7</option><option>8</option><option>9</option></select>")};
     auto &select = Downcast<HTMLSelectElement>(fixture.ById(u8"s"));
     auto &listBox = Downcast<RenderListBox>(*select.Renderer());
-    auto &area = static_cast<ScrollableArea &>(listBox);
+    auto *scroller = fixture.TestFrame->View()->ScrollerOf(select);
+    auto &area = scroller ? static_cast<ScrollableArea &>(*scroller) : static_cast<ScrollableArea &>(listBox);
     int32 itemHeight =
       (listBox.ItemBoundingBoxRect({}, 1).Y() - listBox.ItemBoundingBoxRect({}, 0).Y()).ToInt();
     auto scrollEnd = CreateRef<EventCounter>();

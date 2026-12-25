@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -10,6 +11,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -19,8 +21,10 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
+#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -91,8 +95,9 @@ namespace krys::web
       return;
     }
     const auto &fragment = *placement->FragmentsOf(_element).front().Fragment;
-    _scrollbarRects =
-      painting::FragmentScrollbarRectsOf(fragment, LayoutRect({}, fragment.BorderBoxRect.Size()));
+    const auto *listBox = layout::ListBoxOf(&_element);
+    _scrollbarRects = painting::FragmentScrollbarRectsOf(
+      fragment, LayoutRect({}, fragment.BorderBoxRect.Size()), listBox != nullptr);
     // A page is what shows inside the scroll padding.
     const auto &style = *_element.ExistingComputedStyle();
     auto page = LayoutRect({}, client->Size());
@@ -103,6 +108,13 @@ namespace krys::web
     UpdateScrollbar(_verticalScrollbar, ScrollbarOrientation::Vertical,
                     fragment.HasVerticalScrollbar ? _scrollbarRects.Vertical : RectI(),
                     _node.VisibleSize.Height(), _node.ContentsSize.Height(), RoundToInt(page.Height()));
+    if (listBox && _verticalScrollbar)
+    {
+      // A line is a row, and a page those in view less one.
+      auto rows = *painting::ListBoxRows::Of(*placement, *listBox);
+      auto rowHeight = rows.RowHeight().ToInt();
+      _verticalScrollbar->SetSteps(rowHeight, std::max(1, rows.CountInView() - 1) * rowHeight);
+    }
   }
 
   void ElementScroller::UpdateScrollbar(RefPtr<Scrollbar> &scrollbar, ScrollbarOrientation orientation,
@@ -298,6 +310,11 @@ namespace krys::web
       return;
     }
     SetIsAwaitingScrollend(true);
+    if (auto *listBox = DynamicDowncast<RenderListBox>(_element.Renderer()))
+    {
+      listBox->ScrollTo(position);
+      return;
+    }
     // It tells the element, and queues the scroll event.
     if (auto *layerScroller = LayerScroller())
     {
@@ -341,7 +358,7 @@ namespace krys::web
   bool ElementScroller::UserScrollsHorizontally() const noexcept
   {
     auto overflow = _element.ExistingComputedStyle()->OverflowX();
-    return _node.ContentsSize.Width() > _node.VisibleSize.Width()
+    return !layout::ListBoxOf(&_element) && _node.ContentsSize.Width() > _node.VisibleSize.Width()
            && (overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto);
   }
 
@@ -349,7 +366,8 @@ namespace krys::web
   {
     auto overflow = _element.ExistingComputedStyle()->OverflowY();
     return _node.ContentsSize.Height() > _node.VisibleSize.Height()
-           && (overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto);
+           && (overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto
+               || layout::ListBoxOf(&_element));
   }
 
   bool ElementScroller::IsScrollableOrRubberbandable() const noexcept
@@ -391,7 +409,7 @@ namespace krys::web
   void ElementScroller::InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept
   {
     // The render tree's may have a layer of its own, which is all there is to repaint.
-    auto *layerScroller = LayerScroller();
+    auto *layerScroller = layout::ListBoxOf(&_element) ? nullptr : LayerScroller();
     if (auto *layerScrollbar = !layerScroller ? nullptr
                                : scrollbar.Orientation() == ScrollbarOrientation::Vertical
                                  ? layerScroller->VerticalScrollbar()

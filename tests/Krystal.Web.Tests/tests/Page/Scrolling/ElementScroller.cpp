@@ -5,6 +5,7 @@
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -257,5 +258,81 @@ namespace krys::web::tests
     (void)fixture.Document->UpdateLayout();
     CHECK(area->GetScrollPosition().Y() == 320);
     CHECK(offsets() == List<int32> {200, 320});
+  }
+
+  TEST_CASE("ElementScroller: a list box scrolls and selects its rows where the box layout has them",
+            "[ElementScroller][RenderListBox]")
+  {
+    PageInFrameFixture fixture(
+      u8R"html(<style>body { margin: 0 } select { margin: 0; transform: translate(100px, 50px) }</style>)html"
+      u8R"html(<select id=s size=4><option>a</option><option>b</option><option>c</option><option>d</option>)html"
+      u8R"html(<optgroup label=e id=group><option>f</option><option>g</option></optgroup><option>h</option>)html"
+      u8R"html(<option>i</option><option>j</option><option>k</option></select>)html",
+      {400, 300});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &view = *fixture.Document->View();
+    auto &handler = view.Frame().GetEventHandler();
+    auto &select = Downcast<HTMLSelectElement>(fixture.ById(u8"s"));
+    auto *scroller = view.ScrollerOf(select);
+    REQUIRE(scroller);
+    REQUIRE(scroller->VerticalScrollbar());
+    CHECK(scroller->VerticalScrollbar()->Enabled());
+    CHECK(!scroller->HorizontalScrollbar());
+
+    auto centreOf = [&](size_t index)
+    {
+      auto rect = select.ListItems()[index]->GetBoundingClientRect();
+      return PointI(static_cast<int32>(rect->X() + rect->Width() / 2),
+                    static_cast<int32>(rect->Y() + rect->Height() / 2));
+    };
+    auto mouse = [](PlatformEvent::Type type, PointI position)
+    {
+      auto point = PointD(position.X(), position.Y());
+      return PlatformMouseEvent(point, point, MouseButton::Left, type,
+                                type == PlatformEvent::Type::MousePressed ? 1 : 0, {}, MonotonicTime::Now());
+    };
+    auto rowHeight = centreOf(1).Y() - centreOf(0).Y();
+    CHECK(rowHeight > 0);
+    CHECK(centreOf(0).Y() > 50);
+    // A group's box takes in its options.
+    CHECK(select.ListItems()[4]->GetBoundingClientRect()->Height() == 3 * rowHeight);
+    // Eleven rows, four of them in view.
+    CHECK(select.ScrollHeight() == 11 * rowHeight - 1);
+
+    // A row just past the end comes into view at the bottom, and one before the start at the top.
+    select.ListItems()[5]->ScrollIntoView(ScrollIntoViewOptions {});
+    CHECK(select.ScrollTop() == 2 * rowHeight);
+    select.ListItems()[1]->ScrollIntoView(ScrollIntoViewOptions {});
+    CHECK(select.ScrollTop() == rowHeight);
+    // Scrolling the list box itself into view leaves its rows alone.
+    select.ScrollIntoView(true);
+    CHECK(select.ScrollTop() == rowHeight);
+
+    auto hit = handler.HitTestResultAtPoint(LayoutPoint(centreOf(2)), {HitTestRequest::Type::ReadOnly});
+    CHECK(hit.InnerNode() == select.ListItems()[2].get());
+    (void)handler.HandleMousePressEvent(mouse(PlatformEvent::Type::MousePressed, centreOf(2)));
+    (void)handler.HandleMouseReleaseEvent(mouse(PlatformEvent::Type::MouseReleased, centreOf(2)));
+    CHECK(select.SelectedIndex() == 2);
+    CHECK(select.ScrollTop() == rowHeight);
+
+    // Its scrollbar is where it's drawn, and pages by the rows in view less one.
+    auto *scrollbar = scroller->VerticalScrollbar();
+    auto onTrack = PointI(100 + scrollbar->FrameRect().Center().X(), 50 + scrollbar->FrameRect().MaxY() - 4);
+    hit = handler.HitTestResultAtPoint(LayoutPoint(onTrack), {HitTestRequest::Type::ReadOnly});
+    CHECK(hit.GetScrollbar() == scrollbar);
+    CHECK(scrollbar->LineStep() == rowHeight);
+    CHECK(scrollbar->PageStep() == 3 * rowHeight);
+
+    // With the mouse past its end, each step of an autoscroll shows and selects another row.
+    (void)handler.HandleMouseMoveEvent(mouse(PlatformEvent::Type::MouseMoved, PointI(120, 290)));
+    select.AutoscrollListBox();
+    CHECK(select.ScrollTop() == 2 * rowHeight);
+    CHECK(select.SelectedIndex() == 4);
+    select.AutoscrollListBox();
+    CHECK(select.ScrollTop() == 3 * rowHeight);
+    CHECK(select.SelectedIndex() == 5);
   }
 }

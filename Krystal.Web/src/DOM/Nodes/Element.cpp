@@ -103,6 +103,7 @@
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
@@ -776,8 +777,21 @@ namespace krys::web
     KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Element &element) noexcept
     {
       auto *view = element.NodeDocument().View();
-      return view && !Is<HTMLOptionElement>(element) && !Is<HTMLOptGroupElement>(element) ? view->Placement()
-                                                                                          : nullptr;
+      return view ? view->Placement() : nullptr;
+    }
+
+    /// @brief The select element whose list box draws @p element, an option or optgroup.
+    KRYS_NODISCARD HTMLSelectElement *OwningSelectElementOfListBoxItem(const Element &element) noexcept
+    {
+      if (auto *optionElement = DynamicDowncast<HTMLOptionElement>(element))
+      {
+        return optionElement->OwnerSelectElement();
+      }
+      if (auto *optGroupElement = DynamicDowncast<HTMLOptGroupElement>(element))
+      {
+        return optGroupElement->OwnerSelectElement();
+      }
+      return nullptr;
     }
 
     /// @brief @p element's boxes in the view, in its CSS pixels.
@@ -785,9 +799,23 @@ namespace krys::web
                                                  const Element &element) noexcept
     {
       auto quads = placement.QuadsOf(element);
+      const auto *drawn = &element;
+      if (const auto *select = quads.empty() ? OwningSelectElementOfListBoxItem(element) : nullptr)
+      {
+        // It's a row of a list box.
+        auto rows = painting::ListBoxRows::Of(placement, *select);
+        if (auto rect = rows ? rows->RectOf(element) : null)
+        {
+          const auto &placed = placement.FragmentsOf(*select).front();
+          auto inSpace = RectF(*rect);
+          inSpace.MoveBy(placed.Rect.Location());
+          quads.push_back(placement.ToView(placed, inSpace));
+          drawn = select;
+        }
+      }
       if (!quads.empty())
       {
-        const auto &style = placement.FragmentsOf(element).front().GeneratingBox().Style();
+        const auto &style = placement.FragmentsOf(*drawn).front().GeneratingBox().Style();
         auto scale = element.NodeDocument().View()->AbsoluteToDocumentScaleFactor(style.UsedZoom());
         for (auto &quad : quads)
         {
@@ -837,20 +865,6 @@ namespace krys::web
         }
       }
       return hasArea ? bounds : quads.front().BoundingBox();
-    }
-
-    /// @brief The select element whose list box draws @p element, an option or optgroup.
-    KRYS_NODISCARD HTMLSelectElement *OwningSelectElementOfListBoxItem(const Element &element) noexcept
-    {
-      if (auto *optionElement = DynamicDowncast<HTMLOptionElement>(element))
-      {
-        return optionElement->OwnerSelectElement();
-      }
-      if (auto *optGroupElement = DynamicDowncast<HTMLOptGroupElement>(element))
-      {
-        return optGroupElement->OwnerSelectElement();
-      }
-      return nullptr;
     }
 
     /// @brief The list box that draws @p element, an option or optgroup, and its bounds in the list box.
@@ -910,7 +924,7 @@ namespace krys::web
         if (listItems[i].get() == &element)
         {
           itemIndex = static_cast<int32>(i);
-          (void)listBoxRenderer->ScrollToRevealElementAtListIndex(itemIndex);
+          (void)selectElement->RevealListItem(itemIndex, ScrollIsAnimated::No);
           break;
         }
       }
@@ -1313,8 +1327,7 @@ namespace krys::web
       return 0;
     }
 
-    // FIXME: List boxes, which their renderers still scroll.
-    if (const auto *placement = Is<HTMLSelectElement>(*this) ? nullptr : PlacementFor(*this))
+    if (const auto *placement = PlacementFor(*this))
     {
       auto size = painting::ScrollSizeOf(*placement, *this);
       return size ? PlacedMetric(*placement, *this, size->Width()) : 0;
@@ -1344,8 +1357,7 @@ namespace krys::web
       return 0;
     }
 
-    // FIXME: List boxes, which their renderers still scroll.
-    if (const auto *placement = Is<HTMLSelectElement>(*this) ? nullptr : PlacementFor(*this))
+    if (const auto *placement = PlacementFor(*this))
     {
       auto size = painting::ScrollSizeOf(*placement, *this);
       return size ? PlacedMetric(*placement, *this, size->Height()) : 0;

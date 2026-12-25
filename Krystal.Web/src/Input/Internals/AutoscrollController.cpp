@@ -452,7 +452,13 @@ namespace krys::web
           return;
         }
         frame->GetEventHandler().UpdateSelectionForMouseDrag();
-        if (auto *box = _target ? TargetBox(*_target) : nullptr)
+        if (auto *select = _target && TargetScroller(*_target)
+                             ? DynamicDowncast<HTMLSelectElement>(Downcast<Element>(*_target))
+                             : nullptr)
+        {
+          select->AutoscrollListBox();
+        }
+        else if (auto *box = _target ? TargetBox(*_target) : nullptr)
         {
           box->Autoscroll(frame->GetEventHandler().TargetPositionInWindowForSelectionAutoscroll());
         }

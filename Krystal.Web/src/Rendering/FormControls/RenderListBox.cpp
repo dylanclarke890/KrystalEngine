@@ -44,6 +44,8 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
@@ -296,7 +298,7 @@ namespace krys::web
     int32 firstIndex = SelectElement().ActiveSelectionStartListIndex();
     if (firstIndex >= 0 && !ListIndexIsVisible(SelectElement().ActiveSelectionEndListIndex()))
     {
-      (void)ScrollToRevealElementAtListIndex(firstIndex);
+      (void)SelectElement().RevealListItem(firstIndex, ScrollIsAnimated::No);
     }
   }
 
@@ -997,7 +999,7 @@ namespace krys::web
 
   ScrollPosition RenderListBox::GetScrollPosition() const noexcept
   {
-    return _scrollPosition;
+    return SelectElement().BoxScrollPosition();
   }
 
   ScrollPosition RenderListBox::MinimumScrollPosition() const noexcept
@@ -1017,21 +1019,29 @@ namespace krys::web
 
   void RenderListBox::SetScrollOffset(const ScrollOffset &offset) noexcept
   {
-    ScrollTo(ScrollPositionFromOffset(offset));
+    auto position = ScrollPositionFromOffset(offset);
+    if (position != GetScrollPosition())
+    {
+      SetIsAwaitingScrollend(true);
+      ScrollTo(position);
+    }
   }
 
   void RenderListBox::ScrollTo(const ScrollPosition &position) noexcept
   {
-    if (position == _scrollPosition)
+    if (position == GetScrollPosition())
     {
       return;
     }
 
-    _scrollPosition = position;
+    SelectElement().SetBoxScrollPosition(position);
+    if (_scrollbar)
+    {
+      _scrollbar->OffsetDidChange();
+    }
     View().FrameView().DropPlacement();
 
     Repaint();
-    SetIsAwaitingScrollend(true);
     GetDocument().AddPendingScrollEventTarget(SelectElement(), dom::ScrollEventType::Scroll);
   }
 
@@ -1167,6 +1177,12 @@ namespace krys::web
     int32 logicalPosition = GetWritingMode().IsBlockFlipped() ? -offset : offset;
     auto position = GetWritingMode().IsHorizontal() ? ScrollPosition(0, logicalPosition)
                                                     : ScrollPosition(logicalPosition, 0);
+
+    if (SelectElement().ExistingScroller() && GetDocument().GetSettings().UsesBoxLayout)
+    {
+      // What scrolls it goes on from here once it's laid out.
+      (void)SelectElement().EnsureScroller().StopAnimatedScroll();
+    }
 
     // A smooth scroll is retargeted by another, and stopped by any other.
     if (options.Animated == ScrollIsAnimated::Yes)

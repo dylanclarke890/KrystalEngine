@@ -15,8 +15,6 @@ namespace krys::web::layout
 {
   namespace
   {
-    constexpr int32 ListBoxRowSpacing = 1;
-
     /// @brief How many rows a list box without a size shows.
     constexpr uint32 ListBoxDefaultSize = 4;
   }

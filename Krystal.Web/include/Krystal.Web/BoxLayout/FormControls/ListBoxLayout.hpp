@@ -22,6 +22,9 @@ namespace krys::web::layout
   /// @brief The room at each end of a list box's rows, beside their text.
   constexpr int32 ListBoxRowInset = 2;
 
+  /// @brief The space after each of a list box's rows but the last.
+  constexpr int32 ListBoxRowSpacing = 1;
+
   /// @brief @p element as a list box, if it's a `select` shown as one: it lays out and paints its options and
   /// groups as rows itself, and they generate no boxes.
   /// @see https://html.spec.whatwg.org/multipage/rendering.html#the-select-element-2

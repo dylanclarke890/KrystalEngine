@@ -101,14 +101,14 @@ namespace krys::web
     /// @brief The scrollable area a box scrolls with: a list box's own, or its layer's.
     KRYS_NODISCARD ScrollableArea *ScrollableAreaForBox(RenderBox &box) noexcept
     {
-      if (auto *renderListBox = DynamicDowncast<RenderListBox>(box))
-      {
-        return renderListBox;
-      }
       auto *element = box.GetElement();
       if (auto *scroller = element ? box.View().FrameView().ScrollerOf(*element) : nullptr)
       {
         return scroller;
+      }
+      if (auto *renderListBox = DynamicDowncast<RenderListBox>(box))
+      {
+        return renderListBox;
       }
       return box.HasLayer() ? box.Layer()->GetScrollableArea() : nullptr;
     }
@@ -915,13 +915,8 @@ namespace krys::web
         {
           continue;
         }
-        auto *listBox = DynamicDowncast<RenderListBox>(ancestor->Renderer());
-        if (listBox && static_cast<ScrollableArea *>(listBox)->IsScrollableOrRubberbandable())
-        {
-          areas.push_back(listBox);
-        }
         const auto *element = DynamicDowncast<Element>(*ancestor);
-        auto around = element && !listBox ? tree->ElementsFrom(*element) : List<Element *> {};
+        auto around = element ? tree->ElementsFrom(*element) : List<Element *> {};
         if (around.empty())
         {
           around = tree->ElementsFrom(tree->IndexAround(fragments.front().GeneratingBox()));

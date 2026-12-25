@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
@@ -13,6 +14,7 @@ namespace krys::web
   class HTMLOptGroupElement;
   class HTMLOptionsCollection;
   class KeyboardEvent;
+  enum class ScrollIsAnimated : bool;
 
   /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element
   class HTMLSelectElement : public HTMLFormControlElement, private html::TypeAheadDataSource
@@ -282,6 +284,14 @@ namespace krys::web
     /// @brief Scrolls a list box to its selection.
     void ScrollToSelection() noexcept;
 
+    /// @brief Scrolls a list box so the list item at @p index is in view, smoothly if @p animated, unless it
+    /// is or will be once a smooth scroll ends.
+    /// @return Whether it scrolled.
+    bool RevealListItem(int32 index, ScrollIsAnimated animated) noexcept;
+
+    /// @brief Selects up to where the mouse is over a list box, whose rows go by while it's past its ends.
+    void AutoscrollListBox() noexcept;
+
     /// @brief Whether Select All applies (a list box), and selects all its options.
     KRYS_NODISCARD bool CanSelectAll() const noexcept;
 
@@ -448,6 +458,9 @@ namespace krys::web
 
     /// @brief Tells the renderer the options changed.
     void SetOptionsChangedOnRenderer() noexcept;
+
+    /// @brief The index of a list box's list item at @p point, in the document, or -1 if there's none.
+    KRYS_NODISCARD int32 ListIndexAt(PointF point) const noexcept;
 
     /// @brief Shows the menu list's popup, if the select is drawn as a menu list.
     void ShowPopup() noexcept;

@@ -31,7 +31,6 @@ namespace krys::web
                                   painting::FragmentScrollStates &states) noexcept;
 
     /// @brief Gathers how far the scroll containers under @p fragment are scrolled.
-    // FIXME: List boxes keep that themselves.
     void CollectScrollStates(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
                              painting::FragmentScrollStates &states) noexcept
     {
@@ -40,15 +39,14 @@ namespace krys::web
         const auto *element = tree.GeneratingElement(*child.GeneratingBox);
         const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr;
         const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
-        // A list box scrolls itself.
         const ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
-        if (const auto *scroller = area ? element->ExistingScroller() : nullptr)
-        {
-          area = scroller;
-        }
         if (const auto *listBox = renderer ? DynamicDowncast<RenderListBox>(*renderer) : nullptr)
         {
           area = listBox;
+        }
+        if (const auto *scroller = area ? element->ExistingScroller() : nullptr)
+        {
+          area = scroller;
         }
         if (area)
         {

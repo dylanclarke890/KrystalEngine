@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Selectors/UserAgentParts.hpp"
@@ -35,8 +36,13 @@
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -1232,6 +1238,86 @@ namespace krys::web
     }
   }
 
+  bool HTMLSelectElement::RevealListItem(int32 index, ScrollIsAnimated animated) noexcept
+  {
+    auto *view = NodeDocument().View();
+    auto *scroller = view ? view->ScrollerOf(*this) : nullptr;
+    auto rows = scroller ? painting::ListBoxRows::Of(*view->Placement(), *this) : null;
+    if (!rows)
+    {
+      auto *listBox = DynamicDowncast<RenderListBox>(Renderer());
+      return listBox && listBox->ScrollToRevealElementAtListIndex(index, animated);
+    }
+    // Judged by where a smooth scroll is going, so keys pressed in quick succession go on from there.
+    const auto *animator = scroller->ExistingScrollAnimator();
+    auto from = animator && scroller->GetScrollAnimationStatus() == ScrollAnimationStatus::Animating
+                  ? RoundToInt(animator->DestinationOffset().Y())
+                  : scroller->GetScrollPosition().Y();
+    auto position = rows->PositionRevealing(index, from);
+    if (!position)
+    {
+      return false;
+    }
+    scroller->ScrollToPosition(ScrollPosition(0, *position),
+                               ScrollPositionChangeOptions::CreateProgrammaticWithOptions(animated));
+    return true;
+  }
+
+  int32 HTMLSelectElement::ListIndexAt(PointF point) const noexcept
+  {
+    auto *view = NodeDocument().View();
+    const auto *placement = view ? view->Placement() : nullptr;
+    if (auto rows = placement ? painting::ListBoxRows::Of(*placement, *this) : null)
+    {
+      const auto &placed = placement->FragmentsOf(*this).front();
+      auto local = placement->FromView(placed, point - ToSizeF(PointF(view->GetScrollPosition())));
+      return local ? rows->IndexAt(LayoutPoint(RoundedPointI(*local - ToSizeF(placed.Rect.Location())))) : -1;
+    }
+    const auto *listBox = DynamicDowncast<RenderListBox>(Renderer());
+    if (!listBox)
+    {
+      return -1;
+    }
+    auto local = RoundedPointI(listBox->AbsoluteToLocal(point, {MapCoordinatesMode::UseTransforms}));
+    return listBox->ListIndexAtOffset(LayoutSize(local.X(), local.Y()));
+  }
+
+  void HTMLSelectElement::AutoscrollListBox() noexcept
+  {
+    auto *view = NodeDocument().View();
+    auto mouse = view ? view->Frame().GetEventHandler().LastKnownMousePosition() : null;
+    const auto *placement = mouse && view->ScrollerOf(*this) ? view->Placement() : nullptr;
+    auto rows = placement ? painting::ListBoxRows::Of(*placement, *this) : null;
+    if (!rows)
+    {
+      return;
+    }
+    auto point = PointF(FlooredPointI(view->WindowToContents(*mouse)));
+    const auto &placed = placement->FragmentsOf(*this).front();
+    auto local = placement->FromView(placed, point - ToSizeF(PointF(view->GetScrollPosition())));
+    if (!local)
+    {
+      return;
+    }
+    // Past either end of the rows, the next one that way comes into view.
+    auto fromTop = LayoutUnit(local->Y() - placed.Rect.Y());
+    auto content = placed.Fragment->ContentBoxRect;
+    auto next = fromTop < content.Y()      ? rows->FirstInView() - 1
+                : fromTop > content.MaxY() ? rows->EndInView()
+                                           : -1;
+    auto index = RevealListItem(next, ScrollIsAnimated::No) ? next : ListIndexAt(point);
+    if (index < 0 || IsDisabledFormControl())
+    {
+      return;
+    }
+    if (!_multiple)
+    {
+      SetActiveSelectionAnchorIndex(index);
+    }
+    SetActiveSelectionEndIndex(index);
+    UpdateListBoxSelection(!_multiple);
+  }
+
   bool HTMLSelectElement::CanSelectAll() const noexcept
   {
     return !UsesMenuList();
@@ -2117,18 +2203,14 @@ namespace krys::web
 
       // Calling Focus() may remove or change our renderer, in which case we don't want to handle the event
       // further.
-      auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer());
-      if (!renderListBox)
+      if (!Is<RenderListBox>(Renderer()))
       {
         return;
       }
 
-      // In the list box's coordinates.
       auto absoluteLocation = mouseEvent->AbsoluteLocation();
-      PointI localOffset = RoundedPointI(renderListBox->AbsoluteToLocal(
-        PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())),
-        {MapCoordinatesMode::UseTransforms}));
-      int32 listIndex = renderListBox->ListIndexAtOffset(LayoutSize(localOffset.X(), localOffset.Y()));
+      int32 listIndex = ListIndexAt(
+        PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())));
       if (listIndex >= 0)
       {
         if (!IsDisabledFormControl())
@@ -2157,10 +2239,8 @@ namespace krys::web
       }
 
       auto absoluteLocation = mouseEvent->AbsoluteLocation();
-      PointI localOffset = RoundedPointI(renderListBox.AbsoluteToLocal(
-        PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())),
-        {MapCoordinatesMode::UseTransforms}));
-      int32 listIndex = renderListBox.ListIndexAtOffset(LayoutSize(localOffset.X(), localOffset.Y()));
+      int32 listIndex = ListIndexAt(
+        PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())));
       if (listIndex >= 0)
       {
         if (!IsDisabledFormControl())
@@ -2327,8 +2407,8 @@ namespace krys::web
         }
 
         auto *frame = NodeDocument().Frame();
-        (void)Downcast<RenderListBox>(*renderer).ScrollToRevealElementAtListIndex(
-          endIndex, frame ? frame->GetEventHandler().KeyboardScrollIsAnimated() : ScrollIsAnimated::No);
+        (void)RevealListItem(endIndex, frame ? frame->GetEventHandler().KeyboardScrollIsAnimated()
+                                             : ScrollIsAnimated::No);
         if (selectNewItem)
         {
           UpdateListBoxSelection(deselectOthers);

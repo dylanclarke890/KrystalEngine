@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -237,7 +238,9 @@ namespace krys::web::painting
     }
     if (Is<HTMLSelectElement>(element))
     {
-      return client->Size();
+      const auto *listBox = layout::ListBoxOf(&element);
+      auto rows = listBox ? layout::ListBoxContentHeight(*listBox, fragment.GeneratingBox->Style()) : 0_lu;
+      return LayoutSize(client->Width(), std::max(client->Height(), rows));
     }
     auto area = *ScrollAreaOf(placement, element);
     // A fieldset's legend is outside what it scrolls.
