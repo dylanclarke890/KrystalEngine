@@ -4011,6 +4011,23 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/Effects/FilterPainter.hpp
   include/Krystal.Web/Painting/Text/FragmentHighlights.hpp
   include/Krystal.Web/Painting/FragmentPainter.hpp
+  include/Krystal.Web/Painting/Boxes/BackgroundPainting.hpp
+  include/Krystal.Web/Painting/Boxes/BoxDecorations.hpp
+  include/Krystal.Web/Painting/Boxes/FragmentBounds.hpp
+  include/Krystal.Web/Painting/Boxes/OutlinePainting.hpp
+  include/Krystal.Web/Painting/Boxes/ReplacedPainting.hpp
+  include/Krystal.Web/Painting/Effects/BoxEffects.hpp
+  include/Krystal.Web/Painting/FormControls/ControlPainting.hpp
+  include/Krystal.Web/Painting/FragmentQueries.hpp
+  include/Krystal.Web/Painting/Layers/FlowPainting.hpp
+  include/Krystal.Web/Painting/Layers/LayerQueries.hpp
+  include/Krystal.Web/Painting/Layers/OverflowClips.hpp
+  include/Krystal.Web/Painting/Layers/PositionedFragments.hpp
+  include/Krystal.Web/Painting/Layers/ScrollbarPainting.hpp
+  include/Krystal.Web/Painting/Layers/StackingContexts.hpp
+  include/Krystal.Web/Painting/Text/LinePainting.hpp
+  include/Krystal.Web/Painting/Text/SelectionPainting.hpp
+  include/Krystal.Web/Painting/Text/TextPainting.hpp
   include/Krystal.Web/Painting/FragmentPaintScope.hpp
   include/Krystal.Web/Painting/FormControls/ListBoxPainter.hpp
   include/Krystal.Web/Painting/Math/MathPainter.hpp
@@ -4024,6 +4041,23 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/Effects/FilterPainter.cpp
   src/Painting/Text/FragmentHighlights.cpp
   src/Painting/FragmentPainter.cpp
+  src/Painting/Boxes/BackgroundPainting.cpp
+  src/Painting/Boxes/BoxDecorations.cpp
+  src/Painting/Boxes/FragmentBounds.cpp
+  src/Painting/Boxes/OutlinePainting.cpp
+  src/Painting/Boxes/ReplacedPainting.cpp
+  src/Painting/Effects/BoxEffects.cpp
+  src/Painting/FormControls/ControlPainting.cpp
+  src/Painting/FragmentQueries.cpp
+  src/Painting/Layers/FlowPainting.cpp
+  src/Painting/Layers/LayerQueries.cpp
+  src/Painting/Layers/OverflowClips.cpp
+  src/Painting/Layers/PositionedFragments.cpp
+  src/Painting/Layers/ScrollbarPainting.cpp
+  src/Painting/Layers/StackingContexts.cpp
+  src/Painting/Text/LinePainting.cpp
+  src/Painting/Text/SelectionPainting.cpp
+  src/Painting/Text/TextPainting.cpp
   src/Painting/FormControls/ListBoxPainter.cpp
   src/Painting/Math/MathPainter.cpp
   src/Painting/SVG/SVGBrush.cpp

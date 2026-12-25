@@ -1,0 +1,95 @@
+﻿#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Painting/Text/TextPainting.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
+#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
+
+namespace krys::web::painting
+{
+  bool EstablishesStackingContext(const layout::Box &box) noexcept
+  {
+    const auto &style = box.Style();
+    // A flex or grid item's z-index applies though it isn't positioned.
+    return box.IsDocumentBox()
+           || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem()) && !style.UsedZIndex().IsAuto())
+           || !style.Opacity().IsOpaque()
+           || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
+           || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
+           || css::computed::HasMask(style) || style.MixBlendMode() != css::computed::MixBlendMode::Normal
+           || style.Isolation() != css::computed::Isolation::Auto || box.IsLayoutContainmentBox()
+           || box.IsPaintContainmentBox() || style.WillChange().CanCreateStackingContext();
+  }
+
+  namespace
+  {
+    /// @brief Whether @p box is painted in its stacking context's z-order rather than with the flow it's in:
+    /// a positioned box, or one establishing a stacking context, which sits at z-index 0 if it has none.
+    /// @see https://drafts.csswg.org/css2/#painting-order
+    KRYS_NODISCARD bool IsLayerBox(const layout::Box &box) noexcept
+    {
+      return box.IsPositioned() || EstablishesStackingContext(box);
+    }
+  }
+
+  bool IsLayerFragment(const layout::BoxFragment &fragment) noexcept
+  {
+    return IsLayerBox(*fragment.GeneratingBox);
+  }
+
+  const layout::Box *OutermostLayerInlineBox(const layout::Box &box, const layout::Box &container,
+                                             const layout::Box *within) noexcept
+  {
+    const layout::Box *outermost = nullptr;
+    for (const auto *ancestor = &box;
+         ancestor != &container && ancestor != within && !Is<layout::InitialContainingBlock>(*ancestor);
+         ancestor = &ancestor->Parent())
+    {
+      if (ancestor->IsInlineBox() && IsLayerBox(*ancestor))
+      {
+        outermost = ancestor;
+      }
+    }
+    return outermost;
+  }
+
+  bool SkipsFlowChild(const layout::BoxFragment &fragment, const layout::BoxFragment &child,
+                      const layout::Box *layer) noexcept
+  {
+    const auto &box = *child.GeneratingBox;
+    return (layer && !IsInInlineBox(box, *layer))
+           || (!child.IsColumnSpanner && OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer));
+  }
+
+  bool ClipsOverflowInFlow(const layout::BoxFragment &fragment) noexcept
+  {
+    return fragment.GeneratingBox->ClipsOverflow() && !IsLayerFragment(fragment);
+  }
+
+  bool IsFloatFragment(const layout::BoxFragment &fragment) noexcept
+  {
+    return fragment.GeneratingBox->IsFloatingPositioned() && !IsLayerFragment(fragment);
+  }
+
+  bool IsAtomicFragment(const layout::BoxFragment &fragment) noexcept
+  {
+    return (fragment.GeneratingBox->IsAtomicInlineBox() || fragment.GeneratingBox->IsFlexItem()
+            || fragment.GeneratingBox->IsGridItem())
+           && !IsLayerFragment(fragment);
+  }
+
+  bool IsPaintedSeparately(const layout::BoxFragment &fragment) noexcept
+  {
+    return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicFragment(fragment)
+           || fragment.GeneratingBox->IsRenderedLegend();
+  }
+}

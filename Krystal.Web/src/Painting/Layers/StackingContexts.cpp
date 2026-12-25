@@ -1,0 +1,337 @@
+﻿#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Web/BoxLayout/FormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Compositing/Computed/MixBlendMode.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
+#include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
+#include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
+#include "Krystal.Web/Painting/Effects/FilterPainter.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/FlowPainting.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
+#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+
+#include <algorithm>
+#include <ranges>
+
+namespace krys::web::painting
+{
+  Maybe<AffineTransform> EnterFragmentTransform(const PositionedFragment &positioned, LayoutRect &borderBox,
+                                                const FragmentPaintScope &scope,
+                                                float deviceScaleFactor) noexcept
+  {
+    const auto &fragment = *positioned.Fragment;
+    const auto &style = fragment.GeneratingBox->Style();
+    if (positioned.InlineBox || !css::computed::AffectsTransform(style))
+    {
+      return null;
+    }
+    auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
+                       ? fragment.ContentBoxRect
+                       : LayoutRect(LayoutPoint {}, borderBox.Size());
+    auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
+    data.Zoom = style.UsedZoomForLength();
+    if (scope.MotionPaths)
+    {
+      if (auto motionPath = scope.MotionPaths->find(&fragment); motionPath != scope.MotionPaths->end())
+      {
+        data.MotionPathData = motionPath->second;
+      }
+    }
+    auto snappedLocation = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
+    borderBox.Move(-LayoutUnit(snappedLocation.X()), -LayoutUnit(snappedLocation.Y()));
+    return AffineTransform().Translate(snappedLocation)
+           * css::TransformResolver::ComputeTransform(style, data).ToAffineTransform();
+  }
+
+  namespace
+  {
+    /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
+    /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
+    /// layers in it left to the stacking context it's in.
+    /// @see https://drafts.csswg.org/css-transforms-1/#transform-rendering
+    /// @see https://drafts.csswg.org/css-color-4/#transparency
+    /// @see https://drafts.csswg.org/compositing-1/#mix-blend-mode
+    void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
+                                 const FragmentPaintScope &outerScope, float deviceScaleFactor) noexcept
+    {
+      const auto &fragment = *positioned.Fragment;
+      const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
+      const auto &style = box.Style();
+      auto borderBox = positioned.BorderBox;
+      auto scope = outerScope;
+      auto clip = [&](GraphicsContext &clipped)
+      {
+        for (const auto &overflowClip : positioned.Clips)
+        {
+          ApplyFragmentOverflowClip(clipped, overflowClip, deviceScaleFactor);
+        }
+      };
+      GraphicsContextStateSaver stateSaver(context);
+      // The canvas is in the root element's group, which the viewport doesn't clip then, only what's on it.
+      auto isRoot = box.IsDocumentBox();
+      if (!isRoot)
+      {
+        clip(context);
+      }
+      auto canvasScope = scope;
+      auto fromParent = Maybe<AffineTransform> {};
+      if (auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor))
+      {
+        fromParent = transform->Inverse();
+        if (!fromParent)
+        {
+          return;
+        }
+        context.ConcatTransform(*transform);
+        scope.IsTransformed = true;
+        // The root's fixed backgrounds are transformed with it.
+        canvasScope.View = EnclosingLayoutRect(fromParent->MapRect(RectF(scope.View)));
+        canvasScope.Viewport.Move(borderBox.Location() - positioned.BorderBox.Location());
+      }
+      if (!positioned.InlineBox && HasClipProperty(box))
+      {
+        ApplyFragmentOverflowClip(context, FragmentClipPropertyOf(fragment, borderBox.Location()),
+                                  deviceScaleFactor);
+      }
+      auto clipReference = FragmentClipReferenceOf(fragment, borderBox, positioned.InlineBox);
+      auto filter = Maybe<FragmentFilter> {};
+      if (!style.Filter().IsNone())
+      {
+        // From its top left, so that what fraction of a pixel that's at makes no difference.
+        auto filtered = FilteredBorderBox(positioned, borderBox);
+        auto origin = filtered.Location();
+        auto fromOrigin = borderBox;
+        fromOrigin.MoveBy(-origin);
+        auto bounds = FragmentLayerBounds(positioned, fromOrigin, scope, deviceScaleFactor);
+        if (isRoot && HasFragmentBackground(scope.CanvasBackgroundBox->Style()))
+        {
+          auto view = canvasScope.View;
+          view.MoveBy(-origin);
+          bounds.Unite(view);
+        }
+        filter = FragmentFilterOf(box, filtered, bounds, scope, deviceScaleFactor);
+        switch (FilterEffectOn(filter->Box))
+        {
+          case layout::FilterEffect::None:    filter.reset(); break;
+          case layout::FilterEffect::Filters: break;
+          case layout::FilterEffect::Hides:   return;
+        }
+      }
+      const auto *clipPath = ApplyFragmentClipPath(context, box, clipReference, scope, deviceScaleFactor);
+      auto blendMode = style.MixBlendMode();
+      auto masks = IsFragmentMasked(style, FragmentEffects(box, scope), clipReference.BorderBox);
+      auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal || masks
+                    || clipPath || IsolatesBlending(box, scope);
+      if (groups)
+      {
+        // It's blended as a whole, not what's in it.
+        context.SetCompositeOperation(context.CompositeOperation(), css::ConvertToPlatform(blendMode));
+        context.BeginTransparencyLayer(style.Opacity().Value.Value);
+        context.SetCompositeOperation(context.CompositeOperation(), BlendMode::Normal);
+      }
+      auto paintContent = [&](GraphicsContext &contentContext)
+      {
+        if (isRoot)
+        {
+          PaintCanvasBackground(contentContext, fragment, borderBox, canvasScope.View, canvasScope,
+                                deviceScaleFactor);
+          // The viewport isn't transformed with it.
+          if (fromParent)
+          {
+            contentContext.ConcatTransform(*fromParent);
+          }
+          clip(contentContext);
+          if (fromParent)
+          {
+            contentContext.ConcatTransform(*fromParent->Inverse());
+          }
+        }
+        if (positioned.InlineBox)
+        {
+          if (EstablishesStackingContext(box))
+          {
+            PaintStackingContext(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor,
+                                 &box);
+          }
+          else
+          {
+            PaintBlockContents(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor,
+                               &box);
+          }
+          return;
+        }
+        PaintBoxDecorations(contentContext, fragment, borderBox, scope, deviceScaleFactor);
+        if (EstablishesStackingContext(box))
+        {
+          PaintStackingContext(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor);
+        }
+        else
+        {
+          // With the layers in it left to the stacking context it's in.
+          PaintLayerFlow(contentContext, fragment, borderBox.Location(), borderBox, scope, deviceScaleFactor);
+        }
+      };
+      {
+        GraphicsContextStateSaver contentStateSaver(context, isRoot || filter);
+        if (filter)
+        {
+          context.ConcatTransform(filter->Transform);
+          PaintFiltered(context, filter->Box, filter->Bounds, scope, deviceScaleFactor,
+                        [&](GraphicsContext &filteredContext)
+                        {
+                          GraphicsContextStateSaver filteredStateSaver(filteredContext);
+                          filteredContext.ConcatTransform(*filter->Transform.Inverse());
+                          paintContent(filteredContext);
+                        });
+        }
+        else
+        {
+          paintContent(context);
+        }
+      }
+      if (masks)
+      {
+        PaintFragmentMask(context, positioned, borderBox, scope, deviceScaleFactor);
+      }
+      if (clipPath)
+      {
+        GraphicsContextStateSaver clipStateSaver(context);
+        auto [transform, userBox] = UserSpaceOf(style, clipReference.BorderBox, deviceScaleFactor);
+        context.ConcatTransform(transform);
+        CutToSVGClipPath(context, *clipPath, userBox);
+      }
+      if (groups)
+      {
+        context.EndTransparencyLayer();
+      }
+    }
+  }
+
+  void PaintStackingContext(GraphicsContext &context, const layout::BoxFragment &fragment, LayoutPoint offset,
+                            const FragmentPaintScope &scope, float deviceScaleFactor,
+                            const layout::Box *inlineBox) noexcept
+  {
+    auto positioned = StackingContextLayers(fragment, offset, scope, inlineBox);
+    std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
+    auto firstNonNegative =
+      std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
+    for (auto it = positioned.begin(); it != firstNonNegative; ++it)
+    {
+      PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
+    }
+    if (inlineBox)
+    {
+      PaintBlockContents(context, fragment, offset, scope, deviceScaleFactor, inlineBox);
+    }
+    else
+    {
+      PaintLayerFlow(context, fragment, offset, LayoutRect(offset, fragment.BorderBoxRect.Size()), scope,
+                     deviceScaleFactor);
+    }
+    for (auto it = firstNonNegative; it != positioned.end(); ++it)
+    {
+      PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
+    }
+  }
+
+  void CollectMotionPaths(List<FragmentAncestor> &ancestors,
+                          HashMap<const layout::BoxFragment *, MotionPathData> &motionPaths,
+                          float deviceScaleFactor) noexcept
+  {
+    auto [fragment, offset] = ancestors.back();
+    for (const auto &child : fragment->Children)
+    {
+      auto childOffset = offset;
+      childOffset.MoveBy(child.BorderBoxRect.Location());
+      const auto &box = *child.GeneratingBox;
+      const auto &style = box.Style();
+      if (const auto &offsetPath = style.OffsetPath(); MotionPath::NeedsContainingBlock(offsetPath))
+      {
+        const auto &containingBlock = layout::FormattingContext::ContainingBlock(box);
+        auto container = ancestors.end() - 1;
+        while (container != ancestors.begin() && container->Fragment->GeneratingBox.get() != &containingBlock)
+        {
+          --container;
+        }
+        auto reference = FragmentClipReferenceOf(
+          *container->Fragment, LayoutRect(LayoutPoint(), container->Fragment->BorderBoxRect.Size()),
+          nullptr);
+        auto coordBox = offsetPath.TryBox();
+        auto referenceBox = offsetPath.SwitchOn([](const css::keywords::None &)
+                                                { return css::computed::GeometryBox::BoxMissing; },
+                                                [](const auto &path) { return path.ReferenceBox(); });
+        auto rounded =
+          ComputeRoundedRectForBoxShape(referenceBox, container->Fragment->GeneratingBox->Style(),
+                                        reference.BorderBox, reference.Margin, reference.ContentInsets);
+        auto rect = coordBox ? rounded.PixelSnappedRoundedRectForPainting(deviceScaleFactor)
+                             : RoundedRect {SnapRectToDevicePixels(rounded.Rect(), deviceScaleFactor)};
+        auto position = PointF(childOffset - container->Offset);
+        motionPaths.insert_or_assign(&child, MotionPath::MotionPathDataInContainingBlock(
+                                               style, rect, PointF(position - rect.Rect().Location())));
+      }
+      ancestors.push_back({&child, childOffset});
+      CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
+      ancestors.pop_back();
+    }
+  }
+
+  void FindIsolatedBoxes(const layout::BoxFragment &fragment,
+                         HashSet<const layout::Box *> &isolatedBoxes) noexcept
+  {
+    auto find = [&](const layout::Box &box)
+    {
+      if (box.Style().MixBlendMode() == css::computed::MixBlendMode::Normal)
+      {
+        return;
+      }
+      const auto *ancestor = &box.Parent();
+      while (!Is<layout::InitialContainingBlock>(*ancestor) && !EstablishesStackingContext(*ancestor))
+      {
+        ancestor = &ancestor->Parent();
+      }
+      isolatedBoxes.insert(ancestor);
+    };
+    for (const auto &line : fragment.Lines)
+    {
+      for (const auto &item : line.Items)
+      {
+        if (item.GeneratingBox->IsInlineBox())
+        {
+          find(*item.GeneratingBox);
+        }
+      }
+    }
+    for (const auto &child : fragment.Children)
+    {
+      find(*child.GeneratingBox);
+      if (child.SVG && HasBlendedContent(child.SVG->Content))
+      {
+        isolatedBoxes.insert(child.GeneratingBox.get());
+      }
+      FindIsolatedBoxes(child, isolatedBoxes);
+    }
+  }
+}

@@ -1,0 +1,301 @@
+﻿#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Text/TextPainting.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
+#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Rendering/Painting/StyledMarkedText.hpp"
+#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
+
+#include <algorithm>
+#include <ranges>
+
+namespace krys::web::painting
+{
+  List<FragmentOverflowClip> OverflowClipsFor(const List<FragmentOverflowClip> &clips,
+                                              const layout::Box &box) noexcept
+  {
+    List<FragmentOverflowClip> applying;
+    for (const auto &clip : clips)
+    {
+      if (OverflowClipApplies(clip, box))
+      {
+        applying.push_back(clip);
+      }
+    }
+    return applying;
+  }
+
+  LayoutSize UnscrolledOffsetFor(const List<FragmentOverflowClip> &clips, const layout::Box &box) noexcept
+  {
+    auto offset = LayoutSize {};
+    for (const auto &clip : clips)
+    {
+      if (!clip.IsClipProperty && !OverflowClipApplies(clip, box))
+      {
+        offset += clip.ScrollOffset;
+      }
+    }
+    return offset;
+  }
+
+  LayoutSize ViewportUnscrolledOffsetFor(const layout::Box &box, const FragmentPaintScope &scope) noexcept
+  {
+    if (!box.IsFixedPositioned() || !Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
+    {
+      return {};
+    }
+    return FragmentScrollOffset(scope.Tree->Root(), scope);
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD int32 LayerZIndex(const layout::Box &box) noexcept
+    {
+      auto zIndex = box.Style().UsedZIndex().TryValue();
+      return zIndex ? static_cast<int32>(zIndex->Value) : 0;
+    }
+
+    /// @brief Puts the layers at the end of @p positioned in tree order, which the fragments of what's on a
+    /// block container's lines aren't in: each of @p groups is a box in the inline content of @p container
+    /// (that box), or one of its fragments if columns break it, and where the layers it makes start.
+    void PutInlineLayersInTreeOrder(const layout::ElementBox &container,
+                                    const List<Pair<const layout::Box *, size_t>> &groups,
+                                    List<PositionedFragment> &positioned) noexcept
+    {
+      auto groupsOf = HashMap<const layout::Box *, List<size_t>> {};
+      for (size_t index = 0; index < groups.size(); ++index)
+      {
+        groupsOf[groups[index].first].push_back(index);
+      }
+      auto start = groups.front().second;
+      auto ordered = List<PositionedFragment> {};
+      ordered.reserve(positioned.size() - start);
+      auto visit = [&](this auto &self, const layout::ElementBox &parent) -> void
+      {
+        for (const auto *child = parent.FirstChild(); child; child = child->NextSibling())
+        {
+          if (auto it = groupsOf.find(child); it != groupsOf.end())
+          {
+            for (auto group : it->second)
+            {
+              auto end = group + 1 < groups.size() ? groups[group + 1].second : positioned.size();
+              for (auto index = groups[group].second; index < end; ++index)
+              {
+                ordered.push_back(krys::move(positioned[index]));
+              }
+            }
+          }
+          if (const auto *inlineBox = DynamicDowncast<layout::ElementBox>(*child);
+              inlineBox && inlineBox->IsInlineBox())
+          {
+            self(*inlineBox);
+          }
+        }
+      };
+      visit(container);
+      krys_debug_assert(ordered.size() == positioned.size() - start);
+      std::ranges::move(ordered, positioned.begin() + static_cast<ptrdiff_t>(start));
+    }
+
+    /// @brief Collects the layers under @p fragment, which is at @p offset, in tree order, that are in
+    /// @p within if there's one (an inline box on its lines): those in a layer that doesn't establish a
+    /// stacking context too, and not those in one that does.
+    void CollectPositionedFragments(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                    List<PositionedFragment> &positioned, const FragmentPaintScope &scope,
+                                    const layout::Box *within = nullptr,
+                                    const List<FragmentOverflowClip> &clips = {}) noexcept
+    {
+      const auto &container = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
+      // In inline content, which box each's from, to put them in tree order.
+      auto isInline = container.EstablishesInlineFormattingContext();
+      auto start = positioned.size();
+      List<Pair<const layout::Box *, size_t>> groups;
+      auto startGroup = [&](const layout::Box &box)
+      {
+        if (isInline)
+        {
+          groups.push_back({&box, positioned.size()});
+        }
+      };
+      // The inline boxes painted as layers that what's on its lines and its children are in: each up to one
+      // that keeps those in it, as it establishes a stacking context.
+      HashSet<const layout::Box *> inlineBoxes;
+      List<const layout::Box *> stackingInlineBoxes;
+      auto addInlineBoxesOf = [&](const layout::Box &box)
+      {
+        if (within && !IsInInlineBox(box, *within))
+        {
+          return;
+        }
+        for (const auto *inlineBox = OutermostLayerInlineBox(box, container, within); inlineBox;
+             inlineBox = OutermostLayerInlineBox(box, container, inlineBox))
+        {
+          auto isStackingContext = EstablishesStackingContext(*inlineBox);
+          if (inlineBoxes.insert(inlineBox).second)
+          {
+            startGroup(*inlineBox);
+            positioned.push_back(
+              {&fragment,
+               LayoutRect(offset + UnscrolledOffsetFor(clips, *inlineBox), fragment.BorderBoxRect.Size()),
+               inlineBox, LayerZIndex(*inlineBox), OverflowClipsFor(clips, *inlineBox)});
+            if (isStackingContext)
+            {
+              stackingInlineBoxes.push_back(inlineBox);
+            }
+          }
+          if (isStackingContext)
+          {
+            return;
+          }
+        }
+      };
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          addInlineBoxesOf(*item.GeneratingBox);
+        }
+      }
+      // One may have nothing on the lines but a float, say.
+      for (const auto &child : fragment.Children)
+      {
+        if (!child.IsColumnSpanner)
+        {
+          addInlineBoxesOf(*child.GeneratingBox);
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        const auto &box = *child.GeneratingBox;
+        if ((within && !IsInInlineBox(box, *within))
+            || (!child.IsColumnSpanner
+                && std::ranges::any_of(stackingInlineBoxes, [&](const layout::Box *inlineBox)
+                                       { return IsInInlineBox(box, *inlineBox); })))
+        {
+          continue;
+        }
+        startGroup(box);
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(offset);
+        if (IsLayerFragment(child))
+        {
+          auto layerBorderBox = borderBox;
+          layerBorderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
+          positioned.push_back(
+            {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
+          if (EstablishesStackingContext(box))
+          {
+            continue;
+          }
+        }
+        // What it clips, in it.
+        if (box.ClipsOverflow() || HasClipProperty(box))
+        {
+          auto childClips = clips;
+          if (HasClipProperty(box))
+          {
+            childClips.push_back(FragmentClipPropertyOf(child, borderBox.Location()));
+          }
+          auto contentOffset = borderBox.Location();
+          if (box.ClipsOverflow())
+          {
+            auto scrolled = FragmentScrollOffset(box, scope);
+            childClips.push_back(FragmentOverflowClipOf(child, borderBox.Location(), scrolled));
+            contentOffset -= scrolled;
+          }
+          CollectPositionedFragments(child, contentOffset, positioned, scope, nullptr, childClips);
+          continue;
+        }
+        CollectPositionedFragments(child, borderBox.Location(), positioned, scope, nullptr, clips);
+      }
+      if (groups.size() > 1 && positioned.size() > start + 1)
+      {
+        PutInlineLayersInTreeOrder(container, groups, positioned);
+      }
+    }
+
+    /// @brief Where a box is in the tree: its place in each of its ancestors' children, from the root down,
+    /// by `order` in a flex or grid container.
+    using LayerTreePosition = List<Pair<int32, size_t>>;
+
+    /// @brief Puts @p positioned, layers in tree order but for the columns they're in, in tree order, with
+    /// the fragments of each box that columns break together.
+    void PutBrokenLayersInTreeOrder(List<PositionedFragment> &positioned) noexcept
+    {
+      auto boxOf = [](const PositionedFragment &layer)
+      {
+        return layer.InlineBox ? layer.InlineBox : layer.Fragment->GeneratingBox.get();
+      };
+      HashMap<const layout::Box *, size_t> indexInParent;
+      auto placeOf = [&](const layout::Box &box) -> Pair<int32, size_t>
+      {
+        const auto &parent = box.Parent();
+        if (!indexInParent.contains(&box))
+        {
+          auto index = size_t {0};
+          for (const auto *child = parent.FirstChild(); child; child = child->NextSibling())
+          {
+            indexInParent.insert_or_assign(child, index++);
+          }
+        }
+        auto hasOrder =
+          (parent.IsFlexBox() || parent.IsGridFormattingContext()) && !box.IsOutOfFlowPositioned();
+        return {hasOrder ? box.Style().Order().Value : 0, indexInParent[&box]};
+      };
+      HashMap<const layout::Box *, LayerTreePosition> places;
+      for (const auto &layer : positioned)
+      {
+        auto [place, isNew] = places.try_emplace(boxOf(layer));
+        if (!isNew)
+        {
+          continue;
+        }
+        for (const auto *box = place->first; !Is<layout::InitialContainingBlock>(*box); box = &box->Parent())
+        {
+          place->second.push_back(placeOf(*box));
+        }
+        std::ranges::reverse(place->second);
+      }
+      if (places.size() < positioned.size())
+      {
+        std::ranges::stable_sort(
+          positioned, [&](const PositionedFragment &a, const PositionedFragment &b)
+          { return std::ranges::lexicographical_compare(places.at(boxOf(a)), places.at(boxOf(b))); });
+      }
+    }
+  }
+
+  List<PositionedFragment> StackingContextLayers(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                                 const FragmentPaintScope &scope,
+                                                 const layout::Box *inlineBox) noexcept
+  {
+    List<PositionedFragment> positioned;
+    if (inlineBox)
+    {
+      CollectPositionedFragments(fragment, offset, positioned, scope, inlineBox);
+      return positioned;
+    }
+    const auto &box = *fragment.GeneratingBox;
+    auto clips = List<FragmentOverflowClip> {};
+    auto contentOffset = offset;
+    if (box.ClipsOverflow() || Is<layout::InitialContainingBlock>(box))
+    {
+      auto scrolled = FragmentScrollOffset(box, scope);
+      clips.push_back(FragmentOverflowClipOf(fragment, offset, scrolled));
+      contentOffset -= scrolled;
+    }
+    CollectPositionedFragments(fragment, contentOffset, positioned, scope, nullptr, clips);
+    PutBrokenLayersInTreeOrder(positioned);
+    return positioned;
+  }
+}

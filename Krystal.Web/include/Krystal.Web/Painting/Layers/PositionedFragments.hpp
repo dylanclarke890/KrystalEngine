@@ -1,0 +1,47 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+
+namespace krys::web::painting
+{
+  /// @brief A box painted as a layer in a stacking context: a box fragment at @p BorderBox, or an inline
+  /// box @p InlineBox on the lines of the block container fragment at @p BorderBox; with the overflow
+  /// clips of the boxes between it and the stacking context that clip it.
+  struct PositionedFragment
+  {
+    const layout::BoxFragment *Fragment;
+    LayoutRect BorderBox;
+    const layout::Box *InlineBox;
+    int32 ZIndex;
+    List<FragmentOverflowClip> Clips;
+  };
+
+  /// @brief Of @p clips, those that clip @p box.
+  KRYS_NODISCARD List<FragmentOverflowClip> OverflowClipsFor(const List<FragmentOverflowClip> &clips,
+                                                             const layout::Box &box) noexcept;
+
+  /// @brief How far @p box, a layer collected through the boxes clipping @p clips, moves back from where it
+  /// was collected: by how far those it's positioned outside of are scrolled, which don't move it.
+  LayoutSize UnscrolledOffsetFor(const List<FragmentOverflowClip> &clips, const layout::Box &box) noexcept;
+
+  /// @brief How far @p box moves back from where it was collected for being fixed to the viewport, which
+  /// clips it without moving it: by how far the document's scrolled.
+  KRYS_NODISCARD LayoutSize ViewportUnscrolledOffsetFor(const layout::Box &box,
+                                                        const FragmentPaintScope &scope) noexcept;
+
+  /// @brief The layers under @p fragment, a stacking context at @p offset, or under the inline box @p
+  /// inlineBox on its lines, in tree order.
+  KRYS_NODISCARD List<PositionedFragment> StackingContextLayers(const layout::BoxFragment &fragment,
+                                                                LayoutPoint offset,
+                                                                const FragmentPaintScope &scope,
+                                                                const layout::Box *inlineBox) noexcept;
+}
