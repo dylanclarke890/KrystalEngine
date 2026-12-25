@@ -5891,8 +5891,8 @@ namespace krys::web::layout
         auto isLaidOut = false;
         // Lays it out at @p childTop, or in a column flow, where that puts it from there on, which is where
         // its fragment is.
-        auto layOutAt =
-          [&](LayoutUnit childTop, Maybe<LayoutUnit> borderBoxWidth = null, bool isBelowFloats = false)
+        auto layOutAt = [&](LayoutUnit childTop, Maybe<LayoutUnit> borderBoxWidth = null,
+                            bool isBelowFloats = false, const List<ColumnFlow::Skip> &skips = {})
         {
           if (std::exchange(isLaidOut, true))
           {
@@ -5925,7 +5925,8 @@ namespace krys::web::layout
                         : std::max(flow.BreakAfter, BreakBefore(child)) == ColumnBreak::Avoid
                           ? BreakAppeal::Avoided
                           : BreakAppeal::Allowed;
-          return LayoutInColumns(*columnFlow, child, width, columnFlowTop, childTop, appeal, layOut, undo);
+          return LayoutInColumns(*columnFlow, child, width, columnFlowTop, childTop, appeal, layOut, undo,
+                                 0_lu, skips);
         };
         // In a column flow, the margins above it end with their column.
         auto endOfMargin = [&](LayoutUnit childTop)
@@ -5955,7 +5956,21 @@ namespace krys::web::layout
           top = laidOut.Fragment.BorderBoxRect.Y();
         }
         auto left = besideFloats ? besideFloats->Left : contentTopLeft.X() + laidOut.Margin.Left;
-        if (avoidsFloats && NarrowsBesideFloats(child, width))
+        auto goesAroundFloats = false;
+        if (avoidsFloats && columnFlow)
+        {
+          // Those in later columns are in the way of it there, but not of where it starts.
+          if (auto place =
+                PlaceBeforeFloatsInLaterColumns(*columnFlow, container, child, width, contentTopLeft.X(),
+                                                columnFlowTop, laidOut.Fragment.BorderBoxRect, top, floats))
+          {
+            auto around = layOutAt(top, place->BorderBoxWidth, false, place->Skips);
+            goesAroundFloats = around.Fragment.BorderBoxRect.Y() == top;
+            laidOut = goesAroundFloats ? krys::move(around) : layOutAt(top, widthBesideFloats);
+            left = goesAroundFloats ? place->Left : left;
+          }
+        }
+        if (avoidsFloats && !goesAroundFloats && NarrowsBesideFloats(child, width))
         {
           auto placed = LayoutBesideFloats(container, child, width, contentTopLeft.X(), top,
                                            krys::move(laidOut), widthBesideFloats, floats,
@@ -5970,7 +5985,7 @@ namespace krys::web::layout
             top = placed.TopLeft.Y();
           }
         }
-        else if (avoidsFloats)
+        else if (avoidsFloats && !goesAroundFloats)
         {
           for (;;)
           {
@@ -6017,13 +6032,14 @@ namespace krys::web::layout
       /// box starts at @p columnFlowTop in @p columnFlow, with @p layOut, which is given where its border
       /// box's top goes: at @p top, or if it doesn't fit there, further down. The flow breaks before it with
       /// @p appeal. @p undo undoes what else @p layOut did. A float's top margin, @p marginAbove, stays above
-      /// it wherever it goes.
+      /// it wherever it goes. What floats have of its later columns, @p skips, it leaves to them.
       template <typename TLayOut, typename TUndo>
       KRYS_NODISCARD LaidOutBlockBox LayoutInColumns(ColumnFlow &columnFlow, const ElementBox &child,
                                                      LayoutUnit width, LayoutUnit columnFlowTop,
                                                      LayoutUnit top, BreakAppeal appeal,
                                                      const TLayOut &layOut, const TUndo &undo,
-                                                     LayoutUnit marginAbove = 0_lu) noexcept
+                                                     LayoutUnit marginAbove = 0_lu,
+                                                     const List<ColumnFlow::Skip> &skips = {}) noexcept
       {
         if (IsMonolithic(child, _tree.GeneratingElement(child)))
         {
@@ -6082,6 +6098,10 @@ namespace krys::web::layout
           auto beginClone = [&]
           {
             columnFlow.EndClones(cloneCount);
+            if (!skips.empty())
+            {
+              columnFlow.BeginSkipping(skips);
+            }
             // A table's start below its captions, so it sees to them itself.
             if (ClonesDecorations(child) && !IsBlockLayoutTable(child))
             {
@@ -6122,6 +6142,7 @@ namespace krys::web::layout
           {
             PlaceBlockInColumns(child, columnFlowTop + top, laidOut, firstColumn, columnFlow.CurrentColumn(),
                                 !spaceAbove);
+            _columns->Placements.Blocks[&child].Skips = skips;
             if (ClonesDecorations(child))
             {
               _columns->Placements.Blocks[&child].ClonedAbove = edges.Border.Top + edges.Padding.Top;
@@ -6159,6 +6180,7 @@ namespace krys::web::layout
       {
         auto &block = _columns->Placements.Blocks[&box];
         block.ClonedAbove = null;
+        block.Skips.clear();
         block.Top = top;
         block.Bottom = top + laidOut.Fragment.BorderBoxRect.Height();
         block.First = first;
@@ -12484,6 +12506,89 @@ namespace krys::web::layout
           }
         }
         return next;
+      }
+
+      /// @brief Where a float avoider that starts before floats in later columns goes, and what it leaves
+      /// those there.
+      struct PlaceBeforeFloats
+      {
+        LayoutUnit Left;
+        Maybe<LayoutUnit> BorderBoxWidth;
+        List<ColumnFlow::Skip> Skips;
+      };
+
+      /// @brief Where @p child, a float avoider in @p parent that's been laid out at @p borderBox, goes in
+      /// @p columnFlow if it fits at @p top beside the floats in the column that's in, but not beside those
+      /// in the columns after it that it goes on in, or nothing otherwise. @p columnFlowTop is where @p
+      /// parent is in the flow.
+      /// @see https://drafts.csswg.org/css-break-3/#varying-size-boxes
+      KRYS_NODISCARD Maybe<PlaceBeforeFloats>
+        PlaceBeforeFloatsInLaterColumns(const ColumnFlow &columnFlow, const ElementBox &parent,
+                                        const ElementBox &child, LayoutUnit width, LayoutUnit contentLeft,
+                                        LayoutUnit columnFlowTop, const LayoutRect &borderBox, LayoutUnit top,
+                                        const PlacedFloats &placedFloats) const noexcept
+      {
+        auto endOfColumn = columnFlow.EndOfColumnAt(columnFlowTop + top);
+        if (columnFlow.IsRestarting() || endOfColumn == LayoutUnit::Max()
+            || IsMonolithic(child, _tree.GeneratingElement(child)))
+        {
+          return null;
+        }
+        auto heightHere = endOfColumn - columnFlowTop - top;
+        if (borderBox.Height() <= heightHere)
+        {
+          return null;
+        }
+        auto borderBoxWidth = NarrowsBesideFloats(child, width) ? null : Maybe<LayoutUnit>(borderBox.Width());
+        auto whole = AvoidFloats(parent, child, borderBoxWidth, width, contentLeft, top, borderBox.Height(),
+                                 placedFloats);
+        if (whole.Top == top && whole.BorderBoxWidth.value_or(1_lu) > 0)
+        {
+          return null;
+        }
+        auto here =
+          AvoidFloats(parent, child, borderBoxWidth, width, contentLeft, top, heightHere, placedFloats);
+        if (here.Top != top)
+        {
+          return null;
+        }
+        auto place = PlaceBeforeFloats {here.Left, here.BorderBoxWidth, {}};
+        auto right = here.Left
+                     + (borderBoxWidth        ? *borderBoxWidth
+                        : here.BorderBoxWidth ? *here.BorderBoxWidth
+                                              : contentLeft + width - here.Left);
+        auto offset = OffsetInBlockFormattingContext(parent, placedFloats);
+        auto lowest = 0_lu;
+        for (const auto &item : placedFloats.GetList())
+        {
+          lowest = std::max(lowest, item.AbsoluteRectWithMargin().Bottom() - offset.Y() + columnFlowTop);
+        }
+        for (auto columnTop = columnFlow.NextColumnTopAt(columnFlowTop + top); columnTop < lowest;)
+        {
+          auto next = columnFlow.NextColumnTopAt(columnTop);
+          auto skipped = 0_lu;
+          for (const auto &item : placedFloats.GetList())
+          {
+            const auto &rect = item.AbsoluteRectWithMargin();
+            auto floatTop = rect.Top() - offset.Y() + columnFlowTop;
+            auto floatBottom = rect.Bottom() - offset.Y() + columnFlowTop;
+            if (floatTop < next && floatBottom > columnTop && rect.Left() - offset.X() < right
+                && rect.Right() - offset.X() > here.Left)
+            {
+              skipped = std::max(skipped, std::min(floatBottom, next) - columnTop);
+            }
+          }
+          if (skipped > 0)
+          {
+            place.Skips.push_back({columnTop, skipped});
+          }
+          if (next <= columnTop)
+          {
+            break;
+          }
+          columnTop = next;
+        }
+        return place.Skips.empty() ? null : Maybe<PlaceBeforeFloats>(krys::move(place));
       }
 
       /// @brief A float avoider laid out beside the floats, with its border box's top left in its parent.

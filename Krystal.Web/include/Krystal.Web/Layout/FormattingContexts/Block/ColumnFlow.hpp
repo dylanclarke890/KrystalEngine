@@ -128,6 +128,13 @@ namespace krys::web::layout
       LayoutUnit ColumnTop;
     };
 
+    /// @brief How much of a column a box can't have where it goes on in it, for the floats there.
+    struct Skip
+    {
+      LayoutUnit ColumnTop;
+      LayoutUnit Height;
+    };
+
     /// @brief What a box with `box-decoration-break: clone` has above and below its content in each column,
     /// from the one it starts in, where only what's below is yet to come, to the one it ends in, if it has a
     /// height: what overflows it goes over what's below it there.
@@ -137,6 +144,10 @@ namespace krys::web::layout
       LayoutUnit Above;
       LayoutUnit Below;
       Maybe<CloneEnd> End {};
+
+      /// @brief Or for a box that floats in later columns are in the way of, what it leaves them, which isn't
+      /// its own.
+      List<Skip> Skips {};
     };
 
     /// @brief A box that ends in the column it starts in: where the break points in it start, and where that
@@ -467,6 +478,9 @@ namespace krys::web::layout
     /// @brief Where the column that starts at @p offset, or has it further down, ends.
     KRYS_NODISCARD LayoutUnit EndOfColumnAt(LayoutUnit offset) const noexcept;
 
+    /// @brief The top of the column after the one that @p offset is in, whatever is skipped or cloned there.
+    KRYS_NODISCARD LayoutUnit NextColumnTopAt(LayoutUnit offset) const noexcept;
+
     /// @brief Where the content of the column after the one at @p offset starts.
     KRYS_NODISCARD LayoutUnit StartOfColumnAfter(LayoutUnit offset) const noexcept;
 
@@ -497,6 +511,9 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-break-3/#break-decoration
     void BeginClone(LayoutUnit above, LayoutUnit below, LayoutUnit top, Maybe<LayoutUnit> height,
                     bool isHeightWhole) noexcept;
+
+    /// @brief Starts a box that leaves @p skips to floats, until its clone ends.
+    void BeginSkipping(List<Skip> skips) noexcept;
 
     /// @brief Where the content box of the last such box to start ends, if it has a height.
     KRYS_NODISCARD Maybe<LayoutUnit> EndOfLastClone() const noexcept;

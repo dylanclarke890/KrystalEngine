@@ -1288,7 +1288,10 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(web::Text &text,
                                                   const css::ComputedStyle &parentStyle) noexcept
       {
-        auto box = CreateTextBox(text.Data(), parentStyle, !text.PreviousSibling() || !text.NextSibling());
+        // An inline box combines the white space that it holds alone.
+        auto isAtEdge = parentStyle.Display() != css::computed::Display::Inline
+                        && (!text.PreviousSibling() || !text.NextSibling());
+        auto box = CreateTextBox(text.Data(), parentStyle, isAtEdge);
         if (box)
         {
           Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
@@ -1305,7 +1308,7 @@ namespace krys::web::layout
       }
 
       /// @brief A text box showing @p content, styled from @p parentStyle, or null if @p content is empty.
-      /// @p isAtEdge is whether it's first or last in what it's in, where white space can collapse away.
+      /// @p isAtEdge is whether it's first or last in a block container, where white space can collapse away.
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(utf8_stringview content,
                                                   const css::ComputedStyle &parentStyle,
                                                   bool isAtEdge = false) noexcept

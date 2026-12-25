@@ -694,6 +694,11 @@ namespace krys::web::layout
     return column.Height ? ColumnBottomFrom(column.FlowTop) : LayoutUnit::Max();
   }
 
+  LayoutUnit ColumnFlow::NextColumnTopAt(LayoutUnit offset) const noexcept
+  {
+    return NextColumnTop(ColumnTopAt(CurrentSet(), offset));
+  }
+
   LayoutUnit ColumnFlow::StartOfColumnAfter(LayoutUnit offset) const noexcept
   {
     auto column = CurrentSet().ColumnAt(offset);
@@ -1032,18 +1037,23 @@ namespace krys::web::layout
   LayoutUnit ColumnFlow::ColumnStart(LayoutUnit columnTop) const noexcept
   {
     auto start = columnTop;
+    auto cloned = 0_lu;
     for (const auto &clone : _clones)
     {
       if (clone.FirstColumnTop < columnTop && (!clone.End || columnTop <= clone.End->ColumnTop))
       {
-        start += clone.Above;
+        cloned += clone.Above;
+      }
+      for (const auto &skip : clone.Skips)
+      {
+        start = skip.ColumnTop == columnTop ? std::max(start, columnTop + skip.Height) : start;
       }
     }
-    if (start == columnTop)
+    if (!cloned)
     {
       return start;
     }
-    return std::min(start, std::max(NextColumnTop(columnTop) - 1_lu, columnTop));
+    return std::min(start + cloned, std::max(NextColumnTop(columnTop) - 1_lu, start));
   }
 
   void ColumnFlow::BeginClone(LayoutUnit above, LayoutUnit below, LayoutUnit top, Maybe<LayoutUnit> height,
@@ -1062,6 +1072,12 @@ namespace krys::web::layout
         *end > top ? ColumnTopAt(CurrentSet(), *end - LayoutUnit::FromRawValue(1)) : _position._columnTop;
       _clones.back().End = CloneEnd {*end, lastColumnTop};
     }
+  }
+
+  void ColumnFlow::BeginSkipping(List<Skip> skips) noexcept
+  {
+    _clones.push_back(
+      {.FirstColumnTop = _position._columnTop, .Above = {}, .Below = {}, .Skips = krys::move(skips)});
   }
 
   Maybe<LayoutUnit> ColumnFlow::EndOfLastClone() const noexcept

@@ -421,14 +421,19 @@ namespace krys::web::layout
       last = ColumnEndingAt(bottom, first);
     }
     auto isCloned = !isPinned && block && block->ClonedAbove;
-    auto within = around;
+    auto aroundIt = around;
+    if (!isPinned && block && !block->Skips.empty())
+    {
+      aroundIt.push_back({.Above = {}, .Below = {}, .LastColumn = last, .Skips = block->Skips});
+    }
+    auto within = aroundIt;
     // A table's captions below its box aren't cloned.
     auto captionsBelow =
       fragment.DecorationRect ? std::max(rect.Height() - fragment.DecorationRect->MaxY(), 0_lu) : 0_lu;
     auto clonedBelow = isCloned ? rect.Height() - fragment.ContentBoxRect.MaxY() - captionsBelow : 0_lu;
     if (isCloned)
     {
-      within.push_back({*block->ClonedAbove, clonedBelow, last});
+      within.push_back({.Above = *block->ClonedAbove, .Below = clonedBelow, .LastColumn = last});
     }
     // Absolutely positioned boxes in it can start in a column before it, which has nothing else of it.
     auto firstWithContent = first;
@@ -447,12 +452,19 @@ namespace krys::web::layout
       auto spaceAbove = 0_lu;
       auto spaceBelowIt = 0_lu;
       auto firstContentTop = 0_lu;
-      for (const auto &space : around)
+      auto skipped = 0_lu;
+      for (const auto &space : aroundIt)
       {
+        for (const auto &skip : space.Skips)
+        {
+          skipped = skip.ColumnTop == flowColumn.FlowTop ? std::max(skipped, skip.Height) : skipped;
+        }
         spaceAbove += column <= space.LastColumn ? space.Above : 0_lu;
         spaceBelowIt += column < space.LastColumn ? space.Below : 0_lu;
         firstContentTop += space.Above;
       }
+      spaceAbove += skipped;
+      firstContentTop += skipped;
       auto pieceTop = column < first    ? flowColumn.FlowBottom - flowColumn.FlowTop
                       : column == first ? top - flowColumn.FlowTop
                                         : spaceAbove;

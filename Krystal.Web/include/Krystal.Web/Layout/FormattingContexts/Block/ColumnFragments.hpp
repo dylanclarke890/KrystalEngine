@@ -32,6 +32,9 @@ namespace krys::web::layout
       /// @brief How high its top border and padding are in each of its columns, if it clones them.
       Maybe<LayoutUnit> ClonedAbove {};
 
+      /// @brief What it leaves to floats in its columns after the first.
+      List<ColumnFlow::Skip> Skips {};
+
       /// @brief Where its border box starts and ends, relative positioning aside, from the flow's start.
       LayoutUnit Top;
       LayoutUnit Bottom;
@@ -189,6 +192,9 @@ namespace krys::web::layout
       LayoutUnit Above;
       LayoutUnit Below;
       size_t LastColumn {0};
+
+      /// @brief What's left to floats in each column.
+      List<ColumnFlow::Skip> Skips {};
     };
 
     /// @brief What each column has of @p fragment, laid out in a box whose top is at @p containerTop in the
