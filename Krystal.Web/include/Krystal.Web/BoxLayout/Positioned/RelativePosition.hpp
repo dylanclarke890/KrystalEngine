@@ -57,6 +57,10 @@ namespace krys::web::layout
   /// that an element generates, or the initial containing block.
   KRYS_NODISCARD bool IsStickyContainingBlock(const Box &box) noexcept;
 
+  /// @brief The margins of the sticky box @p box, which stay inside @p containingBlock as it moves.
+  KRYS_NODISCARD RectEdges<LayoutUnit> StickyPositionMargin(const Box &box,
+                                                            const BoxFragment &containingBlock) noexcept;
+
   /// @brief How far `position: sticky` moves a box whose border box in the view is @p borderBox, under
   /// @p ancestors' fragments, where the viewport, which isn't scrolled, is at @p viewport. Each inset that
   /// isn't auto keeps that side of the box inside the nearest scrollport inset by it, but moves the box no

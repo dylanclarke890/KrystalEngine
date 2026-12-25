@@ -295,6 +295,7 @@ namespace krys::web
     // brought into view resume, the fragment's target is scrolled back into view, and the window is told if
     // the viewport resized.
     _frameView.HandleDeferredScrollbarsUpdate();
+    _frameView.UpdateScrollersAfterLayout();
     _frameView.UpdateScrollAnchoringPositionForScrollableAreas();
     _frameView.UpdateScrollAnchoringElementsForScrollableAreas();
     _frameView.ViewportContentsChanged();
@@ -302,7 +303,6 @@ namespace krys::web
     _frameView.ScheduleResizeEventIfNeeded();
     _frameView.LayoutOrVisualViewportChanged();
     _frameView.UpdateSnapOffsetsAndResnap();
-    _frameView.UpdateScrollersAfterLayout();
     // The cache brings itself up to date (on its own timer) with the changes it deferred until now.
     if (auto *document = Document())
     {

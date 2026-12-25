@@ -1,8 +1,11 @@
 ﻿#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Used/ScrollbarColor.hpp"
 #include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -10,12 +13,14 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
+#include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -42,11 +47,20 @@ namespace krys::web
     }
   }
 
-  ElementScroller::ElementScroller(Element &element) noexcept : _element(element)
+  ElementScroller::ElementScroller(Element &element) noexcept
+      : _element(element), _scrollAnchoringController(CreateUnique<ScrollAnchoringController>(*this))
   {
   }
 
-  ElementScroller::~ElementScroller() noexcept = default;
+  ElementScroller::~ElementScroller() noexcept
+  {
+    UpdateScrollbar(_horizontalScrollbar, ScrollbarOrientation::Horizontal, {}, 0, 0, 0);
+    UpdateScrollbar(_verticalScrollbar, ScrollbarOrientation::Vertical, {}, 0, 0, 0);
+    if (auto *view = _element.NodeDocument().View())
+    {
+      view->DequeueScrollableAreaForScrollAnchoringUpdate(*this);
+    }
+  }
 
   void ElementScroller::TakeLayout(const ScrollNode &node, const ScrollTree &tree) noexcept
   {
@@ -59,11 +73,68 @@ namespace krys::web
     SetScrollOrigin(node.Origin);
     ResetScrollOriginChanged();
     UpdateSnapPositions();
+    UpdateScrollbars();
     if (auto position = ConstrainedScrollPosition(GetScrollPosition()); position != GetScrollPosition())
     {
       (void)ScrollToPositionWithoutAnimation(position);
     }
     ResnapAfterLayout();
+  }
+
+  void ElementScroller::UpdateScrollbars() noexcept
+  {
+    auto *view = _element.NodeDocument().View();
+    const auto *placement = view ? view->Placement() : nullptr;
+    auto client = placement ? painting::ClientBoxOf(*placement, _element) : null;
+    if (!client)
+    {
+      return;
+    }
+    const auto &fragment = *placement->FragmentsOf(_element).front().Fragment;
+    _scrollbarRects =
+      painting::FragmentScrollbarRectsOf(fragment, LayoutRect({}, fragment.BorderBoxRect.Size()));
+    // A page is what shows inside the scroll padding.
+    const auto &style = *_element.ExistingComputedStyle();
+    auto page = LayoutRect({}, client->Size());
+    Contract(page, css::ExtentForRect(style.GetScrollPaddingBox(), page, style.UsedZoomForLength()));
+    UpdateScrollbar(_horizontalScrollbar, ScrollbarOrientation::Horizontal,
+                    fragment.HasHorizontalScrollbar ? _scrollbarRects.Horizontal : RectI(),
+                    _node.VisibleSize.Width(), _node.ContentsSize.Width(), RoundToInt(page.Width()));
+    UpdateScrollbar(_verticalScrollbar, ScrollbarOrientation::Vertical,
+                    fragment.HasVerticalScrollbar ? _scrollbarRects.Vertical : RectI(),
+                    _node.VisibleSize.Height(), _node.ContentsSize.Height(), RoundToInt(page.Height()));
+  }
+
+  void ElementScroller::UpdateScrollbar(RefPtr<Scrollbar> &scrollbar, ScrollbarOrientation orientation,
+                                        const RectI &rect, int32 visibleSize, int32 contentsSize,
+                                        int32 pageSize) noexcept
+  {
+    if (rect.IsEmpty())
+    {
+      if (scrollbar)
+      {
+        WillRemoveScrollbar(*scrollbar, orientation);
+        scrollbar = nullptr;
+      }
+      return;
+    }
+    if (!scrollbar)
+    {
+      scrollbar = Scrollbar::CreateNativeScrollbar(*this, orientation, ScrollbarWidthStyle());
+      DidAddScrollbar(scrollbar.get(), orientation);
+    }
+    if (scrollbar->WidthStyle() != ScrollbarWidthStyle())
+    {
+      scrollbar->UpdateScrollbarThickness();
+    }
+    if (scrollbar->FrameRect() != rect)
+    {
+      scrollbar->SetFrameRect(rect);
+    }
+    scrollbar->SetEnabled(contentsSize > visibleSize);
+    scrollbar->SetSteps(Scrollbar::PixelsPerLineStep(pageSize), Scrollbar::PageStep(pageSize));
+    scrollbar->SetProportion(visibleSize, contentsSize);
+    scrollbar->OffsetDidChange();
   }
 
   void ElementScroller::UpdateSnapPositions() noexcept
@@ -83,18 +154,11 @@ namespace krys::web
       auto bounds = Maybe<LayoutRect> {};
       for (const auto &placed : placement->FragmentsOf(*element))
       {
-        LayoutRect rect;
-        if (placed.GeneratingBox().IsStickyPositioned())
-        {
-          // Where it is before it sticks.
-          rect = LayoutRect(placed.LayoutLocation - ToLayoutSize(scroller.LayoutLocation),
-                            LayoutSize(placed.Rect.Size()));
-        }
-        else
-        {
-          rect = RectInScroller(*placement, scroller, placement->ToView(placed, placed.Rect).BoundingBox());
-          rect.MoveBy(LayoutPoint(GetScrollPosition()));
-        }
+        auto rect =
+          RectInScroller(*placement, scroller, placement->ToView(placed, placed.Rect).BoundingBox());
+        rect.MoveBy(LayoutPoint(GetScrollPosition()));
+        // Where it is before it sticks in the scroller.
+        rect.Move(scroller.StickyOffset - placed.StickyOffset);
         if (bounds)
         {
           bounds->UniteEvenIfEmpty(rect);
@@ -300,25 +364,76 @@ namespace krys::web
 
   Scrollbar *ElementScroller::HorizontalScrollbar() const noexcept
   {
-    const auto *layerScroller = LayerScroller();
-    return layerScroller ? layerScroller->HorizontalScrollbar() : nullptr;
+    return _horizontalScrollbar.get();
   }
 
   Scrollbar *ElementScroller::VerticalScrollbar() const noexcept
   {
-    const auto *layerScroller = LayerScroller();
-    return layerScroller ? layerScroller->VerticalScrollbar() : nullptr;
+    return _verticalScrollbar.get();
+  }
+
+  ScrollbarWidth ElementScroller::ScrollbarWidthStyle() const noexcept
+  {
+    return css::ToPlatform<css::computed::ScrollbarWidth> {}(
+      _element.ExistingComputedStyle()->ScrollbarWidth());
+  }
+
+  Maybe<ScrollbarColor> ElementScroller::ScrollbarColorStyle() const noexcept
+  {
+    return css::used::ScrollbarColor(*_element.ExistingComputedStyle());
+  }
+
+  bool ElementScroller::UseDarkAppearanceForScrollbars() const noexcept
+  {
+    return _element.NodeDocument().UseDarkAppearance(_element.ExistingComputedStyle());
+  }
+
+  void ElementScroller::InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept
+  {
+    // The render tree's may have a layer of its own, which is all there is to repaint.
+    auto *layerScroller = LayerScroller();
+    if (auto *layerScrollbar = !layerScroller ? nullptr
+                               : scrollbar.Orientation() == ScrollbarOrientation::Vertical
+                                 ? layerScroller->VerticalScrollbar()
+                                 : layerScroller->HorizontalScrollbar())
+    {
+      layerScroller->InvalidateScrollbar(*layerScrollbar, rect);
+      return;
+    }
+    // FIXME: Repaint what's painted from the box layout, once that's by what changed.
+    if (auto *box = DynamicDowncast<RenderBox>(_element.Renderer()); box && box->Parent())
+    {
+      auto repainted = rect;
+      repainted.MoveBy(scrollbar.FrameRect().Location());
+      auto inBox = LayoutRect(repainted);
+      box->FlipForWritingMode(inBox);
+      box->RepaintRectangle(inBox);
+    }
+  }
+
+  PointI ElementScroller::ConvertFromContainingViewToScrollbar(const Scrollbar &scrollbar,
+                                                               const PointI &parentPoint) const noexcept
+  {
+    auto *view = _element.NodeDocument().View();
+    const auto *placement = view ? view->Placement() : nullptr;
+    auto fragments = placement ? placement->FragmentsOf(_element) : Span<const painting::PlacedFragment> {};
+    auto local = fragments.empty() ? null : placement->FromView(fragments.front(), PointF(parentPoint));
+    if (!local)
+    {
+      return parentPoint;
+    }
+    return RoundedPointI(*local - ToSizeF(fragments.front().Rect.Location()))
+           - ToSizeI(scrollbar.FrameRect().Location());
   }
 
   bool ElementScroller::IsScrollCornerVisible() const noexcept
   {
-    return !ScrollCornerRect().IsEmpty();
+    return !_scrollbarRects.Corner.IsEmpty();
   }
 
   RectI ElementScroller::ScrollCornerRect() const noexcept
   {
-    const auto *layerScroller = LayerScroller();
-    return layerScroller ? layerScroller->ScrollCornerRect() : RectI();
+    return _scrollbarRects.Corner;
   }
 
   ScrollableArea *ElementScroller::EnclosingScrollableArea() const noexcept

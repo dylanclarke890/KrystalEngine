@@ -2,13 +2,18 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 
 namespace krys::web
 {
   class Element;
   class RenderLayerScrollableArea;
+  class ScrollAnchoringController;
   struct ScrollRectToVisibleOptions;
 
   /// @brief Scrolls an element's box, as its box layout has it. The element owns it and keeps the position.
@@ -22,11 +27,31 @@ namespace krys::web
     ScrollNode _node;
     /// @brief The tree `_node` is from.
     uint64 _treeId {0};
+    painting::FragmentScrollbarRects _scrollbarRects;
+    RefPtr<Scrollbar> _horizontalScrollbar;
+    RefPtr<Scrollbar> _verticalScrollbar;
+    UniquePtr<ScrollAnchoringController> _scrollAnchoringController;
 
   public:
     explicit ElementScroller(Element &element) noexcept;
 
     ~ElementScroller() noexcept override;
+
+    KRYS_NODISCARD bool IsElementScroller() const noexcept override
+    {
+      return true;
+    }
+
+    /// @brief The element whose box it scrolls.
+    KRYS_NODISCARD Element &ScrolledElement() const noexcept
+    {
+      return _element;
+    }
+
+    KRYS_NODISCARD ScrollAnchoringController *GetScrollAnchoringController() const noexcept override
+    {
+      return _scrollAnchoringController.get();
+    }
 
     /// @brief Takes its limits and snap positions from @p node, its element's in @p tree.
     void TakeLayout(const ScrollNode &node, const ScrollTree &tree) noexcept;
@@ -66,6 +91,17 @@ namespace krys::web
 
     KRYS_NODISCARD Scrollbar *VerticalScrollbar() const noexcept override;
 
+    KRYS_NODISCARD ScrollbarWidth ScrollbarWidthStyle() const noexcept override;
+
+    KRYS_NODISCARD Maybe<ScrollbarColor> ScrollbarColorStyle() const noexcept override;
+
+    KRYS_NODISCARD bool UseDarkAppearanceForScrollbars() const noexcept override;
+
+    void InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept override;
+
+    KRYS_NODISCARD PointI ConvertFromContainingViewToScrollbar(
+      const Scrollbar &scrollbar, const PointI &parentPoint) const noexcept override;
+
     KRYS_NODISCARD bool IsScrollCornerVisible() const noexcept override;
 
     KRYS_NODISCARD RectI ScrollCornerRect() const noexcept override;
@@ -93,8 +129,21 @@ namespace krys::web
 
     KRYS_NODISCARD bool UserScrollsVertically() const noexcept;
 
-    /// @brief The render tree's for the same box, which still has its scrollbars and repaints it.
-    // FIXME: Have its own scrollbars, once they're placed by the box layout.
+    /// @brief Adds the scrollbars its new layout has, takes away those it hasn't, and sizes them.
+    void UpdateScrollbars() noexcept;
+
+    /// @brief Makes there be a scrollbar at @p rect, in @p scrollbar, or none if that's empty.
+    void UpdateScrollbar(RefPtr<Scrollbar> &scrollbar, ScrollbarOrientation orientation, const RectI &rect,
+                         int32 visibleSize, int32 contentsSize, int32 pageSize) noexcept;
+
+    /// @brief The render tree's for the same box, which repaints it.
     KRYS_NODISCARD RenderLayerScrollableArea *LayerScroller() const noexcept;
   };
 }
+
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::ElementScroller)
+  KRYS_NODISCARD static bool IsType(const krys::web::ScrollableArea &area) noexcept
+  {
+    return area.IsElementScroller();
+  }
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

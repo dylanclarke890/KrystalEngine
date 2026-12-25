@@ -24,12 +24,14 @@
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -203,24 +205,45 @@ namespace krys::web::painting
                  BorderShape::ShapeForBorderRect(style, clip.BorderBox).DeprecatedInnerRoundedRect());
       }
 
-      /// @brief The box of @p fragment, if it has scrollbars or a resizer that can be hit.
-      // FIXME: The render tree's layers keep those until scroll containers have a home of their own.
-      KRYS_NODISCARD RenderBlock *ScrollingRendererOf(const layout::BoxFragment &fragment) const noexcept
+      /// @brief Whether the location is over a scrollbar of @p fragment, at @p location, or its resizer, and
+      /// gives @p result the scrollbar if it's not null.
+      KRYS_NODISCARD bool IsOverScrollbar(const layout::BoxFragment &fragment, LayoutPoint location,
+                                          HitTestResult *result = nullptr) const noexcept
       {
         const auto &box = *fragment.GeneratingBox;
-        const auto *element = _scope.Tree->GeneratingElement(box);
-        auto *renderer = element ? DynamicDowncast<RenderBlock>(element->Renderer()) : nullptr;
-        return renderer && (box.IsScrollContainer() || Is<RenderListBox>(*renderer)) ? renderer : nullptr;
-      }
-
-      /// @brief Whether the location is over a scrollbar of @p fragment, at @p location, or its scroll
-      /// corner.
-      KRYS_NODISCARD bool IsOverScrollbar(const layout::BoxFragment &fragment,
-                                          LayoutPoint location) const noexcept
-      {
-        auto *renderer = ScrollingRendererOf(fragment);
-        auto ignored = HitTestResult(_result->GetHitTestLocation());
-        return renderer && renderer->IsPointInOverflowControl(ignored, _space.Location.Point(), location);
+        auto *element = _scope.Tree->GeneratingElement(box);
+        // FIXME: List boxes, which their renderers still scroll.
+        if (Is<HTMLSelectElement>(element))
+        {
+          RenderBlock *renderer = DynamicDowncast<RenderListBox>(element->Renderer());
+          auto ignored = HitTestResult(_result->GetHitTestLocation());
+          return renderer
+                 && renderer->IsPointInOverflowControl(result ? *result : ignored, _space.Location.Point(),
+                                                       location);
+        }
+        if (!element || !box.IsScrollContainer())
+        {
+          return false;
+        }
+        auto rects = FragmentScrollbarRectsOf(fragment, LayoutRect({}, fragment.BorderBoxRect.Size()));
+        auto point = RoundedPointI(_space.Location.Point() - ToLayoutSize(location));
+        if (rects.Resizer.Contains(point))
+        {
+          return true;
+        }
+        auto isVertical = rects.Vertical.Contains(point);
+        if (!isVertical && !rects.Horizontal.Contains(point))
+        {
+          return false;
+        }
+        const auto *scroller = result ? element->ExistingScroller() : nullptr;
+        if (auto *scrollbar =
+              scroller ? (isVertical ? scroller->VerticalScrollbar() : scroller->HorizontalScrollbar())
+                       : nullptr)
+        {
+          result->SetScrollbar(ShareRefPtr(scrollbar));
+        }
+        return true;
       }
 
       /// @brief Enters the content that @p fragment paints with the flow it's in, at @p offset, moving that
@@ -764,10 +787,7 @@ namespace krys::web::painting
           return false;
         }
         auto localPoint = LocalPointIn(fragment, borderBox.Location());
-        if (auto *renderer = ScrollingRendererOf(fragment);
-            renderer
-            && renderer->IsPointInOverflowControl(*_result, _space.Location.Point(), borderBox.Location())
-            && Add(box, localPoint, LayoutRect {}))
+        if (IsOverScrollbar(fragment, borderBox.Location(), _result) && Add(box, localPoint, LayoutRect {}))
         {
           return true;
         }

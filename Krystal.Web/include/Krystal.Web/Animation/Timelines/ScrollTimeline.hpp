@@ -165,8 +165,18 @@ namespace krys::web
     KRYS_NODISCARD virtual Data ComputeTimelineData(
       UseCachedCurrentTime useCachedCurrentTime = UseCachedCurrentTime::Yes) const noexcept;
 
-    KRYS_NODISCARD static ScrollableArea *ScrollableAreaForSourceRenderer(const RenderElement *renderer,
-                                                                          web::Document &document) noexcept;
+    /// @brief What scrolls @p source's box, or the view if that's what @p source scrolls. It's null if
+    /// neither does.
+    KRYS_NODISCARD static ScrollableArea *ScrollableAreaOf(web::Element &source) noexcept;
+
+    /// @brief The element that generates @p styleable's box, or null if it's not an element or its
+    /// `::before` or `::after`.
+    KRYS_NODISCARD static web::Element *GeneratingElementOf(const css::Styleable &styleable) noexcept;
+
+    /// @brief The element whose box is the nearest scroll container around @p styleable's in the box layout,
+    /// or the document element if that's the viewport. It's null if the box layout isn't in use or is out of
+    /// date.
+    KRYS_NODISCARD static web::Element *NearestLaidOutScroller(const css::Styleable &styleable) noexcept;
 
     KRYS_NODISCARD ResolvedScrollDirection GetResolvedScrollDirection() const noexcept;
 

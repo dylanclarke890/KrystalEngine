@@ -1,13 +1,20 @@
 ﻿#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
+#include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollOptions.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
+#include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
+#include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 
 namespace krys::web::tests
 {
@@ -134,5 +141,121 @@ namespace krys::web::tests
     controller.UpdateDragAndDrop(&a, {50, 190}, {});
     CHECK(controller.AutoscrollTarget() == &a);
     controller.StopAutoscrollTimer();
+  }
+
+  TEST_CASE("ElementScroller: scrollbars are pressed and dragged where the box layout has them",
+            "[ElementScroller]")
+  {
+    PageInFrameFixture fixture(
+      u8R"html(<style>body { margin: 0 } .s { box-sizing: border-box; width: 200px; height: 200px; border: 10px solid; overflow: scroll } .s div { width: 600px; height: 1000px }</style>)html"
+      u8R"html(<div class=s id=plain><div></div></div><div class=s id=moved style="transform: translate(300px, 20px)"><div></div></div>)html"
+      u8R"html(<div class=s id=hidden style="overflow: hidden"><div></div></div>)html",
+      {800, 700});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &view = *fixture.Document->View();
+    auto &handler = view.Frame().GetEventHandler();
+    auto mouse = [](PlatformEvent::Type type, PointI position)
+    {
+      auto point = PointD(position.X(), position.Y());
+      return PlatformMouseEvent(point, point, MouseButton::Left, type,
+                                type == PlatformEvent::Type::MousePressed ? 1 : 0, {}, MonotonicTime::Now());
+    };
+
+    CHECK(!view.ScrollerOf(fixture.ById(u8"hidden"))->VerticalScrollbar());
+    for (auto [id, origin] : {std::pair {u8"plain", PointI(0, 0)}, std::pair {u8"moved", PointI(300, 220)}})
+    {
+      INFO(reinterpret_cast<const char *>(id));
+      auto &element = fixture.ById(id);
+      auto *scroller = view.ScrollerOf(element);
+      REQUIRE(scroller);
+      auto *scrollbar = scroller->VerticalScrollbar();
+      REQUIRE(scrollbar);
+      REQUIRE(scroller->HorizontalScrollbar());
+      CHECK(scrollbar->Enabled());
+      CHECK(scrollbar->FrameRect().MaxX() == 190);
+      CHECK(scrollbar->FrameRect().Y() == 10);
+
+      // On the thumb, which starts at the top of the scrollbar.
+      auto onThumb = PointI(origin.X() + scrollbar->FrameRect().X() + scrollbar->FrameRect().Width() / 2,
+                            origin.Y() + 10 + 15);
+      auto hit = handler.HitTestResultAtPoint(LayoutPoint(onThumb), {HitTestRequest::Type::ReadOnly});
+      CHECK(hit.InnerNode() == &element);
+      CHECK(hit.GetScrollbar() == scrollbar);
+      CHECK(
+        !handler.HitTestResultAtPoint(LayoutPoint(origin + SizeI(50, 50)), {HitTestRequest::Type::ReadOnly})
+           .GetScrollbar());
+
+      (void)handler.HandleMouseMoveEvent(mouse(PlatformEvent::Type::MouseMoved, onThumb));
+      (void)handler.HandleMousePressEvent(mouse(PlatformEvent::Type::MousePressed, onThumb));
+      CHECK(scrollbar->PressedPart() == ThumbPart);
+      (void)handler.HandleMouseMoveEvent(mouse(PlatformEvent::Type::MouseMoved, onThumb + SizeI(0, 40)));
+      CHECK(element.ScrollTop() > 100);
+      CHECK(element.ScrollTop() < 1'000);
+      (void)handler.HandleMouseReleaseEvent(
+        mouse(PlatformEvent::Type::MouseReleased, onThumb + SizeI(0, 40)));
+      CHECK(scrollbar->PressedPart() == NoPart);
+    }
+
+    // They come and go with layout.
+    auto &plain = fixture.ById(u8"plain");
+    REQUIRE(!plain.SetAttribute(u8"style", u8"overflow: visible").HasException());
+    (void)fixture.Document->UpdateLayout();
+    CHECK(!view.ScrollerOf(plain));
+    REQUIRE(!plain.SetAttribute(u8"style", u8"overflow: hidden scroll").HasException());
+    (void)fixture.Document->UpdateLayout();
+    REQUIRE(view.ScrollerOf(plain));
+    CHECK(view.ScrollerOf(plain)->VerticalScrollbar());
+    CHECK(!view.ScrollerOf(plain)->HorizontalScrollbar());
+  }
+
+  TEST_CASE("ElementScroller: scrollers and the page snap to where sticky boxes are before they stick",
+            "[ElementScroller]")
+  {
+    // In a scroller, and in the page.
+    auto [id, markup] = GENERATE(
+      std::pair {
+        u8"s",
+        u8R"html(<style>body { margin: 0 } #s { width: 100px; height: 100px; overflow: scroll; scrollbar-width: none; scroll-snap-type: y mandatory } #sticky { position: sticky; top: 0; height: 20px; scroll-snap-align: start } .gap { height: 200px }</style>)html"
+        u8R"html(<div id=s><div class=gap></div><div id=sticky></div><div class=gap id=last style="scroll-snap-align: end"></div></div>)html"},
+      std::pair {
+        u8"",
+        u8R"html(<style>html { scroll-snap-type: y mandatory; scrollbar-width: none } body { margin: 0 } #sticky { position: sticky; top: 0; height: 20px; scroll-snap-align: start } .gap { height: 200px }</style>)html"
+        u8R"html(<div class=gap></div><div id=sticky></div><div class=gap id=last style="scroll-snap-align: end"></div>)html"});
+    PageInFrameFixture fixture(markup, {100, 100});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &view = *fixture.Document->View();
+    ScrollableArea *area = &view;
+    if (*id)
+    {
+      area = view.ScrollerOf(fixture.ById(id));
+    }
+    REQUIRE(area);
+    auto offsets = [&]
+    {
+      List<int32> positions;
+      REQUIRE(area->ExistingScrollAnimator()->SnapOffsetsInfo());
+      for (const auto &offset : area->ExistingScrollAnimator()->SnapOffsetsInfo()->VerticalSnapOffsets)
+      {
+        positions.push_back(RoundToInt(offset.Offset));
+      }
+      return positions;
+    };
+    CHECK(offsets() == List<int32> {200, 320});
+
+    // It's stuck at the end, 120 pixels on, and another layout finds the same positions.
+    (void)area->ScrollToPositionWithoutAnimation(ScrollPosition(0, 320));
+    REQUIRE(!fixture.ById(u8"last").SetAttribute(u8"title", u8"x").HasException());
+    REQUIRE(!fixture.ById(u8"last")
+               .SetAttribute(u8"style", u8"scroll-snap-align: end; width: 50px")
+               .HasException());
+    (void)fixture.Document->UpdateLayout();
+    CHECK(area->GetScrollPosition().Y() == 320);
+    CHECK(offsets() == List<int32> {200, 320});
   }
 }

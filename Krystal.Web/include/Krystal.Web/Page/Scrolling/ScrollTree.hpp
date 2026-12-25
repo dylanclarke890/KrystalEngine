@@ -65,6 +65,7 @@ namespace krys::web
     List<ScrollNode> _nodes;
     HashMap<const Element *, size_t> _indices;
     HashMap<const layout::Box *, size_t> _byContainer;
+    List<Element *> _viewportSnapElements;
     uint64 _id;
 
   public:
@@ -82,6 +83,12 @@ namespace krys::web
     KRYS_NODISCARD Span<const ScrollNode> Nodes() const noexcept
     {
       return _nodes;
+    }
+
+    /// @brief The elements with snap areas that move with the viewport, which it may snap to.
+    KRYS_NODISCARD Span<Element *const> ViewportSnapElements() const noexcept
+    {
+      return _viewportSnapElements;
     }
 
     /// @brief @p element's scroll container, or null if its box isn't one.

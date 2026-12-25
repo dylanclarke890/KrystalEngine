@@ -58,6 +58,9 @@ namespace krys::web::layout
     /// @brief For text, how far its glyphs, strokes, shadows and decorations reach, at least @p Rect.
     LayoutRect InkOverflow;
 
+    /// @brief How far `position: sticky` has moved it in its block container, which @p Rect includes.
+    LayoutSize StickyOffset;
+
     /// @brief For text, the exact left and top of @p Rect, which the text is painted from: @p Rect is in
     /// layout units.
     float TextLeft {0.f};
@@ -267,6 +270,10 @@ namespace krys::web::layout
 
     /// @brief The border box, relative to the parent fragment's border box.
     LayoutRect BorderBoxRect;
+
+    /// @brief How far `position: sticky` has moved it in its parent fragment, which @p BorderBoxRect
+    /// includes.
+    LayoutSize StickyOffset;
 
     /// @brief Where columns break its box, whether it's the first or the last of the box's fragments, which
     /// have its block-start and block-end borders and padding. A fragment with neither and no height only

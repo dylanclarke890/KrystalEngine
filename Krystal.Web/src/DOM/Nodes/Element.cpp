@@ -1070,7 +1070,7 @@ namespace krys::web
       {
         return false;
       }
-      const auto *scroller = GetElementRareData() ? GetElementRareData()->Scroller() : nullptr;
+      const auto *scroller = ExistingScroller();
       if (scroller && scroller->GetScrollAnimationStatus() == ScrollAnimationStatus::Animating)
       {
         return false;
@@ -2989,6 +2989,11 @@ namespace krys::web
   PointI Element::BoxScrollPosition() const noexcept
   {
     return GetElementRareData() ? GetElementRareData()->BoxScrollPosition() : PointI();
+  }
+
+  const ElementScroller *Element::ExistingScroller() const noexcept
+  {
+    return GetElementRareData() ? GetElementRareData()->Scroller() : nullptr;
   }
 
   ElementScroller &Element::EnsureScroller() noexcept

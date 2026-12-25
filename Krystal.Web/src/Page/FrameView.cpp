@@ -959,8 +959,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *renderView = document ? document->GetRenderView() : nullptr;
-    // Without scrollers or something to snap to there's nothing to lay the boxes out for yet.
-    if (!renderView || (_elementsWithScrollers.empty() && renderView->BoxesWithScrollSnapPositions().empty()))
+    // Without anything that scrolls or snaps there's nothing to lay the boxes out for yet.
+    if (!renderView
+        || (_elementsWithScrollers.empty() && _scrollableAreas.empty()
+            && renderView->BoxesWithScrollSnapPositions().empty()))
     {
       return;
     }
@@ -972,19 +974,21 @@ namespace krys::web
     List<WeakPtr<Element>> elements;
     for (const auto &node : tree->Nodes())
     {
-      if (!node.SnapElements.empty())
-      {
-        elements.push_back(CreateWeakPtr<Element>(node.ScrolledElement));
-      }
+      elements.push_back(CreateWeakPtr<Element>(node.ScrolledElement));
     }
-    std::erase_if(_elementsWithScrollers, [](const auto &element) { return !element; });
-    elements.insert(elements.end(), _elementsWithScrollers.begin(), _elementsWithScrollers.end());
-    for (const auto &element : elements)
+    for (const auto &element : std::exchange(_elementsWithScrollers, {}))
     {
-      if (element && !ScrollerOf(*element))
+      if (element && !tree->NodeOf(*element))
       {
         // Its box is gone, or isn't a scroll container any more.
         (void)element->EnsureScroller().StopAnimatedScroll();
+      }
+    }
+    for (const auto &element : elements)
+    {
+      if (element)
+      {
+        (void)ScrollerOf(*element);
       }
     }
   }
@@ -1494,9 +1498,26 @@ namespace krys::web
     // forgets the destroyed.
     List<WeakPtr<ScrollableArea>> areas;
     areas.reserve(_scrollableAreas.size());
+    auto *document = Frame().Document();
+    auto usesScrollers = document && document->GetSettings().UsesBoxLayout;
     for (auto *area : _scrollableAreas)
     {
-      areas.push_back(CreateWeakPtr(area));
+      // The elements' scrollers are in place of their layers'.
+      auto *layerArea = usesScrollers ? DynamicDowncast<RenderLayerScrollableArea>(*area) : nullptr;
+      if (!layerArea || !layerArea->Layer().Renderer().GetElement())
+      {
+        areas.push_back(CreateWeakPtr(area));
+      }
+    }
+    for (const auto &element : usesScrollers ? _elementsWithScrollers : List<WeakPtr<Element>> {})
+    {
+      if (auto *scroller = element ? &element->EnsureScroller() : nullptr;
+          scroller
+          && (scroller->IsScrollableOrRubberbandable() || scroller->HorizontalScrollbar()
+              || scroller->VerticalScrollbar()))
+      {
+        areas.push_back(CreateWeakPtr<ScrollableArea>(scroller));
+      }
     }
     for (auto &area : areas)
     {
@@ -2964,7 +2985,40 @@ namespace krys::web
     // includes the root's margins.
     LayoutRect viewport(LayoutPoint(), BaseLayoutViewportSize());
     viewport.Move(-rootRenderer->MarginLeft(), -rootRenderer->MarginTop());
-    UpdateSnapOffsetsForScrollableArea(*this, *rootRenderer, viewport);
+    if (const auto *tree = ScrollContainers())
+    {
+      const auto &placement = *Placement();
+      List<SnapBox> boxes;
+      for (auto *element : tree->ViewportSnapElements())
+      {
+        auto bounds = Maybe<LayoutRect> {};
+        for (const auto &placed : placement.FragmentsOf(*element))
+        {
+          // Where it is in the document, before it sticks.
+          auto rect = LayoutRect(placement.ToView(placed, placed.Rect).BoundingBox());
+          rect.MoveBy(LayoutPoint(GetScrollPosition()));
+          rect.Move(-placed.StickyOffset);
+          if (bounds)
+          {
+            bounds->UniteEvenIfEmpty(rect);
+          }
+          else
+          {
+            bounds = rect;
+          }
+        }
+        if (bounds)
+        {
+          boxes.push_back({element, element->ExistingComputedStyle(), *bounds});
+        }
+      }
+      UpdateSnapOffsets(*this, rootRenderer->Style(), LayoutRect(LayoutPoint(), BaseLayoutViewportSize()),
+                        boxes);
+    }
+    else
+    {
+      UpdateSnapOffsetsForScrollableArea(*this, *rootRenderer, viewport);
+    }
     ResnapAfterLayout();
   }
 

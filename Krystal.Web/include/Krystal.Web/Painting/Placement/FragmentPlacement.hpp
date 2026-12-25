@@ -68,6 +68,10 @@ namespace krys::web::painting
     /// scrolled or transformed.
     LayoutPoint LayoutLocation;
 
+    /// @brief How far `position: sticky`, its own and that of what it's in, has moved it from where it's laid
+    /// out, which @p LayoutLocation and @p Rect include.
+    LayoutSize StickyOffset;
+
     /// @brief Whether it's an inline box's on a line of its own for a block in it.
     bool HoldsBlock {false};
 
@@ -135,6 +139,9 @@ namespace krys::web::painting
     /// @brief The fragments of the box @p node generates, in the order they're laid out, or none if it
     /// generates no box.
     KRYS_NODISCARD Span<const PlacedFragment> FragmentsOf(const Node &node) const noexcept;
+
+    /// @brief The fragments of @p box, or none if a node doesn't generate it.
+    KRYS_NODISCARD Span<const PlacedFragment> FragmentsOf(const layout::Box &box) const noexcept;
 
     /// @brief Takes @p rect, in the space @p placed is in, to the view.
     KRYS_NODISCARD QuadF ToView(const PlacedFragment &placed, const RectF &rect) const noexcept;

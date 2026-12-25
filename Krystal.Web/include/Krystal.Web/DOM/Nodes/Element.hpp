@@ -1197,6 +1197,9 @@ namespace krys::web
     /// @brief What scrolls its box, made if there's none yet. `FrameView::ScrollerOf` gives it its limits.
     KRYS_NODISCARD ElementScroller &EnsureScroller() noexcept;
 
+    /// @brief What scrolls its box, or null if nothing has yet.
+    KRYS_NODISCARD const ElementScroller *ExistingScroller() const noexcept;
+
     /// @brief The element's `::after` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;
 

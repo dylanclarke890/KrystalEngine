@@ -56,6 +56,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
@@ -458,6 +459,11 @@ namespace krys::web
       if (auto *scrollableArea = layer->GetScrollableArea())
       {
         auto *controller = scrollableArea->GetScrollAnchoringController();
+        const auto *element = layer->Renderer().GetElement();
+        if (const auto *scroller = !controller && element ? element->ExistingScroller() : nullptr)
+        {
+          controller = scroller->GetScrollAnchoringController();
+        }
         if (controller && controller->AnchorElement())
         {
           return controller;

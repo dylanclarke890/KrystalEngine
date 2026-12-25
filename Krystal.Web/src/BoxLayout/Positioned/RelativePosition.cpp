@@ -51,6 +51,16 @@ namespace krys::web::layout
            || (!box.IsAnonymous() && (box.IsBlockContainer() || box.IsTableBox()));
   }
 
+  RectEdges<LayoutUnit> StickyPositionMargin(const Box &box, const BoxFragment &containingBlock) noexcept
+  {
+    // The fragments are physical by now, and so its margins are taken.
+    auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+    auto basis = containingBlock.ContentBoxRect.Size();
+    auto margin =
+      ResolveBlockLayoutBoxEdges(box, flowWritingMode.IsVertical() ? basis.Height() : basis.Width()).Margin;
+    return BlockLayoutPhysicalEdges({margin.Top, margin.Right, margin.Bottom, margin.Left}, flowWritingMode);
+  }
+
   LayoutSize StickyPositionOffset(const Box &box, const LayoutRect &borderBox,
                                   Span<const StickyAncestor> ancestors, const LayoutRect &viewport) noexcept
   {
@@ -94,13 +104,7 @@ namespace krys::web::layout
     }
     limits.Move(-containingBlock->Scrolled);
     const auto &style = box.Style();
-    // The fragments are physical by now, and so its margins are taken.
-    auto flowWritingMode = BlockLayoutFlowWritingMode(box);
-    auto basis = containingBlock->Fragment->ContentBoxRect.Size();
-    auto logicalMargin =
-      ResolveBlockLayoutBoxEdges(box, flowWritingMode.IsVertical() ? basis.Height() : basis.Width()).Margin;
-    auto margin = BlockLayoutPhysicalEdges(
-      {logicalMargin.Top, logicalMargin.Right, logicalMargin.Bottom, logicalMargin.Left}, flowWritingMode);
+    auto margin = StickyPositionMargin(box, *containingBlock->Fragment);
     limits = LayoutRect(limits.X() + margin.Left(), limits.Y() + margin.Top(),
                         limits.Width() - margin.Left() - margin.Right(),
                         limits.Height() - margin.Top() - margin.Bottom());
@@ -224,6 +228,7 @@ namespace krys::web::layout
           if (isIn(*item.GeneratingBox))
           {
             item.Rect.Move(offset);
+            item.StickyOffset += offset;
             item.InkOverflow.Move(offset);
             item.TextLeft += offset.Width().ToFloat();
             item.TextTop += offset.Height().ToFloat();
@@ -241,6 +246,7 @@ namespace krys::web::layout
         if (isIn(childBox.IsOutOfFlowPositioned() ? childBox.OutOfFlowContainingBlock() : childBox))
         {
           child.BorderBoxRect.Move(offset);
+          child.StickyOffset += offset;
         }
       }
     }
@@ -264,6 +270,7 @@ namespace krys::web::layout
       {
         auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewport);
         child.BorderBoxRect.Move(offset);
+        child.StickyOffset += offset;
         childBox.Move(offset);
       }
       ApplyStickyOffsets(child, childBox, ancestors, viewport, scrollOffset);

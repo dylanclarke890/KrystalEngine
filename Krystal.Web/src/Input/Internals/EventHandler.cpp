@@ -75,7 +75,9 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
@@ -901,6 +903,39 @@ namespace krys::web
     auto *frameView = _frame.View();
     if (!node || !frameView)
     {
+      return areas;
+    }
+
+    if (const auto *tree = frameView->ScrollContainers())
+    {
+      for (auto *ancestor = node; ancestor; ancestor = ancestor->ParentInComposedTree())
+      {
+        auto fragments = frameView->Placement()->FragmentsOf(*ancestor);
+        if (fragments.empty())
+        {
+          continue;
+        }
+        auto *listBox = DynamicDowncast<RenderListBox>(ancestor->Renderer());
+        if (listBox && static_cast<ScrollableArea *>(listBox)->IsScrollableOrRubberbandable())
+        {
+          areas.push_back(listBox);
+        }
+        const auto *element = DynamicDowncast<Element>(*ancestor);
+        auto around = element && !listBox ? tree->ElementsFrom(*element) : List<Element *> {};
+        if (around.empty())
+        {
+          around = tree->ElementsFrom(tree->IndexAround(fragments.front().GeneratingBox()));
+        }
+        for (auto *scrolledElement : around)
+        {
+          if (auto *scroller = frameView->ScrollerOf(*scrolledElement))
+          {
+            areas.push_back(scroller);
+          }
+        }
+        break;
+      }
+      areas.push_back(frameView);
       return areas;
     }
 

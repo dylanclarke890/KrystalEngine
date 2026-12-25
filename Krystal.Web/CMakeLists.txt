@@ -4049,6 +4049,7 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/Layers/LayerQueries.hpp
   include/Krystal.Web/Painting/Layers/OverflowClips.hpp
   include/Krystal.Web/Painting/Layers/PositionedFragments.hpp
+  include/Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp
   include/Krystal.Web/Painting/Layers/ScrollbarPainting.hpp
   include/Krystal.Web/Painting/Layers/StackingContexts.hpp
   include/Krystal.Web/Painting/Text/LinePainting.hpp
@@ -4083,6 +4084,7 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/Layers/LayerQueries.cpp
   src/Painting/Layers/OverflowClips.cpp
   src/Painting/Layers/PositionedFragments.cpp
+  src/Painting/Layers/ScrollbarGeometry.cpp
   src/Painting/Layers/ScrollbarPainting.cpp
   src/Painting/Layers/StackingContexts.cpp
   src/Painting/Text/LinePainting.cpp

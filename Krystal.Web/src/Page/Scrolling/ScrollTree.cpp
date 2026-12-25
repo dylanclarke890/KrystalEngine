@@ -46,6 +46,22 @@ namespace krys::web
       }
     }
 
+    /// @brief Whether @p box is in something fixed, whose containing block is the viewport.
+    KRYS_NODISCARD bool IsFixedToViewport(const layout::Box &box) noexcept
+    {
+      const auto *around = &box;
+      while (!Is<layout::InitialContainingBlock>(*around))
+      {
+        auto isFixed = around->IsFixedPositioned();
+        around = around->IsOutOfFlowPositioned() ? &around->OutOfFlowContainingBlock() : &around->Parent();
+        if (isFixed && Is<layout::InitialContainingBlock>(*around))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     KRYS_NODISCARD uint64 NextScrollTreeId() noexcept
     {
       static uint64 last = 0;
@@ -112,10 +128,16 @@ namespace krys::web
     for (const auto *box : snapBoxes)
     {
       auto *element = tree.GeneratingElement(*box);
-      if (auto index = IndexAround(*box);
-          index && !std::ranges::contains(_nodes[*index].SnapElements, element))
+      auto index = IndexAround(*box);
+      // What's fixed to the viewport doesn't move with it.
+      if (!index && IsFixedToViewport(*box))
       {
-        _nodes[*index].SnapElements.push_back(element);
+        continue;
+      }
+      auto &elements = index ? _nodes[*index].SnapElements : _viewportSnapElements;
+      if (!std::ranges::contains(elements, element))
+      {
+        elements.push_back(element);
       }
     }
   }

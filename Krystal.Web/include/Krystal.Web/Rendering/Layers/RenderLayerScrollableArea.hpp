@@ -252,10 +252,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD ScrollAnchoringController *GetScrollAnchoringController() const noexcept final
-    {
-      return _scrollAnchoringController.get();
-    }
+    KRYS_NODISCARD ScrollAnchoringController *GetScrollAnchoringController() const noexcept final;
 
     KRYS_NODISCARD bool IsScrollCornerVisible() const noexcept final;
 

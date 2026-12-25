@@ -6,6 +6,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
@@ -30,7 +31,7 @@ namespace krys::web
                                   painting::FragmentScrollStates &states) noexcept;
 
     /// @brief Gathers how far the scroll containers under @p fragment are scrolled.
-    // FIXME: List boxes keep that themselves, and the render tree's layers keep the scrollbars.
+    // FIXME: List boxes keep that themselves.
     void CollectScrollStates(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
                              painting::FragmentScrollStates &states) noexcept
     {
@@ -41,6 +42,10 @@ namespace krys::web
         const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
         // A list box scrolls itself.
         const ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
+        if (const auto *scroller = area ? element->ExistingScroller() : nullptr)
+        {
+          area = scroller;
+        }
         if (const auto *listBox = renderer ? DynamicDowncast<RenderListBox>(*renderer) : nullptr)
         {
           area = listBox;
@@ -49,8 +54,7 @@ namespace krys::web
         {
           auto opacity = OverlayOpacityOf(area->VerticalScrollbar() ? area->VerticalScrollbar()
                                                                     : area->HorizontalScrollbar());
-          auto position = layer && area == layer->GetScrollableArea() ? element->BoxScrollPosition()
-                                                                      : area->GetScrollPosition();
+          auto position = area->GetScrollPosition();
           if (position != ScrollPosition {} || opacity != 1.f)
           {
             states.insert_or_assign(child.GeneratingBox.get(),

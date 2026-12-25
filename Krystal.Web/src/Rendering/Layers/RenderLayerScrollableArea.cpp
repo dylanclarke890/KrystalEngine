@@ -95,6 +95,15 @@ namespace krys::web
 
   RenderLayerScrollableArea::~RenderLayerScrollableArea() noexcept = default;
 
+  ScrollAnchoringController *RenderLayerScrollableArea::GetScrollAnchoringController() const noexcept
+  {
+    // Its element's scroller keeps an anchor, when the box layout is in use.
+    const auto &renderer = _layer.Renderer();
+    return renderer.GetElement() && renderer.GetDocument().GetSettings().UsesBoxLayout
+             ? nullptr
+             : _scrollAnchoringController.get();
+  }
+
   void RenderLayerScrollableArea::Clear() noexcept
   {
     if (_scrollAnchoringController)

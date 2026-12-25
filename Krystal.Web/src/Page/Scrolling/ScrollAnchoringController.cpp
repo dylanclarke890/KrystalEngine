@@ -33,19 +33,59 @@
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include <algorithm>
 #include <utility>
 
 namespace krys::web
 {
   namespace
   {
+    /// @brief The box layout's bounding box of @p element in the document, or its renderer's if that isn't in
+    /// use.
+    KRYS_NODISCARD RectI AbsoluteBoundsOf(const Element &element) noexcept
+    {
+      const auto *view = element.NodeDocument().View();
+      const auto *placement = painting::PlacementOf(element);
+      if (!placement)
+      {
+        const auto *renderer = element.Renderer();
+        return renderer ? renderer->AbsoluteBoundingBoxRect() : RectI();
+      }
+      auto bounds = Maybe<RectF> {};
+      for (const auto &quad : placement->QuadsOf(element))
+      {
+        auto box = quad.BoundingBox();
+        if (bounds)
+        {
+          bounds->UniteEvenIfEmpty(box);
+        }
+        else
+        {
+          bounds = box;
+        }
+      }
+      if (!bounds)
+      {
+        return {};
+      }
+      bounds->MoveBy(PointF(view->GetScrollPosition()));
+      return SnappedRectI(LayoutRect(*bounds));
+    }
+
     KRYS_NODISCARD bool ElementIsScrollableArea(const Element &element, const ScrollableArea &scrollableArea)
     {
+      if (const auto *scroller = DynamicDowncast<ElementScroller>(scrollableArea))
+      {
+        return &scroller->ScrolledElement() == &element;
+      }
       auto *box = element.GetRenderBox();
       return box && box->Layer() && box->Layer()->GetScrollableArea() == &scrollableArea;
     }
@@ -53,6 +93,10 @@ namespace krys::web
     /// @brief The element whose box scrolls: the document element for the frame view.
     KRYS_NODISCARD Element *ElementForScrollableArea(ScrollableArea &scrollableArea)
     {
+      if (auto *scroller = DynamicDowncast<ElementScroller>(scrollableArea))
+      {
+        return &scroller->ScrolledElement();
+      }
       if (auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(scrollableArea))
       {
         return layerScrollableArea->Layer().Renderer().GetElement();
@@ -67,6 +111,10 @@ namespace krys::web
     /// @brief The scroller's rect in absolute coordinates: the layout viewport for the frame view.
     KRYS_NODISCARD RectI BoundingRectForScrollableArea(ScrollableArea &scrollableArea)
     {
+      if (auto *scroller = DynamicDowncast<ElementScroller>(scrollableArea))
+      {
+        return AbsoluteBoundsOf(scroller->ScrolledElement());
+      }
       if (auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(scrollableArea))
       {
         return layerScrollableArea->Layer().Renderer().AbsoluteBoundingBoxRect();
@@ -93,6 +141,12 @@ namespace krys::web
 
     KRYS_NODISCARD ScrollAnchoringController *ScrollAnchoringControllerForElement(const Element &element)
     {
+      if (painting::PlacementOf(element))
+      {
+        const auto *tree = element.NodeDocument().View()->ScrollContainers();
+        const auto *scroller = tree->NodeOf(element) ? element.ExistingScroller() : nullptr;
+        return scroller ? scroller->GetScrollAnchoringController() : nullptr;
+      }
       auto *renderer = DynamicDowncast<RenderLayerModelObject>(element.Renderer());
       if (renderer && renderer->HasLayer())
       {
@@ -121,6 +175,21 @@ namespace krys::web
     KRYS_NODISCARD bool AbsolutePositionedElementOutsideScroller(const RenderElement &renderer,
                                                                  ScrollableArea &scroller)
     {
+      if (const auto *elementScroller = DynamicDowncast<ElementScroller>(scroller))
+      {
+        const auto *element = renderer.GetElement();
+        const auto *placement = element ? painting::PlacementOf(*element) : nullptr;
+        auto fragments =
+          placement ? placement->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+        if (fragments.empty())
+        {
+          return false;
+        }
+        const auto *tree = element->NodeDocument().View()->ScrollContainers();
+        return !std::ranges::contains(
+          tree->ElementsFrom(tree->IndexAround(fragments.front().GeneratingBox())),
+          &elementScroller->ScrolledElement());
+      }
       auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(scroller);
       auto *layerModelObject = DynamicDowncast<RenderLayerModelObject>(renderer);
       if (layerScrollableArea && layerModelObject && layerModelObject->HasLayer())
@@ -154,6 +223,10 @@ namespace krys::web
 
   web::FrameView &ScrollAnchoringController::FrameView() const noexcept
   {
+    if (auto *scroller = DynamicDowncast<ElementScroller>(_owningScrollableArea))
+    {
+      return *scroller->ScrolledElement().NodeDocument().View();
+    }
     if (auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(_owningScrollableArea))
     {
       return layerScrollableArea->Layer().Renderer().View().FrameView();
@@ -184,14 +257,20 @@ namespace krys::web
     _anchorElement = nullptr;
     _lastOffsetForAnchorElement = {};
     _isQueuedForScrollPositionUpdate = false;
+    if (auto *scroller = DynamicDowncast<ElementScroller>(_owningScrollableArea);
+        scroller && !scroller->ScrolledElement().NodeDocument().View())
+    {
+      return;
+    }
     FrameView().DequeueScrollableAreaForScrollAnchoringUpdate(_owningScrollableArea);
   }
 
   PointF
     ScrollAnchoringController::ComputeOffsetFromOwningScroller(const RenderObject &candidate) const noexcept
   {
-    return PointF(candidate.AbsoluteBoundingBoxRect().Location()
-                  - BoundingRectForScrollableArea(_owningScrollableArea).Location());
+    const auto *element = DynamicDowncast<Element>(candidate.GetNode());
+    auto bounds = element ? AbsoluteBoundsOf(*element) : candidate.AbsoluteBoundingBoxRect();
+    return PointF(bounds.Location() - BoundingRectForScrollableArea(_owningScrollableArea).Location());
   }
 
   void ScrollAnchoringController::NotifyChildHadSuppressingStyleChange() noexcept
@@ -284,7 +363,7 @@ namespace krys::web
       return CandidateExaminationResult::Skip;
     }
 
-    auto boxRect = renderer->AbsoluteBoundingBoxRect();
+    auto boxRect = AbsoluteBoundsOf(element);
     bool intersects = containingRect.Intersects(boxRect);
 
     // The excluded subtrees.

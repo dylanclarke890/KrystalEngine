@@ -147,6 +147,9 @@ namespace krys::web::painting
       /// @brief Its border box's top left in the document, if nothing's scrolled or transformed.
       LayoutPoint LayoutOffset;
 
+      /// @brief How far what it's in has stuck.
+      LayoutSize Sticky {};
+
       size_t Space {0};
 
       /// @brief The innermost of what clips it.
@@ -240,6 +243,7 @@ namespace krys::web::painting
                                              .SVG = &svg,
                                              .Rect = svg.ObjectBoundingBox.value_or(RectF {}),
                                              .LayoutLocation = LayoutPoint(svg.Viewport.Location()),
+                                             .StickyOffset = content.Sticky,
                                              .Space = space,
                                              .Clip = content.Clip});
       }
@@ -260,7 +264,11 @@ namespace krys::web::painting
         {
           auto location = origin + ToLayoutSize(box.BorderBoxRect.Location());
           PlaceContent(box,
-                       {.Offset = location, .LayoutOffset = location, .Space = space, .Clip = content.Clip},
+                       {.Offset = location,
+                        .LayoutOffset = location,
+                        .Sticky = content.Sticky + box.StickyOffset,
+                        .Space = space,
+                        .Clip = content.Clip},
                        location);
         }
       }
@@ -294,6 +302,7 @@ namespace krys::web::painting
                                 .Item = &item,
                                 .Rect = rect,
                                 .LayoutLocation = content.LayoutOffset + ToLayoutSize(item.Rect.Location()),
+                                .StickyOffset = content.Sticky + item.StickyOffset,
                                 .HoldsBlock = line.HeldBlock && box.IsInlineBox(),
                                 .Space = content.Space,
                                 .Clip = content.Clip});
@@ -308,6 +317,7 @@ namespace krys::web::painting
                          .Column = &column,
                          .Rect = RectF(rect),
                          .LayoutLocation = content.LayoutOffset + ToLayoutSize(column.Rect.Location()),
+                         .StickyOffset = content.Sticky,
                          .Space = content.Space,
                          .Clip = content.Clip});
       }
@@ -325,6 +335,7 @@ namespace krys::web::painting
         auto childContent =
           Content {.Offset = borderBox.Location(),
                    .LayoutOffset = content.LayoutOffset + ToLayoutSize(child.BorderBoxRect.Location()),
+                   .Sticky = content.Sticky + child.StickyOffset,
                    .Space = content.Space,
                    .Clip = ClipOf(box, content.Clip)};
         auto parentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
@@ -341,6 +352,7 @@ namespace krys::web::painting
         Placement.Place(box, {.Fragment = &child,
                               .Rect = RectF(borderBox),
                               .LayoutLocation = childContent.LayoutOffset,
+                              .StickyOffset = childContent.Sticky,
                               .Space = childContent.Space,
                               .Clip = childContent.Clip});
         auto clips = box.ClipsOverflow();
@@ -402,6 +414,12 @@ namespace krys::web::painting
   {
     auto it = _placed.find(&node);
     return it != _placed.end() ? Span<const PlacedFragment>(it->second) : Span<const PlacedFragment> {};
+  }
+
+  Span<const PlacedFragment> FragmentPlacement::FragmentsOf(const layout::Box &box) const noexcept
+  {
+    const auto *node = _tree.GeneratingNode(box);
+    return node ? FragmentsOf(*node) : Span<const PlacedFragment> {};
   }
 
   QuadF FragmentPlacement::ToView(const PlacedFragment &placed, const RectF &rect) const noexcept

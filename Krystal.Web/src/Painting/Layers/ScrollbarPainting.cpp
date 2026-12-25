@@ -29,6 +29,7 @@
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 
@@ -64,32 +65,16 @@ namespace krys::web::painting
       return;
     }
     auto widthStyle = css::ToPlatform<css::computed::ScrollbarWidth> {}(style.ScrollbarWidth());
-    auto thickness = theme.ScrollbarThickness(widthStyle);
+    auto rects = FragmentScrollbarRectsOf(fragment, borderBox, listBox != nullptr);
     auto border = FragmentBorderWidths(fragment);
-    auto inside = borderBox;
-    inside.Contract({border.Left() + border.Right(), border.Top() + border.Bottom()});
-    inside.Move(border.Left(), border.Top());
-    auto positioning = SnappedRectI(inside);
-    auto horizontalHeight = horizontal ? thickness : 0;
-    auto verticalWidth = vertical ? thickness : 0;
     // A box without room for one shows the part that fits.
     GraphicsContextStateSaver clipSaver(context, false);
-    if (positioning.Width() < verticalWidth || positioning.Height() < horizontalHeight)
+    if (rects.Inside.Width() < rects.Vertical.Width() || rects.Inside.Height() < rects.Horizontal.Height())
     {
       clipSaver.Save();
-      context.Clip(RectF(positioning));
+      context.Clip(RectF(rects.Inside));
     }
     auto onLeft = css::computed::ShouldPlaceVerticalScrollbarOnLeft(style);
-    auto avoidsCorner = !overlay && ((horizontal && vertical) || (hasResizer && (horizontal || vertical)))
-                        && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None;
-    auto corner = avoidsCorner ? SizeI(verticalWidth ? verticalWidth : horizontalHeight,
-                                       horizontalHeight ? horizontalHeight : verticalWidth)
-                               : SizeI {};
-    auto cornerRect = [&](SizeI size)
-    {
-      return onLeft ? RectI(PointI(positioning.X(), positioning.MaxY() - size.Height()), size)
-                    : RectI(positioning.MaxXMaxYCorner() - size, size);
-    };
 
     // Its client box, which the scrollbars show a share of its scrollable overflow through.
     const auto &space = fragment.ScrollbarSpace;
@@ -126,59 +111,32 @@ namespace krys::web::painting
     };
     if (horizontal)
     {
-      auto rect = positioning;
-      rect.ShiftYEdgeTo(rect.MaxY() - horizontalHeight);
-      if (avoidsCorner)
-      {
-        if (onLeft)
-        {
-          rect.ShiftXEdgeTo(rect.X() + corner.Width());
-        }
-        else
-        {
-          rect.Contract(corner.Width(), 0);
-        }
-      }
       // Scrolled to its start, which is on the right for right-to-left content.
-      paintScrollbar(rect, ScrollbarOrientation::Horizontal, RoundToInt(clientWidth),
+      paintScrollbar(rects.Horizontal, ScrollbarOrientation::Horizontal, RoundToInt(clientWidth),
                      RoundToInt(overflow.Width()), (clientLeft - overflow.X() + scrolled.Width()).ToFloat());
     }
     if (vertical)
     {
-      auto rect = positioning;
-      if (onLeft)
-      {
-        rect.SetWidth(verticalWidth);
-      }
-      else
-      {
-        rect.ShiftXEdgeTo(rect.MaxX() - verticalWidth);
-      }
-      if (avoidsCorner)
-      {
-        rect.Contract(0, corner.Height());
-      }
       if (listBox)
       {
         // It scrolls its rows through its content box.
         auto rowsHeight = layout::ListBoxContentHeight(*listBox, style);
         auto maximum = std::max(0, (rowsHeight - fragment.ContentBoxRect.Height()).Ceil());
-        paintScrollbar(rect, ScrollbarOrientation::Vertical, rowsHeight.ToInt() - maximum, rowsHeight.ToInt(),
-                       scrolled.Height().ToFloat());
+        paintScrollbar(rects.Vertical, ScrollbarOrientation::Vertical, rowsHeight.ToInt() - maximum,
+                       rowsHeight.ToInt(), scrolled.Height().ToFloat());
         return;
       }
-      paintScrollbar(rect, ScrollbarOrientation::Vertical, RoundToInt(clientHeight),
+      paintScrollbar(rects.Vertical, ScrollbarOrientation::Vertical, RoundToInt(clientHeight),
                      RoundToInt(overflow.Height()),
                      (border.Top() - overflow.Y() + scrolled.Height()).ToFloat());
     }
-    if (avoidsCorner)
+    if (!rects.Corner.IsEmpty())
     {
-      theme.PaintScrollCornerRect(context, cornerRect(corner), colours);
+      theme.PaintScrollCornerRect(context, rects.Corner, colours);
     }
     if (hasResizer)
     {
-      auto resizerSize = theme.ScrollbarThickness();
-      auto resizer = LayoutRect(avoidsCorner ? cornerRect(corner) : cornerRect({resizerSize, resizerSize}));
+      auto resizer = LayoutRect(rects.Resizer);
       RenderTheme::Singleton().PaintPlatformResizer(style, context, resizer);
       if (!overlay && (horizontal || vertical)
           && style.ScrollbarWidth() != css::computed::ScrollbarWidth::None)

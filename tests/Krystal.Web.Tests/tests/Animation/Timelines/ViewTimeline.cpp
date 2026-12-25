@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Animation/AnimationTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
@@ -8,6 +10,7 @@
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/CSS/TypedOM/CSSUnitValue.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::tests
 {
@@ -166,5 +169,62 @@ namespace krys::web::tests
 
     animation->Cancel(WebAnimation::Silently::Yes);
     timeline->DetachFromDocument();
+  }
+
+  TEST_CASE("ViewTimeline: the box layout gives the ranges the render tree does", "[Animation][ViewTimeline]")
+  {
+    constexpr auto Style =
+      u8"<!DOCTYPE html><style>body{margin:0}#scroller{overflow:scroll;width:100px;height:100px;"
+      u8"scrollbar-width:none;border:7px solid}.spacer{height:200px}#subject{height:50px}</style>";
+    auto body = GENERATE(
+      // Relative positions count, and transforms don't.
+      u8"<div id=scroller><div class=spacer></div><div id=subject style='position:relative;top:10px;"
+      u8"transform:translateY(30px)'></div><div class=spacer></div></div>",
+      // An absolutely positioned one moves with its containing block's scroller.
+      u8"<div id=scroller style='position:relative'><div class=spacer></div><div class=spacer></div>"
+      u8"<div id=subject style='position:absolute;top:130px'></div></div>",
+      u8"<div style='position:relative;height:900px'><div id=scroller><div class=spacer></div>"
+      u8"<div id=subject style='position:absolute;top:330px'></div></div></div>",
+      // In the page.
+      u8"<div style='height:700px'></div><div id=subject></div><div style='height:900px'></div>",
+      // Sticky, and in something sticky.
+      u8"<div id=scroller><div class=spacer></div><div style='height:150px'><div id=subject "
+      u8"style='position:sticky;top:0'></div></div><div class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><div style='height:150px'><div style='position:sticky;"
+      u8"top:10px;margin-bottom:5px'><div style='height:8px'></div><div id=subject></div></div></div>"
+      u8"<div class=spacer></div></div>",
+      u8"<div id=scroller><div class=spacer></div><div style='height:150px;padding-top:80px'><div id=subject "
+      u8"style='position:sticky;bottom:0'></div></div><div class=spacer></div></div>");
+    INFO(reinterpret_cast<const char *>(body));
+    AnimationPageFixture fixture {utf8_string(Style) + body};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto measure = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      auto timeline = CreateTimeline(fixture);
+      List<double> values {Px(*timeline->StartOffset()), Px(*timeline->EndOffset()),
+                           Percentage(timeline->CurrentTime())};
+      for (auto name :
+           {css::computed::SingleAnimationRangeName::Contain, css::computed::SingleAnimationRangeName::Entry,
+            css::computed::SingleAnimationRangeName::Exit})
+      {
+        auto [start, end] = timeline->OffsetIntervalForTimelineRangeName(name);
+        values.push_back(start);
+        values.push_back(end);
+      }
+      auto source = timeline->Source();
+      timeline->DetachFromDocument();
+      return std::pair {values, source};
+    };
+    auto [expected, expectedSource] = measure(false);
+    auto [actual, actualSource] = measure(true);
+    CHECK(actualSource == expectedSource);
+    REQUIRE(actual.size() == expected.size());
+    for (size_t i = 0; i < actual.size(); ++i)
+    {
+      INFO(i);
+      CHECK(actual[i] == Catch::Approx(expected[i]).margin(0.001));
+    }
   }
 }
