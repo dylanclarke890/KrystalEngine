@@ -617,7 +617,11 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
       KRYS_NODISCARD Maybe<size_t> DecoratingBoxIndex(const ElementBox &box, bool isOnFirstLine) noexcept
       {
-        auto parent = box.HasParent() ? DecoratingBoxIndex(box.Parent(), isOnFirstLine) : null;
+        // An outermost `<svg>` is an atomic inline, which those around it don't decorate.
+        const auto *element = DynamicDowncast<SVGElement>(_tree.GeneratingElement(box));
+        auto isOutermost = element && element->IsOutermostSVGSVGElement();
+        auto parent =
+          box.HasParent() && !isOutermost ? DecoratingBoxIndex(box.Parent(), isOnFirstLine) : null;
         if (box.Style().TextDecorationLine().IsNone())
         {
           return parent;

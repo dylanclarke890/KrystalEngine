@@ -1548,7 +1548,8 @@ namespace krys::web::layout
       auto index = RunIndex(i, contentListSize, isBidiLTR);
       auto &lineRun =
         visualOrderList.empty() ? lineRuns[index] : lineRuns[static_cast<size_t>(visualOrderList[index])];
-      if (lineRun.LayoutBox().IsInFlow()
+      // An outside list marker isn't in the line's content.
+      if (lineRun.LayoutBox().IsInFlow() && !lineRun.IsListMarkerOutside()
           && Line::Run::IsContentfulOrHasDecoration(lineRun, formattingContext))
       {
         firstContentfulInFlowRunIndex = index;

@@ -29,6 +29,21 @@ namespace krys::web::layout
   class Box;
   class BoxTree;
 
+  /// @brief Text that's shaped as one across the inline boxes it's in, as the letters of a cursive script
+  /// join up.
+  /// @see https://drafts.csswg.org/css-text-3/#boundary-shaping
+  struct ShapedText
+  {
+    /// @brief All of it.
+    utf8_string Text;
+
+    /// @brief Where the fragment's own starts in it.
+    uint32 Start {0};
+
+    /// @brief Where it starts along the line, from the fragment's line-left.
+    float Left {0.f};
+  };
+
   /// @brief A piece of inline-level content on one line: a fragment of an inline box or line break, or a run
   /// of text.
   struct InlineFragment
@@ -86,6 +101,9 @@ namespace krys::web::layout
 
     text::TextDirection Direction {text::TextDirection::LTR};
 
+    /// @brief For text that's shaped with what's in other fragments, all of that.
+    Maybe<ShapedText> Shaped;
+
     /// @brief For an inline box, whether this is its first or last fragment, which have its start and end
     /// borders, padding and margins.
     bool IsFirstForBox {true};
@@ -108,6 +126,9 @@ namespace krys::web::layout
     /// @brief For text, the run it's drawn as: what it shows, or for text combined upright, its text box's
     /// content.
     KRYS_NODISCARD TextRun Run() const noexcept;
+
+    /// @brief For text, the run it's shaped in: `Run`, or all of @p Shaped.
+    KRYS_NODISCARD TextRun ShapedRun() const noexcept;
   };
 
   /// @brief What an image that hasn't loaded, or failed to, shows in place of it.

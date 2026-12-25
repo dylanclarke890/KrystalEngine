@@ -231,6 +231,17 @@ namespace krys::boo::tests
                      tolerance);
       }
     }
+
+    /// @brief Checks that the new pipeline paints the first of each of @p pairs as it does the second.
+    void CheckScenesPaintAlike(const std::string &name,
+                               std::initializer_list<Pair<utf8_stringview, utf8_stringview>> pairs)
+    {
+      for (size_t index = 0; index < pairs.size(); ++index)
+      {
+        const auto &[body, reference] = pairs.begin()[index];
+        CheckSceneIs(name, index, PaintSceneWithBoth(body).first, PaintSceneWithBoth(reference).first, 2u);
+      }
+    }
   }
 
   TEST_CASE("FragmentPainting: backgrounds and borders match the render tree's", "[FragmentPainting]")
@@ -8859,5 +8870,29 @@ namespace krys::boo::tests
         u8R"html(<div style='height:10px;background:red'></div><div style='position:absolute;top:30px;width:100px;)html"
         u8R"html(height:60px;background:blue'></div><div style='position:absolute;top:40px;left:18px;width:50px;height:20px;)html"
         u8R"html(background:green'></div><div style='position:absolute;top:65px;width:50px;height:20px;background:lime'></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: letters join up across inline boxes",
+            "[FragmentPainting][css-text-3:boundary-shaping]")
+  {
+    CheckScenesPaintAlike(
+      "joined-letters",
+      {{u8R"html(<div dir=rtl style='font-size:40px;line-height:50px'>ع<span style=color:blue>ع</span>ع</div>)html",
+        u8R"html(<div dir=rtl style='font-size:40px;line-height:50px'>ع&zwj;<span style=color:blue>&zwj;ع&zwj;</span>&zwj;ع</div>)html"},
+       {u8R"html(<div dir=rtl style='font-size:40px;line-height:50px;writing-mode:vertical-rl;height:180px'>ع<span style=color:blue>ع</span>ع</div>)html",
+        u8R"html(<div dir=rtl style='font-size:40px;line-height:50px;writing-mode:vertical-rl;height:180px'>ع&zwj;<span style=color:blue>&zwj;ع&zwj;</span>&zwj;ع</div>)html"},
+       {u8R"html(<div dir=rtl style='font-size:40px;line-height:50px'>عع<span style=color:blue>ع</span> ع<b style=font-weight:400;color:red>ع</b></div>)html",
+        u8R"html(<div dir=rtl style='font-size:40px;line-height:50px'>عع&zwj;<span style=color:blue>&zwj;ع</span> ع&zwj;<b style=font-weight:400;color:red>&zwj;ع</b></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: lines around an <svg> don't decorate its text",
+            "[FragmentPainting][css-text-decor-4:line-decoration]")
+  {
+    CheckScenesPaintAlike(
+      "decorated-svg-text",
+      {{u8R"html(<span style='text-decoration:underline'><svg width=200 height=50><text x=5 y=30>Not underlined</text></svg></span>)html",
+        u8R"html(<svg width=200 height=50><text x=5 y=30>Not underlined</text></svg>)html"},
+       {u8R"html(<svg width=200 height=50 style='text-decoration:underline'><text x=5 y=30>Underlined</text></svg>)html",
+        u8R"html(<svg width=200 height=50><text x=5 y=30 style='text-decoration:underline'>Underlined</text></svg>)html"}});
   }
 }

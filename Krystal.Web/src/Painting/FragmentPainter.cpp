@@ -2264,10 +2264,9 @@ namespace krys::web::painting
     /// first: each with the colour, style and thickness that the box it's from gives it. Those of blocks
     /// around the line are its root inline box's.
     /// @see https://drafts.csswg.org/css-text-decor-4/#line-decoration
-    KRYS_NODISCARD List<FragmentTextDecoration> FragmentTextDecorations(const layout::Box &textBox,
-                                                                        const layout::Box &container,
-                                                                        bool isOnFirstLine,
-                                                                        bool forceBlack) noexcept
+    KRYS_NODISCARD List<FragmentTextDecoration>
+      FragmentTextDecorations(const layout::BoxTree &tree, const layout::Box &textBox,
+                              const layout::Box &container, bool isOnFirstLine, bool forceBlack) noexcept
     {
       List<FragmentTextDecoration> decorations;
       auto isInline = true;
@@ -2303,7 +2302,7 @@ namespace krys::web::painting
           add(box->Style());
         }
         if (box->Style().Display() == css::computed::Display::RubyAnnotation
-            || !css::used::InheritsTextDecorationLines(box->Style(), nullptr))
+            || !css::used::InheritsTextDecorationLines(box->Style(), tree.GeneratingElement(*box)))
         {
           break;
         }
@@ -2475,6 +2474,15 @@ namespace krys::web::painting
         static_cast<uint32>(std::min<size_t>(run.Length(), item.VisibleTextLength.value_or(run.Length())));
       auto paintedStart = item.VisibleTextIsAtEnd ? static_cast<uint32>(run.Length()) - paintedLength : 0u;
       const auto &font = style.GetFontCascade();
+      // It's shaped with what's next to it in other inline boxes, of which only its own is drawn.
+      auto shapedRun = item.ShapedRun();
+      auto shapedStart = item.Shaped ? item.Shaped->Start : 0u;
+      auto shapedLeft = item.Shaped ? item.Shaped->Left : 0.f;
+      auto adjustToRange = [&](LayoutRect &rangeRect, uint32 start, uint32 end)
+      {
+        rangeRect.Move(LayoutUnit(shapedLeft), 0_lu);
+        font.AdjustSelectionRectForText(shapedRun, rangeRect, shapedStart + start, shapedStart + end);
+      };
       auto basePaintStyle = FragmentTextPaintStyle(style, scope);
       auto noShadow = css::computed::TextShadow {css::keywords::None {}};
       const auto &baseShadow = scope.ForceBlackText ? noShadow : style.TextShadow();
@@ -2500,7 +2508,7 @@ namespace krys::web::painting
         return item.IsOnFirstLine ? box.FirstLineStyle() : box.Style();
       };
       const auto textDecorations =
-        FragmentTextDecorations(textBox, container, item.IsOnFirstLine, scope.ForceBlackText);
+        FragmentTextDecorations(*scope.Tree, textBox, container, item.IsOnFirstLine, scope.ForceBlackText);
       // Custom highlights, which a text clip leaves out.
       auto highlights = scope.ForceBlackText
                           ? FragmentHighlights {}
@@ -2528,7 +2536,7 @@ namespace krys::web::painting
         auto decoratedRect = LayoutRect(rect);
         if (rangeStart || rangeEnd != run.Length())
         {
-          font.AdjustSelectionRectForText(run, decoratedRect, rangeStart, rangeEnd);
+          adjustToRange(decoratedRect, rangeStart, rangeEnd);
         }
         auto snapped =
           SnapRectToDevicePixelsWithWritingDirection(decoratedRect, deviceScaleFactor, run.Ltr());
@@ -2634,8 +2642,8 @@ namespace krys::web::painting
                 }
               }
               decorationPainter.PaintBackgroundDecorations(
-                style, run,
-                {textOriginFor(snapped),
+                style, shapedRun,
+                {textOriginFor(item.Shaped ? rect : RectF(snapped)) + SizeF(shapedLeft, 0),
                  RoundPointToDevicePixels(LayoutPoint(location), deviceScaleFactor, run.Ltr()),
                  linesRect.Width(), thickness, underlineOffset, overlineOffset,
                  lineThroughCentreFor(thickness), std::round(boxStyle.MetricsOfPrimaryFont().Ascent) + 2.f,
@@ -2680,7 +2688,8 @@ namespace krys::web::painting
                                      emphasisMarkOffset};
             GraphicsContextStateSaver stateSaver(context, paintStyle.StrokeWidth > 0);
             UpdateGraphicsContext(context, paintStyle);
-            textPainter.PaintRange(run, rect, textOriginFor(rect), rangeStart, rangeEnd);
+            textPainter.PaintRange(shapedRun, rect, textOriginFor(rect) + SizeF(shapedLeft, 0),
+                                   shapedStart + rangeStart, shapedStart + rangeEnd);
           }
         }
 
@@ -2753,7 +2762,7 @@ namespace krys::web::painting
           auto backgroundRect =
             LayoutRect(LayoutUnit(rect.X()), LayoutUnit(rect.Y()) - LayoutUnit(rect.Y() - highlightBand.Y()),
                        LayoutUnit(rect.Width()), LayoutUnit(std::max(0.f, highlightBand.Height())));
-          font.AdjustSelectionRectForText(run, backgroundRect, background.StartOffset, background.EndOffset);
+          adjustToRange(backgroundRect, background.StartOffset, background.EndOffset);
           context.FillRect(SnapRectToDevicePixels(backgroundRect, deviceScaleFactor),
                            background.MarkedStyle.BackgroundColor);
         }

@@ -137,6 +137,15 @@ namespace krys::web::layout
             .CharacterScanForCodePath = !textBox.CanUseSimpleFontCodePath()};
   }
 
+  TextRun InlineFragment::ShapedRun() const noexcept
+  {
+    if (!Shaped)
+    {
+      return Run();
+    }
+    return {.Text = utf8_stringview {Shaped->Text}, .Direction = Direction, .CharacterScanForCodePath = true};
+  }
+
   utf8_string DumpFragmentTree(const BoxFragment &fragment, const BoxTree &tree) noexcept
   {
     StringBuilder builder;

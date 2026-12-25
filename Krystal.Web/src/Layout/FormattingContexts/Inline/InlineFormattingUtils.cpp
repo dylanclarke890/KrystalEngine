@@ -261,9 +261,9 @@ namespace krys::web::layout
     // text-indent property specifies the indentation applied to lines of inline content in a block.
     // The indent is treated as a margin applied to the start edge of the line box.
     // The first formatted line of an element is always indented. For example, the first line of an anonymous
-    // block box is only affected if it is the first child of its parent element. If 'each-line' is specified,
-    // indentation also applies to all lines where the previous line ends with a hard break. [Integration]
-    // root()->parent() would normally produce a valid layout box.
+    // block box is only affected if it is the first child of its parent element, or a flex or grid item. If
+    // 'each-line' is specified, indentation also applies to all lines where the previous line ends with a
+    // hard break. [Integration] root()->parent() would normally produce a valid layout box.
     auto shouldIndent = false;
     auto &textIndent = root.Style().TextIndent();
     if (textIndent.EachLine.has_value())
@@ -272,7 +272,8 @@ namespace krys::web::layout
         isFirstFormattedLine == IsFirstFormattedLine::Yes
         || (previousLineEndsWithLineBreak && *previousLineEndsWithLineBreak == LineEndsWithLineBreak::Yes);
     }
-    else if (root.IsAnonymousTextIndentCandidateForIntegration() || !root.IsAnonymous()
+    else if (root.IsAnonymousTextIndentCandidateForIntegration() || !root.IsAnonymous() || root.IsFlexItem()
+             || root.IsGridItem()
              || (!root.IsInlineIntegrationRoot() && root.Parent().FirstInFlowChild() == &root))
     {
       shouldIndent = isFirstFormattedLine == IsFirstFormattedLine::Yes;

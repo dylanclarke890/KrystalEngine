@@ -5,6 +5,7 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Content/Computed/Content.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
@@ -208,7 +209,9 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-contain-2/#containment-style
     KRYS_NODISCARD Element *BoxTreeListOwner(const Element &item) noexcept
     {
-      for (auto *ancestor = item.ParentElement(); ancestor; ancestor = ancestor->ParentElement())
+      const auto *pseudoElement = DynamicDowncast<PseudoElement>(item);
+      auto *parent = pseudoElement ? pseudoElement->HostElement() : item.ParentElement();
+      for (auto *ancestor = parent; ancestor; ancestor = ancestor->ParentElement())
       {
         if (auto *htmlElement = DynamicDowncast<HTMLElement>(*ancestor);
             htmlElement
@@ -225,7 +228,7 @@ namespace krys::web::layout
           return ancestor;
         }
       }
-      return item.ParentElement();
+      return parent;
     }
 
     /// @brief Where a list item's marker goes: in the first block container under @p block, in tree order
@@ -839,7 +842,8 @@ namespace krys::web::layout
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
         auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
-        CopySVGTextPaintStyle(contentStyle, style);
+        // Its line decorations are its own box's, which this one is in.
+        contentStyle.SetVectorEffect(style.VectorEffect());
         auto content = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
           krys::move(contentStyle));
@@ -1121,14 +1125,37 @@ namespace krys::web::layout
         return value;
       }
 
+      /// @brief The style of the marker of a `::before` or `::after` that's a list item, whose style is
+      /// @p style: as the user agent style sheet has it.
+      // FIXME: `::before::marker` and `::after::marker` can't be styled.
+      KRYS_NODISCARD static css::ComputedStyle
+        MarkerStyleOfPseudoElement(const css::ComputedStyle &style) noexcept
+      {
+        auto markerStyle = css::ComputedStyle::Create();
+        css::Inheritance::Inherit(markerStyle, style);
+        auto fontDescription = style.GetFontDescription();
+        fontDescription.Variants.NumericSpacing = FontVariantNumericSpacing::TabularNumbers;
+        markerStyle.SetFontDescription(krys::move(fontDescription));
+        markerStyle.SetUnicodeBidi(css::computed::UnicodeBidi::Isolate);
+        markerStyle.SetWhiteSpaceCollapse(css::computed::WhiteSpaceCollapse::Preserve);
+        markerStyle.SetTextWrapMode(css::computed::TextWrapMode::NoWrap);
+        markerStyle.SetTextTransform(css::keywords::None {});
+        return markerStyle;
+      }
+
       /// @brief Gives the list item @p box its marker, `::marker`, at the start of its first line, unless its
       /// `list-style-type` is none.
       /// @see https://drafts.csswg.org/css-lists-3/#marker-pseudo
       void AddListMarker(ElementBox &box, Element &item, const css::ComputedStyle &style,
                          int32 value) noexcept
       {
-        auto *markerStyle =
+        const auto *markerStyle =
           style.GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Marker});
+        auto ownMarkerStyle = Maybe<css::ComputedStyle> {};
+        if (!markerStyle && Is<PseudoElement>(item))
+        {
+          markerStyle = &ownMarkerStyle.emplace(MarkerStyleOfPseudoElement(style));
+        }
         if (!markerStyle)
         {
           return;
@@ -1204,8 +1231,8 @@ namespace krys::web::layout
         if (!attributes.contains(ElementBox::ListMarkerAttribute::Outside))
         {
           fallback = nullptr;
-          if (auto *first = box.FirstChild();
-              first && first->IsBlockLevelBox() && first->IsInFlow() && !first->IsAnonymous())
+          if (auto *first = box.FirstInFlowChild();
+              first && first->IsBlockLevelBox() && !first->IsAnonymous())
           {
             parent = nullptr;
           }
@@ -1216,12 +1243,22 @@ namespace krys::web::layout
           markerParent.InsertChild(krys::move(marker), nullptr);
           return;
         }
+        if (box.FirstChild() && !box.FirstInFlowChild())
+        {
+          // With only floats and positioned boxes, they're on the marker's line.
+          box.InsertChild(krys::move(marker), nullptr);
+          return;
+        }
         // The item holds only block-level boxes: the marker gets a line of its own, in an anonymous block
-        // box.
+        // box, with the floats and positioned boxes before them.
         auto anonymousBlock = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
           CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block));
         anonymousBlock->AppendChild(krys::move(marker));
+        while (box.FirstChild() && !box.FirstChild()->IsInFlow())
+        {
+          anonymousBlock->AppendChild(box.FirstChild()->RemoveFromParent());
+        }
         box.InsertChild(krys::move(anonymousBlock), nullptr);
       }
 
@@ -1251,7 +1288,7 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(web::Text &text,
                                                   const css::ComputedStyle &parentStyle) noexcept
       {
-        auto box = CreateTextBox(text.Data(), parentStyle);
+        auto box = CreateTextBox(text.Data(), parentStyle, !text.PreviousSibling() || !text.NextSibling());
         if (box)
         {
           Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
@@ -1268,8 +1305,10 @@ namespace krys::web::layout
       }
 
       /// @brief A text box showing @p content, styled from @p parentStyle, or null if @p content is empty.
+      /// @p isAtEdge is whether it's first or last in what it's in, where white space can collapse away.
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(utf8_stringview content,
-                                                  const css::ComputedStyle &parentStyle) noexcept
+                                                  const css::ComputedStyle &parentStyle,
+                                                  bool isAtEdge = false) noexcept
       {
         if (content.empty())
         {
@@ -1301,10 +1340,11 @@ namespace krys::web::layout
         }
         auto characteristics = TextContentCharacteristics(transformed, style);
         // `text-combine-upright` sets it one em wide across the line, in vertical typographic modes only, as
-        // the render tree's combined text is.
+        // the render tree's combined text is. White space that collapses away isn't combined.
         // @see https://drafts.csswg.org/css-writing-modes-4/#text-combine-upright
         auto isCombined = style.TextCombine() != css::computed::TextCombineUpright::None
-                          && style.GetWritingMode().IsVerticalTypographic() && !transformed.empty();
+                          && style.GetWritingMode().IsVerticalTypographic() && !transformed.empty()
+                          && !(isAtEdge && IsCollapsibleWhiteSpace(transformed, style));
         auto changed = utf8_stringview(transformed) != content;
         auto box = CreateUnique<InlineTextBox>(transformed, isCombined, characteristics, krys::move(style));
         if (changed)
@@ -1642,9 +1682,13 @@ namespace krys::web::layout
           }
         }
 
-        auto names = style.GetCounters().Names();
+        // An element that generates no box has no effect on them.
+        // @see https://drafts.csswg.org/css-lists-3/#counters-without-boxes
+        auto hasEffects = style.Display() != css::computed::Display::Contents;
+        auto names = hasEffects ? style.GetCounters().Names() : decltype(style.GetCounters().Names()) {};
         auto listItem = CSSOMStringAtom {u8"list-item"};
-        auto listItemEffects = ListItemCounterEffects(element, style);
+        auto listItemEffects =
+          hasEffects ? ListItemCounterEffects(element, style) : css::computed::CounterEffects {};
         if ((listItemEffects.Reset || listItemEffects.Increment || listItemEffects.Set)
             && std::ranges::find(names, listItem) == names.end())
         {
@@ -1784,7 +1828,7 @@ namespace krys::web::layout
       KRYS_NODISCARD static css::computed::CounterEffects
         ListItemCounterEffects(const Element &element, const css::ComputedStyle &style) noexcept
       {
-        if (style.Display() == css::computed::Display::ListItem && !Is<PseudoElement>(element))
+        if (style.Display() == css::computed::Display::ListItem)
         {
           auto *owner = BoxTreeListOwner(element);
           auto *htmlOwner = owner ? DynamicDowncast<HTMLElement>(*owner) : nullptr;

@@ -55,6 +55,7 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Block/BlockLayout.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridTrackSizer.hpp"
 
 #include "Krystal.Core/Utils/ScopeExit.hpp"
@@ -125,6 +126,7 @@
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <algorithm>
+#include <ranges>
 #include <utility>
 
 namespace krys::web::layout
@@ -455,8 +457,12 @@ namespace krys::web::layout
       auto leftIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalLeft).IsAuto();
       auto rightIsAuto = BlockLayoutMargin(box, LogicalBoxSide::LogicalRight).IsAuto();
       auto remaining = containingBlockWidth - margin.Left - borderBoxWidth - margin.Right;
+      // The initial containing block's direction is the root element's.
       if (remaining != 0 && !box.IsInitialContainingBlock()
-          && !FormattingContext::ContainingBlock(box).Style().GetWritingMode().IsBidiLTR()
+          && !(Is<InitialContainingBlock>(box.Parent()) ? box : FormattingContext::ContainingBlock(box))
+                .Style()
+                .GetWritingMode()
+                .IsBidiLTR()
           && (remaining < 0 || !(leftIsAuto || rightIsAuto)))
       {
         margin.Left += remaining;
@@ -4445,10 +4451,52 @@ namespace krys::web::layout
         return writingMode.IsVertical() ? physicalWidth : physicalHeight;
       }
 
+      /// @brief The inline size @p box, whose writing mode is perpendicular to its flow's, has available
+      /// where its containing block's block size isn't definite: the viewport's, or if they're smaller and
+      /// definite, its containing block's limit, or the nearest scroll container's size or limit.
+      /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
+      KRYS_NODISCARD LayoutUnit AvailableOrthogonalSize(const ElementBox &box) const noexcept
+      {
+        auto writingMode = BlockLayoutFlowWritingMode(box);
+        auto available = ViewportBlockExtent(writingMode);
+        auto isContainingBlock = true;
+        for (const auto *ancestor = &FormattingContext::ContainingBlock(box);
+             !ancestor->IsInitialContainingBlock(); ancestor = &FormattingContext::ContainingBlock(*ancestor))
+        {
+          auto isScrollContainer = ancestor->IsScrollContainer();
+          // A cell's height is only the least that it has.
+          if ((std::exchange(isContainingBlock, false) || isScrollContainer) && !ancestor->IsTableCell())
+          {
+            const auto &style = ancestor->Style();
+            auto edges = ResolveBlockLayoutBoxEdges(*ancestor, 0_lu);
+            auto isParallel = style.GetWritingMode().IsVertical() == writingMode.IsVertical();
+            auto fixed = [&](const auto &size) -> Maybe<LayoutUnit>
+            {
+              return isParallel
+                       ? ContentHeightFromStyle(*ancestor, size, null, edges)
+                       : BlockLayoutContentSize(size, null, edges.HorizontalBorderAndPadding(), style);
+            };
+            auto size = isParallel ? fixed(style.LogicalHeight()) : fixed(style.LogicalWidth());
+            auto minimum = isParallel ? fixed(style.LogicalMinHeight()) : fixed(style.LogicalMinWidth());
+            auto maximum = isParallel ? fixed(style.LogicalMaxHeight()) : fixed(style.LogicalMaxWidth());
+            if (size || maximum)
+            {
+              available =
+                std::min(available, BlockLayoutClamp(size.value_or(LayoutUnit::Max()), minimum, maximum));
+            }
+          }
+          if (isScrollContainer)
+          {
+            break;
+          }
+        }
+        return available;
+      }
+
       /// @brief Lays out @p box, whose writing mode is perpendicular to its flow's, as `LayoutBlockBox` does
       /// (@p insetContentWidth and @p insetContentHeight along its flow's axes): in its own writing mode, as
-      /// wide (along its inline axis) as its containing block is high if that's definite, or else as the
-      /// viewport is along that axis, as the render tree has it; and places it in its flow, its border box
+      /// wide (along its inline axis) as its containing block is high if that's definite, or else as
+      /// `AvailableOrthogonalSize` says; and places it in its flow, its border box
       /// turned into the flow's axes. While it's measured, @p definiteContainingBlockWidth is null.
       /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-flows
       KRYS_NODISCARD LaidOutBlockBox LayoutOrthogonalBlockBox(
@@ -4462,7 +4510,7 @@ namespace krys::web::layout
         auto ownWritingMode = box.Style().GetWritingMode();
         auto flowEdges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
         auto availableInlineSize =
-          containingBlockHeight ? *containingBlockHeight : ViewportBlockExtent(flowWritingMode);
+          containingBlockHeight ? *containingBlockHeight : AvailableOrthogonalSize(box);
         // Borders it's given (a cell's collapsed ones) are on its flow's sides.
         auto ownEdges = ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, ownWritingMode);
         if (borders)
@@ -10328,9 +10376,8 @@ namespace krys::web::layout
             if (!content && BlockLayoutIsOrthogonal(*child))
             {
               // An orthogonal item's is its own width, an intrinsic sizing keyword's too.
-              auto available =
-                definiteHeight.value_or(ViewportBlockExtent(BlockLayoutFlowWritingMode(*child)))
-                - item.Edges.Margin.Top - item.Edges.Margin.Bottom - verticalWithScrollbars;
+              auto available = definiteHeight.value_or(AvailableOrthogonalSize(*child))
+                               - item.Edges.Margin.Top - item.Edges.Margin.Bottom - verticalWithScrollbars;
               content = InOwnAxes(*child, [&] { return IntrinsicKeywordWidth(*child, size, available); });
             }
             return content ? Maybe<LayoutUnit>(*content + verticalScrollbars) : null;
@@ -13763,6 +13810,8 @@ namespace krys::web::layout
                                                                      std::pair {index, index});
           entry->second.second = index;
         }
+        // The text fragments of the line that are shaped as one, from line-left, with where each starts.
+        List<std::pair<size_t, float>> shapedItems;
         for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
         {
           const auto &displayBox = displayContent.BoxList[index];
@@ -13875,7 +13924,36 @@ namespace krys::web::layout
               fragment.Children.push_back(krys::move(atomicFragment));
             }
           }
-          fragment.Lines[firstLine + displayBox.LineIndex()].Items.push_back(krys::move(item));
+          auto &items = fragment.Lines[firstLine + displayBox.LineIndex()].Items;
+          items.push_back(krys::move(item));
+          if (displayBox.IsText())
+          {
+            // Text shaped as one runs from right to left, so its end comes first.
+            const auto &text = displayBox.GetText();
+            if (text.IsAtShapingBoundaryEnd())
+            {
+              shapedItems.clear();
+            }
+            if (text.IsAtShapingBoundaryEnd() || !shapedItems.empty())
+            {
+              shapedItems.emplace_back(items.size() - 1, visualRect.X());
+            }
+            if (text.IsAtShapingBoundaryStart() && !shapedItems.empty())
+            {
+              StringBuilder shapedText;
+              for (const auto &[itemIndex, left] : shapedItems | std::views::reverse)
+              {
+                items[itemIndex].Shaped = ShapedText {
+                  {}, static_cast<uint32>(shapedText.Length()), shapedItems.front().second - left};
+                shapedText.Append(items[itemIndex].RenderedText);
+              }
+              for (const auto &[itemIndex, left] : shapedItems)
+              {
+                items[itemIndex].Shaped->Text = shapedText.ToString();
+              }
+              shapedItems.clear();
+            }
+          }
         }
 
         // The blocks moved the flow as they were laid out; the lines after them do if any has content, rather
@@ -13954,7 +14032,10 @@ namespace krys::web::layout
 
         // The absolutely positioned boxes in the lines, at the static positions the lines gave them, and
         // placed now if a positioned inline box on them contains them.
-        AddOutOfFlowPlaceholders(container, fragment, relativeOffset, contentTopLeft.X() + width);
+        AddOutOfFlowPlaceholders(container, fragment, relativeOffset, contentTopLeft.X() + width,
+                                 container.Style().GetWritingMode().IsBidiLTR()
+                                   ? null
+                                   : Maybe<LayoutUnit>(contentTopLeft.X() * 2 + width));
         PlaceOutOfFlowBoxesInInlineBoxes(container, fragment);
         return laidOut;
       }
@@ -14139,10 +14220,13 @@ namespace krys::web::layout
       /// @brief Adds a fragment at the static position the inline formatting context gave each absolutely
       /// positioned box in @p container's inline content to @p fragment, for its containing block to place,
       /// moved by the relative positions of the inline boxes it's in, @p relativeOffset. One that would be
-      /// block-level spans the lines to their end, @p contentRight, as it would in flow.
+      /// block-level spans the lines to their end, @p contentRight, as it would in flow. Where the lines run
+      /// from right to left, one that would be inline is as far from their right as its position says it is
+      /// from their left, the sum of which is @p contentLeftAndRight.
       template <typename TOffset>
       void AddOutOfFlowPlaceholders(const ElementBox &container, BoxFragment &fragment,
-                                    TOffset &relativeOffset, LayoutUnit contentRight) noexcept
+                                    TOffset &relativeOffset, LayoutUnit contentRight,
+                                    Maybe<LayoutUnit> contentLeftAndRight) noexcept
       {
         for (auto *child = container.FirstChild(); child; child = child->NextSibling())
         {
@@ -14155,16 +14239,20 @@ namespace krys::web::layout
           {
             if (childBox->IsInlineBox())
             {
-              AddOutOfFlowPlaceholders(*childBox, fragment, relativeOffset, contentRight);
+              AddOutOfFlowPlaceholders(*childBox, fragment, relativeOffset, contentRight,
+                                       contentLeftAndRight);
             }
             continue;
           }
           BoxFragment placeholder;
           placeholder.GeneratingBox = ShareCheckedPtr<const Box>(childBox);
           auto staticPosition = BoxGeometry::BorderBoxTopLeft(_layoutState->GeometryForBox(*childBox));
-          auto staticWidth = css::computed::IsInlineType(childBox->Style().OriginalDisplay())
-                               ? 0_lu
-                               : std::max(0_lu, contentRight - staticPosition.X());
+          auto isInline = css::computed::IsInlineType(childBox->Style().OriginalDisplay());
+          auto staticWidth = isInline ? 0_lu : std::max(0_lu, contentRight - staticPosition.X());
+          if (isInline && contentLeftAndRight)
+          {
+            staticPosition.SetX(*contentLeftAndRight - staticPosition.X());
+          }
           staticPosition.Move(relativeOffset(*childBox));
           placeholder.BorderBoxRect = LayoutRect(staticPosition, LayoutSize {staticWidth, 0_lu});
           fragment.Children.push_back(krys::move(placeholder));
