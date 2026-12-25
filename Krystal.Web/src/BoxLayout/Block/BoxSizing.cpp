@@ -56,8 +56,7 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD LayoutUnit BlockLayoutClamp(LayoutUnit size, Maybe<LayoutUnit> minimum,
-                                             Maybe<LayoutUnit> maximum) noexcept
+  LayoutUnit BlockLayoutClamp(LayoutUnit size, Maybe<LayoutUnit> minimum, Maybe<LayoutUnit> maximum) noexcept
   {
     if (maximum)
     {
@@ -70,13 +69,13 @@ namespace krys::web::layout
     return size;
   }
 
-  KRYS_NODISCARD Maybe<LayoutUnit> BlockLayoutNonNegative(Maybe<LayoutUnit> size) noexcept
+  Maybe<LayoutUnit> BlockLayoutNonNegative(Maybe<LayoutUnit> size) noexcept
   {
     return size ? Maybe<LayoutUnit>(std::max(0_lu, *size)) : null;
   }
 
-  KRYS_NODISCARD Maybe<BlockLayoutAspectRatio>
-    BlockLayoutAspectRatioOf(const ElementBox &box, const BlockLayoutBoxEdges &edges) noexcept
+  Maybe<BlockLayoutAspectRatio> BlockLayoutAspectRatioOf(const ElementBox &box,
+                                                         const BlockLayoutBoxEdges &edges) noexcept
   {
     const auto &style = box.Style();
     if (!style.AspectRatio().HasRatio() || box.IsReplacedBox() || box.IsTableCell()
@@ -92,11 +91,10 @@ namespace krys::web::layout
         && style.AspectRatio().IsRatio()};
   }
 
-  KRYS_NODISCARD BlockLayoutSizeLimits ConstrainLimitsByAspectRatio(BlockLayoutSizeLimits limits,
-                                                                    BlockLayoutSizeLimits transferred,
-                                                                    LayoutUnit size, bool isAutomatic,
-                                                                    bool sizeIsSpecified, bool minIsSpecified,
-                                                                    bool maxIsSpecified) noexcept
+  BlockLayoutSizeLimits ConstrainLimitsByAspectRatio(BlockLayoutSizeLimits limits,
+                                                     BlockLayoutSizeLimits transferred, LayoutUnit size,
+                                                     bool isAutomatic, bool sizeIsSpecified,
+                                                     bool minIsSpecified, bool maxIsSpecified) noexcept
   {
     auto &[minimum, maximum] = limits;
     if (isAutomatic)
@@ -132,11 +130,10 @@ namespace krys::web::layout
     return limits;
   }
 
-  KRYS_NODISCARD BlockLayoutSizeLimits TransferredAspectRatioLimits(const BlockLayoutAspectRatio &ratio,
-                                                                    Maybe<LayoutUnit> otherMinimum,
-                                                                    Maybe<LayoutUnit> otherMaximum,
-                                                                    LayoutUnit otherBorderAndPadding,
-                                                                    bool toWidth) noexcept
+  BlockLayoutSizeLimits TransferredAspectRatioLimits(const BlockLayoutAspectRatio &ratio,
+                                                     Maybe<LayoutUnit> otherMinimum,
+                                                     Maybe<LayoutUnit> otherMaximum,
+                                                     LayoutUnit otherBorderAndPadding, bool toWidth) noexcept
   {
     auto limits = BlockLayoutSizeLimits {};
     auto transfer = [&](LayoutUnit size)
@@ -157,16 +154,16 @@ namespace krys::web::layout
     return limits;
   }
 
-  KRYS_NODISCARD LayoutUnit BlockLayoutScrollbarThickness(const css::ComputedStyle &style) noexcept
+  LayoutUnit BlockLayoutScrollbarThickness(const css::ComputedStyle &style) noexcept
   {
     return LayoutUnit(ScrollbarTheme::Theme().ScrollbarThickness(
       css::ToPlatform<css::computed::ScrollbarWidth> {}(style.ScrollbarWidth()),
       OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize));
   }
 
-  KRYS_NODISCARD BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const css::ComputedStyle &style,
-                                                                LayoutUnit containingBlockWidth,
-                                                                WritingMode flowWritingMode) noexcept
+  BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const css::ComputedStyle &style,
+                                                 LayoutUnit containingBlockWidth,
+                                                 WritingMode flowWritingMode) noexcept
   {
     auto zoom = style.UsedZoomForLength();
     auto resolve = [&](const auto &value)
@@ -187,8 +184,7 @@ namespace krys::web::layout
                                     writingMode)};
   }
 
-  KRYS_NODISCARD BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const Box &box,
-                                                                LayoutUnit containingBlockWidth) noexcept
+  BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const Box &box, LayoutUnit containingBlockWidth) noexcept
   {
     return ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, BlockLayoutFlowWritingMode(box));
   }

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"

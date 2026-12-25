@@ -3,12 +3,12 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD UniquePtr<PlacedFloats> CreateBlockLayoutFloats(const ElementBox &root) noexcept
+  UniquePtr<PlacedFloats> CreateBlockLayoutFloats(const ElementBox &root) noexcept
   {
     return CreateUnique<PlacedFloats>(root, true);
   }
 
-  KRYS_NODISCARD bool FloatsToLineLeft(const Box &box) noexcept
+  bool FloatsToLineLeft(const Box &box) noexcept
   {
     auto side = box.Style().UsedFloat();
     auto isLeftToRight = FormattingContext::ContainingBlock(box).Style().GetWritingMode().IsBidiLTR();
@@ -16,7 +16,7 @@ namespace krys::web::layout
            || side == (isLeftToRight ? css::computed::Float::InlineStart : css::computed::Float::InlineEnd);
   }
 
-  KRYS_NODISCARD Maybe<css::computed::Clear> ClearedFloats(const Box &box) noexcept
+  Maybe<css::computed::Clear> ClearedFloats(const Box &box) noexcept
   {
     auto isLeftToRight = FormattingContext::ContainingBlock(box).Style().GetWritingMode().IsBidiLTR();
     switch (box.Style().Clear())

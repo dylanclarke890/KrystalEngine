@@ -1,0 +1,166 @@
+﻿#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/BoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
+#include "Krystal.Web/BoxLayout/SVG/SVGLayout.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
+#include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
+
+namespace krys::web::layout
+{
+  namespace
+  {
+    /// @brief Whether the viewport has a scrollbar along an axis: never, always, or if the document
+    /// overflows it.
+    enum class ViewportScrollbarMode : uint8
+    {
+      Off,
+      On,
+      Auto,
+    };
+
+    consteval ViewportScrollbarMode MaxEnumValue(ViewportScrollbarMode) noexcept
+    {
+      return ViewportScrollbarMode::Auto;
+    }
+
+    /// @brief The viewport's scrollbar mode for @p overflow, the overflow propagated to it along an axis.
+    KRYS_NODISCARD ViewportScrollbarMode ViewportScrollbarModeFor(css::computed::Overflow overflow) noexcept
+    {
+      switch (overflow)
+      {
+        case css::computed::Overflow::Hidden:
+        case css::computed::Overflow::Clip:   return ViewportScrollbarMode::Off;
+        case css::computed::Overflow::Scroll: return ViewportScrollbarMode::On;
+        default:                              return ViewportScrollbarMode::Auto;
+      }
+    }
+
+    /// @brief The box whose overflow is the viewport's: the body's if it's propagated, or else the root
+    /// element's; null without a root element.
+    /// @see https://drafts.csswg.org/css-overflow-3/#overflow-propagation
+    KRYS_NODISCARD const Box *ViewportOverflowBox(const BoxTree &tree) noexcept
+    {
+      const auto *root = tree.Root().FirstChild();
+      if (!root || !root->IsDocumentBox())
+      {
+        return nullptr;
+      }
+      for (const auto *child = Downcast<ElementBox>(*root).FirstChild(); child; child = child->NextSibling())
+      {
+        if (child->PropagatesOverflowToViewport())
+        {
+          return child;
+        }
+      }
+      return root;
+    }
+  }
+
+  BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize) noexcept
+  {
+    // The viewport's scrollbars, as the render tree's frame view picks them: from the overflow propagated to
+    // it, and for auto, from whether the document overflows what's left of it. The first layout makes room
+    // for a vertical scrollbar, as most pages are taller than they are wide; then the scrollbars change,
+    // with a layout each time, at most three times. Classic scrollbars take room from the initial
+    // containing block, from the root element's `scrollbar-width`; overlay ones take none.
+    const auto *overflowBox = ViewportOverflowBox(tree);
+    auto horizontalMode =
+      overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowX()) : ViewportScrollbarMode::Auto;
+    auto verticalMode =
+      overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowY()) : ViewportScrollbarMode::Auto;
+    const auto *root = tree.Root().FirstChild();
+    auto thickness = root && root->IsDocumentBox() ? BlockLayoutScrollbarThickness(root->Style())
+                                                   : LayoutUnit(ScrollbarTheme::Theme().ScrollbarThickness());
+    auto takesRoom = !ScrollbarTheme::Theme().UsesOverlayScrollbars();
+    auto onLeft =
+      root && root->IsDocumentBox() && css::computed::ShouldPlaceVerticalScrollbarOnLeft(root->Style());
+    auto vertical = verticalMode != ViewportScrollbarMode::Off;
+    auto horizontal = horizontalMode == ViewportScrollbarMode::On;
+    // One layout for every pass: boxes keep the layout state they're laid out in, and scroll containers the
+    // scrollbars they had, as the render tree's do.
+    auto layout = CreateUnique<BoxLayout>(tree, tree.Root());
+    BoxFragment fragment;
+    for (auto pass = 0;; ++pass)
+    {
+      auto room =
+        LayoutSize(vertical && takesRoom ? thickness : 0_lu, horizontal && takesRoom ? thickness : 0_lu);
+      fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
+      auto document = SnappedRectI(fragment.ScrollableOverflow).Size();
+      auto visible = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize - room)).Size();
+      auto full = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize)).Size();
+      auto newHorizontal = horizontalMode == ViewportScrollbarMode::Auto
+                             ? document.Width() > visible.Width()
+                             : horizontalMode == ViewportScrollbarMode::On;
+      auto newVertical = verticalMode == ViewportScrollbarMode::Auto
+                           ? document.Height() > visible.Height()
+                           : verticalMode == ViewportScrollbarMode::On;
+      if (takesRoom)
+      {
+        // A document that fits without them has none; once one goes, the other doesn't come.
+        if (!pass && document.Width() <= full.Width() && document.Height() <= full.Height())
+        {
+          newHorizontal = horizontalMode == ViewportScrollbarMode::On;
+          newVertical = verticalMode == ViewportScrollbarMode::On;
+        }
+        if (!newHorizontal && horizontal && verticalMode != ViewportScrollbarMode::On && !vertical)
+        {
+          newVertical = false;
+        }
+        if (!newVertical && vertical && horizontalMode != ViewportScrollbarMode::On && !horizontal)
+        {
+          newHorizontal = false;
+        }
+      }
+      auto changed = newHorizontal != horizontal || newVertical != vertical;
+      horizontal = newHorizontal;
+      vertical = newVertical;
+      if (!changed || !takesRoom || pass == 3)
+      {
+        fragment.HasVerticalScrollbar = vertical;
+        fragment.HasHorizontalScrollbar = horizontal;
+        fragment.ScrollbarSpace = {0_lu, onLeft ? 0_lu : room.Width(), room.Height(),
+                                   onLeft ? room.Width() : 0_lu};
+        break;
+      }
+    }
+    LayOutSVGContents(fragment, tree);
+    return fragment;
+  }
+
+  BoxFragment LayoutForeignContent(const BoxTree &tree, const InitialContainingBlock &root, LayoutSize size,
+                                   LayoutSize viewportSize) noexcept
+  {
+    return CreateUnique<BoxLayout>(tree, root)->Layout(root, size, viewportSize);
+  }
+
+  BoxFragment LayoutSVGTextLines(const BoxTree &tree, const InitialContainingBlock &root,
+                                 LayoutUnit inlineSize, TextChunkStarts chunkStarts) noexcept
+  {
+    auto layout = CreateUnique<BoxLayout>(tree, root, LayoutState::Type::Secondary);
+    if (!chunkStarts.empty())
+    {
+      layout->SetTextChunkStarts(Downcast<ElementBox>(*root.FirstChild()), krys::move(chunkStarts));
+    }
+    auto size = LayoutSize(inlineSize, inlineSize);
+    auto fragment = layout->Layout(root, size, size);
+    return krys::move(fragment.Children.front());
+  }
+
+  void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset,
+                            const Maybe<LayoutRect> &viewport) noexcept
+  {
+    List<StickyAncestor> ancestors;
+    ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, viewport.value_or(root.BorderBoxRect),
+                       scrollOffset);
+  }
+
+  LayoutSize BoxRelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
+                                       Maybe<LayoutUnit> containingBlockHeight) noexcept
+  {
+    return RelativePositionOffset(box, containingBlockWidth, containingBlockHeight);
+  }
+}

@@ -9,7 +9,7 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD bool HasEdgesFromLineRight(const Box &box) noexcept
+  bool HasEdgesFromLineRight(const Box &box) noexcept
   {
     if (box.IsInlineBox())
     {
@@ -19,7 +19,7 @@ namespace krys::web::layout
            && !box.Parent().Style().GetWritingMode().IsBidiLTR();
   }
 
-  KRYS_NODISCARD LayoutUnit SynthesizedItemBaseline(const ElementBox &container, LayoutUnit size) noexcept
+  LayoutUnit SynthesizedItemBaseline(const ElementBox &container, LayoutUnit size) noexcept
   {
     auto writingMode = container.Style().GetWritingMode();
     if (writingMode.PrefersCentralBaseline())
@@ -29,7 +29,7 @@ namespace krys::web::layout
     return writingMode.IsLineInverted() ? 0_lu : size;
   }
 
-  KRYS_NODISCARD bool HasMarginsFromBottom(const Box &box) noexcept
+  bool HasMarginsFromBottom(const Box &box) noexcept
   {
     return box.IsAtomicInlineBox() && !box.IsListMarkerBox()
            && box.Parent().Style().GetWritingMode().IsLineInverted();
@@ -49,7 +49,7 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD bool HasInlineContent(const ElementBox &box) noexcept
+  bool HasInlineContent(const ElementBox &box) noexcept
   {
     for (auto *child = box.FirstChild(); child; child = child->NextSibling())
     {
@@ -61,7 +61,7 @@ namespace krys::web::layout
     return false;
   }
 
-  KRYS_NODISCARD bool HoldsLines(const ElementBox &box) noexcept
+  bool HoldsLines(const ElementBox &box) noexcept
   {
     for (auto *child = box.FirstChild(); child; child = child->NextSibling())
     {
@@ -73,20 +73,20 @@ namespace krys::web::layout
     return true;
   }
 
-  KRYS_NODISCARD bool IsBlockFormattingContextRoot(const ElementBox &box) noexcept
+  bool IsBlockFormattingContextRoot(const ElementBox &box) noexcept
   {
     // A flex container is one too from outside: it contains what's in it, its margins don't collapse with
     // its items', and it avoids floats.
     return box.EstablishesBlockFormattingContext() || box.IsFlexBox() || box.IsGridFormattingContext();
   }
 
-  KRYS_NODISCARD bool AvoidsFloats(const ElementBox &box) noexcept
+  bool AvoidsFloats(const ElementBox &box) noexcept
   {
     return IsBlockFormattingContextRoot(box) || box.IsReplacedBox()
            || box.Style().Display() == css::computed::Display::Table;
   }
 
-  KRYS_NODISCARD const ElementBox &BlockFormattingContextRootOf(const ElementBox &box) noexcept
+  const ElementBox &BlockFormattingContextRootOf(const ElementBox &box) noexcept
   {
     // A flex container holds no floats: its items are roots of their own.
     const auto *root = &box;
@@ -97,18 +97,18 @@ namespace krys::web::layout
     return *root;
   }
 
-  KRYS_NODISCARD const Box &BoxInTree(const Box &box) noexcept
+  const Box &BoxInTree(const Box &box) noexcept
   {
     const auto *text = DynamicDowncast<InlineTextBox>(box);
     return text ? text->TextInTree() : box;
   }
 
-  KRYS_NODISCARD bool IsBlockLayoutTable(const Box &box) noexcept
+  bool IsBlockLayoutTable(const Box &box) noexcept
   {
     return box.Style().Display() == css::computed::Display::Table;
   }
 
-  KRYS_NODISCARD bool IsMonolithic(const ElementBox &box, const Element *element) noexcept
+  bool IsMonolithic(const ElementBox &box, const Element *element) noexcept
   {
     if (box.IsReplacedBox() || box.IsAtomicInlineBox() || box.IsMathBox())
     {

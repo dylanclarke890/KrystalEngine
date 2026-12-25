@@ -3632,7 +3632,10 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_LAYOUT_HEADERS
-  include/Krystal.Web/BoxLayout/Block/BlockLayout.hpp
+  include/Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp
+  include/Krystal.Web/BoxLayout/BoxLayout.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridMeasurer.hpp
+  include/Krystal.Web/BoxLayout/LayoutBoxTree.hpp
   include/Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp
   include/Krystal.Web/BoxLayout/Block/BoxSizing.hpp
   include/Krystal.Web/BoxLayout/Block/BlockFlow.hpp
@@ -3761,7 +3764,26 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 )
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
-  src/BoxLayout/Block/BlockLayout.cpp
+  src/BoxLayout/Block/BoxLayout+Block.cpp
+  src/BoxLayout/Block/BoxLayout+IntrinsicWidths.cpp
+  src/BoxLayout/Block/BoxLayout+Sizes.cpp
+  src/BoxLayout/BoxLayout+Overflow.cpp
+  src/BoxLayout/BoxLayout.cpp
+  src/BoxLayout/Columns/BoxLayout+ColumnRows.cpp
+  src/BoxLayout/Columns/BoxLayout+Columns.cpp
+  src/BoxLayout/Columns/BoxLayout+Multicol.cpp
+  src/BoxLayout/Flex/BoxLayout+Flex.cpp
+  src/BoxLayout/Floats/BoxLayout+Floats.cpp
+  src/BoxLayout/FormControls/BoxLayout+FormControls.cpp
+  src/BoxLayout/Grid/BoxLayout+Grid.cpp
+  src/BoxLayout/Inline/BoxLayout+Inline.cpp
+  src/BoxLayout/Inline/BoxLayout+TextBoxTrim.cpp
+  src/BoxLayout/LayoutBoxTree.cpp
+  src/BoxLayout/Math/BoxLayout+Math.cpp
+  src/BoxLayout/Positioned/BoxLayout+Alignment.cpp
+  src/BoxLayout/Positioned/BoxLayout+Positioned.cpp
+  src/BoxLayout/Table/BoxLayout+Table.cpp
+  src/BoxLayout/Table/BoxLayout+TableWidths.cpp
   src/BoxLayout/Block/FlowCoordinates.cpp
   src/BoxLayout/Block/BoxSizing.cpp
   src/BoxLayout/Block/BlockFlow.cpp

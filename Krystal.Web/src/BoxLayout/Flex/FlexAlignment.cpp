@@ -37,8 +37,8 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD LayoutUnit FlexContentStartOverflow(const css::used::ContentAlignment &alignment,
-                                                     LayoutUnit available, bool reversed) noexcept
+  LayoutUnit FlexContentStartOverflow(const css::used::ContentAlignment &alignment, LayoutUnit available,
+                                      bool reversed) noexcept
   {
     if (available >= 0 || alignment.Overflow() == css::used::OverflowAlignment::Safe)
     {
@@ -61,9 +61,8 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD LayoutUnit FlexContentStartOffset(const css::used::ContentAlignment &alignment,
-                                                   LayoutUnit available, uint32 count, bool reversed,
-                                                   bool forLines) noexcept
+  LayoutUnit FlexContentStartOffset(const css::used::ContentAlignment &alignment, LayoutUnit available,
+                                    uint32 count, bool reversed, bool forLines) noexcept
   {
     auto position = alignment.Position();
     auto distribution = alignment.Distribution();
@@ -112,8 +111,8 @@ namespace krys::web::layout
     return 0_lu;
   }
 
-  KRYS_NODISCARD LayoutUnit FlexContentSpacing(css::used::ContentDistribution distribution,
-                                               LayoutUnit available, uint32 count, bool forLines) noexcept
+  LayoutUnit FlexContentSpacing(css::used::ContentDistribution distribution, LayoutUnit available,
+                                uint32 count, bool forLines) noexcept
   {
     if (available <= 0 || count < 2)
     {
@@ -129,8 +128,8 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD LayoutUnit FlexItemAlignmentOffset(LayoutUnit available, css::used::SelfPosition position,
-                                                    bool wrapReverse) noexcept
+  LayoutUnit FlexItemAlignmentOffset(LayoutUnit available, css::used::SelfPosition position,
+                                     bool wrapReverse) noexcept
   {
     switch (position)
     {
@@ -142,8 +141,8 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD LayoutUnit FlexGap(const css::computed::GapGutter &gap, LayoutUnit basis,
-                                    const css::ComputedStyle &style) noexcept
+  LayoutUnit FlexGap(const css::computed::GapGutter &gap, LayoutUnit basis,
+                     const css::ComputedStyle &style) noexcept
   {
     if (gap.IsNormal())
     {

@@ -10,9 +10,8 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD LayoutSize RelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
-                                                   Maybe<LayoutUnit> containingBlockHeight,
-                                                   bool isOnFirstLine) noexcept
+  LayoutSize RelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
+                                    Maybe<LayoutUnit> containingBlockHeight, bool isOnFirstLine) noexcept
   {
     // A text box's first-line style is a copy of its parent's, which moves with its parent.
     const auto &style =
@@ -33,7 +32,7 @@ namespace krys::web::layout
     return {left ? *left : right ? -*right : 0_lu, top ? *top : bottom ? -*bottom : 0_lu};
   }
 
-  KRYS_NODISCARD bool IsStickyScrollContainer(const Box &box) noexcept
+  bool IsStickyScrollContainer(const Box &box) noexcept
   {
     if (Is<InitialContainingBlock>(box) || box.IsDocumentBox() || box.PropagatesOverflowToViewport())
     {
@@ -46,15 +45,14 @@ namespace krys::web::layout
     return scrolls(box.Style().OverflowX()) || scrolls(box.Style().OverflowY());
   }
 
-  KRYS_NODISCARD bool IsStickyContainingBlock(const Box &box) noexcept
+  bool IsStickyContainingBlock(const Box &box) noexcept
   {
     return Is<InitialContainingBlock>(box)
            || (!box.IsAnonymous() && (box.IsBlockContainer() || box.IsTableBox()));
   }
 
-  KRYS_NODISCARD LayoutSize StickyPositionOffset(const Box &box, const LayoutRect &borderBox,
-                                                 Span<const StickyAncestor> ancestors,
-                                                 const LayoutRect &viewport) noexcept
+  LayoutSize StickyPositionOffset(const Box &box, const LayoutRect &borderBox,
+                                  Span<const StickyAncestor> ancestors, const LayoutRect &viewport) noexcept
   {
     const StickyAncestor *containingBlock = nullptr;
     const StickyAncestor *scrollContainer = nullptr;

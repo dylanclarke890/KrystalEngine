@@ -13,7 +13,7 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD Pair<size_t, size_t> TableCellSpans(const BoxTree &tree, const ElementBox &cell) noexcept
+  Pair<size_t, size_t> TableCellSpans(const BoxTree &tree, const ElementBox &cell) noexcept
   {
     auto *element = tree.GeneratingElement(cell);
     auto *htmlElement = element ? DynamicDowncast<HTMLElement>(*element) : nullptr;
@@ -28,7 +28,7 @@ namespace krys::web::layout
     return {1, 1};
   }
 
-  KRYS_NODISCARD TableGrid BuildTableGrid(const BoxTree &tree, const ElementBox &table) noexcept
+  TableGrid BuildTableGrid(const BoxTree &tree, const ElementBox &table) noexcept
   {
     auto grid = TableGrid {};
     auto span = [&](const ElementBox &column) -> size_t
@@ -177,7 +177,7 @@ namespace krys::web::layout
     return grid;
   }
 
-  KRYS_NODISCARD Maybe<TableColumnPosition> TableColumnAt(const TableGrid &grid, size_t column) noexcept
+  Maybe<TableColumnPosition> TableColumnAt(const TableGrid &grid, size_t column) noexcept
   {
     size_t count = 0;
     for (size_t index = 0; index < grid.Columns.size(); ++index)
@@ -197,17 +197,17 @@ namespace krys::web::layout
     return {};
   }
 
-  KRYS_NODISCARD size_t TableEffectiveColumnOf(const TableGrid &grid, size_t column) noexcept
+  size_t TableEffectiveColumnOf(const TableGrid &grid, size_t column) noexcept
   {
     return static_cast<size_t>(std::ranges::upper_bound(grid.ColumnEnds, column) - grid.ColumnEnds.begin());
   }
 
-  KRYS_NODISCARD size_t TableEffectiveColumnSpan(const TableGrid &grid, size_t column) noexcept
+  size_t TableEffectiveColumnSpan(const TableGrid &grid, size_t column) noexcept
   {
     return grid.ColumnEnds[column] - (column ? grid.ColumnEnds[column - 1] : 0);
   }
 
-  KRYS_NODISCARD TableCellWidth TableWidthOf(const Box &box) noexcept
+  TableCellWidth TableWidthOf(const Box &box) noexcept
   {
     const auto &style = box.Style();
     const auto &width = BlockLayoutFlowWidth(box);
@@ -235,8 +235,8 @@ namespace krys::web::layout
     return {TableColumnWidthType::Auto, 0, width.IsCalculated()};
   }
 
-  KRYS_NODISCARD TableCellWidth TableCellSpecifiedWidth(const TableGrid &grid, const TableGridCell &cell,
-                                                        LayoutUnit borderAndPadding) noexcept
+  TableCellWidth TableCellSpecifiedWidth(const TableGrid &grid, const TableGridCell &cell,
+                                         LayoutUnit borderAndPadding) noexcept
   {
     if (!BlockLayoutFlowWidth(*cell.Box).IsAuto())
     {
@@ -261,7 +261,7 @@ namespace krys::web::layout
     return {TableColumnWidthType::Fixed, (sum > 0 ? std::max(0_lu, sum - borderAndPadding) : sum).ToFloat()};
   }
 
-  KRYS_NODISCARD LayoutSize TableBorderSpacing(const css::ComputedStyle &style) noexcept
+  LayoutSize TableBorderSpacing(const css::ComputedStyle &style) noexcept
   {
     if (style.BorderCollapse() == css::computed::BorderCollapse::Collapse)
     {
@@ -272,8 +272,8 @@ namespace krys::web::layout
             css::ToUsed<LayoutUnit>(style.BorderSpacing()->Height(), zoom)};
   }
 
-  KRYS_NODISCARD TableRowHeight TableRowSpecifiedHeight(const ElementBox &row,
-                                                        const List<const ElementBox *> &cells) noexcept
+  TableRowHeight TableRowSpecifiedHeight(const ElementBox &row,
+                                         const List<const ElementBox *> &cells) noexcept
   {
     auto height = TableRowHeight {};
     const auto &rowHeight = row.Style().LogicalHeight();
@@ -384,7 +384,7 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD bool TableCellHidesEmptyCell(const ElementBox &cell, bool collapsed) noexcept
+  bool TableCellHidesEmptyCell(const ElementBox &cell, bool collapsed) noexcept
   {
     if (collapsed || cell.Style().EmptyCells() != css::computed::EmptyCells::Hide)
     {

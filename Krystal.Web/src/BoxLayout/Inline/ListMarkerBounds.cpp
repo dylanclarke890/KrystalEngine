@@ -8,14 +8,13 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD bool IsBulletMarker(const css::ComputedStyle &style) noexcept
+  bool IsBulletMarker(const css::ComputedStyle &style) noexcept
   {
     const auto &listStyleType = style.ListStyleType();
     return listStyleType.IsDisc() || listStyleType.IsCircle() || listStyleType.IsSquare();
   }
 
-  KRYS_NODISCARD Pair<float, float> ListMarkerLayoutBounds(const css::ComputedStyle &style,
-                                                           utf8_stringview text) noexcept
+  Pair<float, float> ListMarkerLayoutBounds(const css::ComputedStyle &style, utf8_stringview text) noexcept
   {
     auto ascentAndDescent = [](const FontMetrics &metrics, float lineHeight)
     {

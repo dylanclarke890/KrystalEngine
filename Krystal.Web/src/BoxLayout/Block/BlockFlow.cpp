@@ -3,7 +3,7 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD ColumnBreak ColumnBreakOf(css::computed::BreakBetween value) noexcept
+  ColumnBreak ColumnBreakOf(css::computed::BreakBetween value) noexcept
   {
     switch (value)
     {

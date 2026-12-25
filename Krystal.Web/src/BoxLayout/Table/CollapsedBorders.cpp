@@ -11,8 +11,8 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD const css::computed::BorderSide &TableBorderSideOf(const css::ComputedStyle &style,
-                                                                    TableBorderSide side) noexcept
+  const css::computed::BorderSide &TableBorderSideOf(const css::ComputedStyle &style,
+                                                     TableBorderSide side) noexcept
   {
     switch (side)
     {
@@ -24,8 +24,8 @@ namespace krys::web::layout
     return style.BorderTop();
   }
 
-  KRYS_NODISCARD CollapsedBorder TableCollapsedBorderOf(const ElementBox &box, TableBorderSide side,
-                                                        BorderPrecedence precedence) noexcept
+  CollapsedBorder TableCollapsedBorderOf(const ElementBox &box, TableBorderSide side,
+                                         BorderPrecedence precedence) noexcept
   {
     const auto &style = box.Style();
     constexpr Array<css::PropertyId, 4> colourProperties {
@@ -36,8 +36,7 @@ namespace krys::web::layout
             style.UsedZoomForLength()};
   }
 
-  KRYS_NODISCARD bool CollapsedBorderLoses(const CollapsedBorder &first,
-                                           const CollapsedBorder &second) noexcept
+  bool CollapsedBorderLoses(const CollapsedBorder &first, const CollapsedBorder &second) noexcept
   {
     if (!second.Exists())
     {
@@ -74,15 +73,14 @@ namespace krys::web::layout
     return first.Precedence() < second.Precedence();
   }
 
-  KRYS_NODISCARD CollapsedBorder ChooseCollapsedBorder(const CollapsedBorder &first,
-                                                       const CollapsedBorder &second) noexcept
+  CollapsedBorder ChooseCollapsedBorder(const CollapsedBorder &first, const CollapsedBorder &second) noexcept
   {
     const auto &border = CollapsedBorderLoses(first, second) ? second : first;
     return border.Style() == css::computed::BorderStyle::Hidden ? CollapsedBorder() : border;
   }
 
-  KRYS_NODISCARD Maybe<TableCollapsedBorders> ResolveTableCollapsedBorders(const ElementBox &table,
-                                                                           const TableGrid &grid) noexcept
+  Maybe<TableCollapsedBorders> ResolveTableCollapsedBorders(const ElementBox &table,
+                                                            const TableGrid &grid) noexcept
   {
     const auto &style = table.Style();
     if (style.BorderCollapse() != css::computed::BorderCollapse::Collapse)
@@ -499,8 +497,8 @@ namespace krys::web::layout
     return borders;
   }
 
-  KRYS_NODISCARD BlockLayoutBoxEdges TableBoxEdges(const Box &table, LayoutUnit containingBlockWidth,
-                                                   const Maybe<TableCollapsedBorders> &collapsed) noexcept
+  BlockLayoutBoxEdges TableBoxEdges(const Box &table, LayoutUnit containingBlockWidth,
+                                    const Maybe<TableCollapsedBorders> &collapsed) noexcept
   {
     auto edges = ResolveBlockLayoutBoxEdges(table, containingBlockWidth);
     if (collapsed)
@@ -511,10 +509,9 @@ namespace krys::web::layout
     return edges;
   }
 
-  KRYS_NODISCARD BlockLayoutBoxEdges TableCellBoxEdges(const ElementBox &cell,
-                                                       LayoutUnit containingBlockWidth,
-                                                       const Maybe<TableCollapsedBorders> &collapsed,
-                                                       size_t group, size_t index) noexcept
+  BlockLayoutBoxEdges TableCellBoxEdges(const ElementBox &cell, LayoutUnit containingBlockWidth,
+                                        const Maybe<TableCollapsedBorders> &collapsed, size_t group,
+                                        size_t index) noexcept
   {
     // An orthogonal cell's borders and padding are on its own sides, and taken on its table's.
     auto edges = ResolveBlockLayoutBoxEdges(cell, containingBlockWidth);

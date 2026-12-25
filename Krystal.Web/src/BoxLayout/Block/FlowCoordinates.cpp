@@ -4,7 +4,7 @@
 
 namespace krys::web::layout
 {
-  KRYS_NODISCARD BoxSide BlockLayoutPhysicalSide(WritingMode writingMode, LogicalBoxSide side) noexcept
+  BoxSide BlockLayoutPhysicalSide(WritingMode writingMode, LogicalBoxSide side) noexcept
   {
     if (!writingMode.IsLogicalLeftLineLeft())
     {
@@ -20,8 +20,7 @@ namespace krys::web::layout
     return MapSideLogicalToPhysical(writingMode, side);
   }
 
-  KRYS_NODISCARD BlockLayoutEdges BlockLayoutLogicalEdges(const BlockLayoutEdges &physical,
-                                                          WritingMode writingMode) noexcept
+  BlockLayoutEdges BlockLayoutLogicalEdges(const BlockLayoutEdges &physical, WritingMode writingMode) noexcept
   {
     auto side = [&](LogicalBoxSide logicalSide)
     {
@@ -38,8 +37,8 @@ namespace krys::web::layout
             side(LogicalBoxSide::BlockEnd), side(LogicalBoxSide::LogicalLeft)};
   }
 
-  KRYS_NODISCARD LayoutRect BlockLayoutPhysicalRect(const LayoutRect &rect, WritingMode writingMode,
-                                                    LayoutSize physicalSize) noexcept
+  LayoutRect BlockLayoutPhysicalRect(const LayoutRect &rect, WritingMode writingMode,
+                                     LayoutSize physicalSize) noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -52,8 +51,8 @@ namespace krys::web::layout
     return LayoutRect(x, y, rect.Height(), rect.Width());
   }
 
-  KRYS_NODISCARD LayoutRect BlockLayoutLogicalRect(const LayoutRect &rect, WritingMode writingMode,
-                                                   LayoutSize physicalSize) noexcept
+  LayoutRect BlockLayoutLogicalRect(const LayoutRect &rect, WritingMode writingMode,
+                                    LayoutSize physicalSize) noexcept
   {
     if (writingMode.IsHorizontal())
     {
@@ -66,8 +65,8 @@ namespace krys::web::layout
     return LayoutRect(x, y, rect.Height(), rect.Width());
   }
 
-  KRYS_NODISCARD LayoutRect BlockLayoutRectInFlow(const LayoutRect &rect, WritingMode writingMode,
-                                                  WritingMode flowWritingMode, LayoutSize size) noexcept
+  LayoutRect BlockLayoutRectInFlow(const LayoutRect &rect, WritingMode writingMode,
+                                   WritingMode flowWritingMode, LayoutSize size) noexcept
   {
     if (writingMode == flowWritingMode)
     {
@@ -78,8 +77,8 @@ namespace krys::web::layout
                                   physicalSize);
   }
 
-  KRYS_NODISCARD RectEdges<LayoutUnit> BlockLayoutPhysicalEdges(const RectEdges<LayoutUnit> &logical,
-                                                                WritingMode writingMode) noexcept
+  RectEdges<LayoutUnit> BlockLayoutPhysicalEdges(const RectEdges<LayoutUnit> &logical,
+                                                 WritingMode writingMode) noexcept
   {
     auto physical = RectEdges<LayoutUnit> {};
     physical[BlockLayoutPhysicalSide(writingMode, LogicalBoxSide::BlockStart)] = logical.Top();
@@ -89,14 +88,14 @@ namespace krys::web::layout
     return physical;
   }
 
-  KRYS_NODISCARD WritingMode BlockLayoutParentWritingMode(const Box &box) noexcept
+  WritingMode BlockLayoutParentWritingMode(const Box &box) noexcept
   {
     const auto &parent = box.Parent();
     return Is<InitialContainingBlock>(parent) ? box.Style().GetWritingMode()
                                               : parent.Style().GetWritingMode();
   }
 
-  KRYS_NODISCARD WritingMode BlockLayoutFlowWritingMode(const Box &box) noexcept
+  WritingMode BlockLayoutFlowWritingMode(const Box &box) noexcept
   {
     const auto &parent = box.Parent();
     auto writingMode = box.Style().GetWritingMode();
@@ -202,60 +201,57 @@ namespace krys::web::layout
     }
   }
 
-  KRYS_NODISCARD bool BlockLayoutIsOrthogonal(const Box &box) noexcept
+  bool BlockLayoutIsOrthogonal(const Box &box) noexcept
   {
     return box.Style().GetWritingMode().IsVertical() != BlockLayoutFlowWritingMode(box).IsVertical();
   }
 
-  KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesInFlow(const BlockLayoutEdges &edges,
-                                                         WritingMode writingMode,
-                                                         WritingMode flowWritingMode) noexcept
+  BlockLayoutEdges BlockLayoutEdgesInFlow(const BlockLayoutEdges &edges, WritingMode writingMode,
+                                          WritingMode flowWritingMode) noexcept
   {
     auto physical = BlockLayoutPhysicalEdges({edges.Top, edges.Right, edges.Bottom, edges.Left}, writingMode);
     return BlockLayoutLogicalEdges({physical.Top(), physical.Right(), physical.Bottom(), physical.Left()},
                                    flowWritingMode);
   }
 
-  KRYS_NODISCARD BlockLayoutEdges BlockLayoutEdgesOnFlowSides(const Box &box,
-                                                              const BlockLayoutEdges &edges) noexcept
+  BlockLayoutEdges BlockLayoutEdgesOnFlowSides(const Box &box, const BlockLayoutEdges &edges) noexcept
   {
     return BlockLayoutIsOrthogonal(box)
              ? BlockLayoutEdgesInFlow(edges, box.Style().GetWritingMode(), BlockLayoutFlowWritingMode(box))
              : edges;
   }
 
-  KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowWidth(const Box &box) noexcept
+  const css::computed::PreferredSize &BlockLayoutFlowWidth(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalHeight() : box.Style().LogicalWidth();
   }
 
-  KRYS_NODISCARD const css::computed::PreferredSize &BlockLayoutFlowHeight(const Box &box) noexcept
+  const css::computed::PreferredSize &BlockLayoutFlowHeight(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalWidth() : box.Style().LogicalHeight();
   }
 
-  KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinWidth(const Box &box) noexcept
+  const css::computed::MinimumSize &BlockLayoutFlowMinWidth(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinHeight() : box.Style().LogicalMinWidth();
   }
 
-  KRYS_NODISCARD const css::computed::MinimumSize &BlockLayoutFlowMinHeight(const Box &box) noexcept
+  const css::computed::MinimumSize &BlockLayoutFlowMinHeight(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMinWidth() : box.Style().LogicalMinHeight();
   }
 
-  KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxWidth(const Box &box) noexcept
+  const css::computed::MaximumSize &BlockLayoutFlowMaxWidth(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxHeight() : box.Style().LogicalMaxWidth();
   }
 
-  KRYS_NODISCARD const css::computed::MaximumSize &BlockLayoutFlowMaxHeight(const Box &box) noexcept
+  const css::computed::MaximumSize &BlockLayoutFlowMaxHeight(const Box &box) noexcept
   {
     return BlockLayoutIsOrthogonal(box) ? box.Style().LogicalMaxWidth() : box.Style().LogicalMaxHeight();
   }
 
-  KRYS_NODISCARD const css::computed::MarginEdge &BlockLayoutMargin(const Box &box,
-                                                                    LogicalBoxSide side) noexcept
+  const css::computed::MarginEdge &BlockLayoutMargin(const Box &box, LogicalBoxSide side) noexcept
   {
     const auto &style = box.Style();
     switch (BlockLayoutPhysicalSide(BlockLayoutFlowWritingMode(box), side))
@@ -268,8 +264,8 @@ namespace krys::web::layout
     return style.MarginLeft();
   }
 
-  KRYS_NODISCARD const css::computed::InsetEdge &
-    BlockLayoutLogicalInset(const Box &box, const css::ComputedStyle &style, LogicalBoxSide side) noexcept
+  const css::computed::InsetEdge &BlockLayoutLogicalInset(const Box &box, const css::ComputedStyle &style,
+                                                          LogicalBoxSide side) noexcept
   {
     switch (BlockLayoutPhysicalSide(BlockLayoutFlowWritingMode(box), side))
     {
@@ -281,12 +277,12 @@ namespace krys::web::layout
     return style.Left();
   }
 
-  KRYS_NODISCARD css::computed::Overflow BlockLayoutInlineOverflow(const css::ComputedStyle &style) noexcept
+  css::computed::Overflow BlockLayoutInlineOverflow(const css::ComputedStyle &style) noexcept
   {
     return style.GetWritingMode().IsHorizontal() ? style.OverflowX() : style.OverflowY();
   }
 
-  KRYS_NODISCARD css::computed::Overflow BlockLayoutBlockOverflow(const css::ComputedStyle &style) noexcept
+  css::computed::Overflow BlockLayoutBlockOverflow(const css::ComputedStyle &style) noexcept
   {
     return style.GetWritingMode().IsHorizontal() ? style.OverflowY() : style.OverflowX();
   }
