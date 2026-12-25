@@ -4706,6 +4706,10 @@ namespace krys::web
     }
 
     ResolveStyle();
+    if (auto *view = View())
+    {
+      view->DropFragments();
+    }
     return true;
   }
 

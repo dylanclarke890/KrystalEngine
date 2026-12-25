@@ -4,8 +4,10 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -81,17 +83,39 @@ namespace krys::web
 
   FrameFragments::~FrameFragments() noexcept = default;
 
-  void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
-                             float deviceScaleFactor) const noexcept
+  const painting::FragmentPlacement &FrameFragments::PlacementIn(const FrameView &view) noexcept
   {
-    // Under the scrollbars too, which the document has no room for.
-    context.FillRect(RectF(RectI({}, view.FrameRect().Size())), view.BaseBackgroundColor());
+    if (!_placement)
+    {
+      _placement = CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view));
+    }
+    return *_placement;
+  }
+
+  void FrameFragments::DropPlacement() noexcept
+  {
+    _placement = nullptr;
+  }
+
+  painting::FragmentScrollStates FrameFragments::ScrollStatesIn(const FrameView &view) const noexcept
+  {
     painting::FragmentScrollStates scrollStates;
     CollectScrollStates(_root, _tree, scrollStates);
     const auto *scrollbar = view.VerticalScrollbar() ? view.VerticalScrollbar() : view.HorizontalScrollbar();
     scrollStates.insert_or_assign(
       _root.GeneratingBox.get(),
       painting::FragmentScrollState {view.GetScrollPosition(), OverlayOpacityOf(scrollbar)});
-    painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor);
+    return scrollStates;
+  }
+
+  void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
+                             float deviceScaleFactor) const noexcept
+  {
+    // Under the scrollbars too, which the document has no room for.
+    context.FillRect(RectF(RectI({}, view.FrameRect().Size())), view.BaseBackgroundColor());
+    // The document starts past a scrollbar or gutter on the left.
+    GraphicsContextStateSaver stateSaver(context);
+    context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor);
   }
 }

@@ -12,6 +12,8 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
@@ -206,6 +208,12 @@ namespace krys::web
 
   Maybe<RectF> SVGElement::GetBoundingBox() const noexcept
   {
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      const auto *fragment =
+        Is<SVGGraphicsElement>(*this) ? painting::SVGFragmentOf(*placement, *this) : nullptr;
+      return fragment ? Maybe<RectF>(fragment->ObjectBoundingBox.value_or(RectF {})) : null;
+    }
     auto *renderer = Renderer();
     if (!renderer || !Is<SVGGraphicsElement>(*this))
     {

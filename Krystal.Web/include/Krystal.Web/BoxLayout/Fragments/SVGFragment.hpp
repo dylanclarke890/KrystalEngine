@@ -196,6 +196,9 @@ namespace krys::web::layout
     /// `<svg>`'s `transform`.
     AffineTransform ViewportTransform;
 
+    /// @brief How far a `<use>` moves what it shows, inside its transform, which @p Transform includes.
+    PointF UseOffset;
+
     /// @brief The size of the viewport it's in, in its user space, whose origin that's at: its `view-box`.
     SizeF NearestViewport;
 

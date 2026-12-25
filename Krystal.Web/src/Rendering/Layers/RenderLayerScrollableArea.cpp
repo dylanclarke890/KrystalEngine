@@ -335,6 +335,7 @@ namespace krys::web
     }
 
     _scrollPosition = newPosition;
+    _layer.Renderer().View().FrameView().DropPlacement();
     _layer.SetSelfAndDescendantsNeedPositionUpdate();
 
     auto &renderer = _layer.Renderer();

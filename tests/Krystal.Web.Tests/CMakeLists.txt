@@ -881,6 +881,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Painting/Boxes/BorderPainter.cpp
   tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
+  tests/Painting/Placement/ElementGeometry.cpp
   tests/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
   tests/Painting/Text/MarkedText.cpp

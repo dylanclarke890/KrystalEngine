@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/Zoom.hpp"
@@ -21,6 +22,8 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include <limits>
 
@@ -175,6 +178,15 @@ namespace krys::web
       }
     }
 
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      auto size = painting::ContentSizeOf(*placement, *this);
+      return size ? static_cast<uint32>(
+                      css::used::AdjustLayoutUnitForAbsoluteZoom(
+                        size->Width(), placement->FragmentsOf(*this).front().GeneratingBox().Style())
+                        .Round())
+                  : 0;
+    }
     auto *box = DynamicDowncast<RenderBox>(Renderer());
     if (!box)
     {
@@ -215,6 +227,15 @@ namespace krys::web
       }
     }
 
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      auto size = painting::ContentSizeOf(*placement, *this);
+      return size ? static_cast<uint32>(
+                      css::used::AdjustLayoutUnitForAbsoluteZoom(
+                        size->Height(), placement->FragmentsOf(*this).front().GeneratingBox().Style())
+                        .Round())
+                  : 0;
+    }
     auto *box = DynamicDowncast<RenderBox>(Renderer());
     if (!box)
     {

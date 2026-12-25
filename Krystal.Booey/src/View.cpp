@@ -973,9 +973,9 @@ namespace krys::boo
     return _needsPaint || (view && view->HasDamage()) || (_overlay && _overlay->ContentView().NeedsPaint());
   }
 
-  void View::SetPaintsFromBoxLayout(bool paintsFromBoxLayout) noexcept
+  void View::SetUsesBoxLayout(bool usesBoxLayout) noexcept
   {
-    Document().GetSettings().PaintsFromBoxLayout = paintsFromBoxLayout;
+    Document().GetSettings().UsesBoxLayout = usesBoxLayout;
     _needsPaint = true;
   }
 
@@ -1012,9 +1012,9 @@ namespace krys::boo
       return;
     }
 
-    auto paintsFromBoxLayout = Document().GetSettings().PaintsFromBoxLayout;
+    auto usesBoxLayout = Document().GetSettings().UsesBoxLayout;
     auto isStale = NeedsPaint();
-    if (paintsFromBoxLayout && isStale)
+    if (usesBoxLayout && isStale)
     {
       InvalidateLayerAnimations();
     }
@@ -1037,7 +1037,7 @@ namespace krys::boo
     // Layers that animate are composited at the frame's time, and ask for the next frame while they run.
     (void)root->SampleAnimations(web::html::EventLoop::Current().Now());
 
-    if (paintsFromBoxLayout)
+    if (usesBoxLayout)
     {
       PaintFragments(renderer, isStale);
       _needsPaint = root->HasPlayingAnimations();

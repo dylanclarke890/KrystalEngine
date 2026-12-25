@@ -283,6 +283,7 @@ namespace krys::web::layout
             {
               auto offset = PositionOf(box.Style(), lengths);
               fragment.Transform.Translate(offset.X(), offset.Y());
+              fragment.UseOffset = PointF(offset.X(), offset.Y());
             }
             break;
           }

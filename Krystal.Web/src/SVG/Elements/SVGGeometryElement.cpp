@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -22,6 +25,17 @@ namespace krys::web
     {
       (void)element.NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, &element);
       return DynamicDowncast<LegacyRenderSVGShape>(element.Renderer());
+    }
+
+    /// @brief What @p element is laid out into, or null if it isn't rendered; or nothing if its box layout
+    /// isn't in use.
+    KRYS_NODISCARD Maybe<const layout::SVGFragment *>
+      LaidOutShapeFragment(const SVGGeometryElement &element) noexcept
+    {
+      (void)element.NodeDocument().UpdateLayoutIgnorePendingStylesheets(GeometryQueryLayoutOptions, &element);
+      const auto *placement = painting::PlacementOf(element);
+      return placement ? Maybe<const layout::SVGFragment *>(painting::SVGFragmentOf(*placement, element))
+                       : null;
     }
 
     KRYS_NODISCARD Exception NonRenderedGeometryError() noexcept
@@ -54,6 +68,15 @@ namespace krys::web
     {
       return false;
     }
+    if (auto fragment = LaidOutShapeFragment(*this))
+    {
+      if (!*fragment)
+      {
+        return NonRenderedGeometryError();
+      }
+      return painting::IsPointInSVGFill(**fragment, *this,
+                                        PointF {static_cast<float>(point.X), static_cast<float>(point.Y)});
+    }
     auto *shape = LaidOutShapeRenderer(*this);
     if (!shape)
     {
@@ -69,6 +92,15 @@ namespace krys::web
     {
       return false;
     }
+    if (auto fragment = LaidOutShapeFragment(*this))
+    {
+      if (!*fragment)
+      {
+        return NonRenderedGeometryError();
+      }
+      return painting::IsPointInSVGStroke(**fragment, *this,
+                                          PointF {static_cast<float>(point.X), static_cast<float>(point.Y)});
+    }
     auto *shape = LaidOutShapeRenderer(*this);
     if (!shape)
     {
@@ -79,6 +111,14 @@ namespace krys::web
 
   ExceptionOr<float> SVGGeometryElement::GetTotalLength() const noexcept
   {
+    if (auto fragment = LaidOutShapeFragment(*this))
+    {
+      if (!*fragment)
+      {
+        return NonRenderedGeometryError();
+      }
+      return painting::SVGShapePathOf(**fragment, *this).Length();
+    }
     auto *shape = LaidOutShapeRenderer(*this);
     if (!shape)
     {
@@ -91,6 +131,15 @@ namespace krys::web
   {
     // 1. If current element is a non-rendered element, and the UA is not able to compute the total length of
     //    the path, then throw an InvalidStateError.
+    if (auto fragment = LaidOutShapeFragment(*this))
+    {
+      if (!*fragment)
+      {
+        return NonRenderedGeometryError();
+      }
+      auto path = painting::SVGShapePathOf(**fragment, *this);
+      return SVGPoint::Create(path.PointAtLength(std::clamp(distance, 0.0f, path.Length())));
+    }
     auto *shape = LaidOutShapeRenderer(*this);
     if (!shape)
     {

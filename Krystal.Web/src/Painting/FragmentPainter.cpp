@@ -28,6 +28,7 @@
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
@@ -40,49 +41,8 @@ namespace krys::web::painting
 {
   namespace
   {
-    /// @brief Whether there's a sticky box under @p fragment, or on its lines.
-    KRYS_NODISCARD bool HasStickyFragments(const layout::BoxFragment &fragment) noexcept
-    {
-      for (const auto &line : fragment.Lines)
-      {
-        for (const auto &item : line.Items)
-        {
-          if (item.GeneratingBox->IsStickyPositioned())
-          {
-            return true;
-          }
-        }
-      }
-      return std::ranges::any_of(
-        fragment.Children, [](const layout::BoxFragment &child)
-        { return child.GeneratingBox->IsStickyPositioned() || HasStickyFragments(child); });
-    }
-
-    /// @brief @p root, an initial containing block's fragment, with its sticky boxes where scrolling has
-    /// moved them to, or null if it has none. @p viewport is where the viewport is, if not where it is.
-    KRYS_NODISCARD Maybe<layout::BoxFragment>
-      WithStuckFragments(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates,
-                         const Maybe<LayoutRect> &viewport = null) noexcept
-    {
-      if (!HasStickyFragments(root))
-      {
-        return null;
-      }
-      auto stuck = root;
-      layout::ApplyStickyPositions(
-        stuck,
-        [&](const layout::Box &box)
-        {
-          auto it = scrollStates.find(&box);
-          return it == scrollStates.end()
-                   ? LayoutSize {}
-                   : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
-        },
-        viewport);
-      return stuck;
-    }
-
-    /// @brief The same for what's in the `<foreignObject>` @p fragment.
+    /// @brief What's in the `<foreignObject>` @p fragment, with its sticky boxes where scrolling has moved
+    /// them to, or null if it has none.
     KRYS_NODISCARD Maybe<layout::BoxFragment> WithStuckFragments(const layout::SVGFragment &fragment,
                                                                  const FragmentPaintScope &scope) noexcept
     {

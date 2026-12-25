@@ -1,0 +1,124 @@
+﻿#pragma once
+
+#include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/Painting/FragmentPainter.hpp"
+
+namespace krys::web
+{
+  class Node;
+  class Text;
+}
+
+namespace krys::web::layout
+{
+  class BoxTree;
+  struct SVGFragment;
+}
+
+namespace krys::web::painting
+{
+  /// @brief @p root, an initial containing block's fragment, with its sticky boxes where scrolling has moved
+  /// them to, or null if it has none. @p viewport is where the viewport is, if not where it is.
+  KRYS_NODISCARD Maybe<layout::BoxFragment>
+    WithStuckFragments(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates,
+                       const Maybe<LayoutRect> &viewport = null) noexcept;
+
+  /// @brief Where a fragment is in the page: a box's, an inline box's or text's on a line, a table column's
+  /// or an SVG element's.
+  struct PlacedFragment
+  {
+    /// @brief The box's fragment, or that of the block container, table or outermost `<svg>` it's in.
+    const layout::BoxFragment *Fragment {nullptr};
+
+    /// @brief What's on a line, if it's that.
+    const layout::InlineFragment *Item {nullptr};
+
+    /// @brief The table's column or column group, if it's that.
+    const layout::TableColumnFragment *Column {nullptr};
+
+    /// @brief The SVG element's, if it's that.
+    const layout::SVGFragment *SVG {nullptr};
+
+    /// @brief Its border box in its space, or for an SVG element, its object bounding box.
+    RectF Rect;
+
+    /// @brief Where its border box is in its document, or in the `<foreignObject>` it's in, if nothing's
+    /// scrolled or transformed.
+    LayoutPoint LayoutLocation;
+
+    /// @brief Whether it's an inline box's on a line of its own for a block in it.
+    bool HoldsBlock {false};
+
+    /// @brief The space it's in, which `FragmentPlacement` knows.
+    size_t Space {0};
+
+    /// @brief Whether it's a block-level or atomic inline-level box's own.
+    KRYS_NODISCARD bool IsBox() const noexcept
+    {
+      return !Item && !Column && !SVG;
+    }
+
+    /// @brief The box it's a fragment of.
+    KRYS_NODISCARD const layout::Box &GeneratingBox() const noexcept;
+  };
+
+  class FragmentPlacement;
+
+  /// @brief Where fragments are in the view @p node is shown in, or null if its box layout isn't in use or is
+  /// out of date.
+  KRYS_NODISCARD const FragmentPlacement *PlacementOf(const Node &node) noexcept;
+
+  /// @brief Where each fragment of a fragment tree is in the view: scrolled, stuck and transformed.
+  class FragmentPlacement
+  {
+    KRYS_NON_COPY_MOVABLE(FragmentPlacement);
+
+  private:
+    const layout::BoxTree &_tree;
+    const FragmentScrollStates _scrollStates;
+    /// @brief The fragment trees with stuck boxes moved, which the placed fragments are of in place of
+    /// those laid out.
+    List<UniquePtr<layout::BoxFragment>> _stuck;
+    /// @brief What takes each space to the view.
+    List<TransformationMatrix> _spaces;
+    HashMap<const Node *, List<PlacedFragment>> _placed;
+
+  public:
+    /// @brief Places the fragments under @p root, laid out from @p tree, which both outlive this.
+    FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                      FragmentScrollStates scrollStates) noexcept;
+
+    ~FragmentPlacement() noexcept;
+
+    /// @brief The fragments of the box @p node generates, in the order they're laid out, or none if it
+    /// generates no box.
+    KRYS_NODISCARD Span<const PlacedFragment> FragmentsOf(const Node &node) const noexcept;
+
+    /// @brief Takes @p rect, in the space @p placed is in, to the view.
+    KRYS_NODISCARD QuadF ToView(const PlacedFragment &placed, const RectF &rect) const noexcept;
+
+    /// @brief The border boxes of @p node's fragments, or the boxes of its text, in the view.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
+    KRYS_NODISCARD List<QuadF> QuadsOf(const Node &node) const noexcept;
+
+    /// @brief The boxes of the characters of @p text from @p start to @p end in the view, or if those are
+    /// the same, of the place between two.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
+    KRYS_NODISCARD List<QuadF> QuadsOfText(const Text &text, uint64 start, uint64 end) const noexcept;
+
+  private:
+    struct Walk;
+
+    void Place(const layout::Box &box, PlacedFragment placed) noexcept;
+  };
+}

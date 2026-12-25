@@ -89,7 +89,7 @@ namespace krys::web::layout
       {
         auto childBox = child.BorderBoxRect;
         childBox.MoveBy(containingBlock->BorderBox.Location());
-        limits.Unite(childBox);
+        limits.UniteEvenIfEmpty(childBox);
       }
     }
     limits.Move(-containingBlock->Scrolled);

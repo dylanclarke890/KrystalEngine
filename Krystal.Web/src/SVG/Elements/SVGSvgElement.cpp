@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/DOM/Collections/StaticNodeList.hpp"
 #include "Krystal.Web/DOM/Mixins/NonElementParentNode.hpp"
@@ -11,6 +12,8 @@
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
@@ -504,7 +507,15 @@ namespace krys::web
   {
     // The laid out viewport, if there's one with a size; else the intrinsic size, if both are intrinsic.
     SizeF size;
-    if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
+    const auto *placement = painting::PlacementOf(*this);
+    if (const auto *fragment = placement ? painting::SVGFragmentOf(*placement, *this) : nullptr)
+    {
+      size = fragment->Type == layout::SVGFragmentType::Root
+               ? SizeF(placement->FragmentsOf(*this).front().Fragment->ContentBoxRect.Size())
+                   / fragment->GeneratingBox->Style().UsedZoom()
+               : fragment->Viewport.Size();
+    }
+    else if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
     {
       size = SizeF(root->ContentBoxRect().Size()) / root->Style().UsedZoom();
     }
@@ -589,6 +600,19 @@ namespace krys::web
     {
       svg::LengthContext lengthContext(this);
       transform.Translate(X().Value(lengthContext), Y().Value(lengthContext));
+    }
+    else if (const auto *placement =
+               scope == svg::TransformScope::Screen ? painting::PlacementOf(*this) : nullptr)
+    {
+      if (const auto *fragment = painting::SVGFragmentOf(*placement, *this))
+      {
+        // FIXME: The box's CSS transforms aren't taken into account.
+        const auto &placed = placement->FragmentsOf(*this).front();
+        auto origin = fragment->Transform.MapPoint(PointF {}) + ToSizeF(placed.Rect.Location());
+        auto location = placement->ToView(placed, RectF(origin, SizeF {})).P1();
+        location.Scale(1 / fragment->GeneratingBox->Style().UsedZoom());
+        transform.Translate(location.X() - viewBoxTransform.E(), location.Y() - viewBoxTransform.F());
+      }
     }
     else if (scope == svg::TransformScope::Screen)
     {

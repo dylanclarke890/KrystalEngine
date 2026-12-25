@@ -100,9 +100,10 @@ namespace krys::web
     /// @brief Showing on each composited layer how many times it's been repainted.
     bool ShowRepaintCounter {false};
 
-    /// @brief Painting pages from their box layout rather than the render tree.
+    /// @brief Painting pages, and answering where their elements are, from their box layout rather than the
+    /// render tree.
     // FIXME: Goes with the render tree, once nothing else needs it.
-    bool PaintsFromBoxLayout {false};
+    bool UsesBoxLayout {false};
 
     SettingsValues Values;
 

@@ -104,8 +104,8 @@ namespace krys::web::layout
   const ElementBox &BoxLayout::PercentageHeightContainer(const ElementBox &box) noexcept
   {
     const auto *container = &box.Parent();
-    while (container->IsInlineBox()
-           || (container->IsAnonymous() && container->IsBlockBox() && !container->IsInitialContainingBlock()))
+    while (!container->IsInitialContainingBlock()
+           && (container->IsInlineBox() || (container->IsAnonymous() && container->IsBlockBox())))
     {
       container = &container->Parent();
     }

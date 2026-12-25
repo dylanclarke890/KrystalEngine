@@ -902,9 +902,39 @@ namespace krys::web
     }
     if (!_fragments)
     {
+      SetForScope isBuildingFragments(_isBuildingFragments, true);
       _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
     }
     _fragments->Paint(context, *this, deviceScaleFactor);
+  }
+
+  const painting::FragmentPlacement *FrameView::Placement() noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document || !document->GetSettings().UsesBoxLayout || !document->HasLivingRenderTree())
+    {
+      return nullptr;
+    }
+    // Styles, and layout itself, ask too.
+    if (_isBuildingFragments || _layoutContext.IsInLayout() || document->InStyleRecalc()
+        || document->InRenderTreeUpdate() || (!_fragments && document->NeedsStyleRecalc()))
+    {
+      return nullptr;
+    }
+    if (!_fragments)
+    {
+      SetForScope isBuildingFragments(_isBuildingFragments, true);
+      _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+    }
+    return &_fragments->PlacementIn(*this);
+  }
+
+  void FrameView::DropPlacement() noexcept
+  {
+    if (_fragments)
+    {
+      _fragments->DropPlacement();
+    }
   }
 
   void FrameView::DropFragments() noexcept
@@ -2708,6 +2738,7 @@ namespace krys::web
     }
 
     _scrollPosition = newPosition;
+    DropPlacement();
 
     // A view that's loading repaints all of itself; what's fixed moves with its next layout.
     // FIXME: Deferring the update while the contents size changes.

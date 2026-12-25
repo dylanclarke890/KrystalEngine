@@ -27,6 +27,11 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 
+namespace krys::web::painting
+{
+  class FragmentPlacement;
+}
+
 namespace krys::web
 {
   class Frame;
@@ -103,6 +108,7 @@ namespace krys::web
     FrameViewLayoutContext _layoutContext;
     /// @brief The document's box layout, if it's what is painted and hasn't changed since.
     UniquePtr<FrameFragments> _fragments;
+    bool _isBuildingFragments {false};
     EnumSet<PaintBehavior> _paintBehavior;
     Colour _baseBackgroundColor {Colour::white};
     RefPtr<Node> _subtreeToPaint;
@@ -715,6 +721,13 @@ namespace krys::web
     /// @brief Paints the view from its document's box layout, which is brought up to date first if it was
     /// dropped. Styles and the render tree's layout must be up to date.
     void PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept;
+
+    /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
+    /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.
+    KRYS_NODISCARD const painting::FragmentPlacement *Placement() noexcept;
+
+    /// @brief Forgets where the fragments are, as something in the view has scrolled.
+    void DropPlacement() noexcept;
 
     /// @brief Drops the document's box layout, as something in it has changed or is going away.
     // FIXME: Keep what hasn't changed.

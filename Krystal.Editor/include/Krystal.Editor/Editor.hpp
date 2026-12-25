@@ -88,7 +88,7 @@ namespace krys
     Timer _clockTimer {[this] { TickClock(); }};
     uint32 _secondsOpen {0};
     bool _focused {true};
-    bool _paintsFromBoxLayout {false};
+    bool _usesBoxLayout {false};
     /// @brief Where the window's input method was last told the page's text input is, in the window.
     Maybe<RectI> _textInputRect;
     /// @brief The mouse in page view coordinates: below the header.
@@ -185,9 +185,9 @@ namespace krys
       if (key == pal::Key::F6 && state == pal::KeyState::Pressed && _pageView)
       {
         // Shows the page as the box layout has it, to compare with the render tree's.
-        _paintsFromBoxLayout = !_paintsFromBoxLayout;
-        _pageView->SetPaintsFromBoxLayout(_paintsFromBoxLayout);
-        _context->Logger->Info("Painting from the {}", _paintsFromBoxLayout ? "box layout" : "render tree");
+        _usesBoxLayout = !_usesBoxLayout;
+        _pageView->SetUsesBoxLayout(_usesBoxLayout);
+        _context->Logger->Info("Painting from the {}", _usesBoxLayout ? "box layout" : "render tree");
       }
 
       // Escape cancels a drag in the page rather than quitting.

@@ -476,7 +476,7 @@ namespace krys::boo
     /// @brief Has the page painted from its box layout rather than the render tree, or not. Documents share
     /// this, as they do their other settings.
     // FIXME: Goes with the render tree, once nothing else needs it.
-    void SetPaintsFromBoxLayout(bool paintsFromBoxLayout) noexcept;
+    void SetUsesBoxLayout(bool usesBoxLayout) noexcept;
 
     /// @brief Replays @p displayList into @p renderer, with this page's fonts, between its `Begin` and `End`,
     /// in the renderer's units (not scaled by the device scale factor).

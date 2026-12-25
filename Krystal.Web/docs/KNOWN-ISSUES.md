@@ -194,6 +194,9 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 - The render tree clips a group in SVG (for its opacity, say) to its bounds between pixels, which fades its edges (`FragmentPainting: groups in SVG keep the edges of what they hold`).
 - The render tree asserts, which ends the page, for a box that blends in a rounded parent that clips it (`mix-blend-mode-parent-element-overflow-hidden-and-border-radius-2.html`), for `transform-box: content-box` with a percentage padding (`cssbox-content-box-002.html`), and for a `<tspan>` with `display: contents` (`text-decoration-propagation-display-contents.html`).
 - Two scenes stop the render tree in an assertion, and paint in the new pipeline: a `will-change: opacity` child with a blend mode in an `overflow: hidden` box with elliptical corners (`RenderLayerCompositor::ComputeAncestorClippingStack`), and a box in a `<foreignObject>` whose `clip-path` is a `url()` (`RenderLayer::UpdateClipRects`).
+- The render tree leaves `perspective` out of where elements are (`getBoundingClientRect` and the like), though it paints with it (`Box layout puts boxes in perspective`).
+- The render tree counts a range's offsets in text with a `::first-letter` from after that letter, and has no rect for the letter (`Box layout answers where ranges with first letters are`).
+- The render tree numbers the characters of right-to-left SVG text from left to right, and gives vertical SVG text the length of its line's height for each character (`getStartPositionOfChar`, `getComputedTextLength`).
 - A layer (a relatively positioned box, say) in the legend of a fieldset that clips or scrolls its overflow is clipped and scrolled with the fieldset's content, though the legend isn't. The new pipeline leaves it whole (`FragmentPainting: a clipping fieldset leaves the layers in its legend whole`).
 
 ### Missing

@@ -1028,6 +1028,7 @@ namespace krys::web
     }
 
     _scrollPosition = position;
+    View().FrameView().DropPlacement();
 
     Repaint();
     SetIsAwaitingScrollend(true);

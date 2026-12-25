@@ -1,0 +1,230 @@
+﻿#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include <algorithm>
+
+namespace krys::web::painting
+{
+  namespace
+  {
+    /// @brief The first of @p element's fragments if they're a block-level or atomic inline-level box's, or
+    /// what a `<foreignObject>` holds.
+    KRYS_NODISCARD const layout::BoxFragment *BoxFragmentOf(const FragmentPlacement &placement,
+                                                            const Element &element) noexcept
+    {
+      auto fragments = placement.FragmentsOf(element);
+      if (fragments.empty())
+      {
+        return nullptr;
+      }
+      const auto &first = fragments.front();
+      if (first.SVG)
+      {
+        return first.SVG->ForeignContent ? &first.SVG->ForeignContent->Children.front() : nullptr;
+      }
+      return first.IsBox() ? first.Fragment : nullptr;
+    }
+
+    /// @brief Whether @p element is its document's body.
+    KRYS_NODISCARD bool IsBodyElement(const Element &element) noexcept
+    {
+      return element.NodeDocument().Body().get() == &element;
+    }
+
+    /// @brief The borders of @p fragment, without what a fieldset's legend adds.
+    KRYS_NODISCARD RectEdges<LayoutUnit> BordersOf(const layout::BoxFragment &fragment) noexcept
+    {
+      return fragment.CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()));
+    }
+
+    /// @brief Whether boxes in @p placed are positioned from it: absolutely, or if @p isFixed, fixed ones.
+    KRYS_NODISCARD bool IsContainingBlock(const PlacedFragment &placed, bool isFixed) noexcept
+    {
+      if (placed.SVG)
+      {
+        return placed.SVG->Type == layout::SVGFragmentType::ForeignObject;
+      }
+      const auto &box = placed.GeneratingBox();
+      return isFixed ? box.IsContainingBlockForFixedPosition() : box.IsContainingBlockForOutOfFlowPosition();
+    }
+
+    KRYS_NODISCARD LayoutSize BorderBoxSizeOf(const layout::BoxFragment &fragment) noexcept
+    {
+      return fragment.Unbroken ? fragment.Unbroken->BorderBox.Size() : fragment.BorderBoxRect.Size();
+    }
+  }
+
+  Element *OffsetParentOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    auto fragments = placement.FragmentsOf(element);
+    const auto &document = element.NodeDocument();
+    if (fragments.empty() || document.DocumentElement() == &element || IsBodyElement(element))
+    {
+      return nullptr;
+    }
+    const auto &box = fragments.front().GeneratingBox();
+    auto isFixed = box.IsFixedPositioned();
+    if (isFixed && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
+    {
+      return nullptr;
+    }
+    auto skipsTables = box.IsPositioned();
+    auto zoom = box.Style().UsedZoom();
+    for (auto *ancestor = element.ParentElementInComposedTree(); ancestor;
+         ancestor = ancestor->ParentElementInComposedTree())
+    {
+      auto around = placement.FragmentsOf(*ancestor);
+      if (around.empty())
+      {
+        continue;
+      }
+      const auto &aroundBox = around.front().GeneratingBox();
+      if (IsBodyElement(*ancestor) || IsContainingBlock(around.front(), isFixed)
+          || (!skipsTables && (Is<HTMLTableElement>(*ancestor) || Is<HTMLTableCellElement>(*ancestor)))
+          || aroundBox.Style().UsedZoom() != zoom)
+      {
+        return ancestor;
+      }
+      if (document.DocumentElement() == ancestor)
+      {
+        return nullptr;
+      }
+    }
+    return nullptr;
+  }
+
+  LayoutPoint OffsetPositionOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    auto fragments = placement.FragmentsOf(element);
+    if (fragments.empty() || fragments.front().SVG || IsBodyElement(element))
+    {
+      return {};
+    }
+    auto location = fragments.front().LayoutLocation;
+    const auto *parent = OffsetParentOf(placement, element);
+    if (!parent)
+    {
+      return location;
+    }
+    const auto &around = placement.FragmentsOf(*parent).front();
+    // From a body that isn't positioned, it's as if there were none.
+    if (IsBodyElement(*parent))
+    {
+      return around.GeneratingBox().IsPositioned() ? location - ToLayoutSize(around.LayoutLocation)
+                                                   : location;
+    }
+    location.MoveBy(-around.LayoutLocation);
+    if (const auto *box = BoxFragmentOf(placement, *parent); box && !Is<HTMLTableElement>(*parent))
+    {
+      auto border = BordersOf(*box);
+      location.Move(-border.Left(), -border.Top());
+    }
+    return location;
+  }
+
+  LayoutSize OffsetSizeOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    if (auto fragments = placement.FragmentsOf(element); fragments.empty() || fragments.front().SVG)
+    {
+      return {};
+    }
+    if (const auto *box = BoxFragmentOf(placement, element))
+    {
+      return BorderBoxSizeOf(*box);
+    }
+    auto bounds = Maybe<RectF> {};
+    for (const auto &placed : placement.FragmentsOf(element))
+    {
+      if (bounds)
+      {
+        bounds->UniteEvenIfEmpty(placed.Rect);
+      }
+      else
+      {
+        bounds = placed.Rect;
+      }
+    }
+    return bounds ? LayoutSize(bounds->Size()) : LayoutSize {};
+  }
+
+  Maybe<LayoutRect> ClientBoxOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    const auto *box = BoxFragmentOf(placement, element);
+    if (!box)
+    {
+      return null;
+    }
+    const auto &fragment = *box;
+    auto size = BorderBoxSizeOf(fragment);
+    // A table's is its wrapper box's, which holds the table's border and padding inside it.
+    // https://www.w3.org/TR/CSS2/tables.html#model
+    auto display = fragment.GeneratingBox->Style().Display();
+    if (display == css::computed::Display::Table || display == css::computed::Display::InlineTable)
+    {
+      auto border = BordersOf(fragment);
+      return LayoutRect(LayoutPoint(border.Left(), border.Top()), size);
+    }
+    auto border = BordersOf(fragment);
+    const auto &scrollbars = fragment.ScrollbarSpace;
+    auto left = border.Left() + scrollbars.Left();
+    auto top = border.Top() + scrollbars.Top();
+    return LayoutRect(left, top, std::max(0_lu, size.Width() - left - scrollbars.Right() - border.Right()),
+                      std::max(0_lu, size.Height() - top - scrollbars.Bottom() - border.Bottom()));
+  }
+
+  Maybe<LayoutSize> ContentSizeOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    const auto *box = BoxFragmentOf(placement, element);
+    return box ? Maybe<LayoutSize>(UnbrokenBoxOf(*box).ContentBox.Size()) : null;
+  }
+
+  Maybe<LayoutSize> ScrollSizeOf(const FragmentPlacement &placement, const Element &element) noexcept
+  {
+    auto client = ClientBoxOf(placement, element);
+    if (!client)
+    {
+      return null;
+    }
+    const auto &fragment = *BoxFragmentOf(placement, element);
+    // A text field scrolls the text in it.
+    if (const auto *input = DynamicDowncast<HTMLInputElement>(element))
+    {
+      const auto *inner = input->InnerTextElement().get();
+      auto innerClient = inner ? ClientBoxOf(placement, *inner) : null;
+      auto innerScroll = inner ? ScrollSizeOf(placement, *inner) : null;
+      return innerClient && innerScroll ? client->Size() + (*innerScroll - innerClient->Size())
+                                        : client->Size();
+    }
+    if (Is<HTMLSelectElement>(element))
+    {
+      return client->Size();
+    }
+    auto area = *client;
+    if (!fragment.ScrollableOverflow.IsEmpty())
+    {
+      const auto &overflow = fragment.ScrollableOverflow;
+      auto writingMode = fragment.GeneratingBox->GetWritingMode();
+      // What overflows its start can't be scrolled to.
+      auto startsAtRight = !writingMode.IsLogicalLeftInlineStart() && writingMode.IsHorizontal();
+      auto left = startsAtRight ? std::min(area.X(), overflow.X()) : area.X();
+      auto right = startsAtRight ? area.MaxX() : std::max(area.MaxX(), overflow.MaxX());
+      area = LayoutRect(left, area.Y(), right - left, std::max(area.MaxY(), overflow.MaxY()) - area.Y());
+    }
+    // A fieldset's legend is outside what it scrolls.
+    const auto &legend = fragment.LegendSpace;
+    area.Contract({legend.Left() + legend.Right(), legend.Top() + legend.Bottom()});
+    return area.Size();
+  }
+}

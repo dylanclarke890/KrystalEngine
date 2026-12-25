@@ -52,6 +52,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLUListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLWBRElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
@@ -1584,6 +1585,13 @@ namespace krys::web::layout
         const auto *math = DynamicDowncast<MathMLElement>(host);
         const auto *svg = DynamicDowncast<SVGElement>(host);
         if ((math && !math->IsMathMLToken()) || (svg && !Is<SVGForeignObjectElement>(*svg)))
+        {
+          return;
+        }
+        // Text fields, sliders, menus and buttons made by an `<input>` have none, as in Chrome.
+        const auto *input = DynamicDowncast<HTMLInputElement>(host);
+        if (Is<HTMLTextAreaElement>(host) || MenuListOf(&host)
+            || (input && (input->IsTextField() || input->IsTextButton() || input->IsRangeControl())))
         {
           return;
         }

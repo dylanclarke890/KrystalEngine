@@ -1,0 +1,438 @@
+﻿#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/Perspective.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
+#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
+#include <algorithm>
+
+namespace krys::web::painting
+{
+  namespace
+  {
+    /// @brief Whether there's a sticky box under @p fragment, or on its lines.
+    KRYS_NODISCARD bool HasStickyFragments(const layout::BoxFragment &fragment) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (item.GeneratingBox->IsStickyPositioned())
+          {
+            return true;
+          }
+        }
+      }
+      return std::ranges::any_of(
+        fragment.Children, [](const layout::BoxFragment &child)
+        { return child.GeneratingBox->IsStickyPositioned() || HasStickyFragments(child); });
+    }
+  }
+
+  Maybe<layout::BoxFragment> WithStuckFragments(const layout::BoxFragment &root,
+                                                const FragmentScrollStates &scrollStates,
+                                                const Maybe<LayoutRect> &viewport) noexcept
+  {
+    if (!HasStickyFragments(root))
+    {
+      return null;
+    }
+    auto stuck = root;
+    layout::ApplyStickyPositions(
+      stuck,
+      [&](const layout::Box &box)
+      {
+        auto it = scrollStates.find(&box);
+        return it == scrollStates.end()
+                 ? LayoutSize {}
+                 : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
+      },
+      viewport);
+    return stuck;
+  }
+
+  const layout::Box &PlacedFragment::GeneratingBox() const noexcept
+  {
+    if (Item)
+    {
+      return *Item->GeneratingBox;
+    }
+    if (Column)
+    {
+      return *Column->GeneratingBox;
+    }
+    return SVG ? static_cast<const layout::Box &>(*SVG->GeneratingBox) : *Fragment->GeneratingBox;
+  }
+
+  const FragmentPlacement *PlacementOf(const Node &node) noexcept
+  {
+    auto *view = node.NodeDocument().View();
+    return view ? view->Placement() : nullptr;
+  }
+
+  /// @brief Places what's under one fragment tree's root.
+  struct FragmentPlacement::Walk
+  {
+    /// @brief Where a fragment's content is.
+    struct Content
+    {
+      /// @brief Its border box's top left, less how far it's scrolled, in its space.
+      LayoutPoint Offset;
+
+      /// @brief Its border box's top left in the document, if nothing's scrolled or transformed.
+      LayoutPoint LayoutOffset;
+
+      size_t Space {0};
+    };
+
+    FragmentPlacement &Placement;
+
+    /// @brief How far the viewport is scrolled, which boxes fixed to it don't move by.
+    LayoutSize ViewportScroll;
+
+    LayoutRect Viewport;
+
+    HashMap<const layout::BoxFragment *, MotionPathData> MotionPaths {};
+
+    /// @brief The scroll containers what's being placed is in.
+    List<FragmentOverflowClip> Scrollers {};
+
+    KRYS_NODISCARD LayoutSize ScrollOffsetOf(const layout::Box &box) const noexcept
+    {
+      auto it = Placement._scrollStates.find(&box);
+      return it == Placement._scrollStates.end()
+               ? LayoutSize {}
+               : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
+    }
+
+    void CollectMotionPathsUnder(const layout::BoxFragment &root) noexcept
+    {
+      auto ancestors = List<FragmentAncestor> {{&root, {}}};
+      CollectMotionPaths(ancestors, MotionPaths, 1.f);
+    }
+
+    /// @brief Adds the space of @p child, at @p borderBox in @p parent's, and gives its index; or null if
+    /// it's in the same one, as neither it nor its parent's perspective transforms it.
+    /// @see https://drafts.csswg.org/css-transforms-2/#transform-rendering
+    KRYS_NODISCARD Maybe<size_t> SpaceOf(const layout::BoxFragment &child, const LayoutRect &borderBox,
+                                         const layout::BoxFragment &parent, const LayoutRect &parentBorderBox,
+                                         size_t parentSpace) noexcept
+    {
+      const auto &style = child.GeneratingBox->Style();
+      const auto &parentStyle = parent.GeneratingBox->Style();
+      auto isTransformed = css::computed::AffectsTransform(style);
+      auto hasPerspective = !parentStyle.Perspective().IsNone();
+      if (!isTransformed && !hasPerspective)
+      {
+        return null;
+      }
+      auto matrix = TransformationMatrix {};
+      if (hasPerspective)
+      {
+        auto origin = css::TransformResolver::ComputePerspectiveOrigin(parentStyle, RectF(parentBorderBox));
+        auto perspective = TransformationMatrix {};
+        perspective.ApplyPerspective(css::used::Perspective(parentStyle));
+        matrix.Translate(origin.X(), origin.Y());
+        matrix *= perspective;
+        matrix.Translate(-origin.X(), -origin.Y());
+      }
+      matrix.Translate(borderBox.X().ToDouble(), borderBox.Y().ToDouble());
+      if (isTransformed)
+      {
+        auto reference = style.TransformBox() == css::computed::TransformBox::ContentBox
+                           ? child.ContentBoxRect
+                           : LayoutRect(LayoutPoint {}, borderBox.Size());
+        auto data = TransformOperationData(RectF(reference));
+        data.Zoom = style.UsedZoomForLength();
+        if (auto motionPath = MotionPaths.find(&child); motionPath != MotionPaths.end())
+        {
+          data.MotionPathData = motionPath->second;
+        }
+        matrix *= css::TransformResolver::ComputeTransform(style, data);
+      }
+      // Unless it's in its parent's 3D space, it's flattened into its parent's plane.
+      if (!css::used::Preserves3D(parentStyle))
+      {
+        matrix.SetM13(0);
+        matrix.SetM23(0);
+        matrix.SetM33(0);
+        matrix.SetM43(0);
+      }
+      auto toView = Placement._spaces[parentSpace];
+      toView *= matrix;
+      Placement._spaces.push_back(toView);
+      return Placement._spaces.size() - 1;
+    }
+
+    /// @brief Places @p svg and what's in it, in the outermost `<svg>` @p root. @p toBox takes the space it's
+    /// in to @p root's border box, which @p space holds.
+    void PlaceSVG(const layout::SVGFragment &svg, const layout::BoxFragment &root, AffineTransform toBox,
+                  const Content &content) noexcept
+    {
+      toBox *= svg.Transform;
+      auto toView = Placement._spaces[content.Space];
+      toView *= TransformationMatrix(toBox);
+      Placement._spaces.push_back(toView);
+      auto space = Placement._spaces.size() - 1;
+      if (svg.Type != layout::SVGFragmentType::Root && svg.Type != layout::SVGFragmentType::Hidden)
+      {
+        Placement.Place(*svg.GeneratingBox, {.Fragment = &root,
+                                             .SVG = &svg,
+                                             .Rect = svg.ObjectBoundingBox.value_or(RectF {}),
+                                             .LayoutLocation = LayoutPoint(svg.Viewport.Location()),
+                                             .Space = space});
+      }
+      if (svg.ForeignContent)
+      {
+        auto viewport = Viewport;
+        viewport.MoveBy(-LayoutPoint(svg.Viewport.Location()));
+        const auto *foreign = svg.ForeignContent.get();
+        if (auto stuck = WithStuckFragments(*foreign, Placement._scrollStates, viewport))
+        {
+          Placement._stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
+          foreign = Placement._stuck.back().get();
+        }
+        CollectMotionPathsUnder(*foreign);
+        auto origin = LayoutPoint(svg.Viewport.Location());
+        // Its box is placed as the SVG element's.
+        for (const auto &box : foreign->Children)
+        {
+          auto location = origin + ToLayoutSize(box.BorderBoxRect.Location());
+          PlaceContent(box, {.Offset = location, .LayoutOffset = location, .Space = space}, location);
+        }
+      }
+      for (const auto &child : svg.Children)
+      {
+        PlaceSVG(child, root, toBox, content);
+      }
+    }
+
+    /// @brief Places what's in @p fragment, whose border box's top left is at @p borderBoxLocation.
+    void PlaceContent(const layout::BoxFragment &fragment, Content content,
+                      LayoutPoint borderBoxLocation) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          const auto &box = *item.GeneratingBox;
+          // An atomic inline-level box has a fragment of its own.
+          if (!box.IsInlineBox() && !box.IsInlineTextBox() && !box.IsLineBreakBox())
+          {
+            continue;
+          }
+          auto rect = RectF(item.Rect);
+          if (box.IsInlineTextBox())
+          {
+            rect.SetLocation({item.TextLeft, item.TextTop});
+          }
+          rect.MoveBy(PointF(content.Offset));
+          Placement.Place(box, {.Fragment = &fragment,
+                                .Item = &item,
+                                .Rect = rect,
+                                .LayoutLocation = content.LayoutOffset + ToLayoutSize(item.Rect.Location()),
+                                .HoldsBlock = line.HeldBlock && box.IsInlineBox(),
+                                .Space = content.Space});
+        }
+      }
+      for (const auto &column : fragment.TableColumns)
+      {
+        auto rect = column.Rect;
+        rect.MoveBy(content.Offset);
+        Placement.Place(*column.GeneratingBox,
+                        {.Fragment = &fragment,
+                         .Column = &column,
+                         .Rect = RectF(rect),
+                         .LayoutLocation = content.LayoutOffset + ToLayoutSize(column.Rect.Location()),
+                         .Space = content.Space});
+      }
+      for (const auto &child : fragment.Children)
+      {
+        const auto &box = *child.GeneratingBox;
+        auto borderBox = child.BorderBoxRect;
+        borderBox.MoveBy(content.Offset);
+        // Those it's positioned outside of don't scroll it.
+        borderBox.Move(UnscrolledOffsetFor(Scrollers, box));
+        if (box.IsFixedPositioned() && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
+        {
+          borderBox.Move(ViewportScroll);
+        }
+        auto childContent =
+          Content {.Offset = borderBox.Location(),
+                   .LayoutOffset = content.LayoutOffset + ToLayoutSize(child.BorderBoxRect.Location()),
+                   .Space = content.Space};
+        auto parentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
+        if (auto space = SpaceOf(child, borderBox, fragment, parentBorderBox, content.Space))
+        {
+          childContent.Space = *space;
+          childContent.Offset = {};
+          borderBox.SetLocation({});
+        }
+        Placement.Place(box, {.Fragment = &child,
+                              .Rect = RectF(borderBox),
+                              .LayoutLocation = childContent.LayoutOffset,
+                              .Space = childContent.Space});
+        if (child.SVG)
+        {
+          auto toBox = AffineTransform {};
+          toBox.Translate(PointF(childContent.Offset));
+          PlaceSVG(child.SVG->Content, child, toBox, childContent);
+        }
+        auto clips = box.ClipsOverflow();
+        if (clips)
+        {
+          auto scrolled = ScrollOffsetOf(box);
+          Scrollers.push_back(FragmentOverflowClipOf(child, childContent.Offset, scrolled));
+          childContent.Offset -= scrolled;
+        }
+        PlaceContent(child, childContent, borderBox.Location());
+        if (clips)
+        {
+          Scrollers.pop_back();
+        }
+      }
+    }
+  };
+
+  FragmentPlacement::FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
+                                       FragmentScrollStates scrollStates) noexcept
+      : _tree(tree), _scrollStates(krys::move(scrollStates))
+  {
+    const auto *root = &laidOut;
+    if (auto stuck = WithStuckFragments(laidOut, _scrollStates))
+    {
+      _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
+      root = _stuck.back().get();
+    }
+    _spaces.emplace_back();
+    auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
+    walk.ViewportScroll = walk.ScrollOffsetOf(*root->GeneratingBox);
+    walk.CollectMotionPathsUnder(*root);
+    walk.PlaceContent(*root, {.Offset = root->BorderBoxRect.Location() - walk.ViewportScroll},
+                      root->BorderBoxRect.Location());
+  }
+
+  FragmentPlacement::~FragmentPlacement() noexcept = default;
+
+  void FragmentPlacement::Place(const layout::Box &box, PlacedFragment placed) noexcept
+  {
+    // A list marker's node is its list item, which has a box of its own, and a first letter's the text it's
+    // of, which the text in it is placed as.
+    const auto *node = box.IsInlineTextBox() ? FragmentTextNode(_tree, box) : _tree.GeneratingNode(box);
+    if (node && !box.IsListMarkerBox() && box.IsInlineTextBox() == Is<Text>(*node))
+    {
+      _placed[node].push_back(krys::move(placed));
+    }
+  }
+
+  Span<const PlacedFragment> FragmentPlacement::FragmentsOf(const Node &node) const noexcept
+  {
+    auto it = _placed.find(&node);
+    return it != _placed.end() ? Span<const PlacedFragment>(it->second) : Span<const PlacedFragment> {};
+  }
+
+  QuadF FragmentPlacement::ToView(const PlacedFragment &placed, const RectF &rect) const noexcept
+  {
+    return _spaces[placed.Space].MapQuad(QuadF(rect));
+  }
+
+  namespace
+  {
+    /// @brief The part of @p item, a text fragment at @p rect, from @p start to @p end in what it shows.
+    KRYS_NODISCARD RectF TextPartRect(const layout::InlineFragment &item, RectF rect, uint32 start,
+                                      uint32 end) noexcept
+    {
+      const auto &style = item.Style();
+      auto isHorizontal = style.GetWritingMode().IsHorizontal();
+      // Along its line, from its line-left.
+      auto part =
+        LayoutRect(LayoutPoint {}, LayoutSize(isHorizontal ? rect.Size() : rect.Size().TransposedSize()));
+      auto length = part.Width();
+      auto shapedStart = item.Shaped ? item.Shaped->Start : 0u;
+      part.Move(LayoutUnit(item.Shaped ? item.Shaped->Left : 0.f), 0_lu);
+      style.GetFontCascade().AdjustSelectionRectForText(item.ShapedRun(), part, shapedStart + start,
+                                                        shapedStart + end);
+      if (isHorizontal)
+      {
+        rect.Move(part.X().ToFloat(), 0.f);
+        rect.SetWidth(part.Width().ToFloat());
+        return rect;
+      }
+      // Lines that run up start from the bottom.
+      auto top = style.GetWritingMode().IsLineOverLeft() ? length - part.MaxX() : part.X();
+      rect.Move(0.f, top.ToFloat());
+      rect.SetHeight(part.Width().ToFloat());
+      return rect;
+    }
+  }
+
+  List<QuadF> FragmentPlacement::QuadsOfText(const Text &text, uint64 start, uint64 end) const noexcept
+  {
+    auto quads = List<QuadF> {};
+    for (const auto &placed : FragmentsOf(text))
+    {
+      const auto &item = *placed.Item;
+      auto boxStart = _tree.TextOffset(*item.GeneratingBox);
+      auto itemStart = boxStart + item.TextStart;
+      auto itemEnd = boxStart + item.TextEnd;
+      // A collapsed range is where a caret would be, at the end of one fragment or the start of the next.
+      if (start == end ? start < itemStart || start > itemEnd || !quads.empty()
+                       : end <= itemStart || start >= itemEnd)
+      {
+        continue;
+      }
+      if (start <= itemStart && itemEnd <= end)
+      {
+        quads.push_back(ToView(placed, placed.Rect));
+        continue;
+      }
+      // Text combined upright is one glyph wide, however much of it that is.
+      if (Downcast<layout::InlineTextBox>(*item.GeneratingBox).IsCombined())
+      {
+        quads.push_back(ToView(placed, placed.Rect));
+        continue;
+      }
+      auto length = static_cast<uint32>(item.Run().Length());
+      auto from = FragmentTextOffset(_tree, item, start, length, 0, length);
+      auto to = FragmentTextOffset(_tree, item, end, length, 0, length);
+      quads.push_back(ToView(placed, TextPartRect(item, placed.Rect, from, to)));
+    }
+    return quads;
+  }
+
+  List<QuadF> FragmentPlacement::QuadsOf(const Node &node) const noexcept
+  {
+    auto quads = List<QuadF> {};
+    auto fragments = FragmentsOf(node);
+    for (size_t index = 0; index < fragments.size(); ++index)
+    {
+      const auto &placed = fragments[index];
+      auto rect = placed.Rect;
+      // Blocks in a row in an inline box are in one of its fragments.
+      while (placed.HoldsBlock && index + 1 < fragments.size() && fragments[index + 1].HoldsBlock
+             && fragments[index + 1].Fragment == placed.Fragment)
+      {
+        rect.UniteEvenIfEmpty(fragments[++index].Rect);
+      }
+      quads.push_back(ToView(placed, rect));
+    }
+    return quads;
+  }
+}

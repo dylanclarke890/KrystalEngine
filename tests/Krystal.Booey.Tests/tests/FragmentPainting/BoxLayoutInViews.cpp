@@ -4,6 +4,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include <algorithm>
 #include <filesystem>
 #include <string>
 
@@ -14,9 +15,9 @@ namespace krys::boo::tests
     /// @brief Checks that @p view paints alike from its box layout and from its layers.
     void CheckPaintsAlikeFromBoxLayout(RepaintFixture &fixture, View &view, const std::string &step)
     {
-      view.SetPaintsFromBoxLayout(false);
+      view.SetUsesBoxLayout(false);
       auto expected = fixture.Painted(view);
-      view.SetPaintsFromBoxLayout(true);
+      view.SetUsesBoxLayout(true);
       auto actual = fixture.Painted(view);
       auto comparison = CompareImages(actual, expected, 2u);
       INFO(step << ": largest difference " << comparison.LargestDifference << ", " << comparison.PixelsOver
@@ -37,7 +38,7 @@ namespace krys::boo::tests
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
     // Documents share their settings.
-    auto restore = MakeScopeExit([&] { view.SetPaintsFromBoxLayout(false); });
+    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px "Liberation Sans" })html"
       u8R"html(#box { width: 80px; height: 40px; background: teal } #scroller { width: 120px; )html"
@@ -67,5 +68,16 @@ namespace krys::boo::tests
     view.LoadHTML(u8"<!DOCTYPE html><body style='background: pink'><p>Another page</p>");
     WaitForLoad(view);
     CheckPaintsAlikeFromBoxLayout(fixture, view, "another");
+
+    // A scrollbar on the left.
+    view.LoadHTML(u8"<!DOCTYPE html><html dir=rtl><body><p>To the left</p><div style='height: 500px'></div>");
+    WaitForLoad(view);
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "left");
+    view.LoadHTML(u8"<!DOCTYPE html><html style='scrollbar-gutter: stable both-edges'><body><p>Between</p>");
+    WaitForLoad(view);
+    // The canvas fills the gutters, which the render tree leaves transparent.
+    view.SetUsesBoxLayout(true);
+    auto image = fixture.Painted(view);
+    CHECK(std::ranges::all_of(image.Pixels, [](const auto &pixel) { return pixel[3] == 255u; }));
   }
 }

@@ -57,6 +57,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -1222,6 +1223,20 @@ namespace krys::web
       (void)range.Start.GetDocument().UpdateLayoutIgnorePendingStylesheets();
 
       bool useVisibleBounds = behavior.contains(RenderObject::BoundingRectBehavior::UseVisibleBounds);
+      auto *view = range.Start.GetDocument().View();
+      // FIXME: The other behaviours, for editing.
+      const auto *placement =
+        view && space == CoordinateSpace::Client && behavior.empty() ? view->Placement() : nullptr;
+      auto addPlaced = [&](const Node &node, const List<QuadF> &quads)
+      {
+        for (const auto &quad : quads)
+        {
+          auto rect = quad.BoundingBox();
+          rect.Scale(view->AbsoluteToDocumentScaleFactor(
+            placement->FragmentsOf(node).front().GeneratingBox().Style().UsedZoom()));
+          rects.push_back(rect);
+        }
+      };
 
       HashSet<const Element *> selectedElementsSet;
       for (auto &node : dom::IntersectingNodesWithDeprecatedZeroOffsetStartQuirk(range))
@@ -1255,6 +1270,11 @@ namespace krys::web
             && (useVisibleBounds || !node.ParentElement()
                 || !selectedElementsSet.contains(node.ParentElement())))
         {
+          if (placement)
+          {
+            addPlaced(node, placement->QuadsOf(node));
+            continue;
+          }
           auto *renderer = DynamicDowncast<RenderBoxModelObject>(element->Renderer());
           if (!renderer)
           {
@@ -1293,7 +1313,12 @@ namespace krys::web
         }
         else if (auto *textNode = DynamicDowncast<Text>(node))
         {
-          if (auto *renderer = textNode->Renderer())
+          if (placement)
+          {
+            auto offsets = dom::CharacterDataOffsetRange(range, node);
+            addPlaced(node, placement->QuadsOfText(*textNode, offsets.Start, offsets.End));
+          }
+          else if (auto *renderer = textNode->Renderer())
           {
             auto clippedRects = AbsoluteRectsForRangeInText(range, *textNode, behavior);
             if (space == CoordinateSpace::Client)

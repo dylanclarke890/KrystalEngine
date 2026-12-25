@@ -12,6 +12,8 @@
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedSVGDocument.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGTransformableContainer.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSymbolElement.hpp"
@@ -404,6 +406,11 @@ namespace krys::web
     if (box.IsEmpty())
     {
       return {};
+    }
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      box.Move(ToSizeF(painting::SVGFragmentOf(*placement, *this)->UseOffset));
+      return box;
     }
     auto *container = DynamicDowncast<LegacyRenderSVGTransformableContainer>(Renderer());
     krys_debug_assert(container && container->IsObjectBoundingBoxValid());

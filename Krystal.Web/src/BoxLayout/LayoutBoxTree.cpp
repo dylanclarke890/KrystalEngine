@@ -78,6 +78,11 @@ namespace krys::web::layout
     auto takesRoom = !ScrollbarTheme::Theme().UsesOverlayScrollbars();
     auto onLeft =
       root && root->IsDocumentBox() && css::computed::ShouldPlaceVerticalScrollbarOnLeft(root->Style());
+    // The root's `scrollbar-gutter` keeps a vertical scrollbar's room without it, or as much on both sides.
+    // @see https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property
+    auto keepsGutter = takesRoom && root && root->IsDocumentBox() && !root->Style().ScrollbarGutter().IsAuto()
+                       && root->Style().GetWritingMode().IsHorizontal();
+    auto onBothEdges = keepsGutter && root->Style().ScrollbarGutter().IsStableBothEdges();
     auto vertical = verticalMode != ViewportScrollbarMode::Off;
     auto horizontal = horizontalMode == ViewportScrollbarMode::On;
     // One layout for every pass: boxes keep the layout state they're laid out in, and scroll containers the
@@ -87,7 +92,8 @@ namespace krys::web::layout
     for (auto pass = 0;; ++pass)
     {
       auto room =
-        LayoutSize(vertical && takesRoom ? thickness : 0_lu, horizontal && takesRoom ? thickness : 0_lu);
+        LayoutSize((vertical && takesRoom) || keepsGutter ? (onBothEdges ? thickness * 2 : thickness) : 0_lu,
+                   horizontal && takesRoom ? thickness : 0_lu);
       fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
       auto document = SnappedRectI(fragment.ScrollableOverflow).Size();
       auto visible = SnappedRectI(LayoutRect(LayoutPoint {}, viewportSize - room)).Size();
@@ -101,7 +107,8 @@ namespace krys::web::layout
       if (takesRoom)
       {
         // A document that fits without them has none; once one goes, the other doesn't come.
-        if (!pass && document.Width() <= full.Width() && document.Height() <= full.Height())
+        if (!pass && document.Width() <= (keepsGutter ? visible : full).Width()
+            && document.Height() <= full.Height())
         {
           newHorizontal = horizontalMode == ViewportScrollbarMode::On;
           newVertical = verticalMode == ViewportScrollbarMode::On;
@@ -122,8 +129,9 @@ namespace krys::web::layout
       {
         fragment.HasVerticalScrollbar = vertical;
         fragment.HasHorizontalScrollbar = horizontal;
-        fragment.ScrollbarSpace = {0_lu, onLeft ? 0_lu : room.Width(), room.Height(),
-                                   onLeft ? room.Width() : 0_lu};
+        auto side = onBothEdges ? thickness : room.Width();
+        fragment.ScrollbarSpace = {0_lu, onLeft && !onBothEdges ? 0_lu : side, room.Height(),
+                                   onLeft || onBothEdges ? side : 0_lu};
         break;
       }
     }

@@ -4054,6 +4054,9 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/SVG/SVGBrush.hpp
   include/Krystal.Web/Painting/SVG/SVGInkBounds.hpp
   include/Krystal.Web/Painting/SVG/SVGPainter.hpp
+  include/Krystal.Web/Painting/Placement/ElementMetrics.hpp
+  include/Krystal.Web/Painting/Placement/FragmentPlacement.hpp
+  include/Krystal.Web/Painting/Placement/SVGGeometry.hpp
   include/Krystal.Web/Painting/SVG/SVGTextPainter.hpp
 )
 
@@ -4083,6 +4086,9 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/SVG/SVGBrush.cpp
   src/Painting/SVG/SVGInkBounds.cpp
   src/Painting/SVG/SVGPainter.cpp
+  src/Painting/Placement/ElementMetrics.cpp
+  src/Painting/Placement/FragmentPlacement.cpp
+  src/Painting/Placement/SVGGeometry.cpp
   src/Painting/SVG/SVGTextPainter.cpp
 )
 

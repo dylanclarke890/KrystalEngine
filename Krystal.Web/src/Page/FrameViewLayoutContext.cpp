@@ -220,6 +220,7 @@ namespace krys::web
     {
       return;
     }
+    _frameView.DropFragments();
 
     SetForScope nestedState(_layoutNestedState, _layoutNestedState == LayoutNestedState::NotInLayout
                                                   ? LayoutNestedState::NotNested

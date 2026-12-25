@@ -6,6 +6,8 @@
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Geometry/DOMPoint.hpp"
 #include "Krystal.Web/Geometry/DOMRect.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGTextQuery.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
@@ -48,6 +50,18 @@ namespace krys::web
     return *_textLength;
   }
 
+  namespace
+  {
+    /// @brief The characters of @p element, which is laid out, or null if its box layout isn't in use.
+    KRYS_NODISCARD Maybe<painting::SVGTextCharacters>
+      CharactersOf(const SVGTextContentElement &element) noexcept
+    {
+      const auto *placement = painting::PlacementOf(element);
+      return placement ? Maybe<painting::SVGTextCharacters>(painting::SVGFragmentOf(*placement, element))
+                       : null;
+    }
+  }
+
   void SVGTextContentElement::UpdateLayoutForTextQueries() noexcept
   {
     NodeDocument().UpdateLayoutIgnorePendingStylesheets(
@@ -60,6 +74,10 @@ namespace krys::web
   {
     // The addressable characters of the element's rendered text; none when it isn't rendered.
     UpdateLayoutForTextQueries();
+    if (auto characters = CharactersOf(*this))
+    {
+      return static_cast<int32>(characters->Count());
+    }
     return static_cast<int32>(SVGTextQuery(Renderer()).NumberOfCharacters());
   }
 
@@ -71,6 +89,10 @@ namespace krys::web
     //    element, passing 0 and count as arguments.
     // 3. Return length.
     UpdateLayoutForTextQueries();
+    if (auto characters = CharactersOf(*this))
+    {
+      return characters->LengthOf(0, characters->Count());
+    }
     return SVGTextQuery(Renderer()).TextLength();
   }
 
@@ -89,6 +111,10 @@ namespace krys::web
     // 4. For each addressable character in the DOM within this element that has an index such that charnum ≤
     //    index < (charnum + nchars): ...
     // 5. Return length.
+    if (auto characters = CharactersOf(*this))
+    {
+      return characters->LengthOf(charnum, std::min(nchars, numberOfChars - charnum));
+    }
     return SVGTextQuery(Renderer()).SubStringLength(charnum, std::min(nchars, numberOfChars - charnum));
   }
 
@@ -104,6 +130,11 @@ namespace krys::web
     // 3. Let p be the alignment point of the typographic character that correspond to the character at index
     //    charnum, in the coordinate system of the current element.
     // 4. Return a newly created, detached DOMPoint object representing the point p.
+    if (auto characters = CharactersOf(*this))
+    {
+      auto start = characters->StartOf(charnum);
+      return DOMPoint::Create(start.X(), start.Y());
+    }
     auto point = SVGTextQuery(Renderer()).StartPositionOfCharacter(charnum);
     return DOMPoint::Create(point.X(), point.Y());
   }
@@ -123,6 +154,11 @@ namespace krys::web
     // 5. Let advance be cluster's advance.
     // 6. Set p to p + advance · direction.
     // 7. Return a newly created, detached DOMPoint object representing the point p.
+    if (auto characters = CharactersOf(*this))
+    {
+      auto end = characters->EndOf(charnum);
+      return DOMPoint::Create(end.X(), end.Y());
+    }
     auto point = SVGTextQuery(Renderer()).EndPositionOfCharacter(charnum);
     return DOMPoint::Create(point.X(), point.Y());
   }
@@ -141,6 +177,10 @@ namespace krys::web
     // 4. Let rect be the rectangle that forms the tightest bounding box around quad in the current element's
     //    coordinate system.
     // 5. Return a newly created DOMRect object representing the rectangle rect.
+    if (auto characters = CharactersOf(*this))
+    {
+      return DOMRect::Create(characters->ExtentOf(charnum));
+    }
     return DOMRect::Create(SVGTextQuery(Renderer()).ExtentOfCharacter(charnum));
   }
 
@@ -155,6 +195,10 @@ namespace krys::web
     }
     // 3. Let direction be the angle in degrees that represents the direction of the cluster's advance. ...
     // 4. Return direction.
+    if (auto characters = CharactersOf(*this))
+    {
+      return characters->RotationOf(charnum);
+    }
     return SVGTextQuery(Renderer()).RotationOfCharacter(charnum);
   }
 
@@ -163,6 +207,11 @@ namespace krys::web
     // The first character of the typographic character whose glyph cell contains point, in this element's
     // coordinate system, or -1.
     UpdateLayoutForTextQueries();
+    if (auto characters = CharactersOf(*this))
+    {
+      auto index = characters->At(PointF(static_cast<float>(point.X), static_cast<float>(point.Y)));
+      return index ? static_cast<int32>(*index) : -1;
+    }
     return SVGTextQuery(Renderer())
       .CharacterNumberAtPosition(PointF(static_cast<float>(point.X), static_cast<float>(point.Y)));
   }

@@ -4,6 +4,7 @@
 #include "Krystal.Web/CSS/Shapes/PathComputation.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -57,6 +58,10 @@ namespace krys::web
       (void)NodeDocument().UpdateLayoutIgnorePendingStylesheets(PathElementQueryLayoutOptions, this);
     }
     // FIXME: A non-rendered path has a bounding box too, from its path data.
+    if (painting::PlacementOf(*this))
+    {
+      return GetBoundingBox().value_or(RectF {});
+    }
     auto *renderer = DynamicDowncast<LegacyRenderSVGPath>(Renderer());
     return renderer && renderer->HasPath() ? renderer->GetPath().BoundingRect() : RectF {};
   }

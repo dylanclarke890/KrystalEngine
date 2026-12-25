@@ -44,24 +44,21 @@ namespace krys::web::painting
                                                              : 0;
       return {from, std::max(from, to)};
     }
+  }
 
-    /// @brief Where @p offset, into the text node of @p item, a text fragment showing @p runLength code units
-    /// of which it paints those from @p visibleStart to @p visibleEnd, falls in what it shows.
-    KRYS_NODISCARD uint32 FragmentTextOffset(const layout::BoxTree &tree, const layout::InlineFragment &item,
-                                             uint64 offset, uint32 runLength, uint32 visibleStart,
-                                             uint32 visibleEnd) noexcept
+  uint32 FragmentTextOffset(const layout::BoxTree &tree, const layout::InlineFragment &item, uint64 offset,
+                            uint32 runLength, uint32 visibleStart, uint32 visibleEnd) noexcept
+  {
+    // Offsets into the node's text, and from there into what the fragment shows.
+    auto boxStart = tree.TextOffset(*item.GeneratingBox);
+    auto inContent = offset > boxStart ? offset - boxStart : 0;
+    auto inItem = std::clamp<uint64>(inContent, item.TextStart, item.TextEnd) - item.TextStart;
+    // Its end takes in a hyphen added after it.
+    if (inItem == item.TextEnd - item.TextStart)
     {
-      // Offsets into the node's text, and from there into what the fragment shows.
-      auto boxStart = tree.TextOffset(*item.GeneratingBox);
-      auto inContent = offset > boxStart ? offset - boxStart : 0;
-      auto inItem = std::clamp<uint64>(inContent, item.TextStart, item.TextEnd) - item.TextStart;
-      // Its end takes in a hyphen added after it.
-      if (inItem == item.TextEnd - item.TextStart)
-      {
-        inItem = runLength;
-      }
-      return std::clamp(static_cast<uint32>(inItem), visibleStart, visibleEnd);
+      inItem = runLength;
     }
+    return std::clamp(static_cast<uint32>(inItem), visibleStart, visibleEnd);
   }
 
   Node *FragmentTextNode(const layout::BoxTree &tree, const layout::Box &box) noexcept

@@ -93,4 +93,10 @@ namespace krys::web::painting
                                                               const layout::InlineFragment &item,
                                                               uint32 runLength, uint32 visibleStart,
                                                               uint32 visibleEnd) noexcept;
+
+  /// @brief Where @p offset, into the text node of @p item, a text fragment showing @p runLength code units
+  /// of which it paints those from @p visibleStart to @p visibleEnd, falls in what it shows.
+  KRYS_NODISCARD uint32 FragmentTextOffset(const layout::BoxTree &tree, const layout::InlineFragment &item,
+                                           uint64 offset, uint32 runLength, uint32 visibleStart,
+                                           uint32 visibleEnd) noexcept;
 }
