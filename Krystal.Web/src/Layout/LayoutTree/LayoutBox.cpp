@@ -165,6 +165,13 @@ namespace krys::web::layout
       return true;
     }
 
+    // And one whose height goes in steps.
+    // @see https://drafts.csswg.org/css-rhythm-1/#block-step-size
+    if (IsBlockContainer() && !_style.BlockStepSize().IsNone())
+    {
+      return true;
+    }
+
     // A block box that establishes an independent formatting context establishes a new block formatting
     // context for its contents.
     if (IsBlockBox() && EstablishesIndependentFormattingContext())

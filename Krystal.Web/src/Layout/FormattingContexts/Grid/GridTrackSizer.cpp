@@ -490,6 +490,32 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief Lays out the items that share baselines again in their areas in @p tracks, whose sizes
+      /// percentages and stretching depend on, for the baselines they end up with.
+      void MeasureBaselinesInAreas(const GridTrackLayout &tracks) noexcept
+      {
+        auto isShared = [](const auto &groups)
+        {
+          return std::ranges::any_of(groups, [](const auto &group) { return group.second.second > 1; });
+        };
+        if (!_alignsBaselines || (!isShared(_baselineGroupsRows) && !isShared(_baselineGroupsColumns)))
+        {
+          return;
+        }
+        for (const auto *item : _items)
+        {
+          if (_baselineItemsRows.contains(item) || _baselineItemsColumns.contains(item))
+          {
+            const auto &area = _grid.Area(*item);
+            _lastLayouts.insert_or_assign(item,
+                                          _measurer.LaidOut(*item, tracks.Columns.AreaBreadth(area.Columns),
+                                                            tracks.Rows.AreaBreadth(area.Rows)));
+          }
+        }
+        GroupBaselines(GridTrackSizingDirection::Columns);
+        GroupBaselines(GridTrackSizingDirection::Rows);
+      }
+
       /// @brief The intrinsic widths: the columns sized with no definite width.
       KRYS_NODISCARD GridItemWidths IntrinsicWidths(Maybe<LayoutUnit> minWidth, Maybe<LayoutUnit> maxWidth,
                                                     Maybe<LayoutUnit> height, Maybe<LayoutUnit> minHeight,
@@ -637,6 +663,7 @@ namespace krys::web::layout
         {
           CollectOutOfFlowItems(_container, result);
         }
+        MeasureBaselinesInAreas(result);
         for (const auto *item : _items)
         {
           auto masonryOffset = _masonryOffsets.find(item);
@@ -2510,11 +2537,14 @@ namespace krys::web::layout
       KRYS_NODISCARD bool IsIntrinsicSizedGridArea(const ElementBox &item,
                                                    GridTrackSizingDirection direction) const noexcept
       {
+        // Rows sized again in the height that they gave the grid still depend on what's in them.
+        auto isDefinite = direction == GridTrackSizingDirection::Rows ? _hasDefiniteHeight
+                                                                      : AvailableSpace(direction).has_value();
         for (auto trackPosition : AreaOf(item).Span(direction))
         {
           const auto &trackSize = RawGridTrackSize(direction, trackPosition);
           if (trackSize.IsContentSized() || trackSize.IsFitContent() || trackSize.MinTrackBreadth().IsFlex()
-              || (trackSize.MaxTrackBreadth().IsFlex() && !AvailableSpace(direction)))
+              || (trackSize.MaxTrackBreadth().IsFlex() && !isDefinite))
           {
             return true;
           }
@@ -2557,12 +2587,23 @@ namespace krys::web::layout
         auto alignmentContext = _direction;
         auto &items =
           alignmentContext == GridTrackSizingDirection::Rows ? _baselineItemsRows : _baselineItemsColumns;
-        auto &groups =
-          alignmentContext == GridTrackSizingDirection::Rows ? _baselineGroupsRows : _baselineGroupsColumns;
-        groups.clear();
         for (auto &[item, participates] : items)
         {
           participates = CanParticipateInBaselineAlignment(*item, alignmentContext);
+        }
+        GroupBaselines(alignmentContext);
+      }
+
+      /// @brief The same for the items that take part in the @p alignmentContext tracks already.
+      void GroupBaselines(GridTrackSizingDirection alignmentContext) noexcept
+      {
+        const auto &items =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineItemsRows : _baselineItemsColumns;
+        auto &groups =
+          alignmentContext == GridTrackSizingDirection::Rows ? _baselineGroupsRows : _baselineGroupsColumns;
+        groups.clear();
+        for (const auto &[item, participates] : items)
+        {
           if (!participates)
           {
             continue;

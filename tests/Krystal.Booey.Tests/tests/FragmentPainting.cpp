@@ -8968,4 +8968,31 @@ namespace krys::boo::tests
       {{u8R"html(<svg width=100 height=60><rect x=10.5 y=10.3 width=40.2 height=30.4 opacity=.5 /></svg>)html",
         u8R"html(<svg width=100 height=60><rect x=10.5 y=10.3 width=40.2 height=30.4 fill-opacity=.5 /></svg>)html"}});
   }
+
+  TEST_CASE("FragmentPainting: blocks at a trimmed end", "[FragmentPainting][css-box-4:margin-trim-block]")
+  {
+    CheckScenesPaintAlike(
+      "margin-trim-end",
+      {{u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin-trim:block'><div class=a></div><div class=o style='margin:20px 0 40px'></div></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a></div><div class=o style='position:absolute;top:50px;left:0'></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin-trim:block'><div><div class=a></div><div class=o style='margin:20px 0 40px'></div></div></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a></div><div class=o style='position:absolute;top:50px;left:0'></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin-trim:block'><div class=a></div><div style='margin:10px 0'><div class=o style='margin:-40px 0 50px'></div></div></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a></div><div class=o style='position:absolute;top:50px;left:0'></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin-trim:block'><div class=a></div><div style='padding-bottom:1px'><div style='height:9px'></div><div class=o style='margin:20px 0'></div></div></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a></div><div class=o style='position:absolute;top:79px;left:0'></div>)html"}});
+  }
+
+  TEST_CASE("FragmentPainting: blocks whose heights go in steps",
+            "[FragmentPainting][css-rhythm-1:block-step-size]")
+  {
+    CheckScenesPaintAlike(
+      "block-steps",
+      {{u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='block-step-size:80px;display:flow-root' class=a></div><div class=o></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a style='margin-top:15px'></div><div class=o style='margin-top:15px'></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a style='block-step-size:25px'></div><div class=o></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div class=a></div><div class=o style='position:absolute;top:50px;left:0'></div>)html"},
+       {u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><canvas width=20 height=20 style='display:block;block-step-size:100px;background:lime'></canvas><div class=o></div>)html",
+        u8R"html(<!DOCTYPE html><style>body{margin:0}div{width:50px}.a{height:50px;background:lime}.o{outline:2px solid blue}</style><div style='margin:40px 0;width:20px;height:20px;background:lime'></div><div class=o></div>)html"}});
+  }
 }
