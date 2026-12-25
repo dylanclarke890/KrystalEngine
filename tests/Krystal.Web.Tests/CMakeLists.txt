@@ -746,11 +746,32 @@ set(KRYSTAL_WEB_TESTS_INTERSECTIONOBSERVER_SOURCES
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
   include/Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp
+  include/Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp
   include/Krystal.Web.Tests/BoxLayout/SVGFixture.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
   tests/BoxLayout/Block/BlockLayout.cpp
+  tests/BoxLayout/Block/BoxSizing.cpp
+  tests/BoxLayout/Block/ContentAlignment.cpp
+  tests/BoxLayout/Block/Overflow.cpp
+  tests/BoxLayout/Block/QuirksMode.cpp
+  tests/BoxLayout/Block/ReplacedLayout.cpp
+  tests/BoxLayout/Block/WritingModes.cpp
+  tests/BoxLayout/BlockLayoutTestUtils.cpp
+  tests/BoxLayout/Columns/BlocksInColumns.cpp
+  tests/BoxLayout/Flex/FlexLayout.cpp
+  tests/BoxLayout/Floats/FloatLayout.cpp
+  tests/BoxLayout/Floats/FloatShapes.cpp
+  tests/BoxLayout/FormControls/FormControlLayout.cpp
+  tests/BoxLayout/Grid/GridLayout.cpp
+  tests/BoxLayout/Inline/InlineLayout.cpp
+  tests/BoxLayout/Inline/LineClamp.cpp
+  tests/BoxLayout/Inline/ListMarkers.cpp
+  tests/BoxLayout/Inline/RubyLayout.cpp
+  tests/BoxLayout/Positioned/AnchorPositioning.cpp
+  tests/BoxLayout/Positioned/PositionedLayout.cpp
+  tests/BoxLayout/Table/TableLayout.cpp
   tests/BoxLayout/Columns/ColumnFlow.cpp
   tests/BoxLayout/Columns/ColumnLayout.cpp
   tests/BoxLayout/FormControls/FileInputLayout.cpp

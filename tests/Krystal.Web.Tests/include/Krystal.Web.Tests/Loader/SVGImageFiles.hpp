@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Image.Tests/TestImages.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 
 namespace krys::web::tests
