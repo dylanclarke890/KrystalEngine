@@ -233,8 +233,9 @@ namespace krys::web::layout
         // floats (i.e. a float avoider may overflow its containing block just fine unless this overflow is
         // the result of getting it pushed by other floats on this vertical position -out of available space)
         // 3. Move to the next floating pair if this vertical position is over-constrained.
-        if (auto inlineAxisConstraints =
-              floatAvoider.IsStartAligned() ? inlineStartEndEdge.Start : inlineStartEndEdge.End)
+        auto inlineAxisConstraints =
+          floatAvoider.IsStartAligned() ? inlineStartEndEdge.Start : inlineStartEndEdge.End;
+        if (inlineAxisConstraints)
         {
           floatAvoider.SetInlineStart(*inlineAxisConstraints);
         }
@@ -244,7 +245,11 @@ namespace krys::web::layout
         }
         floatAvoider.SetBlockStart(inlineStartEndFloatPair.HighestBlockAxisPosition());
 
-        if (!inlineStartEndFloatPair.Intersects(floatAvoider) && !floatAvoider.OverflowsContainingBlock())
+        // A float may stick out of its containing block unless there's another between it and its side.
+        // @see https://www.w3.org/TR/CSS2/visuren.html#float-rules
+        auto mayOverflow = floatAvoider.IsFloatingBox() && !inlineAxisConstraints;
+        if (!inlineStartEndFloatPair.Intersects(floatAvoider)
+            && (mayOverflow || !floatAvoider.OverflowsContainingBlock()))
         {
           return *innerMostInlineStartAndEnd;
         }

@@ -5625,7 +5625,8 @@ namespace krys::web::layout
           auto contentStart = columnFlowTop + contentTop;
           auto room = std::min(height, columnFlow->EndOfColumnAt(contentStart) - contentStart);
           if (auto offset = BlockContentAlignmentOffset(box, room - contentHeight);
-              offset > 0 && contentHeight <= room)
+              offset > 0 && contentHeight <= room
+              && columnFlow->LowestBottom() <= columnFlow->EndOfColumnAt(contentStart))
           {
             _alignedContentOffsets.insert_or_assign(&box, offset);
             auto aligned = layOutAgain();

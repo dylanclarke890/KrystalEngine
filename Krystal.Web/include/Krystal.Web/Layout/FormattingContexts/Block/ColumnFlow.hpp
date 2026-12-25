@@ -7,6 +7,7 @@
 #include "Krystal.Core/Types/Null.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
+#include <algorithm>
 #include <compare>
 
 namespace krys::web::layout
@@ -477,6 +478,12 @@ namespace krys::web::layout
 
     /// @brief Where the column that starts at @p offset, or has it further down, ends.
     KRYS_NODISCARD LayoutUnit EndOfColumnAt(LayoutUnit offset) const noexcept;
+
+    /// @brief How far down what has come to its set reaches, with what overflows it and floats.
+    KRYS_NODISCARD LayoutUnit LowestBottom() const noexcept
+    {
+      return std::max(_position._lowestBottom, _position._lowestFloatBottom);
+    }
 
     /// @brief The top of the column after the one that @p offset is in, whatever is skipped or cloned there.
     KRYS_NODISCARD LayoutUnit NextColumnTopAt(LayoutUnit offset) const noexcept;

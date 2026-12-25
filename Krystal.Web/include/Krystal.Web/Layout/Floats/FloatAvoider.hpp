@@ -99,6 +99,11 @@ namespace krys::web::layout
       return _isStartAligned;
     }
 
+    KRYS_NODISCARD bool IsFloatingBox() const noexcept
+    {
+      return _isFloatingPositioned;
+    }
+
   private:
     KRYS_NODISCARD LayoutUnit BorderBoxWidth() const noexcept
     {
@@ -130,11 +135,6 @@ namespace krys::web::layout
     KRYS_NODISCARD LayoutUnit MarginBoxWidth() const noexcept
     {
       return MarginStart() + BorderBoxWidth() + MarginEnd();
-    }
-
-    KRYS_NODISCARD bool IsFloatingBox() const noexcept
-    {
-      return _isFloatingPositioned;
     }
   };
 }

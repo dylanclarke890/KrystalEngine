@@ -23695,4 +23695,119 @@ b</textarea><input id=c value=x><button id=d>a<br>b</button><button id=e)html"
       {u8R"html(<div class=c rect="0 0 200 40"><div class=t><div rect="0 15 100 10">x</div></div)html"
        u8R"html(></div>)html"});
   }
+
+  TEST_CASE("BlockLayout: floats with others on their side stay in what they are in",
+            "[Layout][BlockLayout][CSS2:float-rules]")
+  {
+    // Chrome lets some stick out.
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 50px; height: 30px } .n { margin-)html"
+      u8R"html(left: 100px } .f { float: left; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 50 30"></div><div class=n)html"
+       u8R"html( rect="100 0 400 0"><div class=f rect="100 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 100px; height: 30px } .n { margin)html"
+      u8R"html(-left: 100px } .f { float: left; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 100 30"></div><div class=)html"
+       u8R"html(n rect="100 0 400 0"><div class=f rect="100 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 120px; height: 30px } .n { margin)html"
+      u8R"html(-left: 100px } .f { float: left; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 120 30"></div><div class=)html"
+       u8R"html(n rect="100 0 400 0"><div class=f rect="120 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 50px; height: 30px } .n { margin-)html"
+      u8R"html(left: 100px } .f { float: left; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 50 30"></div><div class=n)html"
+       u8R"html( rect="100 0 400 0"><div class=f rect="100 30 425 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 100px; height: 30px } .n { margin)html"
+      u8R"html(-left: 100px } .f { float: left; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 100 30"></div><div class=)html"
+       u8R"html(n rect="100 0 400 0"><div class=f rect="100 30 425 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: left; width: 120px; height: 30px } .n { margin)html"
+      u8R"html(-left: 100px } .f { float: left; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="0 0 120 30"></div><div class=)html"
+       u8R"html(n rect="100 0 400 0"><div class=f rect="100 30 425 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 50px; height: 30px } .n { margin)html"
+      u8R"html(-right: 100px } .f { float: right; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="450 0 50 30"></div><div class)html"
+       u8R"html(=n rect="0 0 400 0"><div class=f rect="40 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 100px; height: 30px } .n { margi)html"
+      u8R"html(n-right: 100px } .f { float: right; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="400 0 100 30"></div><div clas)html"
+       u8R"html(s=n rect="0 0 400 0"><div class=f rect="40 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 120px; height: 30px } .n { margi)html"
+      u8R"html(n-right: 100px } .f { float: right; width: 360px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="380 0 120 30"></div><div clas)html"
+       u8R"html(s=n rect="0 0 400 0"><div class=f rect="20 0 360 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 50px; height: 30px } .n { margin)html"
+      u8R"html(-right: 100px } .f { float: right; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="450 0 50 30"></div><div class)html"
+       u8R"html(=n rect="0 0 400 0"><div class=f rect="-25 30 425 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 100px; height: 30px } .n { margi)html"
+      u8R"html(n-right: 100px } .f { float: right; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="400 0 100 30"></div><div clas)html"
+       u8R"html(s=n rect="0 0 400 0"><div class=f rect="-25 30 425 10"></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .o { float: left; width: 5)html"
+      u8R"html(00px; height: 100px } .r { float: right; width: 120px; height: 30px } .n { margi)html"
+      u8R"html(n-right: 100px } .f { float: right; width: 425px; height: 10px })html",
+      {u8R"html(<div class=o rect="0 0 500 100"><div class=r rect="380 0 120 30"></div><div clas)html"
+       u8R"html(s=n rect="0 0 400 0"><div class=f rect="-25 30 425 10"></div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: content that columns break is not aligned",
+            "[Layout][BlockLayout][css-align-3:distribution-block]")
+  {
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .c { columns: 3; column-ga)html"
+      u8R"html(p: 0; column-fill: auto; width: 300px; height: 50px } .t { height: 120px; align-)html"
+      u8R"html(content: center } .v { height: 0 } .l { height: 25px; break-inside: avoid })html",
+      {u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<div class=v>ef<br>gh<div cl)html"
+       u8R"html(ass=l rect="100 0 100 25"></div><div rect="100 25 100 25" style="height: 25px"><)html"
+       u8R"html(/div></div></div></div>)html",
+       u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<div class=v rect="0 35 100 )html"
+       u8R"html(0">ef</div></div></div>)html",
+       u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<i class=l style="float: lef)html"
+       u8R"html(t; height: 60px">ef</i></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .c { columns: 3; column-ga)html"
+      u8R"html(p: 0; column-fill: auto; width: 300px; height: 50px } .t { height: 120px; align-)html"
+      u8R"html(content: center } .v { height: auto } .l { height: 25px; break-inside: avoid })html",
+      {u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<div class=v>ef<br>gh<div cl)html"
+       u8R"html(ass=l rect="100 0 100 25"></div></div></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .c { columns: 3; column-ga)html"
+      u8R"html(p: 0; column-fill: auto; width: 300px; height: 50px } .t { height: 120px; align-)html"
+      u8R"html(content: end } .v { height: 0 } .l { height: 25px; break-inside: avoid })html",
+      {u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<div class=v>ef<br>gh<div cl)html"
+       u8R"html(ass=l rect="100 0 100 25"></div><div rect="100 25 100 25" style="height: 25px"><)html"
+       u8R"html(/div></div></div></div>)html",
+       u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<i class=l style="float: lef)html"
+       u8R"html(t; height: 60px">ef</i></div></div>)html"});
+    CheckBlockLayoutRects(
+      u8R"html(body { margin: 0; font: 10px/10px 'Liberation Sans' } .c { columns: 3; column-ga)html"
+      u8R"html(p: 0; column-fill: auto; width: 300px; height: 50px } .t { height: 120px; align-)html"
+      u8R"html(content: end } .v { height: auto } .l { height: 25px; break-inside: avoid })html",
+      {u8R"html(<div class=c rect="0 0 300 50"><div class=t>ab<br>cd<div class=v>ef<br>gh<div cl)html"
+       u8R"html(ass=l rect="100 0 100 25"></div></div></div></div>)html"});
+  }
 }

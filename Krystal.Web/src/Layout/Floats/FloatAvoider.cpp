@@ -95,14 +95,6 @@ namespace krys::web::layout
 
   bool FloatAvoider::OverflowsContainingBlock() const noexcept
   {
-    // At its containing block's edge it's as wide as it is: only what other floats push away from there
-    // mustn't stick out.
-    // @see https://www.w3.org/TR/CSS2/visuren.html#float-rules
-    if (IsFloatingBox() && _absoluteTopLeft.X() == InitialInlineStart())
-    {
-      return false;
-    }
-
     auto left = _absoluteTopLeft.X() - MarginStart();
     if (_containingBlockAbsoluteContentBox.Start > left)
     {
