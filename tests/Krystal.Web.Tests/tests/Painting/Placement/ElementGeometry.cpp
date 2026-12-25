@@ -199,7 +199,7 @@ namespace krys::web::painting::tests
       u8"<div style='height:20px'></div><div style='position:relative;margin-left:5px'>"
       u8"<div style='column-span:all;height:20px;margin-left:7px'><i id=in "
       u8"style='display:block;width:9px'>a</i>"
-      u8"</div></div></div>"
+      u8"</div><i id=after style='position:absolute'>b</i></div></div>"
       u8"<div style='columns:3;writing-mode:vertical-rl;width:60px;height:330px'><div id=broken "
       u8"style='width:60px;height:50px'><div style='width:150px;height:50px'></div></div></div>");
     auto &settings = fixture.Document->GetSettings();
@@ -210,6 +210,9 @@ namespace krys::web::painting::tests
     CHECK(in.OffsetParent() == &fixture.ById(u8"columns"));
     CHECK(in.OffsetLeft() == 7);
     CHECK(in.OffsetTop() == 10);
+    // What's after it is in the same box as what's before, which starts in the second column.
+    CHECK(fixture.ById(u8"after").OffsetLeft() == 0);
+    CHECK(fixture.ById(u8"after").OffsetTop() == 0);
     // Its overflow goes on in the third column.
     CHECK(fixture.ById(u8"broken").ScrollWidth() == 150);
     CHECK(fixture.ById(u8"broken").ScrollHeight() == 50);

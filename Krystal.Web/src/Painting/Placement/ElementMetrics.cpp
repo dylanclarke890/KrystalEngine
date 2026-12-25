@@ -114,6 +114,13 @@ namespace krys::web::painting
     return nullptr;
   }
 
+  /// @brief Whether @p fragment is somewhere in @p around.
+  static bool IsInFragment(const layout::BoxFragment &fragment, const layout::BoxFragment &around) noexcept
+  {
+    return std::ranges::any_of(around.Children, [&](const auto &child)
+                               { return &child == &fragment || IsInFragment(fragment, child); });
+  }
+
   LayoutPoint OffsetPositionOf(const FragmentPlacement &placement, const Element &element) noexcept
   {
     auto fragments = placement.FragmentsOf(element);
@@ -134,7 +141,19 @@ namespace krys::web::painting
       return around.GeneratingBox().IsPositioned() ? location - ToLayoutSize(around.LayoutLocation)
                                                    : location;
     }
-    location.MoveBy(-around.LayoutLocation);
+    // In one that columns break, it's from the start of the whole, as if they didn't.
+    const auto *inside = &around;
+    for (const auto &piece : placement.FragmentsOf(*parent))
+    {
+      if (piece.IsBox() && piece.Fragment->Unbroken
+          && IsInFragment(*fragments.front().Fragment, *piece.Fragment))
+      {
+        location.MoveBy(-piece.Fragment->Unbroken->BorderBox.Location());
+        inside = &piece;
+        break;
+      }
+    }
+    location.MoveBy(-inside->LayoutLocation);
     if (const auto *box = BoxFragmentOf(placement, *parent); box && !Is<HTMLTableElement>(*parent))
     {
       auto border = BordersOf(*box);

@@ -2601,6 +2601,41 @@ namespace krys::web::layout::tests
        u8R"html(50 100"><div class=i rect="140 0 10 10"></div></div></div></div>)html"});
   }
 
+  TEST_CASE("BlockLayout: items share baselines across nested subgrids",
+            "[Layout][BlockLayout][css-grid-2:subgrid-item-contribution]")
+  {
+    CheckBlockLayoutRects(
+      u8"body { margin: 0; font: 15px/1 Ahem } div { align-items: baseline; display: inline-grid; "
+      u8"grid-template: 30px / 60px } .s { grid-template: subgrid / repeat(2, 30px) } .i { grid-template: "
+      u8"auto / subgrid } .i:nth-child(2) { font-size: 30px }",
+      {u8R"html(<div><div class=s><div class=i rect="0 12 30 15">X</div><div class=i rect="30 0 30 30">X</div></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: grid lanes' items share baselines in their tracks",
+            "[Layout][BlockLayout][css-grid-3:masonry-align-items]")
+  {
+    // Each track is as high, or wide, as its items need once they're aligned.
+    CheckBlockLayoutRects(
+      u8"body { margin: 0 } .g { display: grid-lanes; font-size: 0; width: 200px; "
+      u8"align-items: baseline } .g > *::before { content: ''; display: inline-block; width: 25px; height: "
+      u8"25px } .a { padding-top: 25px } .b { padding-bottom: 25px }",
+      {u8R"html(<div class=g rect="0 0 200 75" style="grid-template-rows: auto"><div class=a rect="0 0 25 50"></div><div class=b rect="25 25 25 50"></div></div>)html",
+       u8R"html(<div class=g rect="0 0 200 80" style="grid-template-rows: auto 30px"><div class=b style="grid-row: 1" rect="0 0 25 50"></div><div class=a style="grid-row: 2" rect="0 50 25 50"></div></div>)html"});
+  }
+
+  TEST_CASE("BlockLayout: an inline grid's baseline in vertical text", "[Layout][BlockLayout][css-grid-2]")
+  {
+    // An item with nothing to share its baseline with goes to its own start side, which is the left for a
+    // horizontal one: web platform test grid-container-baseline-001 wants the grid's, as Chrome does.
+    CheckBlockLayoutRects(
+      u8"body { margin: 0 } section { writing-mode: vertical-rl; text-orientation: sideways; line-height: 0; "
+      u8"width: 150px } b { display: inline-block; width: 20px; height: 10px } .g { display: inline-grid; "
+      u8"grid-auto-flow: column } .g > :nth-child(1) { width: 150px; height: 100px } .g > :nth-child(2) { "
+      u8"align-self: baseline; width: 75px; height: 50px } .g > :nth-child(3) { width: 100px; height: 75px }",
+      {u8R"html(<section><b rect="75 0 20 10"></b><div class=g><div></div><div rect="75 110 75 50"></div><div></div></div><b rect="75 235 20 10"></b></section>)html",
+       u8R"html(<section><b rect="0 0 20 10"></b><div class=g><div></div><div style="writing-mode: horizontal-tb" rect="0 110 75 50"></div><div></div></div><b rect="0 235 20 10"></b></section>)html"});
+  }
+
   TEST_CASE("BlockLayout: items in subgrids share baselines across the parent grid's tracks",
             "[Layout][BlockLayout][css-grid-2:subgrid-item-contribution]")
   {

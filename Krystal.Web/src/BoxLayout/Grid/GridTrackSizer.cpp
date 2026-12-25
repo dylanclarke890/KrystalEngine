@@ -442,16 +442,20 @@ namespace krys::web::layout
       }
 
       /// @brief Lays out the items aligned by their baselines in their estimated column areas, for those. A
-      /// masonry container aligns none, as the render tree has it.
+      /// masonry container aligns them in its grid axis only.
+      /// @see https://drafts.csswg.org/css-grid-3/#masonry-align-items
       void MeasureBaselines() noexcept
       {
-        _alignsBaselines = !_masonryAxis;
+        _alignsBaselines = true;
+        auto isAligned = [this](const ElementBox &item, GridTrackSizingDirection direction)
+        {
+          return _masonryAxis != direction && IsBaselineAligned(item, direction);
+        };
         // And those in subgrids, in the axes whose tracks they're in.
         for (const auto &[item, nested] : _nestedItems)
         {
-          auto alignedInColumns =
-            nested.InColumns && IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
-          auto alignedInRows = nested.InRows && IsBaselineAligned(*item, GridTrackSizingDirection::Rows);
+          auto alignedInColumns = nested.InColumns && isAligned(*item, GridTrackSizingDirection::Columns);
+          auto alignedInRows = nested.InRows && isAligned(*item, GridTrackSizingDirection::Rows);
           if (alignedInColumns)
           {
             _baselineItemsColumns.insert_or_assign(item, true);
@@ -472,8 +476,8 @@ namespace krys::web::layout
         }
         for (const auto *item : _items)
         {
-          auto alignedInColumns = IsBaselineAligned(*item, GridTrackSizingDirection::Columns);
-          auto alignedInRows = IsBaselineAligned(*item, GridTrackSizingDirection::Rows);
+          auto alignedInColumns = isAligned(*item, GridTrackSizingDirection::Columns);
+          auto alignedInRows = isAligned(*item, GridTrackSizingDirection::Rows);
           if (alignedInColumns)
           {
             _baselineItemsColumns.insert_or_assign(item, true);
@@ -498,7 +502,9 @@ namespace krys::web::layout
         {
           return std::ranges::any_of(groups, [](const auto &group) { return group.second.second > 1; });
         };
-        if (!_alignsBaselines || (!isShared(_baselineGroupsRows) && !isShared(_baselineGroupsColumns)))
+        // In a masonry container they were laid out as they were placed.
+        if (!_alignsBaselines || _masonryAxis
+            || (!isShared(_baselineGroupsRows) && !isShared(_baselineGroupsColumns)))
         {
           return;
         }
@@ -597,6 +603,8 @@ namespace krys::web::layout
         if (_masonryAxis)
         {
           PlaceMasonryItems(GridSizerMasonryPhase::Layout);
+          // The items share baselines with those in the tracks they're placed in.
+          GroupBaselines(GridSizerOrthogonal(*_masonryAxis));
           if (_masonryAxis == GridTrackSizingDirection::Columns)
           {
             _freeSpaceColumns = contentWidth - _masonryContentSize;
