@@ -3813,6 +3813,8 @@ namespace krys::web
     Ref<Document> document = ShareRef(NodeDocument());
     document->AddTopLayerElement(*this);
     _eventTargetFlags.Add(dom::EventTargetFlag::IsInTopLayer);
+    // Its box goes in the initial containing block, whatever its style.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
 
     document->ScheduleContentRelevancyUpdate(css::ContentRelevancy::IsInTopLayer);
 
@@ -3860,6 +3862,7 @@ namespace krys::web
     // The document isn't protected: it may already be being destroyed.
     NodeDocument().RemoveTopLayerElement(*this);
     _eventTargetFlags.Remove(dom::EventTargetFlag::IsInTopLayer);
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
 
     NodeDocument().ScheduleContentRelevancyUpdate(css::ContentRelevancy::IsInTopLayer);
 

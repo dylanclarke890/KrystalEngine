@@ -424,6 +424,25 @@ namespace krys::web::layout
       return selected ? selected : image;
     }
 
+    /// @brief What the document's last box tree knows of the boxes that are taken from it.
+    struct PreviousBoxes
+    {
+      const HashMap<const Node *, const Box *> &Boxes;
+      const HashMap<const Box *, Ref<Node>> &Nodes;
+      HashMap<const Box *, MissingImageContent> &MissingImages;
+      const HashMap<const Box *, utf8_string> &LastCharacters;
+    };
+
+    /// @brief Has @p box and those it's in made again for the next box tree.
+    void ForbidReuse(Box &box) noexcept
+    {
+      for (auto *current = &box; !Is<InitialContainingBlock>(*current);
+           current = &const_cast<ElementBox &>(current->Parent()))
+      {
+        current->SetIsReusable(false);
+      }
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -432,6 +451,15 @@ namespace krys::web::layout
       HashMap<const Box *, MissingImageContent> &MissingImages;
       HashMap<const Box *, const StyleImage *> &GeneratedImages;
       HashMap<const Box *, size_t> &TextOffsets;
+      HashMap<const Box *, utf8_string> &LastCharacters;
+      /// @brief The document's last boxes, if it has any to take.
+      Maybe<PreviousBoxes> Previous {};
+      /// @brief How many boxes were made that the next box tree can't take: they depend on what's before them
+      /// in the document, or are listed apart. It can't take those they're in either.
+      size_t UnreusableBoxes {0};
+      /// @brief How many times PreviousCharacter was given a value.
+      size_t CharacterChanges {0};
+
       /// @brief Whether a grid container has a `subgrid` axis.
       bool HasSubgrids {false};
 
@@ -484,12 +512,100 @@ namespace krys::web::layout
       /// @brief The same of the `<text>`s.
       List<InitialContainingBlock *> SVGTextRoots {};
 
+      void SetPreviousCharacter(utf8_string character) noexcept
+      {
+        PreviousCharacter = krys::move(character);
+        ++CharacterChanges;
+      }
+
+      /// @brief The box that @p element had in the last box tree, taken from it with all that's in it, if
+      /// nothing about them can be different. It's null if not, or if it had none.
+      KRYS_NODISCARD UniquePtr<Box> TakePreviousBox(const Element &element) noexcept
+      {
+        // Those of the top layer's elements are listed apart.
+        if (!Previous || IsInSVG || IsInSVGText || element.IsInTopLayer() || !element.LayoutMarks().empty())
+        {
+          return nullptr;
+        }
+        auto it = Previous->Boxes.find(&element);
+        if (it == Previous->Boxes.end() || !it->second->IsReusable())
+        {
+          return nullptr;
+        }
+        auto box = const_cast<Box *>(it->second)->RemoveFromParent();
+        box->ForgetLayout();
+        TakeRecordsOf(*box);
+        auto last = LastCharacters.find(box.get());
+        if (last == LastCharacters.end())
+        {
+          SetPreviousCharacter(u8" ");
+        }
+        else if (!last->second.empty())
+        {
+          SetPreviousCharacter(last->second);
+        }
+        return box;
+      }
+
+      /// @brief Takes what the last box tree knows of @p box and of what's in it.
+      void TakeRecordsOf(const Box &box) noexcept
+      {
+        if (auto node = Previous->Nodes.find(&box); node != Previous->Nodes.end())
+        {
+          Nodes.insert_or_assign(&box, node->second);
+        }
+        if (auto image = Previous->MissingImages.find(&box); image != Previous->MissingImages.end())
+        {
+          MissingImages.insert_or_assign(&box, krys::move(image->second));
+        }
+        if (auto last = Previous->LastCharacters.find(&box); last != Previous->LastCharacters.end())
+        {
+          LastCharacters.insert_or_assign(&box, last->second);
+        }
+        const auto *element = DynamicDowncast<ElementBox>(box);
+        if (!element)
+        {
+          return;
+        }
+        if (const auto *content = element->ReplacedContent())
+        {
+          TakeRecordsOf(*content);
+        }
+        for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+        {
+          TakeRecordsOf(*child);
+        }
+      }
+
+      /// @brief Lets the next box tree take @p box, which @p element generated, if all that's in it was made
+      /// since there were @p unreusableBoxes and @p characterChanges, and none of it depends on what's
+      /// before.
+      void AllowReuse(Box &box, const Element &element, size_t unreusableBoxes,
+                      size_t characterChanges) noexcept
+      {
+        auto node = Nodes.find(&box);
+        if (UnreusableBoxes != unreusableBoxes || IsInSVG || IsInSVGText || node == Nodes.end()
+            || node->second.get() != &element)
+        {
+          return;
+        }
+        box.SetIsReusable(true);
+        if (CharacterChanges == characterChanges)
+        {
+          LastCharacters.insert_or_assign(&box, utf8_string {});
+        }
+        else if (PreviousCharacter != u8" ")
+        {
+          LastCharacters.insert_or_assign(&box, PreviousCharacter);
+        }
+      }
+
       /// @brief Notes that @p box starts, for the next text's previous character.
       void StartBox(const Box &box) noexcept
       {
         if (!box.IsFloatingOrOutOfFlowPositioned() && (!box.IsInlineBox() || box.IsLineBreakBox()))
         {
-          PreviousCharacter = u8" ";
+          SetPreviousCharacter(u8" ");
         }
       }
 
@@ -683,6 +799,10 @@ namespace krys::web::layout
             {
               box->AppendChild(krys::move(child));
             }
+            else
+            {
+              Drop(krys::move(child));
+            }
           }
         }
         else if (isColumn)
@@ -710,11 +830,16 @@ namespace krys::web::layout
         // makes before the text in it.
         if (box->IsBlockLevelBox() && box->IsInFlow())
         {
-          PreviousCharacter = u8" ";
+          SetPreviousCharacter(u8" ");
         }
         if (mathType != MathLayoutType::None)
         {
           box->SetIsMathBox();
+        }
+        if (Is<HTMLLegendElement>(*element))
+        {
+          // Which legend is a fieldset's depends on those before it.
+          ++UnreusableBoxes;
         }
         if (isFieldset)
         {
@@ -936,6 +1061,7 @@ namespace krys::web::layout
         }
         auto root = CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create());
         SVGTextRoots.push_back(root.get());
+        ++UnreusableBoxes;
         root->AppendChild(krys::move(block));
         return root;
       }
@@ -979,6 +1105,7 @@ namespace krys::web::layout
         AppendBlockContainerChildren(*box, foreignObject);
         auto root = CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create());
         ForeignRoots.push_back(root.get());
+        ++UnreusableBoxes;
         root->AppendChild(krys::move(box));
         return root;
       }
@@ -1139,6 +1266,7 @@ namespace krys::web::layout
       /// @see https://html.spec.whatwg.org/multipage/grouping-content.html#ordinal-value
       KRYS_NODISCARD int32 ListItemValue(const Element &item, const css::ComputedStyle &style) noexcept
       {
+        ++UnreusableBoxes;
         auto *owner = BoxTreeListOwner(item);
         auto *htmlOwner = owner ? DynamicDowncast<HTMLElement>(*owner) : nullptr;
         auto *orderedList = htmlOwner ? DynamicDowncast<HTMLOListElement>(*htmlOwner) : nullptr;
@@ -1260,6 +1388,7 @@ namespace krys::web::layout
           if (isGenerated)
           {
             GeneratedImages.insert_or_assign(marker.get(), markerImage);
+            ++UnreusableBoxes;
           }
         }
         else
@@ -1374,7 +1503,7 @@ namespace krys::web::layout
         // An inline box combines the white space that it holds alone.
         auto isAtEdge = parentStyle.Display() != css::computed::Display::Inline
                         && (!text.PreviousSibling() || !text.NextSibling());
-        auto box = CreateTextBox(text.Data(), parentStyle, isAtEdge);
+        auto box = CreateTextBox(text.Data(), parentStyle, isAtEdge, true);
         if (box)
         {
           Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
@@ -1391,10 +1520,11 @@ namespace krys::web::layout
       }
 
       /// @brief A text box showing @p content, styled from @p parentStyle, or null if @p content is empty.
-      /// @p isAtEdge is whether it's first or last in a block container, where white space can collapse away.
+      /// @p isAtEdge is whether it's first or last in a block container, where white space can collapse away,
+      /// and @p isNodes whether @p content is a text node's.
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(utf8_stringview content,
                                                   const css::ComputedStyle &parentStyle,
-                                                  bool isAtEdge = false) noexcept
+                                                  bool isAtEdge = false, bool isNodes = false) noexcept
       {
         if (content.empty())
         {
@@ -1411,7 +1541,7 @@ namespace krys::web::layout
           {
             --start;
           }
-          PreviousCharacter = transformed.substr(start);
+          SetPreviousCharacter(transformed.substr(start));
         }
         // A password's characters are each shown as a bullet.
         // @see https://html.spec.whatwg.org/multipage/input.html#password-state-(type=password)
@@ -1436,6 +1566,12 @@ namespace krys::web::layout
         if (changed)
         {
           UntransformedTexts.insert_or_assign(box.get(), utf8_string(content));
+        }
+        // What generated text was made from isn't kept, and a word goes on from the text before it.
+        if ((changed && !isNodes)
+            || box->Style().TextTransform().Contains(css::computed::TextTransformValue::Capitalize))
+        {
+          ++UnreusableBoxes;
         }
         return box;
       }
@@ -1564,8 +1700,10 @@ namespace krys::web::layout
           return;
         }
         auto untransformed = UntransformedTexts.find(&text);
-        auto content =
-          untransformed != UntransformedTexts.end() ? untransformed->second : utf8_string(text.Content());
+        auto textNode = Nodes.find(&text);
+        auto content = untransformed != UntransformedTexts.end() ? untransformed->second
+                       : textNode != Nodes.end() ? utf8_string(Downcast<web::Text>(*textNode->second).Data())
+                                                 : utf8_string(text.Content());
         auto length = BoxTreeFirstLetterLength(content);
         if (!length)
         {
@@ -1576,19 +1714,20 @@ namespace krys::web::layout
         {
           block = &block->Parent();
         }
+        ForbidReuse(text);
         auto letterBox = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
           BoxTreeFirstLetterStyle(*pseudoStyle, block->Style(), IsSVGTextBlock(*block)));
-        PreviousCharacter = u8" ";
+        SetPreviousCharacter(u8" ");
         if (auto letter = CreateTextBox(utf8_stringview(content).substr(0, length), letterBox->Style()))
         {
           letterBox->AppendChild(krys::move(letter));
         }
         // The text's node is the letter box's too, which stands for its first letter.
-        auto textNode = Nodes.find(&text);
         if (textNode != Nodes.end())
         {
-          Nodes.insert_or_assign(letterBox.get(), textNode->second);
+          auto node = textNode->second;
+          Nodes.insert_or_assign(letterBox.get(), krys::move(node));
         }
         parent.InsertChild(krys::move(letterBox), const_cast<Box *>(text.PreviousSibling()));
         // The rest stays in the text box, transformed after the letter.
@@ -1844,6 +1983,10 @@ namespace krys::web::layout
             }
           }
         }
+        if (!counters.empty())
+        {
+          ++UnreusableBoxes;
+        }
         CounterSets.insert_or_assign(&element, krys::move(counters));
         LastCounterElement = &element;
       }
@@ -1948,6 +2091,7 @@ namespace krys::web::layout
                                              const css::ComputedStyle &style,
                                              const Element &pseudoElement) noexcept
       {
+        ++UnreusableBoxes;
         auto values = List<int32> {};
         if (auto it = CounterSets.find(&pseudoElement); it != CounterSets.end())
         {
@@ -1993,6 +2137,7 @@ namespace krys::web::layout
           CreateStyleInheritingFromPseudoStyle(pseudoStyle));
         auto isOpen =
           type == css::computed::QuoteType::OpenQuote || type == css::computed::QuoteType::NoOpenQuote;
+        ++UnreusableBoxes;
         auto depth = QuoteDepth;
         if (isOpen)
         {
@@ -2078,6 +2223,7 @@ namespace krys::web::layout
         if (content.Generated)
         {
           GeneratedImages.insert_or_assign(&box, content.Generated);
+          ++UnreusableBoxes;
         }
       }
 
@@ -2145,6 +2291,10 @@ namespace krys::web::layout
         const auto &style = parentBox.Style();
         HasSubgrids = HasSubgrids || style.GridTemplateList(css::GridTrackSizingDirection::Columns).Subgrid
                       || style.GridTemplateList(css::GridTrackSizingDirection::Rows).Subgrid;
+        if (HasSubgrids)
+        {
+          ++UnreusableBoxes;
+        }
       }
 
       /// @brief Resets the sizes of the subgrids under @p parent, once they're in the tree: whether one is a
@@ -2189,19 +2339,29 @@ namespace krys::web::layout
         item.UpdateStyle(krys::move(style), nullptr);
       }
 
-      /// @brief Deletes @p box, white space or an anonymous block of it that the tree leaves out, and
-      /// forgets it: another box may be made at its address.
+      /// @brief Deletes @p box, which the tree leaves out, and forgets it and what's in it: another box may
+      /// be made at its address.
       void Drop(UniquePtr<Box> box) noexcept
       {
-        const auto *element = DynamicDowncast<ElementBox>(*box);
-        for (const auto *child = element ? element->FirstChild() : nullptr; child;
-             child = child->NextSibling())
+        Forget(*box);
+      }
+
+      void Forget(const Box &box) noexcept
+      {
+        if (const auto *element = DynamicDowncast<ElementBox>(box))
         {
-          Nodes.erase(child);
-          UntransformedTexts.erase(child);
+          if (const auto *content = element->ReplacedContent())
+          {
+            Forget(*content);
+          }
+          for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+          {
+            Forget(*child);
+          }
         }
-        Nodes.erase(box.get());
-        UntransformedTexts.erase(box.get());
+        Nodes.erase(&box);
+        UntransformedTexts.erase(&box);
+        LastCharacters.erase(&box);
       }
 
       void DropAll(List<UniquePtr<Box>> &boxes) noexcept
@@ -2393,8 +2553,15 @@ namespace krys::web::layout
           {
             continue;
           }
+          const auto unreusableBoxes = UnreusableBoxes;
+          const auto characterChanges = CharacterChanges;
           if (auto *element = DynamicDowncast<Element>(*child))
           {
+            if (auto previous = TakePreviousBox(*element))
+            {
+              children.push_back(krys::move(previous));
+              continue;
+            }
             const auto *style = element->ExistingComputedStyle();
             if (style && style->Display() != css::computed::Display::None)
             {
@@ -2411,9 +2578,14 @@ namespace krys::web::layout
           if (auto *element = DynamicDowncast<Element>(*child))
           {
             EndCounterScope(*element);
+            if (box)
+            {
+              AllowReuse(*box, *element, unreusableBoxes, characterChanges);
+            }
             if (box && element->IsInTopLayer() && box->IsOutOfFlowPositioned())
             {
               TopLayerBoxes.insert_or_assign(element, krys::move(box));
+              ++UnreusableBoxes;
               continue;
             }
           }
@@ -2903,9 +3075,13 @@ namespace krys::web::layout
             if (texts)
             {
               auto untransformed = texts->find(text);
+              const auto *node = DynamicDowncast<web::Text>(tree.GeneratingNode(*text));
               TransformBoxTreeFirstLineText(
                 *text, *firstLineStyle,
-                untransformed != texts->end() ? untransformed->second : text->Content(), previousCharacter);
+                untransformed != texts->end()
+                  ? untransformed->second
+                  : (node ? utf8_string(node->Data()).substr(tree.TextOffset(*text)) : text->Content()),
+                previousCharacter);
             }
           }
           if (!text->Content().empty())
@@ -2921,6 +3097,10 @@ namespace krys::web::layout
         else
         {
           firstLineStyle = BoxTreeFirstLineStyle(tree, parent, box, isFirstInFlow);
+        }
+        if (firstLineStyle)
+        {
+          ForbidReuse(box);
         }
         box.SetFirstLineStyle(krys::move(firstLineStyle));
         if (box.IsInFlow())
@@ -2940,7 +3120,7 @@ namespace krys::web::layout
     }
   }
 
-  BoxTree BoxTree::Build(Document &document) noexcept
+  BoxTree BoxTree::Build(Document &document, UniquePtr<BoxTree> previous) noexcept
   {
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
     auto untransformedTexts = HashMap<const Box *, utf8_string> {};
@@ -2948,8 +3128,13 @@ namespace krys::web::layout
     if (auto documentElement = document.DocumentElement())
     {
       auto builder = BoxTreeBuilder {
-        document,         tree._nodes, tree._markerTexts, tree._missingImages, tree._generatedImages,
-        tree._textOffsets};
+        document,          tree._nodes,         tree._markerTexts, tree._missingImages, tree._generatedImages,
+        tree._textOffsets, tree._lastCharacters};
+      if (previous)
+      {
+        builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_nodes, previous->_missingImages,
+                                                previous->_lastCharacters});
+      }
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
       {

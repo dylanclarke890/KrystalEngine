@@ -131,6 +131,7 @@ namespace krys::web::layout
     bool _isFieldset : 1 {false};
     bool _isRenderedLegend : 1 {false};
     bool _isMathBox : 1 {false};
+    bool _isReusable : 1 {false};
 
     css::ComputedStyle _style;
 
@@ -265,6 +266,21 @@ namespace krys::web::layout
     {
       _isMathBox = true;
     }
+
+    /// @brief Whether the next box tree may take the box with all that's in it, if its element hasn't
+    /// changed: nothing in it depends on what comes before it in the document.
+    KRYS_NODISCARD bool IsReusable() const noexcept
+    {
+      return _isReusable;
+    }
+
+    void SetIsReusable(bool isReusable) noexcept
+    {
+      _isReusable = isReusable;
+    }
+
+    /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh.
+    void ForgetLayout() noexcept;
 
     // Block level elements generate block level boxes.
     KRYS_NODISCARD bool IsBlockLevelBox() const noexcept;

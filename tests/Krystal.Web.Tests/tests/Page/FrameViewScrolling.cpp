@@ -625,8 +625,9 @@ namespace krys::web::tests
     }
     CHECK(view.ScrollableAreas().size() == 3uz);
 
-    // Gone with their boxes.
-    fixture.ById(u8"scrolls").Remove();
+    // Gone with their boxes, though something still refers to one.
+    auto removed = ShareRef(fixture.ById(u8"scrolls"));
+    removed->Remove();
     fixture.ById(u8"list").Remove();
     (void)fixture.Document->UpdateLayout();
     CHECK(view.ScrollableAreas().size() == 1uz);

@@ -908,7 +908,8 @@ namespace krys::web
     if (!_fragments)
     {
       SetForScope isBuildingFragments(_isBuildingFragments, true);
-      _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+      _fragments =
+        CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
       document->ClearLayoutMarks();
     }
     _fragments->Paint(context, *this, deviceScaleFactor);
@@ -930,7 +931,8 @@ namespace krys::web
     if (!_fragments)
     {
       SetForScope isBuildingFragments(_isBuildingFragments, true);
-      _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+      _fragments =
+        CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
       document->ClearLayoutMarks();
     }
     return &_fragments->PlacementIn(*this);
@@ -947,7 +949,7 @@ namespace krys::web
     {
       SetForScope isBuildingFragments(_isBuildingFragments, true);
       _measuredFragments =
-        CreateUnique<FrameFragments>(*Frame().Document(), LayoutSize(FrameRect().Size()), true);
+        CreateUnique<FrameFragments>(*Frame().Document(), LayoutSize(FrameRect().Size()), nullptr, true);
     }
     return &_measuredFragments->PlacementIn(*this);
   }
@@ -1031,9 +1033,21 @@ namespace krys::web
     }
   }
 
+  void FrameView::OutdateFragments() noexcept
+  {
+    if (_fragments)
+    {
+      _previousBoxes = _fragments->TakeBoxes();
+    }
+    _fragments = nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
+  }
+
   void FrameView::DropFragments() noexcept
   {
     _fragments = nullptr;
+    _previousBoxes = nullptr;
     _measuredFragments = nullptr;
     _measuresSkippedContent = false;
   }
@@ -1538,7 +1552,8 @@ namespace krys::web
     }
     for (const auto &element : usesScrollers ? _elementsWithScrollers : List<WeakPtr<Element>> {})
     {
-      if (auto *scroller = element ? &element->EnsureScroller() : nullptr;
+      // One that's been taken out of the document has no style, though something may still refer to it.
+      if (auto *scroller = element && element->ExistingComputedStyle() ? &element->EnsureScroller() : nullptr;
           scroller
           && (scroller->IsScrollableOrRubberbandable() || scroller->HorizontalScrollbar()
               || scroller->VerticalScrollbar()))

@@ -46,6 +46,9 @@ namespace krys::web::layout
     HashMap<const Box *, size_t> _textOffsets;
     /// @brief The elements in the top layer, by their `::backdrop`s' boxes.
     HashMap<const Box *, Ref<Element>> _backdropElements;
+    /// @brief The last character of the text in each reusable box, for `text-transform: capitalize` in what
+    /// follows it: empty if there's none and the text before the box counts, and not listed if it's a space.
+    HashMap<const Box *, utf8_string> _lastCharacters;
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -54,8 +57,10 @@ namespace krys::web::layout
 
     ~BoxTree() noexcept;
 
-    /// @brief Builds the box tree of @p document, whose styles must be up to date.
-    KRYS_NODISCARD static BoxTree Build(Document &document) noexcept;
+    /// @brief Builds the box tree of @p document, whose styles must be up to date. It takes the boxes of the
+    /// elements that nothing is marked on (`dom::LayoutMark`) from @p previous, the box tree the document had
+    /// when its marks were last taken off, if it's given; nothing may refer to those boxes any more.
+    KRYS_NODISCARD static BoxTree Build(Document &document, UniquePtr<BoxTree> previous = nullptr) noexcept;
 
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents

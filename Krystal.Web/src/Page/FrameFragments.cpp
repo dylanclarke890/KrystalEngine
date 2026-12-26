@@ -90,9 +90,10 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD layout::BoxTree BuildBoxTree(Document &document, bool laysOutSkippedContent) noexcept
+    KRYS_NODISCARD layout::BoxTree BuildBoxTree(Document &document, UniquePtr<layout::BoxTree> previous,
+                                                bool laysOutSkippedContent) noexcept
     {
-      auto tree = layout::BoxTree::Build(document);
+      auto tree = layout::BoxTree::Build(document, krys::move(previous));
       if (laysOutSkippedContent)
       {
         tree.LayOutSkippedContent();
@@ -102,12 +103,21 @@ namespace krys::web
   }
 
   FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize,
-                                 bool laysOutSkippedContent) noexcept
-      : _tree(BuildBoxTree(document, laysOutSkippedContent)),
+                                 UniquePtr<layout::BoxTree> previous, bool laysOutSkippedContent) noexcept
+      : _tree(BuildBoxTree(document, krys::move(previous), laysOutSkippedContent)),
         _root(layout::LayoutBoxTree(_tree, viewportSize,
                                     document.View() ? document.View()->FrameScaleFactor() : 1.f))
   {
     painting::RecordPaintedBounds(_root);
+  }
+
+  UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept
+  {
+    _placement = nullptr;
+    _scrollTree = nullptr;
+    // The fragments point to the boxes.
+    _root = layout::BoxFragment {};
+    return CreateUnique<layout::BoxTree>(krys::move(_tree));
   }
 
   FrameFragments::~FrameFragments() noexcept = default;

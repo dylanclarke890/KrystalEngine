@@ -81,6 +81,19 @@ namespace krys::web
     CHECK(fixture.Page.Document->LayoutMarks().empty());
   }
 
+  TEST_CASE("Node: what its boxes tell, or its pseudo-elements', marks it too", "[DOM][Node]")
+  {
+    MarksFixture fixture(u8"<style>#b::before { content: 'x' } #b.wide::before { padding: 5px }</style>"
+                         u8"<p id=a>Text</p><p id=b>More</p>");
+    // It isn't drawn differently, but what's under the mouse is asked for its cursor.
+    fixture.Style(u8"a", u8"cursor: wait");
+    CHECK_FALSE(fixture.Get(u8"a").LayoutMarks().empty());
+
+    REQUIRE_FALSE(fixture.Get(u8"b").SetAttribute(u8"class", u8"wide").HasException());
+    (void)fixture.Page.Document->UpdateStyleIfNeeded();
+    CHECK(fixture.Get(u8"b").LayoutMarks().contains(NeedsBoxes));
+  }
+
   TEST_CASE("Node: text and what comes and goes need new boxes", "[DOM][Node]")
   {
     MarksFixture fixture(u8"<div id=around><p id=a>Text</p></div>");

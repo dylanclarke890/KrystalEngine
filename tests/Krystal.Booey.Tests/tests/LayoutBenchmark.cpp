@@ -102,6 +102,21 @@ namespace krys::boo::tests
                             (void)changed->SetAttribute(u8"style", style);
                           });
       };
+      // The boxes again after a change to it, taking those of what's unchanged.
+      keeper = nullptr;
+      build(0);
+      document.ClearLayoutMarks();
+      const auto rebuilt = MedianCost(
+        [&]
+        {
+          tree = CreateUnique<web::layout::BoxTree>(web::layout::BoxTree::Build(document, krys::move(tree)));
+        },
+        [&](int32 pass)
+        {
+          document.ClearLayoutMarks();
+          (void)changed->SetAttribute(u8"style", pass % 2 ? u8"padding-bottom:5px" : u8"padding-bottom:9px");
+          (void)document.UpdateLayout();
+        });
       const auto oldColour = change(u8"color", u8"red", u8"blue");
       const auto oldHeight = change(u8"padding-bottom", u8"5px", u8"9px");
       // Everything in the page is laid out again in a body of another width.
@@ -123,10 +138,10 @@ namespace krys::boo::tests
         nothing);
       document.GetSettings().UsesBoxLayout = false;
       // The render tree's layers paint themselves, so its painting isn't measured.
-      WARN(std::format(
-        "{}: box layout: boxes {:.2f}, layout {:.2f}, with text measured {:.2f}, painting {:.2f}. "
-        "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}.",
-        name, boxes, layout, measured, painted, oldWhole, oldColour, oldHeight));
+      WARN(std::format("{}: box layout: boxes {:.2f}, after a change {:.2f}, layout {:.2f}, with text "
+                       "measured {:.2f}, painting {:.2f}. "
+                       "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}.",
+                       name, boxes, rebuilt, layout, measured, painted, oldWhole, oldColour, oldHeight));
     }
   }
 

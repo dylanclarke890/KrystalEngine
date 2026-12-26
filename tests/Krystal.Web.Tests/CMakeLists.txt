@@ -1,4 +1,4 @@
-﻿add_executable(Krystal.Web.Tests)
+add_executable(Krystal.Web.Tests)
 
 target_link_libraries(Krystal.Web.Tests
   PRIVATE
@@ -795,6 +795,7 @@ set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
   tests/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationBoxTreeUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationUtils.cpp
+  tests/BoxLayout/Tree/BoxTreeReuse.cpp
   tests/BoxLayout/Tree/LayoutBoxGeometry.cpp
   tests/BoxLayout/LayoutState.cpp
   tests/BoxLayout/LayoutTestUtils.cpp

@@ -32,6 +32,11 @@ namespace krys::web::painting
   class FragmentPlacement;
 }
 
+namespace krys::web::layout
+{
+  class BoxTree;
+}
+
 namespace krys::web
 {
   class Frame;
@@ -113,6 +118,8 @@ namespace krys::web
     FrameViewLayoutContext _layoutContext;
     /// @brief The document's box layout, if it's what is painted and hasn't changed since.
     UniquePtr<FrameFragments> _fragments;
+    /// @brief The boxes of the last one, while there's none: the next takes those that haven't changed.
+    UniquePtr<layout::BoxTree> _previousBoxes;
     /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
     UniquePtr<FrameFragments> _measuredFragments;
     bool _measuresSkippedContent {false};
@@ -765,9 +772,13 @@ namespace krys::web
     /// @brief Forgets where the fragments are, as something in the view has scrolled.
     void DropPlacement() noexcept;
 
-    /// @brief Drops the document's box layout, as something in it has changed or is going away.
-    // FIXME: Keep what hasn't changed.
+    /// @brief Drops the document's box layout, as it's going away.
     void DropFragments() noexcept;
+
+    /// @brief Drops the document's box layout, as something in it has changed, but keeps its boxes for the
+    /// next one to take what hasn't from.
+    // FIXME: Keep the layout of what hasn't changed too.
+    void OutdateFragments() noexcept;
 
     /// @brief How far (in pixels) the mouse can be from the start of pan scrolling without it scrolling.
     constexpr static int32 NoPanScrollRadius = 15;

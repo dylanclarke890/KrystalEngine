@@ -39,9 +39,15 @@ namespace krys::web
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
     /// viewport of @p viewportSize, with what `content-visibility` skips too if @p laysOutSkippedContent.
-    FrameFragments(Document &document, LayoutSize viewportSize, bool laysOutSkippedContent = false) noexcept;
+    /// Boxes that nothing has changed are taken from @p previous, the document's last, if it's given.
+    FrameFragments(Document &document, LayoutSize viewportSize, UniquePtr<layout::BoxTree> previous = nullptr,
+                   bool laysOutSkippedContent = false) noexcept;
 
     ~FrameFragments() noexcept;
+
+    /// @brief The boxes, for the next ones to take what hasn't changed from. The fragments go, and nothing
+    /// else may be asked of them.
+    KRYS_NODISCARD UniquePtr<layout::BoxTree> TakeBoxes() noexcept;
 
     /// @brief Where they are in @p view, scrolled as far as it and its scroll containers are.
     KRYS_NODISCARD const painting::FragmentPlacement &PlacementIn(const FrameView &view) noexcept;

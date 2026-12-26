@@ -368,14 +368,24 @@ namespace krys::web
 
   bool ElementScroller::UserScrollsHorizontally() const noexcept
   {
-    auto overflow = _element.ExistingComputedStyle()->OverflowX();
+    const auto *style = _element.ExistingComputedStyle();
+    if (!style)
+    {
+      return false;
+    }
+    auto overflow = style->OverflowX();
     return !layout::ListBoxOf(&_element) && _node.ContentsSize.Width() > _node.VisibleSize.Width()
            && (overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto);
   }
 
   bool ElementScroller::UserScrollsVertically() const noexcept
   {
-    auto overflow = _element.ExistingComputedStyle()->OverflowY();
+    const auto *style = _element.ExistingComputedStyle();
+    if (!style)
+    {
+      return false;
+    }
+    auto overflow = style->OverflowY();
     return _node.ContentsSize.Height() > _node.VisibleSize.Height()
            && (overflow == css::computed::Overflow::Scroll || overflow == css::computed::Overflow::Auto
                || layout::ListBoxOf(&_element));

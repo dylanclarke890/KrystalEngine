@@ -5,6 +5,9 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
+#include <algorithm>
+#include <array>
+
 namespace krys::web::css
 {
   namespace
@@ -25,12 +28,29 @@ namespace krys::web::css
              || before.WhiteSpaceCollapse() != after.WhiteSpaceCollapse();
     }
 
+    /// @brief Whether a pseudo-element that generates boxes, or styles some, is styled differently by @p
+    /// after than by @p before, its element's styles.
+    KRYS_NODISCARD bool ChangesPseudoElements(const ComputedStyle &before,
+                                              const ComputedStyle &after) noexcept
+    {
+      using enum PseudoElementType;
+      return std::ranges::any_of(
+        std::array {FirstLine, FirstLetter, Marker, Before, After, Backdrop, Checkmark, PickerIcon},
+        [&](PseudoElementType type)
+        {
+          const auto *old = before.GetCachedPseudoStyle(PseudoElementIdentifier {type});
+          const auto *now = after.GetCachedPseudoStyle(PseudoElementIdentifier {type});
+          return old != now && (!old || !now || !(*old == *now));
+        });
+    }
+
     KRYS_NODISCARD Maybe<dom::LayoutMark> LayoutMarkFor(const Element &element,
                                                         const ElementStyleUpdate &update) noexcept
     {
       const auto *renderer = element.Renderer();
       if (!renderer || !update.Style || update.Changes.contains(StyleChange::Renderer)
-          || MayChangeBoxes(renderer->Style(), *update.Style))
+          || MayChangeBoxes(renderer->Style(), *update.Style)
+          || ChangesPseudoElements(renderer->Style(), *update.Style))
       {
         return dom::LayoutMark::NeedsBoxes;
       }
@@ -39,9 +59,8 @@ namespace krys::web::css
       {
         return dom::LayoutMark::NeedsLayout;
       }
-      return difference == StyleDifferenceResult::Equal && difference.ContextSensitiveProperties.empty()
-               ? Maybe<dom::LayoutMark> {}
-               : dom::LayoutMark::NeedsRepaint;
+      // What doesn't show, such as the cursor, is still asked of the boxes.
+      return renderer->Style() == *update.Style ? Maybe<dom::LayoutMark> {} : dom::LayoutMark::NeedsRepaint;
     }
   }
 

@@ -99,6 +99,32 @@ namespace krys::web::layout
     return ownedSelf;
   }
 
+  void Box::ForgetLayout() noexcept
+  {
+#if KRYS_DEBUG
+    _primaryLayoutState = nullptr;
+#endif
+    _cachedGeometryForPrimaryLayoutState = nullptr;
+    if (HasRareData())
+    {
+      RareData().Shape = nullptr;
+    }
+    auto *element = DynamicDowncast<ElementBox>(*this);
+    if (!element)
+    {
+      return;
+    }
+    element->_baselineForIntegration = null;
+    if (element->_replacedData && element->_replacedData->Content)
+    {
+      element->_replacedData->Content->ForgetLayout();
+    }
+    for (auto *child = element->_firstChild.get(); child; child = child->_nextSibling.get())
+    {
+      child->ForgetLayout();
+    }
+  }
+
   void Box::UpdateStyle(css::ComputedStyle &&newStyle,
                         UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept
   {

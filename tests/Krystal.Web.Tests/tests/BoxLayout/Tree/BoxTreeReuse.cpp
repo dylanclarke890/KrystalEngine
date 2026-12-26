@@ -1,0 +1,242 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+
+namespace krys::web::layout::tests
+{
+  namespace
+  {
+    /// @brief Checks that @p box, in @p tree, and all that's in it is as @p fresh, in @p freshTree, is.
+    void CheckSameBoxes(const BoxTree &tree, const Box &box, const BoxTree &freshTree, const Box &fresh)
+    {
+      REQUIRE(box.IsInlineTextBox() == fresh.IsInlineTextBox());
+      CHECK(tree.GeneratingNode(box) == freshTree.GeneratingNode(fresh));
+      CHECK(tree.MarkerText(box) == freshTree.MarkerText(fresh));
+      CHECK(tree.TextOffset(box) == freshTree.TextOffset(fresh));
+      CHECK(box.IsAnonymous() == fresh.IsAnonymous());
+      CHECK(box.IsRenderedLegend() == fresh.IsRenderedLegend());
+      CHECK(box.Style() == fresh.Style());
+      CHECK(box.FirstLineStyle() == fresh.FirstLineStyle());
+      if (const auto *text = DynamicDowncast<InlineTextBox>(box))
+      {
+        CHECK(text->Content() == Downcast<InlineTextBox>(fresh).Content());
+        return;
+      }
+      const auto *child = Downcast<ElementBox>(box).FirstChild();
+      const auto *freshChild = Downcast<ElementBox>(fresh).FirstChild();
+      for (; child && freshChild; child = child->NextSibling(), freshChild = freshChild->NextSibling())
+      {
+        CheckSameBoxes(tree, *child, freshTree, *freshChild);
+      }
+      CHECK(!child);
+      CHECK(!freshChild);
+    }
+
+    /// @brief A page whose boxes are kept from one change to the next.
+    struct ReuseFixture
+    {
+      ResolverFixture Page;
+      UniquePtr<BoxTree> Tree;
+
+      explicit ReuseFixture(utf8_string markup) : Page(krys::move(markup))
+      {
+        (void)Page.Document->UpdateLayout();
+        Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document));
+        Page.Document->ClearLayoutMarks();
+      }
+
+      Element &ElementOf(utf8_stringview id)
+      {
+        auto element = Page.Document->GetElementById(utf8_string(id));
+        REQUIRE(element);
+        return *element;
+      }
+
+      const Box *BoxOf(utf8_stringview id)
+      {
+        return Tree->BoxOf(ElementOf(id));
+      }
+
+      /// @brief Lays the page out, then builds its boxes again after what's changed, and checks that they're
+      /// as they'd be from scratch, laid out too.
+      void Rebuild()
+      {
+        // What laying them out leaves on the boxes mustn't outlast it.
+        (void)LayoutBoxTree(*Tree, LayoutSize(800, 600));
+        (void)Page.Document->UpdateLayout();
+        Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document, krys::move(Tree)));
+        Page.Document->ClearLayoutMarks();
+        auto fresh = BoxTree::Build(*Page.Document);
+        CheckSameBoxes(*Tree, Tree->Root(), fresh, fresh.Root());
+        CHECK(DumpFragmentTree(LayoutBoxTree(*Tree, LayoutSize(800, 600)), *Tree)
+              == DumpFragmentTree(LayoutBoxTree(fresh, LayoutSize(800, 600)), fresh));
+        // They've been laid out, and Rebuild lays them out once more.
+        Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document, krys::move(Tree)));
+      }
+    };
+  }
+
+  TEST_CASE("BoxTree: what hasn't changed keeps its boxes", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {u8"<!DOCTYPE html><style>.tall { padding: 9px }</style><body>"
+                       u8"<div id=before><p>one <b>two</b></p>\nthree</div>"
+                       u8"<div id=around><p id=changed>four</p><p id=beside>five</p></div>"
+                       u8"<table><tr id=row><td>six<tr><td id=cell>seven</table>"
+                       u8"<span id=inline>eight</span> <img id=image alt=nine><div id=after>ten</div>"};
+    const auto *before = page.BoxOf(u8"before");
+    const auto *around = page.BoxOf(u8"around");
+    const auto *changed = page.BoxOf(u8"changed");
+    const auto *beside = page.BoxOf(u8"beside");
+    const auto *row = page.BoxOf(u8"row");
+    const auto *inlineBox = page.BoxOf(u8"inline");
+    const auto *after = page.BoxOf(u8"after");
+
+    auto checkOthersKept = [&]
+    {
+      CHECK(page.BoxOf(u8"before") == before);
+      CHECK(page.BoxOf(u8"beside") == beside);
+      CHECK(page.BoxOf(u8"row") == row);
+      CHECK(page.BoxOf(u8"inline") == inlineBox);
+      CHECK(page.BoxOf(u8"after") == after);
+    };
+
+    SECTION("a style")
+    {
+      (void)page.ElementOf(u8"changed").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      checkOthersKept();
+      CHECK(page.BoxOf(u8"changed") != changed);
+      CHECK(page.BoxOf(u8"around") != around);
+    }
+    SECTION("text")
+    {
+      (void)Downcast<Text>(*page.ElementOf(u8"changed").FirstChild()).Data(u8"other");
+      page.Rebuild();
+      checkOthersKept();
+      CHECK(page.BoxOf(u8"changed") != changed);
+    }
+    SECTION("an element taken out")
+    {
+      (void)page.ElementOf(u8"changed").Remove();
+      page.Rebuild();
+      checkOthersKept();
+    }
+    SECTION("an element put in")
+    {
+      auto added = page.Page.Document->CreateElement(u8"p").ReleaseValue();
+      (void)page.ElementOf(u8"around").AppendChild(*added);
+      page.Rebuild();
+      checkOthersKept();
+      CHECK(page.BoxOf(u8"changed") == changed);
+    }
+    SECTION("a cell in a table")
+    {
+      (void)page.ElementOf(u8"cell").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      checkOthersKept();
+      CHECK(page.BoxOf(u8"around") == around);
+    }
+    SECTION("nothing, over and over")
+    {
+      page.Rebuild();
+      page.Rebuild();
+      checkOthersKept();
+      CHECK(page.BoxOf(u8"around") == around);
+    }
+  }
+
+  TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")
+  {
+    auto takeOutFirst = [](utf8_string markup)
+    {
+      ReuseFixture page {u8"<!DOCTYPE html><body>" + krys::move(markup)};
+      (void)page.ElementOf(u8"first").Remove();
+      page.Rebuild();
+      page.Rebuild();
+    };
+    SECTION("list numbers")
+    {
+      takeOutFirst(u8"<ol><li id=first>a<li>b<li><p>c</p></ol><div><p>d</p></div>");
+    }
+    SECTION("counters")
+    {
+      takeOutFirst(u8"<style>p { counter-increment: c } i::before { content: counter(c) }</style>"
+                   u8"<p id=first>a</p><p>b</p><div><i>c</i></div>");
+    }
+    SECTION("quotes")
+    {
+      takeOutFirst(u8"<b id=first><style>#first::before { content: open-quote }</style></b>"
+                   u8"<div><q>a</q></div><div>b</div>");
+    }
+    SECTION("capitalised text")
+    {
+      takeOutFirst(u8"<span id=first>a </span><i>b</i><i style='text-transform: capitalize'>c</i>"
+                   u8"<table><tr><td>d</table>");
+      takeOutFirst(u8"a<b id=first> </b><i></i><i style='text-transform: capitalize'>c d</i>");
+    }
+    SECTION("first letters and lines")
+    {
+      takeOutFirst(u8"<style>div::first-letter { color: red; text-transform: uppercase }</style>"
+                   u8"<div><p id=first>a\nb</p><p>c\nd</p><p>e</p></div>");
+      takeOutFirst(u8"<style>div::first-line { color: red; text-transform: uppercase }</style>"
+                   u8"<div><p id=first>a\nb</p><p>c\nd</p><p>e</p></div>");
+      ReuseFixture page {u8"<!DOCTYPE html><style>div::first-letter { color: red }"
+                         u8"p::before { content: 'x  y'; white-space: pre-line }</style>"
+                         u8"<body><div id=block><p>a\nb</p><p>c</p></div>"};
+      auto added = page.Page.Document->CreateElement(u8"p").ReleaseValue();
+      (void)page.ElementOf(u8"block").InsertBefore(*added, page.ElementOf(u8"block").FirstChild());
+      page.Rebuild();
+    }
+    SECTION("legends")
+    {
+      takeOutFirst(u8"<fieldset><legend id=first>a</legend><legend>b</legend>c</fieldset>");
+    }
+    SECTION("subgrids")
+    {
+      takeOutFirst(u8"<div style='display: grid; grid: 20px 30px / 40px 50px'><p id=first>a</p>"
+                   u8"<div style='display: grid; width: 9px; grid: subgrid / subgrid'><p>b</p></div></div>");
+    }
+    SECTION("SVG text, and pages in SVG")
+    {
+      takeOutFirst(u8"<p id=first>a</p><svg><text y=20>b</text><rect width=5 height=5 />"
+                   u8"<foreignObject width=50 height=50><p>c</p></foreignObject></svg><p>d</p>");
+    }
+    SECTION("the top layer")
+    {
+      ReuseFixture page {u8"<!DOCTYPE html><body><p id=first>a</p>"
+                         u8"<div><div id=popover popover>b</div></div><p id=after>c</p>"};
+      const auto *after = page.BoxOf(u8"after");
+      auto &popover = Downcast<HTMLElement>(page.ElementOf(u8"popover"));
+      REQUIRE_FALSE(popover.ShowPopover().HasException());
+      page.Rebuild();
+      CHECK(Is<InitialContainingBlock>(page.BoxOf(u8"popover")->Parent()));
+      // It stays there while something else changes.
+      page.ElementOf(u8"first").Remove();
+      page.Rebuild();
+      CHECK(Is<InitialContainingBlock>(page.BoxOf(u8"popover")->Parent()));
+      REQUIRE_FALSE(popover.HidePopover().HasException());
+      page.Rebuild();
+      CHECK_FALSE(page.BoxOf(u8"popover"));
+      CHECK(page.BoxOf(u8"after") == after);
+    }
+  }
+
+  TEST_CASE("BoxTree: what a column group can't hold leaves nothing behind", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {u8"<!DOCTYPE html><body><div style='display: table'>"
+                       u8"<div style='display: table-column-group'><p>a <b>b</b></p>c"
+                       u8"<div style='display: table-column'></div></div>"
+                       u8"<div style='display: table-row'><div id=cell>d</div></div></div>"};
+    CHECK(page.BoxOf(u8"cell"));
+    page.Rebuild();
+  }
+}
