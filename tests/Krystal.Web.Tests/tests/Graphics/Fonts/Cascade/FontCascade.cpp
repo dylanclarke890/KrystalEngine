@@ -239,6 +239,8 @@ namespace krys::web::tests
     {
       CHECK(CharacterRangeCodePath(u8"abc") == FontCascade::CodePath::Simple);
       CHECK(CharacterRangeCodePath(u8"e\u0301") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"") == FontCascade::CodePath::Simple);
+      CHECK(CharacterRangeCodePath(u8"plain, then \u0627") == FontCascade::CodePath::Complex);
       CHECK(CharacterRangeCodePath(u8"\u1E00") == FontCascade::CodePath::SimpleWithGlyphOverflow);
       CHECK(CharacterRangeCodePath(u8"\u0627") == FontCascade::CodePath::Complex);
       CHECK(CharacterRangeCodePath(u8"\U0001F1E6") == FontCascade::CodePath::Complex);

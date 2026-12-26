@@ -300,6 +300,31 @@ namespace krys::boo::tests
                          { ReportLayoutCosts(name, body); });
   }
 
+  TEST_CASE("Benchmark: a page's first box layout, over and over to profile", "[UI][.layout-first]")
+  {
+    ForEachBenchmarkPage(
+      [](const std::string &name, const utf8_string &body)
+      {
+        if (!name.starts_with("article, 1000"))
+        {
+          return;
+        }
+        View view({1'280, 800});
+        view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+        WaitForCommit(view);
+        WaitForLoad(view);
+        auto &document = view.Document();
+        document.GetSettings().UsesBoxLayout = false;
+        (void)document.UpdateLayout();
+        for (auto pass = 0; pass < 60; ++pass)
+        {
+          auto tree = web::layout::BoxTree::Build(document);
+          auto root = web::layout::LayoutBoxTree(tree, web::LayoutSize(1'280, 800));
+          web::painting::RecordPaintedBounds(root);
+        }
+      });
+  }
+
   TEST_CASE("Benchmark: what a change to a box layout costs", "[UI][.layout-breakdown]")
   {
     ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)

@@ -25,6 +25,7 @@
  */
 
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
+#include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/Bidi.hpp"
@@ -666,6 +667,10 @@ namespace krys::web::layout
 
   bool TextUtil::ContainsStrongDirectionalityText(utf8_stringview text) noexcept
   {
+    if (text::IsASCII(text))
+    {
+      return false;
+    }
     for (auto it = text::CodePointIterator(text); !it.AtEnd(); ++it)
     {
       if (IsStrongDirectionalityCharacter(*it))
@@ -854,9 +859,17 @@ namespace krys::web::layout
 
     Ref<const Font> primaryFont = fontCascade.PrimaryFont();
 
+    // Each ASCII character is only asked about once.
+    Array<bool, 128> isKnown {};
     for (auto it = text::CodePointIterator(textContent); !it.AtEnd(); ++it)
     {
-      if (!fontCascade.CanUseSimplifiedTextMeasuring(*it, AutoVariant, whitespaceIsCollapsed, *primaryFont))
+      const auto character = *it;
+      if (text::IsASCII(character) && std::exchange(isKnown[character], true))
+      {
+        continue;
+      }
+      if (!fontCascade.CanUseSimplifiedTextMeasuring(character, AutoVariant, whitespaceIsCollapsed,
+                                                     *primaryFont))
       {
         return false;
       }

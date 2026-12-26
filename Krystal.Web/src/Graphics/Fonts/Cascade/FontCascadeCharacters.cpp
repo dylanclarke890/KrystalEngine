@@ -175,6 +175,11 @@ namespace krys::web
 
   TextCodePath CharacterRangeCodePath(utf8_stringview text) noexcept
   {
+    static_assert(!text::IsASCII(CodePathRanges[0].From));
+    if (text::IsASCII(text))
+    {
+      return TextCodePath::Simple;
+    }
     auto path = TextCodePath::Simple;
     // A zero width joiner after an emoji that can start a sequence makes a sequence, which needs shaping.
     bool afterEmojiSequenceStart = false;
