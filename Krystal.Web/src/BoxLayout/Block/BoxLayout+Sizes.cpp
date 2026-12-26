@@ -226,15 +226,22 @@ namespace krys::web::layout
     {
       return true;
     }
-    for (auto *child = box.FirstChild(); child; child = child->NextSibling())
+    auto *kept = IsKeptAsItem(box) ? &box.EnsureKeptLayout() : nullptr;
+    if (kept && kept->ContentWidthsMayDependOnHeight)
+    {
+      return *kept->ContentWidthsMayDependOnHeight;
+    }
+    auto depends = false;
+    for (auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
     {
       const auto *childBox = DynamicDowncast<ElementBox>(*child);
-      if (childBox && !childBox->IsOutOfFlowPositioned() && WidthsMayDependOnHeight(*childBox))
-      {
-        return true;
-      }
+      depends = childBox && !childBox->IsOutOfFlowPositioned() && WidthsMayDependOnHeight(*childBox);
     }
-    return false;
+    if (kept)
+    {
+      kept->ContentWidthsMayDependOnHeight = depends;
+    }
+    return depends;
   }
 
   Maybe<LayoutUnit> BoxLayout::FixedTableCellHeight(const ElementBox &cell) const noexcept

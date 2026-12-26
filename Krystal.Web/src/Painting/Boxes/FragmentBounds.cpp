@@ -396,10 +396,10 @@ namespace krys::web::painting
     {
       RecordPaintedBounds(child, restyled);
       const auto &childBox = *child.GeneratingBox;
-      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !IsLayerFragment(child)
-                      && isInFlow(childBox)
+      const auto isLayer = IsLayerFragment(child);
+      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !isLayer && isInFlow(childBox)
                       && !MotionPath::NeedsContainingBlock(childBox.Style().OffsetPath());
-      if (!IsLayerFragment(child) && !SkipsFlowChild(fragment, child, nullptr))
+      if (!isLayer && !SkipsFlowChild(fragment, child, nullptr))
       {
         unite(child.PaintedBounds, child.BorderBoxRect.Location());
       }

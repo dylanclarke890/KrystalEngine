@@ -4,8 +4,10 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
+#include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web::layout
 {
@@ -73,6 +75,20 @@ namespace krys::web::layout
 
     /// @brief How narrow and how wide the item's content can be.
     Maybe<IntrinsicWidths> ContentWidths;
+
+    /// @brief The item's edges in a containing block so wide, in a flow with that writing mode.
+    struct ItemEdges
+    {
+      LayoutUnit ContainingBlockWidth;
+      WritingMode FlowWritingMode;
+      BlockLayoutBoxEdges Edges;
+    };
+
+    /// @brief The last two that were asked for: containers ask in no width and in their own.
+    SmallList<ItemEdges, 2> Edges;
+
+    /// @brief What `BoxLayout::WidthsMayDependOnHeight` found of what's in the item.
+    Maybe<bool> ContentWidthsMayDependOnHeight;
 
     /// @brief How the block came out in the last layout, until it's taken for this one, and in this one.
     Maybe<Block> LastBlock;

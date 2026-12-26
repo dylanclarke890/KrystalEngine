@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -186,7 +188,28 @@ namespace krys::web::layout
 
   BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const Box &box, LayoutUnit containingBlockWidth) noexcept
   {
-    return ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, BlockLayoutFlowWritingMode(box));
+    const auto flowWritingMode = BlockLayoutFlowWritingMode(box);
+    const auto *element = DynamicDowncast<ElementBox>(box);
+    if (!element || (!box.IsFlexItem() && !box.IsGridItem() && !box.IsTableCell()))
+    {
+      return ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode);
+    }
+    auto &known = element->EnsureKeptLayout().Edges;
+    for (const auto &item : known)
+    {
+      if (item.ContainingBlockWidth == containingBlockWidth && item.FlowWritingMode == flowWritingMode)
+      {
+        return item.Edges;
+      }
+    }
+    if (known.size() == 2)
+    {
+      known.erase(known.begin());
+    }
+    return known
+      .emplace_back(containingBlockWidth, flowWritingMode,
+                    ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode))
+      .Edges;
   }
 
   void SetBlockLayoutGeometryEdges(BoxGeometry &geometry, const BlockLayoutBoxEdges &edges) noexcept
