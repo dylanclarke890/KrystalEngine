@@ -27,6 +27,7 @@
  */
 
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
@@ -326,7 +327,12 @@ namespace krys::web
 
     if (auto *scrollable = rendererIsBeingDestroyed ? nullptr : TargetBox(*target))
     {
-      scrollable->StopAutoscroll();
+      // The selection made by dragging over a list box is final now.
+      if (auto *select = DynamicDowncast<HTMLSelectElement>(*target);
+          select && layout::ListBoxOf(select) && !select->IsDisabledFormControl())
+      {
+        select->ListBoxOnChange();
+      }
 
       // The scrollers it moved didn't snap as it went: they snap now it's ended, the innermost first.
       if (const auto *tree = view->ScrollContainers())

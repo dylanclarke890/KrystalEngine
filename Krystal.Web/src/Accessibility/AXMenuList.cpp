@@ -27,6 +27,7 @@
 #include "Krystal.Web/Accessibility/AXMenuListPopup.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 
 namespace krys::web
@@ -76,8 +77,8 @@ namespace krys::web
 
   bool AXMenuList::IsCollapsed() const noexcept
   {
-    auto *menuList = DynamicDowncast<RenderMenuList>(Renderer());
-    return !menuList || !menuList->PopupIsVisible();
+    const auto *select = DynamicDowncast<HTMLSelectElement>(GetElement());
+    return !select || !select->IsPopupVisible();
   }
 
   void AXMenuList::DidUpdateActiveOption(int32 optionIndex) noexcept
@@ -98,22 +99,22 @@ namespace krys::web
 
   bool AXMenuList::Press() noexcept
   {
-    auto *menuList = DynamicDowncast<RenderMenuList>(Renderer());
-    if (!menuList)
+    auto *element = GetElement();
+    auto *select = DynamicDowncast<HTMLSelectElement>(element);
+    if (!select)
     {
       return false;
     }
-    auto *element = GetElement();
     auto notification = AXNotification::PressDidFail;
-    if (element && !element->IsDisabledFormControl())
+    if (!element->IsDisabledFormControl())
     {
-      if (menuList->PopupIsVisible())
+      if (select->IsPopupVisible())
       {
-        menuList->HidePopup();
+        select->HidePopup();
       }
       else
       {
-        menuList->ShowPopup();
+        select->ShowPopup();
       }
       notification = AXNotification::PressDidSucceed;
     }

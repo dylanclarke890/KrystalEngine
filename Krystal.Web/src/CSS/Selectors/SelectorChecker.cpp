@@ -25,7 +25,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include <algorithm>
 
 namespace krys::web::css
@@ -936,8 +935,7 @@ namespace krys::web::css
       }
       if (const auto *select = DynamicDowncast<HTMLSelectElement>(element))
       {
-        const auto *menuList = DynamicDowncast<RenderMenuList>(select->Renderer());
-        return (menuList && menuList->PopupIsVisible()) || select->IsPickerOpen();
+        return select->IsPopupVisible() || select->IsPickerOpen();
       }
       if (const auto *input = DynamicDowncast<HTMLInputElement>(element))
       {

@@ -985,10 +985,6 @@ namespace krys::web
     /// out of the box.
     KRYS_NODISCARD SizeI CalculateAutoscrollDirection(const PointI &windowPoint) const noexcept;
 
-    virtual void StopAutoscroll() noexcept
-    {
-    }
-
     /// @brief Scrolls the box towards @p mousePosition, the further from @p source the faster (both in the
     /// window).
     virtual void PanScroll(const PointI &source, const PointI &mousePosition) noexcept;

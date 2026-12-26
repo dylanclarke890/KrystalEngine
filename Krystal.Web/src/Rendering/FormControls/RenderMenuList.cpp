@@ -23,17 +23,13 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Colour/ColourBlending.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
-#include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLHRElement.hpp"
-#include "Krystal.Web/HTML/Elements/HTMLOptGroupElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -41,7 +37,6 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
-#include "Krystal.Web/Platform/Choosers/PopupMenu.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -50,11 +45,6 @@
 
 namespace krys::web
 {
-  namespace
-  {
-    constexpr int32 EndOfLinePadding = 2;
-  }
-
   RenderMenuList::RenderMenuList(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept
       : RenderFlexibleBox(Type::MenuList, element, krys::move(style))
   {
@@ -66,11 +56,7 @@ namespace krys::web
 
   void RenderMenuList::WillBeDestroyed() noexcept
   {
-    if (_popup)
-    {
-      _popup->DisconnectClient();
-    }
-    _popup = nullptr;
+    SelectElement().DiscardPopup();
 
     RenderFlexibleBox::WillBeDestroyed();
   }
@@ -237,9 +223,9 @@ namespace krys::web
       _needsOptionsWidthUpdate = false;
     }
 
-    if (_popupIsVisible)
+    if (SelectElement().IsPopupVisible())
     {
-      _popup->UpdateFromElement();
+      SelectElement().PopupItemsChanged();
     }
     else
     {
@@ -379,64 +365,6 @@ namespace krys::web
     ClearNeedsPreferredWidthsUpdate();
   }
 
-  void RenderMenuList::ShowPopup() noexcept
-  {
-    if (_popupIsVisible)
-    {
-      return;
-    }
-
-    krys_debug_assert(_innerBlock);
-    if (!_popup)
-    {
-      if (auto *frame = GetDocument().Frame())
-      {
-        frame->NotifyPopupOpeningObservers();
-        _popup = frame->GetWebClient().CreatePopupMenu(*this);
-      }
-    }
-    if (!_popup)
-    {
-      return;
-    }
-    {
-      css::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
-                                                           true);
-      _popupIsVisible = true;
-    }
-
-    // Compute the top left taking transforms into account, but use the actual width of the element to size
-    // the popup.
-    PointF absTopLeft = LocalToAbsolute(PointF(), {MapCoordinatesMode::UseTransforms});
-    RectI absBounds = AbsoluteBoundingBoxRectIgnoringTransforms();
-    absBounds.SetLocation(RoundedPointI(absTopLeft));
-    auto &select = SelectElement();
-    // May destroy `this`.
-    RefPtr<PopupMenu> popup = _popup;
-    popup->Show(absBounds, View().FrameView(), select.OptionToListIndex(select.SelectedIndex()));
-  }
-
-  void RenderMenuList::HidePopup() noexcept
-  {
-    if (_popup)
-    {
-      _popup->Hide();
-    }
-  }
-
-  void RenderMenuList::ValueChanged(uint32 listIndex, bool fireOnChange) noexcept
-  {
-    // Check to ensure a page navigation has not occurred while the popup was up.
-    auto *frame = GetDocument().Frame();
-    if (!frame || frame->Document() != &GetDocument())
-    {
-      return;
-    }
-
-    auto &select = SelectElement();
-    select.OptionSelectedByUser(select.ListToOptionIndex(static_cast<int32>(listIndex)), fireOnChange);
-  }
-
   void RenderMenuList::DidSetSelectedIndex(int32 listIndex) noexcept
   {
     DidUpdateActiveOption(SelectElement().ListToOptionIndex(listIndex));
@@ -461,248 +389,5 @@ namespace krys::web
       return;
     }
     cache->OnSelectedOptionChanged(*this, optionIndex);
-  }
-
-  utf8_string RenderMenuList::ItemText(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      return {};
-    }
-
-    utf8_string itemString;
-    auto &element = *listItems[listIndex];
-    if (auto *optGroup = DynamicDowncast<HTMLOptGroupElement>(element))
-    {
-      itemString = optGroup->GroupLabelText();
-    }
-    else if (auto *option = DynamicDowncast<HTMLOptionElement>(element))
-    {
-      itemString = option->TextIndentedToRespectGroupLabel();
-    }
-
-    return ApplyTextTransform(Style(), krys::move(itemString));
-  }
-
-  utf8_string RenderMenuList::ItemAccessibilityText(uint32 listIndex) const noexcept
-  {
-    // Allow the accessible name be changed if necessary.
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      return {};
-    }
-    return listItems[listIndex]->GetAttribute(u8"aria-label").value_or(DOMString());
-  }
-
-  utf8_string RenderMenuList::ItemToolTip(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      return {};
-    }
-    return listItems[listIndex]->Title();
-  }
-
-  bool RenderMenuList::ItemIsEnabled(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      return false;
-    }
-
-    auto *element = listItems[listIndex].get();
-    if (!Is<HTMLOptionElement>(*element))
-    {
-      return false;
-    }
-
-    bool groupEnabled = true;
-    if (auto *parentElement = element->ParentElement())
-    {
-      if (Is<HTMLOptGroupElement>(*parentElement))
-      {
-        groupEnabled = !Downcast<HTMLOptGroupElement>(*parentElement).IsDisabledFormControl();
-      }
-    }
-    if (!groupEnabled)
-    {
-      return false;
-    }
-
-    return !element->IsDisabledFormControl();
-  }
-
-  PopupMenuStyle RenderMenuList::ItemStyle(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      // If we are making an out of bounds access, then we want to use the style of a different option element
-      // (index 0). However, if there isn't an option element before at index 0, we fall back to the menu's
-      // style.
-      if (!listIndex)
-      {
-        return MenuStyle();
-      }
-
-      // Try to retrieve the style of an option element we know exists (index 0).
-      listIndex = 0;
-    }
-
-    auto *element = listItems[listIndex].get();
-
-    Colour itemBackgroundColor;
-    bool itemHasCustomBackgroundColor = false;
-    GetItemBackgroundColor(listIndex, itemBackgroundColor, itemHasCustomBackgroundColor);
-
-    auto *style = element->ComputedStyle();
-    if (!style)
-    {
-      return MenuStyle();
-    }
-
-    return PopupMenuStyle(style->ColorResolvingCurrentColor(css::PropertyId::Color), itemBackgroundColor,
-                          style->GetFontCascade(), element->GetAttribute(u8"lang").value_or(DOMString()),
-                          style->Visibility() == css::computed::Visibility::Visible,
-                          style->Display() == css::computed::Display::None, true,
-                          style->GetWritingMode().BidiDirection(), IsOverride(style->UnicodeBidi()),
-                          itemHasCustomBackgroundColor
-                            ? PopupMenuStyle::BackgroundColorType::CustomBackgroundColor
-                            : PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor);
-  }
-
-  void RenderMenuList::GetItemBackgroundColor(uint32 listIndex, Colour &itemBackgroundColor,
-                                              bool &itemHasCustomBackgroundColor) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      itemBackgroundColor = Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-      itemHasCustomBackgroundColor = false;
-      return;
-    }
-
-    auto *element = listItems[listIndex].get();
-
-    Colour backgroundColor;
-    if (auto *style = element->ComputedStyle())
-    {
-      backgroundColor = style->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
-    }
-
-    itemHasCustomBackgroundColor = backgroundColor.IsValid() && backgroundColor.IsVisible();
-    // If the item has an opaque background color, return that.
-    if (backgroundColor.IsOpaque())
-    {
-      itemBackgroundColor = backgroundColor;
-      return;
-    }
-
-    // Otherwise, the item's background is overlayed on top of the menu background.
-    backgroundColor =
-      BlendSourceOver(Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), backgroundColor);
-    if (backgroundColor.IsOpaque())
-    {
-      itemBackgroundColor = backgroundColor;
-      return;
-    }
-
-    // If the menu background is not opaque, then add an opaque white background behind.
-    itemBackgroundColor = BlendSourceOver(Colour::white, backgroundColor);
-  }
-
-  PopupMenuStyle RenderMenuList::MenuStyle() const noexcept
-  {
-    auto &styleToUse = _innerBlock ? _innerBlock->Style() : Style();
-    auto absBounds = AbsoluteBoundingBoxRectIgnoringTransforms();
-    return PopupMenuStyle(
-      styleToUse.ColorResolvingCurrentColor(css::PropertyId::Color),
-      styleToUse.ColorResolvingCurrentColor(css::PropertyId::BackgroundColor), styleToUse.GetFontCascade(),
-      {}, css::used::Visibility(styleToUse) == css::computed::Visibility::Visible,
-      styleToUse.Display() == css::computed::Display::None,
-      css::computed::IsNativeAppearance(Style().UsedAppearance())
-        && Style().UsedAppearance() == css::computed::Appearance::Menulist,
-      Style().GetWritingMode().BidiDirection(), IsOverride(Style().UnicodeBidi()),
-      PopupMenuStyle::BackgroundColorType::DefaultBackgroundColor, PopupMenuStyle::PopupMenuType::SelectPopup,
-      RenderTheme::Singleton().PopupMenuSize(styleToUse, absBounds));
-  }
-
-  LayoutUnit RenderMenuList::ClientPaddingLeft() const noexcept
-  {
-    if ((Style().UsedAppearance() == css::computed::Appearance::Menulist
-         || Style().UsedAppearance() == css::computed::Appearance::MenulistButton)
-        && GetWritingMode().IsBidiRTL())
-    {
-      // For these appearance values, the theme applies padding to leave room for the drop-down button. But
-      // leaving room for the button inside the popup menu itself looks strange, so we return a small default
-      // padding to avoid having a large empty space appear on the side of the popup menu.
-      return LayoutUnit(EndOfLinePadding);
-    }
-
-    // If the appearance isn't a menu list, then the select is styled (non-native), so we want to return the
-    // user specified padding.
-    return PaddingLeft() + _innerBlock->PaddingLeft();
-  }
-
-  LayoutUnit RenderMenuList::ClientPaddingRight() const noexcept
-  {
-    if ((Style().UsedAppearance() == css::computed::Appearance::Menulist
-         || Style().UsedAppearance() == css::computed::Appearance::MenulistButton)
-        && Style().GetWritingMode().IsBidiLTR())
-    {
-      return LayoutUnit(EndOfLinePadding);
-    }
-
-    return PaddingRight() + _innerBlock->PaddingRight();
-  }
-
-  int32 RenderMenuList::ListSize() const noexcept
-  {
-    return static_cast<int32>(SelectElement().ListItems().size());
-  }
-
-  int32 RenderMenuList::SelectedIndex() const noexcept
-  {
-    auto &select = SelectElement();
-    return select.OptionToListIndex(select.SelectedIndex());
-  }
-
-  void RenderMenuList::PopupDidHide() noexcept
-  {
-    css::PseudoClassChangeInvalidation styleInvalidation(SelectElement(), css::SelectorPseudoClass::Open,
-                                                         false);
-    _popupIsVisible = false;
-  }
-
-  bool RenderMenuList::ItemIsSeparator(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    return listIndex < listItems.size() && Is<HTMLHRElement>(*listItems[listIndex]);
-  }
-
-  bool RenderMenuList::ItemIsLabel(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    return listIndex < listItems.size() && Is<HTMLOptGroupElement>(*listItems[listIndex]);
-  }
-
-  bool RenderMenuList::ItemIsSelected(uint32 listIndex) const noexcept
-  {
-    auto &listItems = SelectElement().ListItems();
-    if (listIndex >= listItems.size())
-    {
-      return false;
-    }
-    auto *option = DynamicDowncast<HTMLOptionElement>(listItems[listIndex].get());
-    return option && option->Selected();
-  }
-
-  void RenderMenuList::SetTextFromItem(uint32 listIndex) noexcept
-  {
-    SetTextFromOption(SelectElement().ListToOptionIndex(static_cast<int32>(listIndex)));
   }
 }

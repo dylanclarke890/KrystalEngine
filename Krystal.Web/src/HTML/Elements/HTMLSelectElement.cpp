@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -14,6 +16,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Collections/HTMLOptionsCollection.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
@@ -28,6 +31,7 @@
 #include "Krystal.Web/HTML/Forms/Autofill.hpp"
 #include "Krystal.Web/HTML/Forms/DOMFormData.hpp"
 #include "Krystal.Web/HTML/Forms/FormControlAlgorithms.hpp"
+#include "Krystal.Web/HTML/Forms/SelectPopup.hpp"
 #include "Krystal.Web/HTML/Interaction/PopoverData.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
@@ -102,6 +106,8 @@ namespace krys::web
       : HTMLFormControlElement(document, html::HTMLElementInterface::Select), _typeAhead(this)
   {
   }
+
+  HTMLSelectElement::~HTMLSelectElement() noexcept = default;
 
   namespace
   {
@@ -671,7 +677,7 @@ namespace krys::web
     for (auto &item : ListItems())
     {
       if (auto *option = DynamicDowncast<HTMLOptionElement>(item.get());
-          option && !option->IsDisabledFormControl() && option->Renderer())
+          option && !option->IsDisabledFormControl() && RenderedStyleOf(*option))
       {
         options.push_back(option);
       }
@@ -838,11 +844,52 @@ namespace krys::web
 
   void HTMLSelectElement::ShowPopup() noexcept
   {
-    if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
+    if (!layout::MenuListOf(this) || !RenderedStyleOf(*this))
     {
-      // ShowPopup() may run script and cause the renderer to get destroyed.
-      renderMenuList->ShowPopup();
+      return;
     }
+    if (!_popup)
+    {
+      _popup = CreateUnique<html::SelectPopup>(*this);
+    }
+    _popup->Show();
+  }
+
+  void HTMLSelectElement::HidePopup() noexcept
+  {
+    if (_popup)
+    {
+      _popup->Hide();
+    }
+  }
+
+  bool HTMLSelectElement::IsPopupVisible() const noexcept
+  {
+    return _popup && _popup->IsVisible();
+  }
+
+  void HTMLSelectElement::PopupItemsChanged() noexcept
+  {
+    if (_popup)
+    {
+      _popup->ItemsChanged();
+    }
+  }
+
+  void HTMLSelectElement::DiscardPopup() noexcept
+  {
+    _popup = nullptr;
+  }
+
+  int32 HTMLSelectElement::VisibleRowCount() const noexcept
+  {
+    constexpr int32 defaultCount = 4;
+    const auto *style = RenderedStyleOf(*this);
+    if (style && style->FieldSizing() == css::computed::FieldSizing::Content)
+    {
+      return static_cast<int32>(ListItems().size());
+    }
+    return _size ? static_cast<int32>(_size) : defaultCount;
   }
 
   const List<WeakPtr<HTMLElement>> &HTMLSelectElement::ListItems() const noexcept
@@ -1384,13 +1431,8 @@ namespace krys::web
   {
     auto &items = ListItems();
 
-    // Can't use _size because the renderer forces a minimum size.
-    int32 pageSize = 0;
-    if (auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer()))
-    {
-      // -1 so we still show context.
-      pageSize = static_cast<int32>(renderListBox->Size()) - 1;
-    }
+    // One row less than it shows, so one stays in view.
+    int32 pageSize = layout::ListBoxOf(this) && RenderedStyleOf(*this) ? VisibleRowCount() - 1 : 0;
 
     // One page away, but not outside valid bounds. If there is a valid option item one page away, the index
     // is chosen. If there is no exact one page away valid option, returns startIndex or the most far index.
@@ -1403,7 +1445,7 @@ namespace krys::web
   void HTMLSelectElement::SelectAll() noexcept
   {
     krys_debug_assert(!UsesMenuList());
-    if (!Renderer() || !_multiple)
+    if (!RenderedStyleOf(*this) || !_multiple)
     {
       return;
     }
@@ -1911,7 +1953,7 @@ namespace krys::web
         NodeDocument().UpdateStyleIfNeeded();
         // Calling Focus() may cause us to lose our renderer. Return true so that our caller doesn't process
         // the event further, but don't set the event as handled.
-        if (!UsesMenuList() || !Renderer())
+        if (!UsesMenuList() || !RenderedStyleOf(*this))
         {
           return true;
         }
@@ -2041,7 +2083,7 @@ namespace krys::web
           NodeDocument().UpdateStyleIfNeeded();
 
           // Focusing may have removed the renderer, or made it a list box.
-          if (!UsesMenuList() || !Renderer())
+          if (!UsesMenuList() || !RenderedStyleOf(*this))
           {
             return;
           }
@@ -2062,7 +2104,7 @@ namespace krys::web
           NodeDocument().UpdateStyleIfNeeded();
 
           // Focusing may have removed the renderer, or made it a list box.
-          if (!UsesMenuList() || !Renderer())
+          if (!UsesMenuList() || !RenderedStyleOf(*this))
           {
             return;
           }
@@ -2097,7 +2139,7 @@ namespace krys::web
       Focus();
       NodeDocument().UpdateStyleIfNeeded();
 
-      if (UsesMenuList() && Renderer())
+      if (UsesMenuList() && RenderedStyleOf(*this))
       {
         // Save the selection so it can be compared to the new selection when we call onChange during
         // SelectOption, which gets called from the menu list when the user makes a selection from the menu.
@@ -2109,10 +2151,9 @@ namespace krys::web
 
     if (event.Type() == event_names::Blur && !Focused())
     {
-      auto &menuList = Downcast<RenderMenuList>(*Renderer());
-      if (menuList.PopupIsVisible())
+      if (IsPopupVisible())
       {
-        menuList.HidePopup();
+        HidePopup();
       }
     }
   }
@@ -2203,7 +2244,7 @@ namespace krys::web
 
       // Calling Focus() may remove or change our renderer, in which case we don't want to handle the event
       // further.
-      if (!Is<RenderListBox>(Renderer()))
+      if (!layout::ListBoxOf(this) || !RenderedStyleOf(*this))
       {
         return;
       }
@@ -2227,8 +2268,11 @@ namespace krys::web
     }
     else if (event.Type() == event_names::MouseMove && mouseEvent)
     {
-      auto &renderListBox = Downcast<RenderListBox>(*Renderer());
-      if (renderListBox.CanBeScrolledAndHasScrollableArea())
+      auto *view = NodeDocument().View();
+      const auto *scroller = view ? view->ScrollerOf(*this) : nullptr;
+      const auto *renderListBox = scroller ? nullptr : DynamicDowncast<RenderListBox>(Renderer());
+      if (scroller ? scroller->CanAutoscroll()
+                   : renderListBox && renderListBox->CanBeScrolledAndHasScrollableArea())
       {
         return;
       }
@@ -2287,9 +2331,9 @@ namespace krys::web
         return;
       }
 
-      auto *renderer = Renderer();
-      bool isHorizontalWritingMode = renderer ? renderer->GetWritingMode().IsHorizontal() : true;
-      bool isBlockFlipped = renderer ? renderer->GetWritingMode().IsBlockFlipped() : false;
+      const auto *style = RenderedStyleOf(*this);
+      bool isHorizontalWritingMode = !style || style->GetWritingMode().IsHorizontal();
+      bool isBlockFlipped = style && style->GetWritingMode().IsBlockFlipped();
 
       DOMStringView nextKey = isHorizontalWritingMode ? u8"ArrowDown" : u8"ArrowRight";
       DOMStringView previousKey = isHorizontalWritingMode ? u8"ArrowUp" : u8"ArrowLeft";
@@ -2455,7 +2499,7 @@ namespace krys::web
 
   void HTMLSelectElement::DefaultEventHandler(Event &event) noexcept
   {
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
       return;
     }

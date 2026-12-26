@@ -134,7 +134,7 @@ layer at (0,0) size 400x23
     REQUIRE(client.Popup);
     auto &popup = *client.Popup;
     CHECK(popup.Visible);
-    CHECK(menuList.PopupIsVisible());
+    CHECK(select.IsPopupVisible());
     CHECK(popup.ShownIndex == 0);
     CHECK(popup.ShownAt == RectI(0, 0, menuList.Width().ToInt(), menuList.Height().ToInt()));
     (void)handler.HandleMouseReleaseEvent(DragMouseEvent(PlatformEvent::Type::MouseReleased, {5, 5}));
@@ -157,15 +157,15 @@ layer at (0,0) size 400x23
     CHECK(menuList.Text() == u8"Cherry");
     CHECK(inputs->Count == 1);
     CHECK(changes->Count == 1);
-    CHECK_FALSE(menuList.PopupIsVisible());
+    CHECK_FALSE(select.IsPopupVisible());
 
     // Space shows the popup too; losing the focus hides it.
     CHECK(fixture.Document->FocusedElement() == &select);
     (void)fixture.Frame->GetEventHandler().KeyEvent(PlatformKeyboardEvent(
       PlatformEvent::Type::Char, u8" ", u8" ", u8" ", u8"Space", ' ', false, false, false, {}, {}));
-    CHECK(menuList.PopupIsVisible());
+    CHECK(select.IsPopupVisible());
     select.Blur();
-    CHECK_FALSE(menuList.PopupIsVisible());
+    CHECK_FALSE(select.IsPopupVisible());
 
     // The arrow keys change the selection without the popup.
     CHECK_FALSE(PressKey(fixture, u8"ArrowUp", vk::Up));

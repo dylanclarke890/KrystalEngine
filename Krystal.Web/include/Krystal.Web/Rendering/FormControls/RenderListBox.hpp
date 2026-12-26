@@ -191,8 +191,6 @@ namespace krys::web
 
     void PanScroll(const PointI &source, const PointI &mousePosition) noexcept override;
 
-    void StopAutoscroll() noexcept override;
-
     KRYS_NODISCARD int32 VerticalScrollbarWidth() const noexcept override;
 
     KRYS_NODISCARD int32 HorizontalScrollbarHeight() const noexcept override;

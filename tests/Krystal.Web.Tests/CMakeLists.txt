@@ -682,6 +682,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/HTML/Forms/Autofill.cpp
   tests/Page/BoxLayoutSettingListener.cpp
   tests/HTML/Forms/FormListedElement.cpp
+  tests/HTML/Forms/SelectPopup.cpp
   tests/HTML/Forms/InputTypes/BaseDateAndTimeInputType.cpp
   tests/HTML/Forms/InputTypes/ColorInputType.cpp
   tests/HTML/Forms/InputTypes/FileInputType.cpp

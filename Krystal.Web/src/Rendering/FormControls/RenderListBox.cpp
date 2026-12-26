@@ -892,16 +892,6 @@ namespace krys::web
     }
   }
 
-  void RenderListBox::StopAutoscroll() noexcept
-  {
-    if (SelectElement().IsDisabledFormControl())
-    {
-      return;
-    }
-
-    SelectElement().ListBoxOnChange();
-  }
-
   bool RenderListBox::ScrollToRevealElementAtListIndex(int32 index, ScrollIsAnimated animated) noexcept
   {
     // Judged by where a smooth scroll is going, so keys pressed in quick succession go on from there.

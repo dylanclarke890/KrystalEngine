@@ -3298,6 +3298,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/HTML/Forms/InputTypes/UrlInputType.hpp
   include/Krystal.Web/HTML/Forms/InputTypes/WeekInputType.hpp
   include/Krystal.Web/HTML/Forms/RadioButtonGroups.hpp
+  include/Krystal.Web/HTML/Forms/SelectPopup.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DataListButtonElement.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeEditElement.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeFieldElement.hpp
@@ -3520,6 +3521,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/HTML/Forms/InputTypes/UrlInputType.cpp
   src/HTML/Forms/InputTypes/WeekInputType.cpp
   src/HTML/Forms/RadioButtonGroups.cpp
+  src/HTML/Forms/SelectPopup.cpp
   src/HTML/Forms/ShadowControlParts/DataListButtonElement.cpp
   src/HTML/Forms/ShadowControlParts/DateTimeEditElement.cpp
   src/HTML/Forms/ShadowControlParts/DateTimeFieldElement.cpp

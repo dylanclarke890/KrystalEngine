@@ -27,8 +27,6 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
-#include "Krystal.Web/Platform/Choosers/PopupMenu.hpp"
-#include "Krystal.Web/Platform/Choosers/PopupMenuClient.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 
 namespace krys::web
@@ -36,9 +34,9 @@ namespace krys::web
   class HTMLSelectElement;
   class RenderText;
 
-  /// @brief The renderer of a select drawn as a drop-down: the selected option's text in an anonymous block,
-  /// with a popup menu of the options.
-  class RenderMenuList final : public RenderFlexibleBox, private PopupMenuClient
+  /// @brief The renderer of a select drawn as a drop-down: the selected option's text in an anonymous block.
+  /// `html::SelectPopup` is its menu.
+  class RenderMenuList final : public RenderFlexibleBox
   {
     KRYS_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderMenuList);
 
@@ -53,24 +51,12 @@ namespace krys::web
 
     UniquePtr<css::ComputedStyle> _optionStyle;
 
-    RefPtr<PopupMenu> _popup;
-    bool _popupIsVisible {false};
-
   public:
     RenderMenuList(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept;
 
     ~RenderMenuList() noexcept override;
 
     KRYS_NODISCARD HTMLSelectElement &SelectElement() const noexcept;
-
-    KRYS_NODISCARD bool PopupIsVisible() const noexcept
-    {
-      return _popupIsVisible;
-    }
-
-    void ShowPopup() noexcept;
-
-    void HidePopup() noexcept;
 
     void SetOptionsChanged(bool changed) noexcept
     {
@@ -124,42 +110,6 @@ namespace krys::web
 
     void StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept override;
 
-#pragma region PopupMenuClient
-
-    void ValueChanged(uint32 listIndex, bool fireOnChange = true) noexcept override;
-
-    KRYS_NODISCARD utf8_string ItemText(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD utf8_string ItemToolTip(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD utf8_string ItemAccessibilityText(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD bool ItemIsEnabled(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD PopupMenuStyle ItemStyle(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD PopupMenuStyle MenuStyle() const noexcept override;
-
-    KRYS_NODISCARD LayoutUnit ClientPaddingLeft() const noexcept override;
-
-    KRYS_NODISCARD LayoutUnit ClientPaddingRight() const noexcept override;
-
-    KRYS_NODISCARD int32 ListSize() const noexcept override;
-
-    KRYS_NODISCARD int32 SelectedIndex() const noexcept override;
-
-    void PopupDidHide() noexcept override;
-
-    KRYS_NODISCARD bool ItemIsSeparator(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD bool ItemIsLabel(uint32 listIndex) const noexcept override;
-
-    KRYS_NODISCARD bool ItemIsSelected(uint32 listIndex) const noexcept override;
-
-    void SetTextFromItem(uint32 listIndex) noexcept override;
-
-#pragma endregion
-
     KRYS_NODISCARD bool HasLineIfEmpty() const noexcept override
     {
       return true;
@@ -170,9 +120,6 @@ namespace krys::web
       // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
       return RenderBlock::FirstLineBaseline();
     }
-
-    void GetItemBackgroundColor(uint32 listIndex, Colour &itemBackgroundColor,
-                                bool &itemHasCustomBackgroundColor) const noexcept;
 
     void AdjustInnerStyle() noexcept;
 
