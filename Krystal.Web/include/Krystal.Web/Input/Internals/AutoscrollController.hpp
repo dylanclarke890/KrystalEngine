@@ -79,7 +79,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool PanScrollInProgress() const noexcept;
 
-    void StartAutoscrollForSelection(RenderObject *renderer) noexcept;
+    void StartAutoscrollForSelection(Node &from) noexcept;
 
     /// @brief Finds the box to autoscroll again after a scroll passed on to an enclosing box: the nearest one
     /// that can autoscroll from what's under the pan's start (or the box itself, for other autoscrolls).

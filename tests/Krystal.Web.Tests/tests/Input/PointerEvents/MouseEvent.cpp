@@ -1,11 +1,19 @@
 ﻿#include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
+#include <cmath>
+#include <format>
+#include <string>
 
 namespace krys::web::pointer_events::tests
 {
@@ -192,5 +200,56 @@ namespace krys::web::pointer_events::tests
     // Chrome: 10, 15, the point in the scaled box's own coordinates; the specification ignores transforms.
     CHECK(recorder->OffsetX == 10);
     CHECK(recorder->OffsetY == 15);
+  }
+
+  TEST_CASE("MouseEvent: offsets are the same from the box layout",
+            "[DOM][MouseEvent][cssom-view:dom-mouseevent-offsetx]")
+  {
+    web::tests::PaintFixture fixture {
+      u8"<!DOCTYPE html><style>body{margin:0;font:16px/20px 'Liberation Sans'}p{margin:0}</style>"
+      u8"<div style=padding:10px>one <span id=inline style='border:3px solid;padding:2px'>two</span></div>"
+      u8"<div id=block style='border:5px solid;margin:10px;padding:4px'>block</div>"
+      u8"<div style=position:relative;left:20px;top:5px><p id=inRelative>in relative</p></div>"
+      u8"<div id=scroller style='height:40px;width:100px;overflow:auto;border:2px solid'>"
+      u8"<p>x<p>x<p id=inScroller>y<p>x<p>x</div>"
+      u8"<div style=opacity:.5><p id=inOpacity>o</p></div>"
+      u8"<div style='transform:translate(30px,10px);width:50px'><p id=inTransform>t</p></div>"
+      u8"<table style=border-spacing:3px><tr><td id=cell style='border:2px solid;padding:3px'>cell</table>"
+      u8"<svg id=svg width=100 height=60 style='border:4px solid;display:block'><g transform=translate(10,5)>"
+      u8"<rect id=rect x=5 y=5 width=20 height=20 /></g></svg><div style=height:900px></div>"};
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    (void)document.UpdateLayout();
+    fixture.ById(u8"scroller").SetScrollTop(25);
+    document.View()->SetScrollPosition({0, 30});
+    auto measure = [&](utf8_stringview id, bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)document.UpdateLayout();
+      auto &element = fixture.ById(id);
+      REQUIRE((painting::PlacementOf(element) != nullptr) == usesBoxLayout);
+      auto box = element.GetBoundingClientRect();
+      Ref<OffsetRecorder> recorder = CreateRef<OffsetRecorder>();
+      element.AddEventListener(u8"mousedown", recorder, false);
+      auto at = PointD(std::floor(box->X()) + 7, std::floor(box->Y()) + 9);
+      PlatformMouseEvent platform(at, at, MouseButton::Left, PlatformEvent::Type::MousePressed, 1, {},
+                                  MonotonicTime::Now(), 1, PointD());
+      (void)element.DispatchMouseEvent(platform, u8"mousedown", 1);
+      return std::format("offset {:.0f} {:.0f} layer {} {}", recorder->OffsetX, recorder->OffsetY,
+                         recorder->LayerX, recorder->LayerY);
+    };
+    for (const auto *id : {u8"block", u8"inRelative", u8"inOpacity", u8"inTransform", u8"cell", u8"svg"})
+    {
+      INFO(std::string(id, id + std::char_traits<char8>::length(id)));
+      auto expected = measure(id, false);
+      CHECK(measure(id, true) == expected);
+    }
+    // A scroll container's layer isn't one to measure from, as in Chrome, though the render tree does.
+    CHECK(measure(u8"inScroller", true) == "offset 7 9 layer 9 144");
+    // From its own padding edge, where the render tree measures from its containing block.
+    CHECK(measure(u8"inline", true).starts_with("offset 4 6 "));
+    // As in Chrome: from the <svg>'s padding edge, 15 and 10 from the shape.
+    CHECK(measure(u8"rect", true).starts_with("offset 22 19 "));
   }
 }

@@ -167,7 +167,14 @@ namespace krys::web::painting
           {
             _result->SetInnerNonSharedNode(node);
           }
-          _result->SetPseudoElementIdentifier(box.Style().GetPseudoElementIdentifier());
+          // What a pseudo-element's content generates has boxes with no node, in the pseudo-element's.
+          const auto *styled = &box;
+          while (!styled->Style().GetPseudoElementIdentifier() && !_scope.Tree->GeneratingNode(*styled)
+                 && styled->HasParent())
+          {
+            styled = &styled->Parent();
+          }
+          _result->SetPseudoElementIdentifier(styled->Style().GetPseudoElementIdentifier());
           _result->SetLocalPoint(localPoint);
         }
         _depth = Depth();

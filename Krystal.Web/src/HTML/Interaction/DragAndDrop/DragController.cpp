@@ -40,6 +40,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
@@ -57,6 +58,7 @@
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
@@ -245,6 +247,11 @@ namespace krys::web
 
     KRYS_NODISCARD CachedImage *GetCachedImage(Element &element) noexcept
     {
+      if (painting::PlacementOf(element))
+      {
+        const auto *image = DynamicDowncast<HTMLImageElement>(element);
+        return image && IsRenderedAsImage(element) ? image->GetCachedImage() : nullptr;
+      }
       auto *renderImage = DynamicDowncast<RenderImage>(element.Renderer());
       return renderImage ? renderImage->GetCachedImage() : nullptr;
     }
@@ -280,16 +287,15 @@ namespace krys::web
       return PointI(dragOrigin.X() - dragImageOffset.X(), dragOrigin.Y() + yOffset);
     }
 
-    /// @brief Where @p element is in the root view: its renderer's bounding box, in window coordinates.
+    /// @brief Where @p element is in the root view: its bounding box, in window coordinates.
     KRYS_NODISCARD RectI BoundsInRootViewSpace(Element &element) noexcept
     {
       auto *view = element.NodeDocument().View();
-      auto *renderer = element.Renderer();
-      if (!view || !renderer)
+      if (!view || !RenderedStyleOf(element))
       {
         return {};
       }
-      return view->ContentsToWindow(renderer->AbsoluteBoundingBoxRect());
+      return view->ContentsToWindow(EnclosingRectI(RenderedBoundsInDocument(element)));
     }
 
     KRYS_NODISCARD PointI DragLocForSelectionDrag(Frame &src) noexcept
@@ -685,7 +691,7 @@ namespace krys::web
     {
       // fileInput should be the element we hit tested for, unless it was made
       // display:none in a drop event handler.
-      krys_debug_assert(fileInput.get() == element.get() || !fileInput->Renderer());
+      krys_debug_assert(fileInput.get() == element.get() || !RenderedStyleOf(*fileInput));
       if (fileInput->IsDisabledFormControl())
       {
         return false;
@@ -895,13 +901,13 @@ namespace krys::web
     for (auto *element = startElement; element;
          element = dom::TreeTraversal::ParentOrShadowHostElement(*element))
     {
-      auto *renderer = element->Renderer();
-      if (!renderer)
+      const auto *style = RenderedStyleOf(*element);
+      if (!style)
       {
         continue;
       }
 
-      css::computed::UserDrag dragMode = renderer->Style().UserDrag();
+      css::computed::UserDrag dragMode = style->UserDrag();
       if (_dragSourceAction.contains(DragSourceAction::DHTML) && dragMode == css::computed::UserDrag::Element)
       {
         state.Type = DragSourceAction::DHTML;
@@ -1186,13 +1192,13 @@ namespace krys::web
     DragImage dragImage;
     PointI scaledOrigin;
 
-    auto *renderer = element.Renderer();
-    if (!renderer)
+    const auto *style = RenderedStyleOf(element);
+    if (!style)
     {
       return;
     }
 
-    auto orientation = renderer->GetImageOrientation();
+    auto orientation = css::ToPlatform<css::computed::ImageOrientation> {}(style->ImageOrientation());
     float deviceScaleFactor = element.NodeDocument().DeviceScaleFactor();
 
     auto *image = GetImage(element);

@@ -257,21 +257,17 @@ namespace krys::web
     frame.GetEventHandler().SetCurrentMouseCursor(Cursor(type));
   }
 
-  void AutoscrollController::StartAutoscrollForSelection(RenderObject *renderer) noexcept
+  void AutoscrollController::StartAutoscrollForSelection(Node &from) noexcept
   {
     // We don't want to trigger the autoscroll or the panScroll if it's already active
     if (_autoscrollTimer.IsActive())
     {
       return;
     }
-    Node *node = nullptr;
-    for (; renderer && !node; renderer = renderer->Parent())
-    {
-      node = renderer->GetNode();
-    }
+    auto *node = &from;
     auto *target = FindAutoscrollTarget(node);
     // A list box selects as the mouse moves, with or without anything to scroll.
-    if (!target && node && Is<HTMLSelectElement>(*node))
+    if (!target && Is<HTMLSelectElement>(*node))
     {
       target = node;
     }
