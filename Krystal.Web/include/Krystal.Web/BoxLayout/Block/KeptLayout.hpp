@@ -5,6 +5,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
+#include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
@@ -75,6 +76,18 @@ namespace krys::web::layout
 
     /// @brief How narrow and how wide the item's content can be.
     Maybe<IntrinsicWidths> ContentWidths;
+
+    /// @brief How narrow and how wide a table's cell asks its column to be, within the limits it's given, and
+    /// the width it's given.
+    struct CellWidths
+    {
+      IntrinsicWidths Content;
+      LayoutUnit BorderAndPadding;
+      TableCellWidth Specified;
+    };
+
+    /// @brief What a cell with anything in it asks for, where that's up to it alone.
+    Maybe<CellWidths> AskedCellWidths;
 
     /// @brief The item's edges in a containing block so wide, in a flow with that writing mode.
     struct ItemEdges

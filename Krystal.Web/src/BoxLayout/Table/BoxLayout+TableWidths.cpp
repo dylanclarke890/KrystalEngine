@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
@@ -125,6 +126,9 @@ namespace krys::web::layout
       }
     }
 
+    // With no columns' widths to take or borders to share, what a cell asks for is up to it alone.
+    const auto cellsAskAlone = !collapsed && grid.Columns.empty() && style.GetWritingMode().IsHorizontal()
+                               && !_tree.GetDocument().InQuirksMode();
     for (size_t group = 0; group < grid.RowGroups.size(); ++group)
     {
       const auto &rowGroup = grid.RowGroups[group];
@@ -133,52 +137,70 @@ namespace krys::web::layout
         const auto &cell = rowGroup.Cells[index];
         const auto &cellStyle = cell.Box->Style();
         auto &column = widths.Columns[cell.Column];
-        auto edges = TableCellBoxEdges(*cell.Box, 0_lu, collapsed, group, index);
-        // A cell's scrollbars widen its column, as the render tree has it, rather than take room from a
-        // width it's given.
-        edges.Scrollbar = ScrollbarSpace(*cell.Box);
-        const auto &cellPadding = edges.Padding;
-        auto hasPadding = cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
-        if (cell.Box->FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
-            || css::computed::HasBackground(cellStyle))
+        auto content = IntrinsicWidths {};
+        auto borderAndPadding = 0_lu;
+        auto width = TableCellWidth {};
+        const auto *kept = cellsAskAlone && cell.Box->FirstChild() ? cell.Box->ExistingKeptLayout() : nullptr;
+        if (kept && kept->AskedCellWidths)
         {
           column.EmptyCellsOnly = false;
+          content = kept->AskedCellWidths->Content;
+          borderAndPadding = kept->AskedCellWidths->BorderAndPadding;
+          width = kept->AskedCellWidths->Specified;
         }
-        auto content = ContentIntrinsicWidths(*cell.Box);
-        auto borderAndPadding = edges.HorizontalBorderAndPadding();
-        auto width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
-        const auto &ownWidth = BlockLayoutFlowWidth(*cell.Box);
-        // A fixed width is a cell's maximum, if not less than its minimum, as the render tree has it.
-        if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
+        else
         {
-          auto contentWidth = LayoutUnit(width.Value);
-          if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+          auto edges = TableCellBoxEdges(*cell.Box, 0_lu, collapsed, group, index);
+          // A cell's scrollbars widen its column, as the render tree has it, rather than take room from a
+          // width it's given.
+          edges.Scrollbar = ScrollbarSpace(*cell.Box);
+          const auto &cellPadding = edges.Padding;
+          auto hasPadding = cellPadding.Top || cellPadding.Right || cellPadding.Bottom || cellPadding.Left;
+          if (cell.Box->FirstChild() || css::computed::HasBorder(cellStyle) || hasPadding
+              || css::computed::HasBackground(cellStyle))
           {
-            contentWidth = std::max(0_lu, contentWidth - borderAndPadding);
+            column.EmptyCellsOnly = false;
           }
-          if (!ownWidth.IsAuto() && IsNowrapCellInQuirksMode(*cell.Box))
+          content = ContentIntrinsicWidths(*cell.Box);
+          borderAndPadding = edges.HorizontalBorderAndPadding();
+          width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
+          const auto &ownWidth = BlockLayoutFlowWidth(*cell.Box);
+          // A fixed width is a cell's maximum, if not less than its minimum, as the render tree has it.
+          if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
           {
-            content.Minimum = std::max(content.Minimum, contentWidth);
+            auto contentWidth = LayoutUnit(width.Value);
+            if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
+            {
+              contentWidth = std::max(0_lu, contentWidth - borderAndPadding);
+            }
+            if (!ownWidth.IsAuto() && IsNowrapCellInQuirksMode(*cell.Box))
+            {
+              content.Minimum = std::max(content.Minimum, contentWidth);
+            }
+            content.Maximum = std::max(content.Minimum, contentWidth);
           }
-          content.Maximum = std::max(content.Minimum, contentWidth);
-        }
-        else if (ownWidth.IsMinContent())
-        {
-          content.Maximum = content.Minimum;
-        }
-        else if (ownWidth.IsMaxContent())
-        {
-          content.Minimum = content.Maximum;
-        }
-        // Its maximum width limits its minimum too, as in other browsers, so that a cell can be narrower
-        // than its content.
-        content = LimitIntrinsicWidths(
-          *cell.Box, content, BlockLayoutFlowMinWidth(*cell.Box), BlockLayoutFlowMaxWidth(*cell.Box),
-          [&](const auto &size, Maybe<LayoutUnit> basis)
+          else if (ownWidth.IsMinContent())
           {
-            return BlockLayoutSizeLessScrollbars(size, basis, borderAndPadding,
-                                                 edges.Scrollbar.Left + edges.Scrollbar.Right, cellStyle);
-          });
+            content.Maximum = content.Minimum;
+          }
+          else if (ownWidth.IsMaxContent())
+          {
+            content.Minimum = content.Maximum;
+          }
+          // Its maximum width limits its minimum too, as in other browsers, so that a cell can be narrower
+          // than its content.
+          content = LimitIntrinsicWidths(
+            *cell.Box, content, BlockLayoutFlowMinWidth(*cell.Box), BlockLayoutFlowMaxWidth(*cell.Box),
+            [&](const auto &size, Maybe<LayoutUnit> basis)
+            {
+              return BlockLayoutSizeLessScrollbars(size, basis, borderAndPadding,
+                                                   edges.Scrollbar.Left + edges.Scrollbar.Right, cellStyle);
+            });
+          if (cellsAskAlone && cell.Box->FirstChild() && KeepsItsLayout(*cell.Box))
+          {
+            cell.Box->EnsureKeptLayout().AskedCellWidths.emplace(content, borderAndPadding, width);
+          }
+        }
         if (cell.ColSpanAttribute != 1)
         {
           // Spanning cells get their share once the others have theirs, but a cell starting in a column

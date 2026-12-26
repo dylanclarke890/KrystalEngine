@@ -621,6 +621,56 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: what table cells ask of their columns is kept until it's different",
+            "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><body><table id=table><colgroup id=columns></colgroup><tr><td id=cell>one<td>two "
+      u8"words<td id=empty><tr id=row><td>three<td id=sized style='width: 60px'>four<td><tr><td "
+      u8"colspan=2>five of them across<td id=percent style='width: 20%'>six</table>"};
+    const auto keeps = [&](utf8_stringview id)
+    {
+      const auto *kept = Downcast<ElementBox>(*page.BoxOf(id)).ExistingKeptLayout();
+      return kept && kept->AskedCellWidths;
+    };
+    page.Rebuild();
+    const auto change = [&](utf8_stringview id, const char8_t *name, const char8_t *value)
+    {
+      (void)page.ElementOf(id).SetAttribute(name, value);
+      page.Rebuild();
+    };
+    // Its width is up to its column too until there's none.
+    CHECK_FALSE(keeps(u8"sized"));
+    change(u8"columns", u8"style", u8"display: none");
+    CHECK(keeps(u8"sized"));
+    CHECK_FALSE(keeps(u8"empty"));
+    for (const auto *style :
+         {u8"padding: 0 30px", u8"width: 90px", u8"width: 90px; box-sizing: border-box", u8"width: 30%",
+          u8"max-width: 5px", u8"min-width: 80px", u8"font-size: 30px", u8"width: min-content",
+          u8"writing-mode: vertical-rl", u8"padding-bottom: 9px", u8""})
+    {
+      change(u8"cell", u8"style", style);
+      CHECK(keeps(u8"sized"));
+      change(u8"sized", u8"style", style);
+      change(u8"sized", u8"style", u8"width: 60px");
+      change(u8"empty", u8"style", style);
+    }
+    for (const auto *style :
+         {u8"border-collapse: collapse", u8"writing-mode: vertical-rl", u8"direction: rtl",
+          u8"table-layout: fixed; width: 300px", u8"width: 400px", u8"font-size: 20px", u8""})
+    {
+      change(u8"table", u8"style", style);
+      change(u8"cell", u8"style", u8"padding: 4px");
+      change(u8"cell", u8"style", u8"");
+    }
+    // The columns come back, and ask for a width of their own.
+    change(u8"columns", u8"style", u8"width: 120px");
+    CHECK(page.BoxOf(u8"sized"));
+    change(u8"columns", u8"style", u8"display: none");
+    change(u8"cell", u8"colspan", u8"2");
+    change(u8"cell", u8"colspan", u8"1");
+  }
+
   TEST_CASE("BoxTree: blocks with form controls in them stay laid out", "[Layout][BoxTree]")
   {
     ReuseFixture page {
