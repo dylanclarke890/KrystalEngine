@@ -100,18 +100,45 @@ namespace krys::web::painting
     }
 
     /// @brief A rectangle around what the inline boxes and text on @p line of @p fragment, which is at
-    /// @p offset, paint, or those in the inline box @p layer on it, but for those in layers in it.
+    /// @p offset, paint, or those in the inline box @p layer on it, but for those in layers in it. If it's
+    /// given, @p hasLayers is set to true if any are, or anything else on the line is.
     KRYS_NODISCARD LayoutRect FragmentLineInlineBounds(const layout::BoxFragment &fragment,
                                                        const layout::LineFragment &line, LayoutPoint offset,
-                                                       const layout::Box *layer) noexcept
+                                                       const layout::Box *layer,
+                                                       bool *hasLayers = nullptr) noexcept
     {
       auto bounds = LayoutRect {};
+      // What's next to each other on a line is mostly in the same box.
+      const layout::Box *lastParent = nullptr;
+      auto lastIsInLayer = false;
       for (const auto &item : line.Items)
       {
         const auto &itemBox = *item.GeneratingBox;
         auto isText = Is<layout::InlineTextBox>(itemBox);
-        if ((!isText && !itemBox.IsInlineBox()) || (layer && !IsInInlineBox(itemBox, *layer))
-            || OutermostLayerInlineBox(itemBox, *fragment.GeneratingBox, layer))
+        auto isInline = isText || itemBox.IsInlineBox();
+        if ((!isInline && !hasLayers) || (layer && !IsInInlineBox(itemBox, *layer)))
+        {
+          continue;
+        }
+        auto isInLayer = false;
+        if (isText && lastParent == &itemBox.Parent())
+        {
+          isInLayer = lastIsInLayer;
+        }
+        else
+        {
+          isInLayer = OutermostLayerInlineBox(itemBox, *fragment.GeneratingBox, layer) != nullptr;
+          if (isText)
+          {
+            lastParent = &itemBox.Parent();
+            lastIsInLayer = isInLayer;
+          }
+        }
+        if (hasLayers && isInLayer)
+        {
+          *hasLayers = true;
+        }
+        if (!isInline || isInLayer)
         {
           continue;
         }
@@ -291,9 +318,9 @@ namespace krys::web::painting
     /// @brief How far past its own edges what the theme draws of a control, or a marker, may go.
     constexpr auto DrawnPastEdges = 8_lu;
 
-    /// @brief Finds the bounds of @p line of @p fragment, unless there's more than text and inline boxes on
-    /// it.
-    void RecordLinePaintedBounds(const layout::BoxFragment &fragment, layout::LineFragment &line) noexcept
+    /// @brief Finds the bounds of @p line, whose text and inline boxes paint in @p bounds, unless there's
+    /// more than those on it.
+    void RecordLinePaintedBounds(layout::LineFragment &line, LayoutRect bounds) noexcept
     {
       line.PaintedBounds = null;
       if (line.HeldBlock
@@ -307,7 +334,6 @@ namespace krys::web::painting
       {
         return;
       }
-      auto bounds = FragmentLineInlineBounds(fragment, line, {}, nullptr);
       // The selection and highlights fill the line, and carets stand at its ends.
       bounds.Unite(line.LineBoxRect);
       bounds.Unite(line.RootInlineBoxRect);
@@ -316,9 +342,15 @@ namespace krys::web::painting
     }
   }
 
-  void RecordPaintedBounds(layout::BoxFragment &fragment) noexcept
+  void RecordPaintedBounds(layout::BoxFragment &fragment,
+                           const HashSet<const layout::Box *> &restyled) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
+    if (fragment.HasPaintedBounds && !restyled.contains(&box))
+    {
+      return;
+    }
+    fragment.HasPaintedBounds = true;
     const auto &style = box.Style();
     auto flow = LayoutRect {};
     auto isKnown = true;
@@ -339,13 +371,13 @@ namespace krys::web::painting
     };
     for (auto &line : fragment.Lines)
     {
-      RecordLinePaintedBounds(fragment, line);
-      holdsOnlyFlow = holdsOnlyFlow
-                      && std::ranges::all_of(line.Items, [&](const layout::InlineFragment &item)
-                                             { return isInFlow(*item.GeneratingBox); });
+      auto hasLayers = false;
+      const auto inlineBounds = FragmentLineInlineBounds(fragment, line, {}, nullptr, &hasLayers);
+      RecordLinePaintedBounds(line, inlineBounds);
+      holdsOnlyFlow = holdsOnlyFlow && !hasLayers;
       // What makes a line's unknown is among the children too.
       flow.Unite(line.PaintedBounds.value_or(line.LineBoxRect));
-      flow.Unite(FragmentLineInlineBounds(fragment, line, {}, nullptr));
+      flow.Unite(inlineBounds);
     }
     for (const auto &rule : FragmentColumnRules(fragment, {}))
     {
@@ -353,7 +385,7 @@ namespace krys::web::painting
     }
     for (auto &child : fragment.Children)
     {
-      RecordPaintedBounds(child);
+      RecordPaintedBounds(child, restyled);
       const auto &childBox = *child.GeneratingBox;
       holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !IsLayerFragment(child)
                       && isInFlow(childBox)

@@ -156,13 +156,18 @@ namespace krys::web
   bool FrameFragments::Restyle(Document &document) noexcept
   {
     List<Element *> elements;
-    if (!ListElementsToRepaint(document, elements) || !_tree.Restyle(elements))
+    auto restyled = layout::RestyledBoxes {};
+    if (!ListElementsToRepaint(document, elements) || !_tree.Restyle(elements, &restyled))
     {
       return false;
     }
     // Outlines and shadows reach as far as their styles say.
-    painting::RecordPaintedBounds(_root);
-    _placement = nullptr;
+    painting::RecordPaintedBounds(_root, restyled.Boxes);
+    // Fragments that have stuck are copies, with the bounds they had.
+    if (restyled.MayMoveContent || (_placement && _placement->HasStuckFragments()))
+    {
+      _placement = nullptr;
+    }
     _scrollTree = nullptr;
     return true;
   }

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
@@ -18,8 +19,10 @@ namespace krys::web::painting
                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
   /// @brief Finds the `PaintedBounds` of @p fragment, its lines and everything in it, so that painting can
-  /// leave out what doesn't show.
-  void RecordPaintedBounds(layout::BoxFragment &fragment) noexcept;
+  /// leave out what doesn't show. Those that have been found are left as they are, but for the fragments of
+  /// @p restyled: the boxes styled differently since, and those they're in.
+  void RecordPaintedBounds(layout::BoxFragment &fragment,
+                           const HashSet<const layout::Box *> &restyled = {}) noexcept;
 
   /// @brief Whether nothing of @p fragment, whose border box is at @p location, or of what's in it but for
   /// the layers there, is painted in @p visible.

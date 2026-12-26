@@ -169,6 +169,12 @@ namespace krys::web::painting
       return *_root;
     }
 
+    /// @brief Whether some fragments are copies, moved to where they've stuck.
+    KRYS_NODISCARD bool HasStuckFragments() const noexcept
+    {
+      return !_stuck.empty();
+    }
+
     KRYS_NODISCARD const layout::BoxTree &Tree() const noexcept
     {
       return _tree;

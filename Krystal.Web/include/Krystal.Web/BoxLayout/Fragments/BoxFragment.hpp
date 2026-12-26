@@ -411,6 +411,9 @@ namespace krys::web::layout
     /// @brief Whether it's known that nothing in it is a layer, moves along a path or is an `<svg>`, so that
     /// looking for those can leave it out. RecordPaintedBounds() finds that too.
     bool HoldsOnlyFlow {false};
+
+    /// @brief Whether those two have been found, for it and for everything in it.
+    bool HasPaintedBounds {false};
   };
 
   /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a

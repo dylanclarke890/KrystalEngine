@@ -14,10 +14,12 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include <algorithm>
 #include <chrono>
 #include <format>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -174,47 +176,133 @@ namespace krys::boo::tests
   }
 
   // Hidden: run it on its own (`[.layout-benchmark]`), in Release.
-  TEST_CASE("Benchmark: box layout costs", "[UI][.layout-benchmark]")
+  namespace
   {
-    const auto sentence = utf8_string(u8"The quick brown fox jumps over the <b>lazy</b> dog, and then <a "
-                                      u8"href=#>walks</a> all the way home. ");
-    // What painting takes shouldn't grow with what's off screen.
-    for (auto count : {10, 1'000})
+    /// @brief Reports what each part of bringing the page @p body up to date takes after a change to its
+    /// element with the id `changed`: to a colour, and to its height.
+    void ReportChangeCosts(const std::string &name, const utf8_string &body)
     {
-      ReportLayoutCosts(
-        std::format("article, {} paragraphs", count),
-        Repeated(count, [&](int32, const utf8_string &id)
-                 { return u8"<p" + id + u8">" + sentence + sentence + sentence + sentence + u8"</p>"; }));
+      static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+      (void)fonts;
+      View view({1'280, 800});
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+      WaitForCommit(view);
+      WaitForLoad(view);
+      auto &document = view.Document();
+      document.GetSettings().UsesBoxLayout = false;
+      (void)document.UpdateLayout();
+      auto changed = document.GetElementById(u8"changed");
+      REQUIRE(changed);
+      const auto size = web::LayoutSize(1'280, 800);
+
+      using Clock = std::chrono::steady_clock;
+      std::map<std::string, std::vector<double>> costs;
+      auto time = [&](const char *part, const auto &run)
+      {
+        const auto start = Clock::now();
+        run();
+        costs[part].push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+      };
+      auto tree = CreateUnique<web::layout::BoxTree>(web::layout::BoxTree::Build(document));
+      auto root = web::layout::LayoutBoxTree(*tree, size);
+      web::painting::RecordPaintedBounds(root);
+      tree->KeepFragments(root);
+      UniquePtr<web::painting::FragmentPlacement> placement;
+      for (auto pass = 0; pass < 12; ++pass)
+      {
+        document.ClearLayoutMarks();
+        (void)changed->SetAttribute(u8"style", pass % 2 ? u8"color:red" : u8"color:blue");
+        time("1 colour: styles and render tree", [&] { (void)document.UpdateLayout(); });
+        List<web::Element *> elements {changed.get()};
+        auto restyled = web::layout::RestyledBoxes {};
+        time("2 colour: restyle its boxes", [&] { (void)tree->Restyle(elements, &restyled); });
+        time("3 colour: painted bounds", [&] { web::painting::RecordPaintedBounds(root, restyled.Boxes); });
+        time("4 height: drop the placement", [&] { placement = nullptr; });
+        time("5 height: placement",
+             [&]
+             {
+               placement = CreateUnique<web::painting::FragmentPlacement>(
+                 *tree, root, web::painting::FragmentScrollStates {});
+             });
+        document.ClearLayoutMarks();
+        (void)changed->SetAttribute(u8"style", pass % 2 ? u8"padding-bottom:5px" : u8"padding-bottom:9px");
+        (void)document.UpdateLayout();
+        placement = nullptr;
+        tree->SetLastFragments(krys::move(root));
+        time("5 height: boxes",
+             [&]
+             {
+               tree =
+                 CreateUnique<web::layout::BoxTree>(web::layout::BoxTree::Build(document, krys::move(tree)));
+             });
+        time("6 height: layout", [&] { root = web::layout::LayoutBoxTree(*tree, size); });
+        time("7 height: painted bounds", [&] { web::painting::RecordPaintedBounds(root); });
+        time("8 height: keep the fragments", [&] { tree->KeepFragments(root); });
+        time("9 height: take the marks off", [&] { document.ClearLayoutMarks(); });
+      }
+      placement = nullptr;
+      std::string report = name + ":";
+      for (auto &[part, times] : costs)
+      {
+        std::ranges::sort(times);
+        report += std::format("\n  {} {:.2f}", part, times[times.size() / 2]);
+      }
+      WARN(report);
     }
-    ReportLayoutCosts(
-      "grid of 1000 cards",
-      u8"<style>.g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .c { display: flex; "
-      u8"flex-direction: column; border: 1px solid; padding: 8px }</style><div class=g>"
-        + Repeated(1'000,
-                   [&](int32, const utf8_string &id)
-                   {
-                     return u8"<div class=c" + id + u8"><h3>Card</h3><p>" + sentence
-                            + u8"</p><button>Open</button></div>";
-                   })
-        + u8"</div>");
-    ReportLayoutCosts("table, 1000 rows of 6",
-                      u8"<table>"
-                        + Repeated(1'000,
-                                   [&](int32, const utf8_string &id)
-                                   {
-                                     return u8"<tr" + id
-                                            + u8"><td>One<td>Two words<td>3<td>A longer "
-                                              u8"cell of text<td>5.00<td>Six</tr>";
-                                   })
-                        + u8"</table>");
-    ReportLayoutCosts(
-      "form, 300 rows",
-      Repeated(300,
+
+    void ForEachBenchmarkPage(const auto &report)
+    {
+      const auto sentence = utf8_string(u8"The quick brown fox jumps over the <b>lazy</b> dog, and then <a "
+                                        u8"href=#>walks</a> all the way home. ");
+      // What painting takes shouldn't grow with what's off screen.
+      for (auto count : {10, 1'000})
+      {
+        report(
+          std::format("article, {} paragraphs", count),
+          Repeated(count, [&](int32, const utf8_string &id)
+                   { return u8"<p" + id + u8">" + sentence + sentence + sentence + sentence + u8"</p>"; }));
+      }
+      report(
+        "grid of 1000 cards",
+        u8"<style>.g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .c { display: flex; "
+        u8"flex-direction: column; border: 1px solid; padding: 8px }</style><div class=g>"
+          + Repeated(1'000,
+                     [&](int32, const utf8_string &id)
+                     {
+                       return u8"<div class=c" + id + u8"><h3>Card</h3><p>" + sentence
+                              + u8"</p><button>Open</button></div>";
+                     })
+          + u8"</div>");
+      report("table, 1000 rows of 6", u8"<table>"
+                                        + Repeated(1'000,
+                                                   [&](int32, const utf8_string &id)
+                                                   {
+                                                     return u8"<tr" + id
+                                                            + u8"><td>One<td>Two words<td>3<td>A longer "
+                                                              u8"cell of text<td>5.00<td>Six</tr>";
+                                                   })
+                                        + u8"</table>");
+      report("form, 300 rows",
+             Repeated(
+               300,
                [&](int32, const utf8_string &id)
                {
                  return u8"<div" + id
                         + u8"><label>Name <input value=text></label> <select><option>One<option>Two</select> "
                           u8"<input type=checkbox> <button>Save</button></div>";
                }));
+    }
+  }
+
+  TEST_CASE("Benchmark: box layout costs", "[UI][.layout-benchmark]")
+  {
+    ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)
+                         { ReportLayoutCosts(name, body); });
+  }
+
+  TEST_CASE("Benchmark: what a change to a box layout costs", "[UI][.layout-breakdown]")
+  {
+    ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)
+                         { ReportChangeCosts(name, body); });
   }
 }

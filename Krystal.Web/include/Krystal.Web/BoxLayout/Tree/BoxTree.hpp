@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
@@ -19,6 +20,17 @@ namespace krys::web::layout
 
   class Box;
   class InitialContainingBlock;
+
+  /// @brief What `BoxTree::Restyle` did.
+  struct RestyledBoxes
+  {
+    /// @brief The boxes it styled, and those they're in.
+    HashSet<const Box *> Boxes;
+
+    /// @brief Whether any of them clips what's in it, or puts it in perspective, so that where that shows may
+    /// be different.
+    bool MayMoveContent {false};
+  };
 
   /// @brief The box tree a document generates, built straight from its nodes and their computed styles, with
   /// no render tree in between.
@@ -77,8 +89,9 @@ namespace krys::web::layout
 
     /// @brief Gives the boxes of @p elements, which only need repainting, their new styles, keeping the boxes
     /// and so where they were laid out.
+    /// @param restyled Set to what it did, if it's given.
     /// @return Whether it could; if not, no box is different, and they must be built and laid out again.
-    KRYS_NODISCARD bool Restyle(Span<Element *const> elements) noexcept;
+    KRYS_NODISCARD bool Restyle(Span<Element *const> elements, RestyledBoxes *restyled = nullptr) noexcept;
 
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents

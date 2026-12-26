@@ -40,6 +40,7 @@
 #include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -3395,7 +3396,18 @@ namespace krys::web::layout
     _fragments = CreateUnique<BoxFragment>(krys::move(root));
   }
 
-  bool BoxTree::Restyle(Span<Element *const> elements) noexcept
+  namespace
+  {
+    /// @brief Whether where what's in @p box shows is up to more of its style than layout goes by.
+    KRYS_NODISCARD bool MovesItsContent(const Box &box) noexcept
+    {
+      const auto &style = box.Style();
+      return box.ClipsOverflow() || !style.Clip().IsAuto() || !style.Perspective().IsNone()
+             || css::used::Preserves3D(style);
+    }
+  }
+
+  bool BoxTree::Restyle(Span<Element *const> elements, RestyledBoxes *restyledBoxes) noexcept
   {
     List<RestyledBox> restyled;
     for (auto *element : elements)
@@ -3430,7 +3442,20 @@ namespace krys::web::layout
     }
     for (auto &[box, style] : restyled)
     {
+      const auto movedContent = restyledBoxes && MovesItsContent(*box);
       box->UpdateStyle(krys::move(style), nullptr);
+      if (!restyledBoxes)
+      {
+        continue;
+      }
+      restyledBoxes->MayMoveContent = restyledBoxes->MayMoveContent || movedContent || MovesItsContent(*box);
+      for (const Box *around = box; restyledBoxes->Boxes.insert(around).second; around = &around->Parent())
+      {
+        if (Is<InitialContainingBlock>(*around))
+        {
+          break;
+        }
+      }
     }
     return true;
   }
