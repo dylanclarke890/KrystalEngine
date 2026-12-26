@@ -239,6 +239,20 @@ namespace krys::web::layout
     /// @brief The multi-column container whose flow is being laid out.
     BlockLayoutColumns *_columns {nullptr};
 
+    /// @brief How a flex or grid item came out when it was last laid out, with its height left to its
+    /// content. Only the last is kept, as everything else that laying it out leaves behind is that one's.
+    struct KeptItemLayout
+    {
+      LayoutUnit ContainingBlockWidth;
+      Maybe<LayoutUnit> ContentWidth;
+      LaidOutBlockBox LaidOut;
+    };
+
+    NodeHashMap<const ElementBox *, KeptItemLayout> _keptItemLayouts;
+
+    /// @brief What `MayDependOnHeight` has found.
+    HashMap<const Box *, bool> _dependsOnHeight;
+
   public:
     /// @brief Lays out what's in @p root, an initial containing block in @p tree.
     /// @brief Lays out what's in @p root. Boxes keep the geometry of a primary layout, which they only go
@@ -445,11 +459,23 @@ namespace krys::web::layout
     /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
     /// formatting context it's in. The fragment comes back at that position. An absolutely positioned box's
     /// @p insetContentWidth, and @p insetContentHeight if it's definite, come from its insets.
+    /// @note A flex or grid item that comes out as it last did isn't laid out again.
     KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(
       const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
       LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
       Maybe<LayoutUnit> borderBoxWidthBesideFloats = null, Maybe<LayoutUnit> insetContentWidth = null,
       Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept;
+
+    /// @brief `LayoutBlockBox`, whether or not it has been laid out before.
+    KRYS_NODISCARD LaidOutBlockBox LayOutBlockBoxAfresh(
+      const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
+      LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
+      Maybe<LayoutUnit> borderBoxWidthBesideFloats, Maybe<LayoutUnit> insetContentWidth,
+      Maybe<LayoutUnit> insetContentHeight, Maybe<BlockLayoutEdges> borders) noexcept;
+
+    /// @brief Whether how @p box or what's in it comes out may depend on more than the width it's given, or
+    /// on a height given to it that's no different from what its content comes to.
+    KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) noexcept;
 
     /// @brief Lays out @p child, an in-flow block-level box in @p container's content, which is @p width
     /// wide and starts at @p contentTopLeft in its border box, the percentages of heights in it being of

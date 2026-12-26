@@ -79,12 +79,18 @@ namespace krys::boo::tests
       const auto nothing = [](int32) {};
       auto size = web::LayoutSize(1'280, 800);
       const auto boxes = MedianCost([&] { (void)web::layout::BoxTree::Build(document); }, nothing);
-      auto tree = web::layout::BoxTree::Build(document);
-      const auto layout = MedianCost([&] { (void)web::layout::LayoutBoxTree(tree, size); }, nothing);
+      // Boxes are laid out from scratch once, so each run has its own.
+      auto tree = UniquePtr<web::layout::BoxTree> {};
+      auto build = [&](int32)
+      {
+        tree = CreateUnique<web::layout::BoxTree>(web::layout::BoxTree::Build(document));
+      };
+      const auto layout = MedianCost([&] { (void)web::layout::LayoutBoxTree(*tree, size); }, build);
       // Laid out again by what laid it out before, which has its text's measurements.
-      auto keeper = CreateUnique<web::layout::BoxLayout>(tree, tree.Root());
-      (void)keeper->Layout(tree.Root(), size, size);
-      const auto measured = MedianCost([&] { (void)keeper->Layout(tree.Root(), size, size); }, nothing);
+      build(0);
+      auto keeper = CreateUnique<web::layout::BoxLayout>(*tree, tree->Root());
+      (void)keeper->Layout(tree->Root(), size, size);
+      const auto measured = MedianCost([&] { (void)keeper->Layout(tree->Root(), size, size); }, nothing);
 
       // Scripts change it to and fro.
       const auto change = [&](utf8_stringview property, utf8_stringview one, utf8_stringview other)

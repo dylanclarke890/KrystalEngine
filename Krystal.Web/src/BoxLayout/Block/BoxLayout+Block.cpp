@@ -135,13 +135,11 @@ namespace krys::web::layout
     return laidOut;
   }
 
-  LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                            Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft,
-                                            LayoutUnit top, PlacedFloats &placedFloats,
-                                            Maybe<LayoutUnit> borderBoxWidthBesideFloats,
-                                            Maybe<LayoutUnit> insetContentWidth,
-                                            Maybe<LayoutUnit> insetContentHeight,
-                                            Maybe<BlockLayoutEdges> borders) noexcept
+  LaidOutBlockBox BoxLayout::LayOutBlockBoxAfresh(
+    const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
+    LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
+    Maybe<LayoutUnit> borderBoxWidthBesideFloats, Maybe<LayoutUnit> insetContentWidth,
+    Maybe<LayoutUnit> insetContentHeight, Maybe<BlockLayoutEdges> borders) noexcept
   {
     // A box in an orthogonal flow is laid out in its own writing mode, its inline size from its flow's
     // block size.

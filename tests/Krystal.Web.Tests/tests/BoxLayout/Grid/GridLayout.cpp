@@ -3906,4 +3906,22 @@ namespace krys::web::layout::tests
       {u8R"html(<div class=t rect="0 0 60 50">aa bb cc<div rect="0 20 60 10">dd ee</div>ff gg</d)html"
        u8R"html(iv>)html"});
   }
+
+  TEST_CASE("BlockLayout: items laid out to be measured and again to be placed match the render tree",
+            "[Layout][BlockLayout][css-grid-2][css-flexbox-1]")
+  {
+    // Cards as tall as their rows and shorter, whose content comes out the same each time, and content that
+    // doesn't: percentages of a height that's only definite the second time, and what grows into it.
+    CheckBlockLayoutMatchesRenderTree(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" }<)html"
+      u8R"html(/style><style>.g { display: grid; grid-template-columns: 90px 120px; gap: 5px })html"
+      u8R"html( .c { display: flex; flex-direction: column; border: 1px solid; padding: 3px }<)html"
+      u8R"html(/style><div class=g><div class=c><b>Card</b><p>Some text in it that wraps</p><b)html"
+      u8R"html(utton>Open</button></div><div class=c><b>Card</b><p>Text</p></div><div class=c>)html"
+      u8R"html(<div style="height: 50%">half</div><p>And more</p></div><div class=c><div styl)html"
+      u8R"html(e="flex: 1">grows</div><div>last</div></div><div class=c style="align-self: sta)html"
+      u8R"html(rt"><i>short</i></div><div><div style="height: 100%">all</div></div><div class=c)html"
+      u8R"html(><div style="overflow: auto; flex: 1">scrolls</div>one<br>two<br>three</div><di)html"
+      u8R"html(v class=c style="min-height: 100%; box-sizing: border-box"><span>tall</span></div></div>)html");
+  }
 }

@@ -3787,6 +3787,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Block/BoxLayout+Block.cpp
   src/BoxLayout/Block/BoxLayout+IntrinsicWidths.cpp
+  src/BoxLayout/Block/BoxLayout+Reuse.cpp
   src/BoxLayout/Block/BoxLayout+Sizes.cpp
   src/BoxLayout/BoxLayout+Overflow.cpp
   src/BoxLayout/BoxLayout.cpp
