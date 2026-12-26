@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -191,6 +192,8 @@ namespace krys::web::layout::tests
                        u8"<div id=flex style='display: flex'>five<p>six</p></div><button id=button>B</button>"
                        u8"<table id=separate><tr><td id=cell>seven</table>"
                        u8"<table style='border-collapse: collapse'><tr><td id=collapsed>eight</table>"
+                       u8"<div id=row><label>Name <input value=text></label> <select><option>One<option>Two"
+                       u8"</select> <input type=checkbox> <button>Save</button></div>"
                        u8"<ul><li id=item>nine</ul><i id=contents style='display: contents'>ten</i>"};
     auto restyle = [&](utf8_stringview id, utf8_stringview style)
     {
@@ -213,6 +216,9 @@ namespace krys::web::layout::tests
     CHECK(restyle(u8"button", u8"background: red"));
     checkFresh();
     CHECK(restyle(u8"cell", u8"border-color: red; color: blue; cursor: wait"));
+    checkFresh();
+
+    CHECK(restyle(u8"row", u8"background: red"));
     checkFresh();
 
     // The layout has these.
@@ -275,6 +281,57 @@ namespace krys::web::layout::tests
       CheckSameBoxes(*page.Tree, page.Tree->Root(), fresh, fresh.Root());
     }
     CHECK(markerTexts() == numbers);
+  }
+
+  TEST_CASE("BoxTree: flex and grid items that haven't changed stay laid out", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>body { margin: 0 } .grid { display: grid; grid-template-columns: 1fr 2fr }"
+      u8".flex { display: flex } .narrow { width: 300px } .tall { padding: 20px; font-size: 30px "
+      u8"}</style><body>"
+      u8"<div id=container class=grid><div id=first>one two three <b>four</b></div>"
+      u8"<div id=second><p>five six</p><img alt=x></div><div id=changed>seven</div>"
+      u8"<div id=nested class=flex><div id=inner>eight nine</div><div>ten</div></div>"
+      u8"<div id=percent><div style='height: 50%'>eleven</div></div></div>"};
+    auto keeps = [&](utf8_stringview id)
+    {
+      return Downcast<ElementBox>(*page.BoxOf(id)).EnsureKeptLayout().LaidOutItem.has_value();
+    };
+    page.Rebuild();
+    CHECK(keeps(u8"first"));
+    // It's as high as the one beside it.
+    CHECK(Downcast<ElementBox>(*page.BoxOf(u8"first")).EnsureKeptLayout().StretchedItem);
+    CHECK(keeps(u8"second"));
+    CHECK(keeps(u8"nested"));
+    CHECK(keeps(u8"inner"));
+    CHECK_FALSE(keeps(u8"percent"));
+
+    // Each is checked against a layout from scratch.
+    SECTION("one item changes")
+    {
+      (void)page.ElementOf(u8"changed").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      (void)page.ElementOf(u8"inner").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      page.ElementOf(u8"first").Remove();
+      page.Rebuild();
+    }
+    SECTION("the container changes around them")
+    {
+      for (utf8_stringview name : {u8"grid narrow", u8"flex", u8"flex narrow", u8"", u8"grid", u8"narrow"})
+      {
+        INFO(std::string(name.begin(), name.end()));
+        (void)page.ElementOf(u8"container").SetAttribute(u8"class", utf8_string(name));
+        page.Rebuild();
+      }
+    }
+    SECTION("what they inherit changes")
+    {
+      (void)page.ElementOf(u8"container").SetAttribute(u8"style", u8"font-size: 25px; text-align: right");
+      page.Rebuild();
+      (void)page.ElementOf(u8"container").SetAttribute(u8"style", u8"direction: rtl");
+      page.Rebuild();
+    }
   }
 
   TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")

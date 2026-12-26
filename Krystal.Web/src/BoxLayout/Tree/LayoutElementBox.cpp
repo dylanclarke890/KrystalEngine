@@ -24,6 +24,7 @@
  */
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -230,18 +231,29 @@ namespace krys::web::layout
     return *_inlineContent;
   }
 
-  void ElementBox::ForgetInlineContent() noexcept
+  KeptLayout &ElementBox::EnsureKeptLayout() const noexcept
+  {
+    if (!_keptLayout)
+    {
+      _keptLayout = CreateUnique<KeptLayout>();
+    }
+    return *_keptLayout;
+  }
+
+  void ElementBox::ForgetKeptLayouts() noexcept
   {
     for (auto *box = this; box; box = box->_parent.get())
     {
       box->_inlineContent = nullptr;
+      box->_keptLayout = nullptr;
     }
   }
 
   void ElementBox::DestroyChildren() noexcept
   {
-    // It points to them.
+    // These point to them.
     _inlineContent = nullptr;
+    _keptLayout = nullptr;
     _lastChild = nullptr;
 
     auto childToDestroy = std::exchange(_firstChild, nullptr);

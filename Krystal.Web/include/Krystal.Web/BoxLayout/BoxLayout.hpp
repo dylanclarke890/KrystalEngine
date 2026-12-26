@@ -239,20 +239,6 @@ namespace krys::web::layout
     /// @brief The multi-column container whose flow is being laid out.
     BlockLayoutColumns *_columns {nullptr};
 
-    /// @brief How a flex or grid item came out when it was last laid out, with its height left to its
-    /// content. Only the last is kept, as everything else that laying it out leaves behind is that one's.
-    struct KeptItemLayout
-    {
-      LayoutUnit ContainingBlockWidth;
-      Maybe<LayoutUnit> ContentWidth;
-      LaidOutBlockBox LaidOut;
-    };
-
-    NodeHashMap<const ElementBox *, KeptItemLayout> _keptItemLayouts;
-
-    /// @brief What `MayDependOnHeight` has found.
-    HashMap<const Box *, bool> _dependsOnHeight;
-
   public:
     /// @brief Lays out what's in @p root, an initial containing block in @p tree.
     /// @brief Lays out what's in @p root. Boxes keep the geometry of a primary layout, which they only go
@@ -475,7 +461,12 @@ namespace krys::web::layout
 
     /// @brief Whether how @p box or what's in it comes out may depend on more than the width it's given, or
     /// on a height given to it that's no different from what its content comes to.
-    KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) noexcept;
+    KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
+
+    /// @brief Whether what @p box's layout and content widths come from is all in it, so that they can be
+    /// kept on it: it's a flex or grid item that doesn't depend on its height, not in columns or under what
+    /// trims lines.
+    KRYS_NODISCARD bool KeepsItsLayout(const ElementBox &box) const noexcept;
 
     /// @brief Lays out @p child, an in-flow block-level box in @p container's content, which is @p width
     /// wide and starts at @p contentTopLeft in its border box, the percentages of heights in it being of
@@ -1755,6 +1746,9 @@ namespace krys::web::layout
     /// count is auto, rather than as many as layout would make).
     /// @see https://drafts.csswg.org/css-multicol-1/#cc
     KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept;
+
+    /// @brief The same, worked out whether or not they're kept.
+    KRYS_NODISCARD IntrinsicWidths MeasureContentIntrinsicWidths(const ElementBox &box) noexcept;
 
     /// @brief The same, for its content but a fieldset's rendered legend.
     KRYS_NODISCARD IntrinsicWidths InFlowContentIntrinsicWidths(const ElementBox &box) noexcept;

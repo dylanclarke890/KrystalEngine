@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
@@ -48,11 +49,12 @@ namespace krys::web::layout
     }
   }
 
-  bool BoxLayout::MayDependOnHeight(const ElementBox &box) noexcept
+  bool BoxLayout::MayDependOnHeight(const ElementBox &box) const noexcept
   {
-    if (auto known = _dependsOnHeight.find(&box); known != _dependsOnHeight.end())
+    const auto isItem = box.IsFlexItem() || box.IsGridItem();
+    if (isItem && box.EnsureKeptLayout().MayDependOnHeight)
     {
-      return known->second;
+      return *box.EnsureKeptLayout().MayDependOnHeight;
     }
     auto depends = IsLaidOutByHeight(box) || TextControlOf(_tree.GeneratingElement(box));
     for (const auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
@@ -60,8 +62,18 @@ namespace krys::web::layout
       const auto *element = DynamicDowncast<ElementBox>(*child);
       depends = element && MayDependOnHeight(*element);
     }
-    _dependsOnHeight.insert_or_assign(&box, depends);
+    if (isItem)
+    {
+      box.EnsureKeptLayout().MayDependOnHeight = depends;
+    }
     return depends;
+  }
+
+  bool BoxLayout::KeepsItsLayout(const ElementBox &box) const noexcept
+  {
+    return (box.IsFlexItem() || box.IsGridItem()) && !_columns && !_measuredMulticol && !_lineClamp
+           && !_textBoxTrim && !box.IsReplacedBox() && !_textControlPartHeights.contains(&box)
+           && !MayDependOnHeight(box);
   }
 
   LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
@@ -80,33 +92,49 @@ namespace krys::web::layout
     };
     // Items' floats are their own, and their containers place them.
     const auto &style = box.Style();
-    auto canKeep = (box.IsFlexItem() || box.IsGridItem()) && !_columns && !_lineClamp && !_textBoxTrim
-                   && !borders && !borderBoxWidthBesideFloats && !contentLeft && !top && !box.IsReplacedBox()
-                   && style.LogicalHeight().IsAuto() && style.LogicalMinHeight().IsAuto()
-                   && style.LogicalMaxHeight().IsNone() && !_trimmedTopMargins.contains(&box)
-                   && !_trimmedGridItemMargins.contains(&box) && !_textControlPartHeights.contains(&box)
-                   && !MayDependOnHeight(box);
-    if (!canKeep)
+    if (borders || borderBoxWidthBesideFloats || contentLeft || top || !style.LogicalHeight().IsAuto()
+        || !style.LogicalMinHeight().IsAuto() || !style.LogicalMaxHeight().IsNone()
+        || _trimmedTopMargins.contains(&box) || _trimmedGridItemMargins.contains(&box)
+        || !KeepsItsLayout(box))
     {
-      _keptItemLayouts.erase(&box);
+      if (box.IsFlexItem() || box.IsGridItem())
+      {
+        box.EnsureKeptLayout().LaidOutItem = null;
+        box.EnsureKeptLayout().StretchedItem = null;
+      }
       return layOut();
     }
-    auto kept = _keptItemLayouts.find(&box);
-    if (kept != _keptItemLayouts.end() && kept->second.ContainingBlockWidth == containingBlockWidth
-        && kept->second.ContentWidth == insetContentWidth
-        && (!insetContentHeight || *insetContentHeight == kept->second.LaidOut.ContentHeight))
+    const auto containerDisplay = box.Parent().Style().Display();
+    const auto isFor = [&](const Maybe<KeptLayout::Item> &item)
     {
-      return kept->second.LaidOut;
+      return item && item->ContainingBlockWidth == containingBlockWidth
+             && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay;
+    };
+    auto &kept = box.EnsureKeptLayout();
+    if (isFor(kept.LaidOutItem)
+        && (!insetContentHeight || *insetContentHeight == kept.LaidOutItem->LaidOut.ContentHeight))
+    {
+      return kept.LaidOutItem->LaidOut;
+    }
+    if (insetContentHeight && isFor(kept.StretchedItem) && *insetContentHeight == kept.StretchedHeight)
+    {
+      return kept.StretchedItem->LaidOut;
     }
     auto laidOut = layOut();
-    if (!insetContentHeight && laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
+    if (insetContentHeight)
     {
-      _keptItemLayouts.insert_or_assign(&box,
-                                        KeptItemLayout {containingBlockWidth, insetContentWidth, laidOut});
+      kept.StretchedItem.emplace(
+        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
+      kept.StretchedHeight = *insetContentHeight;
+    }
+    else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
+    {
+      kept.LaidOutItem.emplace(
+        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
     }
     else
     {
-      _keptItemLayouts.erase(&box);
+      kept.LaidOutItem = null;
     }
     return laidOut;
   }

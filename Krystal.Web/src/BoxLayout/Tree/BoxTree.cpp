@@ -438,7 +438,7 @@ namespace krys::web::layout
     {
       if (auto *parent = Is<InitialContainingBlock>(box) ? nullptr : &const_cast<ElementBox &>(box.Parent()))
       {
-        parent->ForgetInlineContent();
+        parent->ForgetKeptLayouts();
       }
       for (auto *current = &box; !Is<InitialContainingBlock>(*current);
            current = &const_cast<ElementBox &>(current->Parent()))
@@ -544,7 +544,7 @@ namespace krys::web::layout
           return nullptr;
         }
         // What it was in may have it among its inline content.
-        const_cast<ElementBox &>(it->second->Parent()).ForgetInlineContent();
+        const_cast<ElementBox &>(it->second->Parent()).ForgetKeptLayouts();
         auto box = const_cast<Box *>(it->second)->RemoveFromParent();
         box->ForgetLayout();
         TakeRecordsOf(*box);

@@ -280,7 +280,7 @@ namespace krys::web::layout
     }
 
     /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh, but for their
-    /// measured text.
+    /// measured text and what's kept of flex and grid items' layouts.
     void ForgetLayout() noexcept;
 
     // Block level elements generate block level boxes.

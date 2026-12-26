@@ -832,8 +832,6 @@ namespace krys::web
 
   void HTMLSelectElement::SetOptionsChangedOnRenderer() noexcept
   {
-    // A menu shows its option's text, and a list box is as wide as its widest.
-    MarkForLayout(dom::LayoutMark::NeedsBoxes);
     if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
     {
       renderMenuList->SetOptionsChanged(true);
@@ -951,6 +949,8 @@ namespace krys::web
 
   void HTMLSelectElement::OptionElementChildrenChanged() noexcept
   {
+    // A menu shows its option's text, and a list box is as wide as its widest.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
     SetOptionsChangedOnRenderer();
     InvalidateStyleForSubtree();
     UpdateValidity();
@@ -1115,6 +1115,8 @@ namespace krys::web
     _shouldRecalcListItems = true;
     // A change to the options drops the anchor of the user's range selection.
     _activeSelectionAnchorIndex = -1;
+    // A menu shows its option's text, and a list box is as wide as its widest.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
     SetOptionsChangedOnRenderer();
     InvalidateStyleForSubtree();
     InvalidateSelectedItems();
@@ -1901,6 +1903,8 @@ namespace krys::web
     html::FormControlAlgorithms::UpdateDescendantSelectedContents(*this);
     SetInteractedWithSinceLastFormSubmitEvent(false);
     InvalidateSelectedItems();
+    // A menu shows its option's text, and a list box is as wide as its widest.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
     SetOptionsChangedOnRenderer();
     InvalidateStyleForSubtree();
     UpdateValidity();

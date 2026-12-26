@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -141,6 +142,20 @@ namespace krys::web::layout
   }
 
   IntrinsicWidths BoxLayout::ContentIntrinsicWidths(const ElementBox &box) noexcept
+  {
+    if (!KeepsItsLayout(box))
+    {
+      return MeasureContentIntrinsicWidths(box);
+    }
+    if (!box.EnsureKeptLayout().ContentWidths)
+    {
+      const auto widths = MeasureContentIntrinsicWidths(box);
+      box.EnsureKeptLayout().ContentWidths = widths;
+    }
+    return *box.EnsureKeptLayout().ContentWidths;
+  }
+
+  IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box) noexcept
   {
     // What's in it with a percentage height may take its width from it.
     auto height = DefiniteContentHeight(box);

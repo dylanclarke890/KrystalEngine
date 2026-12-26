@@ -103,6 +103,24 @@ namespace krys::web
     CHECK(fixture.Get(u8"b").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
   }
 
+  TEST_CASE("Node: a select is only marked with what changes in it", "[DOM][Node]")
+  {
+    MarksFixture fixture(u8"<div id=around><select id=menu style='color: inherit'><option>One</select>"
+                         u8"<select id=list size=2 style='color: inherit'><option>One</select></div>");
+    fixture.Style(u8"around", u8"color: red");
+    for (const auto *id : {u8"menu", u8"list"})
+    {
+      CHECK(fixture.Get(id).LayoutMarks().contains(NeedsRepaint));
+      CHECK_FALSE(fixture.Get(id).LayoutMarks().contains(NeedsLayout));
+      CHECK_FALSE(fixture.Get(id).LayoutMarks().contains(NeedsBoxes));
+    }
+
+    fixture.LayOut();
+    auto added = fixture.Page.Document->CreateElement(u8"option").ReleaseValue();
+    REQUIRE_FALSE(fixture.Get(u8"menu").AppendChild(*added).HasException());
+    CHECK(fixture.Get(u8"menu").LayoutMarks().contains(NeedsBoxes));
+  }
+
   TEST_CASE("Node: text and what comes and goes need new boxes", "[DOM][Node]")
   {
     MarksFixture fixture(u8"<div id=around><p id=a>Text</p></div>");
