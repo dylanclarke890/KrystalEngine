@@ -15,6 +15,8 @@ namespace krys::web
 
 namespace krys::web::layout
 {
+  struct BoxFragment;
+
   class Box;
   class InitialContainingBlock;
 
@@ -49,6 +51,10 @@ namespace krys::web::layout
     /// @brief The last character of the text in each reusable box, for `text-transform: capitalize` in what
     /// follows it: empty if there's none and the text before the box counts, and not listed if it's a space.
     HashMap<const Box *, utf8_string> _lastCharacters;
+    /// @brief The fragments its boxes were last laid out in, for the next box tree's to take, and which
+    /// layout's they are. They point to the boxes, so they go first.
+    UniquePtr<BoxFragment> _fragments;
+    uint64 _fragmentsId {0};
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -61,6 +67,13 @@ namespace krys::web::layout
     /// elements that nothing is marked on (`dom::LayoutMark`) from @p previous, the box tree the document had
     /// when its marks were last taken off, if it's given; nothing may refer to those boxes any more.
     KRYS_NODISCARD static BoxTree Build(Document &document, UniquePtr<BoxTree> previous = nullptr) noexcept;
+
+    /// @brief Notes on the boxes where @p root, which they were just laid out in, has the blocks in it that
+    /// the next layout may use again. It mustn't change until SetLastFragments is given it.
+    void KeepFragments(BoxFragment &root) noexcept;
+
+    /// @brief Has the next box tree take what it can of @p root, which KeepFragments was given.
+    void SetLastFragments(BoxFragment root) noexcept;
 
     /// @brief Gives the boxes of @p elements, which only need repainting, their new styles, keeping the boxes
     /// and so where they were laid out.

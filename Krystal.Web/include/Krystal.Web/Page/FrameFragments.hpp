@@ -35,6 +35,8 @@ namespace krys::web
     /// @brief Where the fragments are, if nothing has scrolled since.
     UniquePtr<painting::FragmentPlacement> _placement;
     UniquePtr<ScrollTree> _scrollTree;
+    LayoutSize _viewportSize;
+    float _pageScale {1};
 
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
@@ -44,6 +46,12 @@ namespace krys::web
                    bool laysOutSkippedContent = false) noexcept;
 
     ~FrameFragments() noexcept;
+
+    /// @brief Whether they were laid out in a viewport of @p viewportSize at the page scale @p pageScale.
+    KRYS_NODISCARD bool IsFor(LayoutSize viewportSize, float pageScale) const noexcept
+    {
+      return _viewportSize == viewportSize && _pageScale == pageScale;
+    }
 
     /// @brief Gives what's marked in @p document its new style, if none of it needs laying out.
     /// @return Whether it could; if not, nothing is different, and it must be laid out again.

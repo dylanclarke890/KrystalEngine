@@ -220,7 +220,8 @@ namespace krys::web
     {
       return;
     }
-    _frameView.OutdateFragments();
+    // What changed is marked: the render tree also lays out what hasn't.
+    _frameView.OutdateFragmentStyles();
 
     SetForScope nestedState(_layoutNestedState, _layoutNestedState == LayoutNestedState::NotInLayout
                                                   ? LayoutNestedState::NotNested

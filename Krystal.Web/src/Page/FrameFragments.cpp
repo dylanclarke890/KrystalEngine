@@ -109,9 +109,11 @@ namespace krys::web
                                  UniquePtr<layout::BoxTree> previous, bool laysOutSkippedContent) noexcept
       : _tree(BuildBoxTree(document, krys::move(previous), laysOutSkippedContent)),
         _root(layout::LayoutBoxTree(_tree, viewportSize,
-                                    document.View() ? document.View()->FrameScaleFactor() : 1.f))
+                                    document.View() ? document.View()->FrameScaleFactor() : 1.f)),
+        _viewportSize(viewportSize), _pageScale(document.View() ? document.View()->FrameScaleFactor() : 1.f)
   {
     painting::RecordPaintedBounds(_root);
+    _tree.KeepFragments(_root);
   }
 
   namespace
@@ -169,8 +171,7 @@ namespace krys::web
   {
     _placement = nullptr;
     _scrollTree = nullptr;
-    // The fragments point to the boxes.
-    _root = layout::BoxFragment {};
+    _tree.SetLastFragments(krys::move(_root));
     return CreateUnique<layout::BoxTree>(krys::move(_tree));
   }
 

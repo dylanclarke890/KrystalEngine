@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
@@ -431,6 +433,7 @@ namespace krys::web::layout
       const HashMap<const Box *, Ref<Node>> &Nodes;
       HashMap<const Box *, MissingImageContent> &MissingImages;
       const HashMap<const Box *, utf8_string> &LastCharacters;
+      uint64 FragmentsId;
     };
 
     /// @brief Has @p box and those it's in made again for the next box tree.
@@ -547,6 +550,10 @@ namespace krys::web::layout
         const_cast<ElementBox &>(it->second->Parent()).ForgetKeptLayouts();
         auto box = const_cast<Box *>(it->second)->RemoveFromParent();
         box->ForgetLayout();
+        if (auto *elementBox = DynamicDowncast<ElementBox>(*box))
+        {
+          elementBox->TakeFragments(Previous->FragmentsId);
+        }
         TakeRecordsOf(*box);
         auto last = LastCharacters.find(box.get());
         if (last == LastCharacters.end())
@@ -3324,6 +3331,70 @@ namespace krys::web::layout
     }
   }
 
+  namespace
+  {
+    /// @brief Notes where @p fragment and what's in it are on their boxes, by @p fragmentsId, if they're of
+    /// blocks that may be used again. @p isInTaken is whether it's in one that was taken from the last
+    /// layout: what's in that is as it was then, even if an earlier pass laid it out some other way.
+    void KeepFragmentsUnder(BoxFragment &fragment, uint64 fragmentsId, bool isInTaken) noexcept
+    {
+      const auto *box = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
+      if (auto *kept = box ? box->ExistingKeptLayout() : nullptr)
+      {
+        if (isInTaken)
+        {
+          kept->ThisBlock = null;
+        }
+        isInTaken = isInTaken || kept->IsTaken;
+        if (kept->ThisBlock)
+        {
+          kept->LastBlock = std::exchange(kept->ThisBlock, null);
+        }
+        if (kept->LastBlock)
+        {
+          auto isWhole = fragment.IsFirstForBox && fragment.IsLastForBox
+                         && fragment.BorderBoxRect.Size() == kept->LastBlock->Size;
+          kept->LastBlock->Fragment = isWhole ? &fragment : nullptr;
+          kept->LastBlock->FragmentsId = fragmentsId;
+        }
+        kept->IsTaken = false;
+      }
+      for (auto &child : fragment.Children)
+      {
+        KeepFragmentsUnder(child, fragmentsId, isInTaken);
+      }
+    }
+
+    /// @brief Deletes the last layout's fragments that are still on @p box and what's in it.
+    void DropOwnedFragments(const ElementBox &box) noexcept
+    {
+      if (auto *kept = box.ExistingKeptLayout())
+      {
+        kept->OwnedFragment = nullptr;
+      }
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        if (const auto *element = DynamicDowncast<ElementBox>(*child))
+        {
+          DropOwnedFragments(*element);
+        }
+      }
+    }
+  }
+
+  void BoxTree::KeepFragments(BoxFragment &root) noexcept
+  {
+    static uint64 lastId = 0;
+    _fragmentsId = ++lastId;
+    KeepFragmentsUnder(root, _fragmentsId, false);
+    DropOwnedFragments(*_root);
+  }
+
+  void BoxTree::SetLastFragments(BoxFragment root) noexcept
+  {
+    _fragments = CreateUnique<BoxFragment>(krys::move(root));
+  }
+
   bool BoxTree::Restyle(Span<Element *const> elements) noexcept
   {
     List<RestyledBox> restyled;
@@ -3377,7 +3448,7 @@ namespace krys::web::layout
       if (previous)
       {
         builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_nodes, previous->_missingImages,
-                                                previous->_lastCharacters});
+                                                previous->_lastCharacters, previous->_fragmentsId});
       }
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)

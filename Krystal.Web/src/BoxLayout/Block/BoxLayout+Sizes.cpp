@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
@@ -22,6 +23,13 @@ namespace krys::web::layout
                          fromRight ? geometry.MarginStart() : geometry.MarginEnd(),
                          fromBottom ? geometry.MarginBefore() : geometry.MarginAfter(),
                          fromRight ? geometry.MarginEnd() : geometry.MarginStart()};
+    }
+    // What's in one that was kept has its margins, and hasn't the geometry it was laid out with.
+    const auto *element = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
+    if (const auto *kept = element ? element->ExistingKeptLayout() : nullptr;
+        kept && (kept->IsTaken || ((element->IsFlexItem() || element->IsGridItem()) && kept->IsItemTaken)))
+    {
+      return;
     }
     for (auto &child : fragment.Children)
     {

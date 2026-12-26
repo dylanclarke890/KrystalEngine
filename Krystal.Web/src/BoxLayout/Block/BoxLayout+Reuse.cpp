@@ -6,6 +6,7 @@
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 
 namespace krys::web::layout
@@ -30,18 +31,10 @@ namespace krys::web::layout
       if (!HasPlainHeight(style) || BlockLayoutIsOrthogonal(box) || box.IsScrollContainer()
           || style.AspectRatio().HasRatio() || box.IsMathBox() || box.IsFieldset() || box.IsTableBox()
           || box.IsInternalTableBox() || box.IsPositioned() || box.IsSizeContainmentBox()
-          || css::computed::SpecifiesColumns(style) || box.IsGridFormattingContext())
+          || css::computed::SpecifiesColumns(style) || box.IsGridFormattingContext()
+          || !style.MarginTrim().IsNone())
       {
         return true;
-      }
-      if (box.IsFlexItem())
-      {
-        const auto &basis = style.FlexBasis();
-        auto preferred = basis.TryPreferredSize();
-        if (!basis.IsAuto() && !(preferred && preferred->TryFixed()))
-        {
-          return true;
-        }
       }
       return box.IsFlexBox()
              && (style.FlexWrap() != css::computed::FlexWrap::NoWrap
@@ -51,10 +44,19 @@ namespace krys::web::layout
 
   bool BoxLayout::MayDependOnHeight(const ElementBox &box) const noexcept
   {
-    const auto isItem = box.IsFlexItem() || box.IsGridItem();
-    if (isItem && box.EnsureKeptLayout().MayDependOnHeight)
+    if (box.IsFlexItem())
     {
-      return *box.EnsureKeptLayout().MayDependOnHeight;
+      const auto &basis = box.Style().FlexBasis();
+      auto preferred = basis.TryPreferredSize();
+      if (!basis.IsAuto() && !(preferred && preferred->TryFixed()))
+      {
+        return true;
+      }
+    }
+    // The rest is the same whatever it's in.
+    if (auto known = box.KnownHeightDependence())
+    {
+      return *known;
     }
     auto depends = IsLaidOutByHeight(box) || TextControlOf(_tree.GeneratingElement(box));
     for (const auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
@@ -62,11 +64,32 @@ namespace krys::web::layout
       const auto *element = DynamicDowncast<ElementBox>(*child);
       depends = element && MayDependOnHeight(*element);
     }
-    if (isItem)
-    {
-      box.EnsureKeptLayout().MayDependOnHeight = depends;
-    }
+    box.SetKnownHeightDependence(depends);
     return depends;
+  }
+
+  bool BoxLayout::KeepsBlockLayout(const ElementBox &box, const PlacedFloats &placedFloats) const noexcept
+  {
+    const auto writingMode = box.Style().GetWritingMode();
+    if (!box.IsBlockLevelBox() || !box.IsInFlow() || box.IsFlexItem() || box.IsGridItem() || _columns
+        || _measuredMulticol || _lineClamp || _textBoxTrim || !placedFloats.IsEmpty() || box.IsReplacedBox()
+        || !box.Parent().IsBlockContainer() || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
+        || !box.Style().BlockStepSize().IsNone() || _trimmedTopMargins.contains(&box)
+        || _textControlPartHeights.contains(&box) || _alignedContentOffsets.contains(&box)
+        || MayDependOnHeight(box))
+    {
+      return false;
+    }
+    // A container that trims its last margins asks where they are of what's in it.
+    for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
+         ancestor = &ancestor->Parent())
+    {
+      if (!ancestor->Style().MarginTrim().IsNone())
+      {
+        return false;
+      }
+    }
+    return true;
   }
 
   bool BoxLayout::KeepsItsLayout(const ElementBox &box) const noexcept
@@ -90,6 +113,61 @@ namespace krys::web::layout
                                   placedFloats, borderBoxWidthBesideFloats, insetContentWidth,
                                   insetContentHeight, borders);
     };
+    if (!borders && !borderBoxWidthBesideFloats && !insetContentWidth && !insetContentHeight
+        && KeepsBlockLayout(box, placedFloats))
+    {
+      auto &kept = box.EnsureKeptLayout();
+      if (kept.IsTaken)
+      {
+        // It's laid out again, and where the last layout's fragment went may be gone, with those in it.
+        box.ForgetLastBlocks();
+        kept.IsTaken = false;
+      }
+      if (kept.LastBlock && kept.LastBlock->Fragment
+          && kept.LastBlock->ContainingBlockWidth == containingBlockWidth)
+      {
+        kept.ThisBlock = std::exchange(kept.LastBlock, null);
+        kept.IsTaken = true;
+        // What it's in is laid out without its last fragment, which this leaves a hole in.
+        for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
+             ancestor = &ancestor->Parent())
+        {
+          if (auto *keptAround = ancestor->ExistingKeptLayout())
+          {
+            keptAround->LastBlock = null;
+          }
+        }
+        auto &block = *kept.ThisBlock;
+        auto *fragment = std::exchange(block.Fragment, nullptr);
+        // Its fragment's margins are recorded from there again, unlike those of what's in it.
+        auto &geometry = _layoutState->EnsureGeometryForBox(box);
+        geometry.SetHorizontalMargin({block.Margin.Left, block.Margin.Right});
+        geometry.SetVerticalMargin({block.Margin.Top, block.Margin.Bottom});
+        return LaidOutBlockBox {krys::move(*fragment), block.Margin,           block.TopMargins,
+                                block.BottomMargins,   block.CollapsesThrough, block.Baseline,
+                                block.FirstBaseline,   block.ContentHeight,    block.LastBaseline};
+      }
+      auto laidOut = layOut();
+      kept.ThisBlock = null;
+      if (placedFloats.IsEmpty())
+      {
+        kept.ThisBlock.emplace(KeptLayout::Block {
+          containingBlockWidth, laidOut.Fragment.BorderBoxRect.Size(), laidOut.Margin, laidOut.TopMargins,
+          laidOut.BottomMargins, laidOut.CollapsesThrough, laidOut.Baseline, laidOut.FirstBaseline,
+          laidOut.ContentHeight, laidOut.LastBaseline});
+      }
+      return laidOut;
+    }
+    if (auto *kept = box.ExistingKeptLayout())
+    {
+      if (kept->IsTaken)
+      {
+        box.ForgetLastBlocks();
+      }
+      kept->LastBlock = null;
+      kept->ThisBlock = null;
+      kept->IsTaken = false;
+    }
     // Items' floats are their own, and their containers place them.
     const auto &style = box.Style();
     if (borders || borderBoxWidthBesideFloats || contentLeft || top || !style.LogicalHeight().IsAuto()
@@ -99,13 +177,14 @@ namespace krys::web::layout
     {
       if (box.IsFlexItem() || box.IsGridItem())
       {
-        box.EnsureKeptLayout().LaidOutItem = null;
-        box.EnsureKeptLayout().StretchedItem = null;
+        box.EnsureKeptLayout().IsItemTaken = false;
+        box.EnsureKeptLayout().LaidOutItem = nullptr;
+        box.EnsureKeptLayout().StretchedItem = nullptr;
       }
       return layOut();
     }
     const auto containerDisplay = box.Parent().Style().Display();
-    const auto isFor = [&](const Maybe<KeptLayout::Item> &item)
+    const auto isFor = [&](const UniquePtr<KeptLayout::Item> &item)
     {
       return item && item->ContainingBlockWidth == containingBlockWidth
              && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay;
@@ -120,21 +199,24 @@ namespace krys::web::layout
     {
       return kept.StretchedItem->LaidOut;
     }
+    kept.IsItemTaken = false;
     auto laidOut = layOut();
+    // What's in it has no geometry to record them from in the next layout.
+    RecordMargins(laidOut.Fragment);
     if (insetContentHeight)
     {
-      kept.StretchedItem.emplace(
+      kept.StretchedItem = CreateUnique<KeptLayout::Item>(
         KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
       kept.StretchedHeight = *insetContentHeight;
     }
     else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
-      kept.LaidOutItem.emplace(
+      kept.LaidOutItem = CreateUnique<KeptLayout::Item>(
         KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
     }
     else
     {
-      kept.LaidOutItem = null;
+      kept.LaidOutItem = nullptr;
     }
     return laidOut;
   }

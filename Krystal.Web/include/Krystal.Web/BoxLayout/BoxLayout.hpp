@@ -468,6 +468,11 @@ namespace krys::web::layout
     /// trims lines.
     KRYS_NODISCARD bool KeepsItsLayout(const ElementBox &box) const noexcept;
 
+    /// @brief The same for a block in a flow, where @p placedFloats are the floats before it: that it has
+    /// none beside it, and that its container leaves its fragment as it came out but for where it is.
+    KRYS_NODISCARD bool KeepsBlockLayout(const ElementBox &box,
+                                         const PlacedFloats &placedFloats) const noexcept;
+
     /// @brief Lays out @p child, an in-flow block-level box in @p container's content, which is @p width
     /// wide and starts at @p contentTopLeft in its border box, the percentages of heights in it being of
     /// @p height, and moves @p flow past it. Its fragment is placed in @p container's border box, relative

@@ -13,6 +13,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::layout::tests
 {
@@ -44,17 +45,54 @@ namespace krys::web::layout::tests
       CHECK(!freshChild);
     }
 
+    /// @brief Checks that @p fragment and what's in it have the margins that @p fresh and what's in it have.
+    void CheckSameMargins(const BoxFragment &fragment, const BoxFragment &fresh)
+    {
+      CHECK(fragment.Margin == fresh.Margin);
+      REQUIRE(fragment.Children.size() == fresh.Children.size());
+      for (size_t index = 0; index < fresh.Children.size(); ++index)
+      {
+        CheckSameMargins(fragment.Children[index], fresh.Children[index]);
+      }
+    }
+
+    size_t CountTaken(const ElementBox &box)
+    {
+      auto *kept = box.ExistingKeptLayout();
+      size_t count = kept && kept->IsTaken;
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        if (const auto *element = DynamicDowncast<ElementBox>(*child))
+        {
+          count += CountTaken(*element);
+        }
+      }
+      return count;
+    }
+
     /// @brief A page whose boxes are kept from one change to the next.
     struct ReuseFixture
     {
       ResolverFixture Page;
       UniquePtr<BoxTree> Tree;
+      /// @brief How many blocks the last layout took from the one before.
+      size_t Taken {0};
 
-      explicit ReuseFixture(utf8_string markup) : Page(krys::move(markup))
+      bool WasUsingBoxLayout;
+
+      explicit ReuseFixture(utf8_string markup)
+          : Page(krys::move(markup)), WasUsingBoxLayout(Page.Document->GetSettings().UsesBoxLayout)
       {
+        // The page's own box layout would take the marks off.
+        Page.Document->GetSettings().UsesBoxLayout = false;
         (void)Page.Document->UpdateLayout();
         Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document));
         Page.Document->ClearLayoutMarks();
+      }
+
+      ~ReuseFixture()
+      {
+        Page.Document->GetSettings().UsesBoxLayout = WasUsingBoxLayout;
       }
 
       Element &ElementOf(utf8_stringview id)
@@ -73,15 +111,22 @@ namespace krys::web::layout::tests
       /// as they'd be from scratch, laid out too.
       void Rebuild()
       {
-        // What laying them out leaves on the boxes mustn't outlast it.
-        (void)LayoutBoxTree(*Tree, LayoutSize(800, 600));
+        // What laying them out leaves on the boxes mustn't outlast it, but for what's kept on purpose.
+        auto root = LayoutBoxTree(*Tree, LayoutSize(800, 600));
+        Tree->KeepFragments(root);
+        Tree->SetLastFragments(krys::move(root));
         (void)Page.Document->UpdateLayout();
         Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document, krys::move(Tree)));
         Page.Document->ClearLayoutMarks();
         auto fresh = BoxTree::Build(*Page.Document);
         CheckSameBoxes(*Tree, Tree->Root(), fresh, fresh.Root());
-        CHECK(DumpFragmentTree(LayoutBoxTree(*Tree, LayoutSize(800, 600)), *Tree)
-              == DumpFragmentTree(LayoutBoxTree(fresh, LayoutSize(800, 600)), fresh));
+        auto laidOut = LayoutBoxTree(*Tree, LayoutSize(800, 600));
+        Taken = CountTaken(Tree->Root());
+        auto freshlyLaidOut = LayoutBoxTree(fresh, LayoutSize(800, 600));
+        CHECK(DumpFragmentTree(laidOut, *Tree) == DumpFragmentTree(freshlyLaidOut, fresh));
+        CheckSameMargins(laidOut, freshlyLaidOut);
+        Tree->KeepFragments(laidOut);
+        Tree->SetLastFragments(krys::move(laidOut));
         // They've been laid out, and Rebuild lays them out once more.
         Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document, krys::move(Tree)));
       }
@@ -295,7 +340,7 @@ namespace krys::web::layout::tests
       u8"<div id=percent><div style='height: 50%'>eleven</div></div></div>"};
     auto keeps = [&](utf8_stringview id)
     {
-      return Downcast<ElementBox>(*page.BoxOf(id)).EnsureKeptLayout().LaidOutItem.has_value();
+      return Downcast<ElementBox>(*page.BoxOf(id)).EnsureKeptLayout().LaidOutItem != nullptr;
     };
     page.Rebuild();
     CHECK(keeps(u8"first"));
@@ -331,6 +376,83 @@ namespace krys::web::layout::tests
       page.Rebuild();
       (void)page.ElementOf(u8"container").SetAttribute(u8"style", u8"direction: rtl");
       page.Rebuild();
+    }
+  }
+
+  TEST_CASE("BoxTree: blocks that haven't changed stay laid out", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>body { margin: 0 } .tall { padding: 20px; font-size: 30px }"
+      u8".float { float: left; width: 100px; height: 50px } .narrow { width: 300px }</style><body>"
+      u8"<div id=around><p id=first>one two three <b>four</b></p><p id=second>five</p>"
+      u8"<div id=nested><p>six</p><div><p id=inner>seven</p><p>eight</p></div></div></div>"
+      u8"<div id=margins><p style='margin: 30px 0 -10px'></p></div><p id=changed>nine</p>"
+      u8"<div id=last style='overflow: hidden'><p>ten</p></div>"};
+    page.Rebuild();
+    CHECK(page.Taken > 0);
+
+    SECTION("a block changes")
+    {
+      (void)page.ElementOf(u8"changed").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      // Those before it, whole.
+      CHECK(page.Taken >= 2);
+      (void)page.ElementOf(u8"inner").SetAttribute(u8"class", u8"tall");
+      page.Rebuild();
+      CHECK(page.Taken >= 5);
+      page.ElementOf(u8"first").Remove();
+      page.Rebuild();
+      CHECK(page.Taken >= 3);
+      page.Rebuild();
+      CHECK(page.Taken > 0);
+    }
+    SECTION("the width changes")
+    {
+      (void)page.ElementOf(u8"around").SetAttribute(u8"class", u8"narrow");
+      page.Rebuild();
+      (void)page.ElementOf(u8"around").SetAttribute(u8"class", u8"");
+      page.Rebuild();
+    }
+    SECTION("a float comes and goes")
+    {
+      (void)page.ElementOf(u8"first").SetAttribute(u8"class", u8"float");
+      page.Rebuild();
+      page.Rebuild();
+      (void)page.ElementOf(u8"first").SetAttribute(u8"class", u8"");
+      page.Rebuild();
+    }
+    SECTION("what they're in changes")
+    {
+      for (utf8_stringview style :
+           {u8"margin-trim: block", u8"columns: 2", u8"display: flex", u8"line-clamp: 2",
+            u8"writing-mode: vertical-rl", u8"overflow: auto; height: 60px", u8"",
+            u8"position: relative; top: 5px", u8"padding-top: 1px", u8""})
+      {
+        INFO(std::string(style.begin(), style.end()));
+        (void)page.ElementOf(u8"around").SetAttribute(u8"style", utf8_string(style));
+        page.Rebuild();
+        (void)page.ElementOf(u8"changed").SetAttribute(u8"style", utf8_string(style));
+        page.Rebuild();
+      }
+    }
+  }
+
+  TEST_CASE("BoxTree: what's in blocks that are only measured keeps its margins", "[Layout][BoxTree]")
+  {
+    // Floats are measured to be shrunk to fit, before the blocks in them are laid out or taken.
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>.float { float: left } p { margin: 1em 5% }</style><body>"
+      u8"<div class=float><div id=around><p>one</p><p>two</p></div><p id=changed>three</p></div>"
+      u8"<div style='display: flex'><div><div><p>four</p></div></div><div id=item>five</div></div>"
+      u8"<div style='width: 50%'><p style='margin: auto; width: 50px'>six</p></div>"};
+    page.Rebuild();
+    for (const auto *id : {u8"changed", u8"item"})
+    {
+      for (const auto *style : {u8"padding: 3px", u8"color: red; padding: 1px"})
+      {
+        (void)page.ElementOf(id).SetAttribute(u8"style", style);
+        page.Rebuild();
+      }
     }
   }
 

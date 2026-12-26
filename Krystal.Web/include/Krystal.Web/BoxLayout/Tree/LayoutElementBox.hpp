@@ -115,7 +115,7 @@ namespace krys::web::layout
     /// @brief Its inline content's items, with their text measured, if it's been laid out. They outlast the
     /// layout, for the next one.
     mutable UniquePtr<InlineContentCache> _inlineContent;
-    /// @brief The same of how it was laid out, if it's a flex or grid item.
+    /// @brief The same of how it was laid out.
     mutable UniquePtr<KeptLayout> _keptLayout;
 
   public:
@@ -187,6 +187,19 @@ namespace krys::web::layout
 
     /// @brief What's kept of how it was laid out, empty if nothing is.
     KRYS_NODISCARD KeptLayout &EnsureKeptLayout() const noexcept;
+
+    /// @brief The same, or null if nothing is.
+    KRYS_NODISCARD KeptLayout *ExistingKeptLayout() const noexcept
+    {
+      return _keptLayout.get();
+    }
+
+    /// @brief Moves the fragments that the layout @p fragmentsId made of this box and of what's in it, if
+    /// they may be used again, out of the rest of that layout's, to go with the box.
+    void TakeFragments(uint64 fragmentsId) noexcept;
+
+    /// @brief Forgets how this box and what's in it came out as blocks in the last layout.
+    void ForgetLastBlocks() const noexcept;
 
     /// @brief Forgets the inline content and layouts kept of this box and those it's in, as what's in them is
     /// different.

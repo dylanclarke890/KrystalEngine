@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
@@ -7,11 +8,11 @@
 
 namespace krys::web::layout
 {
-  /// @brief What's kept on a flex or grid item of how it was laid out, until something in it changes: nothing
-  /// around it decides that but what's here with it.
+  /// @brief What's kept on a box of how it was laid out, until something in it changes: nothing around it
+  /// decides that but what's here with it.
   struct KeptLayout
   {
-    /// @brief How it came out when it was laid out so wide, in a container of that kind.
+    /// @brief How a flex or grid item came out when it was laid out so wide, in a container of that kind.
     struct Item
     {
       LayoutUnit ContainingBlockWidth;
@@ -20,19 +21,49 @@ namespace krys::web::layout
       LaidOutBlockBox LaidOut;
     };
 
-    /// @brief How it last came out with its height left to its content.
-    Maybe<Item> LaidOutItem;
+    /// @brief How a block in a flow came out in a containing block so wide, with no floats beside it or let
+    /// out of it: a `LaidOutBlockBox`, but for its fragment, which is where the layout put it.
+    struct Block
+    {
+      LayoutUnit ContainingBlockWidth;
+      LayoutSize Size;
+      BlockLayoutEdges Margin;
+      AdjoiningMargins TopMargins;
+      AdjoiningMargins BottomMargins;
+      bool CollapsesThrough {false};
+      Maybe<LayoutUnit> Baseline;
+      Maybe<LayoutUnit> FirstBaseline;
+      LayoutUnit ContentHeight;
+      Maybe<LayoutUnit> LastBaseline;
+      BoxFragment *Fragment {nullptr};
+
+      /// @brief Which layout's fragments that's one of, by `BoxTree::KeepFragments`.
+      uint64 FragmentsId {0};
+    };
+
+    /// @brief How the item last came out with its height left to its content.
+    UniquePtr<Item> LaidOutItem;
 
     /// @brief How it last came out with a height it was given other than that, as when it's stretched, and
     /// that height.
-    Maybe<Item> StretchedItem;
+    UniquePtr<Item> StretchedItem;
     LayoutUnit StretchedHeight;
 
-    /// @brief How narrow and how wide its content can be.
+    /// @brief How narrow and how wide the item's content can be.
     Maybe<IntrinsicWidths> ContentWidths;
 
-    /// @brief Whether it may be laid out by its height, or by what else is around it: if so, none of the rest
-    /// is kept.
-    Maybe<bool> MayDependOnHeight;
+    /// @brief How the block came out in the last layout, until it's taken for this one, and in this one.
+    Maybe<Block> LastBlock;
+    Maybe<Block> ThisBlock;
+
+    /// @brief Whether this layout took the last one's.
+    bool IsTaken {false};
+
+    /// @brief Whether this layout has only had one of the item's that was kept, without laying it out.
+    bool IsItemTaken {false};
+
+    /// @brief The last layout's fragment of the box, or one with those of what's in it, while the next is
+    /// made.
+    UniquePtr<BoxFragment> OwnedFragment;
   };
 }

@@ -132,6 +132,9 @@ namespace krys::web::layout
     bool _isRenderedLegend : 1 {false};
     bool _isMathBox : 1 {false};
     bool _isReusable : 1 {false};
+    /// @brief What `BoxLayout::MayDependOnHeight` found of what's in it, once it has.
+    mutable bool _knowsHeightDependence : 1 {false};
+    mutable bool _dependsOnHeight : 1 {false};
 
     css::ComputedStyle _style;
 
@@ -279,8 +282,24 @@ namespace krys::web::layout
       _isReusable = isReusable;
     }
 
+    /// @brief Whether it may be laid out by its height, or by what else is around it, if that's been found.
+    KRYS_NODISCARD Maybe<bool> KnownHeightDependence() const noexcept
+    {
+      if (!_knowsHeightDependence)
+      {
+        return null;
+      }
+      return static_cast<bool>(_dependsOnHeight);
+    }
+
+    void SetKnownHeightDependence(bool dependsOnHeight) const noexcept
+    {
+      _knowsHeightDependence = true;
+      _dependsOnHeight = dependsOnHeight;
+    }
+
     /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh, but for their
-    /// measured text and what's kept of flex and grid items' layouts.
+    /// measured text and what's kept of their layouts.
     void ForgetLayout() noexcept;
 
     // Block level elements generate block level boxes.

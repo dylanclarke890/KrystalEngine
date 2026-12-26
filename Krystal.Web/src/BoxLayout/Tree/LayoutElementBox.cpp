@@ -244,8 +244,51 @@ namespace krys::web::layout
   {
     for (auto *box = this; box; box = box->_parent.get())
     {
+      if (box->_keptLayout && box->_keptLayout->OwnedFragment)
+      {
+        box->ForgetLastBlocks();
+      }
       box->_inlineContent = nullptr;
       box->_keptLayout = nullptr;
+      box->_knowsHeightDependence = false;
+    }
+  }
+
+  void ElementBox::TakeFragments(uint64 fragmentsId) noexcept
+  {
+    if (_keptLayout && _keptLayout->LastBlock)
+    {
+      auto &block = *_keptLayout->LastBlock;
+      if (block.Fragment && block.FragmentsId == fragmentsId)
+      {
+        // Those of what's in it are in it, and stay where they are.
+        _keptLayout->OwnedFragment = CreateUnique<BoxFragment>(krys::move(*block.Fragment));
+        block.Fragment = _keptLayout->OwnedFragment.get();
+        return;
+      }
+      _keptLayout->LastBlock = null;
+    }
+    for (auto *child = _firstChild.get(); child; child = child->_nextSibling.get())
+    {
+      if (auto *element = DynamicDowncast<ElementBox>(*child))
+      {
+        element->TakeFragments(fragmentsId);
+      }
+    }
+  }
+
+  void ElementBox::ForgetLastBlocks() const noexcept
+  {
+    if (_keptLayout)
+    {
+      _keptLayout->LastBlock = null;
+    }
+    for (const auto *child = FirstChild(); child; child = child->NextSibling())
+    {
+      if (const auto *element = DynamicDowncast<ElementBox>(*child))
+      {
+        element->ForgetLastBlocks();
+      }
     }
   }
 
