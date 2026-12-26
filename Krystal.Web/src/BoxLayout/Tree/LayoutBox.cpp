@@ -147,6 +147,7 @@ namespace krys::web::layout
                         UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept
   {
     _style = krys::move(newStyle);
+    _knowsStyleGroups = false;
     if (newFirstLineStyle)
     {
       EnsureRareData().FirstLineStyle = krys::move(newFirstLineStyle);

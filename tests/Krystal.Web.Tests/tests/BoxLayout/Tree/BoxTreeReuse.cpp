@@ -15,6 +15,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 
 /// @brief Records a check only if it fails: there are too many here to record them all.
 #define CHECK_IF_WRONG(...)                                                                                  \
@@ -48,6 +49,10 @@ namespace krys::web::layout::tests
       CHECK_IF_WRONG(box.IsAnonymous() == fresh.IsAnonymous());
       CHECK_IF_WRONG(box.IsRenderedLegend() == fresh.IsRenderedLegend());
       CHECK_IF_WRONG(box.Style() == fresh.Style());
+      // Painting doesn't ask of the root, which isn't in anything.
+      CHECK_IF_WRONG(Is<InitialContainingBlock>(box)
+                     || painting::EstablishesStackingContext(box)
+                          == painting::EstablishesStackingContext(fresh));
       CHECK_IF_WRONG(box.FirstLineStyle() == fresh.FirstLineStyle());
       if (const auto *text = DynamicDowncast<InlineTextBox>(box))
       {
@@ -318,6 +323,18 @@ namespace krys::web::layout::tests
 
     CHECK(restyle(u8"row", u8"background: red"));
     checkFresh();
+
+    // Whether it's a layer of its own goes by its new style, though its last one's was known.
+    CHECK_FALSE(painting::EstablishesStackingContext(*page.BoxOf(u8"row")));
+    for (const auto *style : {u8"opacity: 0.5", u8"isolation: isolate", u8"mix-blend-mode: multiply", u8""})
+    {
+      const auto isLayer = utf8_stringview(style) != u8"";
+      if (!restyle(u8"row", style))
+      {
+        page.Rebuild();
+      }
+      CHECK(painting::EstablishesStackingContext(*page.BoxOf(u8"row")) == isLayer);
+    }
 
     // The layout has these.
     CHECK_FALSE(restyle(u8"collapsed", u8"border-color: red"));

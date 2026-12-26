@@ -137,6 +137,9 @@ namespace krys::web::layout
     /// @brief What `BoxLayout::MayDependOnHeight` found of what's in it, once it has.
     mutable bool _knowsHeightDependence : 1 {false};
     mutable bool _dependsOnHeight : 1 {false};
+    /// @brief Whether its style groups what's in it, whatever it's in, once that's been asked.
+    mutable bool _knowsStyleGroups : 1 {false};
+    mutable bool _styleGroups : 1 {false};
 
     css::ComputedStyle _style;
 
@@ -314,6 +317,23 @@ namespace krys::web::layout
         return null;
       }
       return static_cast<bool>(_dependsOnHeight);
+    }
+
+    /// @brief What painting found of whether its style alone has it establish a stacking context, if it has
+    /// asked since the style was set.
+    KRYS_NODISCARD Maybe<bool> KnownStackingContextFromStyle() const noexcept
+    {
+      if (!_knowsStyleGroups)
+      {
+        return null;
+      }
+      return static_cast<bool>(_styleGroups);
+    }
+
+    void SetKnownStackingContextFromStyle(bool establishes) const noexcept
+    {
+      _knowsStyleGroups = true;
+      _styleGroups = establishes;
     }
 
     /// @brief Whether neither this box nor anything in it is known to be positioned, as what doesn't depend

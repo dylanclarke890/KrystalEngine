@@ -22,18 +22,35 @@ namespace krys::web::painting
            && Is<layout::InitialContainingBlock>(box.Parent()) && box.IsOutOfFlowPositioned();
   }
 
+  namespace
+  {
+    /// @brief Whether @p box establishes a stacking context by its style, whatever it's in.
+    KRYS_NODISCARD bool EstablishesStackingContextByStyle(const layout::Box &box) noexcept
+    {
+      if (auto known = box.KnownStackingContextFromStyle())
+      {
+        return *known;
+      }
+      const auto &style = box.Style();
+      const auto establishes =
+        !style.Opacity().IsOpaque()
+        || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
+        || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
+        || css::computed::HasMask(style) || style.MixBlendMode() != css::computed::MixBlendMode::Normal
+        || style.Isolation() != css::computed::Isolation::Auto || box.IsLayoutContainmentBox()
+        || box.IsPaintContainmentBox() || style.WillChange().CanCreateStackingContext();
+      box.SetKnownStackingContextFromStyle(establishes);
+      return establishes;
+    }
+  }
+
   bool EstablishesStackingContext(const layout::Box &box) noexcept
   {
-    const auto &style = box.Style();
     // A flex or grid item's z-index applies though it isn't positioned.
     return box.IsDocumentBox() || IsInTopLayer(box)
-           || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem()) && !style.UsedZIndex().IsAuto())
-           || !style.Opacity().IsOpaque()
-           || (!box.IsInlineBox() && css::computed::HasTransformRelatedProperty(style))
-           || !style.Filter().IsNone() || !style.BackdropFilter().IsNone() || !style.ClipPath().IsNone()
-           || css::computed::HasMask(style) || style.MixBlendMode() != css::computed::MixBlendMode::Normal
-           || style.Isolation() != css::computed::Isolation::Auto || box.IsLayoutContainmentBox()
-           || box.IsPaintContainmentBox() || style.WillChange().CanCreateStackingContext();
+           || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem())
+               && !box.Style().UsedZIndex().IsAuto())
+           || EstablishesStackingContextByStyle(box);
   }
 
   bool IsBackdropRoot(const layout::Box &box) noexcept
