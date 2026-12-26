@@ -55,7 +55,8 @@ namespace krys::web::layout
                                     .ContentHeight = laidOut.ContentHeight,
                                     .LastBaseline = laidOut.LastBaseline,
                                     .FirstBaselineAcross = laidOut.FirstBaselineAcross,
-                                    .LastBaselineAcross = laidOut.LastBaselineAcross};
+                                    .LastBaselineAcross = laidOut.LastBaselineAcross,
+                                    .HasContent = false};
       sizes.Fragment.GeneratingBox = laidOut.Fragment.GeneratingBox;
       sizes.Fragment.BorderBoxRect = laidOut.Fragment.BorderBoxRect;
       sizes.Fragment.ContentBoxRect = laidOut.Fragment.ContentBoxRect;
@@ -135,6 +136,23 @@ namespace krys::web::layout
     return true;
   }
 
+  BoxFragment BoxLayout::TakeLastFragment(const ElementBox &box) noexcept
+  {
+    auto &kept = box.EnsureKeptLayout();
+    kept.ThisBlock = std::exchange(kept.LastBlock, null);
+    kept.IsTaken = true;
+    // What it's in is laid out without its last fragment, which this leaves a hole in.
+    for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
+         ancestor = &ancestor->Parent())
+    {
+      if (auto *keptAround = ancestor->ExistingKeptLayout())
+      {
+        keptAround->LastBlock = null;
+      }
+    }
+    return krys::move(*std::exchange(kept.ThisBlock->Fragment, nullptr));
+  }
+
   bool BoxLayout::IsKeptAsItem(const ElementBox &box) noexcept
   {
     return box.IsFlexItem() || box.IsGridItem() || box.IsTableCell();
@@ -173,26 +191,15 @@ namespace krys::web::layout
       if (kept.LastBlock && kept.LastBlock->Fragment
           && kept.LastBlock->ContainingBlockWidth == containingBlockWidth)
       {
-        kept.ThisBlock = std::exchange(kept.LastBlock, null);
-        kept.IsTaken = true;
-        // What it's in is laid out without its last fragment, which this leaves a hole in.
-        for (const auto *ancestor = &box.Parent(); !Is<InitialContainingBlock>(*ancestor);
-             ancestor = &ancestor->Parent())
-        {
-          if (auto *keptAround = ancestor->ExistingKeptLayout())
-          {
-            keptAround->LastBlock = null;
-          }
-        }
-        auto &block = *kept.ThisBlock;
-        auto *fragment = std::exchange(block.Fragment, nullptr);
+        auto fragment = TakeLastFragment(box);
+        const auto &block = *kept.ThisBlock;
         // Its fragment's margins are recorded from there again, unlike those of what's in it.
         auto &geometry = _layoutState->EnsureGeometryForBox(box);
         geometry.SetHorizontalMargin({block.Margin.Left, block.Margin.Right});
         geometry.SetVerticalMargin({block.Margin.Top, block.Margin.Bottom});
-        return LaidOutBlockBox {krys::move(*fragment), block.Margin,           block.TopMargins,
-                                block.BottomMargins,   block.CollapsesThrough, block.Baseline,
-                                block.FirstBaseline,   block.ContentHeight,    block.LastBaseline};
+        return LaidOutBlockBox {krys::move(fragment), block.Margin,           block.TopMargins,
+                                block.BottomMargins,  block.CollapsesThrough, block.Baseline,
+                                block.FirstBaseline,  block.ContentHeight,    block.LastBaseline};
       }
       auto laidOut = layOut();
       kept.ThisBlock = null;

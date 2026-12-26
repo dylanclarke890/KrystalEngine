@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
@@ -23,8 +24,21 @@ namespace krys::web::layout
       LaidOutBlockBox LaidOut;
     };
 
-    /// @brief How a block in a flow came out in a containing block so wide, with no floats beside it or let
-    /// out of it: a `LaidOutBlockBox`, but for its fragment, which is where the layout put it.
+    /// @brief What decides where the cells of a table's row are in it, besides its size and how they came
+    /// out.
+    struct TableRow
+    {
+      SmallList<LayoutUnit, 8> ColumnPositions;
+      LayoutUnit Spacing;
+      LayoutUnit Baseline;
+      bool IsLeftToRight {true};
+
+      KRYS_NODISCARD bool operator==(const TableRow &) const noexcept = default;
+    };
+
+    /// @brief How a block in a flow, or a row in a table, came out in a containing block so wide, with no
+    /// floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment, which is where the
+    /// layout put it.
     struct Block
     {
       LayoutUnit ContainingBlockWidth;
@@ -41,6 +55,9 @@ namespace krys::web::layout
 
       /// @brief Which layout's fragments that's one of, by `BoxTree::KeepFragments`.
       uint64 FragmentsId {0};
+
+      /// @brief What a row's cells were placed by, if it's one.
+      Maybe<TableRow> Row {};
     };
 
     /// @brief How the item last came out with its height left to its content.

@@ -466,6 +466,9 @@ namespace krys::web::layout
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
 
+    /// @brief Takes the last layout's fragment of @p box, which `KeptLayout::LastBlock` has, for this one.
+    KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
+
     /// @brief Whether @p box is laid out by itself for what it's in to place: a flex or grid item, or a table
     /// cell.
     KRYS_NODISCARD static bool IsKeptAsItem(const ElementBox &box) noexcept;

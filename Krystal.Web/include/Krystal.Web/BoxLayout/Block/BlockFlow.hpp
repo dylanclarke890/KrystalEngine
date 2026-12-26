@@ -157,6 +157,9 @@ namespace krys::web::layout
     /// @brief The first and last line boxes' in an orthogonal flow, from its border box's line-left.
     Maybe<LayoutUnit> FirstBaselineAcross;
     Maybe<LayoutUnit> LastBaselineAcross;
+
+    /// @brief Whether its fragment has what's in it: one that was only measured may not.
+    bool HasContent {true};
   };
 
   /// @brief What a block container needs to know about its inline content's lines.

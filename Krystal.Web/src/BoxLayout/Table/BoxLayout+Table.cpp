@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -244,6 +245,11 @@ namespace krys::web::layout
     };
 
     List<RowGroupLayout> rowGroupLayouts;
+    // Rows that come out as they last did are taken from the last layout, so cells that were kept are only
+    // measured until it's known which rows aren't.
+    const auto tableWritingMode = style.GetWritingMode();
+    const auto keepsRows = !collapsed && !columns && grid.Columns.empty() && tableWritingMode.IsHorizontal()
+                           && !tableWritingMode.IsBlockFlipped();
     auto totalRowGroupHeight = 0_lu;
     for (size_t group = 0; group < grid.RowGroups.size(); ++group)
     {
@@ -263,7 +269,7 @@ namespace krys::web::layout
         auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
         cells.push_back(LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
                                        std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding()),
-                                       null, newCellEdges.Border));
+                                       null, newCellEdges.Border, keepsRows));
         if (!BlockLayoutIsOrthogonal(*cell.Box))
         {
           // Its borders and padding don't widen a column of a fixed table layout.
@@ -690,6 +696,14 @@ namespace krys::web::layout
       rowGroupFragment.CellsBackgroundRect = LayoutRect(ends, groupTop, contentWidth - ends - ends,
                                                         rowPositions.back() - groupTop - spacing.Height());
       const auto rowStarts = TableRowStarts(rowGroup);
+      List<bool> isSpanned(rowCount);
+      for (const auto &cell : rowGroup.Cells)
+      {
+        for (size_t offset = 0; cell.RowSpan > 1 && offset < cell.RowSpan; ++offset)
+        {
+          isSpanned[cell.Row + offset] = true;
+        }
+      }
       for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
       {
         const auto &row = *rowGroup.Rows[rowIndex];
@@ -698,12 +712,55 @@ namespace krys::web::layout
                              || rowGroup.RowGroup->Style().Visibility() == css::computed::Visibility::Collapse
                            ? 0_lu
                            : rowEnds[rowIndex] - rowPositions[rowIndex];
+        // The first and last give the row group's baselines from what's in them.
+        const auto keepsRow =
+          keepsRows && rowIndex && rowIndex + 1 < rowCount && !isSpanned[rowIndex] && !row.IsPositioned()
+          && !row.IsContainingBlockForOutOfFlowPosition()
+          && row.Style().Visibility() != css::computed::Visibility::Collapse
+          && rowGroup.RowGroup->Style().Visibility() != css::computed::Visibility::Collapse;
+        const auto rowCells =
+          std::ranges::subrange(cells.begin() + static_cast<ptrdiff_t>(rowStarts[rowIndex]),
+                                cells.begin() + static_cast<ptrdiff_t>(rowStarts[rowIndex + 1]));
+        const auto rowRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
+        auto keptRow = KeptLayout::TableRow {.ColumnPositions = {},
+                                             .Spacing = spacing.Width(),
+                                             .Baseline = rowBaselines[rowIndex],
+                                             .IsLeftToRight = tableWritingMode.IsBidiLTR()};
+        if (auto *kept = keepsRow ? &row.EnsureKeptLayout() : row.ExistingKeptLayout())
+        {
+          if (kept->IsTaken)
+          {
+            // It's laid out again, and where the last layout's fragment went may be gone.
+            row.ForgetLastBlocks();
+            kept->IsTaken = false;
+          }
+          kept->ThisBlock = null;
+          if (!keepsRow)
+          {
+            kept->LastBlock = null;
+          }
+          else
+          {
+            keptRow.ColumnPositions.append_range(columnPositions);
+          }
+          if (kept->LastBlock && kept->LastBlock->Fragment
+              && kept->LastBlock->ContainingBlockWidth == contentWidth
+              && kept->LastBlock->Size == rowRect.Size() && kept->LastBlock->Row == keptRow
+              && std::ranges::none_of(rowCells, &LaidOutBlockBox::HasContent))
+          {
+            auto rowFragment = TakeLastFragment(row);
+            rowFragment.BorderBoxRect = rowRect;
+            SetTablePartGeometry(row, rowRect);
+            rowGroupFragment.Children.push_back(krys::move(rowFragment));
+            continue;
+          }
+        }
         BoxFragment rowFragment;
         rowFragment.Children.reserve(rowStarts[rowIndex + 1] - rowStarts[rowIndex]);
         rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
         rowFragment.PaintsOwnBorders = false;
         rowFragment.PaintsOwnBackground = false;
-        rowFragment.BorderBoxRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
+        rowFragment.BorderBoxRect = rowRect;
         SetTablePartGeometry(row, rowFragment.BorderBoxRect);
         rowFragment.CellsBackgroundRect = LayoutRect(ends, 0_lu, contentWidth - ends - ends, rowHeight);
         for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
@@ -711,6 +768,16 @@ namespace krys::web::layout
           const auto &cell = rowGroup.Cells[index];
           auto &laidOut = cells[index];
           auto isOrthogonal = BlockLayoutIsOrthogonal(*cell.Box);
+          if (!laidOut.HasContent)
+          {
+            auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
+            const auto cellWidth = laidOut.Fragment.BorderBoxRect.Width();
+            laidOut =
+              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+                             std::max(0_lu, cellWidth - cellEdges[index].HorizontalBorderAndPadding()), null,
+                             cellEdges[index].Border);
+            laidOut.Fragment.BorderBoxRect.SetWidth(cellWidth);
+          }
           // One that spans rows is only as high in a column flow as those were before it broke them, as
           // in Chrome.
           auto cellHeight = columns && cell.RowSpan > 1 && !isOrthogonal
@@ -856,6 +923,13 @@ namespace krys::web::layout
         placeOutOfFlowBoxes(row, rowFragment);
         rowFragment.ScrollableOverflow = TablePartOverflow(rowFragment);
         rowFragment.BorderBoxRect.Move(RelativePositionOffset(row, contentWidth, offsetsBasis));
+        if (keepsRow)
+        {
+          auto &block = row.EnsureKeptLayout().ThisBlock.emplace();
+          block.ContainingBlockWidth = contentWidth;
+          block.Size = rowRect.Size();
+          block.Row = krys::move(keptRow);
+        }
         rowGroupFragment.Children.push_back(krys::move(rowFragment));
       }
       placeOutOfFlowBoxes(*rowGroup.RowGroup, rowGroupFragment);

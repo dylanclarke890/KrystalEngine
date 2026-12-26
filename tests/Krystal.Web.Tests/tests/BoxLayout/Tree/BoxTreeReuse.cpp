@@ -521,6 +521,48 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: table rows that haven't changed stay laid out", "[Layout][BoxTree]")
+  {
+    for (const auto *table :
+         {u8"", u8"border-collapse: collapse", u8"direction: rtl", u8"table-layout: fixed; width: 90%"})
+    {
+      const auto style = utf8_string(table);
+      auto rows = utf8_string {};
+      for (auto index = 0; index < 8; ++index)
+      {
+        rows += u8"<tr><td>one<td style='vertical-align: bottom'>two<br>three<td><p>four</p>";
+      }
+      ReuseFixture page {u8"<!DOCTYPE html><style>p { margin: 3px }</style><body><p "
+                         u8"id=before>before</p><table id=table style='"
+                         + style + u8"'>" + rows + u8"<tr id=row><td id=cell>five<td>six<td>seven" + rows
+                         + u8"<tr><td rowspan=2>eight<td>nine<td>ten<tr><td id=spanned>eleven<td>twelve"
+                         + rows + u8"</table>"};
+      page.Rebuild();
+      const auto isCollapsed = style.contains(u8"collapse");
+      // Only its height is different, so the columns are as they were.
+      (void)page.ElementOf(u8"cell").SetAttribute(u8"style", u8"padding-bottom: 20px");
+      page.Rebuild();
+      CHECK((page.Taken >= 20) == !isCollapsed);
+      for (const auto *change :
+           {u8"border-spacing: 7px", u8"border-spacing: 7px 1px", u8"width: 500px", u8"direction: rtl",
+            u8"direction: ltr", u8"empty-cells: hide", u8"height: 900px", u8""})
+      {
+        (void)page.ElementOf(u8"table").SetAttribute(u8"style", style + u8";" + change);
+        page.Rebuild();
+      }
+      for (const auto *id : {u8"cell", u8"row", u8"spanned", u8"before"})
+      {
+        for (const auto *change :
+             {u8"font-size: 30px", u8"padding: 0 40px", u8"visibility: collapse",
+              u8"position: relative; top: 5px", u8"height: 50px", u8"display: none", u8""})
+        {
+          (void)page.ElementOf(id).SetAttribute(u8"style", change);
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: blocks with form controls in them stay laid out", "[Layout][BoxTree]")
   {
     ReuseFixture page {

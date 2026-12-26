@@ -135,6 +135,16 @@ namespace krys::boo::tests
         [&] { (void)document.UpdateLayout(); }, [&](int32 pass)
         { (void)document.Body()->SetAttribute(u8"style", pass % 2 ? u8"width:1000px" : u8"width:1100px"); });
 
+      // Its renderers are made and laid out from nothing, once the page is styled.
+      const auto hide = [&](int32)
+      {
+        (void)document.Body()->SetAttribute(u8"style", u8"display:none");
+        (void)document.UpdateLayout();
+        (void)document.Body()->SetAttribute(u8"style", u8"");
+      };
+      const auto oldStylesAndRenderers = MedianCost([&] { (void)document.UpdateStyleIfNeeded(); }, hide);
+      const auto oldFirst = MedianCost([&] { (void)document.UpdateLayout(); }, hide);
+
       auto &frameView = *view.Frame().View();
       document.GetSettings().UsesBoxLayout = true;
       (void)document.UpdateLayout();
@@ -169,9 +179,10 @@ namespace krys::boo::tests
       WARN(std::format("{}: box layout: boxes {:.2f}, after a change {:.2f}, layout {:.2f}, after a change "
                        "{:.2f}, with text "
                        "measured {:.2f}, painting {:.2f}, a colour {:.2f}, a height {:.2f}. "
-                       "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}.",
+                       "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}, styles and renderers "
+                       "{:.2f}, those and a first layout {:.2f}.",
                        name, boxes, rebuilt, layout, laidOutAgain, measured, painted, newColour, newHeight,
-                       oldWhole, oldColour, oldHeight));
+                       oldWhole, oldColour, oldHeight, oldStylesAndRenderers, oldFirst));
     }
   }
 
