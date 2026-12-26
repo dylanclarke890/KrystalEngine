@@ -431,7 +431,9 @@ namespace krys::web::painting
     private:
       using State = FragmentSelectionState;
 
-      GraphicsContext &_context;
+      /// @brief What they're drawn in, or null to only add their bounds to @p _bounds.
+      GraphicsContext *_context;
+      Maybe<RectF> _bounds;
       LayoutPoint _rootOffset;
       const FragmentPaintScope &_scope;
       float _deviceScaleFactor;
@@ -445,10 +447,16 @@ namespace krys::web::painting
       LayoutUnit _lastRight;
 
     public:
-      FragmentSelectionGapPainter(GraphicsContext &context, LayoutPoint rootOffset,
+      FragmentSelectionGapPainter(GraphicsContext *context, LayoutPoint rootOffset,
                                   const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
           : _context(context), _rootOffset(rootOffset), _scope(scope), _deviceScaleFactor(deviceScaleFactor)
       {
+      }
+
+      /// @brief The rectangle around what it has filled, from the root's border box, if anything.
+      KRYS_NODISCARD const Maybe<RectF> &Bounds() const noexcept
+      {
+        return _bounds;
       }
 
       void Paint(const layout::BoxFragment &root) noexcept
@@ -460,7 +468,11 @@ namespace krys::web::painting
         _lastTop = 0_lu;
         _lastLeft = LeftOffset(block, 0_lu);
         _lastRight = RightOffset(block, 0_lu);
-        GraphicsContextStateSaver stateSaver(_context);
+        auto stateSaver = Maybe<GraphicsContextStateSaver> {};
+        if (_context)
+        {
+          stateSaver.emplace(*_context);
+        }
         Gaps(block);
       }
 
@@ -601,8 +613,13 @@ namespace krys::web::painting
       {
         auto physical = ToPhysical(rect);
         physical.MoveBy(_rootOffset);
-        _context.FillRect(snap ? SnapRectToDevicePixels(physical, _deviceScaleFactor) : RectF(physical),
-                          colour);
+        if (!_context)
+        {
+          _bounds = _bounds ? UnionRect(*_bounds, RectF(physical)) : RectF(physical);
+          return;
+        }
+        _context->FillRect(snap ? SnapRectToDevicePixels(physical, _deviceScaleFactor) : RectF(physical),
+                           colour);
       }
 
       KRYS_NODISCARD Colour ColourOf(const layout::Box &box) const noexcept
@@ -617,13 +634,13 @@ namespace krys::web::painting
         // The floats and positioned boxes in it aren't painted over.
         for (const auto &child : fragment.Children)
         {
-          if (child.GeneratingBox->IsFloatingOrOutOfFlowPositioned())
+          if (_context && child.GeneratingBox->IsFloatingOrOutOfFlowPositioned())
           {
             auto logical = LogicalRect(fragment, child.BorderBoxRect);
             logical.Move(block.OffsetFromRoot);
             auto rect = ToPhysical(logical);
             rect.MoveBy(_rootOffset);
-            _context.ClipOut(RectF(SnappedRectI(rect)));
+            _context->ClipOut(RectF(SnappedRectI(rect)));
           }
         }
         if (!box.IsBlockContainer() || box.IsFlexItem() || box.IsGridItem())
@@ -886,6 +903,18 @@ namespace krys::web::painting
     {
       return;
     }
-    FragmentSelectionGapPainter(context, offset, scope, deviceScaleFactor).Paint(fragment);
+    FragmentSelectionGapPainter(&context, offset, scope, deviceScaleFactor).Paint(fragment);
+  }
+
+  Maybe<RectF> FragmentSelectionGapBounds(const layout::BoxFragment &fragment,
+                                          const FragmentPaintScope &scope) noexcept
+  {
+    if (!scope.SelectionStates || !PaintsFragmentSelectionGaps(*fragment.GeneratingBox, scope))
+    {
+      return null;
+    }
+    auto painter = FragmentSelectionGapPainter(nullptr, {}, scope, 1.f);
+    painter.Paint(fragment);
+    return painter.Bounds();
   }
 }

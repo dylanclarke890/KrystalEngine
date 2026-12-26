@@ -159,9 +159,18 @@ namespace krys::web::tests
     auto inputs = fixture.Listen(event_names::Input);
     auto changes = fixture.Listen(event_names::Change);
 
-    SECTION("Focusing a field selects its value; typing replaces it and fires input")
+    SECTION("A script's focus() leaves the caret at the start; typing goes there")
     {
       field.Focus();
+      CHECK(field.SelectionStart() == 0);
+      CHECK(field.SelectionEnd() == 0);
+      CHECK(editor.InsertText(u8"cd", nullptr));
+      CHECK(Narrow(field.Value()) == "cdab");
+    }
+
+    SECTION("Moving to a field with the keyboard selects its value; typing replaces it and fires input")
+    {
+      field.Focus(html::FocusOptions {.SelectionRestoration = html::SelectionRestorationMode::SelectAll});
       CHECK(field.SelectionStart() == 0);
       CHECK(field.SelectionEnd() == 2);
       CHECK(editor.InsertText(u8"cd", nullptr));

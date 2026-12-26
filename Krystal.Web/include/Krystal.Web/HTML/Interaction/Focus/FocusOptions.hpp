@@ -33,7 +33,8 @@ namespace krys::web::html
   /// @brief What focusing an element that has a selection of its own (a text control) does with it.
   enum class SelectionRestorationMode : uint8
   {
-    RestoreOrSelectAll,
+    /// @brief Its last selection again, or if it's had none, a caret at its start.
+    RestoreOrPlaceCaretAtStart,
     SelectAll,
     PlaceCaretAtStart,
   };
@@ -88,7 +89,7 @@ namespace krys::web::html
   struct FocusOptions
   {
     /// @brief What focusing an element with a selection of its own (a text control) does with it.
-    SelectionRestorationMode SelectionRestoration {SelectionRestorationMode::RestoreOrSelectAll};
+    SelectionRestorationMode SelectionRestoration {SelectionRestorationMode::RestoreOrPlaceCaretAtStart};
     FocusRemovalEventsMode RemovalEventsMode {FocusRemovalEventsMode::Dispatch};
     FocusDirection Direction {FocusDirection::None};
     FocusTrigger Trigger {FocusTrigger::Other};

@@ -97,4 +97,9 @@ namespace krys::web::painting
   void PaintFragmentSelectionGaps(GraphicsContext &context, const layout::BoxFragment &fragment,
                                   LayoutPoint offset, const FragmentPaintScope &scope,
                                   float deviceScaleFactor) noexcept;
+
+  /// @brief The rectangle around what PaintFragmentSelectionGaps fills for @p fragment, from its border box,
+  /// or null if that's nothing.
+  KRYS_NODISCARD Maybe<RectF> FragmentSelectionGapBounds(const layout::BoxFragment &fragment,
+                                                         const FragmentPaintScope &scope) noexcept;
 }

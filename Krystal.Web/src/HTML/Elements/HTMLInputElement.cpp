@@ -1310,9 +1310,9 @@ namespace krys::web
       start = std::numeric_limits<uint32>::max();
       direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
     }
-    uint32 end = restorationMode == html::SelectionRestorationMode::PlaceCaretAtStart
-                   ? start
-                   : std::numeric_limits<uint32>::max();
+    uint32 end = restorationMode == html::SelectionRestorationMode::SelectAll
+                   ? std::numeric_limits<uint32>::max()
+                   : start;
     SetSelectionRange(start, end, direction, revealMode);
   }
 
@@ -1454,7 +1454,7 @@ namespace krys::web
           {
             return;
           }
-          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll,
+          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart,
                                                SelectionRevealMode::Reveal);
         });
     }
@@ -1471,7 +1471,8 @@ namespace krys::web
   {
     if (IsTextField())
     {
-      if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
+      if (restorationMode == html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart
+          && HasCachedSelection())
       {
         RestoreCachedSelection(revealMode);
       }
@@ -2164,7 +2165,8 @@ namespace krys::web
 
     if (NodeDocument().FocusedElement() == this)
     {
-      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll, SelectionRevealMode::Reveal);
+      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart,
+                            SelectionRevealMode::Reveal);
     }
 
     SetChangedSinceLastFormControlChangeEvent(false);

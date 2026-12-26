@@ -56,6 +56,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
 #include "Krystal.Web/Platform/SimpleCaretAnimator.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -2084,6 +2085,19 @@ namespace krys::web
     }
 
     UpdateSelectionAppearanceNow();
+    auto *view = _document->View();
+    if (const auto *placement = view ? view->Placement() : nullptr)
+    {
+      auto range = PaintedRange();
+      if (!range)
+      {
+        return {};
+      }
+      auto isClipped = clipToVisibleContent == ClipToVisibleContent::Yes;
+      auto bounds = painting::SelectionBoundsIn(*placement, range->first, range->second, isClipped);
+      bounds.MoveBy(PointF(view->GetScrollPosition()));
+      return isClipped ? Intersection(bounds, RectF(view->VisibleContentRect())) : bounds;
+    }
     auto *renderView = _document->GetRenderView();
     if (!renderView)
     {

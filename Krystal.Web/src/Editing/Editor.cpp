@@ -74,6 +74,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
@@ -2005,7 +2006,7 @@ namespace krys::web
     {
       // FIXME: Getting caret rect and removing caret width is a very roundabout way to get collapsed range
       // location. In particular, width adjustment doesn't work for rotated text.
-      RectI startCaretRect = RenderedPosition(start).AbsoluteRect();
+      RectI startCaretRect = start.AbsoluteCaretBounds();
       CollapseCaretWidth(startCaretRect);
       return startCaretRect;
     }
@@ -2014,9 +2015,37 @@ namespace krys::web
 
     if (InSameLine(start, end))
     {
+      if (const auto *placement = painting::PlacementOf(*range.Start.Container))
+      {
+        // The text's, in the view, from the top left of the document.
+        List<QuadF> quads;
+        for (auto &node : dom::IntersectingNodes(range))
+        {
+          if (const auto *text = DynamicDowncast<Text>(node))
+          {
+            auto from = &node == range.Start.Container.get() ? range.Start.Offset : 0;
+            auto to = &node == range.End.Container.get() ? range.End.Offset : text->Length();
+            std::ranges::move(placement->QuadsOfText(*text, from, to), std::back_inserter(quads));
+          }
+        }
+        auto rect = UnitedBoundingBoxes(quads);
+        rect.MoveBy(PointF(range.Start.GetDocument().View()->GetScrollPosition()));
+        return EnclosingRectI(rect);
+      }
       return EnclosingRectI(UnitedBoundingBoxes(RenderObject::AbsoluteTextQuads(range)));
     }
 
+    if (painting::PlacementOf(*range.Start.Container))
+    {
+      // To the end of its line, where the caret would be.
+      auto lineStart = start.AbsoluteCaretBounds();
+      auto lineEnd = EndOfLine(start).AbsoluteCaretBounds();
+      CollapseCaretWidth(lineEnd);
+      auto left = std::min(lineStart.X(), lineEnd.X());
+      auto top = std::min(lineStart.Y(), lineEnd.Y());
+      return RectI(left, top, std::max(lineStart.MaxX(), lineEnd.MaxX()) - left,
+                   std::max(lineStart.MaxY(), lineEnd.MaxY()) - top);
+    }
     return RenderedPosition(start).AbsoluteRect(CaretRectMode::ExpandToEndOfLine);
   }
 

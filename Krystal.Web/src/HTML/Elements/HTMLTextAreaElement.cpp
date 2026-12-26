@@ -409,7 +409,7 @@ namespace krys::web
   void HTMLTextAreaElement::UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
                                                   SelectionRevealMode revealMode) noexcept
   {
-    if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
+    if (restorationMode == html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart && HasCachedSelection())
     {
       RestoreCachedSelection(revealMode);
     }
