@@ -210,11 +210,15 @@ namespace krys::web
                              float deviceScaleFactor) noexcept
   {
     // Under the scrollbars too, which the document has no room for.
-    context.FillRect(RectF(RectI({}, view.FrameRect().Size())), view.BaseBackgroundColor());
+    auto base = view.IsTransparent() ? Colour() : view.BaseBackgroundColor();
+    if (base.IsVisible())
+    {
+      context.FillRect(RectF(RectI({}, view.FrameRect().Size())), base);
+    }
     // The document starts past a scrollbar or gutter on the left.
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
     painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
-                                view.BaseBackgroundColor(), CaretsIn(view));
+                                base, CaretsIn(view));
   }
 }

@@ -16,6 +16,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/SVG/Animation/SMILTimeContainer.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
@@ -349,6 +350,29 @@ namespace krys::web::svg::tests
     CHECK(Contains(painted, u8"(rect at (0,0) size 60x10)"));
     CHECK(Contains(painted, u8"(rect at (0,0) size 60x30)"));
     CHECK(Contains(painted, u8"(rect at (0,0) size 40x30)"));
+  }
+
+  TEST_CASE("SVGImage: an SVG image fills what shows it, whatever its root's own CSS sizes",
+            "[SVG][SVGImage]")
+  {
+    LoaderFixture loader;
+    loader.Strategy.AddText(
+      u8"file:///fill.svg",
+      u8R"svg(<svg xmlns="http://www.w3.org/2000/svg" )svg"
+      u8R"svg(style="width: 10px; min-height: 90px; max-width: 5px; box-sizing: border-box">)svg"
+      u8R"svg(<rect width="100%" height="100%" fill="green"/></svg>)svg",
+      u8"image/svg+xml");
+    PageInFrameFixture fixture(u8R"html(<img id=i src="file:///fill.svg" width=60 height=10>)html");
+    RunNetworkingTasks();
+    auto painted = fixture.Painted();
+    CHECK(Contains(painted, u8"(color #008000)"));
+    CHECK(Contains(painted, u8"(rect at (0,0) size 60x10)"));
+
+    // The image's document is laid out by the same engine as the page's.
+    auto *svgImage = SVGImageOf(HTMLImageById(fixture, u8"i"));
+    REQUIRE(svgImage);
+    CHECK((painting::PlacementOf(*svgImage->RootElement()) != nullptr)
+          == fixture.Document->GetSettings().UsesBoxLayout);
   }
 
   TEST_CASE("SVGImage: an SVG image has no scrollbars", "[SVG][SVGImage]")

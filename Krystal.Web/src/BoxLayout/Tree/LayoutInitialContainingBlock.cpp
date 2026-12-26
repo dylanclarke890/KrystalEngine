@@ -24,12 +24,25 @@
  */
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 
 namespace krys::web::layout
 {
+  namespace
+  {
+    /// @brief @p style as a block container's, which it is whatever the initial display.
+    /// @see https://drafts.csswg.org/css-display-3/#initial-containing-block
+    KRYS_NODISCARD css::ComputedStyle AsBlock(css::ComputedStyle style) noexcept
+    {
+      style.SetEffectiveDisplay(css::computed::Display::Block);
+      return style;
+    }
+  }
+
   InitialContainingBlock::InitialContainingBlock(css::ComputedStyle &&style,
                                                  UniquePtr<css::ComputedStyle> &&firstLineStyle) noexcept
-      : ElementBox({}, krys::move(style), krys::move(firstLineStyle), Box::InitialContainingBlockFlag)
+      : ElementBox({}, AsBlock(krys::move(style)), krys::move(firstLineStyle),
+                   Box::InitialContainingBlockFlag)
   {
   }
 }

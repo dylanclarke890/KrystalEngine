@@ -29,6 +29,7 @@
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
@@ -566,8 +567,7 @@ namespace krys::web
       return viewBox;
     }
     // The root of an SVG image without a view box scales its intrinsic size to the image's.
-    auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer());
-    if (root && root->IsEmbeddedThroughSVGImage() && NodeDocument().DocumentElement().get() == this)
+    if (svg::IsInSVGImage(this) && NodeDocument().DocumentElement().get() == this && RenderedStyleOf(*this))
     {
       return {0, 0, IntrinsicWidth(), IntrinsicHeight()};
     }

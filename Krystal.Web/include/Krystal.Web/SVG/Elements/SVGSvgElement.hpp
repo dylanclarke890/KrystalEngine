@@ -49,6 +49,7 @@ namespace krys::web
 
     /// @brief The `preserveAspectRatio` of the `<image>` that shows the image it's the root of.
     Maybe<svg::PreserveAspectRatio> _imagePreserveAspectRatio;
+    SizeI _imageSize;
 
     Ref<svg::SMILTimeContainer> _timeContainer;
 
@@ -250,6 +251,18 @@ namespace krys::web
     /// the root of, rather than its own, or by its own again if that's null.
     /// @see https://svgwg.org/svg2-draft/embedded.html#ImageElement
     void SetImagePreserveAspectRatio(const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio) noexcept;
+
+    /// @brief The size that what shows the image it's the root of gives it, whatever its own properties say;
+    /// empty if it hasn't been given one.
+    KRYS_NODISCARD SizeI ImageSize() const noexcept
+    {
+      return _imageSize;
+    }
+
+    void SetImageSize(SizeI size) noexcept
+    {
+      _imageSize = size;
+    }
 
     KRYS_NODISCARD const Maybe<svg::ViewSpecification> &CurrentView() const noexcept
     {

@@ -30,6 +30,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
@@ -112,8 +113,9 @@ namespace krys::web
     view->Resize(ContainerSize());
 
     auto &root = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer());
-    if (root.ContainerSize() != SizeI(size))
+    if (rootElement->ImageSize() != SizeI(size))
     {
+      rootElement->SetImageSize(SizeI(size));
       root.SetContainerSize(SizeI(size));
       root.SetNeedsLayout();
     }
@@ -122,20 +124,20 @@ namespace krys::web
   SizeI SVGImage::ContainerSize() const noexcept
   {
     RefPtr<SVGSvgElement> rootElement = RootElement();
-    if (!rootElement || !rootElement->Renderer() || !rootElement->Renderer()->IsLegacyRenderSVGRoot())
+    const auto *style = rootElement ? RenderedStyleOf(*rootElement) : nullptr;
+    if (!style)
     {
       return {};
     }
 
     // If a container size is available it has precedence.
-    auto containerSize = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer()).ContainerSize();
-    if (!containerSize.IsEmpty())
+    if (auto containerSize = rootElement->ImageSize(); !containerSize.IsEmpty())
     {
       return containerSize;
     }
 
     // Assure that a container size is always given for a non-identity zoom level.
-    krys_debug_assert(rootElement->Renderer()->Style().UsedZoom() == 1);
+    krys_debug_assert(style->UsedZoom() == 1);
 
     SizeF currentSize;
     if (rootElement->HasIntrinsicWidth() && rootElement->HasIntrinsicHeight())
@@ -299,7 +301,14 @@ namespace krys::web
       view->LayoutContext().Layout();
     }
 
-    view->Paint(context, Intersection(context.ClipBounds(), EnclosingRectI(source)));
+    if (view->Placement())
+    {
+      view->PaintFragments(context, 1.f);
+    }
+    else
+    {
+      view->Paint(context, Intersection(context.ClipBounds(), EnclosingRectI(source)));
+    }
 
     if (compositingRequiresTransparencyLayer)
     {

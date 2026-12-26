@@ -864,6 +864,17 @@ namespace krys::web::layout
         }
         auto attributes = ElementBox::ReplacedAttributes {};
         SetNaturalDimensions(attributes, svg.NaturalDimensions(), style.UsedZoom());
+        // The root of an SVG image fills what shows the image, whatever its own sizes.
+        if (auto size = svg.ImageSize(); !size.IsEmpty())
+        {
+          boxStyle->SetWidth(css::computed::PreferredSize::Fixed {static_cast<float>(size.Width())});
+          boxStyle->SetHeight(css::computed::PreferredSize::Fixed {static_cast<float>(size.Height())});
+          boxStyle->SetMinWidth(css::keywords::Auto {});
+          boxStyle->SetMinHeight(css::keywords::Auto {});
+          boxStyle->SetMaxWidth(css::keywords::None {});
+          boxStyle->SetMaxHeight(css::keywords::None {});
+          boxStyle->SetBoxSizing(css::computed::BoxSizing::ContentBox);
+        }
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
         auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
