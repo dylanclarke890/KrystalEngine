@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -152,6 +153,33 @@ namespace krys::web::layout::tests
       checkOthersKept();
       CHECK(page.BoxOf(u8"around") == around);
     }
+  }
+
+  TEST_CASE("BoxTree: text that hasn't changed stays measured", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {u8"<!DOCTYPE html><body><p id=before>one <b>two</b></p>"
+                       u8"<p id=around>three <b id=changed>four</b> <i id=beside>five</i></p>"};
+    auto isMeasured = [&](utf8_stringview id)
+    {
+      const auto &box = Downcast<ElementBox>(*page.BoxOf(id));
+      return !box.EnsureInlineContent().GetInlineItems().IsEmpty();
+    };
+    CHECK_FALSE(isMeasured(u8"before"));
+    page.Rebuild();
+    CHECK(isMeasured(u8"before"));
+    CHECK(isMeasured(u8"around"));
+
+    // The one it's in is made again, and the one beside it is taken from what had it measured.
+    (void)page.ElementOf(u8"changed").SetAttribute(u8"style", u8"font-size: 30px");
+    (void)LayoutBoxTree(*page.Tree, LayoutSize(800, 600));
+    (void)page.Page.Document->UpdateLayout();
+    const auto *beside = page.BoxOf(u8"beside");
+    page.Tree = CreateUnique<BoxTree>(BoxTree::Build(*page.Page.Document, krys::move(page.Tree)));
+    CHECK(page.BoxOf(u8"beside") == beside);
+    CHECK(isMeasured(u8"before"));
+    CHECK_FALSE(isMeasured(u8"around"));
+    page.Rebuild();
+    CHECK(isMeasured(u8"around"));
   }
 
   TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")

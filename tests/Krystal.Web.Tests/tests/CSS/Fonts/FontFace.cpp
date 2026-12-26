@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Fonts/FontFace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Loader/TestLoader.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -10,7 +11,9 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResource.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include <filesystem>
 #include <string>
 
@@ -132,6 +135,32 @@ namespace krys::web::css::tests
     CHECK(PrimaryFamily(fixture, u8"t") == u8"Ahem");
     CHECK_FALSE(GlyphFont(fixture, u8"t").IsInterstitial());
     CHECK(Width(fixture, u8"t") == 40);
+  }
+
+  TEST_CASE("CSSFontFace: text laid out from its boxes is measured again once its font loads",
+            "[CSS][CSSFontFace]")
+  {
+    LoaderFixture loader;
+    AddFonts(loader);
+    loader.Strategy.Defer = true;
+    // A style sheet of the same text as another test's would share its rule, with the font it loaded.
+    PageInFrameFixture fixture(
+      Page(u8"/* late */ @font-face { font-family: Web; src: url(file:///fonts/ahem.ttf) }"));
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&settings, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    auto width = [&]
+    {
+      (void)fixture.Document->UpdateLayout();
+      return Downcast<HTMLElement>(fixture.ById(u8"t")).OffsetWidth();
+    };
+
+    CHECK(width() == 27);
+    RunNetworkingTasks();
+    CHECK(width() == 27);
+    loader.Strategy.CompleteDeferred();
+    RunNetworkingTasks();
+    CHECK(width() == 40);
   }
 
   TEST_CASE("CSSFontFace: TrueType, OpenType, WOFF and WOFF 2 files load", "[CSS][CSSFontFace]")

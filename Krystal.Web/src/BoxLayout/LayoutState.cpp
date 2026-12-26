@@ -148,6 +148,10 @@ namespace krys::web::layout
   InlineContentCache &LayoutState::GetInlineContentCache(const ElementBox &formattingContextRoot) noexcept
   {
     krys_debug_assert(formattingContextRoot.EstablishesInlineFormattingContext());
+    if (_type == Type::Primary) KRYS_LIKELY
+    {
+      return formattingContextRoot.EnsureInlineContent();
+    }
     auto &inlineContentCache = _inlineContentCaches[&formattingContextRoot];
     if (!inlineContentCache)
     {
@@ -178,6 +182,11 @@ namespace krys::web::layout
   void LayoutState::DestroyInlineContentCache(const ElementBox &formattingContextRoot) noexcept
   {
     krys_debug_assert(formattingContextRoot.EstablishesInlineFormattingContext());
+    if (_type == Type::Primary)
+    {
+      const_cast<ElementBox &>(formattingContextRoot).ForgetInlineContent();
+      return;
+    }
     _inlineContentCaches.erase(&formattingContextRoot);
   }
 

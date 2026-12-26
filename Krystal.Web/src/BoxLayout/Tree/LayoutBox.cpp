@@ -26,6 +26,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -115,6 +116,11 @@ namespace krys::web::layout
       return;
     }
     element->_baselineForIntegration = null;
+    if (element->_inlineContent)
+    {
+      // Its text is as wide as it was, but how wide all of it is can depend on what's around it.
+      element->_inlineContent->ResetMinimumMaximumContentSizes();
+    }
     if (element->_replacedData && element->_replacedData->Content)
     {
       element->_replacedData->Content->ForgetLayout();

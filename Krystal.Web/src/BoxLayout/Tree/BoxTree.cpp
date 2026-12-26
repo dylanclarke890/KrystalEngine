@@ -436,6 +436,10 @@ namespace krys::web::layout
     /// @brief Has @p box and those it's in made again for the next box tree.
     void ForbidReuse(Box &box) noexcept
     {
+      if (auto *parent = Is<InitialContainingBlock>(box) ? nullptr : &const_cast<ElementBox &>(box.Parent()))
+      {
+        parent->ForgetInlineContent();
+      }
       for (auto *current = &box; !Is<InitialContainingBlock>(*current);
            current = &const_cast<ElementBox &>(current->Parent()))
       {
@@ -532,6 +536,8 @@ namespace krys::web::layout
         {
           return nullptr;
         }
+        // What it was in may have it among its inline content.
+        const_cast<ElementBox &>(it->second->Parent()).ForgetInlineContent();
         auto box = const_cast<Box *>(it->second)->RemoveFromParent();
         box->ForgetLayout();
         TakeRecordsOf(*box);

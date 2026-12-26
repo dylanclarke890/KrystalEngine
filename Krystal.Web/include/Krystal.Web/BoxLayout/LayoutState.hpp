@@ -91,6 +91,7 @@ namespace krys::web::layout
     const Type _type;
 
     HashMap<const ElementBox *, UniquePtr<BlockFormattingState>> _blockFormattingStates;
+    /// @brief A secondary state's inline content; the primary's is kept on the boxes.
     HashMap<const ElementBox *, UniquePtr<InlineContentCache>> _inlineContentCaches;
 
     HashMap<const Box *, UniquePtr<BoxGeometry>> _layoutBoxToBoxGeometry;

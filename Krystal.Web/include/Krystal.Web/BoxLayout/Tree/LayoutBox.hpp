@@ -279,7 +279,8 @@ namespace krys::web::layout
       _isReusable = isReusable;
     }
 
-    /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh.
+    /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh, but for their
+    /// measured text.
     void ForgetLayout() noexcept;
 
     // Block level elements generate block level boxes.
