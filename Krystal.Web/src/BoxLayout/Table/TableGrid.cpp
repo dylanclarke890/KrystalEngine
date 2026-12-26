@@ -408,6 +408,24 @@ namespace krys::web::layout
     return true;
   }
 
+  List<size_t> TableRowStarts(const TableGridRowGroup &rowGroup) noexcept
+  {
+    List<size_t> starts;
+    starts.reserve(rowGroup.Rows.size() + 1);
+    size_t index = 0;
+    for (size_t row = 0; row < rowGroup.Rows.size(); ++row)
+    {
+      starts.push_back(index);
+      while (index < rowGroup.Cells.size() && rowGroup.Cells[index].Row == row)
+      {
+        ++index;
+      }
+    }
+    krys_debug_assert(index == rowGroup.Cells.size());
+    starts.push_back(rowGroup.Cells.size());
+    return starts;
+  }
+
   void MoveTableCellContent(BoxFragment &fragment, LayoutUnit offset) noexcept
   {
     for (auto &child : fragment.Children)

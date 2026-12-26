@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -163,6 +165,26 @@ namespace krys::web
     }
     // Outlines and shadows reach as far as their styles say.
     painting::RecordPaintedBounds(_root, restyled.Boxes);
+    for (const auto *box : restyled.Boxes)
+    {
+      const auto *element = DynamicDowncast<layout::ElementBox>(*box);
+      auto *kept = element ? element->ExistingKeptLayout() : nullptr;
+      if (!kept)
+      {
+        continue;
+      }
+      for (auto *item : {kept->LaidOutItem.get(), kept->StretchedItem.get()})
+      {
+        if (!item)
+        {
+          continue;
+        }
+        for (auto &child : item->LaidOut.Fragment.Children)
+        {
+          painting::RecordPaintedBounds(child, restyled.Boxes);
+        }
+      }
+    }
     // Fragments that have stuck are copies, with the bounds they had.
     if (restyled.MayMoveContent || (_placement && _placement->HasStuckFragments()))
     {

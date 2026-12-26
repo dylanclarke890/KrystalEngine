@@ -486,6 +486,32 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: blocks with form controls in them stay laid out", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>.sized { height: 60px } .part { height: 50% }</style><body><div "
+      u8"id=changed>one</div>"
+      u8"<div><label>two <input id=field value=text></label> <select><option>three<option>four</select>"
+      u8" <input type=checkbox> <button>five</button></div>"
+      u8"<div><input placeholder=six><input type=search value=seven><input type=number value=8></div>"
+      u8"<div class=sized><input class=part value=nine></div><div><textarea>ten</textarea></div>"
+      u8"<div style='display: flex'><div><input value=eleven></div><div>twelve</div></div>"};
+    page.Rebuild();
+    for (const auto *id : {u8"changed", u8"field"})
+    {
+      for (const auto *style :
+           {u8"padding: 3px", u8"height: 40px", u8"font-size: 30px", u8"border: 5px solid", u8""})
+      {
+        (void)page.ElementOf(id).SetAttribute(u8"style", style);
+        page.Rebuild();
+        if (id == utf8_stringview(u8"changed"))
+        {
+          CHECK(page.Taken >= 2);
+        }
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")
   {
     auto takeOutFirst = [](utf8_string markup)

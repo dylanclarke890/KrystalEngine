@@ -8,6 +8,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 
 namespace krys::web::layout
 {
@@ -40,6 +41,20 @@ namespace krys::web::layout
              && (style.FlexWrap() != css::computed::FlexWrap::NoWrap
                  || FlexGap(style.RowGap(), 0_lu, style) != FlexGap(style.RowGap(), 1'000_lu, style));
     }
+
+    /// @brief Whether anything in @p box is positioned.
+    KRYS_NODISCARD bool HasPositionedBox(const ElementBox &box) noexcept
+    {
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        const auto *element = DynamicDowncast<ElementBox>(*child);
+        if (child->IsPositioned() || (element && HasPositionedBox(*element)))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
   }
 
   bool BoxLayout::MayDependOnHeight(const ElementBox &box) const noexcept
@@ -58,7 +73,15 @@ namespace krys::web::layout
     {
       return *known;
     }
-    auto depends = IsLaidOutByHeight(box) || TextControlOf(_tree.GeneratingElement(box));
+    const auto *control = TextControlOf(_tree.GeneratingElement(box));
+    if (control && IsSingleLineTextControl(*control))
+    {
+      // It lays its parts out by its own height, and they never have scrollbars.
+      const auto depends = IsLaidOutByHeight(box) || HasPositionedBox(box);
+      box.SetKnownHeightDependence(depends);
+      return depends;
+    }
+    auto depends = IsLaidOutByHeight(box) || control;
     for (const auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
     {
       const auto *element = DynamicDowncast<ElementBox>(*child);
@@ -219,6 +242,11 @@ namespace krys::web::layout
     auto laidOut = layOut();
     // What's in it has no geometry to record them from in the next layout.
     RecordMargins(laidOut.Fragment);
+    // Nor does how far that paints change with where it's put.
+    for (auto &child : laidOut.Fragment.Children)
+    {
+      painting::RecordPaintedBounds(child);
+    }
     if (insetContentHeight)
     {
       kept.StretchedItem = CreateUnique<KeptLayout::Item>(

@@ -222,6 +222,10 @@ namespace krys::web::layout
   /// @see https://www.w3.org/TR/CSS2/tables.html#empty-cells
   KRYS_NODISCARD bool TableCellHidesEmptyCell(const ElementBox &cell, bool collapsed) noexcept;
 
+  /// @brief The index of the first cell that starts in each row of @p rowGroup, whose cells are in the order
+  /// of their rows, and then how many cells it has.
+  KRYS_NODISCARD List<size_t> TableRowStarts(const TableGridRowGroup &rowGroup) noexcept;
+
   /// @brief Moves everything in @p fragment down by @p offset.
   void MoveTableCellContent(BoxFragment &fragment, LayoutUnit offset) noexcept;
 }

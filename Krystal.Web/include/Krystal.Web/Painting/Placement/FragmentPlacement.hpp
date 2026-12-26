@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -152,7 +153,9 @@ namespace krys::web::painting
     /// @brief What takes each space to the view.
     List<TransformationMatrix> _spaces;
     List<PlacedClip> _clips;
-    HashMap<const Node *, List<PlacedFragment>> _placed;
+
+    /// @brief Each node's fragments, of which most have one.
+    HashMap<const Node *, SmallList<PlacedFragment, 1>> _placed;
     mutable HashMap<const Text *, List<PlacedTextRun>> _textRuns;
 
   public:

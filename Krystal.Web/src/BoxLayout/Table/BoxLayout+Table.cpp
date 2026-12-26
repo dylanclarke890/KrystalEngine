@@ -271,6 +271,7 @@ namespace krys::web::layout
 
       // The cells in each row, by column.
       auto rowCount = rowGroup.Rows.size();
+      const auto rowStarts = TableRowStarts(rowGroup);
       List<List<size_t>> rowCells(rowCount);
       for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
       {
@@ -320,13 +321,14 @@ namespace krys::web::layout
         // Its own and its single-row cells' specified heights; a percentage counts only once the table's
         // height is shared out.
         List<const ElementBox *> singleRowCells;
-        for (const auto &cell : rowGroup.Cells)
+        for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
         {
-          if (cell.Row == rowIndex && cell.RowSpan == 1)
+          const auto &cell = rowGroup.Cells[index];
+          if (cell.RowSpan == 1)
           {
             singleRowCells.push_back(cell.Box);
           }
-          rowStartsSpan[rowIndex] = rowStartsSpan[rowIndex] || (cell.Row == rowIndex && cell.RowSpan > 1);
+          rowStartsSpan[rowIndex] = rowStartsSpan[rowIndex] || cell.RowSpan > 1;
         }
         const auto &rowHeight = rowGroupLayout.RowHeights.emplace_back(
           TableRowSpecifiedHeight(*rowGroup.Rows[rowIndex], singleRowCells));
@@ -684,6 +686,7 @@ namespace krys::web::layout
       auto groupTop = group ? 0_lu : spacing.Height();
       rowGroupFragment.CellsBackgroundRect = LayoutRect(ends, groupTop, contentWidth - ends - ends,
                                                         rowPositions.back() - groupTop - spacing.Height());
+      const auto rowStarts = TableRowStarts(rowGroup);
       for (size_t rowIndex = 0; rowIndex < rowCount; ++rowIndex)
       {
         const auto &row = *rowGroup.Rows[rowIndex];
@@ -699,13 +702,9 @@ namespace krys::web::layout
         rowFragment.BorderBoxRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
         SetTablePartGeometry(row, rowFragment.BorderBoxRect);
         rowFragment.CellsBackgroundRect = LayoutRect(ends, 0_lu, contentWidth - ends - ends, rowHeight);
-        for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
+        for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
         {
           const auto &cell = rowGroup.Cells[index];
-          if (cell.Row != rowIndex)
-          {
-            continue;
-          }
           auto &laidOut = cells[index];
           auto isOrthogonal = BlockLayoutIsOrthogonal(*cell.Box);
           // One that spans rows is only as high in a column flow as those were before it broke them, as
