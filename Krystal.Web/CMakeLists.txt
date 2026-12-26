@@ -3579,6 +3579,7 @@ set(KRYSTAL_WEB_INPUT_SOURCES
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
   include/Krystal.Web/Input/Internals/AutoscrollController.hpp
+  include/Krystal.Web/Input/Internals/BoxResizing.hpp
   include/Krystal.Web/Input/Internals/EventHandler.hpp
   include/Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp
   include/Krystal.Web/Input/Internals/ScrollLatchingController.hpp
@@ -3614,6 +3615,7 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
   src/Input/Internals/AutoscrollController.cpp
+  src/Input/Internals/BoxResizing.cpp
   src/Input/Internals/EventHandler.cpp
   src/Input/Internals/ScrollLatchingController.cpp
   src/Input/Internals/WheelEventDeltaFilter.cpp

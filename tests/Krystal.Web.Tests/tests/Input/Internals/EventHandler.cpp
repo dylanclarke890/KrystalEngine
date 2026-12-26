@@ -8,6 +8,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
@@ -24,6 +25,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include <format>
 #include <string>
+#include <utility>
 
 namespace krys::web::tests
 {
@@ -1000,5 +1002,47 @@ namespace krys::web::tests
     };
     auto expected = scrolls(false);
     CHECK(scrolls(true) == expected);
+  }
+
+  TEST_CASE("EventHandler: dragging a resizer does the same in the box layout", "[Page][EventHandler]")
+  {
+    auto style = GENERATE(
+      as<utf8_string> {}, u8"resize:both", u8"resize:horizontal", u8"resize:vertical", u8"resize:inline",
+      u8"resize:block", u8"resize:both;writing-mode:vertical-lr", u8"resize:inline;writing-mode:vertical-lr",
+      u8"resize:both;direction:rtl", u8"resize:both;box-sizing:border-box;padding:5px;border:3px solid",
+      u8"resize:both;padding:5px;border:3px solid;min-width:60px", u8"resize:both;zoom:1.5", u8"resize:none",
+      u8"resize:both;overflow:visible", u8"resize:both;transform:translate(5px,3px)");
+    INFO(std::string(style.begin(), style.end()));
+    auto drag = [&](bool usesBoxLayout)
+    {
+      MouseFixture fixture {u8"<div id=box style='overflow:auto;width:80px;height:40px;" + style
+                            + u8"'></div>"};
+      auto &settings = fixture.Document->GetSettings();
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      auto &box = Downcast<HTMLElement>(fixture.ById(u8"box"));
+      REQUIRE((painting::PlacementOf(box) != nullptr) == usesBoxLayout);
+      auto bounds = box.GetBoundingClientRect();
+      auto isOnLeft = style.contains(u8"rtl");
+      auto inset = box.ClientLeft() + 4;
+      auto x = isOnLeft ? bounds->Left() + inset : bounds->Right() - inset;
+      auto y = bounds->Bottom() - inset;
+      auto found = std::format("{}", static_cast<int32>(fixture.CursorAt(x, y)));
+      (void)fixture.Press(x, y);
+      for (auto [dx, dy] : {std::pair {10, 5}, std::pair {25, 12}, std::pair {-70, -60}, std::pair {8, 9}})
+      {
+        (void)fixture.Move(x + dx, y + dy);
+        (void)fixture.Document->UpdateLayout();
+        found += std::format(" | {} {}", box.OffsetWidth(), box.OffsetHeight());
+      }
+      (void)fixture.Release(x + 8, y + 9);
+      // It's let go.
+      (void)fixture.Move(x + 40, y + 20);
+      (void)fixture.Document->UpdateLayout();
+      return found + std::format(" | {} {}", box.OffsetWidth(), box.OffsetHeight());
+    };
+    auto expected = drag(false);
+    CHECK(drag(true) == expected);
   }
 }

@@ -64,6 +64,7 @@
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
+#include "Krystal.Web/Input/Internals/BoxResizing.hpp"
 #include "Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp"
 #include "Krystal.Web/Input/Internals/ScrollLatchingController.hpp"
 #include "Krystal.Web/Input/Internals/WheelEventDeltaFilter.hpp"
@@ -103,6 +104,18 @@ namespace krys::web
 {
   namespace
   {
+    /// @brief What dragging from @p pointInDocument, over @p node, resizes in the box layout: the element of
+    /// @p node, or around it if it's text. It's null if that's nothing.
+    KRYS_NODISCARD Element *ElementResizedAt(Node *node, PointF pointInDocument) noexcept
+    {
+      auto *element = DynamicDowncast<Element>(node);
+      if (!element && node)
+      {
+        element = node->ParentElementInComposedTree();
+      }
+      return element && IsOverResizer(*element, pointInDocument) ? element : nullptr;
+    }
+
     /// @brief The scrollable area a box scrolls with: a list box's own, or its layer's.
     KRYS_NODISCARD ScrollableArea *ScrollableAreaForBox(RenderBox &box) noexcept
     {
@@ -414,6 +427,7 @@ namespace krys::web
   void EventHandler::Clear() noexcept
   {
     _hoverTimer.Stop();
+    _resizedElement = nullptr;
     _resizeLayer = nullptr;
     _capturingMouseEventsElement = nullptr;
     ClearElementUnderMouse();
@@ -564,6 +578,17 @@ namespace krys::web
     _clickCount = platformMouseEvent.ClickCount();
     _clickNode = ShareRefPtr(mouseEvent.TargetNode());
 
+    auto pointInDocument = PointF(mouseEvent.GetHitTestResult().PointInInnerNodeFrame());
+    if (auto *element = ElementResizedAt(_clickNode.get(), pointInDocument))
+    {
+      _resizedElement = CreateWeakPtr(element);
+      _offsetFromResizeCorner = OffsetFromResizeCorner(*element, pointInDocument);
+      RefPtr<Node> resizedNode = _clickNode;
+      (void)DispatchMouseEvent(event_names::MouseDown, resizedNode.get(), _clickCount, platformMouseEvent,
+                               FireMouseOverOut::Yes);
+      return true;
+    }
+
     auto *layer = _clickNode && _clickNode->Renderer() ? _clickNode->Renderer()->EnclosingLayer() : nullptr;
     auto localPoint = RoundedPointI(mouseEvent.GetHitTestResult().LocalPoint());
     if (layer && layer->IsPointInResizeControl(localPoint))
@@ -686,7 +711,22 @@ namespace krys::web
       *hitTestResult = mouseEvent.GetHitTestResult();
     }
 
-    if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
+    if (RefPtr<Element> resizedElement = ShareRefPtr(_resizedElement.get()))
+    {
+      auto pointInDocument =
+        PointF(frame->View()->WindowToContents(FlooredPointI(platformMouseEvent.Position())));
+      if (_mousePressed)
+      {
+        ResizeBoxTo(*resizedElement, pointInDocument, _offsetFromResizeCorner);
+      }
+      if (const auto *style = RenderedStyleOf(*resizedElement);
+          style && css::computed::ShouldPlaceVerticalScrollbarOnLeft(*style))
+      {
+        // Its left edge may stay where it is, and its corner with it.
+        _offsetFromResizeCorner.SetWidth(OffsetFromResizeCorner(*resizedElement, pointInDocument).Width());
+      }
+    }
+    else if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
     {
       resizeLayer->Resize(platformMouseEvent, _offsetFromResizeCorner);
 
@@ -747,6 +787,7 @@ namespace krys::web
     _mouseDownMayStartSelect = false;
     _mouseDownMayStartAutoscroll = false;
 
+    _resizedElement = nullptr;
     if (auto *resizeLayer = _resizeLayer.get())
     {
       resizeLayer->SetInResizeMode(false);
@@ -874,6 +915,7 @@ namespace krys::web
     bool swallowClickEvent =
       SwallowAnyClickEvent(platformMouseEvent, mouseEvent, IgnoreAncestorNodesForClickEvent::No);
 
+    _resizedElement = nullptr;
     if (auto *resizeLayer = _resizeLayer.get())
     {
       resizeLayer->SetInResizeMode(false);
@@ -2001,7 +2043,8 @@ namespace krys::web
       return null;
     }
 
-    if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
+    if (auto *resizeLayer = _resizeLayer.get();
+        _resizedElement.get() || (resizeLayer && resizeLayer->InResizeMode()))
     {
       return null;
     }
@@ -2083,7 +2126,14 @@ namespace krys::web
           return Cursor(Cursor::Type::Hand);
         }
 
-        auto *resizerRenderer = node->Renderer();
+        if (auto *element = ElementResizedAt(node, PointF(result.PointInInnerNodeFrame())))
+        {
+          return Cursor(css::computed::ShouldPlaceVerticalScrollbarOnLeft(*RenderedStyleOf(*element))
+                          ? Cursor::Type::SouthWestResize
+                          : Cursor::Type::SouthEastResize);
+        }
+
+        auto *resizerRenderer = painting::PlacementOf(*node) ? nullptr : node->Renderer();
 
         if (resizerRenderer && resizerRenderer->IsRenderText())
         {

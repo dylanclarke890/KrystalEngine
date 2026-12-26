@@ -233,6 +233,8 @@ namespace krys::web
     // The layer whose resizer the user is dragging, and the mouse's offset from its resize corner when the
     // drag began (in the layer's coordinates).
     WeakPtr<RenderLayer> _resizeLayer;
+    // The element being resized instead, over the box layout.
+    WeakPtr<Element> _resizedElement;
     LayoutSize _offsetFromResizeCorner;
 
     Cursor _currentMouseCursor;
