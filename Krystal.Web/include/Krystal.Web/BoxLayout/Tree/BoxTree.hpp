@@ -50,10 +50,13 @@ namespace krys::web::layout
   private:
     Ref<Document> _document;
     UniquePtr<InitialContainingBlock> _root;
-    HashMap<const Box *, Ref<Node>> _nodes;
     HashMap<const Node *, const Box *> _boxes;
     bool _laysOutSkippedContent {false};
+    /// @brief The text boxes of the text nodes with several.
     HashMap<const Node *, List<const Box *>> _textBoxes;
+    /// @brief Whether an element has a `::first-letter` or `::first-line`, or had one in a tree before.
+    bool _hasFirstLetters {false};
+    bool _hasFirstLines {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -151,5 +154,12 @@ namespace krys::web::layout
 
   private:
     BoxTree(Document &document, UniquePtr<InitialContainingBlock> root) noexcept;
+
+    /// @brief Lists @p box and what's in it by their nodes, but for what was taken from the last tree, which
+    /// is.
+    void ListBoxes(Box &box) noexcept;
+
+    /// @brief Takes @p box and what's in it, which are being deleted, off those lists.
+    void UnlistBoxes(const Box &box) noexcept;
   };
 }

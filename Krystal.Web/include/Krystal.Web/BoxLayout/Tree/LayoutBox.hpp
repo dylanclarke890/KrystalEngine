@@ -132,6 +132,8 @@ namespace krys::web::layout
     bool _isRenderedLegend : 1 {false};
     bool _isMathBox : 1 {false};
     bool _isReusable : 1 {false};
+    /// @brief Whether it's from the last box tree, with all that's in it, until this one has noted it.
+    bool _isTaken : 1 {false};
     /// @brief What `BoxLayout::MayDependOnHeight` found of what's in it, once it has.
     mutable bool _knowsHeightDependence : 1 {false};
     mutable bool _dependsOnHeight : 1 {false};
@@ -150,6 +152,9 @@ namespace krys::web::layout
     mutable UniquePtr<BoxGeometry> _cachedGeometryForPrimaryLayoutState;
 
     CheckedPtr<RenderObject> _renderer;
+
+    /// @brief The element or text that generated it, if any did.
+    RefPtr<Node> _generatingNode;
 
   public:
     virtual ~Box() noexcept;
@@ -268,6 +273,25 @@ namespace krys::web::layout
     void SetIsMathBox() noexcept
     {
       _isMathBox = true;
+    }
+
+    /// @brief The element or text that generated it, or null for an anonymous one. A list marker's is its
+    /// list item.
+    KRYS_NODISCARD Node *GeneratingNode() const noexcept
+    {
+      return _generatingNode.get();
+    }
+
+    void SetGeneratingNode(Node &node) noexcept;
+
+    KRYS_NODISCARD bool IsTaken() const noexcept
+    {
+      return _isTaken;
+    }
+
+    void SetIsTaken(bool isTaken) noexcept
+    {
+      _isTaken = isTaken;
     }
 
     /// @brief Whether the next box tree may take the box with all that's in it, if its element hasn't

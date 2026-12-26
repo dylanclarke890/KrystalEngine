@@ -101,6 +101,11 @@ namespace krys::web::layout
     return ownedSelf;
   }
 
+  void Box::SetGeneratingNode(Node &node) noexcept
+  {
+    _generatingNode = ShareRefPtr(&node);
+  }
+
   void Box::ForgetLayout() noexcept
   {
 #if KRYS_DEBUG

@@ -431,9 +431,6 @@ namespace krys::web::layout
     struct PreviousBoxes
     {
       const HashMap<const Node *, const Box *> &Boxes;
-      const HashMap<const Box *, Ref<Node>> &Nodes;
-      HashMap<const Box *, MissingImageContent> &MissingImages;
-      const HashMap<const Box *, utf8_string> &LastCharacters;
       uint64 FragmentsId;
     };
 
@@ -454,12 +451,14 @@ namespace krys::web::layout
     struct BoxTreeBuilder
     {
       Document &Document;
-      HashMap<const Box *, Ref<Node>> &Nodes;
       HashMap<const Box *, utf8_string> &MarkerTexts;
       HashMap<const Box *, MissingImageContent> &MissingImages;
       HashMap<const Box *, const StyleImage *> &GeneratedImages;
       HashMap<const Box *, size_t> &TextOffsets;
       HashMap<const Box *, utf8_string> &LastCharacters;
+      /// @brief Whether an element has a `::first-letter` or `::first-line`.
+      bool HasFirstLetters {false};
+      bool HasFirstLines {false};
       /// @brief The document's last boxes, if it has any to take.
       Maybe<PreviousBoxes> Previous {};
       /// @brief How many boxes were made that the next box tree can't take: they depend on what's before them
@@ -555,7 +554,7 @@ namespace krys::web::layout
         {
           elementBox->TakeFragments(Previous->FragmentsId);
         }
-        TakeRecordsOf(*box);
+        box->SetIsTaken(true);
         auto last = LastCharacters.find(box.get());
         if (last == LastCharacters.end())
         {
@@ -581,39 +580,16 @@ namespace krys::web::layout
         {
           standIn->SetIsMathBox();
         }
-        Nodes.insert_or_assign(standIn.get(), ShareRef(static_cast<Node &>(element)));
+        standIn->SetGeneratingNode(element);
         StandIns.insert(standIn.get());
         return standIn;
       }
 
-      /// @brief Takes what the last box tree knows of @p box and of what's in it.
-      void TakeRecordsOf(const Box &box) noexcept
+      /// @brief Notes the pseudo-elements that @p style has of those looked for once the boxes are made.
+      void NotePseudoElements(const css::ComputedStyle &style) noexcept
       {
-        if (auto node = Previous->Nodes.find(&box); node != Previous->Nodes.end())
-        {
-          Nodes.insert_or_assign(&box, node->second);
-        }
-        if (auto image = Previous->MissingImages.find(&box); image != Previous->MissingImages.end())
-        {
-          MissingImages.insert_or_assign(&box, krys::move(image->second));
-        }
-        if (auto last = Previous->LastCharacters.find(&box); last != Previous->LastCharacters.end())
-        {
-          LastCharacters.insert_or_assign(&box, last->second);
-        }
-        const auto *element = DynamicDowncast<ElementBox>(box);
-        if (!element)
-        {
-          return;
-        }
-        if (const auto *content = element->ReplacedContent())
-        {
-          TakeRecordsOf(*content);
-        }
-        for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
-        {
-          TakeRecordsOf(*child);
-        }
+        HasFirstLetters = HasFirstLetters || style.HasPseudoStyle(css::PseudoElementType::FirstLetter);
+        HasFirstLines = HasFirstLines || style.HasPseudoStyle(css::PseudoElementType::FirstLine);
       }
 
       /// @brief Lets the next box tree take @p box, which @p element generated, if all that's in it was made
@@ -622,9 +598,7 @@ namespace krys::web::layout
       void AllowReuse(Box &box, const Element &element, size_t unreusableBoxes,
                       size_t characterChanges) noexcept
       {
-        auto node = Nodes.find(&box);
-        if (UnreusableBoxes != unreusableBoxes || IsInSVG || IsInSVGText || node == Nodes.end()
-            || node->second.get() != &element)
+        if (UnreusableBoxes != unreusableBoxes || IsInSVG || IsInSVGText || box.GeneratingNode() != &element)
         {
           return;
         }
@@ -889,7 +863,7 @@ namespace krys::web::layout
           box->SetIsFieldset();
           MarkRenderedLegend(*box);
         }
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(*element)));
+        box->SetGeneratingNode(*element);
         return box;
       }
 
@@ -900,9 +874,7 @@ namespace krys::web::layout
       {
         for (auto *child = fieldset.FirstChild(); child; child = child->NextSibling())
         {
-          auto node = Nodes.find(child);
-          const auto *element =
-            node == Nodes.end() ? nullptr : DynamicDowncast<HTMLElement>(node->second.get());
+          const auto *element = DynamicDowncast<HTMLElement>(child->GeneratingNode());
           if (element && Is<HTMLLegendElement>(*element) && child->IsInFlow())
           {
             child->SetIsRenderedLegend();
@@ -1002,7 +974,7 @@ namespace krys::web::layout
         auto box = CreateUnique<ElementBox>(Box::ElementAttributes {type, Box::AnonymousBox::No},
                                             krys::move(attributes), krys::move(boxStyle));
         StartBox(*box);
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        box->SetGeneratingNode(element);
         return box;
       }
 
@@ -1070,7 +1042,7 @@ namespace krys::web::layout
         auto box = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
           css::ComputedStyle::Clone(style));
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        box->SetGeneratingNode(element);
         if (type == SVGFragmentType::ForeignObject)
         {
           box->AppendChild(CreateForeignRoot(element, style));
@@ -1097,7 +1069,7 @@ namespace krys::web::layout
         auto block = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
           SVGTextBlockStyle(style));
-        Nodes.insert_or_assign(block.get(), ShareRef(static_cast<Node &>(text)));
+        block->SetGeneratingNode(text);
         for (auto &child : CreateChildBoxes(text, *block))
         {
           block->AppendChild(krys::move(child));
@@ -1125,7 +1097,7 @@ namespace krys::web::layout
         auto box = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
           krys::move(boxStyle));
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(element)));
+        box->SetGeneratingNode(element);
         for (auto &child : CreateChildBoxes(element, *box))
         {
           box->AppendChild(krys::move(child));
@@ -1144,7 +1116,7 @@ namespace krys::web::layout
         auto box = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::No},
           ForeignObjectBoxStyle(style));
-        Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(foreignObject)));
+        box->SetGeneratingNode(foreignObject);
         AppendBlockContainerChildren(*box, foreignObject);
         auto root = CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create());
         ForeignRoots.push_back(root.get());
@@ -1441,7 +1413,7 @@ namespace krys::web::layout
             css::ComputedStyle::Clone(*markerStyle));
           MarkerTexts.insert_or_assign(marker.get(), MarkerText(item, *markerStyle, value));
         }
-        Nodes.insert_or_assign(marker.get(), ShareRef(static_cast<Node &>(item)));
+        marker->SetGeneratingNode(item);
 
         // An inside marker goes in the item's first line, unless its first child is an element's block box.
         auto [parent, fallback] = BoxTreeMarkerParent(box);
@@ -1549,7 +1521,7 @@ namespace krys::web::layout
         auto box = CreateTextBox(text.Data(), parentStyle, isAtEdge, true);
         if (box)
         {
-          Nodes.insert_or_assign(box.get(), ShareRef(static_cast<Node &>(text)));
+          box->SetGeneratingNode(text);
         }
         return box;
       }
@@ -1698,8 +1670,8 @@ namespace krys::web::layout
           }
         }
         // An `input` or a menu generates no pseudo-elements.
-        auto node = box.IsImplicitFlexBox() ? Nodes.find(&box) : Nodes.end();
-        if (node != Nodes.end() && !Is<HTMLButtonElement>(Downcast<HTMLElement>(*node->second)))
+        const auto *node = box.IsImplicitFlexBox() ? box.GeneratingNode() : nullptr;
+        if (node && !Is<HTMLButtonElement>(Downcast<HTMLElement>(*node)))
         {
           return;
         }
@@ -1730,9 +1702,7 @@ namespace krys::web::layout
         {
           styleBox = &styleBox->Parent();
         }
-        auto nodeIt = Nodes.find(styleBox);
-        const auto *element =
-          nodeIt != Nodes.end() ? DynamicDowncast<Element>(nodeIt->second.get()) : nullptr;
+        const auto *element = DynamicDowncast<Element>(styleBox->GeneratingNode());
         const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
         const auto *pseudoStyle = elementStyle
                                     ? elementStyle->GetCachedPseudoStyle(
@@ -1743,10 +1713,10 @@ namespace krys::web::layout
           return;
         }
         auto untransformed = UntransformedTexts.find(&text);
-        auto textNode = Nodes.find(&text);
+        auto *textNode = text.GeneratingNode();
         auto content = untransformed != UntransformedTexts.end() ? untransformed->second
-                       : textNode != Nodes.end() ? utf8_string(Downcast<web::Text>(*textNode->second).Data())
-                                                 : utf8_string(text.Content());
+                       : textNode ? utf8_string(Downcast<web::Text>(*textNode).Data())
+                                  : utf8_string(text.Content());
         auto length = BoxTreeFirstLetterLength(content);
         if (!length)
         {
@@ -1767,10 +1737,9 @@ namespace krys::web::layout
           letterBox->AppendChild(krys::move(letter));
         }
         // The text's node is the letter box's too, which stands for its first letter.
-        if (textNode != Nodes.end())
+        if (textNode)
         {
-          auto node = textNode->second;
-          Nodes.insert_or_assign(letterBox.get(), krys::move(node));
+          letterBox->SetGeneratingNode(*textNode);
         }
         parent.InsertChild(krys::move(letterBox), const_cast<Box *>(text.PreviousSibling()));
         // The rest stays in the text box, transformed after the letter.
@@ -2402,7 +2371,6 @@ namespace krys::web::layout
             Forget(*child);
           }
         }
-        Nodes.erase(&box);
         UntransformedTexts.erase(&box);
         LastCharacters.erase(&box);
         StandIns.erase(&box);
@@ -2621,6 +2589,7 @@ namespace krys::web::layout
             const auto *style = element->ExistingComputedStyle();
             if (style && style->Display() != css::computed::Display::None)
             {
+              NotePseudoElements(*style);
               InstantiateCounters(*element, *style);
             }
             if (style && style->Display() == css::computed::Display::Contents)
@@ -3276,8 +3245,8 @@ namespace krys::web::layout
     KRYS_NODISCARD bool ListRestyledBoxes(const BoxTree &tree, Box &box, const BoxTreeBuilder &builder,
                                           const Box &fresh, List<RestyledBox> &restyled) noexcept
     {
-      auto node = builder.Nodes.find(&fresh);
-      if (tree.GeneratingNode(box) != (node == builder.Nodes.end() ? nullptr : node->second.get()))
+      const auto *node = fresh.GeneratingNode();
+      if (box.GeneratingNode() != node)
       {
         return false;
       }
@@ -3306,7 +3275,7 @@ namespace krys::web::layout
       }
       if (auto item = builder.UnmarkedListItems.find(&fresh); item != builder.UnmarkedListItems.end())
       {
-        if (auto *marker = FindListMarker(tree, box, *node->second))
+        if (auto *marker = FindListMarker(tree, box, *node))
         {
           // Its number, and so its text, is the same.
           const auto *style =
@@ -3424,14 +3393,13 @@ namespace krys::web::layout
       {
         return false;
       }
-      HashMap<const Box *, Ref<Node>> nodes;
       HashMap<const Box *, utf8_string> markerTexts;
       HashMap<const Box *, MissingImageContent> missingImages;
       HashMap<const Box *, const StyleImage *> generatedImages;
       HashMap<const Box *, size_t> textOffsets;
       HashMap<const Box *, utf8_string> lastCharacters;
-      auto builder = BoxTreeBuilder {*_document,      nodes,       markerTexts,   missingImages,
-                                     generatedImages, textOffsets, lastCharacters};
+      auto builder =
+        BoxTreeBuilder {*_document, markerTexts, missingImages, generatedImages, textOffsets, lastCharacters};
       builder.StandsInFor = this;
       const auto fresh = builder.CreateBox(*element, box->Parent().Style());
       if (!fresh || builder.UnreusableBoxes
@@ -3467,17 +3435,25 @@ namespace krys::web::layout
     auto previousCharacter = utf8_string(u8" ");
     if (auto documentElement = document.DocumentElement())
     {
-      auto builder = BoxTreeBuilder {
-        document,          tree._nodes,         tree._markerTexts, tree._missingImages, tree._generatedImages,
-        tree._textOffsets, tree._lastCharacters};
       if (previous)
       {
-        builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_nodes, previous->_missingImages,
-                                                previous->_lastCharacters, previous->_fragmentsId});
+        // The boxes that aren't taken are there until the end, so that no new one has their addresses.
+        tree._missingImages = krys::move(previous->_missingImages);
+        tree._lastCharacters = krys::move(previous->_lastCharacters);
+      }
+      auto builder =
+        BoxTreeBuilder {document,          tree._markerTexts,   tree._missingImages, tree._generatedImages,
+                        tree._textOffsets, tree._lastCharacters};
+      if (previous)
+      {
+        builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_fragmentsId});
+        builder.HasFirstLetters = previous->_hasFirstLetters;
+        builder.HasFirstLines = previous->_hasFirstLines;
       }
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
       {
+        builder.NotePseudoElements(*style);
         builder.InstantiateCounters(*documentElement, *style);
       }
       if (auto box = builder.CreateBox(*documentElement, tree._root->Style()); box && box->IsBlockLevelBox())
@@ -3515,7 +3491,12 @@ namespace krys::web::layout
           BoxTreeBuilder::ResetSubgridSizesUnder(*root);
         }
       }
-      builder.SplitFirstLetters(*tree._root);
+      tree._hasFirstLetters = builder.HasFirstLetters;
+      tree._hasFirstLines = builder.HasFirstLines;
+      if (tree._hasFirstLetters)
+      {
+        builder.SplitFirstLetters(*tree._root);
+      }
       for (auto *root : builder.ForeignRoots)
       {
         builder.SplitFirstLetters(*root);
@@ -3529,33 +3510,84 @@ namespace krys::web::layout
       }
       untransformedTexts = krys::move(builder.UntransformedTexts);
     }
-    AssignBoxTreeFirstLineStyles(tree, *tree._root, &untransformedTexts, previousCharacter);
-    for (const auto &[box, node] : tree._nodes)
+    if (tree._hasFirstLines)
     {
-      if (Is<Text>(*node))
-      {
-        // A first letter's own box is its text's, with a text box in it.
-        const auto *textBox = box->IsInlineTextBox() ? box : Downcast<ElementBox>(*box).FirstChild();
-        if (textBox && textBox->IsInlineTextBox())
-        {
-          tree._textBoxes[node.get()].push_back(textBox);
-        }
-      }
-      if (box->IsListMarkerBox() || box->IsInlineTextBox() != Is<Text>(*node))
-      {
-        continue;
-      }
-      auto [it, isNew] = tree._boxes.try_emplace(node.get(), box);
-      if (!isNew && !box->IsInlineTextBox() && it->second->IsDescendantOf(*box))
-      {
-        it->second = box;
-      }
+      AssignBoxTreeFirstLineStyles(tree, *tree._root, &untransformedTexts, previousCharacter);
     }
+    if (previous)
+    {
+      tree._boxes = krys::move(previous->_boxes);
+      tree.UnlistBoxes(*previous->_root);
+    }
+    tree.ListBoxes(*tree._root);
     for (auto &[node, boxes] : tree._textBoxes)
     {
       std::ranges::sort(boxes, {}, [&](const Box *box) { return tree.TextOffset(*box); });
     }
     return tree;
+  }
+
+  void BoxTree::ListBoxes(Box &box) noexcept
+  {
+    if (box.IsTaken())
+    {
+      box.SetIsTaken(false);
+      return;
+    }
+    const auto *node = box.GeneratingNode();
+    if (node && Is<web::Text>(*node))
+    {
+      // A first letter's own box is its text's, with a text box in it.
+      const auto *textBox = box.IsInlineTextBox() ? &box : Downcast<ElementBox>(box).FirstChild();
+      if (textBox && textBox->IsInlineTextBox() && (textBox != &box || _textOffsets.contains(&box)))
+      {
+        _textBoxes[node].push_back(textBox);
+      }
+    }
+    // The outermost of an element's comes first.
+    if (node && !box.IsListMarkerBox() && box.IsInlineTextBox() == Is<web::Text>(*node))
+    {
+      _boxes.try_emplace(node, &box);
+    }
+    const auto *element = DynamicDowncast<ElementBox>(box);
+    if (!element)
+    {
+      return;
+    }
+    if (const auto *content = element->ReplacedContent())
+    {
+      ListBoxes(const_cast<ElementBox &>(*content));
+    }
+    for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+    {
+      ListBoxes(const_cast<Box &>(*child));
+    }
+  }
+
+  void BoxTree::UnlistBoxes(const Box &box) noexcept
+  {
+    if (const auto *node = box.GeneratingNode())
+    {
+      if (auto it = _boxes.find(node); it != _boxes.end() && it->second == &box)
+      {
+        _boxes.erase(it);
+      }
+    }
+    _missingImages.erase(&box);
+    _lastCharacters.erase(&box);
+    const auto *element = DynamicDowncast<ElementBox>(box);
+    if (!element)
+    {
+      return;
+    }
+    if (const auto *content = element->ReplacedContent())
+    {
+      UnlistBoxes(*content);
+    }
+    for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+    {
+      UnlistBoxes(*child);
+    }
   }
 
   size_t BoxTree::TextOffset(const Box &box) const noexcept
@@ -3571,8 +3603,12 @@ namespace krys::web::layout
 
   Span<const Box *const> BoxTree::TextBoxesOf(const web::Text &text) const noexcept
   {
-    auto it = _textBoxes.find(&text);
-    return it != _textBoxes.end() ? Span<const Box *const>(it->second) : Span<const Box *const> {};
+    if (auto several = _textBoxes.find(&text); several != _textBoxes.end())
+    {
+      return Span<const Box *const>(several->second);
+    }
+    auto it = _boxes.find(&text);
+    return it != _boxes.end() ? Span<const Box *const>(&it->second, 1) : Span<const Box *const> {};
   }
 
   const Box *BoxTree::BoxOf(const Node &node) const noexcept
@@ -3583,8 +3619,7 @@ namespace krys::web::layout
 
   Node *BoxTree::GeneratingNode(const Box &box) const noexcept
   {
-    auto it = _nodes.find(&box);
-    return it != _nodes.end() ? it->second.get() : nullptr;
+    return box.GeneratingNode();
   }
 
   Element *BoxTree::GeneratingElement(const Box &box) const noexcept
