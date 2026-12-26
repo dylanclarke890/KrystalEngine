@@ -4416,7 +4416,7 @@ namespace krys::web
 
     if (!IsDisabledFormControl() && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 
@@ -4436,7 +4436,7 @@ namespace krys::web
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {
-        renderer->Repaint();
+        ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
       }
     }
   }

@@ -43,6 +43,7 @@
 #include "Krystal.Maths/Geometry/GeometryForward.hpp"
 #include "Krystal.Web/CSS/Box/Computed/MarginTrim.hpp"
 #include "Krystal.Web/CSS/Color/ColorOptions.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
@@ -1945,6 +1946,10 @@ namespace krys::web
       return SelfNeedsLayout() || NormalChildNeedsLayout() || OutOfFlowChildNeedsLayout()
              || NeedsSimplifiedNormalFlowLayout() || NeedsOutOfFlowMovementLayout();
     }
+
+    /// @brief Marks its node, or if it's anonymous the nearest one it's in, with @p mark.
+    // FIXME: What images are shown by should hear from them itself, once there are no renderers.
+    void MarkNodeForLayout(dom::LayoutMark mark) const noexcept;
 
     KRYS_NODISCARD bool NeedsPreferredLogicalWidthsUpdate() const noexcept
     {

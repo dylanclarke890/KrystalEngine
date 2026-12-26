@@ -497,20 +497,14 @@ namespace krys::web::html
       if (auto *element = Element())
       {
         element->InvalidateStyleForSubtree();
-        if (auto *renderer = element->Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        element->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
     else if (name == u8"class" || name == u8"step")
     {
       if (auto *element = Element())
       {
-        if (auto *renderer = element->Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        element->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
 

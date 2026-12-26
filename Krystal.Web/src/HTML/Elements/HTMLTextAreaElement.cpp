@@ -597,10 +597,7 @@ namespace krys::web
     }
     else if (localName == u8"rows" || localName == u8"cols")
     {
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-      }
+      ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     }
     else if (localName == u8"maxlength")
     {

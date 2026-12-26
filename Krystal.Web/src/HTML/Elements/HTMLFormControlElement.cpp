@@ -154,7 +154,7 @@ namespace krys::web
     if (auto *renderer = Renderer();
         renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

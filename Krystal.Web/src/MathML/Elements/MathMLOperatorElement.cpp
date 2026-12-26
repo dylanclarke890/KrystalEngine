@@ -258,6 +258,7 @@ namespace krys::web
   {
     if (auto *renderer = Renderer())
     {
+      MarkForLayout(dom::LayoutMark::NeedsBoxes);
       Downcast<RenderMathMLOperator>(*renderer).UpdateFromElement();
     }
   }

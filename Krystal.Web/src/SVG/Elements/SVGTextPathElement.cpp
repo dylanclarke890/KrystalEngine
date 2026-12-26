@@ -144,6 +144,7 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }
 

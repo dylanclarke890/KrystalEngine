@@ -512,6 +512,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/DOM/Nodes/Element.cpp
   tests/DOM/Nodes/ElementFactory.cpp
   tests/DOM/Nodes/Node.cpp
+  tests/DOM/Nodes/NodeLayoutMarks.cpp
   tests/DOM/Nodes/ProcessingInstruction.cpp
   tests/DOM/Nodes/PseudoElement.cpp
   tests/DOM/Nodes/ShadowRoot.cpp

@@ -372,14 +372,11 @@ namespace krys::web::html
     {
       return;
     }
-    if (auto *renderer = track->Renderer())
-    {
-      renderer->SetNeedsLayout();
-    }
+    track->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     // The ticks are drawn with the slider's appearance.
     if (auto *element = Element(); element && element->Renderer())
     {
-      element->Renderer()->Repaint();
+      element->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

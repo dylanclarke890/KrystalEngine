@@ -352,10 +352,7 @@ namespace krys::web::html
     element->SetFormControlValueMatchesRenderer(true);
     element->UpdateValidity();
 
-    if (auto *renderer = element->Renderer())
-    {
-      renderer->Repaint();
-    }
+    element->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
 
     if (wasSetByJavaScript == WasSetByJavaScript::Yes)
     {

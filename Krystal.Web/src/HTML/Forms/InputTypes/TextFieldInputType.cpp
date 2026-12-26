@@ -957,10 +957,7 @@ namespace krys::web::html
     {
       picker->Detach();
     }
-    if (auto *renderer = Element()->Renderer())
-    {
-      renderer->Repaint();
-    }
+    Element()->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
   }
 
   void TextFieldInputType::DisplaySuggestions(DataListSuggestionActivationType type) noexcept

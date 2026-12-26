@@ -242,6 +242,7 @@ namespace krys::web
 
   void HTMLCanvasElement::DidDraw(const Maybe<RectF> &rect) noexcept
   {
+    MarkForLayout(dom::LayoutMark::NeedsRepaint);
     ClearCopiedImage();
     if (auto *renderer = GetRenderBox())
     {
@@ -480,6 +481,7 @@ namespace krys::web
     {
       if (oldSize != Size())
       {
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
         canvasRenderer->CanvasSizeChanged();
         if (canvasRenderer->HasAcceleratedCompositing())
         {

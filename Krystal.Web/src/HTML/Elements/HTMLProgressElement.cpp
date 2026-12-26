@@ -122,6 +122,7 @@ namespace krys::web
   {
     if (auto *renderer = GetRenderProgress())
     {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       renderer->UpdateFromElement();
     }
   }
@@ -151,6 +152,7 @@ namespace krys::web
     }
     if (auto *renderer = GetRenderProgress())
     {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       renderer->UpdateFromElement();
     }
     if (auto *cache = NodeDocument().ExistingAXObjectCache())

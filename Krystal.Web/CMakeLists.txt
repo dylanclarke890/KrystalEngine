@@ -1991,6 +1991,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/StyleTreeResolver+PseudoElements.cpp
   src/CSS/Resolution/StyleTreeResolver.cpp
   src/CSS/Resolution/StyleUpdate.cpp
+  src/CSS/Resolution/StyleUpdateLayoutMarks.cpp
   src/CSS/Resolution/Styleable.cpp
   src/CSS/Align/AlignParsing.cpp
   src/CSS/Align/Specified/Types/BaselinePosition.cpp
@@ -2643,6 +2644,7 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/DOM/Types/DOMString.hpp
   include/Krystal.Web/DOM/Types/Exception.hpp
   include/Krystal.Web/DOM/Types/ExceptionOr.hpp
+  include/Krystal.Web/DOM/Types/LayoutMark.hpp
   include/Krystal.Web/DOM/Types/NodeOrString.hpp
   include/Krystal.Web/DOM/Types/Promise.hpp
   include/Krystal.Web/DOM/Types/QualifiedName.hpp
@@ -2703,6 +2705,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/DOM/Nodes/ElementRareData.cpp
   src/DOM/Nodes/HTMLDocument.cpp
   src/DOM/Nodes/Node.cpp
+  src/DOM/Nodes/NodeLayoutMarks.cpp
   src/DOM/Nodes/NodeRareData.cpp
   src/DOM/Nodes/ProcessingInstruction.cpp
   src/DOM/Nodes/PseudoElement.cpp

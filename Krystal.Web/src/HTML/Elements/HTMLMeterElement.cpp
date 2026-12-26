@@ -236,6 +236,7 @@ namespace krys::web
 
     if (auto *renderer = GetRenderMeter())
     {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       renderer->UpdateFromElement();
     }
   }

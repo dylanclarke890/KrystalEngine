@@ -251,6 +251,7 @@ namespace krys::web
 
   void RenderImage::ImageChanged(WrappedImagePtr newImage, const RectI *rect) noexcept
   {
+    MarkNodeForLayout(dom::LayoutMark::NeedsBoxes);
     if (RenderTreeBeingDestroyed())
     {
       return;

@@ -601,6 +601,7 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }
 
@@ -709,6 +710,7 @@ namespace krys::web
       if (renderer && (hadCurrentView || _currentView))
       {
         LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+        MarkForLayout(dom::LayoutMark::NeedsLayout);
       }
       return _currentView.has_value();
     }
@@ -737,6 +739,7 @@ namespace krys::web
     if (auto *targetRenderer = target->Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*targetRenderer);
+      target->MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
     _currentViewFragmentIdentifier = DOMString(fragmentIdentifier);
     return true;
@@ -761,6 +764,7 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }
 

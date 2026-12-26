@@ -909,6 +909,7 @@ namespace krys::web
     {
       SetForScope isBuildingFragments(_isBuildingFragments, true);
       _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+      document->ClearLayoutMarks();
     }
     _fragments->Paint(context, *this, deviceScaleFactor);
   }
@@ -930,6 +931,7 @@ namespace krys::web
     {
       SetForScope isBuildingFragments(_isBuildingFragments, true);
       _fragments = CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()));
+      document->ClearLayoutMarks();
     }
     return &_fragments->PlacementIn(*this);
   }

@@ -1,0 +1,109 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+
+namespace krys::web
+{
+  namespace
+  {
+    using enum dom::LayoutMark;
+
+    /// @brief A page laid out from its boxes, with nothing marked.
+    struct MarksFixture
+    {
+      tests::PageInFrameFixture Page;
+      bool WasUsingBoxLayout;
+
+      explicit MarksFixture(utf8_string markup)
+          : Page(krys::move(markup)), WasUsingBoxLayout(Page.Document->GetSettings().UsesBoxLayout)
+      {
+        Page.Document->GetSettings().UsesBoxLayout = true;
+        LayOut();
+        REQUIRE(Page.Document->LayoutMarks().empty());
+      }
+
+      ~MarksFixture()
+      {
+        Page.Document->GetSettings().UsesBoxLayout = WasUsingBoxLayout;
+      }
+
+      void LayOut()
+      {
+        (void)Page.Document->UpdateLayout();
+        REQUIRE(Page.Document->View()->Placement());
+      }
+
+      KRYS_NODISCARD Element &Get(const char8_t *id)
+      {
+        auto element = Page.Document->GetElementById(id);
+        REQUIRE(element);
+        return *element;
+      }
+
+      /// @brief Sets the style of the element @p id, and has styles resolved but nothing laid out.
+      void Style(const char8_t *id, const char8_t *style)
+      {
+        REQUIRE_FALSE(Get(id).SetAttribute(u8"style", style).HasException());
+        (void)Page.Document->UpdateStyleIfNeeded();
+      }
+    };
+  }
+
+  TEST_CASE("Node: a change marks it with what it asks of layout", "[DOM][Node]")
+  {
+    MarksFixture fixture(u8"<div id=around><p id=a>Text</p></div><p id=b>More</p>");
+    auto &element = fixture.Get(u8"a");
+
+    fixture.Style(u8"a", u8"color: red");
+    CHECK(element.LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
+
+    fixture.Style(u8"a", u8"color: red; width: 50px");
+    CHECK(element.LayoutMarks() == dom::LayoutMarks {NeedsRepaint, NeedsLayout});
+
+    fixture.Style(u8"a", u8"display: inline");
+    CHECK(element.LayoutMarks().contains(NeedsBoxes));
+
+    // What it's in knows, and nothing else.
+    CHECK(fixture.Get(u8"around").LayoutMarks() == dom::LayoutMarks {DescendantChanged});
+    CHECK(fixture.Page.Document->LayoutMarks().contains(DescendantChanged));
+    CHECK(fixture.Get(u8"b").LayoutMarks().empty());
+
+    // Laying the page out takes the marks off.
+    fixture.LayOut();
+    CHECK(element.LayoutMarks().empty());
+    CHECK(fixture.Get(u8"around").LayoutMarks().empty());
+    CHECK(fixture.Page.Document->LayoutMarks().empty());
+  }
+
+  TEST_CASE("Node: text and what comes and goes need new boxes", "[DOM][Node]")
+  {
+    MarksFixture fixture(u8"<div id=around><p id=a>Text</p></div>");
+
+    SECTION("text")
+    {
+      auto *text = fixture.Get(u8"a").FirstChild();
+      REQUIRE(text);
+      Downcast<Text>(*text).Data(u8"Other text");
+      (void)fixture.Page.Document->UpdateStyleIfNeeded();
+      CHECK(text->LayoutMarks().contains(NeedsBoxes));
+    }
+    SECTION("an element put in")
+    {
+      auto added = fixture.Page.Document->CreateElement(u8"p").ReleaseValue();
+      REQUIRE_FALSE(fixture.Get(u8"around").AppendChild(*added).HasException());
+      (void)fixture.Page.Document->UpdateStyleIfNeeded();
+      CHECK(added->LayoutMarks().contains(NeedsBoxes));
+    }
+    SECTION("an element taken out")
+    {
+      fixture.Get(u8"a").Remove();
+    }
+    CHECK(fixture.Get(u8"around").LayoutMarks().contains(DescendantChanged));
+  }
+}

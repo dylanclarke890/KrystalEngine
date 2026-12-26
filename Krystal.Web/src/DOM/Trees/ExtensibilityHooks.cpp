@@ -305,10 +305,12 @@ namespace krys::web::dom
   {
     if (auto *element = DynamicDowncast<Element>(child))
     {
+      element->MarkForLayout(dom::LayoutMark::NeedsBoxes);
       RenderTreeUpdater::TearDownRenderers(*element);
     }
     else if (auto *text = DynamicDowncast<Text>(child))
     {
+      text->MarkForLayout(dom::LayoutMark::NeedsBoxes);
       RenderTreeUpdater::TearDownRenderer(*text);
     }
   }

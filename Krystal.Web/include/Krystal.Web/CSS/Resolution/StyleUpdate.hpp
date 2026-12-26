@@ -122,6 +122,10 @@ namespace krys::web::css
       return *_document;
     }
 
+    /// @brief Marks the nodes in it with what their changes ask of layout, going by the styles they're still
+    /// rendered with.
+    void MarkForLayout() const noexcept;
+
     KRYS_NODISCARD bool IsEmpty() const noexcept
     {
       return !Size();

@@ -118,6 +118,7 @@ namespace krys::web
       rootElement->SetImageSize(SizeI(size));
       root.SetContainerSize(SizeI(size));
       root.SetNeedsLayout();
+      rootElement->MarkForLayout(dom::LayoutMark::NeedsBoxes);
     }
   }
 

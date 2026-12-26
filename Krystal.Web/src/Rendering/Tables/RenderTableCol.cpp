@@ -294,6 +294,7 @@ namespace krys::web
 
   void RenderTableCol::ImageChanged(WrappedImagePtr, const RectI *) noexcept
   {
+    MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
     // FIXME: Repaint only the rect the image paints in.
     if (!Parent())
     {

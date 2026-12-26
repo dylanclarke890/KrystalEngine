@@ -157,7 +157,7 @@ namespace krys::web::html
         }
         if (auto *renderer = Renderer(); renderer && _upDownState != oldUpDownState)
         {
-          renderer->Repaint();
+          ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
         }
       }
       else

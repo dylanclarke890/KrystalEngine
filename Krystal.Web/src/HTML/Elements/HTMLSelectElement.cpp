@@ -832,6 +832,8 @@ namespace krys::web
 
   void HTMLSelectElement::SetOptionsChangedOnRenderer() noexcept
   {
+    // A menu shows its option's text, and a list box is as wide as its widest.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
     if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
     {
       renderMenuList->SetOptionsChanged(true);
@@ -921,6 +923,7 @@ namespace krys::web
       UpdateValidity();
       if (auto *renderer = Renderer())
       {
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
         renderer->UpdateFromElement();
       }
       if (dispatchChangeEvent)
@@ -1568,6 +1571,7 @@ namespace krys::web
     // The renderer shows the new selection (a menu list's text).
     if (auto *renderer = Renderer())
     {
+      MarkForLayout(dom::LayoutMark::NeedsBoxes);
       renderer->UpdateFromElement();
     }
 

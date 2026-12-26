@@ -44,10 +44,7 @@ namespace krys::web
     if (name == MathMLNames::LinethicknessAttr())
     {
       _lineThickness.reset();
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-      }
+      ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     }
 
     MathMLRowElement::AttributeChanged(name, oldValue, value);

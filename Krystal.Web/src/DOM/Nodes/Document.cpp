@@ -5445,6 +5445,9 @@ namespace krys::web
   {
     krys_debug_assert(!InRenderTreeUpdate());
 
+    // Before the renderers take their new styles.
+    styleUpdate->MarkForLayout();
+
     css::PostResolutionCallbackDisabler callbackDisabler(*this);
     {
       SetForScope inRenderTreeUpdate(_inRenderTreeUpdate, true);

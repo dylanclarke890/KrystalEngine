@@ -318,10 +318,7 @@ namespace krys::web::html
     }
     if (auto *element = Element())
     {
-      if (auto *renderer = element->Renderer())
-      {
-        renderer->Repaint();
-      }
+      element->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

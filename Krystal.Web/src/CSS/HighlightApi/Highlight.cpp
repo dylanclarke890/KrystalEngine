@@ -128,6 +128,7 @@ namespace krys::web
     {
       if (auto *renderer = node.Renderer())
       {
+        renderer->MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
         renderer->Repaint();
       }
     }

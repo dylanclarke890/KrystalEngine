@@ -184,7 +184,7 @@ namespace krys::web
     if (auto *renderer = Renderer();
         renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
     UpdateValidity();
     // (The render tree doesn't say, as there's no renderer for checkboxes.)
@@ -331,7 +331,7 @@ namespace krys::web
     if (auto *renderer = Renderer();
         renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
     if (auto *cache = NodeDocument().ExistingAXObjectCache())
     {
@@ -783,6 +783,7 @@ namespace krys::web
     _canReceiveDroppedFiles = canReceiveDroppedFiles;
     if (auto *renderer = Renderer())
     {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       renderer->UpdateFromElement();
     }
   }
@@ -2253,10 +2254,7 @@ namespace krys::web
       _size = LimitToOnlyHTMLNonNegativeNumbersGreaterThanZero(value, DefaultSize);
       if (_size != oldSize)
       {
-        if (auto *renderer = Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
     else if (localName == u8"max" || localName == u8"min" || localName == u8"multiple"

@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -424,6 +425,7 @@ namespace krys::web::css
               FindAnchorsForAnchorPositionedElement(*element, state.AnchorNames, anchorsForAnchorName);
             if (IsLayoutTimeAnchorPositioned(renderer->Style()))
             {
+              renderer->MarkNodeForLayout(dom::LayoutMark::NeedsLayout);
               renderer->SetNeedsLayout();
             }
 

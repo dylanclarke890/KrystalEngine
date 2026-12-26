@@ -80,6 +80,7 @@ namespace krys::web::css
       auto *renderer = element->Renderer();
       if (renderer && IsLayoutTimeAnchorPositioned(renderer->Style()))
       {
+        element->MarkForLayout(dom::LayoutMark::NeedsLayout);
         renderer->SetNeedsLayout();
       }
       element->InvalidateForAnchorRectChange();

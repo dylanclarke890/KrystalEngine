@@ -239,10 +239,7 @@ namespace krys::web::html
     // Since the code to calculate position is in the RenderSliderThumb layout
     // path, we don't actually update the value here. Instead, we poke at the
     // renderer directly to trigger layout.
-    if (auto *renderer = Renderer())
-    {
-      renderer->SetNeedsLayout();
-    }
+    ReportLayoutChange(dom::LayoutMark::NeedsLayout);
   }
 
   bool SliderThumbElement::IsDisabledFormControl() const noexcept
@@ -336,6 +333,7 @@ namespace krys::web::html
       {
         input->Renderer()->Repaint();
       }
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
       renderer->SetNeedsLayout();
     }
   }
@@ -372,10 +370,7 @@ namespace krys::web::html
       frame->GetEventHandler().SetCapturingMouseEventsElement(nullptr);
     }
     _inDragMode = false;
-    if (auto *renderer = Renderer())
-    {
-      renderer->SetNeedsLayout();
-    }
+    ReportLayoutChange(dom::LayoutMark::NeedsLayout);
   }
 
   void SliderThumbElement::DefaultEventHandler(Event &event) noexcept

@@ -648,6 +648,7 @@ namespace krys::web
 
   void RenderListMarker::ImageChanged(WrappedImagePtr o, const RectI *rect) noexcept
   {
+    MarkNodeForLayout(dom::LayoutMark::NeedsBoxes);
     if (Parent())
     {
       if (_image && o == _image->Data())
