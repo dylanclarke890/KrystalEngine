@@ -2776,6 +2776,7 @@ set(KRYSTAL_WEB_EDITING_HEADERS
   include/Krystal.Web/Editing/Selection/EditingBoundary.hpp
   include/Krystal.Web/Editing/Selection/FrameSelection.hpp
   include/Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp
+  include/Krystal.Web/Editing/Selection/RenderedLine.hpp
   include/Krystal.Web/Editing/Selection/RenderedPosition.hpp
   include/Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp
   include/Krystal.Web/Editing/Selection/TextAffinity.hpp
@@ -2830,6 +2831,7 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Markup/PasteboardFileListReader.cpp
   src/Editing/Markup/WebContentReader.cpp
   src/Editing/Selection/FrameSelection.cpp
+  src/Editing/Selection/RenderedLine.cpp
   src/Editing/Selection/RenderedPosition.cpp
   src/Editing/Selection/TemporarySelectionChange.cpp
   src/Editing/Selection/VisiblePosition.cpp

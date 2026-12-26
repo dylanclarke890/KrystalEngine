@@ -36,9 +36,8 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/DOM/Ranges/BoundaryPoint.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorBox.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 
 namespace krys::web
@@ -50,12 +49,11 @@ namespace krys::web
   class RenderedPosition
   {
   private:
-    WeakPtr<RenderObject> _renderer;
-    inline_iterator::LeafBoxIterator _box;
+    Position _position;
+    Affinity _affinity {Affinity::Downstream};
+    RefPtr<Node> _node;
+    RenderedLeaf _leaf;
     uint32 _offset {0};
-
-    mutable Maybe<inline_iterator::LeafBoxIterator> _previousLeafOnLine;
-    mutable Maybe<inline_iterator::LeafBoxIterator> _nextLeafOnLine;
 
   public:
     RenderedPosition() noexcept;
@@ -68,17 +66,17 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsNull() const noexcept
     {
-      return !_renderer;
+      return !_node;
     }
 
-    KRYS_NODISCARD inline_iterator::LineBoxIterator LineBox() const noexcept
+    KRYS_NODISCARD const RenderedLine *Line() const noexcept
     {
-      return _box ? _box->GetLineBox() : inline_iterator::LineBoxIterator();
+      return _leaf ? &_leaf.Line() : nullptr;
     }
 
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator Box() const noexcept
+    KRYS_NODISCARD RenderedLeaf Leaf() const noexcept
     {
-      return _box;
+      return _leaf;
     }
 
     KRYS_NODISCARD uint32 Offset() const noexcept
@@ -128,12 +126,12 @@ namespace krys::web
 
     KRYS_NODISCARD bool AtLeftmostOffsetInBox() const noexcept
     {
-      return _box && _offset == _box->LeftmostCaretOffset();
+      return _leaf && _offset == _leaf.LeftmostOffset();
     }
 
     KRYS_NODISCARD bool AtRightmostOffsetInBox() const noexcept
     {
-      return _box && _offset == _box->RightmostCaretOffset();
+      return _leaf && _offset == _leaf.RightmostOffset();
     }
 
     KRYS_NODISCARD RectI AbsoluteRect(CaretRectMode caretRectMode = CaretRectMode::Normal) const noexcept;
@@ -141,12 +139,11 @@ namespace krys::web
     KRYS_NODISCARD Maybe<dom::BoundaryPoint> BoundaryPoint() const noexcept;
 
   private:
-    explicit RenderedPosition(const RenderObject *renderer, inline_iterator::LeafBoxIterator box,
-                              uint32 offset) noexcept;
+    explicit RenderedPosition(RenderedLeaf leaf, uint32 offset) noexcept;
 
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator PreviousLeafOnLine() const noexcept;
+    KRYS_NODISCARD RenderedLeaf PreviousLeafOnLine() const noexcept;
 
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator NextLeafOnLine() const noexcept;
+    KRYS_NODISCARD RenderedLeaf NextLeafOnLine() const noexcept;
 
     KRYS_NODISCARD bool AtLeftBoundaryOfBidiRun(ShouldMatchBidiLevel shouldMatchBidiLevel,
                                                 uint8 bidiLevelOfRun) const noexcept;

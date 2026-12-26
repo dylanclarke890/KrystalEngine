@@ -28,19 +28,21 @@
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
@@ -130,66 +132,60 @@ namespace krys::web
     Position downstreamStart = p.Downstream();
     text::TextDirection primaryDirection = p.PrimaryDirection();
 
-    inline_iterator::LineLogicalOrderCache orderCache;
-
     while (true)
     {
-      auto [box, offset] = p.GetInlineBoxAndOffset(_affinity, primaryDirection);
+      auto [box, offset] = RenderedLeafAt(p, _affinity);
       if (!box)
       {
         return primaryDirection == text::TextDirection::LTR ? PreviousVisuallyDistinctCandidate(_deepPosition)
                                                             : NextVisuallyDistinctCandidate(_deepPosition);
       }
 
-      const RenderObject *renderer = &box->Renderer();
-
       while (true)
       {
-        if ((renderer->IsBlockLevelReplacedOrAtomicInline() || renderer->IsBR())
-            && offset == box->RightmostCaretOffset())
+        if ((box.IsAtomicBox() || box.IsBR()) && offset == box.RightmostOffset())
         {
-          return box->IsLeftToRightDirection() ? PreviousVisuallyDistinctCandidate(_deepPosition)
-                                               : NextVisuallyDistinctCandidate(_deepPosition);
+          return box.IsLeftToRight() ? PreviousVisuallyDistinctCandidate(_deepPosition)
+                                     : NextVisuallyDistinctCandidate(_deepPosition);
         }
 
-        if (!renderer->GetNode())
+        if (!box.GetNode())
         {
-          box.TraverseLineLeftwardOnLine();
+          box = box.Leftward();
           if (!box)
           {
             return primaryDirection == text::TextDirection::LTR
                      ? PreviousVisuallyDistinctCandidate(_deepPosition)
                      : NextVisuallyDistinctCandidate(_deepPosition);
           }
-          renderer = &box->Renderer();
-          offset = box->RightmostCaretOffset();
+          offset = box.RightmostOffset();
           continue;
         }
 
         // Note that this may underflow the (unsigned) offset. This is fine and handled below.
-        offset = static_cast<uint32>(box->IsLeftToRightDirection()
-                                       ? renderer->PreviousOffset(static_cast<int32>(offset))
-                                       : renderer->NextOffset(static_cast<int32>(offset)));
+        offset = static_cast<uint32>(box.IsLeftToRight()
+                                       ? PreviousCharacterOffset(*box.GetNode(), static_cast<int32>(offset))
+                                       : NextCharacterOffset(*box.GetNode(), static_cast<int32>(offset)));
 
-        auto caretMinOffset = box->MinimumCaretOffset();
-        auto caretMaxOffset = box->MaximumCaretOffset();
+        auto caretMinOffset = box.Start();
+        auto caretMaxOffset = box.End();
 
         if (offset > caretMinOffset && offset < caretMaxOffset)
         {
           break;
         }
 
-        if (offset != box->LeftmostCaretOffset())
+        if (offset != box.LeftmostOffset())
         {
           // Overshot to the left.
-          auto previousBox = box->NextLineLeftwardOnLineIgnoringLineBreak();
+          auto previousBox = box.LeftwardIgnoringLineBreaks();
           if (!previousBox)
           {
             Position positionOnLeft = primaryDirection == text::TextDirection::LTR
                                         ? PreviousVisuallyDistinctCandidate(_deepPosition)
                                         : NextVisuallyDistinctCandidate(_deepPosition);
-            auto boxOnLeft = positionOnLeft.GetInlineBoxAndOffset(_affinity, primaryDirection).Box;
-            if (boxOnLeft && boxOnLeft->GetLineBox() == box->GetLineBox())
+            auto boxOnLeft = RenderedLeafAt(positionOnLeft, _affinity).Leaf;
+            if (boxOnLeft && boxOnLeft.Line().IsSameAs(box.Line()))
             {
               return Position();
             }
@@ -199,77 +195,70 @@ namespace krys::web
           // Reposition at the other logical position corresponding to our edge's visual position and go for
           // another round.
           box = previousBox;
-          renderer = &box->Renderer();
-          offset = previousBox->RightmostCaretOffset();
+          offset = previousBox.RightmostOffset();
           continue;
         }
 
-        uint8 level = box->BidiLevel();
-        auto previousBox = box->NextLineLeftwardOnLine();
+        uint8 level = box.BidiLevel();
+        auto previousBox = box.Leftward();
 
-        if (box->Direction() == primaryDirection)
+        if (box.Direction() == primaryDirection)
         {
           if (!previousBox)
           {
-            auto logicalStart =
-              primaryDirection == text::TextDirection::LTR
-                ? inline_iterator::FirstLeafOnLineInLogicalOrderWithNode(box->GetLineBox(), orderCache)
-                : inline_iterator::LastLeafOnLineInLogicalOrderWithNode(box->GetLineBox(), orderCache);
+            auto logicalStart = primaryDirection == text::TextDirection::LTR ? box.Line().FirstWithNode()
+                                                                             : box.Line().LastWithNode();
             if (logicalStart)
             {
               box = logicalStart;
-              renderer = &box->Renderer();
-              offset = primaryDirection == text::TextDirection::LTR ? box->MinimumCaretOffset()
-                                                                    : box->MaximumCaretOffset();
+              offset = primaryDirection == text::TextDirection::LTR ? box.Start() : box.End();
             }
             break;
           }
-          if (previousBox->BidiLevel() >= level)
+          if (previousBox.BidiLevel() >= level)
           {
             break;
           }
 
-          level = previousBox->BidiLevel();
+          level = previousBox.BidiLevel();
 
           auto nextBox = box;
           do
           {
-            nextBox.TraverseLineRightwardOnLine();
-          } while (nextBox && nextBox->BidiLevel() > level);
+            nextBox = nextBox.Rightward();
+          } while (nextBox && nextBox.BidiLevel() > level);
 
-          if (nextBox && nextBox->BidiLevel() == level)
+          if (nextBox && nextBox.BidiLevel() == level)
           {
             break;
           }
 
           box = previousBox;
-          renderer = &box->Renderer();
-          offset = box->RightmostCaretOffset();
-          if (box->Direction() == primaryDirection)
+          offset = box.RightmostOffset();
+          if (box.Direction() == primaryDirection)
           {
             break;
           }
           continue;
         }
 
-        while (previousBox && !previousBox->Renderer().GetNode())
+        while (previousBox && !previousBox.GetNode())
         {
-          previousBox.TraverseLineLeftwardOnLine();
+          previousBox = previousBox.Leftward();
         }
 
         if (previousBox)
         {
           box = previousBox;
-          renderer = &box->Renderer();
-          offset = box->RightmostCaretOffset();
-          if (box->BidiLevel() > level)
+          offset = box.RightmostOffset();
+          if (box.BidiLevel() > level)
           {
             do
             {
-              previousBox = previousBox.TraverseLineLeftwardOnLine();
-            } while (previousBox && previousBox->BidiLevel() > level);
+              previousBox = previousBox.Leftward();
+            } while (previousBox && previousBox.BidiLevel() > level);
 
-            if (!previousBox || previousBox->BidiLevel() < level)
+            if (!previousBox || previousBox.BidiLevel() < level)
             {
               continue;
             }
@@ -280,41 +269,39 @@ namespace krys::web
           // Trailing edge of a secondary box. Set to the leading edge of the entire box.
           while (true)
           {
-            while (auto nextBox = box->NextLineRightwardOnLine())
+            while (auto nextBox = box.Rightward())
             {
-              if (nextBox->BidiLevel() < level)
+              if (nextBox.BidiLevel() < level)
               {
                 break;
               }
               box = nextBox;
             }
-            if (box->BidiLevel() == level)
+            if (box.BidiLevel() == level)
             {
               break;
             }
-            level = box->BidiLevel();
-            while (auto prevBox = box->NextLineLeftwardOnLine())
+            level = box.BidiLevel();
+            while (auto prevBox = box.Leftward())
             {
-              if (prevBox->BidiLevel() < level)
+              if (prevBox.BidiLevel() < level)
               {
                 break;
               }
               box = prevBox;
             }
-            if (box->BidiLevel() == level)
+            if (box.BidiLevel() == level)
             {
               break;
             }
-            level = box->BidiLevel();
+            level = box.BidiLevel();
           }
-          renderer = &box->Renderer();
-          offset = primaryDirection == text::TextDirection::LTR ? box->MinimumCaretOffset()
-                                                                : box->MaximumCaretOffset();
+          offset = primaryDirection == text::TextDirection::LTR ? box.Start() : box.End();
         }
         break;
       }
 
-      p = CreateDeprecatedLegacyPosition(ShareRefPtr(renderer->GetNode()), offset);
+      p = CreateDeprecatedLegacyPosition(ShareRefPtr(box.GetNode()), offset);
 
       if ((p.IsCandidate() && p.Downstream() != downstreamStart) || p.AtStartOfTree() || p.AtEndOfTree())
       {
@@ -366,11 +353,9 @@ namespace krys::web
     Position downstreamStart = p.Downstream();
     text::TextDirection primaryDirection = p.PrimaryDirection();
 
-    inline_iterator::LineLogicalOrderCache orderCache;
-
     while (true)
     {
-      auto [box, offset] = p.GetInlineBoxAndOffset(_affinity, primaryDirection);
+      auto [box, offset] = RenderedLeafAt(p, _affinity);
       if (!box)
       {
         return primaryDirection == text::TextDirection::LTR
@@ -378,55 +363,51 @@ namespace krys::web
                  : PreviousVisuallyDistinctCandidate(_deepPosition);
       }
 
-      const RenderObject *renderer = &box->Renderer();
-
       while (true)
       {
-        if ((renderer->IsBlockLevelReplacedOrAtomicInline() || renderer->IsBR())
-            && offset == box->LeftmostCaretOffset())
+        if ((box.IsAtomicBox() || box.IsBR()) && offset == box.LeftmostOffset())
         {
-          return box->IsLeftToRightDirection() ? NextVisuallyDistinctCandidate(_deepPosition)
-                                               : PreviousVisuallyDistinctCandidate(_deepPosition);
+          return box.IsLeftToRight() ? NextVisuallyDistinctCandidate(_deepPosition)
+                                     : PreviousVisuallyDistinctCandidate(_deepPosition);
         }
 
-        if (!renderer->GetNode())
+        if (!box.GetNode())
         {
-          box.TraverseLineRightwardOnLine();
+          box = box.Rightward();
           if (!box)
           {
             return primaryDirection == text::TextDirection::LTR
                      ? NextVisuallyDistinctCandidate(_deepPosition)
                      : PreviousVisuallyDistinctCandidate(_deepPosition);
           }
-          renderer = &box->Renderer();
-          offset = box->LeftmostCaretOffset();
+          offset = box.LeftmostOffset();
           continue;
         }
 
         // Note that this may underflow the (unsigned) offset. This is fine and handled below.
-        offset = static_cast<uint32>(box->IsLeftToRightDirection()
-                                       ? renderer->NextOffset(static_cast<int32>(offset))
-                                       : renderer->PreviousOffset(static_cast<int32>(offset)));
+        offset = static_cast<uint32>(box.IsLeftToRight()
+                                       ? NextCharacterOffset(*box.GetNode(), static_cast<int32>(offset))
+                                       : PreviousCharacterOffset(*box.GetNode(), static_cast<int32>(offset)));
 
-        auto caretMinOffset = box->MinimumCaretOffset();
-        auto caretMaxOffset = box->MaximumCaretOffset();
+        auto caretMinOffset = box.Start();
+        auto caretMaxOffset = box.End();
 
         if (offset > caretMinOffset && offset < caretMaxOffset)
         {
           break;
         }
 
-        if (offset != box->RightmostCaretOffset())
+        if (offset != box.RightmostOffset())
         {
           // Overshot to the right.
-          auto nextBox = box->NextLineRightwardOnLineIgnoringLineBreak();
+          auto nextBox = box.RightwardIgnoringLineBreaks();
           if (!nextBox)
           {
             Position positionOnRight = primaryDirection == text::TextDirection::LTR
                                          ? NextVisuallyDistinctCandidate(_deepPosition)
                                          : PreviousVisuallyDistinctCandidate(_deepPosition);
-            auto boxOnRight = positionOnRight.GetInlineBoxAndOffset(_affinity, primaryDirection).Box;
-            if (boxOnRight && boxOnRight->GetLineBox() == box->GetLineBox())
+            auto boxOnRight = RenderedLeafAt(positionOnRight, _affinity).Leaf;
+            if (boxOnRight && boxOnRight.Line().IsSameAs(box.Line()))
             {
               return Position();
             }
@@ -436,81 +417,74 @@ namespace krys::web
           // Reposition at the other logical position corresponding to our edge's visual position and go for
           // another round.
           box = nextBox;
-          renderer = &box->Renderer();
-          offset = nextBox->LeftmostCaretOffset();
+          offset = nextBox.LeftmostOffset();
           continue;
         }
 
-        uint8 level = box->BidiLevel();
-        auto nextBox = box->NextLineRightwardOnLine();
+        uint8 level = box.BidiLevel();
+        auto nextBox = box.Rightward();
 
-        if (box->Direction() == primaryDirection)
+        if (box.Direction() == primaryDirection)
         {
           if (!nextBox)
           {
-            auto logicalEnd =
-              primaryDirection == text::TextDirection::LTR
-                ? inline_iterator::LastLeafOnLineInLogicalOrderWithNode(box->GetLineBox(), orderCache)
-                : inline_iterator::FirstLeafOnLineInLogicalOrderWithNode(box->GetLineBox(), orderCache);
+            auto logicalEnd = primaryDirection == text::TextDirection::LTR ? box.Line().LastWithNode()
+                                                                           : box.Line().FirstWithNode();
 
             if (logicalEnd)
             {
               box = logicalEnd;
-              renderer = &box->Renderer();
-              offset = primaryDirection == text::TextDirection::LTR ? box->MaximumCaretOffset()
-                                                                    : box->MinimumCaretOffset();
+              offset = primaryDirection == text::TextDirection::LTR ? box.End() : box.Start();
             }
             break;
           }
 
-          if (nextBox->BidiLevel() >= level)
+          if (nextBox.BidiLevel() >= level)
           {
             break;
           }
 
-          level = nextBox->BidiLevel();
+          level = nextBox.BidiLevel();
 
           auto previousBox = box;
           do
           {
-            previousBox.TraverseLineLeftwardOnLine();
-          } while (previousBox && previousBox->BidiLevel() > level);
+            previousBox = previousBox.Leftward();
+          } while (previousBox && previousBox.BidiLevel() > level);
 
-          if (previousBox && previousBox->BidiLevel() == level) // For example, abc FED 123 ^ CBA
+          if (previousBox && previousBox.BidiLevel() == level) // For example, abc FED 123 ^ CBA
           {
             break;
           }
 
           // For example, abc 123 ^ CBA or 123 ^ CBA abc
           box = nextBox;
-          renderer = &box->Renderer();
-          offset = box->LeftmostCaretOffset();
-          if (box->Direction() == primaryDirection)
+          offset = box.LeftmostOffset();
+          if (box.Direction() == primaryDirection)
           {
             break;
           }
           continue;
         }
 
-        while (nextBox && !nextBox->Renderer().GetNode())
+        while (nextBox && !nextBox.GetNode())
         {
-          nextBox.TraverseLineRightwardOnLine();
+          nextBox = nextBox.Rightward();
         }
 
         if (nextBox)
         {
           box = nextBox;
-          renderer = &box->Renderer();
-          offset = box->LeftmostCaretOffset();
+          offset = box.LeftmostOffset();
 
-          if (box->BidiLevel() > level)
+          if (box.BidiLevel() > level)
           {
             do
             {
-              nextBox.TraverseLineRightwardOnLine();
-            } while (nextBox && nextBox->BidiLevel() > level);
+              nextBox = nextBox.Rightward();
+            } while (nextBox && nextBox.BidiLevel() > level);
 
-            if (!nextBox || nextBox->BidiLevel() < level)
+            if (!nextBox || nextBox.BidiLevel() < level)
             {
               continue;
             }
@@ -521,41 +495,39 @@ namespace krys::web
           // Trailing edge of a secondary box. Set to the leading edge of the entire box.
           while (true)
           {
-            while (auto previousBox = box->NextLineLeftwardOnLine())
+            while (auto previousBox = box.Leftward())
             {
-              if (previousBox->BidiLevel() < level)
+              if (previousBox.BidiLevel() < level)
               {
                 break;
               }
               box = previousBox;
             }
-            if (box->BidiLevel() == level)
+            if (box.BidiLevel() == level)
             {
               break;
             }
-            level = box->BidiLevel();
-            while (auto followingBox = box->NextLineRightwardOnLine())
+            level = box.BidiLevel();
+            while (auto followingBox = box.Rightward())
             {
-              if (followingBox->BidiLevel() < level)
+              if (followingBox.BidiLevel() < level)
               {
                 break;
               }
               box = followingBox;
             }
-            if (box->BidiLevel() == level)
+            if (box.BidiLevel() == level)
             {
               break;
             }
-            level = box->BidiLevel();
+            level = box.BidiLevel();
           }
-          renderer = &box->Renderer();
-          offset = primaryDirection == text::TextDirection::LTR ? box->MaximumCaretOffset()
-                                                                : box->MinimumCaretOffset();
+          offset = primaryDirection == text::TextDirection::LTR ? box.End() : box.Start();
         }
         break;
       }
 
-      p = CreateDeprecatedLegacyPosition(ShareRefPtr(renderer->GetNode()), offset);
+      p = CreateDeprecatedLegacyPosition(ShareRefPtr(box.GetNode()), offset);
 
       if ((p.IsCandidate() && p.Downstream() != downstreamStart) || p.AtStartOfTree() || p.AtEndOfTree())
       {
@@ -847,12 +819,6 @@ namespace krys::web
     return _deepPosition.GetInlineBoxAndOffset(_affinity);
   }
 
-  InlineBoxAndOffset
-    VisiblePosition::GetInlineBoxAndOffset(text::TextDirection primaryDirection) const noexcept
-  {
-    return _deepPosition.GetInlineBoxAndOffset(_affinity, primaryDirection);
-  }
-
   VisiblePosition::LocalCaretRectResult VisiblePosition::LocalCaretRect() const noexcept
   {
     auto *node = _deepPosition.AnchorNode();
@@ -911,6 +877,22 @@ namespace krys::web
 
   int32 VisiblePosition::LineDirectionPointForBlockDirectionNavigation() const noexcept
   {
+    const auto *node = _deepPosition.AnchorNode();
+    if (const auto *placement = node ? painting::PlacementOf(*node) : nullptr)
+    {
+      auto caret = painting::CaretAt(*placement, _deepPosition, _affinity);
+      if (!caret || caret->Rect.IsEmpty())
+      {
+        return 0;
+      }
+      auto location =
+        placement->ToView(*caret->Placed, RectF(caret->Rect.Location(), SizeF {})).BoundingBox().Location();
+      auto scroll = node->NodeDocument().View()->GetScrollPosition();
+      auto isHorizontal =
+        !caret->Container || caret->Container->GeneratingBox->Style().GetWritingMode().IsHorizontal();
+      return static_cast<int32>(isHorizontal ? location.X() + static_cast<float>(scroll.X())
+                                             : location.Y() + static_cast<float>(scroll.Y()));
+    }
     auto localRect = LocalCaretRect();
     if (localRect.Rect.IsEmpty() || !localRect.Renderer)
     {

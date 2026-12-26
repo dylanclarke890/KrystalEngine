@@ -105,6 +105,10 @@ namespace krys::web::layout
 
     text::TextDirection Direction {text::TextDirection::LTR};
 
+    /// @brief How deeply it's nested in runs of either direction.
+    /// @see https://www.unicode.org/reports/tr9/#BD2
+    uint8 BidiLevel {0};
+
     /// @brief For text that's shaped with what's in other fragments, all of that.
     Maybe<ShapedText> Shaped;
 

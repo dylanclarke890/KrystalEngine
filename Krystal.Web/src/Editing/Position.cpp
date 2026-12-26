@@ -41,6 +41,7 @@
 #include "Krystal.Web/Editing/PositionIterator.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
@@ -1281,15 +1282,15 @@ namespace krys::web
       return false;
     }
 
-    auto box1 = GetInlineBoxAndOffset(Affinity::Downstream).Box;
-    auto box2 = position.GetInlineBoxAndOffset(Affinity::Downstream).Box;
+    auto leaf = RenderedLeafAt(*this, Affinity::Downstream).Leaf;
+    auto positionLeaf = RenderedLeafAt(position, Affinity::Downstream).Leaf;
 
-    if (!box1 || !box2)
+    if (!leaf || !positionLeaf)
     {
       return false;
     }
 
-    if (box1->GetLineBox() != box2->GetLineBox())
+    if (!leaf.Line().IsSameAs(positionLeaf.Line()))
     {
       return true;
     }
@@ -1372,11 +1373,6 @@ namespace krys::web
     return {};
   }
 
-  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity) const noexcept
-  {
-    return GetInlineBoxAndOffset(affinity, PrimaryDirection());
-  }
-
   namespace
   {
     KRYS_NODISCARD bool IsNonTextLeafChild(const RenderObject &object) noexcept
@@ -1441,8 +1437,7 @@ namespace krys::web
     }
   }
 
-  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity,
-                                                     text::TextDirection primaryDirection) const noexcept
+  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity) const noexcept
   {
     auto caretOffset = static_cast<uint32>(DeprecatedEditingOffset());
 
@@ -1555,7 +1550,7 @@ namespace krys::web
             }
           }
 
-          return equivalent.GetInlineBoxAndOffset(Affinity::Upstream, primaryDirection);
+          return equivalent.GetInlineBoxAndOffset(Affinity::Upstream);
         }
       }
       if (auto *renderBox = DynamicDowncast<RenderBox>(*renderer))

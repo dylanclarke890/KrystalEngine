@@ -605,6 +605,7 @@ namespace krys::web::layout
       }
       InlineFragment item;
       item.IsOnFirstLine = displayBox.IsFirstFormattedLine();
+      item.BidiLevel = static_cast<uint8>(displayBox.BidiLevel());
       item.GeneratingBox = ShareCheckedPtr<const Box>(&BoxInTree(displayBox.LayoutBox()));
       auto visualRect = displayBox.VisualRectIgnoringBlockDirection();
       if (vertical)

@@ -41,6 +41,7 @@
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -758,11 +759,11 @@ namespace krys::web
     // can cause layout, which has the potential to invalidate lineboxes.
     auto startPosition = _selection.VisibleStart();
     auto endPosition = _selection.VisibleEnd();
-    auto startBox = startPosition.GetInlineBoxAndOffset().Box;
-    auto endBox = endPosition.GetInlineBoxAndOffset().Box;
-    if (startBox && endBox && startBox->Direction() == endBox->Direction())
+    auto start = RenderedLeafAt(startPosition.DeepEquivalent(), startPosition.GetAffinity()).Leaf;
+    auto end = RenderedLeafAt(endPosition.DeepEquivalent(), endPosition.GetAffinity()).Leaf;
+    if (start && end && start.Direction() == end.Direction())
     {
-      return startBox->Direction();
+      return start.Direction();
     }
     return DirectionOfEnclosingBlock();
   }
