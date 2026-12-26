@@ -29,6 +29,7 @@
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -75,8 +76,10 @@ namespace krys::web::html
       return;
     }
 
-    auto *box = GetRenderBox();
-    if (!box)
+    auto absoluteLocation = mouseEvent->AbsoluteLocation();
+    auto point = PointInRenderedBox(
+      *this, PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())));
+    if (!point)
     {
       if (!event.DefaultHandled())
       {
@@ -94,21 +97,20 @@ namespace krys::web::html
       return;
     }
 
-    auto absoluteLocation = mouseEvent->AbsoluteLocation();
-    PointI local = RoundedPointI(box->AbsoluteToLocal(
-      PointF(static_cast<float>(absoluteLocation.X()), static_cast<float>(absoluteLocation.Y())),
-      MapCoordinatesMode::UseTransforms));
+    PointI local = RoundedPointI(*point);
+    auto size = RenderedSizeOf(*this);
+    auto isInside = LayoutRect({}, size).Contains(LayoutPoint(local));
     auto type = mouseEvent->Type();
     if (type == event_names::MouseDown && mouseEvent->ButtonType() == MouseButton::Left)
     {
-      if (box->BorderBoxRect().Contains(local))
+      if (isInside)
       {
         Ref protectedThis = ShareRef(*this);
         if (auto *owner = _spinButtonOwner)
         {
           owner->FocusAndSelectSpinButtonOwner();
         }
-        if (Renderer())
+        if (RenderedStyleOf(*this))
         {
           if (_upDownState != UpDownState::Indeterminate)
           {
@@ -128,7 +130,7 @@ namespace krys::web::html
     }
     else if (type == event_names::MouseMove)
     {
-      if (box->BorderBoxRect().Contains(local))
+      if (isInside)
       {
         if (!_capturing)
         {
@@ -141,20 +143,19 @@ namespace krys::web::html
           }
         }
         auto oldUpDownState = _upDownState;
-        auto *renderer = Renderer();
-        switch (RenderTheme::Singleton().GetInnerSpinButtonLayout(*renderer))
+        switch (RenderTheme::Singleton().GetInnerSpinButtonLayout(*RenderedStyleOf(*this)))
         {
           case RenderTheme::InnerSpinButtonLayout::Vertical:
-            _upDownState = local.Y() < box->Height() / 2 ? UpDownState::Up : UpDownState::Down;
+            _upDownState = local.Y() < size.Height() / 2 ? UpDownState::Up : UpDownState::Down;
             break;
           case RenderTheme::InnerSpinButtonLayout::HorizontalUpLeft:
-            _upDownState = local.X() < box->Width() / 2 ? UpDownState::Up : UpDownState::Down;
+            _upDownState = local.X() < size.Width() / 2 ? UpDownState::Up : UpDownState::Down;
             break;
           case RenderTheme::InnerSpinButtonLayout::HorizontalUpRight:
-            _upDownState = local.X() > box->Width() / 2 ? UpDownState::Up : UpDownState::Down;
+            _upDownState = local.X() > size.Width() / 2 ? UpDownState::Up : UpDownState::Down;
             break;
         }
-        if (_upDownState != oldUpDownState)
+        if (auto *renderer = Renderer(); renderer && _upDownState != oldUpDownState)
         {
           renderer->Repaint();
         }

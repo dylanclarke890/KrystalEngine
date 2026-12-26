@@ -2,6 +2,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/DOMFormData.hpp"
@@ -9,6 +10,8 @@
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResource.hpp"
@@ -40,7 +43,16 @@ namespace krys::web::html
 
       // 1. If element is being rendered, then return the width and height of element's content box, in CSS
       //    pixels.
-      if (auto *box = DynamicDowncast<RenderBox>(element.Renderer()))
+      if (const auto *placement = painting::PlacementOf(element))
+      {
+        if (auto size = painting::ContentSizeOf(*placement, element))
+        {
+          return static_cast<uint32>(css::used::AdjustLayoutUnitForAbsoluteZoom(
+                                       height ? size->Height() : size->Width(), *RenderedStyleOf(element))
+                                       .Round());
+        }
+      }
+      else if (auto *box = DynamicDowncast<RenderBox>(element.Renderer()))
       {
         auto contentRect = box->ContentBoxRect();
         return static_cast<uint32>(css::used::AdjustLayoutUnitForAbsoluteZoom(

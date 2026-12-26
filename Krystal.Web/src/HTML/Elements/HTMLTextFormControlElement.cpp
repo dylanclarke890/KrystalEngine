@@ -17,6 +17,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/HTML/Elements/Algorithms/ElementTextDirection.hpp"
@@ -29,6 +30,7 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include "Krystal.Web/SelectionApi/SelectionAlgorithms.hpp"
@@ -190,7 +192,7 @@ namespace krys::web
 
   void HTMLTextFormControlElement::DidEditInnerTextValue(bool wasUserEdit) noexcept
   {
-    if (!Renderer() || !IsTextField())
+    if (!RenderedStyleOf(*this) || !IsTextField())
     {
       return;
     }
@@ -483,10 +485,9 @@ namespace krys::web
       document->UpdateLayoutIgnorePendingStylesheets();
 
       // Or while the control isn't visible.
-      if (auto *renderer = Renderer())
+      if (const auto *style = RenderedStyleOf(*this))
       {
-        if (renderer->Style().Visibility() == css::computed::Visibility::Hidden || !innerText->GetRenderBox()
-            || !innerText->GetRenderBox()->Height())
+        if (style->Visibility() == css::computed::Visibility::Hidden || !RenderedSizeOf(*innerText).Height())
         {
           return CacheSelection(start, end, direction);
         }
@@ -658,7 +659,7 @@ namespace krys::web
 
   Maybe<dom::SimpleRange> HTMLTextFormControlElement::Selection() const noexcept
   {
-    if (!Renderer() || !IsTextField() || !HasCachedSelection())
+    if (!RenderedStyleOf(*this) || !IsTextField() || !HasCachedSelection())
     {
       return null;
     }
@@ -887,6 +888,47 @@ namespace krys::web
     return index;
   }
 
+  namespace
+  {
+    /// @brief The text in @p innerText, a text control's, with a line break wherever a line wraps.
+    KRYS_NODISCARD DOMString ValueWithSoftLineBreaks(const painting::FragmentPlacement &placement,
+                                                     const HTMLElement &innerText) noexcept
+    {
+      DOMString result;
+      const painting::PlacedTextRun *previous = nullptr;
+      for (auto *node = innerText.FirstChild(); node; node = dom::TreeQueries::Next(*node, &innerText))
+      {
+        if (IsHTMLElementOfType(node, TagName::br))
+        {
+          result.push_back(u8'\n');
+          previous = nullptr;
+          continue;
+        }
+        const auto *text = DynamicDowncast<Text>(*node);
+        if (!text)
+        {
+          continue;
+        }
+        DOMStringView data = text->Data();
+        size_t position = 0;
+        for (const auto &run : placement.TextRunsOf(*text))
+        {
+          if (previous && !previous->IsLineBreak && previous->Line != run.Line)
+          {
+            // What's collapsed or hangs where it wraps stays before the break.
+            result.append(data.substr(position, run.Start - position));
+            position = run.Start;
+            result.push_back(u8'\n');
+          }
+          previous = &run;
+        }
+        result.append(data.substr(position));
+      }
+      StripTrailingNewline(result);
+      return result;
+    }
+  }
+
   DOMString HTMLTextFormControlElement::ValueWithHardLineBreaks() const noexcept
   {
     // Lines are wrapped where they're laid out, so without a renderer there are no hard line breaks, as in
@@ -900,6 +942,11 @@ namespace krys::web
     if (!innerText || innerText->TextContent().value_or(DOMString {}).empty())
     {
       return Value();
+    }
+
+    if (const auto *placement = painting::PlacementOf(*innerText))
+    {
+      return ValueWithSoftLineBreaks(*placement, *innerText);
     }
 
     auto *renderer = innerText->Renderer();

@@ -27,10 +27,12 @@
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeEditElement.hpp"
 #include "Krystal.I18n/DateTimeFormat.hpp"
 #include "Krystal.I18n/Locale.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Selectors/UserAgentParts.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Forms/InputTypes/DateTimeFieldsState.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeFieldElements.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
@@ -399,11 +401,8 @@ namespace krys::web::html
 
   bool DateTimeEditElement::IsFieldOwnerHorizontal() const noexcept
   {
-    if (auto *renderer = FieldsWrapperElement().Renderer())
-    {
-      return renderer->IsHorizontalWritingMode();
-    }
-    return true;
+    const auto *style = RenderedStyleOf(FieldsWrapperElement());
+    return !style || style->GetWritingMode().IsHorizontal();
   }
 
   DOMString DateTimeEditElement::LocaleIdentifier() const noexcept

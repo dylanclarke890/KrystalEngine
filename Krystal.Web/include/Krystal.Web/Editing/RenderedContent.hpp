@@ -116,6 +116,13 @@ namespace krys::web
   /// @brief How high @p element 's padding box is, less its scrollbar, or 0 if it has none.
   KRYS_NODISCARD LayoutUnit RenderedClientHeight(const Element &element) noexcept;
 
+  /// @brief The size of @p element 's border box, or nothing if it has no box or an inline one.
+  KRYS_NODISCARD LayoutSize RenderedSizeOf(const Element &element) noexcept;
+
+  /// @brief Where @p pointInDocument is in @p element 's border box, with the transforms on it undone, or
+  /// null if it has no box or an inline one.
+  KRYS_NODISCARD Maybe<PointF> PointInRenderedBox(const Element &element, PointF pointInDocument) noexcept;
+
   /// @brief The rectangle around @p node, from the top left of its document.
   KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
 

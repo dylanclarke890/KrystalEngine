@@ -39,6 +39,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -53,7 +54,9 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
@@ -309,7 +312,21 @@ namespace krys::web::html
   {
     krys_debug_assert(Element());
     CloseSuggestions();
-    auto *renderer = Element()->Renderer();
+    // It shows the start of its text again.
+    auto &element = *Element();
+    if (painting::PlacementOf(element))
+    {
+      auto innerText = InnerTextElement();
+      auto *scroller = innerText ? element.NodeDocument().View()->ScrollerOf(*innerText) : nullptr;
+      if (scroller)
+      {
+        // (That's 0 for text from right to left too.)
+        scroller->ScrollToPosition(ScrollPosition(), ScrollPositionChangeOptions::CreateProgrammatic());
+      }
+      return;
+    }
+
+    auto *renderer = element.Renderer();
     if (!renderer)
     {
       return;
@@ -857,19 +874,18 @@ namespace krys::web::html
   RectI TextFieldInputType::ElementRectInRootViewCoordinates() const noexcept
   {
     auto &element = *Element();
-    auto *renderer = element.Renderer();
     auto *view = element.NodeDocument().View();
-    if (!renderer || !view)
+    if (!RenderedStyleOf(element) || !view)
     {
       return {};
     }
-    return view->ContentsToView(renderer->AbsoluteBoundingBoxRect());
+    return view->ContentsToView(EnclosingRectI(RenderedBoundsInDocument(element)));
   }
 
   bool TextFieldInputType::IsElementRTL() const noexcept
   {
-    auto *renderer = Element()->Renderer();
-    return renderer && renderer->Style().GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
+    const auto *style = RenderedStyleOf(*Element());
+    return style && style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
   }
 
   List<DataListSuggestion> TextFieldInputType::Suggestions() noexcept
@@ -950,7 +966,7 @@ namespace krys::web::html
   void TextFieldInputType::DisplaySuggestions(DataListSuggestionActivationType type) noexcept
   {
     auto &element = *Element();
-    if (element.IsDisabledFormControl() || !element.Renderer())
+    if (element.IsDisabledFormControl() || !RenderedStyleOf(element))
     {
       return;
     }

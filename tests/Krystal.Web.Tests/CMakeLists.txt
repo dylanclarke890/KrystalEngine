@@ -680,6 +680,7 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/HTML/EventLoop/DocumentTimer.cpp
   tests/HTML/EventLoop/EventLoop.cpp
   tests/HTML/Forms/Autofill.cpp
+  tests/HTML/Forms/ControlInteraction.cpp
   tests/Page/BoxLayoutSettingListener.cpp
   tests/HTML/Forms/FormListedElement.cpp
   tests/HTML/Forms/SelectPopup.cpp

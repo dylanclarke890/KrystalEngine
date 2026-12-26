@@ -20,6 +20,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/UsedValues.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
@@ -646,6 +647,42 @@ namespace krys::web
     }
     const auto *renderer = DynamicDowncast<RenderBox>(element.Renderer());
     return renderer ? renderer->ClientHeight() : 0_lu;
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD const painting::PlacedFragment *
+      FirstBoxFragmentOf(const painting::FragmentPlacement &placement, const Element &element) noexcept
+    {
+      auto fragments = placement.FragmentsOf(element);
+      auto placed = std::ranges::find_if(fragments, &painting::PlacedFragment::IsBox);
+      return placed != fragments.end() ? &*placed : nullptr;
+    }
+  }
+
+  LayoutSize RenderedSizeOf(const Element &element) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(element))
+    {
+      const auto *placed = FirstBoxFragmentOf(*placement, element);
+      return placed ? painting::UsedSizeOf(*placed->Fragment, false) : LayoutSize {};
+    }
+    const auto *box = element.GetRenderBox();
+    return box ? box->Size() : LayoutSize {};
+  }
+
+  Maybe<PointF> PointInRenderedBox(const Element &element, PointF pointInDocument) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(element))
+    {
+      const auto *placed = FirstBoxFragmentOf(*placement, element);
+      auto scrollPosition = PointF(element.NodeDocument().View()->GetScrollPosition());
+      auto inSpace = placed ? placement->FromView(*placed, pointInDocument - ToSizeF(scrollPosition)) : null;
+      return inSpace ? Maybe<PointF>(PointF(*inSpace - ToSizeF(placed->Rect.Location()))) : null;
+    }
+    const auto *box = element.GetRenderBox();
+    return box ? Maybe<PointF>(box->AbsoluteToLocal(pointInDocument, MapCoordinatesMode::UseTransforms))
+               : null;
   }
 
   RectF RenderedBoundsInDocument(const Node &node) noexcept

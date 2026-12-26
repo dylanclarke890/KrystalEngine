@@ -32,6 +32,7 @@
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/SliderThumbElement.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
@@ -40,6 +41,7 @@
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Forms/InputTypes/StepRange.hpp"
@@ -51,6 +53,8 @@
 #include "Krystal.Web/Input/TouchEvents/TouchList.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/UsedValues.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 
@@ -60,8 +64,57 @@ namespace krys::web::html
   {
     KRYS_NODISCARD bool IsVerticalSlider(HTMLInputElement &input) noexcept
     {
-      krys_debug_assert(input.Renderer());
-      return !input.Renderer()->IsHorizontalWritingMode();
+      const auto *style = RenderedStyleOf(input);
+      krys_debug_assert(style);
+      return style && !style->GetWritingMode().IsHorizontal();
+    }
+
+    /// @brief What dragging a slider's thumb goes by.
+    struct SliderGeometry
+    {
+      /// @brief The mouse, from the track's border box.
+      PointF PointInTrack;
+      LayoutSize TrackContentSize;
+      LayoutSize ThumbSize;
+      RectEdges<LayoutUnit> ThumbMargin;
+    };
+
+    /// @brief That of @p input with the mouse at @p pointInDocument, or null if it isn't rendered.
+    KRYS_NODISCARD Maybe<SliderGeometry> SliderGeometryAt(const HTMLInputElement &input,
+                                                          const SliderThumbElement &thumb,
+                                                          PointF pointInDocument) noexcept
+    {
+      auto trackElement = input.SliderTrackElement();
+      if (!trackElement)
+      {
+        return null;
+      }
+      const auto &track = *trackElement;
+      if (painting::PlacementOf(input))
+      {
+        const auto *trackFragment = painting::PlacedBoxOf(track);
+        const auto *thumbFragment = painting::PlacedBoxOf(thumb);
+        auto point = PointInRenderedBox(track, pointInDocument);
+        return trackFragment && thumbFragment && point
+                 ? Maybe<SliderGeometry>({*point, painting::UsedSizeOf(*trackFragment, true),
+                                          painting::UsedSizeOf(*thumbFragment, false), thumbFragment->Margin})
+                 : null;
+      }
+      const auto *inputBox = input.GetRenderBox();
+      const auto *trackBox = track.GetRenderBox();
+      const auto *thumbBox = thumb.GetRenderBox();
+      if (!inputBox || !trackBox || !thumbBox)
+      {
+        return null;
+      }
+      auto trackBounds = trackBox->LocalToContainerQuad(QuadF(RectF({}, SizeF(trackBox->Size()))), inputBox)
+                           .EnclosingBoundingBox();
+      auto point = inputBox->AbsoluteToLocal(pointInDocument, MapCoordinatesMode::UseTransforms);
+      return SliderGeometry {
+        PointF(point - ToSizeF(PointF(trackBounds.Location()))),
+        {trackBox->ContentBoxWidth(), trackBox->ContentBoxHeight()},
+        thumbBox->Size(),
+        {thumbBox->MarginTop(), thumbBox->MarginRight(), thumbBox->MarginBottom(), thumbBox->MarginLeft()}};
     }
 
     // FIXME: Find a way to cascade appearance and adjust heights, and get rid of this class.
@@ -219,48 +272,28 @@ namespace krys::web::html
       return;
     }
 
-    auto *inputRenderer = input->GetRenderBox();
-    if (!inputRenderer)
+    auto geometry = SliderGeometryAt(*input, *this, PointF(absolutePoint));
+    const auto *style = RenderedStyleOf(*this);
+    if (!geometry || !style)
     {
       return;
     }
 
-    auto *thumbRenderer = GetRenderBox();
-    if (!thumbRenderer)
-    {
-      return;
-    }
-
-    krys_debug_assert(input->SliderTrackElement());
-    auto *trackRenderer = input->SliderTrackElement()->GetRenderBox();
-    if (!trackRenderer)
-    {
-      return;
-    }
-
-    // Do all the tracking math relative to the input's renderer's box.
-
-    bool isVertical = IsVerticalSlider(*input);
-    bool isInlineFlipped = thumbRenderer->GetWritingMode().IsInlineFlipped();
-
-    auto offset = inputRenderer->AbsoluteToLocal(PointF(absolutePoint), MapCoordinatesMode::UseTransforms);
-    auto trackBoundingBox =
-      trackRenderer->LocalToContainerQuad(QuadF(RectF({}, SizeF(trackRenderer->Size()))), inputRenderer)
-        .EnclosingBoundingBox();
-
+    // Along the track, as the thumb's centre goes.
+    bool isInlineFlipped = style->GetWritingMode().IsInlineFlipped();
     LayoutUnit trackLength;
     LayoutUnit position;
-    if (isVertical)
+    if (IsVerticalSlider(*input))
     {
-      trackLength = trackRenderer->ContentBoxHeight() - thumbRenderer->Height();
-      position = LayoutUnit(offset.Y()) - thumbRenderer->Height() / 2 - trackBoundingBox.Y();
-      position -= !isInlineFlipped ? thumbRenderer->MarginTop() : thumbRenderer->MarginBottom();
+      trackLength = geometry->TrackContentSize.Height() - geometry->ThumbSize.Height();
+      position = LayoutUnit(geometry->PointInTrack.Y()) - geometry->ThumbSize.Height() / 2;
+      position -= !isInlineFlipped ? geometry->ThumbMargin.Top() : geometry->ThumbMargin.Bottom();
     }
     else
     {
-      trackLength = trackRenderer->ContentBoxWidth() - thumbRenderer->Width();
-      position = LayoutUnit(offset.X()) - thumbRenderer->Width() / 2 - trackBoundingBox.X();
-      position -= !isInlineFlipped ? thumbRenderer->MarginLeft() : thumbRenderer->MarginRight();
+      trackLength = geometry->TrackContentSize.Width() - geometry->ThumbSize.Width();
+      position = LayoutUnit(geometry->PointInTrack.X()) - geometry->ThumbSize.Width() / 2;
+      position -= !isInlineFlipped ? geometry->ThumbMargin.Left() : geometry->ThumbMargin.Right();
     }
 
     position = std::max<LayoutUnit>(0_lu, std::min(position, trackLength));
@@ -301,7 +334,7 @@ namespace krys::web::html
       auto writingMode = renderer->GetWritingMode();
       if (writingMode.IsBlockFlipped() && !writingMode.IsHorizontal())
       {
-        inputRenderer->Repaint();
+        input->Renderer()->Repaint();
       }
       renderer->SetNeedsLayout();
     }
@@ -536,7 +569,7 @@ namespace krys::web::html
   bool SliderContainerElement::CanSlide() const noexcept
   {
     auto *input = DynamicDowncast<HTMLInputElement>(dom::TreeTraversal::ShadowHost(*this));
-    if (!input || !input->Renderer())
+    if (!input || !RenderedStyleOf(*input))
     {
       return false;
     }
@@ -545,7 +578,7 @@ namespace krys::web::html
       return true;
     }
     // A transformed slider may lie in any direction: it takes moves in all of them.
-    if (css::computed::HasTransformRelatedProperty(input->Renderer()->Style()))
+    if (css::computed::HasTransformRelatedProperty(*RenderedStyleOf(*input)))
     {
       return true;
     }

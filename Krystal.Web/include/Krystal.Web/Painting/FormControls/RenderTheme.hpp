@@ -435,7 +435,7 @@ namespace krys::web
                                                             bool multipleFilesAllowed) const noexcept;
 
     KRYS_NODISCARD virtual InnerSpinButtonLayout
-      GetInnerSpinButtonLayout(const RenderElement &) const noexcept
+      GetInnerSpinButtonLayout(const css::ComputedStyle &) const noexcept
     {
       return InnerSpinButtonLayout::Vertical;
     }

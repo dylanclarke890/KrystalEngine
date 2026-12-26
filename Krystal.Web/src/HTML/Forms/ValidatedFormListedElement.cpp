@@ -33,6 +33,7 @@
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
@@ -143,7 +144,7 @@ namespace krys::web::html
     }
 
     DOMString message;
-    if (element.Renderer() && WillValidate())
+    if (RenderedStyleOf(element) && WillValidate())
     {
       message = ValidationMessage();
       auto first = message.find_first_not_of(u8" \t\n\f\r");
