@@ -201,6 +201,9 @@ namespace krys::web::layout
     /// @brief Forgets how this box and what's in it came out as blocks in the last layout.
     void ForgetLastBlocks() const noexcept;
 
+    /// @brief Forgets the inline content kept of this box alone.
+    void ForgetInlineContent() const noexcept;
+
     /// @brief Forgets the inline content and layouts kept of this box and those it's in, as what's in them is
     /// different.
     void ForgetKeptLayouts() noexcept;

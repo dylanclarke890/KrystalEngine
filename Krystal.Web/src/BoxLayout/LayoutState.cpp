@@ -184,7 +184,8 @@ namespace krys::web::layout
     krys_debug_assert(formattingContextRoot.EstablishesInlineFormattingContext());
     if (_type == Type::Primary)
     {
-      const_cast<ElementBox &>(formattingContextRoot).ForgetKeptLayouts();
+      // Only its own: the render tree holds on to that of what it's in.
+      formattingContextRoot.ForgetInlineContent();
       return;
     }
     _inlineContentCaches.erase(&formattingContextRoot);

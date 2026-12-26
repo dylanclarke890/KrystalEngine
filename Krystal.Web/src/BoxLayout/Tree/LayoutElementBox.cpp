@@ -240,6 +240,11 @@ namespace krys::web::layout
     return *_keptLayout;
   }
 
+  void ElementBox::ForgetInlineContent() const noexcept
+  {
+    _inlineContent = nullptr;
+  }
+
   void ElementBox::ForgetKeptLayouts() noexcept
   {
     for (auto *box = this; box; box = box->_parent.get())

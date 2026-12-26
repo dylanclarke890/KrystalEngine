@@ -121,4 +121,24 @@ namespace krys::web::tests
       CHECK(&secondaryGeometry != &geometry);
     }
   }
+
+  TEST_CASE("LayoutState: destroying what's in a block's text leaves its own", "[Layout][LayoutState]")
+  {
+    ResolverFixture fixture {u8"<!DOCTYPE html><body><div id=outer>text <span id=inner style='display: "
+                             u8"inline-block'>inner <i id=block>block</i></span></div>"};
+    (void)fixture.Document->UpdateLayout();
+    auto &layoutState = fixture.Document->GetRenderView()->GetLayoutState();
+    const auto *inner = fixture.ById(u8"inner").Renderer()->LayoutBox();
+    REQUIRE(inner);
+    const auto &outer = inner->Parent();
+    REQUIRE(outer.EstablishesInlineFormattingContext());
+    REQUIRE_FALSE(layoutState.GetInlineContentCache(outer).GetInlineItems().IsEmpty());
+
+    // With a block in it, it has no lines of its own: they go when it gets its renderer, before the next
+    // layout.
+    (void)fixture.ById(u8"block").SetAttribute(u8"style", u8"display: block");
+    (void)fixture.Document->UpdateStyleIfNeeded();
+    CHECK_FALSE(layoutState.GetInlineContentCache(outer).GetInlineItems().IsEmpty());
+    (void)fixture.Document->UpdateLayout();
+  }
 }
