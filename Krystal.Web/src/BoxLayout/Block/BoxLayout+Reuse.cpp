@@ -30,9 +30,9 @@ namespace krys::web::layout
       const auto &style = box.Style();
       if (!HasPlainHeight(style) || BlockLayoutIsOrthogonal(box) || box.IsScrollContainer()
           || style.AspectRatio().HasRatio() || box.IsMathBox() || box.IsFieldset() || box.IsTableBox()
-          || box.IsInternalTableBox() || box.IsPositioned() || box.IsSizeContainmentBox()
-          || css::computed::SpecifiesColumns(style) || box.IsGridFormattingContext()
-          || !style.MarginTrim().IsNone())
+          || (box.IsInternalTableBox() && !box.IsTableCell()) || box.IsPositioned()
+          || box.IsSizeContainmentBox() || css::computed::SpecifiesColumns(style)
+          || box.IsGridFormattingContext() || !style.MarginTrim().IsNone())
       {
         return true;
       }
@@ -92,11 +92,15 @@ namespace krys::web::layout
     return true;
   }
 
+  bool BoxLayout::IsKeptAsItem(const ElementBox &box) noexcept
+  {
+    return box.IsFlexItem() || box.IsGridItem() || box.IsTableCell();
+  }
+
   bool BoxLayout::KeepsItsLayout(const ElementBox &box) const noexcept
   {
-    return (box.IsFlexItem() || box.IsGridItem()) && !_columns && !_measuredMulticol && !_lineClamp
-           && !_textBoxTrim && !box.IsReplacedBox() && !_textControlPartHeights.contains(&box)
-           && !MayDependOnHeight(box);
+    return IsKeptAsItem(box) && !_columns && !_measuredMulticol && !_lineClamp && !_textBoxTrim
+           && !box.IsReplacedBox() && !_textControlPartHeights.contains(&box) && !MayDependOnHeight(box);
   }
 
   LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
@@ -170,12 +174,12 @@ namespace krys::web::layout
     }
     // Items' floats are their own, and their containers place them.
     const auto &style = box.Style();
-    if (borders || borderBoxWidthBesideFloats || contentLeft || top || !style.LogicalHeight().IsAuto()
-        || !style.LogicalMinHeight().IsAuto() || !style.LogicalMaxHeight().IsNone()
-        || _trimmedTopMargins.contains(&box) || _trimmedGridItemMargins.contains(&box)
-        || !KeepsItsLayout(box))
+    if ((borders && !box.IsTableCell()) || borderBoxWidthBesideFloats || contentLeft || top
+        || !style.LogicalHeight().IsAuto() || !style.LogicalMinHeight().IsAuto()
+        || !style.LogicalMaxHeight().IsNone() || _trimmedTopMargins.contains(&box)
+        || _trimmedGridItemMargins.contains(&box) || !KeepsItsLayout(box))
     {
-      if (box.IsFlexItem() || box.IsGridItem())
+      if (IsKeptAsItem(box))
       {
         box.EnsureKeptLayout().IsItemTaken = false;
         box.EnsureKeptLayout().LaidOutItem = nullptr;
@@ -187,17 +191,29 @@ namespace krys::web::layout
     const auto isFor = [&](const UniquePtr<KeptLayout::Item> &item)
     {
       return item && item->ContainingBlockWidth == containingBlockWidth
-             && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay;
+             && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay
+             && item->Borders == borders;
+    };
+    const auto take = [&](const LaidOutBlockBox &laidOut)
+    {
+      if (box.IsTableCell())
+      {
+        // Tables don't set these, as flex and grid containers do.
+        auto &geometry = _layoutState->EnsureGeometryForBox(box);
+        geometry.SetHorizontalMargin({laidOut.Margin.Left, laidOut.Margin.Right});
+        geometry.SetVerticalMargin({laidOut.Margin.Top, laidOut.Margin.Bottom});
+      }
+      return laidOut;
     };
     auto &kept = box.EnsureKeptLayout();
     if (isFor(kept.LaidOutItem)
         && (!insetContentHeight || *insetContentHeight == kept.LaidOutItem->LaidOut.ContentHeight))
     {
-      return kept.LaidOutItem->LaidOut;
+      return take(kept.LaidOutItem->LaidOut);
     }
     if (insetContentHeight && isFor(kept.StretchedItem) && *insetContentHeight == kept.StretchedHeight)
     {
-      return kept.StretchedItem->LaidOut;
+      return take(kept.StretchedItem->LaidOut);
     }
     kept.IsItemTaken = false;
     auto laidOut = layOut();
@@ -206,13 +222,13 @@ namespace krys::web::layout
     if (insetContentHeight)
     {
       kept.StretchedItem = CreateUnique<KeptLayout::Item>(
-        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
+        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders, laidOut});
       kept.StretchedHeight = *insetContentHeight;
     }
     else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
       kept.LaidOutItem = CreateUnique<KeptLayout::Item>(
-        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, laidOut});
+        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders, laidOut});
     }
     else
     {

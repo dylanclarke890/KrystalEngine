@@ -12,12 +12,14 @@ namespace krys::web::layout
   /// decides that but what's here with it.
   struct KeptLayout
   {
-    /// @brief How a flex or grid item came out when it was laid out so wide, in a container of that kind.
+    /// @brief How a flex or grid item or a table cell came out when it was laid out so wide, in a container
+    /// of that kind, and with those borders if its table gave it them.
     struct Item
     {
       LayoutUnit ContainingBlockWidth;
       Maybe<LayoutUnit> ContentWidth;
       css::computed::Display ContainerDisplay;
+      Maybe<BlockLayoutEdges> Borders;
       LaidOutBlockBox LaidOut;
     };
 

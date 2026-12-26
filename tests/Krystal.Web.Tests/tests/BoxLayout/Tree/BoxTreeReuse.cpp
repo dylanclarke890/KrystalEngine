@@ -456,6 +456,36 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: table cells that haven't changed stay laid out", "[Layout][BoxTree]")
+  {
+    for (const auto *table : {u8"", u8"border-collapse: collapse", u8"table-layout: fixed; width: 300px",
+                              u8"height: 300px", u8"direction: rtl; width: 50%"})
+    {
+      auto style = utf8_string(table);
+      ReuseFixture page {
+        u8"<!DOCTYPE html><style>td { border: 1px solid; padding: 2% 3px } p { margin: 5px }</style><body>"
+        u8"<table id=table style='"
+        + style
+        + u8"'><caption>caption</caption>"
+          u8"<tr id=row><td id=changed>one<td><p>two</p><p>three</p><td rowspan=2 style='vertical-align: "
+          u8"bottom'>four"
+          u8"<tr><td colspan=2 id=wide>five six seven<tr><td style='vertical-align: top'>eight<td><td>"
+          u8"<div style='height: 50%'>nine</div><tr><td style='height: 40px'>ten<td id=last>eleven</table>"};
+      page.Rebuild();
+      for (const auto *id : {u8"changed", u8"wide", u8"last", u8"row", u8"table"})
+      {
+        for (const auto *change :
+             {u8"border: 6px solid", u8"font-size: 30px", u8"padding: 9px", u8"width: 200px",
+              u8"height: 90px", u8"vertical-align: middle", u8"display: none", u8""})
+        {
+          (void)page.ElementOf(id).SetAttribute(
+            u8"style", id == utf8_stringview(u8"table") ? style + u8";" + change : utf8_string(change));
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")
   {
     auto takeOutFirst = [](utf8_string markup)

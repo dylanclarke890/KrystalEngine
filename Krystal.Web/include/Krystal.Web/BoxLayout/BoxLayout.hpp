@@ -463,6 +463,10 @@ namespace krys::web::layout
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
 
+    /// @brief Whether @p box is laid out by itself for what it's in to place: a flex or grid item, or a table
+    /// cell.
+    KRYS_NODISCARD static bool IsKeptAsItem(const ElementBox &box) noexcept;
+
     /// @brief Whether what @p box's layout and content widths come from is all in it, so that they can be
     /// kept on it: it's a flex or grid item that doesn't depend on its height, not in columns or under what
     /// trims lines.
