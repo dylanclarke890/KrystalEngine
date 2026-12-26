@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -23,6 +24,9 @@
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
 #include <algorithm>
+#include <functional>
+#include <iterator>
+#include <utility>
 
 namespace krys::web::painting
 {
@@ -361,8 +365,7 @@ namespace krys::web::painting
                               .StickyOffset = childContent.Sticky,
                               .Space = childContent.Space,
                               .Clip = childContent.Clip});
-        auto clips = box.ClipsOverflow();
-        if (clips)
+        if (box.ClipsOverflow())
         {
           auto scrolled = ScrollOffsetOf(box);
           Scrollers.push_back(FragmentOverflowClipOf(child, childContent.Offset, scrolled));
@@ -425,6 +428,104 @@ namespace krys::web::painting
   {
     const auto *node = _tree.GeneratingNode(box);
     return node ? FragmentsOf(*node) : Span<const PlacedFragment> {};
+  }
+
+  namespace
+  {
+    /// @brief The run that @p item, a text fragment on @p line of @p container, is of its node's text.
+    KRYS_NODISCARD PlacedTextRun TextRunOf(const layout::BoxTree &tree, const layout::InlineFragment &item,
+                                           const layout::BoxFragment &container,
+                                           const layout::LineFragment *line,
+                                           const PlacedFragment &placed) noexcept
+    {
+      auto start = tree.TextOffset(*item.GeneratingBox);
+      return {.Start = static_cast<uint32>(start + item.TextStart),
+              .End = static_cast<uint32>(start + item.TextEnd),
+              .Container = &container,
+              .Line = line,
+              .Placed = &placed};
+    }
+  }
+
+  Span<const PlacedTextRun> FragmentPlacement::TextRunsOf(const Text &text) const noexcept
+  {
+    auto [cached, isNew] = _textRuns.try_emplace(&text);
+    auto &runs = cached->second;
+    if (!isNew)
+    {
+      return runs;
+    }
+    auto fragments = FragmentsOf(text);
+    auto breaks = List<PlacedTextRun> {};
+    const layout::LineFragment *line = nullptr;
+    const layout::BoxFragment *container = nullptr;
+    for (const auto &placed : fragments)
+    {
+      // They're placed line by line.
+      const auto &lines = placed.Fragment->Lines;
+      if (std::exchange(container, placed.Fragment) != placed.Fragment)
+      {
+        line = lines.data();
+      }
+      auto holdsIt = [&](const layout::LineFragment &other)
+      {
+        const auto *first = other.Items.data();
+        return std::less_equal<> {}(first, placed.Item)
+               && std::less<> {}(placed.Item, first + other.Items.size());
+      };
+      while (line != lines.data() + lines.size() && !holdsIt(*line))
+      {
+        ++line;
+      }
+      if (line == lines.data() + lines.size())
+      {
+        continue;
+      }
+      auto run = TextRunOf(_tree, *placed.Item, *container, line, placed);
+      // The fragment of a line break kept in it doesn't say which it is.
+      run.IsLineBreak = run.Start == run.End;
+      (run.IsLineBreak ? breaks : runs).push_back(run);
+    }
+    const auto *element = text.ParentElement();
+    auto parentFragments = element ? FragmentsOf(*element) : Span<const PlacedFragment> {};
+    if (const auto *svg = parentFragments.empty() ? nullptr : parentFragments.front().SVG;
+        svg && svg->TextPart.Text)
+    {
+      const auto &svgText = *svg->TextPart.Text;
+      for (auto index = svg->TextPart.FirstRun; index < svg->TextPart.EndRun; ++index)
+      {
+        const auto &run = svgText.Runs[index];
+        const auto &item = svgText.FragmentOf(run);
+        if (FragmentTextNode(_tree, *item.GeneratingBox) == &text)
+        {
+          runs.push_back(
+            TextRunOf(_tree, item, svgText.Block, &svgText.Block.Lines[run.Line], parentFragments.front()));
+        }
+      }
+    }
+    std::ranges::stable_sort(runs, {}, &PlacedTextRun::Start);
+
+    // Its line breaks are those that no other run shows, in order.
+    auto data = utf8_stringview(text.Data());
+    auto textRunCount = runs.size();
+    auto offset = size_t {0};
+    auto next = breaks.begin();
+    for (size_t index = 0; index <= textRunCount && next != breaks.end(); ++index)
+    {
+      auto end = index < textRunCount ? runs[index].Start : data.size();
+      for (; offset < end && next != breaks.end(); ++offset)
+      {
+        if (data[offset] == u8'\n')
+        {
+          next->Start = static_cast<uint32>(offset);
+          next->End = next->Start + 1;
+          runs.push_back(*next++);
+        }
+      }
+      offset = index < textRunCount ? runs[index].End : end;
+    }
+    std::ranges::stable_sort(runs, {}, &PlacedTextRun::Start);
+    return runs;
   }
 
   QuadF FragmentPlacement::ToView(const PlacedFragment &placed, const RectF &rect) const noexcept

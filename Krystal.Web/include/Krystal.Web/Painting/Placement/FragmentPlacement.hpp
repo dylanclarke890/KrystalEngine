@@ -97,6 +97,24 @@ namespace krys::web::painting
     KRYS_NODISCARD bool IsPastBoxEnd() const noexcept;
   };
 
+  /// @brief A run of a text node's characters on a line: what a text fragment shows, or a line break kept in
+  /// the text.
+  struct PlacedTextRun
+  {
+    /// @brief The characters, by offsets into the node's text.
+    uint32 Start {0};
+    uint32 End {0};
+    bool IsLineBreak {false};
+
+    const layout::BoxFragment *Container {nullptr};
+
+    /// @brief The line of @p Container it's on.
+    const layout::LineFragment *Line {nullptr};
+
+    /// @brief Its fragment, or for SVG text, its element's.
+    const PlacedFragment *Placed {nullptr};
+  };
+
   /// @brief A box's overflow clip or `clip`, and where it is.
   struct PlacedClip
   {
@@ -135,6 +153,7 @@ namespace krys::web::painting
     List<TransformationMatrix> _spaces;
     List<PlacedClip> _clips;
     HashMap<const Node *, List<PlacedFragment>> _placed;
+    mutable HashMap<const Text *, List<PlacedTextRun>> _textRuns;
 
   public:
     /// @brief Places the fragments under @p root, laid out from @p tree, which both outlive this. @p toView
@@ -161,6 +180,9 @@ namespace krys::web::painting
 
     /// @brief The fragments of @p box, or none if a node doesn't generate it.
     KRYS_NODISCARD Span<const PlacedFragment> FragmentsOf(const layout::Box &box) const noexcept;
+
+    /// @brief The runs of @p text that show, or keep a line, in the order of its characters.
+    KRYS_NODISCARD Span<const PlacedTextRun> TextRunsOf(const Text &text) const noexcept;
 
     /// @brief Takes @p rect, in the space @p placed is in, to the view.
     KRYS_NODISCARD QuadF ToView(const PlacedFragment &placed, const RectF &rect) const noexcept;

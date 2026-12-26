@@ -37,6 +37,7 @@ namespace krys::web::layout
     Ref<Document> _document;
     UniquePtr<InitialContainingBlock> _root;
     HashMap<const Box *, Ref<Node>> _nodes;
+    HashMap<const Node *, const Box *> _boxes;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -66,6 +67,10 @@ namespace krys::web::layout
     /// @brief The node that generated @p box: an element or a text node, or null for an anonymous box or
     /// the initial containing block.
     KRYS_NODISCARD Node *GeneratingNode(const Box &box) const noexcept;
+
+    /// @brief The box @p node generates, the outermost if there are several (but not a list marker), or for a
+    /// text node, one of its text boxes. It's null if it generates none.
+    KRYS_NODISCARD const Box *BoxOf(const Node &node) const noexcept;
 
     /// @brief The element that generated @p box, or null if no element did. A list marker's is its list
     /// item.

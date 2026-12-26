@@ -68,6 +68,9 @@ namespace krys::web::tests
       u8"style='text-indent:20px;letter-spacing:3px;word-spacing:5px;line-height:40px'>spaced out text</div>",
       u8"<div contenteditable "
       u8"style='width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>cut short text</div>",
+      u8"<pre contenteditable>\n\n</pre><pre contenteditable "
+      u8"style='height:30px;overflow:auto;padding:4px'>\n\none\n</pre><textarea>\n\n</textarea>",
+      u8"<div contenteditable style='white-space:pre-line;text-align:center'>one \n\n two</div>",
       // Breaks, and nothing.
       u8"<div contenteditable>one<br>two<br><br>three<br></div>",
       u8"<div contenteditable><br></div><p contenteditable></p><p contenteditable "
@@ -136,7 +139,9 @@ namespace krys::web::tests
       const auto &expectedRect = expected[index].second;
       if (!isSVG)
       {
-        CHECK(rect == expectedRect);
+        CHECK(std::format("{} {} {} {}", rect.X(), rect.Y(), rect.Width(), rect.Height())
+              == std::format("{} {} {} {}", expectedRect.X(), expectedRect.Y(), expectedRect.Width(),
+                             expectedRect.Height()));
         continue;
       }
       CHECK(rect.IsEmpty() == expectedRect.IsEmpty());

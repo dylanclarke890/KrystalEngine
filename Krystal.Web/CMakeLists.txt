@@ -2785,6 +2785,7 @@ set(KRYSTAL_WEB_EDITING_HEADERS
   include/Krystal.Web/Editing/Selection/VisibleUnits.hpp
   include/Krystal.Web/Editing/Position.hpp
   include/Krystal.Web/Editing/PositionIterator.hpp
+  include/Krystal.Web/Editing/RenderedContent.hpp
   include/Krystal.Web/Editing/SmartReplace.hpp
   include/Krystal.Web/Editing/TextIterator.hpp
   include/Krystal.Web/Editing/TextIteratorBehavior.hpp
@@ -2836,6 +2837,7 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Selection/VisibleUnits.cpp
   src/Editing/Position.cpp
   src/Editing/PositionIterator.cpp
+  src/Editing/RenderedContent.cpp
   src/Editing/SmartReplace.cpp
   src/Editing/TextIterator.cpp
 )

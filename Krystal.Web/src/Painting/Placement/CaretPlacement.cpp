@@ -9,7 +9,6 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/CSS/Text/Computed/WhiteSpaceCollapse.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -208,57 +207,13 @@ namespace krys::web::painting
       return first != next->Items.end() && first->GeneratingBox->IsInlineTextBox() ? &*first : nullptr;
     }
 
-    /// @brief The caret at @p offset into @p text, which none of its @p fragments show: on a line with only a
-    /// line break kept in the text on it, as many lines from one they're on as there are breaks between.
-    KRYS_NODISCARD Maybe<PlacedCaret> CaretOnBlankLine(const layout::BoxTree &tree, const Text &text,
-                                                       Span<const PlacedFragment> fragments,
-                                                       uint64 offset) noexcept
+    /// @brief The caret at the line break @p run, on a line with nothing before that.
+    KRYS_NODISCARD PlacedCaret CaretAtLineBreak(const PlacedTextRun &run) noexcept
     {
-      const PlacedFragment *before = nullptr;
-      const PlacedFragment *after = nullptr;
-      auto startOf = [&](const PlacedFragment &placed)
-      {
-        return tree.TextOffset(*placed.Item->GeneratingBox) + placed.Item->TextStart;
-      };
-      auto endOf = [&](const PlacedFragment &placed)
-      {
-        return tree.TextOffset(*placed.Item->GeneratingBox) + placed.Item->TextEnd;
-      };
-      for (const auto &placed : fragments)
-      {
-        if (endOf(placed) < offset && (!before || endOf(placed) > endOf(*before)))
-        {
-          before = &placed;
-        }
-        if (startOf(placed) > offset && (!after || startOf(placed) < startOf(*after)))
-        {
-          after = &placed;
-        }
-      }
-      const auto *nearest = before ? before : after;
-      if (!nearest
-          || nearest->Item->Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Collapse)
-      {
-        return null;
-      }
-      auto data = utf8_stringview(text.Data());
-      auto from = before ? endOf(*before) : offset;
-      auto to = before ? offset : startOf(*after);
-      auto breaks = std::ranges::count(data.substr(from, to - from), u8'\n');
-      const auto &lines = nearest->Fragment->Lines;
-      const auto *line = LineOf(*nearest->Fragment, *nearest->Item);
-      auto index = (line ? line - lines.data() : 0) + (before ? breaks : -breaks);
-      if (!line || !breaks || index < 0 || index >= std::ssize(lines))
-      {
-        return null;
-      }
-      const auto &blank = lines[static_cast<size_t>(index)];
-      auto writingMode = nearest->Item->Style().GetWritingMode();
-      const auto &content = blank.RootInlineBoxRect;
-      auto startsLeft = writingMode.IsLogicalLeftInlineStart();
-      auto edge = writingMode.IsHorizontal() ? (startsLeft ? content.X() : content.MaxX())
-                                             : (startsLeft ? content.Y() : content.MaxY());
-      return InSpaceOf(*nearest, CaretOnLine(*nearest->Fragment, blank, edge.ToFloat()));
+      const auto &item = *run.Placed->Item;
+      auto startsLeft = item.Style().GetWritingMode().IsLogicalLeftInlineStart();
+      return InSpaceOf(*run.Placed, CaretOnLine(*run.Container, *run.Line,
+                                                startsLeft ? std::floor(item.LineLeft) : item.LineRight));
     }
 
     /// @brief The caret at @p offset into @p text, in SVG text: before the character there, or after the
@@ -322,7 +277,8 @@ namespace krys::web::painting
         auto boxStart = tree.TextOffset(*item.GeneratingBox);
         auto start = boxStart + item.TextStart;
         auto end = boxStart + item.TextEnd;
-        if (offset < start || offset > end)
+        // One with nothing in it is a line break, which its run knows the place of.
+        if (offset < start || offset > end || start == end)
         {
           continue;
         }
@@ -344,13 +300,16 @@ namespace krys::web::painting
           return CaretInText(tree, placed, offset);
         }
       }
-      if (fragments.empty())
-      {
-        return CaretInSVGText(placement, text, offset);
-      }
       if (!chosen)
       {
-        return CaretOnBlankLine(tree, text, fragments, offset);
+        for (const auto &run : placement.TextRunsOf(text))
+        {
+          if (run.IsLineBreak && run.Start == offset)
+          {
+            return CaretAtLineBreak(run);
+          }
+        }
+        return fragments.empty() ? CaretInSVGText(placement, text, offset) : null;
       }
       if (affinity == Affinity::Downstream && chosen == &fragments.back())
       {

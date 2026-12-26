@@ -2955,6 +2955,18 @@ namespace krys::web::layout
       untransformedTexts = krys::move(builder.UntransformedTexts);
     }
     AssignBoxTreeFirstLineStyles(tree, *tree._root, &untransformedTexts, previousCharacter);
+    for (const auto &[box, node] : tree._nodes)
+    {
+      if (box->IsListMarkerBox() || box->IsInlineTextBox() != Is<Text>(*node))
+      {
+        continue;
+      }
+      auto [it, isNew] = tree._boxes.try_emplace(node.get(), box);
+      if (!isNew && !box->IsInlineTextBox() && it->second->IsDescendantOf(*box))
+      {
+        it->second = box;
+      }
+    }
     return tree;
   }
 
@@ -2967,6 +2979,12 @@ namespace krys::web::layout
   Document &BoxTree::GetDocument() const noexcept
   {
     return *_document;
+  }
+
+  const Box *BoxTree::BoxOf(const Node &node) const noexcept
+  {
+    auto it = _boxes.find(&node);
+    return it != _boxes.end() ? it->second : nullptr;
   }
 
   Node *BoxTree::GeneratingNode(const Box &box) const noexcept
