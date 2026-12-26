@@ -451,6 +451,10 @@ namespace krys::web::layout
       {
         line.EllipsisRect->Move(0_lu, offset);
       }
+      if (line.PaintedBounds)
+      {
+        line.PaintedBounds->Move(0_lu, offset);
+      }
       for (auto &item : line.Items)
       {
         item.Rect.Move(0_lu, offset);

@@ -179,10 +179,8 @@ namespace krys::web
         {
           continue;
         }
-        for (auto &child : item->LaidOut.Fragment.Children)
-        {
-          painting::RecordPaintedBounds(child, restyled.Boxes);
-        }
+        painting::RecordPaintedBounds(item->LaidOut.Fragment, restyled.Boxes);
+        item->LaidOut.Fragment.HasPaintedBounds = false;
       }
     }
     // Fragments that have stuck are copies, with the bounds they had.

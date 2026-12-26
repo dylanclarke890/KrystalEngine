@@ -74,7 +74,7 @@ namespace krys::web::layout
 
   LaidOutBlockBox BoxLayout::LayOutGridItem(const ElementBox &container, const ElementBox &item,
                                             LayoutUnit areaWidth, Maybe<LayoutUnit> areaHeight,
-                                            PlacedFloats &floats) noexcept
+                                            PlacedFloats &floats, bool measures) noexcept
   {
     const auto &itemStyle = item.Style();
     auto edges = GridItemEdges(item, areaWidth);
@@ -131,12 +131,13 @@ namespace krys::web::layout
             || BlockLayoutIsContentSize(BlockLayoutFlowMaxHeight(item))))
     {
       auto unstretched =
-        LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, null);
+        LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, null, null, true);
       stretchedHeight = StretchedGridItemHeight(container, item, edges, areaHeight,
                                                 FlowContentHeight(item, unstretched, edges));
     }
     auto insetHeight = stretchedHeight ? Maybe<LayoutUnit>(*stretchedHeight + verticalScrollbars) : null;
-    return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight);
+    return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight,
+                          null, measures);
   }
 
   LayoutUnit BoxLayout::FlowContentHeight(const ElementBox &item, const LaidOutBlockBox &laidOut,

@@ -104,7 +104,7 @@ namespace krys::web::layout
     KRYS_NODISCARD GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth,
                                            Maybe<LayoutUnit> areaHeight) noexcept override
     {
-      auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, areaHeight, _floats);
+      auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, areaHeight, _floats, true);
       auto size = laidOut.Fragment.BorderBoxRect.Size();
       return {size.Width(),
               size.Height(),
@@ -207,7 +207,7 @@ namespace krys::web::layout
       }
       if (BlockLayoutIsContentSize(BlockLayoutFlowMinHeight(item)))
       {
-        auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats);
+        auto laidOut = _layout.LayOutGridItem(item.Parent(), item, areaWidth, null, _floats, true);
         edges.Scrollbar = BlockLayoutEdgesOnFlowSides(item, _layout.ScrollbarSpace(item));
         return FlowContentHeight(item, laidOut, edges) + edges.VerticalBorderAndPadding();
       }

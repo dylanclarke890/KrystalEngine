@@ -445,12 +445,15 @@ namespace krys::web::layout
     /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
     /// formatting context it's in. The fragment comes back at that position. An absolutely positioned box's
     /// @p insetContentWidth, and @p insetContentHeight if it's definite, come from its insets.
-    /// @note A flex or grid item that comes out as it last did isn't laid out again.
-    KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(
-      const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
-      LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
-      Maybe<LayoutUnit> borderBoxWidthBesideFloats = null, Maybe<LayoutUnit> insetContentWidth = null,
-      Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept;
+    /// @note A flex or grid item or a table cell that comes out as it last did isn't laid out again. If
+    /// @p measures is set, only its sizes and baselines are asked for, and its fragment may have nothing in
+    /// it.
+    KRYS_NODISCARD LaidOutBlockBox
+      LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
+                     Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft, LayoutUnit top,
+                     PlacedFloats &placedFloats, Maybe<LayoutUnit> borderBoxWidthBesideFloats = null,
+                     Maybe<LayoutUnit> insetContentWidth = null, Maybe<LayoutUnit> insetContentHeight = null,
+                     Maybe<BlockLayoutEdges> borders = null, bool measures = false) noexcept;
 
     /// @brief `LayoutBlockBox`, whether or not it has been laid out before.
     KRYS_NODISCARD LaidOutBlockBox LayOutBlockBoxAfresh(
@@ -1105,11 +1108,12 @@ namespace krys::web::layout
     /// @brief Lays @p item out in a grid area @p areaWidth wide and, once the rows are sized, @p areaHeight
     /// high: an auto width or height stretched across the area if its alignment stretches it and its
     /// margins in that axis aren't auto, or else the width shrunk to fit, within its min and max sizes, as
-    /// the render tree has it; a replaced box or table keeps its own size unless it's stretched.
+    /// the render tree has it; a replaced box or table keeps its own size unless it's stretched. If
+    /// @p measures is set, only its sizes and baselines are asked for.
     /// @see https://drafts.csswg.org/css-grid-2/#grid-item-sizing
     KRYS_NODISCARD LaidOutBlockBox LayOutGridItem(const ElementBox &container, const ElementBox &item,
                                                   LayoutUnit areaWidth, Maybe<LayoutUnit> areaHeight,
-                                                  PlacedFloats &floats) noexcept;
+                                                  PlacedFloats &floats, bool measures = false) noexcept;
 
     /// @brief What the content of @p item, an item with the edges @p edges laid out @p laidOut in a flex or
     /// grid container, makes its content height there: a table's, its height.

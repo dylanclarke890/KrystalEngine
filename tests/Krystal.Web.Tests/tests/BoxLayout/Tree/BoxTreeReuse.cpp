@@ -14,6 +14,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 
 namespace krys::web::layout::tests
 {
@@ -46,6 +47,35 @@ namespace krys::web::layout::tests
     }
 
     /// @brief Checks that @p fragment and what's in it have the margins that @p fresh and what's in it have.
+    void ForgetPaintedBounds(BoxFragment &fragment)
+    {
+      fragment.HasPaintedBounds = false;
+      for (auto &line : fragment.Lines)
+      {
+        line.PaintedBounds = null;
+      }
+      for (auto &child : fragment.Children)
+      {
+        ForgetPaintedBounds(child);
+      }
+    }
+
+    void CheckSamePaintedBounds(const BoxFragment &fragment, const BoxFragment &fresh)
+    {
+      CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
+      CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
+      REQUIRE(fragment.Lines.size() == fresh.Lines.size());
+      for (size_t index = 0; index < fresh.Lines.size(); ++index)
+      {
+        CHECK(fragment.Lines[index].PaintedBounds == fresh.Lines[index].PaintedBounds);
+      }
+      REQUIRE(fragment.Children.size() == fresh.Children.size());
+      for (size_t index = 0; index < fresh.Children.size(); ++index)
+      {
+        CheckSamePaintedBounds(fragment.Children[index], fresh.Children[index]);
+      }
+    }
+
     void CheckSameMargins(const BoxFragment &fragment, const BoxFragment &fresh)
     {
       CHECK(fragment.Margin == fresh.Margin);
@@ -125,6 +155,11 @@ namespace krys::web::layout::tests
         auto freshlyLaidOut = LayoutBoxTree(fresh, LayoutSize(800, 600));
         CHECK(DumpFragmentTree(laidOut, *Tree) == DumpFragmentTree(freshlyLaidOut, fresh));
         CheckSameMargins(laidOut, freshlyLaidOut);
+        painting::RecordPaintedBounds(laidOut);
+        // Some are found while it's laid out, so these are found again from how it came out.
+        ForgetPaintedBounds(freshlyLaidOut);
+        painting::RecordPaintedBounds(freshlyLaidOut);
+        CheckSamePaintedBounds(laidOut, freshlyLaidOut);
         Tree->KeepFragments(laidOut);
         Tree->SetLastFragments(krys::move(laidOut));
         // They've been laid out, and Rebuild lays them out once more.
@@ -508,6 +543,28 @@ namespace krys::web::layout::tests
         {
           CHECK(page.Taken >= 2);
         }
+      }
+    }
+  }
+
+  TEST_CASE("BoxTree: how far kept boxes paint is found in every writing mode", "[Layout][BoxTree]")
+  {
+    for (const auto *writingMode : {u8"horizontal-tb", u8"vertical-rl", u8"vertical-lr", u8"sideways-lr"})
+    {
+      ReuseFixture page {
+        u8"<!DOCTYPE html><html style='writing-mode: " + utf8_string(writingMode)
+        + u8"'><style>.shadow { box-shadow: 9px 3px 2px; outline: 2px solid }</style><body><p "
+          u8"id=changed>one</p>"
+          u8"<div style='display: flex'><div>two<div class=shadow>three</div></div><div>four</div></div>"
+          u8"<div style='display: grid; grid-template-columns: auto auto'><div><p class=shadow>five</p></div>"
+          u8"<div>six <span class=shadow>seven</span></div></div>"
+          u8"<table><tr><td>eight<td style='vertical-align: bottom'><p class=shadow>nine</p><td>ten<br>eleven"
+          u8"</table>"};
+      page.Rebuild();
+      for (const auto *style : {u8"padding: 3px", u8"height: 40px; width: 50px", u8"font-size: 30px"})
+      {
+        (void)page.ElementOf(u8"changed").SetAttribute(u8"style", style);
+        page.Rebuild();
       }
     }
   }

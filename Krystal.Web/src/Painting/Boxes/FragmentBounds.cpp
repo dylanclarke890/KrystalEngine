@@ -346,7 +346,8 @@ namespace krys::web::painting
                            const HashSet<const layout::Box *> &restyled) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
-    if (fragment.HasPaintedBounds && !restyled.contains(&box))
+    const auto isRestyled = restyled.contains(&box);
+    if (fragment.HasPaintedBounds && !isRestyled)
     {
       return;
     }
@@ -371,9 +372,17 @@ namespace krys::web::painting
     };
     for (auto &line : fragment.Lines)
     {
+      if (line.PaintedBounds && !isRestyled)
+      {
+        // It was found before its block was sized or moved.
+        holdsOnlyFlow = holdsOnlyFlow && !line.HoldsLayers;
+        flow.Unite(*line.PaintedBounds);
+        continue;
+      }
       auto hasLayers = false;
       const auto inlineBounds = FragmentLineInlineBounds(fragment, line, {}, nullptr, &hasLayers);
       RecordLinePaintedBounds(line, inlineBounds);
+      line.HoldsLayers = hasLayers;
       holdsOnlyFlow = holdsOnlyFlow && !hasLayers;
       // What makes a line's unknown is among the children too.
       flow.Unite(line.PaintedBounds.value_or(line.LineBoxRect));

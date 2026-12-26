@@ -194,6 +194,9 @@ namespace krys::web::layout
     /// null if it's not known: then it's always painted.
     Maybe<LayoutRect> PaintedBounds;
 
+    /// @brief Whether anything on it is a layer, or in one, if PaintedBounds is known.
+    bool HoldsLayers {false};
+
     /// @brief Moves it and what's on it by @p offset, in the logical coordinates that lines are laid out in:
     /// along the line, and across it.
     void MoveBy(LayoutSize offset) noexcept;

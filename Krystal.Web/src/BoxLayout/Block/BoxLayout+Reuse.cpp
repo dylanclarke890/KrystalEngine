@@ -42,6 +42,26 @@ namespace krys::web::layout
                  || FlexGap(style.RowGap(), 0_lu, style) != FlexGap(style.RowGap(), 1'000_lu, style));
     }
 
+    /// @brief @p laidOut's sizes and baselines, without copying what's in its fragment.
+    KRYS_NODISCARD LaidOutBlockBox WithoutContent(const LaidOutBlockBox &laidOut) noexcept
+    {
+      auto sizes = LaidOutBlockBox {.Fragment = {},
+                                    .Margin = laidOut.Margin,
+                                    .TopMargins = laidOut.TopMargins,
+                                    .BottomMargins = laidOut.BottomMargins,
+                                    .CollapsesThrough = laidOut.CollapsesThrough,
+                                    .Baseline = laidOut.Baseline,
+                                    .FirstBaseline = laidOut.FirstBaseline,
+                                    .ContentHeight = laidOut.ContentHeight,
+                                    .LastBaseline = laidOut.LastBaseline,
+                                    .FirstBaselineAcross = laidOut.FirstBaselineAcross,
+                                    .LastBaselineAcross = laidOut.LastBaselineAcross};
+      sizes.Fragment.GeneratingBox = laidOut.Fragment.GeneratingBox;
+      sizes.Fragment.BorderBoxRect = laidOut.Fragment.BorderBoxRect;
+      sizes.Fragment.ContentBoxRect = laidOut.Fragment.ContentBoxRect;
+      return sizes;
+    }
+
     /// @brief Whether anything in @p box is positioned.
     KRYS_NODISCARD bool HasPositionedBox(const ElementBox &box) noexcept
     {
@@ -132,7 +152,7 @@ namespace krys::web::layout
                                             Maybe<LayoutUnit> borderBoxWidthBesideFloats,
                                             Maybe<LayoutUnit> insetContentWidth,
                                             Maybe<LayoutUnit> insetContentHeight,
-                                            Maybe<BlockLayoutEdges> borders) noexcept
+                                            Maybe<BlockLayoutEdges> borders, bool measures) noexcept
   {
     auto layOut = [&]
     {
@@ -226,7 +246,7 @@ namespace krys::web::layout
         geometry.SetHorizontalMargin({laidOut.Margin.Left, laidOut.Margin.Right});
         geometry.SetVerticalMargin({laidOut.Margin.Top, laidOut.Margin.Bottom});
       }
-      return laidOut;
+      return measures ? WithoutContent(laidOut) : laidOut;
     };
     auto &kept = box.EnsureKeptLayout();
     if (isFor(kept.LaidOutItem)
@@ -242,10 +262,14 @@ namespace krys::web::layout
     auto laidOut = layOut();
     // What's in it has no geometry to record them from in the next layout.
     RecordMargins(laidOut.Fragment);
-    // Nor does how far that paints change with where it's put.
-    for (auto &child : laidOut.Fragment.Children)
+    // Nor does how far that paints change with where it's put, unless its lines are turned once the page is
+    // laid out: what's in it has the same writing mode, or it wouldn't be kept.
+    if (const auto writingMode = box.Style().GetWritingMode();
+        writingMode.IsHorizontal() && !writingMode.IsBlockFlipped())
     {
-      painting::RecordPaintedBounds(child);
+      painting::RecordPaintedBounds(laidOut.Fragment);
+      // What it's in may still size it, and give it borders.
+      laidOut.Fragment.HasPaintedBounds = false;
     }
     if (insetContentHeight)
     {
