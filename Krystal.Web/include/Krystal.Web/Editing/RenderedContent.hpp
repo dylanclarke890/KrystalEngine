@@ -4,11 +4,13 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web
 {
+  class Element;
   class Node;
   class Text;
 }
@@ -83,6 +85,36 @@ namespace krys::web
 
   /// @brief The margin after @p node's box, collapsed with those of what's in it.
   KRYS_NODISCARD LayoutUnit RenderedMarginAfter(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedAsListItem(const Node &node) noexcept;
+
+  /// @brief Whether there's anything in @p node 's box, a list marker or generated content too.
+  KRYS_NODISCARD bool HasRenderedChildren(const Node &node) noexcept;
+
+  /// @brief Whether boxes can be in the one @p node is rendered as: it isn't text, a line break or replaced.
+  KRYS_NODISCARD bool CanHaveRenderedChildren(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as a table cell with nothing in it, or only a line break.
+  KRYS_NODISCARD bool IsRenderedAsEmptyTableCell(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as a table cell whose content box has no height.
+  KRYS_NODISCARD bool IsRenderedAsFlatTableCell(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as an inline box that what's in it could do without: its lines are
+  /// as they'd be if that was in what it's in.
+  KRYS_NODISCARD bool IsRenderedAsPlainInlineBox(const Node &node) noexcept;
+
+  /// @brief Whether all of @p text is white space that collapses.
+  KRYS_NODISCARD bool IsOnlyCollapsibleWhiteSpace(const Text &text) noexcept;
+
+  /// @brief The element of the block that contains @p node 's box, or null if there's none.
+  KRYS_NODISCARD Element *RenderedContainingBlockOf(const Node &node) noexcept;
+
+  /// @brief How high @p element 's padding box is, less its scrollbar, or 0 if it has none.
+  KRYS_NODISCARD LayoutUnit RenderedClientHeight(const Element &element) noexcept;
+
+  /// @brief The rectangle around @p node, from the top left of its document.
+  KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
 
   /// @brief The direction of the block container @p node is in or is.
   KRYS_NODISCARD text::TextDirection RenderedDirectionAt(const Node &node) noexcept;

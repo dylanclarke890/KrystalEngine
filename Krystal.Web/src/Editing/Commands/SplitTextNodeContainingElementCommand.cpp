@@ -26,6 +26,7 @@
 #include "Krystal.Web/Editing/Commands/SplitTextNodeContainingElementCommand.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
@@ -61,8 +62,7 @@ namespace krys::web
       return;
     }
 
-    auto *parentRenderer = parent->Renderer();
-    if (!parentRenderer || !parentRenderer->IsInline())
+    if (!IsRenderedInline(*parent))
     {
       WrapContentsInDummySpan(*parent);
       auto *firstChild = DynamicDowncast<Element>(parent->FirstChild());

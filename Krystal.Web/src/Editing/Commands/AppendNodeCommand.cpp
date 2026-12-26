@@ -31,6 +31,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 
 namespace krys::web
 {
@@ -49,7 +50,7 @@ namespace krys::web
 
   void AppendNodeCommand::DoApply() noexcept
   {
-    if (!_parent->HasEditableStyle() && _parent->Renderer())
+    if (!_parent->HasEditableStyle() && RenderedStyleOf(*_parent))
     {
       return;
     }

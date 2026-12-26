@@ -32,6 +32,7 @@
 #include "Krystal.Web/Editing/Commands/InsertLineBreakCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
@@ -303,8 +304,8 @@ namespace krys::web
         || IsHTMLElementOfType(startBlock.get(), TagName::form)
         // FIXME: If the node is hidden, we don't have a canonical position so we will do the wrong thing for
         // tables and <hr>. https://bugs.webkit.org/show_bug.cgi?id=40342
-        || (!canonicalPos.IsNull() && canonicalPos.DeprecatedNode()->Renderer()
-            && canonicalPos.DeprecatedNode()->Renderer()->IsRenderTable())
+        || (!canonicalPos.IsNull() && RenderedStyleOf(*canonicalPos.DeprecatedNode())
+            && IsRenderedAsTable(*canonicalPos.DeprecatedNode()))
         || (!canonicalPos.IsNull() && IsHTMLElementOfType(canonicalPos.DeprecatedNode(), TagName::hr)))
     {
       ApplyCommandToComposite(InsertLineBreakCommand::Create(*document));
@@ -493,7 +494,7 @@ namespace krys::web
       insertionPosition = PositionInParentAfterNode(br.get());
       // If the insertion point is a break element, there is nothing else
       // we need to do.
-      if (auto *renderer = visiblePos.DeepEquivalent().AnchorNode()->Renderer(); renderer && renderer->IsBR())
+      if (IsRenderedLineBreak(*visiblePos.DeepEquivalent().AnchorNode()))
       {
         SetEndingSelection(VisibleSelection(VisiblePosition(insertionPosition, Affinity::Downstream),
                                             EndingSelection().GetDirectionality()));
@@ -532,16 +533,14 @@ namespace krys::web
     // FIXME: We need the affinity for pos, but pos.downstream() does not give it
     Position leadingWhitespace =
       insertionPosition.LeadingWhitespacePosition(VisiblePosition::DefaultAffinity);
-    // FIXME: leadingWhitespacePosition is returning the position before preserved newlines for positions
-    // after the preserved newline, causing the newline to be turned into a nbsp.
-    if (RefPtr<Text> textNode = ShareRefPtr(DynamicDowncast<Text>(leadingWhitespace.DeprecatedNode())))
+    if (RefPtr<Text> textNode = ShareRefPtr(DynamicDowncast<Text>(leadingWhitespace.DeprecatedNode()));
+        textNode
+        && (!RenderedStyleOf(*textNode)
+            || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*textNode)->WhiteSpaceCollapse())))
     {
-      krys_debug_assert(
-        !textNode->Renderer()
-        || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
-      ReplaceTextInNodePreservingMarkers(*textNode,
-                                         static_cast<uint32>(leadingWhitespace.DeprecatedEditingOffset()), 1,
-                                         NonBreakingSpaceString());
+      auto offset = static_cast<uint32>(leadingWhitespace.DeprecatedEditingOffset());
+      ReplaceTextInNodePreservingMarkers(*textNode, offset, 1, NonBreakingSpaceString());
+      insertionPosition = MovedPastNonBreakingSpace(insertionPosition, *textNode, offset);
     }
 
     // Split at pos if in the middle of a text node.
@@ -629,9 +628,9 @@ namespace krys::web
       if (!positionAfterSplit.IsRenderedCharacter())
       {
         // Clear out all whitespace and insert one non-breaking space
-        krys_debug_assert(!positionAfterSplit.GetContainerNode()->Renderer()
+        krys_debug_assert(!RenderedStyleOf(*positionAfterSplit.GetContainerNode())
                           || css::computed::CollapsesWhiteSpace(
-                            positionAfterSplit.GetContainerNode()->Renderer()->Style().WhiteSpaceCollapse()));
+                            RenderedStyleOf(*positionAfterSplit.GetContainerNode())->WhiteSpaceCollapse()));
         DeleteInsignificantTextDownstream(positionAfterSplit);
         if (Is<Text>(*positionAfterSplit.DeprecatedNode()))
         {

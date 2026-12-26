@@ -35,6 +35,7 @@
 #include "Krystal.Web/Editing/Commands/InsertTextCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
@@ -614,7 +615,7 @@ namespace krys::web
     if (root->FirstChild() == root->LastChild() && IsHTMLElementOfType(root->FirstChild(), TagName::br))
     {
       // If there is a single child and it could be a placeholder, leave it alone.
-      if (root->Renderer() && root->Renderer()->IsRenderBlockFlow())
+      if (RenderedStyleOf(*root) && IsRenderedAsBlockContainer(*root))
       {
         return false;
       }
@@ -836,8 +837,8 @@ namespace krys::web
                           .Downstream();
       }
       // When deleting tables: Select the table first, then perform the deletion
-      if (downstreamEnd.GetContainerNode() && downstreamEnd.GetContainerNode()->Renderer()
-          && downstreamEnd.GetContainerNode()->Renderer()->IsRenderTable()
+      if (downstreamEnd.GetContainerNode() && RenderedStyleOf(*downstreamEnd.GetContainerNode())
+          && IsRenderedAsTable(*downstreamEnd.GetContainerNode())
           && downstreamEnd.ComputeOffsetInContainerNode()
                <= CaretMinOffset(*downstreamEnd.GetContainerNode()))
       {

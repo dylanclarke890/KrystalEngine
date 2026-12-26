@@ -57,6 +57,7 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
@@ -1081,7 +1082,7 @@ namespace krys::web
     bool nodeIsStart = true;
     for (auto *node = selection.Start().DeprecatedNode(); node; node = dom::TreeQueries::Next(*node))
     {
-      if (node->Renderer() && node->HasEditableStyle())
+      if (RenderedStyleOf(*node) && node->HasEditableStyle())
       {
         css::ComputedStyleExtractor computedStyle(node);
         TriState nodeState =

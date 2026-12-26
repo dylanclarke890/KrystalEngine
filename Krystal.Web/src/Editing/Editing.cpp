@@ -45,6 +45,7 @@
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
 #include "Krystal.Web/Editing/PositionIterator.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
@@ -247,7 +248,7 @@ namespace krys::web
       }
       if (auto *node = nextPosition.GetContainerNode())
       {
-        if (!node->Renderer())
+        if (!RenderedStyleOf(*node))
         {
           if (skipDisplayContents == SkipDisplayContents::No)
           {
@@ -291,7 +292,7 @@ namespace krys::web
       }
       if (auto *node = previousPosition.GetContainerNode())
       {
-        if (!node->Renderer())
+        if (!RenderedStyleOf(*node))
         {
           previousPosition = FirstPositionInOrBeforeNode(node);
         }
@@ -453,12 +454,8 @@ namespace krys::web
     {
       return text::TextDirection::LTR;
     }
-    auto *renderer = block->Renderer();
-    if (!renderer)
-    {
-      return text::TextDirection::LTR;
-    }
-    return renderer->GetWritingMode().BidiDirection();
+    const auto *style = RenderedStyleOf(*block);
+    return style ? style->GetWritingMode().BidiDirection() : text::TextDirection::LTR;
   }
 
   // This method is used to create positions in the DOM. It returns the maximum valid offset
@@ -565,8 +562,8 @@ namespace krys::web
     Ref protectedElement = ShareRef(element);
     element.NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    RenderObject *renderer = element.Renderer();
     // Look at the inner element of a form control, not the control itself, as it is the editable part.
+    RefPtr<const Element> editable = ShareRefPtr(static_cast<const Element *>(&element));
     if (auto *formControlElement = DynamicDowncast<HTMLTextFormControlElement>(element))
     {
       if (!formControlElement->IsInnerTextElementEditable())
@@ -575,20 +572,19 @@ namespace krys::web
       }
       if (auto innerTextElement = formControlElement->InnerTextElement())
       {
-        renderer = innerTextElement->Renderer();
+        editable = ShareRefPtr(static_cast<const Element *>(innerTextElement.get()));
       }
     }
-    if (!renderer)
+    if (!RenderedStyleOf(*editable))
     {
       return {};
     }
-    auto absoluteBoundingBox = renderer->AbsoluteBoundingBoxRect();
-    auto constrainedAbsolutePoint =
-      point.ConstrainedBetween(absoluteBoundingBox.MinXMinYCorner(), absoluteBoundingBox.MaxXMaxYCorner());
+    auto bounds = EnclosingRectI(RenderedBoundsInDocument(*editable));
+    auto closestPoint = PointF(point.ConstrainedBetween(bounds.MinXMinYCorner(), bounds.MaxXMaxYCorner()));
+    const auto *renderer = editable->Renderer();
     auto localPoint =
-      renderer->AbsoluteToLocal(PointF(constrainedAbsolutePoint), MapCoordinatesMode::UseTransforms);
-    auto visiblePosition =
-      renderer->VisiblePositionForPoint(FlooredLayoutPoint(localPoint), HitTestSource::User);
+      renderer ? renderer->AbsoluteToLocal(closestPoint, MapCoordinatesMode::UseTransforms) : closestPoint;
+    auto visiblePosition = PositionAtPoint(*editable, closestPoint, FlooredLayoutPoint(localPoint));
     return IsEditablePosition(visiblePosition.DeepEquivalent()) ? visiblePosition : VisiblePosition {};
   }
 
@@ -601,7 +597,7 @@ namespace krys::web
 
   bool IsListItem(const Node &node) noexcept
   {
-    return IsListHTMLElement(node.ParentNode()) || (node.Renderer() && node.Renderer()->IsRenderListItem());
+    return IsListHTMLElement(node.ParentNode()) || (RenderedStyleOf(node) && IsRenderedAsListItem(node));
   }
 
   RefPtr<Node> EnclosingNodeOfType(const Position &position, bool (*nodeIsOfType)(const Node &),
@@ -762,7 +758,7 @@ namespace krys::web
     //   :after renderers .) the BR child of such a table cell
 
     // Find rendered node
-    while (node && !node->Renderer())
+    while (node && !RenderedStyleOf(*node))
     {
       node = node->ParentNode();
     }
@@ -773,32 +769,11 @@ namespace krys::web
 
     // Make sure the rendered node is a table cell or <br>.
     // If it's a <br>, then the parent node has to be a table cell.
-    const RenderObject *renderer = node->Renderer();
-    if (renderer->IsBR())
+    if (IsRenderedLineBreak(*node))
     {
-      renderer = renderer->Parent();
-      if (!renderer)
-      {
-        return false;
-      }
+      node = node->ParentNode();
     }
-    auto *renderTableCell = DynamicDowncast<RenderTableCell>(*renderer);
-    if (!renderTableCell)
-    {
-      return false;
-    }
-
-    // Check that the table cell contains no child renderers except for perhaps a single <br>.
-    auto *childRenderer = renderTableCell->FirstChild();
-    if (!childRenderer)
-    {
-      return true;
-    }
-    if (!childRenderer->IsBR())
-    {
-      return false;
-    }
-    return !childRenderer->NextSibling();
+    return node && IsRenderedAsEmptyTableCell(*node);
   }
 
   void UpdatePositionForNodeRemoval(Position &position, Node &node) noexcept
@@ -1129,7 +1104,7 @@ namespace krys::web
     {
       return LayoutRect();
     }
-    krys_debug_assert(caretPosition.DeepEquivalent().DeprecatedNode()->Renderer());
+    krys_debug_assert(RenderedStyleOf(*caretPosition.DeepEquivalent().DeprecatedNode()));
     auto [localRect, renderer] = caretPosition.LocalCaretRect();
     return LocalCaretRectInRendererForRect(localRect, caretPosition.DeepEquivalent().DeprecatedNode(),
                                            renderer, caretPainter);
@@ -1231,7 +1206,7 @@ namespace krys::web
           n = dom::TreeTraversal::NextSkippingChildren(*n, node);
           continue;
         }
-        if (n->Renderer())
+        if (RenderedStyleOf(*n))
         {
           return true;
         }
@@ -1505,9 +1480,10 @@ namespace krys::web
     for (RefPtr<Node> currentNode = ShareRefPtr(node); currentNode;
          currentNode = ShareRefPtr<Node>(currentNode->ParentNode()))
     {
-      if (auto *renderer = currentNode->Renderer())
+      if (RenderedStyleOf(*currentNode))
       {
-        if (!renderer->CanHaveChildren() || HasARenderedDescendant(currentNode.get(), previousNode.get())
+        if (!CanHaveRenderedChildren(*currentNode)
+            || HasARenderedDescendant(currentNode.get(), previousNode.get())
             || rootEditableElement == currentNode.get())
         {
           return previousNode;

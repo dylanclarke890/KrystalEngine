@@ -30,6 +30,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
@@ -59,8 +60,8 @@ namespace krys::web
     // the input element, and in that case we need to check the input element's
     // parent's renderer.
     auto *node = position.ParentAnchoredEquivalent().DeprecatedNode();
-    return node && node->Renderer()
-           && !css::computed::PreservesNewlines(node->Renderer()->Style().WhiteSpaceCollapse());
+    return node && RenderedStyleOf(*node)
+           && !css::computed::PreservesNewlines(RenderedStyleOf(*node)->WhiteSpaceCollapse());
   }
 
   void InsertLineBreakCommand::DoApply() noexcept
@@ -162,8 +163,8 @@ namespace krys::web
         // Clear out all whitespace and insert one non-breaking space
         DeleteInsignificantTextDownstream(endingPosition);
         krys_debug_assert(
-          !textNode->Renderer()
-          || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
+          !RenderedStyleOf(*textNode)
+          || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*textNode)->WhiteSpaceCollapse()));
         // Deleting insignificant whitespace will remove textNode if it contains nothing but insignificant
         // whitespace.
         if (textNode->IsConnected())

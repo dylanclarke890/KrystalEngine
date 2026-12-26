@@ -30,6 +30,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 
 namespace krys::web
@@ -94,8 +95,7 @@ namespace krys::web
           break;
         }
 
-        auto *renderInline = DynamicDowncast<RenderInline>(currentNode->Renderer());
-        if (!renderInline || renderInline->MayAffectLayout())
+        if (!IsRenderedAsPlainInlineBox(*currentNode))
         {
           continue;
         }

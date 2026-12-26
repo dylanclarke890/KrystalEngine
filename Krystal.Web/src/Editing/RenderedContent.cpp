@@ -8,6 +8,8 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
+#include "Krystal.Web/CSS/Text/Computed/TextQueries.hpp"
+#include "Krystal.Web/CSS/Text/Computed/WhiteSpaceCollapse.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -15,10 +17,13 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
+#include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
@@ -475,6 +480,176 @@ namespace krys::web
     }
     add(*renderer, fragment ? static_cast<uint32>(fragment->Start()) : 0);
     return rendered;
+  }
+
+  bool IsRenderedAsListItem(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.Style().Display() == css::computed::Display::ListItem; },
+      [](const RenderObject &renderer) { return renderer.IsRenderListItem(); });
+  }
+
+  bool HasRenderedChildren(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node,
+      [](const layout::Box &box)
+      {
+        const auto *element = DynamicDowncast<layout::ElementBox>(box);
+        return element && element->FirstChild();
+      },
+      [](const RenderObject &renderer)
+      {
+        const auto *element = DynamicDowncast<RenderElement>(renderer);
+        return element && element->FirstChild();
+      });
+  }
+
+  bool CanHaveRenderedChildren(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box)
+      { return !box.IsInlineTextBox() && !box.IsLineBreakBox() && !box.IsReplacedBox(); },
+      [](const RenderObject &renderer) { return renderer.CanHaveChildren(); });
+  }
+
+  bool IsRenderedAsEmptyTableCell(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node,
+      [](const layout::Box &box)
+      {
+        const auto *cell = DynamicDowncast<layout::ElementBox>(box);
+        const auto *child = cell ? cell->FirstChild() : nullptr;
+        return box.IsTableCell() && (!child || (child->IsLineBreakBox() && !child->NextSibling()));
+      },
+      [](const RenderObject &renderer)
+      {
+        const auto *cell = DynamicDowncast<RenderTableCell>(renderer);
+        const auto *child = cell ? cell->FirstChild() : nullptr;
+        return cell && (!child || (child->IsBR() && !child->NextSibling()));
+      });
+  }
+
+  bool IsRenderedAsFlatTableCell(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      return IsRenderedAsTableCell(node)
+             && std::ranges::none_of(
+               placement->FragmentsOf(node), [](const painting::PlacedFragment &placed)
+               { return placed.IsBox() && placed.Fragment->ContentBoxRect.Height() > 0_lu; });
+    }
+    const auto *cell = DynamicDowncast<RenderTableCell>(node.Renderer());
+    return cell && cell->ContentBoxHeight() <= 0_lu;
+  }
+
+  namespace
+  {
+    /// @brief Whether an inline box in @p style has the same effect on its lines as what it's in, in
+    /// @p parentStyle, has.
+    KRYS_NODISCARD bool HasSameLineMetrics(const css::ComputedStyle &style,
+                                           const css::ComputedStyle &parentStyle) noexcept
+    {
+      return style.GetFontCascade().MetricsOfPrimaryFont().HasSameRoundedLineMetrics(
+               parentStyle.GetFontCascade().MetricsOfPrimaryFont())
+             && style.SpecifiedLineHeight() == parentStyle.SpecifiedLineHeight();
+    }
+
+    KRYS_NODISCARD bool IsPlainInlineBox(const layout::Box &box, bool checksFonts) noexcept
+    {
+      auto isInlineBox = [](const layout::Box &other)
+      {
+        return other.IsInlineBox() && !other.IsInlineTextBox() && !other.IsLineBreakBox();
+      };
+      auto isOnBaseline = [](const css::ComputedStyle &style)
+      {
+        return HoldsAlternative<css::keywords::Baseline>(style.VerticalAlign());
+      };
+      if (!isInlineBox(box))
+      {
+        return false;
+      }
+      const auto &parent = box.Parent();
+      const auto *child = Downcast<layout::ElementBox>(box).FirstChild();
+      auto holdsOnlyLineBreak = child && child->IsLineBreakBox() && !child->NextSibling();
+      return (!isInlineBox(parent) || (IsPlainInlineBox(parent, checksFonts) && isOnBaseline(parent.Style())))
+             && isOnBaseline(box.Style()) && box.Style().TextEmphasisStyle().IsNone() && !holdsOnlyLineBreak
+             && (!checksFonts
+                 || (HasSameLineMetrics(box.Style(), parent.Style()) && isOnBaseline(box.FirstLineStyle())
+                     && HasSameLineMetrics(box.FirstLineStyle(), parent.FirstLineStyle())));
+    }
+  }
+
+  bool IsRenderedAsPlainInlineBox(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node,
+      [&](const layout::Box &box) { return IsPlainInlineBox(box, node.NodeDocument().InNoQuirksMode()); },
+      [](const RenderObject &renderer)
+      {
+        const auto *renderInline = DynamicDowncast<RenderInline>(renderer);
+        return renderInline && !renderInline->MayAffectLayout();
+      });
+  }
+
+  bool IsOnlyCollapsibleWhiteSpace(const Text &text) noexcept
+  {
+    const auto *style = RenderedStyleOf(text);
+    return style
+           && std::ranges::all_of(
+             RenderedTextOf(text).Characters, [&](char8 character)
+             { return css::computed::IsCollapsibleWhiteSpace(*style, static_cast<char16_t>(character)); });
+  }
+
+  Element *RenderedContainingBlockOf(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      const auto *box = BoxOf(*placement, node);
+      if (!box || Is<layout::InitialContainingBlock>(*box))
+      {
+        return nullptr;
+      }
+      const auto *block = &box->Parent();
+      while (block->IsInlineBox() && !Is<layout::InitialContainingBlock>(*block))
+      {
+        block = &block->Parent();
+      }
+      return DynamicDowncast<Element>(placement->Tree().GeneratingNode(*block));
+    }
+    const auto *block = node.Renderer() ? node.Renderer()->ContainingBlock() : nullptr;
+    return block ? block->GetElement() : nullptr;
+  }
+
+  LayoutUnit RenderedClientHeight(const Element &element) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(element))
+    {
+      auto box = painting::ClientBoxOf(*placement, element);
+      return box ? box->Height() : 0_lu;
+    }
+    const auto *renderer = DynamicDowncast<RenderBox>(element.Renderer());
+    return renderer ? renderer->ClientHeight() : 0_lu;
+  }
+
+  RectF RenderedBoundsInDocument(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      auto bounds = Maybe<RectF> {};
+      for (const auto &placed : placement->FragmentsOf(node))
+      {
+        auto box = placement->ToView(placed, placed.Rect).BoundingBox();
+        bounds = bounds ? UnionRect(*bounds, box) : box;
+      }
+      if (bounds)
+      {
+        bounds->MoveBy(PointF(node.NodeDocument().View()->GetScrollPosition()));
+      }
+      return bounds.value_or(RectF {});
+    }
+    return node.Renderer() ? RectF(node.Renderer()->AbsoluteBoundingBoxRect()) : RectF {};
   }
 
   text::TextDirection RenderedDirectionAt(const Node &node) noexcept

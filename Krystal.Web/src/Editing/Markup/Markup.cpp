@@ -51,6 +51,7 @@
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Markup/MarkupAccumulator.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
@@ -297,14 +298,14 @@ namespace krys::web
           return;
         }
 
-        auto *renderer = block->Renderer();
-        if (!renderer)
+        const auto *blockStyle = RenderedStyleOf(*block);
+        if (!blockStyle)
         {
           return;
         }
 
         utf8_string bodyTag(u8"<body ");
-        bodyTag.append(DirectionAttributeAndValue(renderer->GetWritingMode().BidiDirection()));
+        bodyTag.append(DirectionAttributeAndValue(blockStyle->GetWritingMode().BidiDirection()));
         bodyTag.push_back(u8'>');
         _reversedPrecedingMarkup.push_back(krys::move(bodyTag));
         Append(u8"</body>");
@@ -801,13 +802,13 @@ namespace krys::web
 
         auto *element = DynamicDowncast<Element>(node);
         bool isDisplayContents = element && element->HasDisplayContents();
-        if (!node.Renderer() && !isDisplayContents
+        if (!RenderedStyleOf(node) && !isDisplayContents
             && !EnclosingElementWithTag(FirstPositionInOrBeforeNode(&node), TagName::select))
         {
           return false;
         }
 
-        if (node.Renderer() && node.Renderer()->IsSkippedContent())
+        if (RenderedStyleOf(node) && IsSkippedInRendering(node))
         {
           return false;
         }
@@ -1080,12 +1081,11 @@ namespace krys::web
 
       RefPtr<Node> checkAncestor =
         specialCommonAncestor ? specialCommonAncestor : ShareRefPtr(&commonAncestor);
-      if (checkAncestor->Renderer() && checkAncestor->Renderer()->ContainingBlock())
+      if (auto *containingBlock = RenderedContainingBlockOf(*checkAncestor))
       {
         auto newSpecialCommonAncestor =
           HighestEnclosingNodeOfType(FirstPositionInNode(checkAncestor.get()), &IsElementPresentational,
-                                     EditingBoundaryCrossingRule::CanCrossEditingBoundary,
-                                     checkAncestor->Renderer()->ContainingBlock()->GetElement());
+                                     EditingBoundaryCrossingRule::CanCrossEditingBoundary, containingBlock);
         if (newSpecialCommonAncestor)
         {
           specialCommonAncestor = krys::move(newSpecialCommonAncestor);
@@ -1352,8 +1352,8 @@ namespace krys::web
     {
       auto *container =
         VisiblePosition(CreateDeprecatedLegacyPosition(context.Start)).DeepEquivalent().GetContainerNode();
-      return container && container->Renderer()
-             && css::computed::PreservesNewlines(container->Renderer()->Style().WhiteSpaceCollapse());
+      return container && RenderedStyleOf(*container)
+             && css::computed::PreservesNewlines(RenderedStyleOf(*container)->WhiteSpaceCollapse());
     }
 
     List<Ref<Element>> CollectElementsToRemoveFromFragment(ContainerNode &container) noexcept

@@ -27,6 +27,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web
@@ -35,7 +36,8 @@ namespace krys::web
   utf8_string ConvertHTMLTextToInterchangeFormat(utf8_stringview in, const Text *node) noexcept
   {
     // Assume all the text comes from node.
-    if (node->Renderer() && css::computed::PreservesNewlines(node->Renderer()->Style().WhiteSpaceCollapse()))
+    if (RenderedStyleOf(*node)
+        && css::computed::PreservesNewlines(RenderedStyleOf(*node)->WhiteSpaceCollapse()))
     {
       return utf8_string(in);
     }
