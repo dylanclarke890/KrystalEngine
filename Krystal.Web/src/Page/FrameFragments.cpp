@@ -12,6 +12,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
@@ -106,6 +107,7 @@ namespace krys::web
         _root(layout::LayoutBoxTree(_tree, viewportSize,
                                     document.View() ? document.View()->FrameScaleFactor() : 1.f))
   {
+    painting::RecordPaintedBounds(_root);
   }
 
   FrameFragments::~FrameFragments() noexcept = default;

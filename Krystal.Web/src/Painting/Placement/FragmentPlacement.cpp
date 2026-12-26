@@ -35,6 +35,10 @@ namespace krys::web::painting
     /// @brief Whether there's a sticky box under @p fragment, or on its lines.
     KRYS_NODISCARD bool HasStickyFragments(const layout::BoxFragment &fragment) noexcept
     {
+      if (fragment.HoldsOnlyFlow)
+      {
+        return false;
+      }
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)

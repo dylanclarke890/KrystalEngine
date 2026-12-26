@@ -1,0 +1,171 @@
+﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Booey.Tests/ViewTestUtils.hpp"
+#include "Krystal.Booey/View.hpp"
+#include "Krystal.Gfx.Tests/Golden.hpp"
+#include "Krystal.Web/BoxLayout/BoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include <algorithm>
+#include <chrono>
+#include <format>
+#include <string>
+#include <vector>
+
+namespace krys::boo::tests
+{
+  using namespace gfx::tests;
+
+  namespace
+  {
+    /// @brief The median milliseconds that @p run takes, of nine runs after a first that isn't counted.
+    /// @param prepare Runs before each, untimed.
+    template <typename TRun, typename TPrepare>
+    KRYS_NODISCARD double MedianCost(const TRun &run, const TPrepare &prepare)
+    {
+      using namespace std::chrono;
+      std::vector<double> costs;
+      for (auto pass = 0; pass < 10; ++pass)
+      {
+        prepare(pass);
+        const auto start = steady_clock::now();
+        run();
+        const auto cost = duration<double, std::milli>(steady_clock::now() - start).count();
+        if (pass)
+        {
+          costs.push_back(cost);
+        }
+      }
+      std::ranges::sort(costs);
+      return costs[costs.size() / 2];
+    }
+
+    KRYS_NODISCARD utf8_string Repeated(int32 count, const auto &make)
+    {
+      utf8_string html;
+      for (auto index = 0; index < count; ++index)
+      {
+        html += make(index, index == count / 2 ? utf8_string(u8" id=changed") : utf8_string());
+      }
+      return html;
+    }
+
+    /// @brief Reports how long the page @p body takes to build boxes for, lay out and paint from its box
+    /// layout, and how long the render tree takes after its element with the id `changed` changes.
+    void ReportLayoutCosts(const std::string &name, const utf8_string &body)
+    {
+      static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+      (void)fonts;
+      View view({1'280, 800});
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+      WaitForCommit(view);
+      WaitForLoad(view);
+      auto &document = view.Document();
+      // The render tree's costs are its own.
+      document.GetSettings().UsesBoxLayout = false;
+      (void)document.UpdateLayout();
+      auto changed = document.GetElementById(u8"changed");
+      REQUIRE(changed);
+
+      const auto nothing = [](int32) {};
+      auto size = web::LayoutSize(1'280, 800);
+      const auto boxes = MedianCost([&] { (void)web::layout::BoxTree::Build(document); }, nothing);
+      auto tree = web::layout::BoxTree::Build(document);
+      const auto layout = MedianCost([&] { (void)web::layout::LayoutBoxTree(tree, size); }, nothing);
+      // Laid out again by what laid it out before, which has its text's measurements.
+      auto keeper = CreateUnique<web::layout::BoxLayout>(tree, tree.Root());
+      (void)keeper->Layout(tree.Root(), size, size);
+      const auto measured = MedianCost([&] { (void)keeper->Layout(tree.Root(), size, size); }, nothing);
+
+      // Scripts change it to and fro.
+      const auto change = [&](utf8_stringview property, utf8_stringview one, utf8_stringview other)
+      {
+        return MedianCost([&] { (void)document.UpdateLayout(); },
+                          [&](int32 pass)
+                          {
+                            auto style = utf8_string(property) + u8":" + utf8_string(pass % 2 ? one : other);
+                            (void)changed->SetAttribute(u8"style", style);
+                          });
+      };
+      const auto oldColour = change(u8"color", u8"red", u8"blue");
+      const auto oldHeight = change(u8"padding-bottom", u8"5px", u8"9px");
+      // Everything in the page is laid out again in a body of another width.
+      const auto oldWhole = MedianCost(
+        [&] { (void)document.UpdateLayout(); }, [&](int32 pass)
+        { (void)document.Body()->SetAttribute(u8"style", pass % 2 ? u8"width:1000px" : u8"width:1100px"); });
+
+      auto &frameView = *view.Frame().View();
+      document.GetSettings().UsesBoxLayout = true;
+      (void)document.UpdateLayout();
+      (void)frameView.Placement();
+      const auto painted = MedianCost(
+        [&]
+        {
+          web::DisplayListRecorder recorder(SizeF(1'280, 800));
+          frameView.PaintFragments(recorder, 1.f);
+          (void)recorder.TakeDisplayList();
+        },
+        nothing);
+      document.GetSettings().UsesBoxLayout = false;
+      // The render tree's layers paint themselves, so its painting isn't measured.
+      WARN(std::format(
+        "{}: box layout: boxes {:.2f}, layout {:.2f}, with text measured {:.2f}, painting {:.2f}. "
+        "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}.",
+        name, boxes, layout, measured, painted, oldWhole, oldColour, oldHeight));
+    }
+  }
+
+  // Hidden: run it on its own (`[.layout-benchmark]`), in Release.
+  TEST_CASE("Benchmark: box layout costs", "[UI][.layout-benchmark]")
+  {
+    const auto sentence = utf8_string(u8"The quick brown fox jumps over the <b>lazy</b> dog, and then <a "
+                                      u8"href=#>walks</a> all the way home. ");
+    // What painting takes shouldn't grow with what's off screen.
+    for (auto count : {10, 1'000})
+    {
+      ReportLayoutCosts(
+        std::format("article, {} paragraphs", count),
+        Repeated(count, [&](int32, const utf8_string &id)
+                 { return u8"<p" + id + u8">" + sentence + sentence + sentence + sentence + u8"</p>"; }));
+    }
+    ReportLayoutCosts(
+      "grid of 1000 cards",
+      u8"<style>.g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .c { display: flex; "
+      u8"flex-direction: column; border: 1px solid; padding: 8px }</style><div class=g>"
+        + Repeated(1'000,
+                   [&](int32, const utf8_string &id)
+                   {
+                     return u8"<div class=c" + id + u8"><h3>Card</h3><p>" + sentence
+                            + u8"</p><button>Open</button></div>";
+                   })
+        + u8"</div>");
+    ReportLayoutCosts("table, 1000 rows of 6",
+                      u8"<table>"
+                        + Repeated(1'000,
+                                   [&](int32, const utf8_string &id)
+                                   {
+                                     return u8"<tr" + id
+                                            + u8"><td>One<td>Two words<td>3<td>A longer "
+                                              u8"cell of text<td>5.00<td>Six</tr>";
+                                   })
+                        + u8"</table>");
+    ReportLayoutCosts(
+      "form, 300 rows",
+      Repeated(300,
+               [&](int32, const utf8_string &id)
+               {
+                 return u8"<div" + id
+                        + u8"><label>Name <input value=text></label> <select><option>One<option>Two</select> "
+                          u8"<input type=checkbox> <button>Save</button></div>";
+               }));
+  }
+}

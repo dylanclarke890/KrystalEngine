@@ -190,6 +190,10 @@ namespace krys::web::layout
 
     List<InlineFragment> Items;
 
+    /// @brief A rectangle around all that's painted of it, relative to its block container's border box, or
+    /// null if it's not known: then it's always painted.
+    Maybe<LayoutRect> PaintedBounds;
+
     /// @brief Moves it and what's on it by @p offset, in the logical coordinates that lines are laid out in:
     /// along the line, and across it.
     void MoveBy(LayoutSize offset) noexcept;
@@ -398,6 +402,15 @@ namespace krys::web::layout
     /// @brief Whether its borders are painted with its background: not a table's or its cells' in the
     /// collapsing border model, whose table paints the borders that win, nor a row's or row group's.
     bool PaintsOwnBorders {true};
+
+    /// @brief A rectangle around all that's painted of it and what's in it, but for the layers there,
+    /// relative to its border box and wherever its scroll containers are scrolled, or null if it's not known:
+    /// then it's always painted. RecordPaintedBounds() finds it, once everything's laid out.
+    Maybe<LayoutRect> PaintedBounds;
+
+    /// @brief Whether it's known that nothing in it is a layer, moves along a path or is an `<svg>`, so that
+    /// looking for those can leave it out. RecordPaintedBounds() finds that too.
+    bool HoldsOnlyFlow {false};
   };
 
   /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a

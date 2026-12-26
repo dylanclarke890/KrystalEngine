@@ -122,6 +122,10 @@ namespace krys::web::painting
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;
 
+    /// @brief How far outside what shows something still has to be to be left out, for what the selection's
+    /// and highlights' styles have it draw past its own bounds, such as shadows.
+    LayoutUnit HighlightReach;
+
     /// @brief This for something else that what's painted refers to, which isn't in its context.
     KRYS_NODISCARD FragmentPaintScope WithoutPaintContext() const noexcept
     {

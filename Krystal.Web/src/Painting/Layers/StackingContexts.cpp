@@ -317,6 +317,10 @@ namespace krys::web::painting
                           float deviceScaleFactor) noexcept
   {
     auto [fragment, offset] = ancestors.back();
+    if (fragment->HoldsOnlyFlow)
+    {
+      return;
+    }
     for (const auto &child : fragment->Children)
     {
       auto childOffset = offset;
@@ -356,6 +360,10 @@ namespace krys::web::painting
   void FindIsolatedBoxes(const layout::BoxFragment &fragment,
                          HashSet<const layout::Box *> &isolatedBoxes) noexcept
   {
+    if (fragment.HoldsOnlyFlow)
+    {
+      return;
+    }
     auto find = [&](const layout::Box &box)
     {
       if (box.Style().MixBlendMode() == css::computed::MixBlendMode::Normal)

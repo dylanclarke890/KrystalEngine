@@ -27,6 +27,7 @@
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
 #include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
@@ -283,5 +284,141 @@ namespace krys::web::painting
       }
     }
     return bounds;
+  }
+
+  namespace
+  {
+    /// @brief How far past its own edges what the theme draws of a control, or a marker, may go.
+    constexpr auto DrawnPastEdges = 8_lu;
+
+    /// @brief Finds the bounds of @p line of @p fragment, unless there's more than text and inline boxes on
+    /// it.
+    void RecordLinePaintedBounds(const layout::BoxFragment &fragment, layout::LineFragment &line) noexcept
+    {
+      line.PaintedBounds = null;
+      if (line.HeldBlock
+          || std::ranges::any_of(line.Items,
+                                 [](const layout::InlineFragment &item)
+                                 {
+                                   return !Is<layout::InlineTextBox>(*item.GeneratingBox)
+                                          && !item.GeneratingBox->IsInlineBox()
+                                          && !item.GeneratingBox->IsLineBreakBox();
+                                 }))
+      {
+        return;
+      }
+      auto bounds = FragmentLineInlineBounds(fragment, line, {}, nullptr);
+      // The selection and highlights fill the line, and carets stand at its ends.
+      bounds.Unite(line.LineBoxRect);
+      bounds.Unite(line.RootInlineBoxRect);
+      bounds.Inflate(DrawnPastEdges);
+      line.PaintedBounds = bounds;
+    }
+  }
+
+  void RecordPaintedBounds(layout::BoxFragment &fragment) noexcept
+  {
+    const auto &box = *fragment.GeneratingBox;
+    const auto &style = box.Style();
+    auto flow = LayoutRect {};
+    auto isKnown = true;
+    auto holdsOnlyFlow = true;
+    auto isInFlow = [&](const layout::Box &inFragment)
+    {
+      return !OutermostLayerInlineBox(inFragment, box, nullptr);
+    };
+    auto unite = [&](const Maybe<LayoutRect> &bounds, LayoutPoint offset)
+    {
+      isKnown = isKnown && bounds;
+      if (bounds)
+      {
+        auto moved = *bounds;
+        moved.MoveBy(offset);
+        flow.Unite(moved);
+      }
+    };
+    for (auto &line : fragment.Lines)
+    {
+      RecordLinePaintedBounds(fragment, line);
+      holdsOnlyFlow = holdsOnlyFlow
+                      && std::ranges::all_of(line.Items, [&](const layout::InlineFragment &item)
+                                             { return isInFlow(*item.GeneratingBox); });
+      // What makes a line's unknown is among the children too.
+      flow.Unite(line.PaintedBounds.value_or(line.LineBoxRect));
+      flow.Unite(FragmentLineInlineBounds(fragment, line, {}, nullptr));
+    }
+    for (const auto &rule : FragmentColumnRules(fragment, {}))
+    {
+      flow.Unite(rule);
+    }
+    for (auto &child : fragment.Children)
+    {
+      RecordPaintedBounds(child);
+      const auto &childBox = *child.GeneratingBox;
+      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !IsLayerFragment(child)
+                      && isInFlow(childBox)
+                      && !MotionPath::NeedsContainingBlock(childBox.Style().OffsetPath());
+      if (!IsLayerFragment(child) && !SkipsFlowChild(fragment, child, nullptr))
+      {
+        unite(child.PaintedBounds, child.BorderBoxRect.Location());
+      }
+    }
+    fragment.HoldsOnlyFlow = holdsOnlyFlow;
+    // However it's scrolled, nothing shows past its clip; a fieldset's legend isn't in that.
+    if (box.ClipsOverflow() && !fragment.LegendGap)
+    {
+      flow = FragmentOverflowClipRect(FragmentOverflowClipOf(fragment, {}));
+      isKnown = true;
+    }
+    // What mathematics draws, and an `<svg>` that doesn't clip, can go anywhere.
+    auto clipsSVG = css::computed::IsNonVisibleOverflow(style.OverflowX())
+                    && css::computed::IsNonVisibleOverflow(style.OverflowY());
+    if (!isKnown || fragment.Math || (fragment.SVG && !clipsSVG))
+    {
+      fragment.PaintedBounds = null;
+      return;
+    }
+    auto borderBox = LayoutRect({}, fragment.BorderBoxRect.Size());
+    auto bounds = FragmentDecorationBounds(style, fragment.DecorationRect.value_or(borderBox));
+    if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
+    {
+      flow = FragmentDecorationBounds(style, flow);
+    }
+    bounds.Unite(borderBox);
+    bounds.Unite(flow);
+    for (const auto &line : fragment.CollapsedBorders)
+    {
+      bounds.Unite(line.Rect);
+    }
+    auto isMarker = box.IsListMarkerBox();
+    bounds.Inflate(isMarker ? DrawnPastEdges + LayoutUnit(style.GetFontCascade().Size()) : DrawnPastEdges);
+    fragment.PaintedBounds = bounds;
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD bool AreBoundsOutside(const Maybe<LayoutRect> &bounds, LayoutPoint offset,
+                                         const LayoutRect &visible) noexcept
+    {
+      if (!bounds)
+      {
+        return false;
+      }
+      auto moved = *bounds;
+      moved.MoveBy(offset);
+      return !moved.Intersects(visible);
+    }
+  }
+
+  bool IsPaintedOutside(const layout::BoxFragment &fragment, LayoutPoint location,
+                        const LayoutRect &visible) noexcept
+  {
+    return AreBoundsOutside(fragment.PaintedBounds, location, visible);
+  }
+
+  bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,
+                        const LayoutRect &visible) noexcept
+  {
+    return AreBoundsOutside(line.PaintedBounds, offset, visible);
   }
 }

@@ -15,6 +15,7 @@
 #include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FormControls/ControlPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
@@ -299,6 +300,8 @@ namespace krys::web::painting
     {
       EnterFragmentFlow(context, clipSaver, fragment, offset, scope, deviceScaleFactor);
     }
+    auto visible = LayoutRect(context.ClipBounds());
+    visible.Inflate(scope.HighlightReach);
     for (const auto &child : fragment.Children)
     {
       if (IsPaintedSeparately(child) || SkipsFlowChild(fragment, child, layer))
@@ -307,6 +310,10 @@ namespace krys::web::painting
       }
       auto borderBox = child.BorderBoxRect;
       borderBox.MoveBy(offset);
+      if (IsPaintedOutside(child, borderBox.Location(), visible))
+      {
+        continue;
+      }
       if (!PaintsDecorationsWithContent(child, scope))
       {
         PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);

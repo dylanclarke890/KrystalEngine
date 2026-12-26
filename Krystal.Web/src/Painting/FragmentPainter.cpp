@@ -8,6 +8,7 @@
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/BoundaryPoint.hpp"
@@ -179,6 +180,16 @@ namespace krys::web::painting
                                      .IsolatedBoxes = &isolatedBoxes,
                                      .MotionPaths = &motionPaths,
                                      .Carets = &carets.Carets};
+    auto isUsed = [](const HighlightRegistry *registry)
+    {
+      return registry && !registry->IsEmpty();
+    };
+    if (selection || isUsed(tree.GetDocument().HighlightRegistryIfExists())
+        || isUsed(tree.GetDocument().FragmentHighlightRegistryIfExists()))
+    {
+      constexpr auto HighlightReach = 64_lu;
+      scope.HighlightReach = HighlightReach;
+    }
     {
       GraphicsContextStateSaver stateSaver(context, !toView.IsIdentity());
       if (!toView.IsIdentity())

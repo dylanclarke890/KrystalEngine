@@ -66,6 +66,7 @@ target_sources(Krystal.Booey.Tests
     tests/FragmentPainting/Layers.cpp
     tests/FragmentPainting/SVG.cpp
     tests/FragmentPainting/Selection.cpp
+    tests/FragmentPainting/Skipping.cpp
     tests/FragmentPainting/Text.cpp
     tests/InputMethod.cpp
     tests/GamepadNavigation.cpp
@@ -78,4 +79,5 @@ target_sources(Krystal.Booey.Tests
     tests/SystemClipboard.cpp
     tests/WebPlatformTests.cpp
     tests/BoxLayoutSettingListener.cpp
+    tests/LayoutBenchmark.cpp
 )

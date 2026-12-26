@@ -3,6 +3,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/Boxes/OutlinePainting.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
@@ -60,6 +61,8 @@ namespace krys::web::painting
       {
         EnterFragmentFlow(context, clipSaver, fragment, offset, scope, deviceScaleFactor);
       }
+      auto visible = LayoutRect(context.ClipBounds());
+      visible.Inflate(scope.HighlightReach);
       for (const auto &child : fragment.Children)
       {
         if (IsLayerFragment(child) || IsAtomicFragment(child) || child.GeneratingBox->IsRenderedLegend()
@@ -69,6 +72,10 @@ namespace krys::web::painting
         }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
+        if (IsPaintedOutside(child, borderBox.Location(), visible))
+        {
+          continue;
+        }
         if (!IsFloatFragment(child))
         {
           PaintFloats(context, child, borderBox.Location(), scope, deviceScaleFactor);

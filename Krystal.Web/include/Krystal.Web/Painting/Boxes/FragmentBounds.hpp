@@ -16,4 +16,17 @@ namespace krys::web::painting
   /// space its transform takes it from, and the layers in it, before its filter.
   LayoutRect FragmentLayerBounds(const PositionedFragment &positioned, const LayoutRect &borderBox,
                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
+
+  /// @brief Finds the `PaintedBounds` of @p fragment, its lines and everything in it, so that painting can
+  /// leave out what doesn't show.
+  void RecordPaintedBounds(layout::BoxFragment &fragment) noexcept;
+
+  /// @brief Whether nothing of @p fragment, whose border box is at @p location, or of what's in it but for
+  /// the layers there, is painted in @p visible.
+  KRYS_NODISCARD bool IsPaintedOutside(const layout::BoxFragment &fragment, LayoutPoint location,
+                                       const LayoutRect &visible) noexcept;
+
+  /// @brief The same of @p line, whose block container's border box is at @p offset.
+  KRYS_NODISCARD bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,
+                                       const LayoutRect &visible) noexcept;
 }

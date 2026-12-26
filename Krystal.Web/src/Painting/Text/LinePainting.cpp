@@ -21,6 +21,7 @@
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/Boxes/ReplacedPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ControlPainting.hpp"
 #include "Krystal.Web/Painting/FormControls/ListBoxPainter.hpp"
@@ -339,6 +340,8 @@ namespace krys::web::painting
         context.FillRect(RectF(SnappedRectI(borderBox)), FragmentSelectionBackgroundColour(box, scope));
       }
     }
+    auto visible = LayoutRect(context.ClipBounds());
+    visible.Inflate(scope.HighlightReach);
     // A flex or grid container's items, in their order.
     if (!layer && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridFormattingContext()))
     {
@@ -348,7 +351,10 @@ namespace krys::web::painting
         {
           auto borderBox = child.BorderBoxRect;
           borderBox.MoveBy(offset);
-          PaintWholeFragment(context, child, borderBox, scope, deviceScaleFactor);
+          if (!IsPaintedOutside(child, borderBox.Location(), visible))
+          {
+            PaintWholeFragment(context, child, borderBox, scope, deviceScaleFactor);
+          }
         }
       }
     }
@@ -360,7 +366,10 @@ namespace krys::web::painting
       }
       auto childOffset = offset;
       childOffset.MoveBy(child.BorderBoxRect.Location());
-      PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
+      if (!IsPaintedOutside(child, childOffset, visible))
+      {
+        PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
+      }
     };
     const layout::Box *heldBlock = nullptr;
     auto heldFragment = fragment.Children.begin();
@@ -383,7 +392,11 @@ namespace krys::web::painting
           heldBlock = nullptr;
         }
       }
-      PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, layer);
+      // What's in a layer isn't in its line's bounds.
+      if (layer || !IsPaintedOutside(line, offset, visible))
+      {
+        PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, layer);
+      }
     }
     for (const auto &child : fragment.Children)
     {

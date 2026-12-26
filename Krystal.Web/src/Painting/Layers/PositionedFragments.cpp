@@ -158,6 +158,10 @@ namespace krys::web::painting
                                     const layout::Box *within = nullptr,
                                     const List<FragmentOverflowClip> &clips = {}) noexcept
     {
+      if (fragment.HoldsOnlyFlow)
+      {
+        return;
+      }
       const auto &container = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
       // In inline content or a table, which box each's from, to put them in tree order.
       auto isInline = container.EstablishesInlineFormattingContext();
