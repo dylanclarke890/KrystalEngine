@@ -99,7 +99,7 @@ namespace krys::web::painting
   const FragmentPlacement *PlacementOf(const Node &node) noexcept
   {
     auto *view = node.NodeDocument().View();
-    return view ? view->Placement() : nullptr;
+    return view ? view->PlacementFor(node) : nullptr;
   }
 
   Maybe<TransformationMatrix> FragmentTransformOf(const layout::BoxFragment &fragment,

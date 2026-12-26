@@ -95,6 +95,7 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include <algorithm>
@@ -2457,11 +2458,6 @@ namespace krys::web
                                                                const SizeF &filteredPlatformDelta) noexcept
   {
     bool shouldHandleEvent = wheelEvent.DeltaX() || wheelEvent.DeltaY();
-    if (!RenderedStyleOf(*startNode))
-    {
-      return false;
-    }
-
     if (!shouldHandleEvent)
     {
       return false;
@@ -2483,11 +2479,7 @@ namespace krys::web
                                                                const PlatformWheelEvent &event,
                                                                SizeF biasedDelta) noexcept
   {
-    if (!RenderedStyleOf(*startNode))
-    {
-      return false;
-    }
-
+    // (An option in a list box has no box, but the list box scrolls.)
     if (auto *view = _frame.View(); view && view->ScrollContainers())
     {
       for (auto *area : ScrollableAreasEnclosing(startNode))
@@ -2506,6 +2498,11 @@ namespace krys::web
           return true;
         }
       }
+      return false;
+    }
+
+    if (!startNode->Renderer())
+    {
       return false;
     }
 

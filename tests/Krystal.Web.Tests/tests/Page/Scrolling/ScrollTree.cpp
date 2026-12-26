@@ -22,7 +22,7 @@ namespace krys::web::tests
       u8R"html(<div class=s id=e style="overflow: auto; height: 80.4px"><div style="width: 20.3px; height: 20px"></div></div>)html"
       u8R"html(<div class=s id=f style="writing-mode: vertical-lr; direction: rtl"><div></div></div>)html");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     const auto *tree = fixture.Document->View()->ScrollContainers();
@@ -50,7 +50,7 @@ namespace krys::web::tests
       u8R"html(<style>div { overflow: auto; height: 50px }</style><div id=outer style="position: relative"><div id=middle>)html"
       u8R"html(<div id=inner></div><div id=absolute style="position: absolute"></div><div id=fixed style="position: fixed"></div></div></div>)html");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     const auto *tree = fixture.Document->View()->ScrollContainers();

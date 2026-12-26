@@ -29,6 +29,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
+#include <utility>
 
 namespace krys::web
 {
@@ -76,6 +77,16 @@ namespace krys::web
     _node = node;
     SetScrollOrigin(node.Origin);
     ResetScrollOriginChanged();
+    // As its zoom changes, it stays as far scrolled in CSS pixels.
+    const auto *style = _element.ExistingComputedStyle();
+    auto zoom = style ? style->UsedZoom() : 1.f;
+    // (Scrolling can bring it another layout, which has to find the new zoom.)
+    if (auto oldZoom = std::exchange(_zoom, zoom); oldZoom && *oldZoom != zoom)
+    {
+      auto position = PointF(GetScrollPosition());
+      position.Scale(zoom / *oldZoom);
+      (void)ScrollToPositionWithoutAnimation(ConstrainedScrollPosition(RoundedPointI(position)));
+    }
     UpdateSnapPositions();
     UpdateScrollbars();
     if (auto position = ConstrainedScrollPosition(GetScrollPosition()); position != GetScrollPosition())
@@ -377,7 +388,8 @@ namespace krys::web
 
   bool ElementScroller::ScrollAnimatorEnabled() const noexcept
   {
-    return _element.NodeDocument().GetSettings().ScrollAnimatorEnabled;
+    // The wheel scrolls list boxes at once.
+    return _element.NodeDocument().GetSettings().ScrollAnimatorEnabled && !layout::ListBoxOf(&_element);
   }
 
   Scrollbar *ElementScroller::HorizontalScrollbar() const noexcept

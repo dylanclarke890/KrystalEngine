@@ -83,6 +83,9 @@ namespace krys::web
 
   KRYS_NODISCARD bool IsSkippedInRendering(const Node &node) noexcept;
 
+  /// @brief The same going by styles alone: whether something around @p node skips its contents.
+  KRYS_NODISCARD bool IsInSkippedContent(const Node &node) noexcept;
+
   /// @brief The margin after @p node's box, collapsed with those of what's in it.
   KRYS_NODISCARD LayoutUnit RenderedMarginAfter(const Node &node) noexcept;
 

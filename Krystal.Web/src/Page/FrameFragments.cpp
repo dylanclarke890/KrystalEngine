@@ -87,8 +87,22 @@ namespace krys::web
     }
   }
 
-  FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize) noexcept
-      : _tree(layout::BoxTree::Build(document)),
+  namespace
+  {
+    KRYS_NODISCARD layout::BoxTree BuildBoxTree(Document &document, bool laysOutSkippedContent) noexcept
+    {
+      auto tree = layout::BoxTree::Build(document);
+      if (laysOutSkippedContent)
+      {
+        tree.LayOutSkippedContent();
+      }
+      return tree;
+    }
+  }
+
+  FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize,
+                                 bool laysOutSkippedContent) noexcept
+      : _tree(BuildBoxTree(document, laysOutSkippedContent)),
         _root(layout::LayoutBoxTree(_tree, viewportSize,
                                     document.View() ? document.View()->FrameScaleFactor() : 1.f))
   {

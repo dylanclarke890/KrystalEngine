@@ -422,7 +422,8 @@ namespace krys::web::layout
     // the user) lays out none of it, its size containment sizing it.
     // @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
     const auto *skippingElement = _tree.GeneratingElement(box);
-    auto skipsContent = skippingElement && css::used::IsSkippedContentRoot(style, *skippingElement);
+    auto skipsContent = skippingElement && !_tree.LaysOutSkippedContent()
+                        && css::used::IsSkippedContentRoot(style, *skippingElement);
 
     // A fieldset's rendered legend is laid out before its content, which starts after it: what's left of
     // it past the border is added to that.

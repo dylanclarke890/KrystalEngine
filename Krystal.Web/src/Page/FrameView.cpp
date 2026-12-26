@@ -19,6 +19,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
@@ -933,6 +934,22 @@ namespace krys::web
     return &_fragments->PlacementIn(*this);
   }
 
+  const painting::FragmentPlacement *FrameView::PlacementFor(const Node &node) noexcept
+  {
+    const auto *placement = Placement();
+    if (!placement || !_measuresSkippedContent || !IsInSkippedContent(node))
+    {
+      return placement;
+    }
+    if (!_measuredFragments)
+    {
+      SetForScope isBuildingFragments(_isBuildingFragments, true);
+      _measuredFragments =
+        CreateUnique<FrameFragments>(*Frame().Document(), LayoutSize(FrameRect().Size()), true);
+    }
+    return &_measuredFragments->PlacementIn(*this);
+  }
+
   const ScrollTree *FrameView::ScrollContainers() noexcept
   {
     return Placement() ? &_fragments->ScrollContainersIn(*this) : nullptr;
@@ -1006,11 +1023,17 @@ namespace krys::web
     {
       _fragments->DropPlacement();
     }
+    if (_measuredFragments)
+    {
+      _measuredFragments->DropPlacement();
+    }
   }
 
   void FrameView::DropFragments() noexcept
   {
     _fragments = nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
   }
 
   void FrameView::Paint(GraphicsContext &context, const RectI &rect) noexcept

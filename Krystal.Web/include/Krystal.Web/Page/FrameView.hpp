@@ -113,6 +113,9 @@ namespace krys::web
     FrameViewLayoutContext _layoutContext;
     /// @brief The document's box layout, if it's what is painted and hasn't changed since.
     UniquePtr<FrameFragments> _fragments;
+    /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
+    UniquePtr<FrameFragments> _measuredFragments;
+    bool _measuresSkippedContent {false};
     bool _isBuildingFragments {false};
     EnumSet<PaintBehavior> _paintBehavior;
     Colour _baseBackgroundColor {Colour::white};
@@ -732,6 +735,16 @@ namespace krys::web
     /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
     /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.
     KRYS_NODISCARD const painting::FragmentPlacement *Placement() noexcept;
+
+    /// @brief `Placement`, or for a node whose rendering is skipped but which is being measured
+    /// (`MeasureSkippedContent`), where it would be.
+    KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Node &node) noexcept;
+
+    /// @brief Until the next layout, has `PlacementFor` lay out what `content-visibility` skips.
+    void MeasureSkippedContent() noexcept
+    {
+      _measuresSkippedContent = true;
+    }
 
     /// @brief The scroll containers of the document's box layout, or null when `Placement` is.
     KRYS_NODISCARD const ScrollTree *ScrollContainers() noexcept;

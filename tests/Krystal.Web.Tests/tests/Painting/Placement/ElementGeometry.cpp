@@ -4,6 +4,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Painting/PlacementPages.hpp"
+#include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -14,6 +15,7 @@
 #include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>
 #include <cmath>
@@ -75,7 +77,7 @@ namespace krys::web::painting::tests
       PageInFrameFixture fixture(u8"<body style='margin:8px;font:16px Ahem'>" + utf8_string(page.Body));
       auto &document = *fixture.Document;
       auto &settings = document.GetSettings();
-      auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
       (void)document.UpdateLayout();
       document.View()->SetScrollPosition({0, 50});
       auto elements = List<Ref<Element>> {};
@@ -158,7 +160,7 @@ namespace krys::web::painting::tests
       PageInFrameFixture fixture(u8"<body style='margin:8px;font:16px Ahem'>" + utf8_string(page.Body));
       auto &document = *fixture.Document;
       auto &settings = document.GetSettings();
-      auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
       for (auto *node = dom::TreeQueries::Next(document, &document); node;
            node = dom::TreeQueries::Next(*node, &document))
       {
@@ -203,7 +205,7 @@ namespace krys::web::painting::tests
       u8"<div style='columns:3;writing-mode:vertical-rl;width:60px;height:330px'><div id=broken "
       u8"style='width:60px;height:50px'><div style='width:150px;height:50px'></div></div></div>");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     // What the spanner is in, between the columns and it, isn't around it.
     auto &in = fixture.ById(u8"in");
@@ -230,7 +232,7 @@ namespace krys::web::painting::tests
       u8"<table><colgroup><col id=column></colgroup><tr><td style='width:30px;height:20px;padding:0'>"
       u8"<td>b</table>");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
 
     // Its left edge is 50px * sin(40deg) / 2 = 16.07px nearer than the middle, and its right one as much
@@ -262,7 +264,7 @@ namespace krys::web::painting::tests
                                  + u8"'>some text   that <b id=b>is on</b> lines</p>");
       auto &document = *fixture.Document;
       auto &settings = document.GetSettings();
-      auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
       auto *first = fixture.ById(u8"p").FirstChild();
       auto *second = fixture.ById(u8"b").FirstChild();
       REQUIRE(first);
@@ -309,7 +311,7 @@ namespace krys::web::painting::tests
                                u8"<body style='margin:0'><p id=p style='margin:0;font:10px Ahem'>abcde</p>");
     auto &document = *fixture.Document;
     auto &settings = document.GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     auto &text = *fixture.ById(u8"p").FirstChild();
     auto range = document.CreateRange();
@@ -324,5 +326,28 @@ namespace krys::web::painting::tests
     rects = range->GetClientRects();
     REQUIRE(rects->Length() == 1u);
     CHECK(rects->Item(0)->X() > letterWidth);
+  }
+
+  TEST_CASE("Element geometry: hidden controls take no space in the box layout", "[Painting][Placement]")
+  {
+    web::tests::PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>.h{display:none}</style><div id=d><select class=h><option>o</select>"
+      u8"<select class=h multiple><option>o</select><button class=h>b</button><input class=h>"
+      u8"<input class=h type=range><input class=h type=file><textarea class=h></textarea>"
+      u8"<progress class=h></progress><img class=h width=9 height=9><canvas class=h></canvas></div>",
+      {400, 300});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &container = fixture.ById(u8"d");
+    REQUIRE(painting::PlacementOf(container));
+    CHECK(container.OffsetHeight() == 0);
+    for (auto child = container.FirstElementChild(); child; child = child->NextElementSibling())
+    {
+      INFO(web::tests::Narrow(child->TagName()));
+      CHECK(child->OffsetWidth() == 0);
+      CHECK(child->GetClientRects()->Length() == 0u);
+    }
   }
 }

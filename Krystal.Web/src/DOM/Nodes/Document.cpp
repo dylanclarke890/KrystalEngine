@@ -81,6 +81,7 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -3637,6 +3638,13 @@ namespace krys::web
       }
 
       result = didRunLayout ? UpdateLayoutResult::ChangesDone : result;
+      if (GetSettings().UsesBoxLayout
+          && layoutOptions.ContainsAny({layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+                                        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible})
+          && (!context || IsInSkippedContent(*context)))
+      {
+        frameView->MeasureSkippedContent();
+      }
 
       if (layoutOptions.contains(layout::LayoutOptions::UpdateCompositingLayers)
           && layoutContext.UpdateCompositingLayersAfterLayoutIfNeeded())

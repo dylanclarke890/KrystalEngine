@@ -544,6 +544,11 @@ namespace krys::web::layout
                                                                                  : nullptr;
         }
 
+        if (style->Display() == css::computed::Display::None)
+        {
+          return nullptr;
+        }
+
         // A float's or an absolutely positioned box's display is blockified. A text control, button, menu,
         // list box or file input is laid out by its own rules, whatever its inner display type.
         auto display = style->Display();

@@ -38,6 +38,7 @@ namespace krys::web::layout
     UniquePtr<InitialContainingBlock> _root;
     HashMap<const Box *, Ref<Node>> _nodes;
     HashMap<const Node *, const Box *> _boxes;
+    bool _laysOutSkippedContent {false};
     HashMap<const Node *, List<const Box *>> _textBoxes;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
@@ -55,6 +56,18 @@ namespace krys::web::layout
 
     /// @brief Builds the box tree of @p document, whose styles must be up to date.
     KRYS_NODISCARD static BoxTree Build(Document &document) noexcept;
+
+    /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
+    /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
+    void LayOutSkippedContent() noexcept
+    {
+      _laysOutSkippedContent = true;
+    }
+
+    KRYS_NODISCARD bool LaysOutSkippedContent() const noexcept
+    {
+      return _laysOutSkippedContent;
+    }
 
     KRYS_NODISCARD Document &GetDocument() const noexcept;
 

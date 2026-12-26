@@ -32,7 +32,7 @@ namespace krys::web::tests
       u8R"html(<div class=s id=b style="overflow: hidden; direction: rtl"><div></div></div><div class=s id=c><div></div></div>)html"
       u8R"html(<div class=s id=d style="overflow: hidden; scroll-snap-type: y mandatory"><div id=snaps style="height: 100px"></div><div style="scroll-snap-align: start"></div></div>)html");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
 
     auto &a = fixture.ById(u8"a");
@@ -84,7 +84,7 @@ namespace krys::web::tests
       u8R"html(<div class=s id=nested><div></div><div style="overflow: hidden"><div class=a></div></div><div class=a style="position: absolute; top: 150px"></div><div></div></div>)html"
       u8R"html(<div class=s id=turned style="transform: scale(2)"><div></div><div class=a></div><div></div></div>)html");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     for (auto usesBoxLayout : {false, true})
     {
       settings.UsesBoxLayout = usesBoxLayout;
@@ -109,7 +109,7 @@ namespace krys::web::tests
     PageInFrameFixture fixture(u8"<div id=a style='width:100px;height:80px;overflow:auto'><div "
                                u8"style='width:150px;height:100px'></div></div>");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     auto &a = fixture.ById(u8"a");
@@ -129,7 +129,7 @@ namespace krys::web::tests
       u8"<style>body { margin: 0 }</style><div style='height:500px'></div><div id=a style='height:100px;"
       u8"overflow:auto'><div style='height:500px'></div></div><div style='height:3000px'></div>");
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     settings.AutoscrollForDragAndDropEnabled = true;
     (void)fixture.Document->UpdateLayout();
@@ -158,7 +158,7 @@ namespace krys::web::tests
       u8R"html(<div class=s id=hidden style="overflow: hidden"><div></div></div>)html",
       {800, 700});
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     auto &view = *fixture.Document->View();
@@ -232,7 +232,7 @@ namespace krys::web::tests
         u8R"html(<div class=gap></div><div id=sticky></div><div class=gap id=last style="scroll-snap-align: end"></div>)html"});
     PageInFrameFixture fixture(markup, {100, 100});
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     auto &view = *fixture.Document->View();
@@ -275,7 +275,7 @@ namespace krys::web::tests
       u8R"html(<option>i</option><option>j</option><option>k</option></select>)html",
       {400, 300});
     auto &settings = fixture.Document->GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)fixture.Document->UpdateLayout();
     auto &view = *fixture.Document->View();

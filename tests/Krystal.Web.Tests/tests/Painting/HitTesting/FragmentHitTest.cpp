@@ -45,7 +45,7 @@ namespace krys::web::painting::tests
       PageInFrameFixture fixture(u8"<body style='margin:8px;font:16px Ahem'>" + utf8_string(page.Body));
       auto &document = *fixture.Document;
       auto &settings = document.GetSettings();
-      auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
       (void)document.UpdateLayout();
       document.View()->SetScrollPosition({0, 10});
       for (auto *node = dom::TreeQueries::Next(document, &document); node;
@@ -141,7 +141,7 @@ namespace krys::web::painting::tests
       u8"id=item>item</ul>");
     auto &document = *fixture.Document;
     auto &settings = document.GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     CHECK(document.ElementFromPoint(30, 30).get() == &fixture.ById(u8"round"));
     CHECK(document.ElementFromPoint(3, 3).get() != &fixture.ById(u8"round"));
@@ -163,7 +163,7 @@ namespace krys::web::painting::tests
       u8"backface-visibility:hidden'></div></div>");
     auto &document = *fixture.Document;
     auto &settings = document.GetSettings();
-    auto restore = MakeScopeExit([&] { settings.UsesBoxLayout = false; });
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     // Halfway to the viewer, it's twice as large from the middle: its right edge, 10px past that, is at 70px.
     CHECK(document.ElementFromPoint(68, 40).get() == &fixture.ById(u8"near"));

@@ -65,6 +65,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
@@ -417,8 +418,9 @@ namespace krys::web
     }
 
     // If our zoom factor changes and we have a defined scrollLeft/Top, we need to adjust that value into the
-    // new zoomed coordinate space.
-    if (HasNonVisibleOverflow() && Layer() && oldStyle && oldStyle->UsedZoom() != newStyle.UsedZoom())
+    // new zoomed coordinate space. (With the box layout, ElementScroller does.)
+    if (!GetDocument().GetSettings().UsesBoxLayout && HasNonVisibleOverflow() && Layer() && oldStyle
+        && oldStyle->UsedZoom() != newStyle.UsedZoom())
     {
       if (auto *scrollableArea = Layer()->GetScrollableArea())
       {

@@ -5,6 +5,7 @@
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
@@ -27,6 +28,8 @@ namespace krys::web
     ScrollNode _node;
     /// @brief The tree `_node` is from.
     uint64 _treeId {0};
+    /// @brief The zoom it was last laid out with, which its scroll position is in.
+    Maybe<float> _zoom;
     painting::FragmentScrollbarRects _scrollbarRects;
     RefPtr<Scrollbar> _horizontalScrollbar;
     RefPtr<Scrollbar> _verticalScrollbar;

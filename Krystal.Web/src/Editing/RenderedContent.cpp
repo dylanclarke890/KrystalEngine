@@ -411,6 +411,20 @@ namespace krys::web
     return node.Renderer() && node.Renderer()->IsSkippedContent();
   }
 
+  bool IsInSkippedContent(const Node &node) noexcept
+  {
+    for (const auto *ancestor = node.ParentElementInComposedTree(); ancestor;
+         ancestor = ancestor->ParentElementInComposedTree())
+    {
+      const auto *style = ancestor->ExistingComputedStyle();
+      if (style && css::used::IsSkippedContentRoot(*style, *ancestor))
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
   LayoutUnit RenderedMarginAfter(const Node &node) noexcept
   {
     if (const auto *placement = painting::PlacementOf(node))

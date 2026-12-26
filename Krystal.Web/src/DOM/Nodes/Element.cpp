@@ -777,7 +777,7 @@ namespace krys::web
     KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Element &element) noexcept
     {
       auto *view = element.NodeDocument().View();
-      return view ? view->Placement() : nullptr;
+      return view ? view->PlacementFor(element) : nullptr;
     }
 
     /// @brief The select element whose list box draws @p element, an option or optgroup.

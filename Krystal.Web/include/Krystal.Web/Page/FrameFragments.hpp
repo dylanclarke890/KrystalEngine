@@ -38,8 +38,8 @@ namespace krys::web
 
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
-    /// viewport of @p viewportSize.
-    FrameFragments(Document &document, LayoutSize viewportSize) noexcept;
+    /// viewport of @p viewportSize, with what `content-visibility` skips too if @p laysOutSkippedContent.
+    FrameFragments(Document &document, LayoutSize viewportSize, bool laysOutSkippedContent = false) noexcept;
 
     ~FrameFragments() noexcept;
 

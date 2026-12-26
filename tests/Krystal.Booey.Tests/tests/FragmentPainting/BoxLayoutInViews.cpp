@@ -14,6 +14,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <string>
@@ -48,7 +49,8 @@ namespace krys::boo::tests
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
     // Documents share their settings.
-    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px "Liberation Sans" })html"
       u8R"html(#box { width: 80px; height: 40px; background: teal } #scroller { width: 120px; )html"
@@ -162,7 +164,8 @@ namespace krys::boo::tests
     INFO(reinterpret_cast<const char *>(page.c_str()));
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
-    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>html { overflow: hidden; height: 100%; background: repeating-linear-gradient(45deg, #073b4c 0 6px, #ffd166 6px 12px, #ef476f 12px 18px) } body { margin: 0 } i { position: absolute } .g { width: 64px; height: 64px }</style>)html"
       + page);
@@ -180,7 +183,8 @@ namespace krys::boo::tests
     (void)fonts;
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
-    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } ol { margin: 0; padding: 0 40px }</style><div id=field contenteditable>typed then </div><ol dir=rtl start=8><li>eight<li style="list-style-type: hebrew">nine<li style="list-style-type: '-> '">ten</ol><ol><li style="list-style-type: hebrew">one<li>two</ol>)html");
     WaitForLoad(view);
@@ -213,7 +217,8 @@ namespace krys::boo::tests
     (void)fonts;
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
-    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } p { position: sticky; top: 0; margin: 0 }</style><p>Sticky</p><div id=text contenteditable style="caret-color: red; width: 90px">Text that wraps</div><div id=empty contenteditable style="padding: 3px; border: 2px solid"></div><div id=scrolled contenteditable style="height: 30px; overflow: hidden">one<br>two<br>three</div><div id=image contenteditable><img style="width: 30px; height: 20px"></div><div id=turned contenteditable style="transform: translate(100px, 5px) rotate(90deg); width: 50px">up</div><input id=field value="in a field">)html");
     WaitForLoad(view);

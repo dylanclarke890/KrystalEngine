@@ -77,4 +77,5 @@ target_sources(Krystal.Booey.Tests
     tests/Repaint.cpp
     tests/SystemClipboard.cpp
     tests/WebPlatformTests.cpp
+    tests/BoxLayoutSettingListener.cpp
 )

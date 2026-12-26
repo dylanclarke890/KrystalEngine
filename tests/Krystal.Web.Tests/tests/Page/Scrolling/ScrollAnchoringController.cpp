@@ -209,6 +209,11 @@ namespace krys::web::tests
   TEST_CASE("ScrollAnchoringController: a scroller keeps its anchor where it was",
             "[Page][Scrolling][ScrollAnchoringController][css-scroll-anchoring:scroll-adjustment]")
   {
+    // This is about the render tree's own layers.
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = false;
     AnimationPageFixture fixture {
       utf8_string(u8"<!DOCTYPE html><style>body{margin:0} #s{height:100px;overflow:auto}"
                   u8" #s>div{height:50px} #s>#st{height:0}</style><div id=s><div id=st></div>"
