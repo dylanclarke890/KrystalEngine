@@ -3,13 +3,18 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
+#include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
@@ -163,8 +168,32 @@ namespace krys::web
                                          inDocument, pointInView, result);
   }
 
+  painting::FragmentCarets FrameFragments::CaretsIn(const FrameView &view) noexcept
+  {
+    auto carets = painting::FragmentCarets {};
+    auto &frame = view.Frame();
+    for (const auto &position :
+         {_tree.GetDocument().Selection().ShownCaret(), frame.GetDragCaretController().ShownCaretIn(frame)})
+    {
+      if (position.IsNull())
+      {
+        continue;
+      }
+      const auto &placement = PlacementIn(view);
+      auto caret = painting::CaretAt(placement, position.DeepEquivalent(), position.GetAffinity());
+      if (caret && !caret->Rect.IsEmpty())
+      {
+        carets.Root = &placement.Root();
+        carets.Carets.push_back({caret->Container, caret->SVGText,
+                                 caret->SVGText ? caret->Rect : caret->RectInContainer,
+                                 CaretBase::CaretColourIn(*position.DeepEquivalent().DeprecatedNode())});
+      }
+    }
+    return carets;
+  }
+
   void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
-                             float deviceScaleFactor) const noexcept
+                             float deviceScaleFactor) noexcept
   {
     // Under the scrollbars too, which the document has no room for.
     context.FillRect(RectF(RectI({}, view.FrameRect().Size())), view.BaseBackgroundColor());
@@ -172,6 +201,6 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
     painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
-                                view.BaseBackgroundColor());
+                                view.BaseBackgroundColor(), CaretsIn(view));
   }
 }

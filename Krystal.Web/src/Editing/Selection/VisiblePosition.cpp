@@ -42,6 +42,9 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
 #include <algorithm>
@@ -871,6 +874,22 @@ namespace krys::web
 
   RectI VisiblePosition::AbsoluteCaretBounds(bool *insideFixed) const noexcept
   {
+    const auto *node = _deepPosition.AnchorNode();
+    if (const auto *placement = node ? painting::PlacementOf(*node) : nullptr)
+    {
+      auto caret = painting::CaretAt(*placement, _deepPosition, _affinity);
+      if (insideFixed)
+      {
+        *insideFixed = caret && painting::IsCaretFixed(*caret);
+      }
+      if (!caret || caret->Rect.IsEmpty())
+      {
+        return {};
+      }
+      auto quad = placement->ToView(*caret->Placed, caret->Rect);
+      quad.Move(SizeF(ToSizeI(node->NodeDocument().View()->GetScrollPosition())));
+      return quad.EnclosingBoundingBox();
+    }
     RenderBlock *renderer = nullptr;
     LayoutRect localRect = LocalCaretRectInRendererForCaretPainting(*this, renderer);
     return AbsoluteBoundsForLocalCaretRect(renderer, localRect, insideFixed);

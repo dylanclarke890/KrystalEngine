@@ -51,6 +51,26 @@ namespace krys::web::painting
       return WithStuckFragments(*fragment.ForeignContent, *scope.ScrollStates, viewport);
     }
 
+    /// @brief The fragment in the tree under @p copy that's where @p fragment is in the one under @p root, of
+    /// which it's a copy, or null if it isn't in that.
+    KRYS_NODISCARD const layout::BoxFragment *SameFragmentIn(const layout::BoxFragment &copy,
+                                                             const layout::BoxFragment &root,
+                                                             const layout::BoxFragment &fragment) noexcept
+    {
+      if (&root == &fragment)
+      {
+        return &copy;
+      }
+      for (size_t index = 0; index < root.Children.size(); ++index)
+      {
+        if (const auto *same = SameFragmentIn(copy.Children[index], root.Children[index], fragment))
+        {
+          return same;
+        }
+      }
+      return nullptr;
+    }
+
     /// @brief The box of the `<foreignObject>` @p fragment, in whose content's initial containing block's
     /// fragment @p root it is, where it's painted: in the `<foreignObject>`'s user space.
     KRYS_NODISCARD PositionedFragment ForeignObjectBox(const layout::SVGFragment &fragment,
@@ -117,10 +137,24 @@ namespace krys::web::painting
 
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
-                         float deviceScaleFactor, const AffineTransform &toView, const Colour &base) noexcept
+                         float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
+                         FragmentCarets carets) noexcept
   {
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
+    if (stuck && carets.Root)
+    {
+      // This one's stuck boxes have been moved in a copy of its own.
+      // FIXME: Carets in a `<foreignObject>` with sticky boxes in it.
+      for (auto &caret : carets.Carets)
+      {
+        if (const auto *container =
+              caret.Container ? SameFragmentIn(*stuck, *carets.Root, *caret.Container) : nullptr)
+        {
+          caret.Container = container;
+        }
+      }
+    }
     Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> selection;
     Maybe<FragmentSelectionStates> selectionStates;
     if (auto range = tree.GetDocument().Selection().PaintedRange())
@@ -143,7 +177,8 @@ namespace krys::web::painting
                                      .Effects = root.BoxEffects.get(),
                                      .View = ViewRect(root),
                                      .IsolatedBoxes = &isolatedBoxes,
-                                     .MotionPaths = &motionPaths};
+                                     .MotionPaths = &motionPaths,
+                                     .Carets = &carets.Carets};
     {
       GraphicsContextStateSaver stateSaver(context, !toView.IsIdentity());
       if (!toView.IsIdentity())

@@ -398,6 +398,18 @@ namespace krys::web::painting
     if (!layer)
     {
       PaintFragmentSelectionGaps(context, fragment, offset, scope, deviceScaleFactor);
+      if (scope.Carets && !scope.ForceBlackText)
+      {
+        for (const auto &caret : *scope.Carets)
+        {
+          if (caret.Container == &fragment)
+          {
+            auto rect = caret.Rect;
+            rect.MoveBy(PointF(offset));
+            context.FillRect(SnapRectToDevicePixels(LayoutRect(rect), deviceScaleFactor), caret.Colour);
+          }
+        }
+      }
     }
   }
 

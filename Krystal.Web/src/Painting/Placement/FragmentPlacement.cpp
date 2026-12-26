@@ -355,6 +355,7 @@ namespace krys::web::painting
           childContent.Clip = AddClip(FragmentClipPropertyOf(child, childContent.Offset), childContent);
         }
         Placement.Place(box, {.Fragment = &child,
+                              .Parent = &fragment,
                               .Rect = RectF(borderBox),
                               .LayoutLocation = childContent.LayoutOffset,
                               .StickyOffset = childContent.Sticky,
@@ -384,13 +385,14 @@ namespace krys::web::painting
   FragmentPlacement::FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                                        FragmentScrollStates scrollStates,
                                        const AffineTransform &toView) noexcept
-      : _tree(tree), _scrollStates(krys::move(scrollStates))
+      : _tree(tree), _root(&laidOut), _scrollStates(krys::move(scrollStates))
   {
     const auto *root = &laidOut;
     if (auto stuck = WithStuckFragments(laidOut, _scrollStates))
     {
       _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
       root = _stuck.back().get();
+      _root = root;
     }
     _spaces.emplace_back(toView);
     auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
@@ -438,34 +440,30 @@ namespace krys::web::painting
     return fromView ? Maybe<PointF>(fromView->MapPoint(point)) : null;
   }
 
-  namespace
+  RectF FragmentTextPartRect(const layout::InlineFragment &item, RectF rect, uint32 start,
+                             uint32 end) noexcept
   {
-    /// @brief The part of @p item, a text fragment at @p rect, from @p start to @p end in what it shows.
-    KRYS_NODISCARD RectF TextPartRect(const layout::InlineFragment &item, RectF rect, uint32 start,
-                                      uint32 end) noexcept
+    const auto &style = item.Style();
+    auto isHorizontal = style.GetWritingMode().IsHorizontal();
+    // Along its line, from its line-left.
+    auto part =
+      LayoutRect(LayoutPoint {}, LayoutSize(isHorizontal ? rect.Size() : rect.Size().TransposedSize()));
+    auto length = part.Width();
+    auto shapedStart = item.Shaped ? item.Shaped->Start : 0u;
+    part.Move(LayoutUnit(item.Shaped ? item.Shaped->Left : 0.f), 0_lu);
+    style.GetFontCascade().AdjustSelectionRectForText(item.ShapedRun(), part, shapedStart + start,
+                                                      shapedStart + end);
+    if (isHorizontal)
     {
-      const auto &style = item.Style();
-      auto isHorizontal = style.GetWritingMode().IsHorizontal();
-      // Along its line, from its line-left.
-      auto part =
-        LayoutRect(LayoutPoint {}, LayoutSize(isHorizontal ? rect.Size() : rect.Size().TransposedSize()));
-      auto length = part.Width();
-      auto shapedStart = item.Shaped ? item.Shaped->Start : 0u;
-      part.Move(LayoutUnit(item.Shaped ? item.Shaped->Left : 0.f), 0_lu);
-      style.GetFontCascade().AdjustSelectionRectForText(item.ShapedRun(), part, shapedStart + start,
-                                                        shapedStart + end);
-      if (isHorizontal)
-      {
-        rect.Move(part.X().ToFloat(), 0.f);
-        rect.SetWidth(part.Width().ToFloat());
-        return rect;
-      }
-      // Lines that run up start from the bottom.
-      auto top = style.GetWritingMode().IsLineOverLeft() ? length - part.MaxX() : part.X();
-      rect.Move(0.f, top.ToFloat());
-      rect.SetHeight(part.Width().ToFloat());
+      rect.Move(part.X().ToFloat(), 0.f);
+      rect.SetWidth(part.Width().ToFloat());
       return rect;
     }
+    // Lines that run up start from the bottom.
+    auto top = style.GetWritingMode().IsLineOverLeft() ? length - part.MaxX() : part.X();
+    rect.Move(0.f, top.ToFloat());
+    rect.SetHeight(part.Width().ToFloat());
+    return rect;
   }
 
   List<QuadF> FragmentPlacement::QuadsOfText(const Text &text, uint64 start, uint64 end) const noexcept
@@ -497,7 +495,7 @@ namespace krys::web::painting
       auto length = static_cast<uint32>(item.Run().Length());
       auto from = FragmentTextOffset(_tree, item, start, length, 0, length);
       auto to = FragmentTextOffset(_tree, item, end, length, 0, length);
-      quads.push_back(ToView(placed, TextPartRect(item, placed.Rect, from, to)));
+      quads.push_back(ToView(placed, FragmentTextPartRect(item, placed.Rect, from, to)));
     }
     return quads;
   }

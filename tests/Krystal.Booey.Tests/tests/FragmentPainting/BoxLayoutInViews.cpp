@@ -9,7 +9,10 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -202,5 +205,58 @@ namespace krys::boo::tests
             "clauses");
     document.GetEditor().ConfirmComposition();
     compose({}, "composed");
+  }
+
+  TEST_CASE("View: the caret is the layers' when painted from the box layout", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } p { position: sticky; top: 0; margin: 0 }</style><p>Sticky</p><div id=text contenteditable style="caret-color: red; width: 90px">Text that wraps</div><div id=empty contenteditable style="padding: 3px; border: 2px solid"></div><div id=scrolled contenteditable style="height: 30px; overflow: hidden">one<br>two<br>three</div><div id=image contenteditable><img style="width: 30px; height: 20px"></div><div id=turned contenteditable style="transform: translate(100px, 5px) rotate(90deg); width: 50px">up</div><input id=field value="in a field">)html");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    document.GetElementById(u8"scrolled")->ScrollTo(0, 25);
+    auto check = [&](const char8_t *id, web::Node *node, uint32 offset, const std::string &step)
+    {
+      Downcast<web::HTMLElement>(*document.GetElementById(utf8_string(id))).Focus();
+      if (node)
+      {
+        document.Selection().MoveTo(web::CreateContainerOffsetPosition(ShareRefPtr(node), offset),
+                                    web::Affinity::Downstream);
+      }
+      view.UpdateRendering();
+      CheckPaintsAlikeFromBoxLayout(fixture, view, "caret-" + step);
+      INFO(step);
+      CHECK(!document.Selection().ShownCaret().IsNull());
+    };
+    auto inside = [&](const char8_t *id)
+    {
+      return document.GetElementById(utf8_string(id))->FirstChild();
+    };
+    check(u8"text", inside(u8"text"), 7, "text");
+    check(u8"text", inside(u8"text"), 12, "wrapped");
+    check(u8"empty", document.GetElementById(u8"empty").get(), 0, "empty");
+    check(u8"scrolled", document.GetElementById(u8"scrolled")->LastChild(), 2, "scrolled");
+    check(u8"image", document.GetElementById(u8"image").get(), 1, "image");
+    check(u8"turned", inside(u8"turned"), 1, "turned");
+    auto &field = Downcast<web::HTMLInputElement>(*document.GetElementById(u8"field"));
+    field.Focus();
+    (void)field.SetSelectionRange(4, 4);
+    check(u8"field", nullptr, 0, "field");
+
+    // Where a drag would drop.
+    auto &dragCaret = document.Frame()->GetDragCaretController();
+    // The render tree doesn't repaint for it until it's set again.
+    for (int32 i = 0; i < 2; ++i)
+    {
+      dragCaret.SetCaretPosition(
+        web::VisiblePosition(web::CreateContainerOffsetPosition(ShareRefPtr(inside(u8"text")), 3)));
+    }
+    view.UpdateRendering();
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "caret-drag");
+    dragCaret.Clear();
   }
 }

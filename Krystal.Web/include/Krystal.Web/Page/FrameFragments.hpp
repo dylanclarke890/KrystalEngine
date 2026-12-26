@@ -59,9 +59,12 @@ namespace krys::web
 
     /// @brief Paints what @p view shows of them: the document scrolled as far as the view is, over the view's
     /// base background, with its scrollbars.
-    void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1) const noexcept;
+    void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1) noexcept;
 
   private:
+    /// @brief The selection's and a drag's carets that show in @p view.
+    KRYS_NODISCARD painting::FragmentCarets CaretsIn(const FrameView &view) noexcept;
+
     /// @brief How far @p view and the scroll containers in it are scrolled.
     KRYS_NODISCARD painting::FragmentScrollStates ScrollStatesIn(const FrameView &view) const noexcept;
 

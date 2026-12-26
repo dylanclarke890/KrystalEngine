@@ -116,6 +116,9 @@ namespace krys::web::painting
     /// @brief The box whose backdrop is being painted, if one's is.
     FragmentBackdropStop *BackdropStop {nullptr};
 
+    /// @brief The carets to paint, if there are any.
+    const List<FragmentCaret> *Carets {nullptr};
+
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;
 

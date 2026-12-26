@@ -2,7 +2,9 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 
 namespace krys::web
@@ -14,6 +16,7 @@ namespace krys::web::layout
 {
   class Box;
   struct BoxFragment;
+  struct SVGText;
   class BoxTree;
 }
 
@@ -34,10 +37,29 @@ namespace krys::web::painting
   /// by their boxes.
   using FragmentScrollStates = HashMap<const layout::Box *, FragmentScrollState>;
 
+  /// @brief A caret, painted with the content of a fragment or with SVG text.
+  struct FragmentCaret
+  {
+    const layout::BoxFragment *Container {nullptr};
+    const layout::SVGText *SVGText {nullptr};
+
+    /// @brief Where it is from the fragment's border box's top left, or in the SVG text's user space.
+    RectF Rect;
+
+    Colour Colour;
+  };
+
+  /// @brief The carets in the fragment tree @p Root is the root of.
+  struct FragmentCarets
+  {
+    const layout::BoxFragment *Root {nullptr};
+    List<FragmentCaret> Carets;
+  };
+
   /// @brief Paints a fragment tree, from the initial containing block's fragment @p root laid out from
   /// @p tree, into @p context, snapping to the pixels of a device with @p deviceScaleFactor.
   /// @p toView takes the scrolled document to the view, if the page is scaled. @p base is what's been painted
-  /// under it, which shows through `backdrop-filter`.
+  /// under it, which shows through `backdrop-filter`. @p carets are painted over the content they're in.
   /// @note In the order CSS 2's Appendix E gives: the canvas background (the root element's, or the body's),
   /// then each stacking context's layers with negative z-indices, its block flow (in-flow blocks'
   /// backgrounds and borders, floats whole, then each line's inline content), the boxes clipping their
@@ -46,5 +68,5 @@ namespace krys::web::painting
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
                          float deviceScaleFactor = 1, const AffineTransform &toView = {},
-                         const Colour &base = {}) noexcept;
+                         const Colour &base = {}, FragmentCarets carets = {}) noexcept;
 }

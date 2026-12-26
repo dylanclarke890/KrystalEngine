@@ -52,6 +52,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/SimpleCaretAnimator.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -2316,7 +2317,9 @@ namespace krys::web
     RectI oldAbsCaretBounds = _absCaretBounds;
     bool isInsideFixed = false;
     _absCaretBounds =
-      AbsoluteBoundsForLocalCaretRect(RendererForCaretPainting(caretNode.get()), newRect, &isInsideFixed);
+      painting::PlacementOf(*document) && !newRect.IsEmpty()
+        ? _selection.VisibleStart().AbsoluteCaretBounds(&isInsideFixed)
+        : AbsoluteBoundsForLocalCaretRect(RendererForCaretPainting(caretNode.get()), newRect, &isInsideFixed);
     _caretInsidePositionFixed = isInsideFixed;
 
     _absCaretBoundsDirty = false;
@@ -2419,6 +2422,40 @@ namespace krys::web
     return elementStyle.ColorResolvingCurrentColor(css::PropertyId::CaretColor);
   }
 
+  Colour CaretBase::CaretColourIn(const Node &node) noexcept
+  {
+    const auto *element = DynamicDowncast<Element>(node);
+    if (!element)
+    {
+      element = node.ParentElement();
+    }
+    return element && element->Renderer() ? ComputeCaretColor(element->Renderer()->Style(), &node)
+                                          : Colour(Colour::black);
+  }
+
+  VisiblePosition FrameSelection::ShownCaret() const noexcept
+  {
+    using BlinkState = CaretAnimator::PresentationProperties::BlinkState;
+    if (!_document || !_selection.IsCaret() || !IsCaretVisible()
+        || (_caretAnimator && _caretAnimator->GetPresentationProperties().Blink == BlinkState::Off)
+        || !(_selection.HasEditableStyle() || _document->GetSettings().CaretBrowsingEnabled))
+    {
+      return {};
+    }
+    return _selection.VisibleStart();
+  }
+
+  VisiblePosition DragCaretController::ShownCaretIn(const Frame &frame) const noexcept
+  {
+    const auto *node = _position.DeepEquivalent().DeprecatedNode();
+    if (!node || node->NodeDocument().Frame() != &frame
+        || !(IsContentEditable() || node->NodeDocument().GetSettings().CaretBrowsingEnabled))
+    {
+      return {};
+    }
+    return _position;
+  }
+
   void CaretBase::PaintCaret(const Node &node, GraphicsContext &context, const LayoutPoint &paintOffset,
                              CaretAnimator *caretAnimator) const noexcept
   {
@@ -2441,17 +2478,7 @@ namespace krys::web
       return;
     }
 
-    Colour caretColor = Colour::black;
-    auto *element = DynamicDowncast<Element>(node);
-    if (!element)
-    {
-      element = node.ParentElement();
-    }
-    if (element && element->Renderer())
-    {
-      caretColor = CaretBase::ComputeCaretColor(element->Renderer()->Style(), &node);
-    }
-
+    auto caretColor = CaretColourIn(node);
     auto pixelSnappedCaretRect = SnapRectToDevicePixels(caret, node.NodeDocument().DeviceScaleFactor());
     if (caretAnimator)
     {

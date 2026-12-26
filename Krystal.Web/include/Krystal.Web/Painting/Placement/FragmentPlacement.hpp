@@ -52,6 +52,9 @@ namespace krys::web::painting
     /// @brief The box's fragment, or that of the block container, table or outermost `<svg>` it's in.
     const layout::BoxFragment *Fragment {nullptr};
 
+    /// @brief The fragment that a box's own is in.
+    const layout::BoxFragment *Parent {nullptr};
+
     /// @brief What's on a line, if it's that.
     const layout::InlineFragment *Item {nullptr};
 
@@ -108,6 +111,10 @@ namespace krys::web::painting
 
   class FragmentPlacement;
 
+  /// @brief The part of @p item, a text fragment at @p rect, from @p start to @p end in what it shows.
+  KRYS_NODISCARD RectF FragmentTextPartRect(const layout::InlineFragment &item, RectF rect, uint32 start,
+                                            uint32 end) noexcept;
+
   /// @brief Where fragments are in the view @p node is shown in, or null if its box layout isn't in use or is
   /// out of date.
   KRYS_NODISCARD const FragmentPlacement *PlacementOf(const Node &node) noexcept;
@@ -119,6 +126,7 @@ namespace krys::web::painting
 
   private:
     const layout::BoxTree &_tree;
+    const layout::BoxFragment *_root;
     const FragmentScrollStates _scrollStates;
     /// @brief The fragment trees with stuck boxes moved, which the placed fragments are of in place of
     /// those laid out.
@@ -135,6 +143,17 @@ namespace krys::web::painting
                       FragmentScrollStates scrollStates, const AffineTransform &toView = {}) noexcept;
 
     ~FragmentPlacement() noexcept;
+
+    /// @brief The root of the fragment tree, with its stuck boxes moved.
+    KRYS_NODISCARD const layout::BoxFragment &Root() const noexcept
+    {
+      return *_root;
+    }
+
+    KRYS_NODISCARD const layout::BoxTree &Tree() const noexcept
+    {
+      return _tree;
+    }
 
     /// @brief The fragments of the box @p node generates, in the order they're laid out, or none if it
     /// generates no box.

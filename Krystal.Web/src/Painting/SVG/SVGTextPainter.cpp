@@ -1091,6 +1091,16 @@ namespace krys::web::painting
       [&](const SVGFragment &group) { PaintSVGFragment(context, group, scope, deviceScaleFactor); });
     ForEachOutlined(fragment, [&](const SVGFragment &element)
                     { PaintSVGOutline(context, element, *element.ObjectBoundingBox, deviceScaleFactor); });
+    if (scope.Carets && fragment.Type == layout::SVGFragmentType::Text)
+    {
+      for (const auto &caret : *scope.Carets)
+      {
+        if (caret.SVGText == fragment.TextPart.Text)
+        {
+          context.FillRect(caret.Rect, caret.Colour);
+        }
+      }
+    }
   }
 
   RectF SVGTextInkBounds(const SVGFragment &fragment, const FragmentPaintScope &scope,
