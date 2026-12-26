@@ -8,7 +8,9 @@
 #include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/HTML/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
@@ -164,9 +166,9 @@ namespace krys::web
         this);
     }
 
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
-      // Without a renderer, the width attribute, or else the image's own width.
+      // Without a box, the width attribute, or else the image's own width.
       if (auto width = html::Numbers::ParseNonNegativeInteger(AttributeOrEmpty(u8"width")); width.Success())
       {
         return ClampedAttributeLength(width.Value);
@@ -212,9 +214,9 @@ namespace krys::web
         this);
     }
 
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
-      // Without a renderer, the height attribute, or else the image's own height.
+      // Without a box, the height attribute, or else the image's own height.
       if (auto height = html::Numbers::ParseNonNegativeInteger(AttributeOrEmpty(u8"height"));
           height.Success())
       {
@@ -251,28 +253,40 @@ namespace krys::web
     html::Reflect<uint32>(*this, u8"height", krys::move(value));
   }
 
+  namespace
+  {
+    /// @brief The size of @p image, @p element's, by itself: @p density CSS pixels for each of its own, and
+    /// for what an SVG image doesn't say, CSS's default size.
+    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-naturalwidth
+    KRYS_NODISCARD LayoutSize NaturalSizeOf(const HTMLImageElement &element, CachedImage *image,
+                                            float density) noexcept
+    {
+      const auto *decoded = image && !image->ErrorOccurred() ? image->GetImage() : nullptr;
+      if (!decoded)
+      {
+        return {};
+      }
+      if (decoded->DrawsSVGImage())
+      {
+        return LayoutSize(image->NaturalDimensions().ScaledBy(density).SizeFor(null, null, {300, 150}));
+      }
+      const auto *style = RenderedStyleOf(element);
+      auto size =
+        decoded->Size(style ? css::ToPlatform<css::computed::ImageOrientation> {}(style->ImageOrientation())
+                            : img::ImageOrientation(img::ImageOrientation::Orientation::FromImage));
+      size.Scale(density);
+      return LayoutSize(size);
+    }
+  }
+
   uint32 HTMLImageElement::NaturalWidth() const noexcept
   {
-    auto *image = _imageLoader->Image();
-    if (!image)
-    {
-      return 0u;
-    }
-
-    return image->UnclampedImageSizeForRenderer(Renderer(), EffectiveImageDevicePixelRatio())
-      .Width()
-      .ToUnsigned();
+    return NaturalSizeOf(*this, _imageLoader->Image(), EffectiveImageDevicePixelRatio()).Width().ToUnsigned();
   }
 
   uint32 HTMLImageElement::NaturalHeight() const noexcept
   {
-    auto *image = _imageLoader->Image();
-    if (!image)
-    {
-      return 0u;
-    }
-
-    return image->UnclampedImageSizeForRenderer(Renderer(), EffectiveImageDevicePixelRatio())
+    return NaturalSizeOf(*this, _imageLoader->Image(), EffectiveImageDevicePixelRatio())
       .Height()
       .ToUnsigned();
   }

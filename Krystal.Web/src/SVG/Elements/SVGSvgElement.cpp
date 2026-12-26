@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/DOM/Collections/StaticNodeList.hpp"
@@ -6,6 +7,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
@@ -72,12 +74,31 @@ namespace krys::web
     KRYS_NODISCARD bool RegionPasses(const SVGElement &element, const SVGSvgElement &ancestor,
                                      const RectF &rect, SVGRegionTest test) noexcept
     {
-      auto *renderer = element.Renderer();
-      if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
+      const auto *style = RenderedStyleOf(element);
+      if (!style || css::used::PointerEvents(*style) == css::computed::PointerEvents::None)
       {
         return false;
       }
       AffineTransform toAncestor;
+      if (const auto *placement = painting::PlacementOf(element))
+      {
+        const auto *fragment = painting::SVGFragmentOf(*placement, element);
+        if (!fragment)
+        {
+          return false;
+        }
+        for (const Element *current = &element; current && current != &ancestor;
+             current = dom::TreeTraversal::ParentOrShadowHostElement(*current))
+        {
+          if (const auto *around = painting::SVGFragmentOf(*placement, *current))
+          {
+            toAncestor = AffineTransform(around->Transform).Multiply(toAncestor);
+          }
+        }
+        auto region = toAncestor.MapRect(layout::SVGStrokeBoundingBox(*fragment));
+        return test == SVGRegionTest::Intersects ? rect.InclusivelyIntersects(region) : rect.Contains(region);
+      }
+      const auto *renderer = element.Renderer();
       for (const auto *current = renderer; current && current != ancestor.Renderer();
            current = current->Parent())
       {
@@ -99,7 +120,7 @@ namespace krys::web
         // A child that isn't displayed (display: none, or failing conditional processing or a <switch>
         // branch) has no renderer, and nor do its descendants.
         auto *child = DynamicDowncast<SVGElement>(*node);
-        if (!child || !child->Renderer())
+        if (!child || !RenderedStyleOf(*child))
         {
           continue;
         }
@@ -152,7 +173,7 @@ namespace krys::web
     {
       (void)svg.NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgElementQueryLayoutOptions, &svg);
       List<Ref<SVGElement>> descendants;
-      if (svg.Renderer())
+      if (RenderedStyleOf(svg))
       {
         FindSVGRegionDescendants(svg, svg, rect.ToRectF(), test, descendants);
       }

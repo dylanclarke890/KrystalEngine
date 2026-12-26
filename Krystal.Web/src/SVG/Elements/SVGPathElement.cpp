@@ -4,6 +4,7 @@
 #include "Krystal.Web/CSS/Shapes/PathComputation.hpp"
 #include "Krystal.Web/CSS/SVG/Specified/SVGPathData.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
 #include "Krystal.Web/SVG/Elements/SVGMPathElement.hpp"
@@ -68,12 +69,12 @@ namespace krys::web
 
   const svg::PathData &SVGPathElement::PathData() const noexcept
   {
-    auto *renderer = Renderer();
-    if (!renderer)
+    const auto *style = RenderedStyleOf(*this);
+    if (!style)
     {
       return _pathData->CurrentValue();
     }
-    if (const auto &pathFunction = renderer->Style().D().TryPath())
+    if (const auto &pathFunction = style->D().TryPath())
     {
       return pathFunction->Parameters.Data.Value;
     }
@@ -83,12 +84,8 @@ namespace krys::web
 
   Path SVGPathElement::GetPath() const noexcept
   {
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return _pathData->CurrentValue().ToPath();
-    }
-    return GetPath(renderer->Style());
+    const auto *style = RenderedStyleOf(*this);
+    return style ? GetPath(*style) : _pathData->CurrentValue().ToPath();
   }
 
   Path SVGPathElement::GetPath(const css::ComputedStyle &style) noexcept

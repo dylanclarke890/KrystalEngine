@@ -224,6 +224,11 @@ namespace krys::web
 
   bool SVGElement::HasAssociatedSVGLayoutBox() const noexcept
   {
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      const auto *fragment = painting::SVGFragmentOf(*placement, *this);
+      return fragment && fragment->Type != layout::SVGFragmentType::Root;
+    }
     auto *renderer = Renderer();
     return renderer && !renderer->IsLegacyRenderSVGRoot();
   }

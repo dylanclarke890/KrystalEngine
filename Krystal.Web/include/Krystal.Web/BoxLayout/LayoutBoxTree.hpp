@@ -4,12 +4,15 @@
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Inline/TextChunkStarts.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutGeometryForward.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web::layout
 {
   class Box;
   class BoxTree;
   class InitialContainingBlock;
+
+  class ElementBox;
 
   /// @brief Lays out @p tree in a viewport of @p viewportSize, producing its fragment tree: the initial
   /// containing block's fragment, the viewport less its scrollbars.
@@ -19,6 +22,10 @@ namespace krys::web::layout
   /// @see https://www.w3.org/TR/CSS2/visudet.html
   KRYS_NODISCARD BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize,
                                            float pageScale = 1) noexcept;
+
+  /// @brief How wide the border box of @p box, in @p tree, is with none of its lines wrapping.
+  /// @see https://drafts.csswg.org/css-sizing-3/#max-content-inline-size
+  KRYS_NODISCARD LayoutUnit MaxContentWidthOf(const BoxTree &tree, const ElementBox &box) noexcept;
 
   /// @brief Lays out what's in @p root, the initial containing block of a `<foreignObject>` in @p tree, which
   /// is @p size in size, but for the content of the `<svg>`s in it.

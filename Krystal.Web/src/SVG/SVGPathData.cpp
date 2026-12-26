@@ -19,6 +19,7 @@
 
 #include "Krystal.Web/SVG/SVGPathData.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGCircleElement.hpp"
@@ -213,8 +214,7 @@ namespace krys::web
     {
       return path->GetPath();
     }
-    auto *renderer = element.Renderer();
-    return PathFromShape(element, renderer ? &renderer->Style() : nullptr, svg::LengthContext(&element));
+    return PathFromShape(element, RenderedStyleOf(element), svg::LengthContext(&element));
   }
 
   Path PathFromShape(const SVGElement &element, const css::ComputedStyle *style,

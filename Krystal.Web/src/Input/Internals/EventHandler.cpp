@@ -2406,13 +2406,17 @@ namespace krys::web
         break;
       }
 
-      auto *box = candidate->GetRenderBox();
-      if (!box || !box->CanBeScrolledAndHasScrollableArea())
+      ScrollableArea *candidateArea = nullptr;
+      if (view->ScrollContainers())
       {
-        continue;
+        auto *element = DynamicDowncast<Element>(*candidate);
+        auto *scroller = element ? view->ScrollerOf(*element) : nullptr;
+        candidateArea = scroller && scroller->CanAutoscroll() ? scroller : nullptr;
       }
-
-      auto *candidateArea = ScrollableAreaForBox(*box);
+      else if (auto *box = candidate->GetRenderBox(); box && box->CanBeScrolledAndHasScrollableArea())
+      {
+        candidateArea = ScrollableAreaForBox(*box);
+      }
       if (!candidateArea)
       {
         continue;

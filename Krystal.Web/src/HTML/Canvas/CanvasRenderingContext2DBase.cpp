@@ -39,6 +39,7 @@
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CSSOM/Markup.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
@@ -48,6 +49,7 @@
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Parse.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
@@ -1942,9 +1944,9 @@ namespace krys::web::html
 
     // FIXME: The computed style's orientation for an image without a renderer.
     auto orientation = img::ImageOrientation(img::ImageOrientation::Orientation::FromImage);
-    if (auto *renderer = imageElement.Renderer())
+    if (const auto *style = RenderedStyleOf(imageElement))
     {
-      orientation = renderer->GetImageOrientation();
+      orientation = css::ToPlatform<css::computed::ImageOrientation> {}(style->ImageOrientation());
     }
 
     return DrawImage(imageElement.NodeDocument(), *cachedImage, imageElement.Renderer(), imageRect, srcRect,

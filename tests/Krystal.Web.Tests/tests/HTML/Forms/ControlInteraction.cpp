@@ -202,16 +202,16 @@ namespace krys::web::html::tests
             "[HTML][FormControls]")
   {
     auto direction = GENERATE(as<utf8_string> {}, u8"ltr", u8"rtl");
+    auto start = direction == u8"ltr" ? 50 : -50;
     auto [expected, found] = InBothEngines(u8"<input id=i style=width:60px;direction:" + direction
                                              + u8" value='text that is far too long to fit'>",
-                                           [](web::tests::EditorFixture &fixture)
+                                           [&](web::tests::EditorFixture &fixture)
                                            {
                                              auto &input = Downcast<HTMLInputElement>(fixture.ById(u8"i"));
                                              auto &inner = *input.InnerTextElement();
                                              input.Focus();
                                              (void)fixture.Document->UpdateLayout();
-                                             auto isLeftToRight = input.ScrollLeft() >= 0;
-                                             inner.SetScrollLeft(isLeftToRight ? 50 : -50);
+                                             inner.SetScrollLeft(start);
                                              (void)fixture.Document->UpdateLayout();
                                              auto scrolled = inner.ScrollLeft();
                                              input.Blur();
@@ -219,7 +219,7 @@ namespace krys::web::html::tests
                                              return std::format("{} then {}", scrolled, inner.ScrollLeft());
                                            });
     CHECK(found == expected);
-    CHECK(found.ends_with("then 0"));
+    CHECK(found == std::format("{} then 0", start));
   }
 
   TEST_CASE("Form controls: pickers go to the same places in the box layout", "[HTML][FormControls]")

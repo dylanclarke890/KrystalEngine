@@ -24,6 +24,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -532,13 +533,13 @@ namespace krys::web
 
     // 1. If element is not being rendered or if the user agent is a non-CSS user agent, then return element's
     //    descendant text content.
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
       return TextContent().value_or(DOMString {});
     }
 
     // Skipped content (content-visibility) isn't rendered, but it isn't the descendant text content either.
-    if (Renderer()->IsSkippedContent())
+    if (IsSkippedInRendering(*this))
     {
       return {};
     }

@@ -60,6 +60,11 @@ namespace krys::web::layout
     }
   }
 
+  LayoutUnit MaxContentWidthOf(const BoxTree &tree, const ElementBox &box) noexcept
+  {
+    return BoxLayout(tree, tree.Root(), LayoutState::Type::Secondary).MaxContentWidth(box);
+  }
+
   BoxFragment LayoutBoxTree(const BoxTree &tree, LayoutSize viewportSize, float pageScale) noexcept
   {
     // The viewport's scrollbars, as the render tree's frame view picks them: from the overflow propagated to

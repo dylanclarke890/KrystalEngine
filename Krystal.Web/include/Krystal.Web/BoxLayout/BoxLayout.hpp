@@ -253,6 +253,10 @@ namespace krys::web::layout
     KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize size,
                                       LayoutSize viewportSize) noexcept;
 
+    /// @brief How wide @p box's border box is with none of its lines wrapping.
+    /// @see https://drafts.csswg.org/css-sizing-3/#max-content-inline-size
+    KRYS_NODISCARD LayoutUnit MaxContentWidth(const ElementBox &box) noexcept;
+
   private:
     /// @brief The auto scrollbars @p box was last laid out with.
     KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept;

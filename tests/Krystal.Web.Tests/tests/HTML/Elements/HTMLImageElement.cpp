@@ -22,6 +22,8 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
+#include <string>
+#include <tuple>
 
 namespace krys::web::tests
 {
@@ -755,5 +757,34 @@ namespace krys::web::tests
     CHECK(queue.RunAll() == 1);
     RunNetworkingTasks();
     CHECK(results.Fulfilled == 1);
+  }
+
+  TEST_CASE("HTMLImageElement: an SVG image's natural size doesn't depend on its box",
+            "[HTML][HTMLImageElement][html:dom-img-naturalwidth]")
+  {
+    LoaderFixture loader;
+    auto add = [&](utf8_string name, utf8_string attributes)
+    {
+      auto source = u8"<svg xmlns='http://www.w3.org/2000/svg' " + attributes + u8"/>";
+      loader.Strategy.AddText(u8"file:///" + name + u8".svg", source, u8"image/svg+xml");
+    };
+    add(u8"fixed", u8"width='40' height='30'");
+    add(u8"ratio", u8"viewBox='0 0 40 30'");
+    add(u8"none", u8"");
+    add(u8"half", u8"width='40' viewBox='0 0 4 3'");
+    ImageFixture fixture(u8"<img id=fixed width=200 height=50 src='file:///fixed.svg'>"
+                         u8"<img id=ratio width=200 src='file:///ratio.svg'>"
+                         u8"<img id=none width=200 height=90 src='file:///none.svg'>"
+                         u8"<img id=half width=200 src='file:///half.svg'>");
+    RunNetworkingTasks();
+    (void)fixture.Document->UpdateLayout();
+    // As in Chrome.
+    for (auto [id, width, height] : {std::tuple {u8"fixed", 40u, 30u}, std::tuple {u8"ratio", 200u, 150u},
+                                     std::tuple {u8"none", 300u, 150u}, std::tuple {u8"half", 40u, 30u}})
+    {
+      INFO(std::string(id, id + std::char_traits<char8_t>::length(id)));
+      CHECK(fixture.Image(id).NaturalWidth() == width);
+      CHECK(fixture.Image(id).NaturalHeight() == height);
+    }
   }
 }

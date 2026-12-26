@@ -6,6 +6,7 @@
 #include "Krystal.Web/CSS/Color/ColorParsingInlines.hpp"
 #include "Krystal.Web/CSS/Color/PlatformColorResolutionState.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -28,8 +29,8 @@ namespace krys::web
 
       KRYS_NODISCARD Colour CurrentColor() const noexcept override
       {
-        auto *renderer = _element->Renderer();
-        return renderer ? renderer->Style().ColorResolvingCurrentColor(css::PropertyId::Color) : Colour {};
+        const auto *style = RenderedStyleOf(*_element);
+        return style ? style->ColorResolvingCurrentColor(css::PropertyId::Color) : Colour {};
       }
     };
   }

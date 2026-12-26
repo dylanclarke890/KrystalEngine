@@ -2,6 +2,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -9,6 +10,7 @@
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include <cmath>
 #include <format>
@@ -22,15 +24,18 @@ namespace krys::web::html
                                                         const Event &event) noexcept
     {
       auto *mouseEvent = DynamicDowncast<MouseEvent>(event);
-      auto *renderer = DynamicDowncast<RenderImage>(image.Renderer());
-      if (!mouseEvent || !renderer)
+      if (!mouseEvent || !IsRenderedAsImage(image))
       {
         return null;
       }
 
+      auto point = PointF(static_cast<float>(mouseEvent->PageX()), static_cast<float>(mouseEvent->PageY()));
+      if (painting::PlacementOf(image))
+      {
+        return PointInRenderedBox(image, point);
+      }
       // FIXME: This should probably pass UseTransforms in the EnumSet<MapCoordinatesMode>.
-      return renderer->AbsoluteToLocal(
-        PointF(static_cast<float>(mouseEvent->PageX()), static_cast<float>(mouseEvent->PageY())));
+      return image.Renderer()->AbsoluteToLocal(point);
     }
 
     /// @brief The target @p target, unless it has dangling markup (a newline and a `<`), which makes it

@@ -14,6 +14,7 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
@@ -46,9 +47,9 @@ namespace krys::web::svg
     {
       for (const Node *node = &element; node; node = node->ParentNode())
       {
-        if (auto *renderer = node->Renderer())
+        if (const auto *style = RenderedStyleOf(*node))
         {
-          return &renderer->Style();
+          return style;
         }
       }
       return nullptr;
@@ -234,11 +235,15 @@ namespace krys::web::svg
       return null;
     }
     const css::ComputedStyle *rootStyle = nullptr;
-    if (auto root = element->NodeDocument().DocumentElement(); root && root->Renderer())
+    if (auto root = element->NodeDocument().DocumentElement())
     {
-      rootStyle = &root->Renderer()->Style();
+      rootStyle = RenderedStyleOf(*root);
     }
-    auto *parentStyle = element->Renderer() ? element->Renderer()->ParentStyle() : nullptr;
+    const css::ComputedStyle *parentStyle = nullptr;
+    if (const auto *parent = RenderedStyleOf(*element) ? element->ParentElementInComposedTree() : nullptr)
+    {
+      parentStyle = RenderedStyleOf(*parent);
+    }
     return css::ToLengthConversionData {*style, rootStyle, parentStyle,
                                         element->NodeDocument().GetRenderView(), element.get()};
   }

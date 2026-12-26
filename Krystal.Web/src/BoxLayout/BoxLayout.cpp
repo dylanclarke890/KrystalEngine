@@ -36,6 +36,11 @@ namespace krys::web::layout
     _layoutState->GetInlineContentCache(container).SetTextChunkStarts(krys::move(starts));
   }
 
+  LayoutUnit BoxLayout::MaxContentWidth(const ElementBox &box) noexcept
+  {
+    return BorderBoxIntrinsicWidths(box).Maximum;
+  }
+
   BoxFragment BoxLayout::Layout(const InitialContainingBlock &root, LayoutSize size,
                                 LayoutSize viewportSize) noexcept
   {

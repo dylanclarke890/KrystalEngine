@@ -7,6 +7,7 @@
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
+#include "Krystal.Web/DOM/Collections/NodeList.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/Range.hpp"
@@ -17,7 +18,9 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <format>
 #include <string>
@@ -349,5 +352,49 @@ namespace krys::web::painting::tests
       CHECK(child->OffsetWidth() == 0);
       CHECK(child->GetClientRects()->Length() == 0u);
     }
+  }
+
+  TEST_CASE("Element geometry: SVG intersection and enclosure lists are the same from the box layout",
+            "[Painting][Placement]")
+  {
+    web::tests::PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><svg id=svg width=200 height=100><rect id=a width=20 height=20 />"
+      u8"<g transform='translate(50,10) scale(2)'><circle id=b cx=10 cy=10 r=8 stroke=red stroke-width=4 />"
+      u8"<rect id=c x=30 width=5 height=5 pointer-events=none /></g><g display=none><rect id=d width=9 "
+      u8"height=9 /></g><text id=e x=120 y=60>text</text><line id=f x1=0 y1=90 x2=100 y2=90 stroke=red />"
+      u8"<use id=g href=#a x=150 /></svg>",
+      {400, 300});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto &svg = Downcast<SVGSvgElement>(Downcast<SVGElement>(fixture.ById(u8"svg")));
+    auto lists = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      REQUIRE((painting::PlacementOf(svg) != nullptr) == usesBoxLayout);
+      std::string found;
+      for (auto [x, y, width, height] : {std::array {0., 0., 200., 100.}, std::array {10., 10., 5., 5.},
+                                         std::array {50., 10., 45., 45.}, std::array {90., 40., 60., 30.},
+                                         std::array {0., 80., 300., 40.}, std::array {150., 0., 30., 30.}})
+      {
+        auto rect = DOMRect::Create(x, y, width, height);
+        auto add = [&](const auto &nodes)
+        {
+          for (uint32 index = 0; index < nodes->Length(); ++index)
+          {
+            const auto &element = Downcast<Element>(*nodes->Item(index));
+            found += web::tests::Narrow(element.GetAttribute(u8"id").value_or(DOMString()));
+          }
+          found += "/";
+        };
+        add(svg.GetIntersectionList(*rect, nullptr));
+        add(svg.GetEnclosureList(*rect, nullptr));
+        found += " ";
+      }
+      return found;
+    };
+    auto expected = lists(false);
+    CHECK(expected.starts_with("a"));
+    CHECK(lists(true) == expected);
   }
 }
