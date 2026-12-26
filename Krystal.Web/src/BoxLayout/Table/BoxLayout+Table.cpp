@@ -251,6 +251,8 @@ namespace krys::web::layout
       auto &rowGroupLayout = rowGroupLayouts.emplace_back();
       auto &cells = rowGroupLayout.Cells;
       auto &cellEdges = rowGroupLayout.CellEdges;
+      cells.reserve(rowGroup.Cells.size());
+      cellEdges.reserve(rowGroup.Cells.size());
       for (size_t index = 0; index < rowGroup.Cells.size(); ++index)
       {
         const auto &cell = rowGroup.Cells[index];
@@ -671,6 +673,7 @@ namespace krys::web::layout
         rowGroupTop = rowGroupLayouts[group].Top;
       }
       BoxFragment rowGroupFragment;
+      rowGroupFragment.Children.reserve(rowCount);
       rowGroupFragment.GeneratingBox = ShareCheckedPtr<const Box>(rowGroup.RowGroup);
       rowGroupFragment.PaintsOwnBorders = false;
       rowGroupFragment.PaintsOwnBackground = false;
@@ -696,6 +699,7 @@ namespace krys::web::layout
                            ? 0_lu
                            : rowEnds[rowIndex] - rowPositions[rowIndex];
         BoxFragment rowFragment;
+        rowFragment.Children.reserve(rowStarts[rowIndex + 1] - rowStarts[rowIndex]);
         rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
         rowFragment.PaintsOwnBorders = false;
         rowFragment.PaintsOwnBackground = false;

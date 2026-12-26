@@ -393,6 +393,7 @@ namespace krys::web::painting
       root = _stuck.back().get();
       _root = root;
     }
+    _placed.reserve(tree.BoxedNodeCount());
     _spaces.emplace_back(toView);
     auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
     walk.ViewportScroll = walk.Placement.ScrollOffsetOf(*root->GeneratingBox);
