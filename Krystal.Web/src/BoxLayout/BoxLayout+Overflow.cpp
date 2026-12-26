@@ -314,9 +314,13 @@ namespace krys::web::layout
   {
     for (const auto &child : parent.Children)
     {
+      const auto &childBox = *child.GeneratingBox;
+      if (childBox.IsKnownToHoldNoPositionedBox())
+      {
+        continue;
+      }
       auto childOffset = offset;
       childOffset.MoveBy(child.BorderBoxRect.Location());
-      const auto &childBox = *child.GeneratingBox;
       // Fixed boxes in the initial containing block don't scroll with the content.
       if (childBox.IsOutOfFlowPositioned() && &childBox.OutOfFlowContainingBlock() == &containingBlock
           && !(childBox.IsFixedPositioned() && Is<InitialContainingBlock>(containingBlock)))

@@ -316,6 +316,13 @@ namespace krys::web::layout
       return static_cast<bool>(_dependsOnHeight);
     }
 
+    /// @brief Whether neither this box nor anything in it is known to be positioned, as what doesn't depend
+    /// on heights isn't. It's false where that hasn't been asked.
+    KRYS_NODISCARD bool IsKnownToHoldNoPositionedBox() const noexcept
+    {
+      return _knowsHeightDependence && !_dependsOnHeight;
+    }
+
     void SetKnownHeightDependence(bool dependsOnHeight) const noexcept
     {
       _knowsHeightDependence = true;

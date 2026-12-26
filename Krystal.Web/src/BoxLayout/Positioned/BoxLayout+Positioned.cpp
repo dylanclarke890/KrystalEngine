@@ -132,6 +132,10 @@ namespace krys::web::layout
     for (auto &child : parent.Children)
     {
       const auto &childBox = Downcast<ElementBox>(*child.GeneratingBox);
+      if (childBox.IsKnownToHoldNoPositionedBox())
+      {
+        continue;
+      }
       if (childBox.IsOutOfFlowPositioned() && &childBox.OutOfFlowContainingBlock() == &containingBlock)
       {
         // Where a grid container is its containing block, its grid area is. As the container's child,
