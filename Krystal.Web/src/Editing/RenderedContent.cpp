@@ -95,7 +95,8 @@ namespace krys::web
   {
     if (const auto *placement = painting::PlacementOf(node))
     {
-      const auto *box = BoxOf(*placement, node);
+      // The document is rendered as the initial containing block.
+      const auto *box = Is<Document>(node) ? &placement->Tree().Root() : BoxOf(*placement, node);
       return box ? &box->Style() : nullptr;
     }
     return node.Renderer() ? &node.Renderer()->Style() : nullptr;

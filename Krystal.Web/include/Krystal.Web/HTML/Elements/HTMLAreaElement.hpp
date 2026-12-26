@@ -203,6 +203,10 @@ namespace krys::web
     /// @brief The area's shape in an image of @p elementSize, for its focus ring.
     KRYS_NODISCARD Path ComputePathForFocusRing(const LayoutSize &elementSize) const noexcept;
 
+    /// @brief The rectangle around its shape on its image, from the top left of the document, or an empty one
+    /// if the image isn't rendered.
+    KRYS_NODISCARD LayoutRect RectInDocument() const noexcept;
+
     /// @brief The bounds of the area's shape in absolute coordinates, over its image's @p renderer.
     KRYS_NODISCARD LayoutRect ComputeRect(const RenderObject *renderer) const noexcept;
 

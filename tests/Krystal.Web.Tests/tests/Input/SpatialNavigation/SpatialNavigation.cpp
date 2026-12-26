@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Input/SpatialNavigation/SpatialNavigation.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -14,7 +16,9 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Events/PlatformKeyboardEvent.hpp"
+#include <format>
 #include <string>
 
 namespace krys::web::tests
@@ -273,5 +277,109 @@ namespace krys::web::tests
       CHECK(fixture.Key(u8"ArrowDown", vk::Down));
       CHECK(fixture.Focused() == "after");
     }
+  }
+
+  TEST_CASE("SpatialNavigation: goes the same way about the box layout", "[Page][SpatialNavigation]")
+  {
+    auto page = GENERATE(
+      as<utf8_string> {},
+      u8"<p>some <a href=x id=a>link</a> and <a href=x id=b>another that</a> goes <a href=x id=c>on</a></p>"
+      u8"<p style=width:120px>a <a href=x id=d>link that wraps over lines</a> <a href=x id=e>next</a></p>",
+      u8"<button id=a>a</button><div style='width:150px;height:60px;overflow:auto'><button id=b>b</button>"
+      u8"<div style=height:150px></div><button id=c>c</button></div><button id=d>d</button>",
+      u8"<button id=a>a</button><div style='width:100px;height:40px;overflow:hidden'><button id=b>b</button>"
+      u8"<div style=height:90px></div><button id=c>c</button></div><button id=d>d</button>",
+      u8"<button id=a>a</button><div style='transform:translate(80px,40px) rotate(20deg);width:90px'>"
+      u8"<button id=b>b</button> <button id=c>c</button></div><button id=d>d</button>",
+      u8"<div style='width:120px;overflow:auto;white-space:nowrap'><button id=a>a</button>"
+      u8"<span style='padding-left:200px'></span><button id=b>b</button></div><button id=c>c</button>",
+      u8"<table><tr><td><button id=a>a</button><td><button id=b>b</button><tr><td><button id=c>c</button>"
+      u8"<td><button id=d>d</button></table><div style=height:500px></div><button id=e>e</button>",
+      u8"<img usemap=#m width=120 height=80 style='border:4px solid'><map name=m>"
+      u8"<area id=a href=x shape=rect coords=0,0,40,40><area id=b href=x shape=circle coords=90,30,20>"
+      u8"<area id=c href=x shape=rect coords=0,50,40,80></map><button id=d>d</button>");
+    INFO(std::string(page.begin(), page.end()));
+    auto walk = [&](bool usesBoxLayout)
+    {
+      SpatialNavigationFixture fixture {page};
+      auto &settings = fixture.Document->GetSettings();
+      SpatialNavigationOn on {settings};
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      REQUIRE((painting::PlacementOf(*fixture.Document->Body()) != nullptr) == usesBoxLayout);
+      std::string found;
+      using enum Direction;
+      for (auto direction :
+           {Down, Right, Right, Down, Down,  Left,  Down,  Down,  Down, Down, Right, Up,   Up,
+            Left, Up,    Up,    Up,   Right, Right, Right, Right, Left, Left, Left,  Left, Down})
+      {
+        auto moved = fixture.Move(direction);
+        (void)fixture.Document->UpdateLayout();
+        found += std::format("{}{}:{}", moved ? "" : "!", fixture.Focused(),
+                             fixture.Document->View()->GetScrollPosition().Y());
+        for (auto child = fixture.Document->Body()->FirstElementChild(); child;
+             child = child->NextElementSibling())
+        {
+          if (child->ScrollLeft() || child->ScrollTop())
+          {
+            found += std::format("({},{})", child->ScrollLeft(), child->ScrollTop());
+          }
+        }
+        found += " ";
+      }
+      return found;
+    };
+    auto expected = walk(false);
+    CHECK(walk(true) == expected);
+  }
+
+  // (The render tree says that it scrolled right when there's nowhere to go, and can't scroll left.)
+  TEST_CASE("SpatialNavigation: a box scrolls from right to left in the box layout",
+            "[Page][SpatialNavigation]")
+  {
+    SpatialNavigationFixture fixture {
+      u8"<div id=box style='direction:rtl;width:120px;overflow:auto;white-space:nowrap'>"
+      u8"<button id=a>a</button><span style='padding-left:200px'></span></div>"};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto &box = fixture.ById(u8"box");
+    CHECK_FALSE(CanScrollInDirection(box, Direction::Right));
+    CHECK(CanScrollInDirection(box, Direction::Left));
+    box.SetScrollLeft(-1'000);
+    (void)fixture.Document->UpdateLayout();
+    CHECK(CanScrollInDirection(box, Direction::Right));
+    CHECK_FALSE(CanScrollInDirection(box, Direction::Left));
+  }
+
+  TEST_CASE("SpatialNavigation: what's scrolled out of sight is off screen", "[Page][SpatialNavigation]")
+  {
+    SpatialNavigationFixture fixture {
+      u8"<style>button{width:20px;height:20px;padding:0;border:0;display:inline-block}</style>"
+      u8"<div id=across style='width:120px;overflow:auto;white-space:nowrap'><button id=a>a</button>"
+      u8"<span style='padding-left:300px'></span></div>"
+      u8"<div id=down style='width:120px;height:60px;overflow:auto'><button id=b>b</button>"
+      u8"<div style=height:300px></div></div>"};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto areOffScreen = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      std::string found;
+      for (auto position : {0, 10, 19, 21, 80})
+      {
+        (void)fixture.Document->UpdateLayout();
+        fixture.ById(u8"across").SetScrollLeft(position);
+        fixture.ById(u8"down").SetScrollTop(position);
+        (void)fixture.Document->UpdateLayout();
+        found += std::format("{}{} ", HasOffscreenRect(fixture.ById(u8"a")) ? "off" : "on",
+                             HasOffscreenRect(fixture.ById(u8"b")) ? "off" : "on");
+      }
+      return found;
+    };
+    CHECK(areOffScreen(true) == "onon onon onon offoff offoff ");
+    CHECK(areOffScreen(false) == "onon onon onon offoff offoff ");
   }
 }

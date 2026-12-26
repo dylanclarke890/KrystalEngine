@@ -295,6 +295,11 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ## Input and events
 
+### Bugs
+
+- In the render tree, dragging something near the edges of a scroll container scrolls it from the wrong places once the page is scrolled: `RenderBox::CalculateAutoscrollDirection` adds the page's scroll position to the box's before `ContentsToWindow` takes it off again. The box layout's (`EdgeDirection` in `AutoscrollController.cpp`) doesn't.
+- In the render tree, spatial navigation gets boxes that scroll from right to left the wrong way round: it takes a press of Right as a scroll when there's nowhere to go, and doesn't scroll them with Left. The box layout does.
+
 ### Missing
 
 - Context menus are not built: only the `contextmenu` event is dispatched, and there is no keyboard (menu key) route to it (`sendContextMenuEventForKey`).

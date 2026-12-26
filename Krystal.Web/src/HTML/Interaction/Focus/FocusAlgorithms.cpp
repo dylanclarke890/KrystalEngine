@@ -1272,7 +1272,7 @@ namespace krys::web::html
     void UpdateFocusCandidateIfNeeded(html::FocusDirection direction, const FocusCandidate &current,
                                       FocusCandidate &candidate, FocusCandidate &closest) noexcept
     {
-      krys_debug_assert(candidate.VisibleNode->Renderer());
+      krys_debug_assert(RenderedStyleOf(*candidate.VisibleNode));
 
       // Ignore off screen child nodes of containers that do not scroll (overflow:hidden)
       if (candidate.IsOffscreen && !CanBeScrolledIntoView(direction, candidate))

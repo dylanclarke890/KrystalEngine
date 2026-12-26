@@ -27,13 +27,19 @@
  */
 
 #include "Krystal.Web/Input/SpatialNavigation/SpatialNavigation.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
@@ -288,12 +294,25 @@ namespace krys::web
       }
     }
 
+    /// @brief What scrolls @p container's box in its box layout, or null if nothing does.
+    KRYS_NODISCARD ElementScroller *ScrollerOf(const ContainerNode &container) noexcept
+    {
+      const auto *element = DynamicDowncast<Element>(container);
+      auto *view = container.NodeDocument().View();
+      return element && view ? view->ScrollerOf(const_cast<Element &>(*element)) : nullptr;
+    }
+
     bool IsScrollableNode(const ContainerNode &container) noexcept
     {
       krys_debug_assert(!Is<web::Document>(container));
       if (!container.HasChildNodes())
       {
         return false;
+      }
+      if (painting::PlacementOf(container))
+      {
+        const auto *scroller = ScrollerOf(container);
+        return scroller && scroller->CanAutoscroll();
       }
       if (auto *renderBox = DynamicDowncast<RenderBox>(container.Renderer()))
       {
@@ -379,7 +398,7 @@ namespace krys::web
     if (auto *area = DynamicDowncast<HTMLAreaElement>(element))
     {
       auto image = area->ImageElement();
-      if (!image || !image->Renderer())
+      if (!image || !RenderedStyleOf(*image))
       {
         return;
       }
@@ -389,7 +408,7 @@ namespace krys::web
     }
     else
     {
-      if (!element->Renderer())
+      if (!RenderedStyleOf(*element))
       {
         return;
       }
@@ -443,6 +462,22 @@ namespace krys::web
       default: break;
     }
 
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      // What the scroll containers it's in clip isn't on the screen.
+      auto viewport = RectF(containerViewportRect);
+      viewport.MoveBy(-PointF(frameView->GetScrollPosition()));
+      return std::ranges::none_of(placement->FragmentsOf(node),
+                                  [&](const painting::PlacedFragment &placed)
+                                  {
+                                    auto shown = placement->ClippedRectOf(
+                                      placed, placed.Rect, nullptr,
+                                      [](const painting::FragmentOverflowClip &clip)
+                                      { return RectF(painting::FragmentOverflowClipRect(clip)); });
+                                    return shown && !shown->IsEmpty() && viewport.Intersects(*shown);
+                                  });
+    }
+
     auto *render = node.Renderer();
     if (!render)
     {
@@ -491,6 +526,26 @@ namespace krys::web
     if (!CanScrollInDirection(container, direction))
     {
       return false;
+    }
+
+    if (auto *scroller = ScrollerOf(container))
+    {
+      // By a line, or as much of one as is left.
+      auto step = Scrollbar::PixelsPerLineStep();
+      auto position = scroller->GetScrollPosition();
+      auto wanted = position;
+      switch (direction)
+      {
+        case html::FocusDirection::Left:  wanted.SetX(position.X() - step); break;
+        case html::FocusDirection::Right: wanted.SetX(position.X() + step); break;
+        case html::FocusDirection::Up:    wanted.SetY(position.Y() - step); break;
+        case html::FocusDirection::Down:  wanted.SetY(position.Y() + step); break;
+        default:                          krys_debug_assert(false); return false;
+      }
+      wanted =
+        wanted.ConstrainedBetween(scroller->MinimumScrollPosition(), scroller->MaximumScrollPosition());
+      (void)scroller->PanBy(wanted - position);
+      return true;
     }
 
     if (auto *renderBox = container.GetRenderBox())
@@ -560,6 +615,24 @@ namespace krys::web
       return false;
     }
 
+    if (const auto *scroller = ScrollerOf(container))
+    {
+      const auto &style = *RenderedStyleOf(container);
+      auto position = scroller->GetScrollPosition();
+      auto minimum = scroller->MinimumScrollPosition();
+      auto maximum = scroller->MaximumScrollPosition();
+      auto scrollsX = style.OverflowX() != css::computed::Overflow::Hidden;
+      auto scrollsY = style.OverflowY() != css::computed::Overflow::Hidden;
+      switch (direction)
+      {
+        case html::FocusDirection::Left:  return scrollsX && position.X() > minimum.X();
+        case html::FocusDirection::Up:    return scrollsY && position.Y() > minimum.Y();
+        case html::FocusDirection::Right: return scrollsX && position.X() < maximum.X();
+        case html::FocusDirection::Down:  return scrollsY && position.Y() < maximum.Y();
+        default:                          krys_debug_assert(false); return false;
+      }
+    }
+
     if (auto *renderBox = container.GetRenderBox())
     {
       switch (direction)
@@ -620,7 +693,7 @@ namespace krys::web
 
   LayoutRect NodeRectInAbsoluteCoordinates(const ContainerNode &containerNode, bool ignoreBorder) noexcept
   {
-    krys_debug_assert(containerNode.Renderer()
+    krys_debug_assert(RenderedStyleOf(containerNode)
                       && !containerNode.NodeDocument().View()->LayoutContext().NeedsLayout());
 
     if (auto *document = DynamicDowncast<web::Document>(containerNode))
@@ -628,14 +701,14 @@ namespace krys::web
       return FrameRectInAbsoluteCoordinates(document->Frame());
     }
 
-    if (auto *renderer = containerNode.Renderer())
+    if (const auto *renderedStyle = RenderedStyleOf(containerNode))
     {
-      LayoutRect rect(renderer->AbsoluteBoundingBoxRect());
+      LayoutRect rect(EnclosingRectI(RenderedBoundsInDocument(containerNode)));
       // For authors that use border instead of outline in their CSS, we compensate by ignoring the border
       // when calculating the rect of the focused element.
       if (ignoreBorder)
       {
-        const auto &style = renderer->Style();
+        const auto &style = *renderedStyle;
         auto left = css::ToUsed<LayoutUnit>(style.BorderLeftWidth(), style.UsedZoomForLength());
         auto top = css::ToUsed<LayoutUnit>(style.BorderTopWidth(), style.UsedZoomForLength());
         auto right = css::ToUsed<LayoutUnit>(style.BorderRightWidth(), style.UsedZoomForLength());
@@ -658,7 +731,9 @@ namespace krys::web
       return false;
     }
 
-    if (!firstCandidate.VisibleNode->Renderer() || !secondCandidate.VisibleNode->Renderer())
+    const auto &firstNode = *firstCandidate.VisibleNode;
+    const auto &secondNode = *secondCandidate.VisibleNode;
+    if (!RenderedStyleOf(firstNode) || !RenderedStyleOf(secondNode))
     {
       return false;
     }
@@ -674,14 +749,21 @@ namespace krys::web
       return false;
     }
 
-    if (!firstCandidate.VisibleNode->Renderer()->IsRenderInline()
-        || !secondCandidate.VisibleNode->Renderer()->IsRenderInline())
+    auto isInlineBox = [](const Node &node)
+    {
+      if (const auto *placement = painting::PlacementOf(node))
+      {
+        const auto *box = placement->Tree().BoxOf(node);
+        return box && box->IsInlineBox();
+      }
+      return node.Renderer()->IsRenderInline();
+    };
+    if (!isInlineBox(firstNode) || !isInlineBox(secondNode))
     {
       return false;
     }
 
-    if (firstCandidate.VisibleNode->Renderer()->ContainingBlock()
-        != secondCandidate.VisibleNode->Renderer()->ContainingBlock())
+    if (RenderedContainingBlockOf(firstNode) != RenderedContainingBlockOf(secondNode))
     {
       return false;
     }
@@ -786,7 +868,8 @@ namespace krys::web
     for (ContainerNode *parentNode = candidate.VisibleNode->ParentNode(); parentNode;
          parentNode = parentNode->ParentNode())
     {
-      if (!parentNode->Renderer())
+      const auto *parentStyle = RenderedStyleOf(*parentNode);
+      if (!parentStyle)
       {
         continue;
       }
@@ -794,9 +877,9 @@ namespace krys::web
       if (!candidateRect.Intersects(parentRect))
       {
         if (((direction == html::FocusDirection::Left || direction == html::FocusDirection::Right)
-             && parentNode->Renderer()->Style().OverflowX() == css::computed::Overflow::Hidden)
+             && parentStyle->OverflowX() == css::computed::Overflow::Hidden)
             || ((direction == html::FocusDirection::Up || direction == html::FocusDirection::Down)
-                && parentNode->Renderer()->Style().OverflowY() == css::computed::Overflow::Hidden))
+                && parentStyle->OverflowY() == css::computed::Overflow::Hidden))
         {
           return false;
         }
@@ -842,8 +925,7 @@ namespace krys::web
     krys_debug_assert(area->ImageElement());
     // Area elements tend to overlap more than other focusable elements. We flatten the rect of the area
     // elements to minimize the effect of overlapping areas.
-    LayoutRect rect =
-      VirtualRectForDirection(direction, area->ComputeRect(area->ImageElement()->Renderer()), 1);
+    LayoutRect rect = VirtualRectForDirection(direction, area->RectInDocument(), 1);
     return rect;
   }
 }

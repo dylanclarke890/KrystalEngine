@@ -24,6 +24,7 @@
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include <format>
+#include <sstream>
 #include <string>
 #include <utility>
 
@@ -1026,13 +1027,16 @@ namespace krys::web::tests
       auto bounds = box.GetBoundingClientRect();
       auto isOnLeft = style.contains(u8"rtl");
       auto inset = box.ClientLeft() + 4;
-      auto x = isOnLeft ? bounds->Left() + inset : bounds->Right() - inset;
-      auto y = bounds->Bottom() - inset;
+      // (An element's bounds are in its own zoom.)
+      auto zoom = style.contains(u8"zoom") ? 1.5 : 1.;
+      auto x = zoom * (isOnLeft ? bounds->Left() + inset : bounds->Right() - inset);
+      auto y = zoom * (bounds->Bottom() - inset);
       auto found = std::format("{}", static_cast<int32>(fixture.CursorAt(x, y)));
       (void)fixture.Press(x, y);
       for (auto [dx, dy] : {std::pair {10, 5}, std::pair {25, 12}, std::pair {-70, -60}, std::pair {8, 9}})
       {
-        (void)fixture.Move(x + dx, y + dy);
+        (void)fixture.Handler().MouseMoved(
+          MouseFixture::Event(PlatformEvent::Type::MouseMoved, x + dx, y + dy, MouseButton::Left));
         (void)fixture.Document->UpdateLayout();
         found += std::format(" | {} {}", box.OffsetWidth(), box.OffsetHeight());
       }
@@ -1044,5 +1048,13 @@ namespace krys::web::tests
     };
     auto expected = drag(false);
     CHECK(drag(true) == expected);
+    // Each move changed its size, unless it can't be resized.
+    auto sizes = HashSet<std::string> {};
+    auto stream = std::istringstream(expected);
+    for (std::string size; std::getline(stream, size, '|');)
+    {
+      sizes.insert(size);
+    }
+    CHECK((sizes.size() > 3) == !(style.contains(u8"none") || style.contains(u8"visible")));
   }
 }
