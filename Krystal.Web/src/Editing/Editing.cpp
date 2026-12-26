@@ -44,6 +44,7 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
 #include "Krystal.Web/Editing/PositionIterator.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
@@ -410,12 +411,12 @@ namespace krys::web
   // Whether or not content before and after this node will collapse onto the same line as it.
   bool IsBlock(const Node &node) noexcept
   {
-    return node.Renderer() && !node.Renderer()->IsInline();
+    return RenderedStyleOf(node) && !IsRenderedInline(node);
   }
 
   bool IsInline(const Node &node) noexcept
   {
-    return node.Renderer() && node.Renderer()->IsInline();
+    return IsRenderedInline(node);
   }
 
   // FIXME: Deploy this in all of the places where enclosingBlockFlow/enclosingBlockFlowOrTableElement are
@@ -495,10 +496,7 @@ namespace krys::web
 
   bool IsTableStructureNode(const Node &node) noexcept
   {
-    auto *renderer = node.Renderer();
-    return renderer
-           && (renderer->IsRenderTableCell() || renderer->IsRenderTableRow()
-               || renderer->IsRenderTableSection() || renderer->IsRenderTableCol());
+    return IsRenderedAsTablePart(node);
   }
 
   RefPtr<Element> IsFirstPositionAfterTable(const VisiblePosition &position) noexcept
@@ -509,8 +507,7 @@ namespace krys::web
     {
       return nullptr;
     }
-    auto *renderer = node->Renderer();
-    if (!renderer || !renderer->IsRenderTable() || !upstream.AtLastEditingPositionForNode())
+    if (!IsRenderedAsTable(*node) || !upstream.AtLastEditingPositionForNode())
     {
       return nullptr;
     }
@@ -525,8 +522,7 @@ namespace krys::web
     {
       return nullptr;
     }
-    auto *renderer = node->Renderer();
-    if (!renderer || !renderer->IsRenderTable() || !downstream.AtFirstEditingPositionForNode())
+    if (!IsRenderedAsTable(*node) || !downstream.AtFirstEditingPositionForNode())
     {
       return nullptr;
     }
@@ -747,23 +743,15 @@ namespace krys::web
   // FIXME: Do not require renderer, so that this can be used within fragments.
   bool IsRenderedTable(const Node *node) noexcept
   {
-    auto *element = DynamicDowncast<HTMLElement>(node);
-    if (!element)
-    {
-      return false;
-    }
-    auto *renderer = element->Renderer();
-    return renderer && renderer->IsRenderTable();
+    const auto *element = DynamicDowncast<HTMLElement>(node);
+    return element && IsRenderedAsTable(*element);
   }
 
   bool IsTableCell(const Node &node) noexcept
   {
-    auto *renderer = node.Renderer();
-    if (!renderer)
-    {
-      return IsHTMLElementOfType(&node, TagName::td) || IsHTMLElementOfType(&node, TagName::th);
-    }
-    return renderer->IsRenderTableCell();
+    return RenderedStyleOf(node)
+             ? IsRenderedAsTableCell(node)
+             : IsHTMLElementOfType(&node, TagName::td) || IsHTMLElementOfType(&node, TagName::th);
   }
 
   bool IsEmptyTableCell(const Node *node) noexcept
@@ -860,12 +848,9 @@ namespace krys::web
 
   int32 CaretMinOffset(const Node &node) noexcept
   {
-    auto *renderer = node.Renderer();
-    krys_debug_assert(!Is<CharacterData>(node) || !renderer || renderer->IsRenderText());
-
-    if (renderer && renderer->IsRenderText())
+    if (const auto *text = DynamicDowncast<Text>(node))
     {
-      return renderer->CaretMinOffset();
+      return static_cast<int32>(FirstRenderedOffset(*text));
     }
 
     if (IsHTMLElementOfType(&node, TagName::picture))
@@ -887,12 +872,9 @@ namespace krys::web
   int32 CaretMaxOffset(const Node &node) noexcept
   {
     // For rendered text nodes, return the last position that a caret could occupy.
-    if (auto *text = DynamicDowncast<Text>(node))
+    if (const auto *text = DynamicDowncast<Text>(node); text && RenderedStyleOf(*text))
     {
-      if (auto *renderer = text->Renderer())
-      {
-        return renderer->CaretMaxOffset();
-      }
+      return static_cast<int32>(LastRenderedOffset(*text));
     }
     return LastOffsetForEditing(node);
   }
@@ -914,13 +896,9 @@ namespace krys::web
       return true;
     }
 
-    if (!position.AnchorNode()->Renderer())
-    {
-      return false;
-    }
-
     auto *textNode = DynamicDowncast<Text>(*position.AnchorNode());
-    if (!textNode || !css::computed::PreservesNewlines(textNode->Renderer()->Style().WhiteSpaceCollapse()))
+    const auto *style = textNode ? RenderedStyleOf(*textNode) : nullptr;
+    if (!style || !css::computed::PreservesNewlines(style->WhiteSpaceCollapse()))
     {
       return false;
     }
@@ -1068,9 +1046,9 @@ namespace krys::web
     {
       return false;
     }
-    auto *renderer = node->Renderer();
-    return renderer && !renderer->IsInline()
-           && (renderer->IsRenderTable() || renderer->IsRenderImage() || renderer->IsHR());
+    return RenderedStyleOf(*node) && !IsRenderedInline(*node)
+           && (IsRenderedAsTable(*node) || IsRenderedAsImage(*node)
+               || IsHTMLElementOfType(node, TagName::hr));
   }
 
   namespace
@@ -1079,12 +1057,7 @@ namespace krys::web
     KRYS_NODISCARD Element *ElementIfBlockFlow(Node &node) noexcept
     {
       auto *element = DynamicDowncast<Element>(node);
-      if (!element)
-      {
-        return nullptr;
-      }
-      auto *renderer = element->Renderer();
-      return renderer && renderer->IsRenderBlockFlow() ? element : nullptr;
+      return element && IsRenderedAsBlockContainer(*element) ? element : nullptr;
     }
   }
 

@@ -1,9 +1,14 @@
 ﻿#include "Krystal.Web/Editing/TextIterator.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include <format>
 #include <string>
 
 namespace krys::web::tests
@@ -27,6 +32,89 @@ namespace krys::web::tests
         return std::string(text.begin(), text.end());
       }
     };
+  }
+
+  namespace
+  {
+    /// @brief Each piece of text @p TIterator gives for the page, and the range it's from.
+    template <typename TIterator, typename... TArgs>
+    KRYS_NODISCARD std::string PiecesOfPage(Document &document, TArgs... args) noexcept
+    {
+      (void)document.UpdateLayout();
+      auto describe = [](const dom::BoundaryPoint &point)
+      {
+        auto name = point.Container->NodeName();
+        return std::format("{}:{}", std::string(name.begin(), name.end()), point.Offset);
+      };
+      auto pieces = std::string {};
+      for (TIterator it(dom::CreateRangeSelectingNodeContents(*document.Body()), args...); !it.AtEnd();
+           it.Advance())
+      {
+        auto range = it.Range();
+        pieces += std::format("[{}] {}-{}\n", std::string(it.Text().begin(), it.Text().end()),
+                              describe(range.Start), describe(range.End));
+      }
+      return pieces;
+    }
+  }
+
+  TEST_CASE("TextIterator: text is the same from the box layout", "[Editing][TextIterator]")
+  {
+    auto page = GENERATE(
+      as<utf8_string> {},
+      // White space, collapsed and kept.
+      u8"<div style='width:60px'>Some  text that\twraps, <b> bold <i>text </i></b> and\n more </div> <p> x "
+      u8"</p>",
+      u8"<pre>a  b\n\nc\n</pre><div style='white-space:pre-line'>one \n\n two </div><pre>\n\n</pre>",
+      u8"<div style='white-space:pre-wrap;width:40px'>one  two three </div>a <pre>b</pre> c",
+      // Blocks, and the margins between them.
+      u8"<h1>one</h1><p>two</p><p style='margin:0'>three</p><div><p>four</p></div><ul><li>five<li>six</ul>",
+      u8"a<div></div><div>b</div><div style='float:left'>c</div><div style='position:absolute'>d</div>e<hr>f",
+      u8"<div style='display:flex'><div>one</div><div>two</div></div><div style='display:grid'><p>three</p>"
+      u8"</div><div style='display:contents'>four</div><div style='display:inline-block'>five</div>",
+      // Tables.
+      u8"<table><caption>cap</caption><thead><tr><th>a<th>b</thead><tr><td>c<td "
+      u8"rowspan=2>d<tr><td>e</table>f",
+      u8"x<table style='display:inline-table'><tr><td>a<td>b</table>y",
+      // What isn't shown.
+      u8"a <span style='visibility:hidden'>b <i style='visibility:visible'>c</i></span> d<i hidden>e</i>",
+      u8"<div style='overflow:hidden;height:0'>a<p style='position:absolute'>b</p></div>c"
+      u8"<div style='content-visibility:hidden'>d<b>e</b></div>f<span style='user-select:none'>g</span>",
+      // Text that isn't as it is in the document.
+      u8"<style>p::first-letter{font-size:30px}</style><p>First letter</p><p> 'Quoted' text</p>",
+      u8"<p style='text-transform:capitalize'>one two</p><q>quoted</q><p style='text-transform:uppercase'>a "
+      u8"b",
+      // Elements that stand for themselves.
+      u8"a<img alt=pic width=9 height=9>b<input value=text><button>c</button><textarea>d\n</textarea>e<br>f"
+      u8"<select><option>g</select><progress></progress><span role=img>h</span>",
+      u8"<p dir=rtl>\u05D0\u05D1 one \u05D2</p><p>one \u05D0\u05D1 two</p>e\u0301<svg><text y=9>s "
+      u8"t</text></svg>");
+    PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body{font:16px/20px 'Liberation Sans'}</style>" + page, {400, 300});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    INFO(std::string(page.begin(), page.end()));
+
+    for (auto behaviors :
+         {TextIteratorBehaviors {}, TextIteratorBehaviors {TextIteratorBehavior::EmitsOriginalText},
+          TextIteratorBehaviors {TextIteratorBehavior::IgnoresStyleVisibility},
+          TextIteratorBehaviors {TextIteratorBehavior::IgnoresUserSelectNone,
+                                 TextIteratorBehavior::BehavesAsIfNodesFollowing},
+          TextIteratorBehaviors {TextIteratorBehavior::EntersTextControls,
+                                 TextIteratorBehavior::EmitsImageAltText,
+                                 TextIteratorBehavior::EntersSkippedContentRelevantToUser},
+          TextIteratorBehaviors {TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions}})
+    {
+      settings.UsesBoxLayout = false;
+      auto expected = PiecesOfPage<TextIterator>(document, behaviors);
+      settings.UsesBoxLayout = true;
+      CHECK(PiecesOfPage<TextIterator>(document, behaviors) == expected);
+    }
+    settings.UsesBoxLayout = false;
+    auto expected = PiecesOfPage<SimplifiedBackwardsTextIterator>(document);
+    settings.UsesBoxLayout = true;
+    CHECK(PiecesOfPage<SimplifiedBackwardsTextIterator>(document) == expected);
   }
 
   TEST_CASE("TextIterator: plain text", "[Editing][TextIterator]")

@@ -38,6 +38,7 @@ namespace krys::web::layout
     UniquePtr<InitialContainingBlock> _root;
     HashMap<const Box *, Ref<Node>> _nodes;
     HashMap<const Node *, const Box *> _boxes;
+    HashMap<const Node *, List<const Box *>> _textBoxes;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -71,6 +72,9 @@ namespace krys::web::layout
     /// @brief The box @p node generates, the outermost if there are several (but not a list marker), or for a
     /// text node, one of its text boxes. It's null if it generates none.
     KRYS_NODISCARD const Box *BoxOf(const Node &node) const noexcept;
+
+    /// @brief The text boxes @p text generates, in order: a first letter's is apart from the rest's.
+    KRYS_NODISCARD Span<const Box *const> TextBoxesOf(const web::Text &text) const noexcept;
 
     /// @brief The element that generated @p box, or null if no element did. A list marker's is its list
     /// item.

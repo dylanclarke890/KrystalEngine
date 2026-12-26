@@ -2,10 +2,14 @@
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
@@ -17,6 +21,10 @@
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
+#include "Krystal.Web/Rendering/RenderTextFragment.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
+#include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -178,6 +186,295 @@ namespace krys::web
     }
     const auto *renderer = DynamicDowncast<RenderBox>(node.Renderer());
     return renderer && inline_iterator::BoxFor(*renderer);
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD bool IsTable(const layout::Box &box) noexcept
+    {
+      return box.Style().Display() == css::computed::Display::Table || box.IsInlineTableBox();
+    }
+
+    /// @brief Whether @p isBox says so of the box @p node is rendered as, if the box layout's in use, or else
+    /// @p isRenderer of its renderer.
+    template <typename TIsBox, typename TIsRenderer>
+    KRYS_NODISCARD bool IsRenderedAs(const Node &node, TIsBox &&isBox, TIsRenderer &&isRenderer) noexcept
+    {
+      if (const auto *placement = painting::PlacementOf(node))
+      {
+        const auto *box = BoxOf(*placement, node);
+        return box && isBox(*box);
+      }
+      const auto *renderer = node.Renderer();
+      return renderer && isRenderer(static_cast<const RenderObject &>(*renderer));
+    }
+
+    KRYS_NODISCARD LayoutUnit MarginAfter(const layout::BoxFragment &fragment) noexcept
+    {
+      const auto &box = *fragment.GeneratingBox;
+      auto margin = fragment.Margin.After(box.Style().GetWritingMode());
+      // Its last child's goes past its end unless something's between them.
+      auto isHorizontal = box.Style().GetWritingMode().IsHorizontal();
+      auto touches = isHorizontal ? fragment.ContentBoxRect.MaxY() == fragment.BorderBoxRect.Height()
+                                  : fragment.ContentBoxRect.MaxX() == fragment.BorderBoxRect.Width();
+      if (!touches || !fragment.Lines.empty() || !box.IsBlockContainer() || !box.IsOverflowVisible())
+      {
+        return margin;
+      }
+      auto last = std::ranges::find_if(fragment.Children.rbegin(), fragment.Children.rend(),
+                                       [](const auto &child) { return child.GeneratingBox->IsInFlow(); });
+      return last == fragment.Children.rend() ? margin : std::max(margin, MarginAfter(*last));
+    }
+  }
+
+  bool IsRenderedAsTable(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return IsTable(box); },
+      [](const RenderObject &renderer) { return renderer.IsRenderTable(); });
+  }
+
+  bool IsRenderedAsTableCell(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.IsTableCell(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderTableCell(); });
+  }
+
+  bool IsRenderedAsTablePart(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.IsInternalTableBox(); },
+      [](const RenderObject &renderer)
+      {
+        return renderer.IsRenderTableCell() || renderer.IsRenderTableRow() || renderer.IsRenderTableSection()
+               || renderer.IsRenderTableCol();
+      });
+  }
+
+  bool IsRenderedAsBlockTableRow(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node,
+      [](const layout::Box &box)
+      {
+        const auto *table = &box;
+        while (!IsTable(*table) && !Is<layout::InitialContainingBlock>(*table))
+        {
+          table = &table->Parent();
+        }
+        return box.IsTableRow() && !table->IsInlineLevelBox();
+      },
+      [](const RenderObject &renderer)
+      {
+        const auto *row = DynamicDowncast<RenderTableRow>(renderer);
+        return row && row->Table() && !row->Table()->IsInline();
+      });
+  }
+
+  bool HasTableCellBefore(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      const auto *cell = BoxOf(*placement, node);
+      if (!cell || !cell->IsTableCell())
+      {
+        return false;
+      }
+      auto hasBefore = [](const layout::Box &box, auto &&isOne)
+      {
+        for (const auto *other = box.PreviousSibling(); other; other = other->PreviousSibling())
+        {
+          if (isOne(*other))
+          {
+            return true;
+          }
+        }
+        return false;
+      };
+      auto isCell = [](const layout::Box &box)
+      {
+        return box.IsTableCell();
+      };
+      auto isRow = [](const layout::Box &box)
+      {
+        return box.IsTableRow();
+      };
+      auto hasRow = [&](const layout::Box &box)
+      {
+        const auto *group = DynamicDowncast<layout::ElementBox>(box);
+        const auto *last = group ? group->LastChild() : nullptr;
+        return last && (isRow(*last) || hasBefore(*last, isRow));
+      };
+      // There's one above it if there's a row above its own.
+      const auto &row = cell->Parent();
+      return hasBefore(*cell, isCell) || hasBefore(row, isRow) || hasBefore(row.Parent(), hasRow);
+    }
+    const auto *cell = DynamicDowncast<RenderTableCell>(node.Renderer());
+    const auto *table = cell ? cell->Table() : nullptr;
+    return table && (table->CellBefore(cell) || table->CellAbove(cell));
+  }
+
+  bool IsRenderedAsImage(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.IsImage(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderImage(); });
+  }
+
+  bool IsRenderedAsBlockContainer(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box)
+      { return box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderBlockFlow(); });
+  }
+
+  bool IsRenderedAsBlockInFlow(const Node &node) noexcept
+  {
+    return !IsRenderedInline(node)
+           && IsRenderedAs(
+             node,
+             [](const layout::Box &box)
+             {
+               return (box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext()
+                       || box.IsGridLanesBox() || IsTable(box))
+                      && !box.IsFloatingOrOutOfFlowPositioned() && !box.IsBodyBox();
+             },
+             [](const RenderObject &renderer)
+             {
+               return Is<RenderBlock>(renderer) && !renderer.IsFloatingOrOutOfFlowPositioned()
+                      && !renderer.IsBody();
+             });
+  }
+
+  bool IsRenderedOutOfFlow(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.IsOutOfFlowPositioned(); },
+      [](const RenderObject &renderer)
+      { return !renderer.IsRenderTextOrLineBreak() && renderer.IsOutOfFlowPositioned(); });
+  }
+
+  bool ClipsAllContent(const Node &node, bool byBorderBox) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      const auto *box = BoxOf(*placement, node);
+      return box && !box->IsInlineBox() && !box->IsOverflowVisible()
+             && std::ranges::all_of(placement->FragmentsOf(node),
+                                    [&](const painting::PlacedFragment &placed)
+                                    {
+                                      return placed.IsBox()
+                                             && (byBorderBox ? placed.Fragment->BorderBoxRect
+                                                             : placed.Fragment->ContentBoxRect)
+                                                  .IsEmpty();
+                                    });
+    }
+    const auto *renderer = DynamicDowncast<RenderBox>(node.Renderer());
+    return renderer && renderer->HasNonVisibleOverflow()
+           && (byBorderBox ? renderer->Size() : renderer->ContentBoxSize()).IsEmpty();
+  }
+
+  bool SkipsRenderedContent(const Node &node) noexcept
+  {
+    if (painting::PlacementOf(node))
+    {
+      const auto *element = DynamicDowncast<Element>(node);
+      const auto *style = element ? RenderedStyleOf(node) : nullptr;
+      return style && css::used::IsSkippedContentRoot(*style, *element);
+    }
+    const auto *renderer = DynamicDowncast<RenderBox>(node.Renderer());
+    return renderer && IsSkippedContentRoot(*renderer);
+  }
+
+  bool IsSkippedInRendering(const Node &node) noexcept
+  {
+    if (painting::PlacementOf(node))
+    {
+      for (const auto *ancestor = node.ParentElementInComposedTree(); ancestor;
+           ancestor = ancestor->ParentElementInComposedTree())
+      {
+        if (SkipsRenderedContent(*ancestor))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+    return node.Renderer() && node.Renderer()->IsSkippedContent();
+  }
+
+  LayoutUnit RenderedMarginAfter(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      auto fragments = placement->FragmentsOf(node);
+      return fragments.empty() || !fragments.back().IsBox() ? 0_lu : MarginAfter(*fragments.back().Fragment);
+    }
+    const auto *renderer = DynamicDowncast<RenderBox>(node.Renderer());
+    return renderer ? renderer->CollapsedMarginAfter() : 0_lu;
+  }
+
+  RenderedText RenderedTextOf(const Text &text, RenderedTextForm form) noexcept
+  {
+    auto rendered = RenderedText {};
+    if (const auto *placement = painting::PlacementOf(text))
+    {
+      const auto &tree = placement->Tree();
+      for (const auto *box : tree.TextBoxesOf(text))
+      {
+        rendered.Characters += Downcast<layout::InlineTextBox>(*box).Content();
+      }
+      if (form == RenderedTextForm::Original || rendered.Characters.size() != text.Length())
+      {
+        // FIXME: Where `text-transform` changes how long it is, what shows is what's in the document.
+        rendered.Characters = utf8_string(utf8_stringview(text.Data()));
+      }
+      for (const auto &run : placement->TextRunsOf(text))
+      {
+        auto isVisible =
+          !run.Placed->Item || run.Placed->Item->Style().Visibility() == css::computed::Visibility::Visible;
+        rendered.Runs.push_back({run.Start, run.End, isVisible});
+      }
+      return rendered;
+    }
+    auto add = [&](const RenderText &renderer, uint32 offset)
+    {
+      rendered.Characters += form == RenderedTextForm::Original ? renderer.OriginalText()
+                             : form == RenderedTextForm::WithBackslashes
+                               ? renderer.TextWithoutConvertingBackslashToYenSymbol()
+                               : renderer.Text();
+      auto isVisible = renderer.Style().Visibility() == css::computed::Visibility::Visible;
+      for (auto [box, orderCache] = inline_iterator::FirstTextBoxInLogicalOrderFor(renderer); box;
+           box = inline_iterator::NextTextBoxInLogicalOrder(box, orderCache))
+      {
+        rendered.Runs.push_back({offset + box->Start(), offset + box->End(), isVisible});
+      }
+    };
+    const auto *renderer = RendererOf(text);
+    if (!renderer)
+    {
+      return rendered;
+    }
+    // A first letter's text is a renderer's of its own, and offsets into the rest leave it out.
+    const auto *fragment = DynamicDowncast<RenderTextFragment>(*renderer);
+    const auto *firstLetter = fragment ? fragment->FirstLetter() : nullptr;
+    for (const auto *child = firstLetter ? firstLetter->FirstChild() : nullptr; child;
+         child = child->NextSibling())
+    {
+      if (const auto *letter = DynamicDowncast<RenderText>(*child))
+      {
+        add(*letter, 0);
+        break;
+      }
+    }
+    if (form == RenderedTextForm::Original && fragment)
+    {
+      rendered.Characters = utf8_string(utf8_stringview(text.Data()).substr(0, fragment->Start()));
+    }
+    add(*renderer, fragment ? static_cast<uint32>(fragment->Start()) : 0);
+    return rendered;
   }
 
   text::TextDirection RenderedDirectionAt(const Node &node) noexcept

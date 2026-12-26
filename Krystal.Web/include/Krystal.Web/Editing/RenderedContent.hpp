@@ -1,8 +1,11 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Text/TextDirection.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web
 {
@@ -44,8 +47,79 @@ namespace krys::web
   /// @brief Whether @p node is on a line: text, a line break or an atomic inline-level box.
   KRYS_NODISCARD bool IsOnLine(const Node &node) noexcept;
 
+  /// @brief Whether @p node is rendered as a table, a cell of one, or any of what a table's made of: a cell,
+  /// a row, a row group or a column.
+  KRYS_NODISCARD bool IsRenderedAsTable(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedAsTableCell(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedAsTablePart(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as a row of a block-level table.
+  KRYS_NODISCARD bool IsRenderedAsBlockTableRow(const Node &node) noexcept;
+
+  /// @brief Whether @p node, a table cell, has another before it in its row or above it.
+  KRYS_NODISCARD bool HasTableCellBefore(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedAsImage(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as a block container that isn't a flex or grid container.
+  KRYS_NODISCARD bool IsRenderedAsBlockContainer(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered as a block-level box in flow that holds others, but not the body.
+  KRYS_NODISCARD bool IsRenderedAsBlockInFlow(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedOutOfFlow(const Node &node) noexcept;
+
+  /// @brief Whether @p node clips all of what's in it, as its content box is empty (or if @p byBorderBox, its
+  /// border box).
+  KRYS_NODISCARD bool ClipsAllContent(const Node &node, bool byBorderBox) noexcept;
+
+  /// @brief Whether `content-visibility` keeps what's in @p node from being rendered, or @p node itself.
+  /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
+  KRYS_NODISCARD bool SkipsRenderedContent(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsSkippedInRendering(const Node &node) noexcept;
+
+  /// @brief The margin after @p node's box, collapsed with those of what's in it.
+  KRYS_NODISCARD LayoutUnit RenderedMarginAfter(const Node &node) noexcept;
+
   /// @brief The direction of the block container @p node is in or is.
   KRYS_NODISCARD text::TextDirection RenderedDirectionAt(const Node &node) noexcept;
+
+  /// @brief A text node's text as it's rendered.
+  struct RenderedText
+  {
+    /// @brief Characters next to each other on a line, by offsets into the text.
+    struct Run
+    {
+      uint32 Start {0};
+      uint32 End {0};
+      bool IsVisible {true};
+    };
+
+    /// @brief All of it, once transformed, with what's collapsed too.
+    utf8_string Characters;
+
+    /// @brief What shows of it, in order.
+    List<Run> Runs;
+  };
+
+  enum class RenderedTextForm : uint8
+  {
+    /// @brief As it shows.
+    Shown,
+
+    /// @brief As it is in the document.
+    Original,
+
+    /// @brief As it shows, but with backslashes for the yen signs that show in place of them.
+    WithBackslashes,
+  };
+
+  /// @brief @p text, which is rendered, in @p form.
+  KRYS_NODISCARD RenderedText RenderedTextOf(const Text &text,
+                                             RenderedTextForm form = RenderedTextForm::Shown) noexcept;
 
   /// @brief Whether any of @p text shows, or keeps a line.
   KRYS_NODISCARD bool HasRenderedText(const Text &text) noexcept;

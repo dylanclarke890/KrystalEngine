@@ -2173,6 +2173,30 @@ namespace krys::web::layout
         item.UpdateStyle(krys::move(style), nullptr);
       }
 
+      /// @brief Deletes @p box, white space or an anonymous block of it that the tree leaves out, and
+      /// forgets it: another box may be made at its address.
+      void Drop(UniquePtr<Box> box) noexcept
+      {
+        const auto *element = DynamicDowncast<ElementBox>(*box);
+        for (const auto *child = element ? element->FirstChild() : nullptr; child;
+             child = child->NextSibling())
+        {
+          Nodes.erase(child);
+          UntransformedTexts.erase(child);
+        }
+        Nodes.erase(box.get());
+        UntransformedTexts.erase(box.get());
+      }
+
+      void DropAll(List<UniquePtr<Box>> &boxes) noexcept
+      {
+        for (auto &box : boxes)
+        {
+          Drop(krys::move(box));
+        }
+        boxes.clear();
+      }
+
       /// @brief Appends @p boxes to @p parentBox, each run of inline-level ones in an anonymous block, unless
       /// it's all white space, preserved or not (but in MathML, only if it collapses).
       void AppendBoxesWrappingInlineRuns(ElementBox &parentBox, List<UniquePtr<Box>> boxes) noexcept
@@ -2185,6 +2209,10 @@ namespace krys::web::layout
           if (anonymousBlock && anonymousBlockHasContent)
           {
             parentBox.AppendChild(krys::move(anonymousBlock));
+          }
+          else if (anonymousBlock)
+          {
+            Drop(krys::move(anonymousBlock));
           }
           anonymousBlock = nullptr;
           anonymousBlockHasContent = false;
@@ -2293,7 +2321,7 @@ namespace krys::web::layout
           if (TablePartOf(*box) != BoxTreeTablePart::None)
           {
             // White space between table parts is dropped.
-            whiteSpace.clear();
+            DropAll(whiteSpace);
             parts.push_back(krys::move(box));
             continue;
           }
@@ -2453,6 +2481,7 @@ namespace krys::web::layout
         {
           if (IsCollapsibleWhiteSpaceBox(*box))
           {
+            Drop(krys::move(box));
             continue;
           }
           if (auto part = TablePartOf(*box);
@@ -2488,6 +2517,7 @@ namespace krys::web::layout
         {
           if (IsCollapsibleWhiteSpaceBox(*box))
           {
+            Drop(krys::move(box));
             continue;
           }
           // Anything else, row groups too, goes in an anonymous row, as the render tree has it.
@@ -2510,7 +2540,7 @@ namespace krys::web::layout
         {
           if (std::ranges::all_of(run, [](const auto &box) { return IsCollapsibleWhiteSpaceBox(*box); }))
           {
-            run.clear();
+            DropAll(run);
             return;
           }
           auto cell = CreateAnonymousTableBox(row, css::computed::Display::TableCell);
@@ -2582,6 +2612,10 @@ namespace krys::web::layout
           if (anonymousBlock && anonymousBlockHasContent)
           {
             parentBox.AppendChild(krys::move(anonymousBlock));
+          }
+          else if (anonymousBlock)
+          {
+            Drop(krys::move(anonymousBlock));
           }
           anonymousBlock = nullptr;
           anonymousBlockHasContent = false;
@@ -2957,6 +2991,15 @@ namespace krys::web::layout
     AssignBoxTreeFirstLineStyles(tree, *tree._root, &untransformedTexts, previousCharacter);
     for (const auto &[box, node] : tree._nodes)
     {
+      if (Is<Text>(*node))
+      {
+        // A first letter's own box is its text's, with a text box in it.
+        const auto *textBox = box->IsInlineTextBox() ? box : Downcast<ElementBox>(*box).FirstChild();
+        if (textBox && textBox->IsInlineTextBox())
+        {
+          tree._textBoxes[node.get()].push_back(textBox);
+        }
+      }
       if (box->IsListMarkerBox() || box->IsInlineTextBox() != Is<Text>(*node))
       {
         continue;
@@ -2966,6 +3009,10 @@ namespace krys::web::layout
       {
         it->second = box;
       }
+    }
+    for (auto &[node, boxes] : tree._textBoxes)
+    {
+      std::ranges::sort(boxes, {}, [&](const Box *box) { return tree.TextOffset(*box); });
     }
     return tree;
   }
@@ -2979,6 +3026,12 @@ namespace krys::web::layout
   Document &BoxTree::GetDocument() const noexcept
   {
     return *_document;
+  }
+
+  Span<const Box *const> BoxTree::TextBoxesOf(const web::Text &text) const noexcept
+  {
+    auto it = _textBoxes.find(&text);
+    return it != _textBoxes.end() ? Span<const Box *const>(it->second) : Span<const Box *const> {};
   }
 
   const Box *BoxTree::BoxOf(const Node &node) const noexcept
