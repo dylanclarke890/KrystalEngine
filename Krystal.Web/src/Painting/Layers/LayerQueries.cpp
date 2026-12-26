@@ -36,6 +36,15 @@ namespace krys::web::painting
            || box.IsPaintContainmentBox() || style.WillChange().CanCreateStackingContext();
   }
 
+  bool IsBackdropRoot(const layout::Box &box) noexcept
+  {
+    const auto &style = box.Style();
+    return !style.Opacity().IsOpaque() || !style.Filter().IsNone() || !style.BackdropFilter().IsNone()
+           || !style.ClipPath().IsNone() || css::computed::HasMask(style)
+           || style.MixBlendMode() != css::computed::MixBlendMode::Normal
+           || style.WillChange().CanBeBackdropRoot();
+  }
+
   namespace
   {
     /// @brief Whether @p box is painted in its stacking context's z-order rather than with the flow it's in:

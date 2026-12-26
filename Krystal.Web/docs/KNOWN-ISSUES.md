@@ -208,7 +208,7 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 ### Missing
 
 - There's no software filter path: filters are applied by the host's accelerated backend, or by the graphics context for the ones it can draw. `filter: url()` to an external document is not supported (see *Images and resources*).
-- Backdrop filters are drawn only by the compositor: the flattened whole repaint (`View::Record`) doesn't draw them.
+- Backdrop filters are drawn only by the compositor and the new pipeline: the flattened whole repaint (`View::Record`) doesn't draw them. Neither draws ones that refer to SVG filters.
 - `ImageQualityController::ChooseInterpolationQuality` returns the style's quality or the default: there is no size- or scroll-dependent choice.
 - Text painting has no document markers (spelling, grammar), no IME composition painting, no dragged or transparent content and no glyph display list cache. There is no print-backgrounds setting, and font subpixel quantization is a FIXME.
 - Render theme parts left out or FIXMEs: `<input type=checkbox switch>`, devolvable widgets, the text area resize corner image, and the system's reduced motion and contrast settings.

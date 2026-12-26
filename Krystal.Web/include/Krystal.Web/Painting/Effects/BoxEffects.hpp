@@ -15,6 +15,14 @@
 
 namespace krys::web::painting
 {
+  /// @brief Paints what's behind @p fragment, whose border box is @p borderBox, through its
+  /// `backdrop-filter`, in its border box, if it has one: its backdrop root is painted again as far as it.
+  /// The backdrops of what's painted for that are left out.
+  /// @see https://drafts.csswg.org/filter-effects-2/#BackdropFilterProperty
+  void PaintFragmentBackdrop(GraphicsContext &context, const layout::BoxFragment &fragment,
+                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                             float deviceScaleFactor) noexcept;
+
   /// @brief The boxes a box's clip path can be in: its border box, and the others by their distance from
   /// it.
   struct FragmentClipReference

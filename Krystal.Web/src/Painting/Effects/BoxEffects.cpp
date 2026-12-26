@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
@@ -10,7 +11,9 @@
 #include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
@@ -97,6 +100,58 @@ namespace krys::web::painting
       context.ClipPath(shape->Path, shape->WindRule);
     }
     return nullptr;
+  }
+
+  void PaintFragmentBackdrop(GraphicsContext &context, const layout::BoxFragment &fragment,
+                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                             float deviceScaleFactor) noexcept
+  {
+    const auto &box = *fragment.GeneratingBox;
+    const auto &style = box.Style();
+    if (style.BackdropFilter().IsNone() || !scope.BackdropRoot || scope.BackdropStop)
+    {
+      return;
+    }
+    // FIXME: SVG filters.
+    auto filters = css::ToFilterFunctions(style.BackdropFilter(), style);
+    auto fromRoot = scope.ToBackdropRoot.Inverse();
+    if (!filters || filters->empty() || !fromRoot || borderBox.IsEmpty())
+    {
+      return;
+    }
+    auto rect = RoundedRect(SnapRectToDevicePixels(borderBox, deviceScaleFactor));
+    if (HasClipProperty(box))
+    {
+      auto clipped = FragmentOverflowClipRect(FragmentClipPropertyOf(fragment, borderBox.Location()));
+      clipped.Intersect(borderBox);
+      rect = RoundedRect(SnapRectToDevicePixels(clipped, deviceScaleFactor));
+    }
+    else if (css::computed::HasBorderRadius(style))
+    {
+      rect = BorderShape::ShapeForBorderRect(style, borderBox)
+               .DeprecatedRoundedRect()
+               .PixelSnappedRoundedRectForPainting(deviceScaleFactor);
+    }
+    GraphicsContextStateSaver stateSaver(context);
+    context.ClipRoundedRect(rect);
+    // The first applies to what's painted, and so is innermost.
+    for (const auto &filter : *filters | std::views::reverse)
+    {
+      context.SetLayerFilter(ToLayerFilter(filter, 1.f, FilterEdgeMode::Duplicate));
+      context.BeginTransparencyLayer(1);
+    }
+    {
+      GraphicsContextStateSaver rootStateSaver(context);
+      // Only what's behind its box is filtered; its corners apply to the result.
+      context.Clip(rect.Rect());
+      context.ConcatTransform(*fromRoot);
+      auto stop = FragmentBackdropStop {.Fragment = &fragment};
+      scope.BackdropRoot->Paint(context, stop);
+    }
+    for (size_t index = 0; index < filters->size(); ++index)
+    {
+      context.EndTransparencyLayer();
+    }
   }
 
   Maybe<layout::SVGClipShape> FragmentClipShapeOf(const css::ComputedStyle &style,

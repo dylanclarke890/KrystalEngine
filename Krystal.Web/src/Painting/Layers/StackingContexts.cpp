@@ -75,6 +75,11 @@ namespace krys::web::painting
                                  const FragmentPaintScope &outerScope, float deviceScaleFactor) noexcept
     {
       const auto &fragment = *positioned.Fragment;
+      if (auto *stop = outerScope.BackdropStop; stop && !positioned.InlineBox && stop->Fragment == &fragment)
+      {
+        stop->IsReached = true;
+        return;
+      }
       const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
       const auto &style = box.Style();
       auto borderBox = positioned.BorderBox;
@@ -107,6 +112,7 @@ namespace krys::web::painting
         }
         context.ConcatTransform(*transform);
         scope.IsTransformed = true;
+        scope.ToBackdropRoot = scope.ToBackdropRoot * *transform;
         // The root's fixed backgrounds are transformed with it.
         canvasScope.View = EnclosingLayoutRect(fromParent->MapRect(RectF(scope.View)));
         canvasScope.Viewport.Move(borderBox.Location() - positioned.BorderBox.Location());
@@ -152,7 +158,7 @@ namespace krys::web::painting
         context.BeginTransparencyLayer(style.Opacity().Value.Value);
         context.SetCompositeOperation(context.CompositeOperation(), BlendMode::Normal);
       }
-      auto paintContent = [&](GraphicsContext &contentContext)
+      auto paintContent = [&](GraphicsContext &contentContext, const FragmentPaintScope &contentScope)
       {
         if (isRoot)
         {
@@ -173,13 +179,13 @@ namespace krys::web::painting
         {
           if (EstablishesStackingContext(box))
           {
-            PaintStackingContext(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor,
-                                 &box);
+            PaintStackingContext(contentContext, fragment, borderBox.Location(), contentScope,
+                                 deviceScaleFactor, &box);
           }
           else
           {
-            PaintBlockContents(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor,
-                               &box);
+            PaintBlockContents(contentContext, fragment, borderBox.Location(), contentScope,
+                               deviceScaleFactor, &box);
           }
           return;
         }
@@ -189,17 +195,40 @@ namespace krys::web::painting
           {
             clip(contentContext);
           }
-          PaintBoxDecorations(contentContext, fragment, borderBox, scope, deviceScaleFactor);
+          PaintBoxDecorations(contentContext, fragment, borderBox, contentScope, deviceScaleFactor);
         }
         if (EstablishesStackingContext(box))
         {
-          PaintStackingContext(contentContext, fragment, borderBox.Location(), scope, deviceScaleFactor);
+          PaintStackingContext(contentContext, fragment, borderBox.Location(), contentScope,
+                               deviceScaleFactor);
         }
         else
         {
           // With the layers in it left to the stacking context it's in.
-          PaintLayerFlow(contentContext, fragment, borderBox.Location(), borderBox, scope, deviceScaleFactor);
+          PaintLayerFlow(contentContext, fragment, borderBox.Location(), borderBox, contentScope,
+                         deviceScaleFactor);
         }
+      };
+      auto backdropRoot = FragmentBackdropRoot {};
+      auto innerScope = scope;
+      if (scope.BackdropRoot && IsBackdropRoot(box))
+      {
+        backdropRoot.Paint = [&](GraphicsContext &backdropContext, FragmentBackdropStop &stop)
+        {
+          auto backdropScope = scope;
+          backdropScope.BackdropStop = &stop;
+          paintContent(backdropContext, backdropScope);
+        };
+        innerScope.BackdropRoot = &backdropRoot;
+        innerScope.ToBackdropRoot = {};
+      }
+      auto paintAll = [&](GraphicsContext &contentContext)
+      {
+        if (!positioned.InlineBox)
+        {
+          PaintFragmentBackdrop(contentContext, fragment, borderBox, scope, deviceScaleFactor);
+        }
+        paintContent(contentContext, innerScope);
       };
       {
         GraphicsContextStateSaver contentStateSaver(context, isRoot || filter);
@@ -211,12 +240,12 @@ namespace krys::web::painting
                         {
                           GraphicsContextStateSaver filteredStateSaver(filteredContext);
                           filteredContext.ConcatTransform(*filter->Transform.Inverse());
-                          paintContent(filteredContext);
+                          paintAll(filteredContext);
                         });
         }
         else
         {
-          paintContent(context);
+          paintAll(context);
         }
       }
       if (masks)
@@ -241,6 +270,11 @@ namespace krys::web::painting
                             const FragmentPaintScope &scope, float deviceScaleFactor,
                             const layout::Box *inlineBox) noexcept
   {
+    // What's over the box whose backdrop is painted isn't in it.
+    auto isPastBackdrop = [&]
+    {
+      return scope.BackdropStop && scope.BackdropStop->IsReached;
+    };
     auto positioned = StackingContextLayers(fragment, offset, scope, inlineBox);
     std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
     auto firstNonNegative =
@@ -248,6 +282,10 @@ namespace krys::web::painting
     for (auto it = positioned.begin(); it != firstNonNegative; ++it)
     {
       PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
+      if (isPastBackdrop())
+      {
+        return;
+      }
     }
     {
       GraphicsContextStateSaver clipStateSaver(context, scope.OuterClips);
@@ -268,7 +306,7 @@ namespace krys::web::painting
                        deviceScaleFactor);
       }
     }
-    for (auto it = firstNonNegative; it != positioned.end(); ++it)
+    for (auto it = firstNonNegative; it != positioned.end() && !isPastBackdrop(); ++it)
     {
       PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
     }

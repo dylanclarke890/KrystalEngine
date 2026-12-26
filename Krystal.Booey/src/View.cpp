@@ -1175,28 +1175,32 @@ namespace krys::boo
     {
       view.DropFragments();
     }
-    web::DisplayListRecorder recorder(
-      SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
+    // Scaled as it's recorded, so that what's drawn in buffers is at the device's scale.
     auto scale = DeviceScaleFactor();
+    auto deviceSize = SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())) * scale;
+    web::DisplayListRecorder recorder(deviceSize);
+    recorder.Scale(scale);
     view.PaintFragments(recorder, scale);
-    renderer.Save();
-    renderer.Scale(scale, scale);
-    Replay(*recorder.TakeDisplayList(), renderer);
-    renderer.Restore();
+    Replay(*recorder.TakeDisplayList(), renderer, deviceSize);
   }
 
   void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept
   {
     const auto size = ViewportSize();
+    Replay(displayList, renderer, {static_cast<float>(size.Width()), static_cast<float>(size.Height())});
+  }
+
+  void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer,
+                    const SizeF &size) noexcept
+  {
     SetDevice(renderer.GetDevice());
     if (!_imageBuffers)
     {
       _imageBuffers = CreateUnique<ImageBufferTextures>(renderer.GetDevice(), _fonts);
     }
     {
-      GraphicsContextRender2D context(
-        renderer, _fonts, {0.f, 0.f, static_cast<float>(size.Width()), static_cast<float>(size.Height())},
-        _imageBuffers.get());
+      GraphicsContextRender2D context(renderer, _fonts, {0.f, 0.f, size.Width(), size.Height()},
+                                      _imageBuffers.get());
       context.DrawDisplayList(displayList);
     }
     _imageBuffers->Release();

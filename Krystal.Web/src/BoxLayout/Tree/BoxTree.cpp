@@ -1,7 +1,9 @@
 ﻿#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Text/Bidi.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp"
@@ -1298,7 +1300,7 @@ namespace krys::web::layout
         const auto &listStyleType = style.ListStyleType();
         if (auto string = listStyleType.TryString())
         {
-          return utf8_string(string->View());
+          return MarkerTextInOrder(string->View(), {}, style);
         }
         auto counterStyle = listStyleType.TryCounterStyle();
         if (!counterStyle)
@@ -1307,9 +1309,47 @@ namespace krys::web::layout
         }
         auto counter = css::ResolvedCounterStyleFor(item, counterStyle->Identifier.Value);
         StringBuilder text;
-        text.Append(counter->Prefix().Text, counter->Text(value, style.GetWritingMode()),
-                    counter->Suffix().Text);
-        return krys::move(text).ToString();
+        text.Append(counter->Prefix().Text, counter->Text(value, style.GetWritingMode()));
+        return MarkerTextInOrder(krys::move(text).ToString(), counter->Suffix().Text, style);
+      }
+
+      /// @brief @p content then @p suffix, a marker's with @p style, in the order they show in from the left:
+      /// the bidirectional algorithm doesn't run on markers, so its direction is that of its first
+      /// character, and its suffix's is the style's.
+      KRYS_NODISCARD static utf8_string MarkerTextInOrder(utf8_stringview content, utf8_stringview suffix,
+                                                          const css::ComputedStyle &style) noexcept
+      {
+        auto append = [](StringBuilder &builder, utf8_stringview part, bool reverses)
+        {
+          List<char32> characters;
+          for (auto it = text::CodePointIterator(part); !it.AtEnd(); ++it)
+          {
+            characters.push_back(*it);
+          }
+          if (reverses)
+          {
+            std::ranges::reverse(characters);
+          }
+          for (auto character : characters)
+          {
+            builder.Append(character);
+          }
+        };
+        auto first = content.empty() ? text::BidiClass::LeftToRight
+                                     : text::GetBidiClass(*text::CodePointIterator(content));
+        auto textIsRtl = first == text::BidiClass::RightToLeft || first == text::BidiClass::RightToLeftArabic;
+        auto suffixIsRtl = !style.GetWritingMode().IsBidiLTR();
+        StringBuilder ordered;
+        if (suffixIsRtl)
+        {
+          append(ordered, suffix, true);
+        }
+        append(ordered, content, textIsRtl);
+        if (!suffixIsRtl)
+        {
+          append(ordered, suffix, false);
+        }
+        return krys::move(ordered).ToString();
       }
 
       KRYS_NODISCARD UniquePtr<Box> CreateTextBox(web::Text &text,

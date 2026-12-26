@@ -19,6 +19,10 @@ namespace krys::web::painting
   /// @see https://drafts.csswg.org/css-position-4/#stacking-context
   KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept;
 
+  /// @brief Whether the backdrops of the boxes in @p box show only what's in it: it's painted as a group.
+  /// @see https://drafts.csswg.org/filter-effects-2/#BackdropRootTriggers
+  KRYS_NODISCARD bool IsBackdropRoot(const layout::Box &box) noexcept;
+
   KRYS_NODISCARD bool IsLayerFragment(const layout::BoxFragment &fragment) noexcept;
 
   /// @brief The outermost inline box painted as a layer that @p box is or is in, below @p container and

@@ -782,6 +782,9 @@ namespace krys::boo
     /// @brief Paints the page from its box layout, laying it out again if it @p isStale.
     void PaintFragments(gfx::Renderer2D &renderer, bool isStale) noexcept;
 
+    /// @brief Replays @p displayList, which covers @p size, into @p renderer.
+    void Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer, const SizeF &size) noexcept;
+
     /// @brief Draws the drag's image into @p context, if the drag has one.
     void DrawDragImage(web::GraphicsContext &context) const noexcept;
 

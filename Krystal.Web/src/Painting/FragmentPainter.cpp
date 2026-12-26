@@ -68,6 +68,8 @@ namespace krys::web::painting
   {
     auto scope = outerScope;
     scope.OuterClips = nullptr;
+    // As in the render tree, there are none in SVG content.
+    scope.BackdropRoot = nullptr;
     auto stuck = WithStuckFragments(fragment, scope);
     const auto &root = stuck ? *stuck : *fragment.ForeignContent;
     Maybe<FragmentSelectionStates> selectionStates;
@@ -115,7 +117,7 @@ namespace krys::web::painting
 
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
-                         float deviceScaleFactor, const AffineTransform &toView) noexcept
+                         float deviceScaleFactor, const AffineTransform &toView, const Colour &base) noexcept
   {
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
@@ -149,7 +151,20 @@ namespace krys::web::painting
         context.Clip(RectF(root.BorderBoxRect));
         context.ConcatTransform(toView);
       }
-      PaintStackingContext(context, root, {}, scope, deviceScaleFactor);
+      auto backdropRoot = FragmentBackdropRoot {
+        .Paint = [&](GraphicsContext &backdropContext, FragmentBackdropStop &stop)
+        {
+          auto backdropScope = scope;
+          backdropScope.BackdropStop = &stop;
+          if (auto fromView = toView.Inverse(); fromView && base.IsVisible())
+          {
+            backdropContext.FillRect(fromView->MapRect(RectF(scope.View)), base);
+          }
+          PaintStackingContext(backdropContext, root, {}, backdropScope, deviceScaleFactor);
+        }};
+      auto pageScope = scope;
+      pageScope.BackdropRoot = &backdropRoot;
+      PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
       auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
       if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
       {

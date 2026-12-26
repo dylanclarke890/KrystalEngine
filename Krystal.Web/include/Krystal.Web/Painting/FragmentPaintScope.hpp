@@ -3,12 +3,18 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+
+namespace krys::web
+{
+  class GraphicsContext;
+}
 
 namespace krys::web::dom
 {
@@ -18,6 +24,7 @@ namespace krys::web::dom
 namespace krys::web::layout
 {
   class SVGBoxEffects;
+  struct BoxFragment;
   struct SVGFragment;
 }
 
@@ -40,6 +47,21 @@ namespace krys::web::painting
   };
 
   struct FragmentOverflowClip;
+
+  /// @brief A box whose backdrop is being painted, which that stops at: what's painted after it is over it.
+  struct FragmentBackdropStop
+  {
+    const layout::BoxFragment *Fragment {nullptr};
+    bool IsReached {false};
+  };
+
+  /// @brief What the backdrops of the boxes in it are made of: an element painted as a group, or the page.
+  /// @see https://drafts.csswg.org/filter-effects-2/#BackdropRoot
+  struct FragmentBackdropRoot
+  {
+    /// @brief Paints it, as far as what it's given says, in the space it's in.
+    Func<void(GraphicsContext &, FragmentBackdropStop &)> Paint;
+  };
 
   /// @brief What painting a fragment tree needs throughout.
   struct FragmentPaintScope
@@ -84,6 +106,15 @@ namespace krys::web::painting
     /// @brief The overflow clips around the stacking context that's painted, if there are layers in it that
     /// not all of them clip: then what's in it is clipped to them, and not all of it at once.
     const List<FragmentOverflowClip> *OuterClips {nullptr};
+
+    /// @brief What the backdrops of what's painted are made of, or null if they aren't painted.
+    const FragmentBackdropRoot *BackdropRoot {nullptr};
+
+    /// @brief What takes the space that's painted in to the backdrop root's.
+    AffineTransform ToBackdropRoot;
+
+    /// @brief The box whose backdrop is being painted, if one's is.
+    FragmentBackdropStop *BackdropStop {nullptr};
 
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;

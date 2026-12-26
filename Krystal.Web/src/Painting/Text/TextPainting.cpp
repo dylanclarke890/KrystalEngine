@@ -14,6 +14,8 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/Editing/CompositionUnderline.hpp"
+#include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -44,6 +46,9 @@ namespace krys::web::painting
 {
   namespace
   {
+    /// @brief What's behind text being composed that has no underlines.
+    constexpr auto CompositionFillColour = SRGBA<uint8> {225, 221, 85};
+
     /// @brief Where vertical text at @p rect, in writing mode @p writingMode, is painted in a space turned a
     /// quarter (clockwise unless its line's over side is the left), and the transform turning it there, as
     /// the render tree's text box painter does.
@@ -353,7 +358,18 @@ namespace krys::web::painting
                           : CollectFragmentHighlights(*scope.Tree, item, static_cast<uint32>(run.Length()),
                                                       paintedStart, paintedStart + paintedLength);
       // The selection, which a text clip leaves out too.
-      auto selection = scope.ForceBlackText
+      // Text being composed with an input method shows its clauses' underlines in place of the selection, or
+      // without any, a fill behind it.
+      const auto &editor = scope.Tree->GetDocument().GetEditor();
+      auto isComposed = !scope.ForceBlackText && editor.CompositionNode()
+                        && FragmentTextNode(*scope.Tree, textBox) == editor.CompositionNode();
+      auto hasClauses = isComposed && editor.CompositionUsesCustomUnderlines();
+      auto offsetInText = [&](uint32 offset)
+      {
+        return FragmentTextOffset(*scope.Tree, item, offset, static_cast<uint32>(run.Length()), paintedStart,
+                                  paintedStart + paintedLength);
+      };
+      auto selection = scope.ForceBlackText || hasClauses
                          ? Maybe<FragmentSelection> {}
                          : CollectFragmentSelection(item, static_cast<uint32>(run.Length()), paintedStart,
                                                     paintedStart + paintedLength, scope);
@@ -591,18 +607,30 @@ namespace krys::web::painting
       {
         backgroundTexts.push_back(selection->Text);
       }
+      auto fillBehind = [&](uint32 start, uint32 end, const Colour &colour)
+      {
+        auto backgroundRect =
+          LayoutRect(LayoutUnit(rect.X()), LayoutUnit(rect.Y()) - LayoutUnit(rect.Y() - highlightBand.Y()),
+                     LayoutUnit(rect.Width()), LayoutUnit(std::max(0.f, highlightBand.Height())));
+        adjustToRange(backgroundRect, start, end);
+        context.FillRect(SnapRectToDevicePixels(backgroundRect, deviceScaleFactor), colour);
+      };
+      if (isComposed && !hasClauses)
+      {
+        auto start = offsetInText(editor.CompositionStart());
+        auto end = offsetInText(editor.CompositionEnd());
+        if (start < end)
+        {
+          fillBehind(start, end, Colour(CompositionFillColour));
+        }
+      }
       if (!backgroundTexts.empty())
       {
         auto backgrounds = StyledMarkedText::CoalesceAdjacentWithEqualBackground(
           StyledMarkedText::SubdivideAndResolve(backgroundTexts, baseStyle, resolve));
         for (const auto &background : backgrounds)
         {
-          auto backgroundRect =
-            LayoutRect(LayoutUnit(rect.X()), LayoutUnit(rect.Y()) - LayoutUnit(rect.Y() - highlightBand.Y()),
-                       LayoutUnit(rect.Width()), LayoutUnit(std::max(0.f, highlightBand.Height())));
-          adjustToRange(backgroundRect, background.StartOffset, background.EndOffset);
-          context.FillRect(SnapRectToDevicePixels(backgroundRect, deviceScaleFactor),
-                           background.MarkedStyle.BackgroundColor);
+          fillBehind(background.StartOffset, background.EndOffset, background.MarkedStyle.BackgroundColor);
         }
       }
 
@@ -621,6 +649,31 @@ namespace krys::web::painting
                            : StyledMarkedText::CoalesceAdjacentWithEqualForeground(styledMarkedTexts))
       {
         paintMarkedText(markedText);
+      }
+      if (hasClauses)
+      {
+        for (const auto &underline : editor.CustomCompositionUnderlines())
+        {
+          auto start = offsetInText(editor.CompositionStart() + underline.StartOffset);
+          auto end = offsetInText(editor.CompositionStart() + underline.EndOffset);
+          if (start >= end)
+          {
+            continue;
+          }
+          auto clause = LayoutRect(rect);
+          adjustToRange(clause, start, end);
+          // Thick if there's room for that under the baseline.
+          auto hasRoom = rect.Height() - std::round(style.MetricsOfPrimaryFont().Ascent) >= 2;
+          auto thickness = underline.Thick && hasRoom ? 2.f : 1.f;
+          context.SetStrokeColor(underline.UnderlineColor == CompositionUnderlineColor::TextColor
+                                   ? style.ColorResolvingCurrentColor(css::PropertyId::Color)
+                                   : underline.Color);
+          context.SetStrokeThickness(thickness);
+          // Shorter at both ends, to tell clauses next to each other apart.
+          context.DrawLineForText(
+            RectF(clause.X().ToFloat() + 1, rect.MaxY() - thickness, clause.Width().ToFloat() - 2, thickness),
+            false);
+        }
       }
     }
   }

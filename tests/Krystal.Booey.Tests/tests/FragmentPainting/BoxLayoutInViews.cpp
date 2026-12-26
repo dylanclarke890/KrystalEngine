@@ -1,8 +1,15 @@
-﻿#include "Krystal.Booey.Tests/RepaintFixture.hpp"
+﻿#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/Editing/CompositionUnderline.hpp"
+#include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -118,5 +125,82 @@ namespace krys::boo::tests
     view.SetUsesBoxLayout(true);
     auto image = fixture.Painted(view);
     CHECK(std::ranges::all_of(image.Pixels, [](const auto &pixel) { return pixel[3] == 255u; }));
+  }
+
+  TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
+            "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
+  {
+    auto
+      [name, page] =
+        GENERATE(
+          values<Pair<std::string,
+                      utf8_string>>({// Over what's in the page, without what's over
+                                     // it: a blur, colours, corners and `clip`.
+                                     {"over",
+                                      u8R"html(<i class=g style="left: 10px; top: 10px; backdrop-filter: blur(4px)"></i><i class=g style="left: 90px; top: 10px; border-radius: 16px; background: rgb(255 255 255 / .3); backdrop-filter: brightness(.6) contrast(1.4)"></i><i class=g style="left: 170px; top: 10px; clip: rect(5px, 50px, 40px, 10px); backdrop-filter: invert(1)"></i><i class=g style="left: 30px; top: 100px; backdrop-filter: grayscale(1)"></i><i style="left: 60px; top: 120px; width: 50px; height: 50px; background: gold"></i>)html"},
+                                     // In a translucent, a filtered and a masked
+                                     // group, only what's in it shows.
+                                     {"groups",
+                                      u8R"html(<i style="left: 10px; top: 10px; width: 120px; height: 90px; opacity: .8"><i style="width: 40px; height: 60px; background: tomato"></i><i class=g style="left: 20px; top: 10px; backdrop-filter: hue-rotate(90deg)"></i></i><i style="left: 150px; top: 10px; width: 120px; height: 90px; filter: sepia(1)"><i style="width: 40px; height: 60px; background: tomato"></i><i class=g style="left: 20px; top: 10px; backdrop-filter: invert(1)"></i></i>)html"},
+                                     // (By quarter turns: the edges of layers turned or scaled otherwise are
+                                     // softer.)
+                                     // Transformed, itself and in others, and
+                                     // scrolled.
+                                     {"transformed",
+                                      u8R"html(<i class=g style="left: 30px; top: 30px; rotate: 90deg; backdrop-filter: invert(1)"></i><i style="left: 120px; top: 20px; width: 100px; height: 80px; transform: translate(20px, 10px) rotate(90deg)"><i style="width: 30px; height: 60px; background: teal"></i><i class=g style="left: 10px; top: 20px; backdrop-filter: invert(1)"></i></i>)html"},
+                                     {"scrolled",
+                                      u8R"html(<div id=s style="position: relative; width: 200px; height: 120px; overflow: hidden"><i style="top: 60px; width: 90px; height: 90px; background: teal"></i><i class=g style="left: 40px; top: 90px; backdrop-filter: invert(1)"></i><p style="height: 400px"></p></div>)html"},
+                                     // Over the page's base, with nothing else behind it.
+                                     {"base",
+                                      u8R"html(<style>html { background: none }</style><i class=g style="left: 30px; top: 30px; rotate: 90deg; backdrop-filter: invert(1)"></i>)html"},
+                                     // Under what it's behind, and faded itself.
+                                     {"behind",
+                                      u8R"html(<i class=g style="left: 10px; top: 10px; z-index: -1; backdrop-filter: invert(1)"></i><p style="margin: 30px; width: 90px; height: 20px; background: teal"></p><i class=g style="left: 120px; top: 60px; opacity: .5; backdrop-filter: invert(1)"></i>)html"}}));
+    INFO(reinterpret_cast<const char *>(page.c_str()));
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>html { overflow: hidden; height: 100%; background: repeating-linear-gradient(45deg, #073b4c 0 6px, #ffd166 6px 12px, #ef476f 12px 18px) } body { margin: 0 } i { position: absolute } .g { width: 64px; height: 64px }</style>)html"
+      + page);
+    WaitForLoad(view);
+    if (auto scrolled = view.Document().GetElementById(u8"s"))
+    {
+      scrolled->ScrollTo(0, 50);
+    }
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "backdrop-" + name);
+  }
+
+  TEST_CASE("View: composed text and markers are the layers' when painted from the box layout", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore = MakeScopeExit([&] { view.SetUsesBoxLayout(false); });
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px; font: 16px/20px "Liberation Sans" } ol { margin: 0; padding: 0 40px }</style><div id=field contenteditable>typed then </div><ol dir=rtl start=8><li>eight<li style="list-style-type: hebrew">nine<li style="list-style-type: '-> '">ten</ol><ol><li style="list-style-type: hebrew">one<li>two</ol>)html");
+    WaitForLoad(view);
+    CheckPaintsAlikeFromBoxLayout(fixture, view, "markers");
+    auto &document = view.Document();
+    auto &field = Downcast<web::HTMLElement>(*document.GetElementById(u8"field"));
+    field.Focus();
+    auto compose = [&](const List<web::CompositionUnderline> &underlines, const std::string &step)
+    {
+      auto &text = Downcast<web::Text>(*field.FirstChild());
+      document.Selection().MoveTo(
+        web::CreateContainerOffsetPosition(ShareRefPtr(&text), static_cast<uint32>(text.Length())),
+        web::Affinity::Downstream);
+      document.GetEditor().SetComposition(u8"kanji henkan", underlines, 0, 5);
+      view.UpdateRendering();
+      CheckPaintsAlikeFromBoxLayout(fixture, view, step);
+    };
+    using web::CompositionUnderlineColor;
+    compose({{0, 5, CompositionUnderlineColor::TextColor, {}, false},
+             {5, 9, CompositionUnderlineColor::TextColor, {}, true},
+             {9, 12, CompositionUnderlineColor::GivenColor, Colour(Colour::red), false}},
+            "clauses");
+    document.GetEditor().ConfirmComposition();
+    compose({}, "composed");
   }
 }

@@ -171,6 +171,7 @@ namespace krys::web
     // The document starts past a scrollbar or gutter on the left.
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view));
+    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
+                                view.BaseBackgroundColor());
   }
 }
