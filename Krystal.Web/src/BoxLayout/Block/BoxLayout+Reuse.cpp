@@ -63,6 +63,19 @@ namespace krys::web::layout
       return sizes;
     }
 
+    /// @brief @p laidOut with what's in @p fragment, which it isn't left with, in place of a copy of its own.
+    KRYS_NODISCARD LaidOutBlockBox WithContentOf(LaidOutBlockBox &laidOut, BoxFragment &fragment) noexcept
+    {
+      auto children = std::exchange(laidOut.Fragment.Children, {});
+      auto lines = std::exchange(laidOut.Fragment.Lines, {});
+      auto result = laidOut;
+      laidOut.Fragment.Children = krys::move(children);
+      laidOut.Fragment.Lines = krys::move(lines);
+      result.Fragment.Children = krys::move(fragment.Children);
+      result.Fragment.Lines = krys::move(fragment.Lines);
+      return result;
+    }
+
     /// @brief Whether anything in @p box is positioned.
     KRYS_NODISCARD bool HasPositionedBox(const ElementBox &box) noexcept
     {
@@ -212,16 +225,19 @@ namespace krys::web::layout
       }
       return laidOut;
     }
-    if (auto *kept = box.ExistingKeptLayout())
+    const auto forgetLast = [&]
     {
-      if (kept->IsTaken)
+      if (auto *kept = box.ExistingKeptLayout())
       {
-        box.ForgetLastBlocks();
+        if (kept->IsTaken)
+        {
+          box.ForgetLastBlocks();
+        }
+        kept->LastBlock = null;
+        kept->ThisBlock = null;
+        kept->IsTaken = false;
       }
-      kept->LastBlock = null;
-      kept->ThisBlock = null;
-      kept->IsTaken = false;
-    }
+    };
     // Items' floats are their own, and their containers place them.
     const auto &style = box.Style();
     if ((borders && !box.IsTableCell()) || borderBoxWidthBesideFloats || contentLeft || top
@@ -229,6 +245,7 @@ namespace krys::web::layout
         || !style.LogicalMaxHeight().IsNone() || _trimmedTopMargins.contains(&box)
         || _trimmedGridItemMargins.contains(&box) || !KeepsItsLayout(box))
     {
+      forgetLast();
       if (IsKeptAsItem(box))
       {
         box.EnsureKeptLayout().IsItemTaken = false;
@@ -244,7 +261,21 @@ namespace krys::web::layout
              && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay
              && item->Borders == borders;
     };
-    const auto take = [&](const LaidOutBlockBox &laidOut)
+    auto &kept = box.EnsureKeptLayout();
+    // Its container only sizes and places it, and the lines of vertical text are turned after that.
+    const auto writingMode = style.GetWritingMode();
+    const auto isMoved = !box.IsTableCell() && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped();
+    const auto setPlaced = [&](const LaidOutBlockBox &laidOut, bool isStretched)
+    {
+      if (isMoved && !measures)
+      {
+        auto &block = kept.ThisBlock.emplace();
+        block.ContainingBlockWidth = containingBlockWidth;
+        block.Size = laidOut.Fragment.BorderBoxRect.Size();
+        block.IsStretchedItem = isStretched;
+      }
+    };
+    const auto take = [&](LaidOutBlockBox &laidOut, bool isStretched)
     {
       if (box.IsTableCell())
       {
@@ -253,26 +284,40 @@ namespace krys::web::layout
         geometry.SetHorizontalMargin({laidOut.Margin.Left, laidOut.Margin.Right});
         geometry.SetVerticalMargin({laidOut.Margin.Top, laidOut.Margin.Bottom});
       }
-      return measures ? WithoutContent(laidOut) : laidOut;
+      if (measures)
+      {
+        return WithoutContent(laidOut);
+      }
+      if (isMoved && kept.LastBlock && kept.LastBlock->Fragment
+          && kept.LastBlock->IsStretchedItem == isStretched)
+      {
+        // What's in the last layout's is the same. If it's asked for again, it's copied.
+        auto last = TakeLastFragment(box);
+        auto taken = WithContentOf(laidOut, last);
+        setPlaced(taken, isStretched);
+        return taken;
+      }
+      kept.LastBlock = null;
+      setPlaced(laidOut, isStretched);
+      return laidOut;
     };
-    auto &kept = box.EnsureKeptLayout();
     if (isFor(kept.LaidOutItem)
         && (!insetContentHeight || *insetContentHeight == kept.LaidOutItem->LaidOut.ContentHeight))
     {
-      return take(kept.LaidOutItem->LaidOut);
+      return take(kept.LaidOutItem->LaidOut, false);
     }
     if (insetContentHeight && isFor(kept.StretchedItem) && *insetContentHeight == kept.StretchedHeight)
     {
-      return take(kept.StretchedItem->LaidOut);
+      return take(kept.StretchedItem->LaidOut, true);
     }
+    forgetLast();
     kept.IsItemTaken = false;
     auto laidOut = layOut();
     // What's in it has no geometry to record them from in the next layout.
     RecordMargins(laidOut.Fragment);
     // Nor does how far that paints change with where it's put, unless its lines are turned once the page is
     // laid out: what's in it has the same writing mode, or it wouldn't be kept.
-    if (const auto writingMode = box.Style().GetWritingMode();
-        writingMode.IsHorizontal() && !writingMode.IsBlockFlipped())
+    if (writingMode.IsHorizontal() && !writingMode.IsBlockFlipped())
     {
       painting::RecordPaintedBounds(laidOut.Fragment);
       // What it's in may still size it, and give it borders.
@@ -283,11 +328,13 @@ namespace krys::web::layout
       kept.StretchedItem = CreateUnique<KeptLayout::Item>(
         KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders, laidOut});
       kept.StretchedHeight = *insetContentHeight;
+      setPlaced(laidOut, true);
     }
     else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
       kept.LaidOutItem = CreateUnique<KeptLayout::Item>(
         KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders, laidOut});
+      setPlaced(laidOut, false);
     }
     else
     {

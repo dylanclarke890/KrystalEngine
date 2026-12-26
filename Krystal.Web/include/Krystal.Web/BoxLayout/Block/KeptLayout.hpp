@@ -36,9 +36,9 @@ namespace krys::web::layout
       KRYS_NODISCARD bool operator==(const TableRow &) const noexcept = default;
     };
 
-    /// @brief How a block in a flow, or a row in a table, came out in a containing block so wide, with no
-    /// floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment, which is where the
-    /// layout put it.
+    /// @brief How a block in a flow, or a row in a table, or a flex or grid item came out in a containing
+    /// block so wide, with no floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment,
+    /// which is where the layout put it.
     struct Block
     {
       LayoutUnit ContainingBlockWidth;
@@ -58,6 +58,9 @@ namespace krys::web::layout
 
       /// @brief What a row's cells were placed by, if it's one.
       Maybe<TableRow> Row {};
+
+      /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
+      bool IsStretchedItem {false};
     };
 
     /// @brief How the item last came out with its height left to its content.

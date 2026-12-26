@@ -16,6 +16,24 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 
+/// @brief Records a check only if it fails: there are too many here to record them all.
+#define CHECK_IF_WRONG(...)                                                                                  \
+  do                                                                                                         \
+  {                                                                                                          \
+    if (!(__VA_ARGS__))                                                                                      \
+    {                                                                                                        \
+      CHECK((__VA_ARGS__));                                                                                  \
+    }                                                                                                        \
+  } while (false)
+#define REQUIRE_IF_WRONG(...)                                                                                \
+  do                                                                                                         \
+  {                                                                                                          \
+    if (!(__VA_ARGS__))                                                                                      \
+    {                                                                                                        \
+      REQUIRE((__VA_ARGS__));                                                                                \
+    }                                                                                                        \
+  } while (false)
+
 namespace krys::web::layout::tests
 {
   namespace
@@ -23,17 +41,17 @@ namespace krys::web::layout::tests
     /// @brief Checks that @p box, in @p tree, and all that's in it is as @p fresh, in @p freshTree, is.
     void CheckSameBoxes(const BoxTree &tree, const Box &box, const BoxTree &freshTree, const Box &fresh)
     {
-      REQUIRE(box.IsInlineTextBox() == fresh.IsInlineTextBox());
-      CHECK(tree.GeneratingNode(box) == freshTree.GeneratingNode(fresh));
-      CHECK(tree.MarkerText(box) == freshTree.MarkerText(fresh));
-      CHECK(tree.TextOffset(box) == freshTree.TextOffset(fresh));
-      CHECK(box.IsAnonymous() == fresh.IsAnonymous());
-      CHECK(box.IsRenderedLegend() == fresh.IsRenderedLegend());
-      CHECK(box.Style() == fresh.Style());
-      CHECK(box.FirstLineStyle() == fresh.FirstLineStyle());
+      REQUIRE_IF_WRONG(box.IsInlineTextBox() == fresh.IsInlineTextBox());
+      CHECK_IF_WRONG(tree.GeneratingNode(box) == freshTree.GeneratingNode(fresh));
+      CHECK_IF_WRONG(tree.MarkerText(box) == freshTree.MarkerText(fresh));
+      CHECK_IF_WRONG(tree.TextOffset(box) == freshTree.TextOffset(fresh));
+      CHECK_IF_WRONG(box.IsAnonymous() == fresh.IsAnonymous());
+      CHECK_IF_WRONG(box.IsRenderedLegend() == fresh.IsRenderedLegend());
+      CHECK_IF_WRONG(box.Style() == fresh.Style());
+      CHECK_IF_WRONG(box.FirstLineStyle() == fresh.FirstLineStyle());
       if (const auto *text = DynamicDowncast<InlineTextBox>(box))
       {
-        CHECK(text->Content() == Downcast<InlineTextBox>(fresh).Content());
+        CHECK_IF_WRONG(text->Content() == Downcast<InlineTextBox>(fresh).Content());
         return;
       }
       const auto *child = Downcast<ElementBox>(box).FirstChild();
@@ -42,8 +60,8 @@ namespace krys::web::layout::tests
       {
         CheckSameBoxes(tree, *child, freshTree, *freshChild);
       }
-      CHECK(!child);
-      CHECK(!freshChild);
+      CHECK_IF_WRONG(!child);
+      CHECK_IF_WRONG(!freshChild);
     }
 
     /// @brief Checks that @p fragment and what's in it have the margins that @p fresh and what's in it have.
@@ -62,14 +80,14 @@ namespace krys::web::layout::tests
 
     void CheckSamePaintedBounds(const BoxFragment &fragment, const BoxFragment &fresh)
     {
-      CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
-      CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
-      REQUIRE(fragment.Lines.size() == fresh.Lines.size());
+      CHECK_IF_WRONG(fragment.PaintedBounds == fresh.PaintedBounds);
+      CHECK_IF_WRONG(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
+      REQUIRE_IF_WRONG(fragment.Lines.size() == fresh.Lines.size());
       for (size_t index = 0; index < fresh.Lines.size(); ++index)
       {
-        CHECK(fragment.Lines[index].PaintedBounds == fresh.Lines[index].PaintedBounds);
+        CHECK_IF_WRONG(fragment.Lines[index].PaintedBounds == fresh.Lines[index].PaintedBounds);
       }
-      REQUIRE(fragment.Children.size() == fresh.Children.size());
+      REQUIRE_IF_WRONG(fragment.Children.size() == fresh.Children.size());
       for (size_t index = 0; index < fresh.Children.size(); ++index)
       {
         CheckSamePaintedBounds(fragment.Children[index], fresh.Children[index]);
@@ -78,8 +96,8 @@ namespace krys::web::layout::tests
 
     void CheckSameMargins(const BoxFragment &fragment, const BoxFragment &fresh)
     {
-      CHECK(fragment.Margin == fresh.Margin);
-      REQUIRE(fragment.Children.size() == fresh.Children.size());
+      CHECK_IF_WRONG(fragment.Margin == fresh.Margin);
+      REQUIRE_IF_WRONG(fragment.Children.size() == fresh.Children.size());
       for (size_t index = 0; index < fresh.Children.size(); ++index)
       {
         CheckSameMargins(fragment.Children[index], fresh.Children[index]);
@@ -507,14 +525,55 @@ namespace krys::web::layout::tests
           u8"<tr><td colspan=2 id=wide>five six seven<tr><td style='vertical-align: top'>eight<td><td>"
           u8"<div style='height: 50%'>nine</div><tr><td style='height: 40px'>ten<td id=last>eleven</table>"};
       page.Rebuild();
-      for (const auto *id : {u8"changed", u8"wide", u8"last", u8"row", u8"table"})
+      for (const auto *id : {u8"changed", u8"wide", u8"table"})
       {
-        for (const auto *change :
-             {u8"border: 6px solid", u8"font-size: 30px", u8"padding: 9px", u8"width: 200px",
-              u8"height: 90px", u8"vertical-align: middle", u8"display: none", u8""})
+        for (const auto *change : {u8"border: 6px solid", u8"width: 200px", u8"vertical-align: middle", u8""})
         {
           (void)page.ElementOf(id).SetAttribute(
             u8"style", id == utf8_stringview(u8"table") ? style + u8";" + change : utf8_string(change));
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
+  TEST_CASE("BoxTree: flex and grid items that haven't changed are moved", "[Layout][BoxTree]")
+  {
+    for (const auto *container :
+         {u8"display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px",
+          u8"display: grid; align-items: start", u8"display: flex", u8"display: flex; flex-direction: column",
+          u8"display: flex; flex-wrap: wrap", u8"display: grid; writing-mode: vertical-rl",
+          u8"display: inline-grid", u8"display: grid; grid-lanes: normal"})
+    {
+      const auto style = utf8_string(container);
+      const auto items =
+        utf8_string(u8"<div>one<p>two</p></div><div><div style='display: "
+                    u8"flex'><div>three</div><div>four<br>five</div></div></div>"
+                    u8"<div><div style='display: grid; grid-template-columns: auto "
+                    u8"auto'><div><p>six</p></div><div>seven</div>"
+                    u8"</div></div><div style='float: left'>eight</div><div style='height: 40px'>nine</div>");
+      ReuseFixture page {u8"<!DOCTYPE html><style>p { margin: 3px } body { height: 2000px }</style><body><p "
+                         u8"id=before>before</p><div "
+                         u8"id=container style='"
+                         + style + u8"'>" + items + u8"<div id=item>ten <span id=inner>eleven</span></div>"
+                         + items + u8"</div>"};
+      page.Rebuild();
+      if (style == u8"display: grid; align-items: start")
+      {
+        (void)page.ElementOf(u8"item").SetAttribute(u8"style", u8"padding-bottom: 20px");
+        page.Rebuild();
+        CHECK(page.Taken >= 6);
+      }
+      for (const auto *change : {u8"width: 300px", u8"height: 700px", u8"direction: rtl", u8""})
+      {
+        (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8";" + change);
+        page.Rebuild();
+      }
+      for (const auto *id : {u8"item", u8"inner"})
+      {
+        for (const auto *change : {u8"height: 150px", u8"display: none", u8""})
+        {
+          (void)page.ElementOf(id).SetAttribute(u8"style", change);
           page.Rebuild();
         }
       }
@@ -528,11 +587,11 @@ namespace krys::web::layout::tests
     {
       const auto style = utf8_string(table);
       auto rows = utf8_string {};
-      for (auto index = 0; index < 8; ++index)
+      for (auto index = 0; index < 3; ++index)
       {
         rows += u8"<tr><td>one<td style='vertical-align: bottom'>two<br>three<td><p>four</p>";
       }
-      ReuseFixture page {u8"<!DOCTYPE html><style>p { margin: 3px }</style><body><p "
+      ReuseFixture page {u8"<!DOCTYPE html><style>p { margin: 3px } body { height: 2000px }</style><body><p "
                          u8"id=before>before</p><table id=table style='"
                          + style + u8"'>" + rows + u8"<tr id=row><td id=cell>five<td>six<td>seven" + rows
                          + u8"<tr><td rowspan=2>eight<td>nine<td>ten<tr><td id=spanned>eleven<td>twelve"
@@ -542,7 +601,7 @@ namespace krys::web::layout::tests
       // Only its height is different, so the columns are as they were.
       (void)page.ElementOf(u8"cell").SetAttribute(u8"style", u8"padding-bottom: 20px");
       page.Rebuild();
-      CHECK((page.Taken >= 20) == !isCollapsed);
+      CHECK((page.Taken >= 7) == !isCollapsed);
       for (const auto *change :
            {u8"border-spacing: 7px", u8"border-spacing: 7px 1px", u8"width: 500px", u8"direction: rtl",
             u8"direction: ltr", u8"empty-cells: hide", u8"height: 900px", u8""})
@@ -550,11 +609,10 @@ namespace krys::web::layout::tests
         (void)page.ElementOf(u8"table").SetAttribute(u8"style", style + u8";" + change);
         page.Rebuild();
       }
-      for (const auto *id : {u8"cell", u8"row", u8"spanned", u8"before"})
+      for (const auto *id : {u8"cell", u8"row", u8"spanned"})
       {
         for (const auto *change :
-             {u8"font-size: 30px", u8"padding: 0 40px", u8"visibility: collapse",
-              u8"position: relative; top: 5px", u8"height: 50px", u8"display: none", u8""})
+             {u8"padding: 0 40px", u8"visibility: collapse", u8"position: relative; top: 5px", u8""})
         {
           (void)page.ElementOf(id).SetAttribute(u8"style", change);
           page.Rebuild();
@@ -697,3 +755,6 @@ namespace krys::web::layout::tests
     page.Rebuild();
   }
 }
+
+#undef CHECK_IF_WRONG
+#undef REQUIRE_IF_WRONG

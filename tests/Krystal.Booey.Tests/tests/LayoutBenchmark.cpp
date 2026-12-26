@@ -21,6 +21,7 @@
 #include <format>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace krys::boo::tests
@@ -334,6 +335,48 @@ namespace krys::boo::tests
           web::painting::RecordPaintedBounds(root);
         }
       });
+  }
+
+  namespace
+  {
+    /// @brief Changes the height of something in the page whose name starts with @p page over and over.
+    void ChangeHeights(std::string_view page, int32 count)
+    {
+      ForEachBenchmarkPage(
+        [&](const std::string &name, const utf8_string &body)
+        {
+          if (!name.starts_with(page))
+          {
+            return;
+          }
+          View view({1'280, 800});
+          view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+          WaitForCommit(view);
+          WaitForLoad(view);
+          auto &document = view.Document();
+          document.GetSettings().UsesBoxLayout = true;
+          auto changed = document.GetElementById(u8"changed");
+          REQUIRE(changed);
+          for (auto pass = 0; pass < count; ++pass)
+          {
+            (void)changed->SetAttribute(u8"style",
+                                        pass % 2 ? u8"padding-bottom:5px" : u8"padding-bottom:9px");
+            (void)document.UpdateLayout();
+            (void)view.Frame().View()->Placement();
+          }
+          document.GetSettings().UsesBoxLayout = false;
+        });
+    }
+  }
+
+  TEST_CASE("Benchmark: a grid item's height, over and over to profile", "[UI][.layout-grid-height]")
+  {
+    ChangeHeights("grid", 500);
+  }
+
+  TEST_CASE("Benchmark: a table row's height, over and over to profile", "[UI][.layout-table-height]")
+  {
+    ChangeHeights("table", 350);
   }
 
   TEST_CASE("Benchmark: what a change to a box layout costs", "[UI][.layout-breakdown]")
