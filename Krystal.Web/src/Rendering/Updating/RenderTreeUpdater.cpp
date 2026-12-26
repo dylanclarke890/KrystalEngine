@@ -893,12 +893,14 @@ namespace krys::web
   void RenderTreeUpdater::TearDownRenderersForShadowRootInsertion(web::Element &host) noexcept
   {
     krys_debug_assert(!dom::TreeTraversal::GetShadowRoot(host));
+    host.MarkForLayout(dom::LayoutMark::NeedsBoxes);
     TearDownRenderers(host, TeardownType::FullAfterSlotOrShadowRootChange);
   }
 
   void RenderTreeUpdater::TearDownRenderersAfterSlotChange(web::Element &host) noexcept
   {
     krys_debug_assert(dom::TreeTraversal::GetShadowRoot(host));
+    host.MarkForLayout(dom::LayoutMark::NeedsBoxes);
     TearDownRenderers(host, TeardownType::FullAfterSlotOrShadowRootChange);
   }
 

@@ -5,9 +5,6 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
-#include <algorithm>
-#include <array>
-
 namespace krys::web::css
 {
   namespace
@@ -28,39 +25,54 @@ namespace krys::web::css
              || before.WhiteSpaceCollapse() != after.WhiteSpaceCollapse();
     }
 
-    /// @brief Whether a pseudo-element that generates boxes, or styles some, is styled differently by @p
-    /// after than by @p before, its element's styles.
-    KRYS_NODISCARD bool ChangesPseudoElements(const ComputedStyle &before,
-                                              const ComputedStyle &after) noexcept
+    /// @brief What a box styled @p after in place of @p before asks of layout, if anything.
+    KRYS_NODISCARD Maybe<dom::LayoutMark> LayoutMarkFor(const ComputedStyle &before,
+                                                        const ComputedStyle &after) noexcept
     {
-      using enum PseudoElementType;
-      return std::ranges::any_of(
-        std::array {FirstLine, FirstLetter, Marker, Before, After, Backdrop, Checkmark, PickerIcon},
-        [&](PseudoElementType type)
-        {
-          const auto *old = before.GetCachedPseudoStyle(PseudoElementIdentifier {type});
-          const auto *now = after.GetCachedPseudoStyle(PseudoElementIdentifier {type});
-          return old != now && (!old || !now || !(*old == *now));
-        });
-    }
-
-    KRYS_NODISCARD Maybe<dom::LayoutMark> LayoutMarkFor(const Element &element,
-                                                        const ElementStyleUpdate &update) noexcept
-    {
-      const auto *renderer = element.Renderer();
-      if (!renderer || !update.Style || update.Changes.contains(StyleChange::Renderer)
-          || MayChangeBoxes(renderer->Style(), *update.Style)
-          || ChangesPseudoElements(renderer->Style(), *update.Style))
+      if (MayChangeBoxes(before, after))
       {
         return dom::LayoutMark::NeedsBoxes;
       }
-      auto difference = GetDifference(renderer->Style(), *update.Style);
-      if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly)
+      auto difference = GetDifference(before, after);
+      // How far what it's in scrolls depends on where it's transformed to.
+      if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
+          || difference.ContextSensitiveProperties.contains(
+            StyleDifferenceContextSensitiveProperty::Transform))
       {
         return dom::LayoutMark::NeedsLayout;
       }
       // What doesn't show, such as the cursor, is still asked of the boxes.
-      return renderer->Style() == *update.Style ? Maybe<dom::LayoutMark> {} : dom::LayoutMark::NeedsRepaint;
+      return before == after ? Maybe<dom::LayoutMark> {} : dom::LayoutMark::NeedsRepaint;
+    }
+
+    /// @brief Marks @p element with what its new style, and those of its pseudo-elements that generate boxes
+    /// or style some, ask of layout.
+    void MarkElement(Element &element, const ElementStyleUpdate &update) noexcept
+    {
+      const auto *renderer = element.Renderer();
+      if (!renderer || !update.Style || update.Changes.contains(StyleChange::Renderer))
+      {
+        element.MarkForLayout(dom::LayoutMark::NeedsBoxes);
+        return;
+      }
+      if (auto mark = LayoutMarkFor(renderer->Style(), *update.Style))
+      {
+        element.MarkForLayout(*mark);
+      }
+      using enum PseudoElementType;
+      for (auto type : {FirstLine, FirstLetter, Marker, Before, After, Backdrop, Checkmark, PickerIcon})
+      {
+        const auto *before = renderer->Style().GetCachedPseudoStyle(PseudoElementIdentifier {type});
+        const auto *after = update.Style->GetCachedPseudoStyle(PseudoElementIdentifier {type});
+        if (!before && !after)
+        {
+          continue;
+        }
+        if (auto mark = before && after ? LayoutMarkFor(*before, *after) : dom::LayoutMark::NeedsBoxes)
+        {
+          element.MarkForLayout(*mark);
+        }
+      }
     }
   }
 
@@ -68,10 +80,7 @@ namespace krys::web::css
   {
     for (const auto &[element, update] : _elements)
     {
-      if (auto mark = LayoutMarkFor(*element, update))
-      {
-        const_cast<Element &>(*element).MarkForLayout(*mark);
-      }
+      MarkElement(const_cast<Element &>(*element), update);
     }
     for (const auto &[text, update] : _texts)
     {

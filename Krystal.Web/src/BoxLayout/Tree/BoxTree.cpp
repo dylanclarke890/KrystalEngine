@@ -461,6 +461,13 @@ namespace krys::web::layout
       /// @brief How many boxes were made that the next box tree can't take: they depend on what's before them
       /// in the document, or are listed apart. It can't take those they're in either.
       size_t UnreusableBoxes {0};
+      /// @brief The tree that has the boxes of the elements in the one whose box is being made, if theirs
+      /// aren't wanted: boxes of the same kind stand in for them.
+      const BoxTree *StandsInFor {nullptr};
+      /// @brief Those that do.
+      HashSet<const Box *> StandIns {};
+      /// @brief The list items made with them, by their boxes, with their styles: their markers aren't made.
+      HashMap<const Box *, const css::ComputedStyle *> UnmarkedListItems {};
       /// @brief How many times PreviousCharacter was given a value.
       size_t CharacterChanges {0};
 
@@ -551,6 +558,24 @@ namespace krys::web::layout
           SetPreviousCharacter(last->second);
         }
         return box;
+      }
+
+      /// @brief A box that's treated as @p box, @p element's, is by what it's put in, but holds nothing.
+      KRYS_NODISCARD UniquePtr<Box> CreateStandIn(Element &element, const Box &box) noexcept
+      {
+        auto attributes = Box::ElementAttributes {box.GetNodeType(), Box::AnonymousBox::No};
+        auto style = css::ComputedStyle::Clone(box.Style());
+        auto standIn = box.IsReplacedBox()
+                         ? CreateUnique<ElementBox>(krys::move(attributes), ElementBox::ReplacedAttributes {},
+                                                    krys::move(style))
+                         : CreateUnique<ElementBox>(krys::move(attributes), krys::move(style));
+        if (box.IsMathBox())
+        {
+          standIn->SetIsMathBox();
+        }
+        Nodes.insert_or_assign(standIn.get(), ShareRef(static_cast<Node &>(element)));
+        StandIns.insert(standIn.get());
+        return standIn;
       }
 
       /// @brief Takes what the last box tree knows of @p box and of what's in it.
@@ -821,7 +846,11 @@ namespace krys::web::layout
         else if (isBlock)
         {
           // A list item's value counts the items before it in its list, so it's taken before theirs.
-          auto value = isListItem ? Maybe<int32>(ListItemValue(*element, *style)) : null;
+          auto value = isListItem && !StandsInFor ? Maybe<int32>(ListItemValue(*element, *style)) : null;
+          if (isListItem && StandsInFor)
+          {
+            UnmarkedListItems.insert_or_assign(box.get(), style);
+          }
           AppendBlockContainerChildren(*box, *element);
           if (value)
           {
@@ -2368,6 +2397,7 @@ namespace krys::web::layout
         Nodes.erase(&box);
         UntransformedTexts.erase(&box);
         LastCharacters.erase(&box);
+        StandIns.erase(&box);
       }
 
       void DropAll(List<UniquePtr<Box>> &boxes) noexcept
@@ -2563,6 +2593,18 @@ namespace krys::web::layout
           const auto characterChanges = CharacterChanges;
           if (auto *element = DynamicDowncast<Element>(*child))
           {
+            if (StandsInFor)
+            {
+              const auto *box = StandsInFor->BoxOf(*element);
+              if (box && !element->IsInTopLayer())
+              {
+                children.push_back(CreateStandIn(*element, *box));
+              }
+              if (box || element->IsInTopLayer())
+              {
+                continue;
+              }
+            }
             if (auto previous = TakePreviousBox(*element))
             {
               children.push_back(krys::move(previous));
@@ -3124,6 +3166,202 @@ namespace krys::web::layout
         }
       }
     }
+  }
+
+  namespace
+  {
+    /// @brief A box, and the style it's to have.
+    struct RestyledBox
+    {
+      Box *Box;
+      css::ComputedStyle Style;
+    };
+
+    /// @brief Whether the layout of @p box, which only needs repainting, holds for @p restyled, the same box
+    /// in its new style: the layout has what these are made into, or what's in it may be placed from
+    /// elsewhere.
+    KRYS_NODISCARD bool KeepsLayout(const Box &box, const Box &restyled) noexcept
+    {
+      const auto &before = box.Style();
+      const auto &after = restyled.Style();
+      if (before.Filter() != after.Filter() || before.ClipPath() != after.ClipPath()
+          || before.MaskLayers() != after.MaskLayers()
+          || box.IsContainingBlockForFixedPosition() != restyled.IsContainingBlockForFixedPosition()
+          || box.IsContainingBlockForOutOfFlowPosition() != restyled.IsContainingBlockForOutOfFlowPosition())
+      {
+        return false;
+      }
+      // A table's collapsed borders are worked out from all of its parts', with their colours.
+      return before.BorderCollapse() != css::computed::BorderCollapse::Collapse
+             || (before.Color() == after.Color() && before.BorderTopColor() == after.BorderTopColor()
+                 && before.BorderRightColor() == after.BorderRightColor()
+                 && before.BorderBottomColor() == after.BorderBottomColor()
+                 && before.BorderLeftColor() == after.BorderLeftColor());
+    }
+
+    /// @brief The marker of the list item @p item, which generated @p box or a box that @p box is in, if it's
+    /// in @p box: first in one of the block containers BoxTreeMarkerParent finds, after those of any list
+    /// items around it.
+    KRYS_NODISCARD Box *FindListMarker(const BoxTree &tree, const Box &box, const Node &item) noexcept
+    {
+      const auto *element = DynamicDowncast<ElementBox>(box);
+      const auto *child = element ? element->FirstChild() : nullptr;
+      for (; child && child->IsListMarkerBox(); child = child->NextSibling())
+      {
+        if (tree.GeneratingNode(*child) == &item)
+        {
+          return const_cast<Box *>(child);
+        }
+      }
+      for (; child; child = child->NextSibling())
+      {
+        if (child->IsBlockLevelBox() && child->IsInFlow() && !child->IsReplacedBox())
+        {
+          if (auto *marker = FindListMarker(tree, *child, item))
+          {
+            return marker;
+          }
+        }
+      }
+      return nullptr;
+    }
+
+    /// @brief The children of @p box but for list markers. Those of a block made only for a marker's line are
+    /// in its place, and it's listed in @p restyled, as @p fresh, the same box made without it, would have
+    /// it.
+    KRYS_NODISCARD List<Box *> ChildrenBesidesMarkers(const ElementBox &box, const Box &fresh,
+                                                      List<RestyledBox> &restyled) noexcept
+    {
+      List<Box *> children;
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        const auto *block = child->IsAnonymous() ? DynamicDowncast<ElementBox>(*child) : nullptr;
+        const auto *first = block ? block->FirstChild() : nullptr;
+        auto holdsMarkerAlone = first && first->IsListMarkerBox();
+        for (const auto *inBlock = first; inBlock && holdsMarkerAlone; inBlock = inBlock->NextSibling())
+        {
+          holdsMarkerAlone = inBlock->IsListMarkerBox() || !inBlock->IsInFlow();
+        }
+        if (holdsMarkerAlone)
+        {
+          restyled.push_back({const_cast<Box *>(child),
+                              CreateAnonymousStyleWithDisplay(fresh.Style(), css::computed::Display::Block)});
+          for (; first; first = first->NextSibling())
+          {
+            if (!first->IsListMarkerBox())
+            {
+              children.push_back(const_cast<Box *>(first));
+            }
+          }
+        }
+        else if (!child->IsListMarkerBox())
+        {
+          children.push_back(const_cast<Box *>(child));
+        }
+      }
+      return children;
+    }
+
+    /// @brief Lists @p box, in @p tree, and what's in it, with the styles of @p fresh, the same made again by
+    /// @p builder, but for what stand-ins were made for.
+    /// @return Whether they're the same but for their styles, and are laid out the same.
+    KRYS_NODISCARD bool ListRestyledBoxes(const BoxTree &tree, Box &box, const BoxTreeBuilder &builder,
+                                          const Box &fresh, List<RestyledBox> &restyled) noexcept
+    {
+      auto node = builder.Nodes.find(&fresh);
+      if (tree.GeneratingNode(box) != (node == builder.Nodes.end() ? nullptr : node->second.get()))
+      {
+        return false;
+      }
+      if (builder.StandIns.contains(&fresh))
+      {
+        return true;
+      }
+      if (box.GetNodeType() != fresh.GetNodeType() || box.IsAnonymous() != fresh.IsAnonymous()
+          || box.IsInlineTextBox() != fresh.IsInlineTextBox() || &box.FirstLineStyle() != &box.Style()
+          || !KeepsLayout(box, fresh))
+      {
+        return false;
+      }
+      restyled.push_back({&box, css::ComputedStyle::Clone(fresh.Style())});
+      if (const auto *text = DynamicDowncast<InlineTextBox>(box))
+      {
+        return text->Content() == Downcast<InlineTextBox>(fresh).Content();
+      }
+      const auto &element = Downcast<ElementBox>(box);
+      const auto &freshElement = Downcast<ElementBox>(fresh);
+      // FIXME: Restyle what's in an `<svg>` too.
+      if (element.ReplacedContent() || freshElement.ReplacedContent()
+          || (box.IsReplacedBox() && element.GetImage() != freshElement.GetImage()))
+      {
+        return false;
+      }
+      if (auto item = builder.UnmarkedListItems.find(&fresh); item != builder.UnmarkedListItems.end())
+      {
+        if (auto *marker = FindListMarker(tree, box, *node->second))
+        {
+          // Its number, and so its text, is the same.
+          const auto *style =
+            item->second->GetCachedPseudoStyle(css::PseudoElementIdentifier {css::PseudoElementType::Marker});
+          if (!style || tree.GeneratedImage(*marker))
+          {
+            return false;
+          }
+          restyled.push_back({marker, css::ComputedStyle::Clone(*style)});
+        }
+      }
+      const auto children = ChildrenBesidesMarkers(element, fresh, restyled);
+      const auto *freshChild = freshElement.FirstChild();
+      for (auto *child : children)
+      {
+        if (!freshChild || !ListRestyledBoxes(tree, *child, builder, *freshChild, restyled))
+        {
+          return false;
+        }
+        freshChild = freshChild->NextSibling();
+      }
+      return !freshChild;
+    }
+  }
+
+  bool BoxTree::Restyle(Span<Element *const> elements) noexcept
+  {
+    List<RestyledBox> restyled;
+    for (auto *element : elements)
+    {
+      const auto *box = BoxOf(*element);
+      const auto *style = element->ExistingComputedStyle();
+      if (!box && !Is<SVGElement>(*element)
+          && (!style || style->Display() != css::computed::Display::Contents))
+      {
+        // Nothing of it shows, or what it's in draws it.
+        continue;
+      }
+      if (!box || Is<SVGElement>(*element) || element->IsInTopLayer())
+      {
+        return false;
+      }
+      HashMap<const Box *, Ref<Node>> nodes;
+      HashMap<const Box *, utf8_string> markerTexts;
+      HashMap<const Box *, MissingImageContent> missingImages;
+      HashMap<const Box *, const StyleImage *> generatedImages;
+      HashMap<const Box *, size_t> textOffsets;
+      HashMap<const Box *, utf8_string> lastCharacters;
+      auto builder = BoxTreeBuilder {*_document,      nodes,       markerTexts,   missingImages,
+                                     generatedImages, textOffsets, lastCharacters};
+      builder.StandsInFor = this;
+      const auto fresh = builder.CreateBox(*element, box->Parent().Style());
+      if (!fresh || builder.UnreusableBoxes
+          || !ListRestyledBoxes(*this, const_cast<Box &>(*box), builder, *fresh, restyled))
+      {
+        return false;
+      }
+    }
+    for (auto &[box, style] : restyled)
+    {
+      box->UpdateStyle(krys::move(style), nullptr);
+    }
+    return true;
   }
 
   BoxTree BoxTree::Build(Document &document, UniquePtr<BoxTree> previous) noexcept

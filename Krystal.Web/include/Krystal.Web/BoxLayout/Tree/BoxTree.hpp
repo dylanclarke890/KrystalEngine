@@ -62,6 +62,11 @@ namespace krys::web::layout
     /// when its marks were last taken off, if it's given; nothing may refer to those boxes any more.
     KRYS_NODISCARD static BoxTree Build(Document &document, UniquePtr<BoxTree> previous = nullptr) noexcept;
 
+    /// @brief Gives the boxes of @p elements, which only need repainting, their new styles, keeping the boxes
+    /// and so where they were laid out.
+    /// @return Whether it could; if not, no box is different, and they must be built and laid out again.
+    KRYS_NODISCARD bool Restyle(Span<Element *const> elements) noexcept;
+
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents
     void LayOutSkippedContent() noexcept

@@ -303,6 +303,11 @@ namespace krys::web::dom
 
   void ExtensibilityHooks::DestroyRenderTreeIfNeeded(Node &child) noexcept
   {
+    // Its own mark goes with it.
+    if (auto *parent = child.ParentInComposedTree())
+    {
+      parent->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+    }
     if (auto *element = DynamicDowncast<Element>(child))
     {
       element->MarkForLayout(dom::LayoutMark::NeedsBoxes);

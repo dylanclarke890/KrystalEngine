@@ -66,6 +66,10 @@ namespace krys::web
     fixture.Style(u8"a", u8"color: red; width: 50px");
     CHECK(element.LayoutMarks() == dom::LayoutMarks {NeedsRepaint, NeedsLayout});
 
+    fixture.LayOut();
+    fixture.Style(u8"a", u8"color: red; width: 50px; transform: translateX(5px)");
+    CHECK(element.LayoutMarks().contains(NeedsLayout));
+
     fixture.Style(u8"a", u8"display: inline");
     CHECK(element.LayoutMarks().contains(NeedsBoxes));
 
@@ -91,7 +95,12 @@ namespace krys::web
 
     REQUIRE_FALSE(fixture.Get(u8"b").SetAttribute(u8"class", u8"wide").HasException());
     (void)fixture.Page.Document->UpdateStyleIfNeeded();
-    CHECK(fixture.Get(u8"b").LayoutMarks().contains(NeedsBoxes));
+    CHECK(fixture.Get(u8"b").LayoutMarks() == dom::LayoutMarks {NeedsLayout});
+
+    // They inherit its colour.
+    fixture.LayOut();
+    fixture.Style(u8"b", u8"color: red");
+    CHECK(fixture.Get(u8"b").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
   }
 
   TEST_CASE("Node: text and what comes and goes need new boxes", "[DOM][Node]")
@@ -116,6 +125,7 @@ namespace krys::web
     SECTION("an element taken out")
     {
       fixture.Get(u8"a").Remove();
+      CHECK(fixture.Get(u8"around").LayoutMarks().contains(NeedsBoxes));
     }
     CHECK(fixture.Get(u8"around").LayoutMarks().contains(DescendantChanged));
   }

@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
+#include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -180,6 +181,100 @@ namespace krys::web::layout::tests
     CHECK_FALSE(isMeasured(u8"around"));
     page.Rebuild();
     CHECK(isMeasured(u8"around"));
+  }
+
+  TEST_CASE("BoxTree: boxes that only need repainting take their new styles", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {u8"<!DOCTYPE html><style>td { border: 1px solid }"
+                       u8"#plain::before { content: 'x' }</style><body>"
+                       u8"<div id=plain>one <b>two</b><p>three</p><i style='display: contents'>four</i></div>"
+                       u8"<div id=flex style='display: flex'>five<p>six</p></div><button id=button>B</button>"
+                       u8"<table id=separate><tr><td id=cell>seven</table>"
+                       u8"<table style='border-collapse: collapse'><tr><td id=collapsed>eight</table>"
+                       u8"<ul><li id=item>nine</ul><i id=contents style='display: contents'>ten</i>"};
+    auto restyle = [&](utf8_stringview id, utf8_stringview style)
+    {
+      auto &element = page.ElementOf(id);
+      (void)element.SetAttribute(u8"style", utf8_string(style));
+      (void)page.Page.Document->UpdateLayout();
+      return page.Tree->Restyle(List<Element *> {&element});
+    };
+    auto checkFresh = [&]
+    {
+      auto fresh = BoxTree::Build(*page.Page.Document);
+      CheckSameBoxes(*page.Tree, page.Tree->Root(), fresh, fresh.Root());
+    };
+
+    // Of what's in it, its text and anonymous boxes are styled by it.
+    CHECK(restyle(u8"plain", u8"background: red; outline: 3px solid"));
+    checkFresh();
+    CHECK(restyle(u8"flex", u8"display: flex; background: red"));
+    checkFresh();
+    CHECK(restyle(u8"button", u8"background: red"));
+    checkFresh();
+    CHECK(restyle(u8"cell", u8"border-color: red; color: blue; cursor: wait"));
+    checkFresh();
+
+    // The layout has these.
+    CHECK_FALSE(restyle(u8"collapsed", u8"border-color: red"));
+    CHECK_FALSE(restyle(u8"plain", u8"filter: blur(2px)"));
+    // This it can't yet.
+    CHECK_FALSE(restyle(u8"contents", u8"display: contents; text-decoration: underline"));
+  }
+
+  TEST_CASE("BoxTree: list items and their markers take their new styles", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>#inside { list-style-position: inside }"
+      u8"#none { list-style: none } #generated::before { content: 'x' }"
+      u8"#float b { float: left } #generated::marker { color: green }</style><body><ol>"
+      u8"<li>zero<li id=text>one<li id=block><p id=in-block>two</p><li id=inside><p>three</p>"
+      u8"<li id=float><b>four</b><table><tr><td>five</table>"
+      u8"<li id=outer><ul><li id=inner>six</ul><li id=none>seven<li id=generated>eight"
+      u8"<li id=empty><li id=mixed>nine<p>ten</p></ol>"};
+    auto markerTexts = [&]
+    {
+      utf8_string texts;
+      auto collect = [&](this auto self, const Box &box) -> void
+      {
+        texts += page.Tree->MarkerText(box);
+        if (const auto *element = DynamicDowncast<ElementBox>(box))
+        {
+          for (const auto *child = element->FirstChild(); child; child = child->NextSibling())
+          {
+            self(*child);
+          }
+        }
+      };
+      collect(page.Tree->Root());
+      return texts;
+    };
+    const auto numbers = markerTexts();
+    CHECK(numbers.contains(u8"10"));
+
+    for (utf8_stringview id : {u8"text", u8"block", u8"in-block", u8"inside", u8"float", u8"outer", u8"inner",
+                               u8"none", u8"generated", u8"empty", u8"mixed"})
+    {
+      INFO(std::string(id.begin(), id.end()));
+      const auto *box = page.BoxOf(id);
+      auto &element = page.ElementOf(id);
+      (void)element.SetAttribute(u8"style", u8"color: red; background: blue");
+      (void)page.Page.Document->UpdateLayout();
+      // What's in it inherits the colour.
+      List<Element *> elements {&element};
+      for (auto &node : dom::ComposedTreeDescendants(element))
+      {
+        if (auto *descendant = DynamicDowncast<Element>(node))
+        {
+          elements.push_back(descendant);
+        }
+      }
+      CHECK(page.Tree->Restyle(elements));
+      CHECK(page.BoxOf(id) == box);
+      auto fresh = BoxTree::Build(*page.Page.Document);
+      CheckSameBoxes(*page.Tree, page.Tree->Root(), fresh, fresh.Root());
+    }
+    CHECK(markerTexts() == numbers);
   }
 
   TEST_CASE("BoxTree: what depends on what's before it is made again", "[Layout][BoxTree]")

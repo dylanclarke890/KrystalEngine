@@ -3,6 +3,9 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
@@ -109,6 +112,57 @@ namespace krys::web
                                     document.View() ? document.View()->FrameScaleFactor() : 1.f))
   {
     painting::RecordPaintedBounds(_root);
+  }
+
+  namespace
+  {
+    /// @brief Lists the elements in and under @p node that need repainting.
+    /// @return Whether none of them needs more than that.
+    KRYS_NODISCARD bool ListElementsToRepaint(Node &node, List<Element *> &elements) noexcept
+    {
+      const auto marks = node.LayoutMarks();
+      if (marks.contains(dom::LayoutMark::NeedsLayout) || marks.contains(dom::LayoutMark::NeedsBoxes))
+      {
+        return false;
+      }
+      auto *element = DynamicDowncast<Element>(node);
+      if (element && marks.contains(dom::LayoutMark::NeedsRepaint))
+      {
+        elements.push_back(element);
+      }
+      if (!marks.contains(dom::LayoutMark::DescendantChanged))
+      {
+        return true;
+      }
+      const auto listChildren = [&](const ContainerNode &container)
+      {
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          if (!ListElementsToRepaint(*child, elements))
+          {
+            return false;
+          }
+        }
+        return true;
+      };
+      const auto *shadowRoot = element ? dom::TreeTraversal::GetShadowRoot(*element) : nullptr;
+      const auto *container = DynamicDowncast<ContainerNode>(node);
+      return (!shadowRoot || listChildren(*shadowRoot)) && (!container || listChildren(*container));
+    }
+  }
+
+  bool FrameFragments::Restyle(Document &document) noexcept
+  {
+    List<Element *> elements;
+    if (!ListElementsToRepaint(document, elements) || !_tree.Restyle(elements))
+    {
+      return false;
+    }
+    // Outlines and shadows reach as far as their styles say.
+    painting::RecordPaintedBounds(_root);
+    _placement = nullptr;
+    _scrollTree = nullptr;
+    return true;
   }
 
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept

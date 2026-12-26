@@ -905,13 +905,7 @@ namespace krys::web
     {
       return;
     }
-    if (!_fragments)
-    {
-      SetForScope isBuildingFragments(_isBuildingFragments, true);
-      _fragments =
-        CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
-      document->ClearLayoutMarks();
-    }
+    UpdateFragments(*document);
     _fragments->Paint(context, *this, deviceScaleFactor);
   }
 
@@ -924,17 +918,12 @@ namespace krys::web
     }
     // Styles, and layout itself, ask too.
     if (_isBuildingFragments || _layoutContext.IsInLayout() || document->InStyleRecalc()
-        || document->InRenderTreeUpdate() || (!_fragments && document->NeedsStyleRecalc()))
+        || document->InRenderTreeUpdate()
+        || ((!_fragments || _fragmentsNeedStyles) && document->NeedsStyleRecalc()))
     {
       return nullptr;
     }
-    if (!_fragments)
-    {
-      SetForScope isBuildingFragments(_isBuildingFragments, true);
-      _fragments =
-        CreateUnique<FrameFragments>(*document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
-      document->ClearLayoutMarks();
-    }
+    UpdateFragments(*document);
     return &_fragments->PlacementIn(*this);
   }
 
@@ -1033,8 +1022,37 @@ namespace krys::web
     }
   }
 
+  void FrameView::UpdateFragments(Document &document) noexcept
+  {
+    SetForScope isBuildingFragments(_isBuildingFragments, true);
+    if (_fragments && _fragmentsNeedStyles)
+    {
+      _fragmentsNeedStyles = false;
+      if (_fragments->Restyle(document))
+      {
+        document.ClearLayoutMarks();
+        return;
+      }
+      OutdateFragments();
+    }
+    if (!_fragments)
+    {
+      _fragments =
+        CreateUnique<FrameFragments>(document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
+      document.ClearLayoutMarks();
+    }
+  }
+
+  void FrameView::OutdateFragmentStyles() noexcept
+  {
+    _fragmentsNeedStyles = _fragments != nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
+  }
+
   void FrameView::OutdateFragments() noexcept
   {
+    _fragmentsNeedStyles = false;
     if (_fragments)
     {
       _previousBoxes = _fragments->TakeBoxes();
@@ -1047,6 +1065,7 @@ namespace krys::web
   void FrameView::DropFragments() noexcept
   {
     _fragments = nullptr;
+    _fragmentsNeedStyles = false;
     _previousBoxes = nullptr;
     _measuredFragments = nullptr;
     _measuresSkippedContent = false;

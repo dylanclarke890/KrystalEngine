@@ -120,6 +120,9 @@ namespace krys::web
     UniquePtr<FrameFragments> _fragments;
     /// @brief The boxes of the last one, while there's none: the next takes those that haven't changed.
     UniquePtr<layout::BoxTree> _previousBoxes;
+    /// @brief Whether styles have changed since it was made. If it holds for them, only its boxes' styles are
+    /// brought up to date.
+    bool _fragmentsNeedStyles {false};
     /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
     UniquePtr<FrameFragments> _measuredFragments;
     bool _measuresSkippedContent {false};
@@ -775,11 +778,20 @@ namespace krys::web
     /// @brief Drops the document's box layout, as it's going away.
     void DropFragments() noexcept;
 
+    /// @brief Has the document's box layout take the new styles, and laid out again if they ask for it, once
+    /// it's needed.
+    void OutdateFragmentStyles() noexcept;
+
     /// @brief Drops the document's box layout, as something in it has changed, but keeps its boxes for the
     /// next one to take what hasn't from.
     // FIXME: Keep the layout of what hasn't changed too.
     void OutdateFragments() noexcept;
 
+  private:
+    /// @brief Lays @p document out from its boxes, or has its box layout take its new styles, if it's needed.
+    void UpdateFragments(Document &document) noexcept;
+
+  public:
     /// @brief How far (in pixels) the mouse can be from the start of pan scrolling without it scrolling.
     constexpr static int32 NoPanScrollRadius = 15;
 

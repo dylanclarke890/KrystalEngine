@@ -385,6 +385,11 @@ namespace krys::web::layout
       return _nodeType == NodeType::ListMarker;
     }
 
+    KRYS_NODISCARD NodeType GetNodeType() const noexcept
+    {
+      return _nodeType;
+    }
+
     KRYS_NODISCARD bool IsReplacedBox() const noexcept
     {
       return _nodeType == NodeType::ReplacedElement || _nodeType == NodeType::Image

@@ -45,6 +45,10 @@ namespace krys::web
 
     ~FrameFragments() noexcept;
 
+    /// @brief Gives what's marked in @p document its new style, if none of it needs laying out.
+    /// @return Whether it could; if not, nothing is different, and it must be laid out again.
+    KRYS_NODISCARD bool Restyle(Document &document) noexcept;
+
     /// @brief The boxes, for the next ones to take what hasn't changed from. The fragments go, and nothing
     /// else may be asked of them.
     KRYS_NODISCARD UniquePtr<layout::BoxTree> TakeBoxes() noexcept;

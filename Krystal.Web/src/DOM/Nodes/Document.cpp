@@ -4718,7 +4718,7 @@ namespace krys::web
     ResolveStyle();
     if (auto *view = View())
     {
-      view->OutdateFragments();
+      view->OutdateFragmentStyles();
     }
     return true;
   }

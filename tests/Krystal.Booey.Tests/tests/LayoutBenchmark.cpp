@@ -145,14 +145,31 @@ namespace krys::boo::tests
           (void)recorder.TakeDisplayList();
         },
         nothing);
+      // What a script changes, up to where everything is again, the render tree's part included.
+      const auto updated = [&](utf8_stringview property, utf8_stringview one, utf8_stringview other)
+      {
+        return MedianCost(
+          [&]
+          {
+            (void)document.UpdateLayout();
+            (void)frameView.Placement();
+          },
+          [&](int32 pass)
+          {
+            auto style = utf8_string(property) + u8":" + utf8_string(pass % 2 ? one : other);
+            (void)changed->SetAttribute(u8"style", style);
+          });
+      };
+      const auto newColour = updated(u8"color", u8"red", u8"blue");
+      const auto newHeight = updated(u8"padding-bottom", u8"5px", u8"9px");
       document.GetSettings().UsesBoxLayout = false;
       // The render tree's layers paint themselves, so its painting isn't measured.
       WARN(std::format("{}: box layout: boxes {:.2f}, after a change {:.2f}, layout {:.2f}, after a change "
                        "{:.2f}, with text "
-                       "measured {:.2f}, painting {:.2f}. "
+                       "measured {:.2f}, painting {:.2f}, a colour {:.2f}, a height {:.2f}. "
                        "Render tree: layout {:.2f}, a colour {:.2f}, a height {:.2f}.",
-                       name, boxes, rebuilt, layout, laidOutAgain, measured, painted, oldWhole, oldColour,
-                       oldHeight));
+                       name, boxes, rebuilt, layout, laidOutAgain, measured, painted, newColour, newHeight,
+                       oldWhole, oldColour, oldHeight));
     }
   }
 
