@@ -8,6 +8,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/Editing/Selection/TextAffinity.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 
 namespace krys::web
@@ -118,14 +119,24 @@ namespace krys::web
       return _height > 0 && !_leaves.empty();
     }
 
-    /// @brief The leaf that's closest to @p lineDirectionPoint, how far along the line it is from the
-    /// document's left (or top), and only those that are editable if @p editableOnly.
-    KRYS_NODISCARD RenderedLeaf ClosestLeaf(float lineDirectionPoint, bool editableOnly) const noexcept;
+    /// @brief The index of the line among its block container's, in the box layout.
+    KRYS_NODISCARD size_t Index() const noexcept
+    {
+      return _index;
+    }
 
-    /// @brief The line's leaf at @p lineDirectionPoint has this position there.
+    /// @brief The position on it closest to @p lineDirectionPoint, how far along the line it is from the
+    /// document's left (or top), and only among what's editable if @p editableOnly.
     KRYS_NODISCARD VisiblePosition PositionAt(float lineDirectionPoint, bool editableOnly) const noexcept;
 
+    /// @brief The same in the box layout, with @p at from its block container's left (or top). A box on it is
+    /// asked for the position at @p point, from the container's border box's top left.
+    KRYS_NODISCARD VisiblePosition PositionInContainerAt(float at, LayoutPoint point,
+                                                         bool editableOnly = false) const noexcept;
+
   private:
+    KRYS_NODISCARD RenderedLeaf ClosestLeafInContainer(float at, bool editableOnly) const noexcept;
+
     void OrderLeaves() noexcept;
 
     /// @brief @p lineDirectionPoint from its block container's left, or in vertical text its top.
@@ -251,6 +262,9 @@ namespace krys::web
     RenderedLeaf Leaf {};
     uint32 Offset {0};
   };
+
+  /// @brief @p position, or if it isn't editable, one that looks the same and is, if there's one.
+  KRYS_NODISCARD Position PreferringEditable(const Position &position) noexcept;
 
   KRYS_NODISCARD RenderedLeafAndOffset RenderedLeafAt(const Position &position, Affinity affinity) noexcept;
 }

@@ -181,6 +181,9 @@ namespace krys::web::painting
     /// @brief The fragments of @p box, or none if a node doesn't generate it.
     KRYS_NODISCARD Span<const PlacedFragment> FragmentsOf(const layout::Box &box) const noexcept;
 
+    /// @brief How far what's in @p box is scrolled.
+    KRYS_NODISCARD LayoutSize ScrollOffsetOf(const layout::Box &box) const noexcept;
+
     /// @brief The runs of @p text that show, or keep a line, in the order of its characters.
     KRYS_NODISCARD Span<const PlacedTextRun> TextRunsOf(const Text &text) const noexcept;
 

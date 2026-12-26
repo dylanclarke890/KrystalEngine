@@ -47,6 +47,7 @@
 #include "Krystal.Web/Editing/EditingBehavior.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
@@ -2711,8 +2712,7 @@ namespace krys::web
 
     if (targetNode && targetNode->Renderer())
     {
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull())
       {
         newSelection = VisibleSelection(pos);
@@ -2737,8 +2737,7 @@ namespace krys::web
 
     if (targetNode && targetNode->Renderer())
     {
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull())
       {
         newSelection = VisibleSelection(pos);
@@ -2784,8 +2783,7 @@ namespace krys::web
     if (RefPtr<Node> targetNode = ShareRefPtr(result.TargetNode()); targetNode && targetNode->Renderer())
     {
       VisibleSelection newSelection;
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull()
           && dom::TreeQueries::IsDescendant(*pos.DeepEquivalent().DeprecatedNode(), *urlElement))
       {
@@ -3215,8 +3213,7 @@ namespace krys::web
     }
 
     VisibleSelection newSelection;
-    VisiblePosition pos(
-      targetNode->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User));
+    VisiblePosition pos(PositionAtPoint(*targetNode, event.GetHitTestResult()));
     if (pos.IsNotNull())
     {
       newSelection = VisibleSelection(pos);
@@ -3255,8 +3252,7 @@ namespace krys::web
       }
     }
 
-    VisiblePosition visiblePosition(
-      targetNode->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User));
+    VisiblePosition visiblePosition(PositionAtPoint(*targetNode, event.GetHitTestResult()));
     if (visiblePosition.IsNull())
     {
       visiblePosition = VisiblePosition(FirstPositionInOrBeforeNode(targetNode.get()));
@@ -3446,10 +3442,10 @@ namespace krys::web
   }
 
   VisiblePosition EventHandler::SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection,
-                                                                         const LayoutPoint &localPoint,
+                                                                         const HitTestResult &result,
                                                                          Node *targetNode) noexcept
   {
-    PointF selectionEndPoint = localPoint;
+    PointF selectionEndPoint = result.LocalPoint();
     auto *editableElement = selection.RootEditableElement();
 
     if (!targetNode || !targetNode->Renderer())
@@ -3470,8 +3466,8 @@ namespace krys::web
       adjustedTarget = editableElement;
     }
 
-    return adjustedTarget->Renderer()->VisiblePositionForPoint(LayoutPoint(selectionEndPoint),
-                                                               HitTestSource::User);
+    return PositionAtPoint(*adjustedTarget, PointF(result.PointInInnerNodeFrame()),
+                           LayoutPoint(selectionEndPoint));
   }
 
   bool EventHandler::HandleMouseDraggedEvent(const MouseEventWithHitTestResults &event,
@@ -3571,8 +3567,8 @@ namespace krys::web
     }
 
     auto &selection = _frame.Document()->Selection();
-    VisiblePosition targetPosition = SelectionExtentRespectingEditingBoundary(
-      selection.Selection(), hitTestResult.LocalPoint(), target.get());
+    VisiblePosition targetPosition =
+      SelectionExtentRespectingEditingBoundary(selection.Selection(), hitTestResult, target.get());
 
     // Don't modify the selection if we're not on a node.
     if (targetPosition.IsNull())
@@ -3630,12 +3626,12 @@ namespace krys::web
     {
       auto dragStart = [&]
       {
-        return _mousePressNode->Renderer()->VisiblePositionForPoint(LayoutPoint(_dragStartPosition),
-                                                                    HitTestSource::User);
+        return PositionAtPoint(*_mousePressNode, PointF(_frame.View()->WindowToContents(_dragStartPosition)),
+                               LayoutPoint(_dragStartPosition));
       };
       auto targetVisiblePosition = [&]
       {
-        return target->Renderer()->VisiblePositionForPoint(hitTestResult.LocalPoint(), HitTestSource::User);
+        return PositionAtPoint(*target, hitTestResult);
       };
 
       // Reset base for user select all when base is inside user-select-all area and extent < base.
@@ -3726,7 +3722,7 @@ namespace krys::web
       auto *node = event.TargetNode();
       if (node && node->Renderer() && node->HasEditableStyle())
       {
-        auto pos = node->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User);
+        auto pos = PositionAtPoint(*node, event.GetHitTestResult());
         newSelection = VisibleSelection(pos);
       }
 

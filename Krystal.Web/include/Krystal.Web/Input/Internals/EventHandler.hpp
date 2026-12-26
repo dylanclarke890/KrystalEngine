@@ -749,8 +749,8 @@ namespace krys::web
       const HitTestResult &result, AppendTrailingWhitespace appendTrailingWhitespace) noexcept;
 
     KRYS_NODISCARD static VisiblePosition
-      SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection,
-                                               const LayoutPoint &localPoint, Node *targetNode) noexcept;
+      SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection, const HitTestResult &result,
+                                               Node *targetNode) noexcept;
 
     bool
       HandleMouseDraggedEvent(const MouseEventWithHitTestResults &event,

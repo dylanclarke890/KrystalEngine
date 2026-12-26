@@ -40,7 +40,9 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
@@ -1804,13 +1806,12 @@ namespace krys::web
     HitTestResult result(point);
     document->HitTest(HitTestRequest(), result);
     auto *innerNode = result.InnerNode();
-    if (!innerNode || !innerNode->Renderer())
+    if (!innerNode || !RenderedStyleOf(*innerNode))
     {
       return false;
     }
 
-    return dom::Contains(*range, CreateBoundaryPoint(innerNode->Renderer()->VisiblePositionForPoint(
-                                   result.LocalPoint(), HitTestSource::User)));
+    return dom::Contains(*range, CreateBoundaryPoint(PositionAtPoint(*innerNode, result)));
   }
 
   void FrameSelection::SelectAll() noexcept

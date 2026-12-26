@@ -11,7 +11,9 @@
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/HTML/Documents/RenderBlocking.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
@@ -183,12 +185,11 @@ namespace krys::web
     {
       return {};
     }
-    auto *renderer = node->Renderer();
-    if (!renderer)
+    if (!RenderedStyleOf(*node))
     {
       return {};
     }
-    auto visiblePos = renderer->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User);
+    auto visiblePos = PositionAtPoint(*node, result);
     if (visiblePos.IsNull())
     {
       visiblePos = VisiblePosition(FirstPositionInOrBeforeNode(node.get()));

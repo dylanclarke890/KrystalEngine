@@ -188,14 +188,6 @@ namespace krys::web::painting
       return Placement._clips.size() - 1;
     }
 
-    KRYS_NODISCARD LayoutSize ScrollOffsetOf(const layout::Box &box) const noexcept
-    {
-      auto it = Placement._scrollStates.find(&box);
-      return it == Placement._scrollStates.end()
-               ? LayoutSize {}
-               : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
-    }
-
     void CollectMotionPathsUnder(const layout::BoxFragment &root) noexcept
     {
       auto ancestors = List<FragmentAncestor> {{&root, {}}};
@@ -367,7 +359,7 @@ namespace krys::web::painting
                               .Clip = childContent.Clip});
         if (box.ClipsOverflow())
         {
-          auto scrolled = ScrollOffsetOf(box);
+          auto scrolled = Placement.ScrollOffsetOf(box);
           Scrollers.push_back(FragmentOverflowClipOf(child, childContent.Offset, scrolled));
           childContent.Clip = AddClip(Scrollers.back(), childContent);
           childContent.Offset -= scrolled;
@@ -399,7 +391,7 @@ namespace krys::web::painting
     }
     _spaces.emplace_back(toView);
     auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
-    walk.ViewportScroll = walk.ScrollOffsetOf(*root->GeneratingBox);
+    walk.ViewportScroll = walk.Placement.ScrollOffsetOf(*root->GeneratingBox);
     walk.CollectMotionPathsUnder(*root);
     walk.PlaceContent(*root, {.Offset = root->BorderBoxRect.Location() - walk.ViewportScroll},
                       root->BorderBoxRect.Location());
@@ -445,6 +437,14 @@ namespace krys::web::painting
               .Line = line,
               .Placed = &placed};
     }
+  }
+
+  LayoutSize FragmentPlacement::ScrollOffsetOf(const layout::Box &box) const noexcept
+  {
+    auto it = _scrollStates.find(&box);
+    return it == _scrollStates.end()
+             ? LayoutSize {}
+             : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
   }
 
   Span<const PlacedTextRun> FragmentPlacement::TextRunsOf(const Text &text) const noexcept

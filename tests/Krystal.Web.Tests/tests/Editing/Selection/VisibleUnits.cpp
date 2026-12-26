@@ -9,7 +9,10 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
+#include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include <format>
 #include <string>
 
@@ -156,6 +159,120 @@ namespace krys::web::tests
     auto point = LayoutUnit(from.LineDirectionPointForBlockDirectionNavigation());
     CHECK(UnitOffsetOf(PreviousLinePosition(from, point)) == 0);
     CHECK(UnitOffsetOf(NextLinePosition(from, point)) == 19);
+  }
+
+  TEST_CASE("PositionAtPoint: clicks are at the same positions from the box layout",
+            "[Editing][PositionAtPoint]")
+  {
+    auto page = GENERATE(
+      as<utf8_string> {},
+      u8"<div contenteditable style='width:90px'>Some text  that wraps, <b>bold <i>text</i></b> and "
+      u8"more</div>",
+      u8"<div contenteditable style='width:90px;white-space:pre-wrap'>Kept   space\nand lines\n\n  too "
+      u8"</div>",
+      u8"<div contenteditable>one<br>two<br><br>three<br></div><p>not editable</p><p "
+      u8"contenteditable>last</p>",
+      u8"<div contenteditable><p>first line</p><p></p><p>second <img width=20 height=20> one</p></div>",
+      u8"<div contenteditable>one \u05D0\u05D1\u05D2 two \u05D3\u05D4 12 \u05D5</div>",
+      u8"<div contenteditable dir=rtl style='width:80px'>\u05D0\u05D1 one two \u05D2 \u05D3\u05D4 "
+      u8"three</div>",
+      u8"<style>b::before{content:'x'}</style><ul contenteditable><li>one<li>a <b>two</b> c</ul>",
+      u8"<div contenteditable style='text-align:center;width:120px'>centred text here and more of it</div>",
+      u8"<div contenteditable>a <span style='display:inline-block;width:40px'>b c d</span> e</div>",
+      u8"<table contenteditable><tr><td>a b<td>c<tr><td>d<td>e f</table>",
+      u8"<div contenteditable style='writing-mode:vertical-rl;height:80px'>vertical text that wraps</div>",
+      u8"<div contenteditable style='height:50px;overflow:auto;width:100px'>text that scrolls in a "
+      u8"box<br>and more</div>",
+      u8"<div style='columns:2;height:60px'>text in columns that goes on into the next one<p>and "
+      u8"more</p></div>",
+      u8"<div style='display:flex'><p>one two</p><p contenteditable>three</p></div><hr>a<div "
+      u8"style='float:left'>b",
+      u8"<svg width=300 height=80><text x=20 y=30>some <tspan fill=red>text</tspan> here</text></svg>",
+      u8"<textarea cols=10>some text\nin a box</textarea><input value='one two'>");
+    PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body{font:16px/20px 'Liberation Sans'}</style>" + page, {400, 300});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto clicks = [&]
+    {
+      (void)document.UpdateLayout();
+      auto positions = List<std::string> {};
+      for (auto y = 2; y < 240; y += 9)
+      {
+        for (auto x = 3; x < 400; x += 13)
+        {
+          auto result = HitTestResult(LayoutPoint(x, y));
+          (void)document.HitTest(HitTestRequest(), result);
+          auto *node = result.TargetNode();
+          auto position = node ? PositionAtPoint(*node, result) : VisiblePosition {};
+          auto *at = position.DeepEquivalent().DeprecatedNode();
+          auto name = at ? at->NodeName() : DOMString {};
+          positions.push_back(
+            std::format("{},{} -> click: {}", x, y,
+                        at ? std::format("{}#{} {}{}", std::string(name.begin(), name.end()),
+                                         dom::TreeQueries::Index(*at),
+                                         position.DeepEquivalent().DeprecatedEditingOffset(),
+                                         position.GetAffinity() == Affinity::Upstream ? " up" : "")
+                           : std::string("none")));
+        }
+      }
+      return positions;
+    };
+    settings.UsesBoxLayout = false;
+    auto expected = clicks();
+    settings.UsesBoxLayout = true;
+    auto moves = clicks();
+    INFO(std::string(page.begin(), page.end()));
+    for (size_t index = 0; index < moves.size(); ++index)
+    {
+      // Each is one of 31 across.
+      auto x = 3 + static_cast<int32>(index % 31) * 13;
+      auto y = 2 + static_cast<int32>(index / 31) * 9;
+      // The render tree misplaces these: see the next test.
+      if ((page.contains(u8"columns") && (y < 8 || y >= 47)) || (page.contains(u8"<table") && y == 56)
+          || (page.contains(u8"::before") && x == 68))
+      {
+        continue;
+      }
+      CHECK(moves[index] == expected[index]);
+    }
+  }
+
+  TEST_CASE("PositionAtPoint: where the render tree is wrong", "[Editing][PositionAtPoint]")
+  {
+    PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body{font:16px/20px 'Liberation "
+      u8"Sans';margin:8px}b::before{content:'x'}</style>"
+      u8"<div>a <b id=b>two</b></div><table id=t><tr><td>a b<td>c<tr><td>d<td id=e>e f</table>"
+      u8"<div id=c style='columns:2;height:60px'>text in columns that goes on into the next one</div>",
+      {400, 300});
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)fixture.Document->UpdateLayout();
+    auto at = [&](float x, float y)
+    {
+      return PositionAtPoint(*fixture.Document->Body(), {x, y}, {});
+    };
+
+    // Beside the text a `::before` adds, not at the start of the line.
+    auto beforeB = VisibleAt(*fixture.ById(u8"b").FirstChild(), 0);
+    CHECK(at(26, 18) == beforeB);
+
+    // Below a table, in the cell above.
+    auto table = fixture.ById(u8"t").GetBoundingClientRect();
+    auto cell = fixture.ById(u8"e").GetBoundingClientRect();
+    auto belowCell = PositionAtPoint(
+      fixture.ById(u8"t"),
+      {static_cast<float>(cell->Right()) - 2.f, static_cast<float>(table->Bottom()) - 1.f}, {});
+    CHECK(belowCell.DeepEquivalent().DeprecatedNode() == fixture.ById(u8"e").FirstChild());
+
+    // Above columns, at the closest character.
+    auto columns = fixture.ById(u8"c").GetBoundingClientRect();
+    auto above = PositionAtPoint(fixture.ById(u8"c"), {60.f, static_cast<float>(columns->Top()) - 3.f}, {});
+    CHECK(above.DeepEquivalent().DeprecatedNode() == fixture.ById(u8"c").FirstChild());
+    CHECK(UnitOffsetOf(above) > 3);
   }
 
   TEST_CASE("VisibleUnits: words", "[Editing][VisibleUnits]")

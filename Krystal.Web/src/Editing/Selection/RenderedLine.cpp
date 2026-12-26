@@ -13,6 +13,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -125,24 +126,6 @@ namespace krys::web
       return {last, isLeft == leaf.IsLeftToRight() ? last.End() : last.Start()};
     }
 
-    /// @brief @p position, or if it isn't editable, one that looks the same and is.
-    KRYS_NODISCARD Position PreferringEditable(const Position &position) noexcept
-    {
-      if (!position.DeprecatedNode()->HasEditableStyle())
-      {
-        for (const auto &candidate :
-             {position.Downstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary),
-              position.Upstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary)})
-        {
-          if (candidate.DeprecatedNode() && candidate.DeprecatedNode()->HasEditableStyle())
-          {
-            return candidate;
-          }
-        }
-      }
-      return position;
-    }
-
     /// @brief RenderedLeafAt for @p offset into @p text.
     KRYS_NODISCARD RenderedLeafAndOffset LeafInText(const painting::FragmentPlacement &placement,
                                                     const Text &text, uint32 offset,
@@ -207,6 +190,22 @@ namespace krys::web
       }
       return {candidate, offset};
     }
+  }
+
+  Position PreferringEditable(const Position &position) noexcept
+  {
+    if (!position.DeprecatedNode()->HasEditableStyle())
+    {
+      for (const auto &candidate : {position.Downstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary),
+                                    position.Upstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary)})
+      {
+        if (candidate.DeprecatedNode() && candidate.DeprecatedNode()->HasEditableStyle())
+        {
+          return candidate;
+        }
+      }
+    }
+    return position;
   }
 
   RenderedLine::RenderedLine(const inline_iterator::LineBoxIterator &lineBox) noexcept
@@ -422,7 +421,7 @@ namespace krys::web
     return lineDirectionPoint;
   }
 
-  RenderedLeaf RenderedLine::ClosestLeaf(float lineDirectionPoint, bool editableOnly) const noexcept
+  RenderedLeaf RenderedLine::ClosestLeafInContainer(float at, bool editableOnly) const noexcept
   {
     auto isEditable = [&](const RenderedLeaf &leaf)
     {
@@ -445,7 +444,6 @@ namespace krys::web
     {
       return first;
     }
-    auto at = InContainer(lineDirectionPoint);
     auto closest = last;
     for (auto leaf = first; leaf; leaf = leaf.RightwardIgnoringLineBreaks())
     {
@@ -464,94 +462,121 @@ namespace krys::web
 
   VisiblePosition RenderedLine::PositionAt(float lineDirectionPoint, bool editableOnly) const noexcept
   {
-    auto leaf = ClosestLeaf(lineDirectionPoint, editableOnly);
+    auto at = InContainer(lineDirectionPoint);
+    auto leaf = ClosestLeafInContainer(at, editableOnly);
+    if (!leaf)
+    {
+      return {};
+    }
+    if (auto *node = leaf.GetNode(); node && EditingIgnoresContent(*node))
+    {
+      return PositionInParentBeforeNode(node);
+    }
+    auto across = _container ? _container->Lines[_index].ContentTop
+                             : LayoutUnit(inline_iterator::ContentStartInBlockDirection(*_lineBox));
+    auto point = _isHorizontal ? LayoutPoint(LayoutUnit(at), across) : LayoutPoint(across, LayoutUnit(at));
+    if (_container)
+    {
+      return PositionInContainerAt(at, point, editableOnly);
+    }
+    auto box = inline_iterator::ClosestBoxForHorizontalPosition(*_lineBox, at, editableOnly);
+    if (!box)
+    {
+      return {};
+    }
+    auto &renderer = const_cast<RenderObject &>(box->Renderer());
+    const auto *renderBox = DynamicDowncast<RenderBox>(renderer);
+    return renderer.VisiblePositionForPoint(point - (renderBox ? renderBox->LocationOffset() : LayoutSize {}),
+                                            HitTestSource::Script);
+  }
+
+  VisiblePosition RenderedLine::PositionInContainerAt(float at, LayoutPoint point,
+                                                      bool editableOnly) const noexcept
+  {
+    auto leaf = ClosestLeafInContainer(at, editableOnly);
     if (!leaf)
     {
       return {};
     }
     auto *node = leaf.GetNode();
-    if (node && EditingIgnoresContent(*node))
+    if (!node)
     {
-      return PositionInParentBeforeNode(node);
+      // Generated content is beside the first thing after it, or else before it.
+      auto next = leaf;
+      while (next && !next.GetNode())
+      {
+        next = next.NextInOrder();
+      }
+      auto other = next;
+      for (other = next ? next : leaf; other && !other.GetNode();)
+      {
+        other = other.PreviousInOrder();
+      }
+      return other ? VisiblePosition(PreferringEditable(CreateDeprecatedLegacyPosition(
+                       ShareRefPtr(other.GetNode()), next ? other.Start() : other.End())))
+                   : VisiblePosition {};
     }
-    auto at = InContainer(lineDirectionPoint);
-    if (_container && node && leaf.IsBR())
+    if (leaf.IsBR())
     {
       return VisiblePosition(PositionBeforeNode(node));
     }
-    if (_container && leaf.IsText() && node)
+    if (!leaf.IsText())
     {
-      if (leaf.IsLineBreak())
-      {
-        return VisiblePosition(Position(ShareRefPtr(&Downcast<Text>(*node)), leaf.Start()));
-      }
-      // The position whose edge is closest.
-      const auto &tree = _placement->Tree();
-      const auto &items = _container->Lines[_index].Items;
-      auto item = std::ranges::find_if(
-        items,
-        [&](const layout::InlineFragment &other)
-        {
-          return other.GeneratingBox->IsInlineTextBox()
-                 && painting::FragmentTextNode(tree, *other.GeneratingBox) == node
-                 && tree.TextOffset(*other.GeneratingBox) + other.TextStart == leaf.Start();
-        });
-      auto rect = RectF(PointF(item->TextLeft, item->TextTop), SizeF(item->Rect.Size()));
-      auto length = static_cast<uint32>(item->Run().Length());
-      auto isLtr = item->Run().Ltr();
-      auto edgeAt = [&](uint32 offset)
-      {
-        auto end = painting::FragmentTextOffset(tree, *item, offset, length, 0, length);
-        auto part = isLtr ? painting::FragmentTextPartRect(*item, rect, 0, end)
-                          : painting::FragmentTextPartRect(*item, rect, end, length);
-        return _isHorizontal                                     ? part.MaxX()
-               : item->Style().GetWritingMode().IsLineOverLeft() ? part.Y()
-                                                                 : part.MaxY();
-      };
-      auto closest = leaf.Start();
-      auto distance = std::abs(edgeAt(closest) - at);
-      for (auto offset = closest; offset < leaf.End();)
-      {
-        offset =
-          std::min(leaf.End(), static_cast<uint32>(NextCharacterOffset(*node, static_cast<int32>(offset))));
-        if (auto other = std::abs(edgeAt(offset) - at); other < distance)
-        {
-          distance = other;
-          closest = offset;
-        }
-      }
-      auto placed = RenderedLeafAndOffset {leaf, closest};
-      if (closest == leaf.Start() || closest == leaf.End())
-      {
-        placed =
-          AtEdgeOfRun(leaf, closest, _container->GeneratingBox->Style().GetWritingMode().BidiDirection());
-      }
-      // It stays on this line, unless it's at the start of something.
-      auto isBesideAnother = at <= leaf.Get().Left && leaf.Leftward();
-      auto affinity =
-        placed.Offset > placed.Leaf.Start() && !isBesideAnother ? Affinity::Upstream : Affinity::Downstream;
-      return VisiblePosition(
-        PreferringEditable(CreateDeprecatedLegacyPosition(ShareRefPtr(placed.Leaf.GetNode()), placed.Offset)),
-        affinity);
+      const auto *box = _placement->Tree().BoxOf(*node);
+      return box ? PositionInChildAt(*_placement, *_container, *box, point) : VisiblePosition {};
     }
-    // FIXME: An atomic inline-level box with content still asks the render tree for the position in it, until
-    // clicks find positions from the box layout.
-    auto *renderer = node ? node->Renderer() : nullptr;
-    if (!renderer && !_container)
+    if (leaf.IsLineBreak())
     {
-      auto box = inline_iterator::ClosestBoxForHorizontalPosition(*_lineBox, at, editableOnly);
-      renderer = box ? const_cast<RenderObject *>(&box->Renderer()) : nullptr;
+      return VisiblePosition(Position(ShareRefPtr(&Downcast<Text>(*node)), leaf.Start()));
     }
-    if (!renderer)
+    // The position whose edge is closest.
+    const auto &tree = _placement->Tree();
+    const auto &items = _container->Lines[_index].Items;
+    auto item = std::ranges::find_if(
+      items,
+      [&](const layout::InlineFragment &other)
+      {
+        return other.GeneratingBox->IsInlineTextBox()
+               && painting::FragmentTextNode(tree, *other.GeneratingBox) == node
+               && tree.TextOffset(*other.GeneratingBox) + other.TextStart == leaf.Start();
+      });
+    auto rect = RectF(PointF(item->TextLeft, item->TextTop), SizeF(item->Rect.Size()));
+    auto length = static_cast<uint32>(item->Run().Length());
+    auto isLtr = item->Run().Ltr();
+    auto edgeAt = [&](uint32 offset)
     {
-      return {};
+      auto end = painting::FragmentTextOffset(tree, *item, offset, length, 0, length);
+      auto part = isLtr ? painting::FragmentTextPartRect(*item, rect, 0, end)
+                        : painting::FragmentTextPartRect(*item, rect, end, length);
+      return _isHorizontal                                     ? part.MaxX()
+             : item->Style().GetWritingMode().IsLineOverLeft() ? part.Y()
+                                                               : part.MaxY();
+    };
+    auto closest = leaf.Start();
+    auto distance = std::abs(edgeAt(closest) - at);
+    for (auto offset = closest; offset < leaf.End();)
+    {
+      offset =
+        std::min(leaf.End(), static_cast<uint32>(NextCharacterOffset(*node, static_cast<int32>(offset))));
+      if (auto other = std::abs(edgeAt(offset) - at); other < distance)
+      {
+        distance = other;
+        closest = offset;
+      }
     }
-    auto across = _container ? _container->Lines[_index].ContentTop
-                             : LayoutUnit(inline_iterator::ContentStartInBlockDirection(*_lineBox));
-    auto point = _isHorizontal ? LayoutPoint(LayoutUnit(at), across) : LayoutPoint(across, LayoutUnit(at));
-    const auto *renderBox = DynamicDowncast<RenderBox>(*renderer);
-    return renderer->VisiblePositionForPoint(
-      point - (renderBox ? renderBox->LocationOffset() : LayoutSize {}), HitTestSource::Script);
+    auto placed = RenderedLeafAndOffset {leaf, closest};
+    if (closest == leaf.Start() || closest == leaf.End())
+    {
+      placed =
+        AtEdgeOfRun(leaf, closest, _container->GeneratingBox->Style().GetWritingMode().BidiDirection());
+    }
+    // It stays on this line, unless it's at the start of something.
+    auto isBesideAnother = at <= leaf.Get().Left && leaf.Leftward();
+    auto affinity =
+      placed.Offset > placed.Leaf.Start() && !isBesideAnother ? Affinity::Upstream : Affinity::Downstream;
+    return VisiblePosition(
+      PreferringEditable(CreateDeprecatedLegacyPosition(ShareRefPtr(placed.Leaf.GetNode()), placed.Offset)),
+      affinity);
   }
 
   utf8_string RenderedLeaf::OriginalText() const noexcept
