@@ -26,6 +26,48 @@ namespace krys::web::layout
     return htmlElement && Is<HTMLTableCellElement>(*htmlElement) && element->HasAttribute(u8"nowrap");
   }
 
+  KeptLayout::CellWidths BoxLayout::AskedTableCellWidths(const ElementBox &cell,
+                                                         const BlockLayoutBoxEdges &edges,
+                                                         const TableCellWidth &specified) noexcept
+  {
+    const auto &style = cell.Style();
+    auto content = ContentIntrinsicWidths(cell);
+    const auto borderAndPadding = edges.HorizontalBorderAndPadding();
+    const auto &ownWidth = BlockLayoutFlowWidth(cell);
+    // A fixed width is a cell's maximum, if not less than its minimum, as the render tree has it.
+    if (specified.Type == TableColumnWidthType::Fixed && specified.Value > 0)
+    {
+      auto contentWidth = LayoutUnit(specified.Value);
+      if (style.BoxSizing() == css::computed::BoxSizing::BorderBox)
+      {
+        contentWidth = std::max(0_lu, contentWidth - borderAndPadding);
+      }
+      if (!ownWidth.IsAuto() && IsNowrapCellInQuirksMode(cell))
+      {
+        content.Minimum = std::max(content.Minimum, contentWidth);
+      }
+      content.Maximum = std::max(content.Minimum, contentWidth);
+    }
+    else if (ownWidth.IsMinContent())
+    {
+      content.Maximum = content.Minimum;
+    }
+    else if (ownWidth.IsMaxContent())
+    {
+      content.Minimum = content.Maximum;
+    }
+    // Its maximum width limits its minimum too, as in other browsers, so that a cell can be narrower than its
+    // content.
+    content = LimitIntrinsicWidths(
+      cell, content, BlockLayoutFlowMinWidth(cell), BlockLayoutFlowMaxWidth(cell),
+      [&](const auto &size, Maybe<LayoutUnit> basis)
+      {
+        return BlockLayoutSizeLessScrollbars(size, basis, borderAndPadding,
+                                             edges.Scrollbar.Left + edges.Scrollbar.Right, style);
+      });
+    return {content, borderAndPadding, specified};
+  }
+
   TableWidths BoxLayout::TableIntrinsicWidths(const ElementBox &table, const TableGrid &grid) noexcept
   {
     const auto &style = table.Style();
@@ -161,44 +203,14 @@ namespace krys::web::layout
           {
             column.EmptyCellsOnly = false;
           }
-          content = ContentIntrinsicWidths(*cell.Box);
-          borderAndPadding = edges.HorizontalBorderAndPadding();
-          width = TableCellSpecifiedWidth(grid, cell, borderAndPadding);
-          const auto &ownWidth = BlockLayoutFlowWidth(*cell.Box);
-          // A fixed width is a cell's maximum, if not less than its minimum, as the render tree has it.
-          if (width.Type == TableColumnWidthType::Fixed && width.Value > 0)
-          {
-            auto contentWidth = LayoutUnit(width.Value);
-            if (cellStyle.BoxSizing() == css::computed::BoxSizing::BorderBox)
-            {
-              contentWidth = std::max(0_lu, contentWidth - borderAndPadding);
-            }
-            if (!ownWidth.IsAuto() && IsNowrapCellInQuirksMode(*cell.Box))
-            {
-              content.Minimum = std::max(content.Minimum, contentWidth);
-            }
-            content.Maximum = std::max(content.Minimum, contentWidth);
-          }
-          else if (ownWidth.IsMinContent())
-          {
-            content.Maximum = content.Minimum;
-          }
-          else if (ownWidth.IsMaxContent())
-          {
-            content.Minimum = content.Maximum;
-          }
-          // Its maximum width limits its minimum too, as in other browsers, so that a cell can be narrower
-          // than its content.
-          content = LimitIntrinsicWidths(
-            *cell.Box, content, BlockLayoutFlowMinWidth(*cell.Box), BlockLayoutFlowMaxWidth(*cell.Box),
-            [&](const auto &size, Maybe<LayoutUnit> basis)
-            {
-              return BlockLayoutSizeLessScrollbars(size, basis, borderAndPadding,
-                                                   edges.Scrollbar.Left + edges.Scrollbar.Right, cellStyle);
-            });
+          const auto asked = AskedTableCellWidths(
+            *cell.Box, edges, TableCellSpecifiedWidth(grid, cell, edges.HorizontalBorderAndPadding()));
+          content = asked.Content;
+          borderAndPadding = asked.BorderAndPadding;
+          width = asked.Specified;
           if (cellsAskAlone && cell.Box->FirstChild() && KeepsItsLayout(*cell.Box))
           {
-            cell.Box->EnsureKeptLayout().AskedCellWidths.emplace(content, borderAndPadding, width);
+            cell.Box->EnsureKeptLayout().AskedCellWidths = asked;
           }
         }
         if (cell.ColSpanAttribute != 1)

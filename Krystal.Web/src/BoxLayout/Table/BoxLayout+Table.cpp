@@ -305,21 +305,7 @@ namespace krys::web::layout
       rowBaselines.resize(rowCount);
       auto rowSizingHeight = [&](size_t index)
       {
-        const auto &cell = *rowGroup.Cells[index].Box;
-        auto height = cells[index].Fragment.BorderBoxRect.Height();
-        if (auto fixed = BlockLayoutFlowHeight(cell).TryFixed(); fixed && fixed->IsPositive())
-        {
-          // In quirks mode, it includes its borders and padding.
-          // @see https://quirks.spec.whatwg.org/#the-table-cell-height-box-sizing-quirk
-          auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
-          if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox
-              && !_tree.GetDocument().InQuirksMode())
-          {
-            specified += cellEdges[index].VerticalBorderAndPadding();
-          }
-          height = std::max(height, specified);
-        }
-        return height;
+        return TableCellHeight(*rowGroup.Cells[index].Box, cells[index], cellEdges[index]);
       };
       List<LayoutUnit> rowHeights(rowCount);
       List<bool> rowIsConstrained(rowCount);
@@ -344,40 +330,17 @@ namespace krys::web::layout
         auto &height = rowHeights[rowIndex];
         height = std::max(LayoutUnit(rowHeight.Percent ? 0.f : rowHeight.Fixed.value_or(0.f)), 0_lu);
 
-        // A cell moved down to the row's baseline goes into the room its own height leaves it, as in
-        // Chrome: only its content below its baseline makes the row higher.
-        auto baselineDescent = 0_lu;
+        auto size = TableRowSize {.Height = height};
         for (auto index : rowCells[rowIndex])
         {
           const auto &cell = rowGroup.Cells[index];
-          if (cell.Row != rowIndex)
+          if (cell.Row == rowIndex)
           {
-            continue;
-          }
-          const auto &thisCellEdges = cellEdges[index];
-          auto cellHeight = rowSizingHeight(index);
-          if (cell.RowSpan == 1)
-          {
-            height = std::max(height, cellHeight);
-          }
-          // The baseline is the first row's.
-          if (TableCellIsBaselineAligned(*cell.Box))
-          {
-            auto cellBaseline = TableCellBaseline(cells[index], thisCellEdges);
-            if (cellBaseline > thisCellEdges.Border.Top + thisCellEdges.Padding.Top)
-            {
-              auto &baseline = rowBaselines[rowIndex];
-              baseline = std::max(baseline, cellBaseline);
-              // A spanning cell's descent doesn't count in its first row.
-              if (cell.RowSpan == 1)
-              {
-                baselineDescent =
-                  std::max(baselineDescent, cells[index].Fragment.BorderBoxRect.Height() - cellBaseline);
-              }
-              height = std::max(height, baseline + baselineDescent);
-            }
+            AddTableCellToRow(size, *cell.Box, cells[index], cellEdges[index], cell.RowSpan > 1);
           }
         }
+        height = size.Height;
+        rowBaselines[rowIndex] = size.Baseline;
       }
 
       // Each spanning cell, those spanning fewer rows first, shares the height it needs past its rows'
@@ -723,6 +686,7 @@ namespace krys::web::layout
                                 cells.begin() + static_cast<ptrdiff_t>(rowStarts[rowIndex + 1]));
         const auto rowRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
         auto keptRow = KeptLayout::TableRow {.ColumnPositions = {},
+                                             .ColumnSpans = {},
                                              .Spacing = spacing.Width(),
                                              .Baseline = rowBaselines[rowIndex],
                                              .IsLeftToRight = tableWritingMode.IsBidiLTR()};
@@ -742,6 +706,10 @@ namespace krys::web::layout
           else
           {
             keptRow.ColumnPositions.append_range(columnPositions);
+            for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
+            {
+              keptRow.ColumnSpans.push_back(rowGroup.Cells[index].ColSpanAttribute);
+            }
           }
           if (kept->LastBlock && kept->LastBlock->Fragment
               && kept->LastBlock->ContainingBlockWidth == contentWidth
@@ -755,14 +723,8 @@ namespace krys::web::layout
             continue;
           }
         }
-        BoxFragment rowFragment;
+        auto rowFragment = StartTableRow(row, rowRect, ends);
         rowFragment.Children.reserve(rowStarts[rowIndex + 1] - rowStarts[rowIndex]);
-        rowFragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
-        rowFragment.PaintsOwnBorders = false;
-        rowFragment.PaintsOwnBackground = false;
-        rowFragment.BorderBoxRect = rowRect;
-        SetTablePartGeometry(row, rowFragment.BorderBoxRect);
-        rowFragment.CellsBackgroundRect = LayoutRect(ends, 0_lu, contentWidth - ends - ends, rowHeight);
         for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
         {
           const auto &cell = rowGroup.Cells[index];
@@ -828,14 +790,7 @@ namespace krys::web::layout
                                             rowBaselines[rowIndex]);
             contentOffset = offset;
           }
-          MoveTableCellContent(laidOut.Fragment, contentOffset);
-          if (collapsed && !isOrthogonal)
-          {
-            const auto &cellBorder = cellEdges[index].Border;
-            laidOut.Fragment.CollapsedBorder =
-              RectEdges<LayoutUnit> {cellBorder.Top, cellBorder.Right, cellBorder.Bottom, cellBorder.Left};
-          }
-          laidOut.Fragment.BorderBoxRect =
+          const auto cellRect =
             LayoutRect((style.GetWritingMode().IsBidiLTR()
                           ? columnPositions[cell.Column]
                           : columnPositions.back() - columnPositions[cell.Column + cell.ColumnSpan])
@@ -843,19 +798,8 @@ namespace krys::web::layout
                        // It's as high as its rows, whatever its content's height; in a collapsed one
                        // that can be below 0, as in the render tree, where it's invisible.
                        0_lu, cellWidth, cellHeight);
-          auto &cellGeometry = _layoutState->EnsureGeometryForBox(*cell.Box);
-          cellGeometry.SetTopLeft(laidOut.Fragment.BorderBoxRect.Location());
-          if (columns && !isOrthogonal)
-          {
-            // It was laid out with what's above its content in its top border.
-            SetBlockLayoutGeometryEdges(cellGeometry, cellEdges[index]);
-          }
-          laidOut.Fragment.PaintsOwnBorders = !collapsed;
-          if (TableCellHidesEmptyCell(*cell.Box, collapsed.has_value()))
-          {
-            laidOut.Fragment.PaintsOwnBorders = false;
-            laidOut.Fragment.PaintsOwnBackground = false;
-          }
+          PlaceTableCell(*cell.Box, laidOut.Fragment, cellEdges[index], cellRect, contentOffset, contentWidth,
+                         offsetsBasis, collapsed.has_value(), columns);
           if (auto column = TableColumnAt(grid, cell.RealColumn))
           {
             laidOut.Fragment.TableColumn = column->Index;
@@ -873,51 +817,9 @@ namespace krys::web::layout
               lastCellContentBottom = std::max(lastCellContentBottom.value_or(contentBottom), contentBottom);
             }
           }
-          // Its content box moves with its content, and it places its absolutely positioned boxes, and
-          // overflows, as stretched: an orthogonal cell's along its own axes.
-          {
-            auto &cellFragment = laidOut.Fragment;
-            cellFragment.ContentBoxRect.Move(0_lu, contentOffset);
-            auto ownEdges = cellEdges[index];
-            if (isOrthogonal)
-            {
-              auto flowWritingMode = BlockLayoutFlowWritingMode(*cell.Box);
-              auto writingMode = cell.Box->Style().GetWritingMode();
-              ownEdges.Border = BlockLayoutEdgesInFlow(ownEdges.Border, flowWritingMode, writingMode);
-              ownEdges.Padding = BlockLayoutEdgesInFlow(ownEdges.Padding, flowWritingMode, writingMode);
-            }
-            ownEdges.Scrollbar = ScrollbarSpace(*cell.Box);
-            auto ownSize = isOrthogonal ? cellFragment.BorderBoxRect.Size().TransposedSize()
-                                        : cellFragment.BorderBoxRect.Size();
-            if (cell.Box->IsContainingBlockForOutOfFlowPosition())
-            {
-              RestoreStaticPositionsInCell(*cell.Box, cellFragment, contentOffset);
-              const auto &ownBorder = ownEdges.Border;
-              const auto &ownScrollbar = ownEdges.Scrollbar;
-              if (columns)
-              {
-                columns->ParallelBoxes.push_back(cell.Box);
-              }
-              PlaceOutOfFlowBoxes(*cell.Box, cellFragment,
-                                  LayoutRect(ownBorder.Left + ownScrollbar.Left,
-                                             ownBorder.Top + ownScrollbar.Top,
-                                             ownSize.Width() - ownBorder.Left - ownBorder.Right
-                                               - ownScrollbar.Left - ownScrollbar.Right,
-                                             ownSize.Height() - ownBorder.Top - ownBorder.Bottom
-                                               - ownScrollbar.Top - ownScrollbar.Bottom));
-              if (columns)
-              {
-                columns->ParallelBoxes.pop_back();
-              }
-            }
-            cellFragment.ScrollableOverflow =
-              ScrollableOverflowRect(*cell.Box, cellFragment, ownSize, ownEdges,
-                                     cellFragment.ContentBoxRect.MaxY() + ownEdges.Padding.Bottom);
-          }
-          groupCellRects[index] = laidOut.Fragment.BorderBoxRect;
+          groupCellRects[index] = cellRect;
           groupCellRects[index].Move(rowGroupFragment.BorderBoxRect.X(),
                                      rowGroupFragment.BorderBoxRect.Y() + rowPositions[rowIndex]);
-          laidOut.Fragment.BorderBoxRect.Move(RelativePositionOffset(*cell.Box, contentWidth, offsetsBasis));
           rowFragment.Children.push_back(krys::move(laidOut.Fragment));
         }
         placeOutOfFlowBoxes(row, rowFragment);
@@ -1110,6 +1012,226 @@ namespace krys::web::layout
       laidOut.LastBaseline = lastTableBaseline;
     }
     return laidOut;
+  }
+
+  LayoutUnit BoxLayout::TableCellHeight(const ElementBox &cell, const LaidOutBlockBox &laidOut,
+                                        const BlockLayoutBoxEdges &edges) const noexcept
+  {
+    const auto height = laidOut.Fragment.BorderBoxRect.Height();
+    const auto fixed = BlockLayoutFlowHeight(cell).TryFixed();
+    if (!fixed || !fixed->IsPositive())
+    {
+      return height;
+    }
+    // In quirks mode, it includes its borders and padding.
+    // @see https://quirks.spec.whatwg.org/#the-table-cell-height-box-sizing-quirk
+    auto specified = css::ToUsed<LayoutUnit>(*fixed, cell.Style().UsedZoomForLength());
+    if (cell.Style().BoxSizing() != css::computed::BoxSizing::BorderBox
+        && !_tree.GetDocument().InQuirksMode())
+    {
+      specified += edges.VerticalBorderAndPadding();
+    }
+    return std::max(height, specified);
+  }
+
+  void BoxLayout::AddTableCellToRow(TableRowSize &row, const ElementBox &cell, const LaidOutBlockBox &laidOut,
+                                    const BlockLayoutBoxEdges &edges, bool spansRows) const noexcept
+  {
+    if (!spansRows)
+    {
+      row.Height = std::max(row.Height, TableCellHeight(cell, laidOut, edges));
+    }
+    if (!TableCellIsBaselineAligned(cell))
+    {
+      return;
+    }
+    // The baseline is the first row's.
+    const auto baseline = TableCellBaseline(laidOut, edges);
+    if (baseline <= edges.Border.Top + edges.Padding.Top)
+    {
+      return;
+    }
+    row.Baseline = std::max(row.Baseline, baseline);
+    // A cell moved down to the row's baseline goes into the room its own height leaves it, as in Chrome: only
+    // its content below its baseline makes the row higher. A spanning cell's doesn't count in its first row.
+    if (!spansRows)
+    {
+      row.Descent = std::max(row.Descent, laidOut.Fragment.BorderBoxRect.Height() - baseline);
+    }
+    row.Height = std::max(row.Height, row.Baseline + row.Descent);
+  }
+
+  BoxFragment BoxLayout::StartTableRow(const ElementBox &row, const LayoutRect &rect,
+                                       LayoutUnit spacing) noexcept
+  {
+    BoxFragment fragment;
+    fragment.GeneratingBox = ShareCheckedPtr<const Box>(&row);
+    fragment.PaintsOwnBorders = false;
+    fragment.PaintsOwnBackground = false;
+    fragment.BorderBoxRect = rect;
+    fragment.CellsBackgroundRect = LayoutRect(spacing, 0_lu, rect.Width() - spacing - spacing, rect.Height());
+    SetTablePartGeometry(row, rect);
+    return fragment;
+  }
+
+  void BoxLayout::PlaceTableCell(const ElementBox &cell, BoxFragment &fragment,
+                                 const BlockLayoutBoxEdges &edges, const LayoutRect &rect,
+                                 LayoutUnit contentOffset, LayoutUnit tableContentWidth,
+                                 Maybe<LayoutUnit> offsetsBasis, bool collapsed,
+                                 BlockLayoutColumns *columns) noexcept
+  {
+    const auto isOrthogonal = BlockLayoutIsOrthogonal(cell);
+    MoveTableCellContent(fragment, contentOffset);
+    if (collapsed && !isOrthogonal)
+    {
+      fragment.CollapsedBorder =
+        RectEdges<LayoutUnit> {edges.Border.Top, edges.Border.Right, edges.Border.Bottom, edges.Border.Left};
+    }
+    fragment.BorderBoxRect = rect;
+    auto &geometry = _layoutState->EnsureGeometryForBox(cell);
+    geometry.SetTopLeft(rect.Location());
+    if (columns && !isOrthogonal)
+    {
+      // It was laid out with what's above its content in its top border.
+      SetBlockLayoutGeometryEdges(geometry, edges);
+    }
+    fragment.PaintsOwnBorders = !collapsed;
+    if (TableCellHidesEmptyCell(cell, collapsed))
+    {
+      fragment.PaintsOwnBorders = false;
+      fragment.PaintsOwnBackground = false;
+    }
+    // Its content box moves with its content, and it places its absolutely positioned boxes, and overflows,
+    // as stretched: an orthogonal cell's along its own axes.
+    fragment.ContentBoxRect.Move(0_lu, contentOffset);
+    auto ownEdges = edges;
+    if (isOrthogonal)
+    {
+      auto flowWritingMode = BlockLayoutFlowWritingMode(cell);
+      auto writingMode = cell.Style().GetWritingMode();
+      ownEdges.Border = BlockLayoutEdgesInFlow(ownEdges.Border, flowWritingMode, writingMode);
+      ownEdges.Padding = BlockLayoutEdgesInFlow(ownEdges.Padding, flowWritingMode, writingMode);
+    }
+    ownEdges.Scrollbar = ScrollbarSpace(cell);
+    const auto ownSize = isOrthogonal ? rect.Size().TransposedSize() : rect.Size();
+    if (cell.IsContainingBlockForOutOfFlowPosition())
+    {
+      RestoreStaticPositionsInCell(cell, fragment, contentOffset);
+      const auto &border = ownEdges.Border;
+      const auto &scrollbar = ownEdges.Scrollbar;
+      if (columns)
+      {
+        columns->ParallelBoxes.push_back(&cell);
+      }
+      PlaceOutOfFlowBoxes(
+        cell, fragment,
+        LayoutRect(border.Left + scrollbar.Left, border.Top + scrollbar.Top,
+                   ownSize.Width() - border.Left - border.Right - scrollbar.Left - scrollbar.Right,
+                   ownSize.Height() - border.Top - border.Bottom - scrollbar.Top - scrollbar.Bottom));
+      if (columns)
+      {
+        columns->ParallelBoxes.pop_back();
+      }
+    }
+    fragment.ScrollableOverflow = ScrollableOverflowRect(
+      cell, fragment, ownSize, ownEdges, fragment.ContentBoxRect.MaxY() + ownEdges.Padding.Bottom);
+    fragment.BorderBoxRect.Move(RelativePositionOffset(cell, tableContentWidth, offsetsBasis));
+  }
+
+  Maybe<BoxFragment> BoxLayout::LayOutTableRowAlone(const ElementBox &row, const ElementBox &last,
+                                                    const BoxFragment &lastFragment,
+                                                    LayoutSize viewportSize) noexcept
+  {
+    const auto &block = *last.ExistingKeptLayout()->LastBlock;
+    const auto contentWidth = block.ContainingBlockWidth;
+    const auto &table = row.Parent().Parent();
+    const auto visibility = css::computed::Visibility::Collapse;
+    if (row.IsPositioned() || row.IsContainingBlockForOutOfFlowPosition()
+        || row.Style().Visibility() == visibility || row.Parent().Style().Visibility() == visibility)
+    {
+      return null;
+    }
+    EnterAlone(row, contentWidth, viewportSize);
+    List<const ElementBox *> boxes;
+    List<LaidOutBlockBox> cells;
+    List<BlockLayoutBoxEdges> edges;
+    const auto *lastChild = last.FirstChild();
+    auto lastPlace = lastFragment.Children.begin();
+    for (const auto *child = row.FirstChild(); child; child = child->NextSibling())
+    {
+      const auto *cell = DynamicDowncast<ElementBox>(*child);
+      const auto *lastCell = lastChild ? DynamicDowncast<ElementBox>(*lastChild) : nullptr;
+      if (!cell || !lastCell || !cell->IsTableCell() || !lastCell->IsTableCell() || cell->IsPositioned()
+          || lastCell->IsPositioned() || lastPlace == lastFragment.Children.end() || !KeepsItsLayout(*cell)
+          || !cell->FirstChild() || !lastCell->FirstChild()
+          || TableCellSpans(_tree, *cell) != Pair<size_t, size_t> {block.Row->ColumnSpans[boxes.size()], 1})
+      {
+        return null;
+      }
+      // Its table's columns are as wide as they were if it asks the same of them, or they don't ask it.
+      if (!css::computed::IsFixedTableLayout(table.Style()))
+      {
+        const auto *lastKept = lastCell->ExistingKeptLayout();
+        auto askedEdges = TableCellBoxEdges(*cell, 0_lu, null, 0, 0);
+        askedEdges.Scrollbar = ScrollbarSpace(*cell);
+        const auto asked = AskedTableCellWidths(
+          *cell, askedEdges,
+          TableCellSpecifiedWidth({}, {.Box = cell}, askedEdges.HorizontalBorderAndPadding()));
+        if (!lastKept || !lastKept->AskedCellWidths || *lastKept->AskedCellWidths != asked)
+        {
+          return null;
+        }
+        cell->EnsureKeptLayout().AskedCellWidths = asked;
+      }
+      const auto width = lastPlace->BorderBoxRect.Width();
+      const auto &cellEdges = edges.emplace_back(TableCellBoxEdges(*cell, contentWidth, null, 0, 0));
+      auto floats = CreateBlockLayoutFloats(*cell);
+      cells.push_back(LayoutBlockBox(*cell, contentWidth, null, 0_lu, 0_lu, *floats, null,
+                                     std::max(0_lu, width - cellEdges.HorizontalBorderAndPadding()), null,
+                                     cellEdges.Border));
+      cells.back().Fragment.BorderBoxRect.SetWidth(width);
+      boxes.push_back(cell);
+      lastChild = lastChild->NextSibling();
+      ++lastPlace;
+    }
+    if (lastChild || lastPlace != lastFragment.Children.end() || boxes.empty())
+    {
+      return null;
+    }
+    const auto specified = TableRowSpecifiedHeight(row, boxes);
+    auto size = TableRowSize {
+      .Height = std::max(LayoutUnit(specified.Percent ? 0.f : specified.Fixed.value_or(0.f)), 0_lu)};
+    for (size_t index = 0; index < boxes.size(); ++index)
+    {
+      AddTableCellToRow(size, *boxes[index], cells[index], edges[index], false);
+    }
+    auto fragment = StartTableRow(
+      row, LayoutRect(lastFragment.BorderBoxRect.Location(), LayoutSize(contentWidth, size.Height)),
+      block.Row->Spacing);
+    for (size_t index = 0; index < boxes.size(); ++index)
+    {
+      const auto &cell = *boxes[index];
+      auto &laidOut = cells[index];
+      if (TableCellResolvesPercentageHeights(cell, laidOut, size.Height))
+      {
+        return null;
+      }
+      const auto &place = lastFragment.Children[index].BorderBoxRect;
+      PlaceTableCell(cell, laidOut.Fragment, edges[index],
+                     LayoutRect(place.X(), 0_lu, place.Width(), size.Height),
+                     TableCellContentOffset(cell, laidOut, edges[index], size.Height, size.Baseline),
+                     contentWidth, null, false, nullptr);
+      fragment.Children.push_back(krys::move(laidOut.Fragment));
+    }
+    fragment.ScrollableOverflow = TablePartOverflow(fragment);
+    auto &kept = row.EnsureKeptLayout().ThisBlock.emplace();
+    kept.ContainingBlockWidth = contentWidth;
+    kept.Size = fragment.BorderBoxRect.Size();
+    kept.Row = block.Row;
+    kept.Row->Baseline = size.Baseline;
+    RecordMargins(fragment);
+    ConvertBlockLayoutFragmentToPhysical(fragment, table.Style().GetWritingMode());
+    return fragment;
   }
 
   void BoxLayout::SetTablePartGeometry(const ElementBox &box, const LayoutRect &rect) noexcept

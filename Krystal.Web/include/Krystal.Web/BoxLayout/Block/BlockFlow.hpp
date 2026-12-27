@@ -181,5 +181,7 @@ namespace krys::web::layout
   {
     LayoutUnit Minimum;
     LayoutUnit Maximum;
+
+    friend bool operator==(const IntrinsicWidths &, const IntrinsicWidths &) noexcept = default;
   };
 }

@@ -149,8 +149,8 @@ namespace krys::web::layout
     return true;
   }
 
-  Maybe<LaidOutBlockBox> BoxLayout::LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                LayoutSize viewportSize) noexcept
+  void BoxLayout::EnterAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
+                             LayoutSize viewportSize) noexcept
   {
     _viewportWidth = viewportSize.Width();
     _viewportHeight = viewportSize.Height();
@@ -166,6 +166,12 @@ namespace krys::web::layout
         break;
       }
     }
+  }
+
+  Maybe<LaidOutBlockBox> BoxLayout::LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
+                                                LayoutSize viewportSize) noexcept
+  {
+    EnterAlone(box, containingBlockWidth, viewportSize);
     auto placedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
     if (!KeepsBlockLayout(box, *placedFloats))
     {
@@ -187,6 +193,10 @@ namespace krys::web::layout
     if (Is<InitialContainingBlock>(box))
     {
       return ScrollableOverflowRect(box, fragment, {}, 0_lu);
+    }
+    if (box.Style().Display() == css::computed::Display::Table || box.IsInternalTableBox())
+    {
+      return TablePartOverflow(fragment);
     }
     const auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
     return ScrollableOverflowRect(box, fragment, edges,

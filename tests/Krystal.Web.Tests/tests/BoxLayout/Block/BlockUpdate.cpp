@@ -54,6 +54,7 @@ namespace krys::web::layout::tests
         CHECK(fragment.BorderBoxRect == fresh.BorderBoxRect);
         CHECK(fragment.ContentBoxRect == fresh.ContentBoxRect);
         CHECK(fragment.Margin == fresh.Margin);
+        CHECK(fragment.MissingImage == fresh.MissingImage);
         CHECK(fragment.ScrollableOverflow == fresh.ScrollableOverflow);
         CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
         CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
@@ -71,7 +72,11 @@ namespace krys::web::layout::tests
       bool Update(utf8_stringview id)
       {
         (void)Page.Document->UpdateLayout();
-        const auto updates = UpdateBlockInPlace(*Tree, Root, Page.ById(id), UpdateViewport, 1.f);
+        // A cell goes with its row.
+        const auto *box = Tree->BoxOf(Page.ById(id));
+        auto &element = box && box->IsTableCell() ? *Page.ById(id).ParentElement() : Page.ById(id);
+        const auto updates =
+          UpdateBlockInPlace(*Tree, Root, element, UpdateViewport, 1.f) == InPlaceUpdate::Done;
         if (updates)
         {
           painting::RecordPaintedBounds(Root);
@@ -157,6 +162,35 @@ namespace krys::web::layout::tests
     CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
   }
 
+  TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")
+  {
+    UpdateFixture page {u8"<!DOCTYPE html><body><p id=changed><img alt='some text'> <input type=image "
+                        u8"alt=Go></p><p id=image><img id=inside alt=before></p>"};
+    CHECK(page.Style(u8"changed", u8"padding: 5px"));
+    CHECK_FALSE(page.Style(u8"changed", u8"margin: 90px"));
+    CHECK(page.Style(u8"changed", u8"margin: 90px; padding: 2px"));
+    (void)page.Page.ById(u8"inside").SetAttribute(u8"alt", u8"and after");
+    CHECK(page.Update(u8"image"));
+  }
+
+  TEST_CASE("BlockUpdate: what may have a list item's marker in it is laid out with the item",
+            "[Layout][BlockUpdate]")
+  {
+    UpdateFixture page {u8"<!DOCTYPE html><body><ul><li><p id=empty></p><p id=second>second</p></ul><p "
+                        u8"id=after>after</p><div id=item><p id=within>within</p></div>"};
+    CHECK(page.Style(u8"after", u8"padding: 5px"));
+    CHECK_FALSE(page.Style(u8"second", u8"padding: 5px"));
+    // The marker goes in it from the second.
+    (void)page.Page.ById(u8"empty").TextContent(u8"text");
+    CHECK_FALSE(page.Update(u8"empty"));
+    CHECK(page.Style(u8"within", u8"padding: 5px"));
+    // Its first block gets one, and loses it.
+    for (const auto *style : {u8"display: list-item; margin-left: 30px", u8"", u8"display: list-item"})
+    {
+      CHECK_FALSE(page.Style(u8"item", style));
+    }
+  }
+
   TEST_CASE("BlockUpdate: boxes placed by the height of what they're in are placed again",
             "[Layout][BlockUpdate]")
   {
@@ -167,5 +201,80 @@ namespace krys::web::layout::tests
     CHECK_FALSE(page.Style(u8"inside", u8"padding: 6px"));
     // The last one's containing block is the initial one.
     CHECK_FALSE(page.Style(u8"outside", u8"padding: 6px"));
+  }
+
+  TEST_CASE("BlockUpdate: a table row that gets higher moves what's after it", "[Layout][BlockUpdate]")
+  {
+    for (const auto *table : {u8"", u8"border-spacing: 5px 9px", u8"direction: rtl", u8"width: 300px",
+                              u8"table-layout: fixed; width: 300px", u8"border: 4px solid; padding: 6px"})
+    {
+      UpdateFixture page {
+        u8"<!DOCTYPE html><body><p>before</p><table id=table style='" + utf8_string(table)
+        + u8"'><caption>top</caption><caption style='caption-side: bottom'>bottom</caption><tr><td>one<td "
+          u8"colspan=2>two<tr id=row><td id=cell>three<td id=middle style='vertical-align: middle'>four "
+          u8"four<td id=sized style='height: 30px'>five<tr><td>six<td style='vertical-align: "
+          u8"bottom'>seven<br>seven<td>eight<tbody><tr><td>nine<td>ten<td>eleven<tr><td id=other>twelve<td "
+          u8"colspan=2 id=spanning><p "
+          u8"id=inside>thirteen</p><tr><td>last<td>last<td>last</table><p>after</p>"};
+      for (const auto *id : {u8"cell", u8"middle", u8"sized", u8"other", u8"spanning"})
+      {
+        for (const auto *style :
+             {u8"padding-bottom: 20px", u8"height: 60px", u8"vertical-align: top; padding-top: 9px",
+              u8"vertical-align: bottom", u8"line-height: 3", u8"background: gold; padding-top: 2px", u8""})
+        {
+          CHECK(page.Style(id, style));
+        }
+      }
+      CHECK(page.Style(u8"row", u8"height: 90px"));
+      CHECK(page.Style(u8"row", u8""));
+      // What's in a cell can't be updated by itself, but its row can.
+      CHECK_FALSE(page.Style(u8"inside", u8"padding-top: 7px"));
+      (void)page.Page.ById(u8"inside").SetAttribute(u8"style", u8"padding-top: 17px");
+      // The row it's in is the second in its row group.
+      (void)page.Page.ById(u8"spanning").ParentElement()->SetAttribute(u8"id", u8"around");
+      CHECK(page.Update(u8"around"));
+    }
+  }
+
+  TEST_CASE("BlockUpdate: a table row that does more than move what's after it is laid out again",
+            "[Layout][BlockUpdate]")
+  {
+    const auto html = utf8_string(
+      u8"<!DOCTYPE html><style>td { padding: 1px }</style><body><table id=table><tbody id=group><tr id=first>"
+      u8"<td id=start>one<td>two<tr id=row><td id=cell>three<td>four<tr id=next><td id=beside>five<td>six"
+      u8"<tr><td>seven<td>eight</table>");
+    UpdateFixture page {html};
+    CHECK(page.Style(u8"cell", u8"padding-top: 9px"));
+    // The first row's baseline is the table's, and it isn't kept.
+    CHECK_FALSE(page.Style(u8"start", u8"padding-top: 9px"));
+    // These may change how wide the columns are, or aren't cells.
+    for (const auto *style :
+         {u8"padding-left: 90px", u8"width: 200px", u8"font-size: 40px", u8"min-width: 90px",
+          u8"position: relative", u8"display: block", u8"display: none", u8"writing-mode: vertical-rl"})
+    {
+      if (utf8_stringview(style) == u8"writing-mode: vertical-rl")
+      {
+        // Once there's vertical text, nothing is updated in place, so that's last.
+        for (const auto *change : {u8"height: 400px", u8"min-height: 400px", u8"border-collapse: collapse",
+                                   u8"aspect-ratio: 1", u8"float: left", u8"position: relative"})
+        {
+          (void)page.Style(u8"table", change);
+          const auto updates = page.Style(u8"cell", u8"padding-top: 5px");
+          CHECK(updates == (utf8_stringview(change) == u8"position: relative"));
+          (void)page.Style(u8"cell", u8"");
+        }
+        (void)page.Style(u8"table", u8"");
+        for (const auto *change : {u8"visibility: collapse", u8"position: relative", u8"display: none"})
+        {
+          CHECK_FALSE(page.Style(u8"row", change));
+          (void)page.Style(u8"row", u8"");
+        }
+        (void)page.Page.ById(u8"beside").SetAttribute(u8"rowspan", u8"2");
+        CHECK_FALSE(page.Update(u8"next"));
+        CHECK_FALSE(page.Style(u8"beside", u8"padding-top: 9px"));
+      }
+      CHECK_FALSE(page.Style(u8"cell", style));
+      (void)page.Style(u8"cell", u8"");
+    }
   }
 }

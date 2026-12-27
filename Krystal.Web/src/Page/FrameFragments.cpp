@@ -233,27 +233,26 @@ namespace krys::web
 
   bool FrameFragments::UpdateInPlace(Document &document) noexcept
   {
-    // It's in the nearest block, whose lines it may be on.
-    auto *node = &MarkedNodeUnder(document);
-    for (; node; node = node->ParentInComposedTree())
+    // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
+    // and what it's in not.
+    for (auto *node = &MarkedNodeUnder(document); node; node = node->ParentInComposedTree())
     {
       auto *element = DynamicDowncast<Element>(*node);
       const auto *box = element ? DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element)) : nullptr;
-      if (box && _tree.KeptBlockOf(*box))
+      if (!box || !_tree.KeptBlockOf(*box))
       {
-        _placement = nullptr;
-        _scrollTree = nullptr;
-        if (!layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale))
-        {
-          return false;
-        }
-        painting::RecordPaintedBounds(_root);
-        return true;
+        continue;
       }
-      if (box && !box->IsInlineLevelBox())
+      _placement = nullptr;
+      _scrollTree = nullptr;
+      switch (layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale))
       {
-        return false;
+        case layout::InPlaceUpdate::NotDone:     continue;
+        case layout::InPlaceUpdate::NeedsLayout: return false;
+        case layout::InPlaceUpdate::Done:        break;
       }
+      painting::RecordPaintedBounds(_root);
+      return true;
     }
     return false;
   }

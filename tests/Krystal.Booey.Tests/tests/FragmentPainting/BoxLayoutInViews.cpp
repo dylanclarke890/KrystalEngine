@@ -142,7 +142,7 @@ namespace krys::boo::tests
       MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
     view.SetUsesBoxLayout(true);
     view.LoadHTML(
-      u8R"html(<!DOCTYPE html><style>body { margin: 4px; font: 14px/18px "Liberation Sans" } p { margin: 2px } .on { background: gold; letter-spacing: 2px } #scroller { height: 30px; overflow: auto } @media (max-width: 250px) { p { color: green } }</style><p id=text>Some text</p><div id=box style="width: 50px; height: 10px; background: teal"></div><p id=edit contenteditable>edited</p><input id=field value=text size=6> <input id=check type=checkbox> <input id=range type=range style="width: 60px"> <select id=select><option>One<option>Two</select><progress id=progress max=10 value=2 style="width: 60px"></progress><textarea id=area rows=2 cols=8>area</textarea><details id=details><summary>More</summary>inside</details><div id=scroller>one<br>two<br>three<br>four</div><svg width=60 height=20><rect id=rect width=20 height=20 fill=red></rect><text id=label x=22 y=14>svg</text></svg><ol id=list><li>first<li id=item>second</ol><svg id=view width=60 style="background: pink" viewBox="0 0 60 20"><circle cx=10 cy=10 r=8></circle></svg><canvas id=canvas width=20 height=10 style="background: teal"></canvas><img id=image alt="An image"><table><colgroup><col id=column></colgroup><tr><td style="background: gold">a<td>b</table><p><img id=titled title="A title"> <input id=picture type=image alt="Go"> <input id=named type=image value="Named"> <input id=reset type=reset value="Reset"> <input id=placeholder size=6 placeholder="hint"></p><table><tr><td id=cell style="background: gold">a<td>b<tr><td>c<td>d</table><select id=options size=2><optgroup id=group label="Group"><option id=option>One</select><math><mtable><mtr><mtd id=math style="background: gold"><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></math><div style="height: 300px"></div>)html");
+      u8R"html(<!DOCTYPE html><style>body { margin: 4px; font: 14px/18px "Liberation Sans" } p { margin: 2px } .on { background: gold; letter-spacing: 2px } #scroller { height: 30px; overflow: auto } @media (max-width: 250px) { p { color: green } }</style><p id=text>Some text</p><div id=box style="width: 50px; height: 10px; background: teal"></div><p id=edit contenteditable>edited</p><input id=field value=text size=6> <input id=check type=checkbox> <input id=range type=range style="width: 60px"> <select id=select><option>One<option>Two</select><progress id=progress max=10 value=2 style="width: 60px"></progress><textarea id=area rows=2 cols=8>area</textarea><details id=details><summary>More</summary>inside</details><div id=scroller>one<br>two<br>three<br>four</div><svg width=60 height=20><rect id=rect width=20 height=20 fill=red></rect><text id=label x=22 y=14>svg</text></svg><ol id=list><li>first<li id=item>second</ol><svg id=view width=60 style="background: pink" viewBox="0 0 60 20"><circle cx=10 cy=10 r=8></circle></svg><canvas id=canvas width=20 height=10 style="background: teal"></canvas><img id=image alt="An image"><table><colgroup><col id=column></colgroup><tr><td style="background: gold">a<td>b</table><p><img id=titled title="A title"> <input id=picture type=image alt="Go"> <input id=named type=image value="Named"> <input id=reset type=reset value="Reset"> <input id=placeholder size=6 placeholder="hint"></p><table><tr><td id=cell style="background: gold">a<td>b<tr><td>c<td>d</table><select id=options size=2><optgroup id=group label="Group"><option id=option>One</select><math><mtable><mtr><mtd id=math style="background: gold"><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></math><table><tr><td>first<td>row<tr id=middle><td id=in-row style="background: pink">second<td><p id=in-cell>text</p><tr><td>third<td>row<tr><td>last<td>row</table><p>after the table</p><div style="height: 300px"></div>)html");
     WaitForLoad(view);
     auto &document = view.Document();
     auto element = [&](const char8_t *id) -> web::Element &
@@ -225,6 +225,17 @@ namespace krys::boo::tests
     set(u8"group", u8"label", u8"Longer group", "group-label");
     set(u8"option", u8"label", u8"Labelled", "option-label");
     set(u8"math", u8"columnspan", u8"2", "math-columnspan");
+    // A table's row, and what's in its cells, are updated where they are.
+    document.View()->SetScrollPosition({0, 450});
+    check("scrolled-to-rows");
+    set(u8"in-row", u8"style", u8"background: pink; padding-bottom: 14px", "row-height");
+    set(u8"in-cell", u8"style", u8"padding-top: 9px; background: gold", "in-row-height");
+    set(u8"in-row", u8"style", u8"background: pink; padding-bottom: 4px; vertical-align: bottom",
+        "row-shrinks");
+    set(u8"in-cell", u8"style", u8"margin-top: 30px", "in-row-margin");
+    set(u8"middle", u8"style", u8"height: 80px", "row-own-height");
+    (void)element(u8"in-cell").TextContent(u8"wider text");
+    check("in-row-text");
     document.View()->SetScrollPosition({0, 200});
     check("scrolled-back");
     auto style = document.CreateElement(u8"style");

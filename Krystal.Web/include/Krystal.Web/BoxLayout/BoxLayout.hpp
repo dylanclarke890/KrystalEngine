@@ -9,6 +9,7 @@
 #include "Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
 #include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/Block/ReplacedSizing.hpp"
 #include "Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp"
 #include "Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp"
@@ -262,8 +263,15 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                       LayoutSize viewportSize) noexcept;
 
+    /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
+    /// if its table's columns are as wide with it, and it was one that's kept (`KeptLayout::TableRow`).
+    KRYS_NODISCARD Maybe<BoxFragment> LayOutTableRowAlone(const ElementBox &row, const ElementBox &last,
+                                                          const BoxFragment &lastFragment,
+                                                          LayoutSize viewportSize) noexcept;
+
     /// @brief The scrollable overflow of @p box, a block as high as its content that isn't a scroll
-    /// container, or the initial containing block, once what's in its fragment @p fragment has moved.
+    /// container, a table or a part of one, or the initial containing block, once what's in its fragment @p
+    /// fragment has moved.
     KRYS_NODISCARD LayoutRect ScrollableOverflowAfterMove(const ElementBox &box, const BoxFragment &fragment,
                                                           LayoutUnit containingBlockWidth) const noexcept;
 
@@ -1249,6 +1257,47 @@ namespace krys::web::layout
                                                   Maybe<LayoutUnit> borderBoxWidthBesideFloats,
                                                   Maybe<LayoutUnit> givenWidth = null,
                                                   Maybe<LayoutUnit> givenHeight = null) noexcept;
+
+    /// @brief How high a table's row is, how far below its top its baseline is, if its cells have one, and
+    /// how far what's in them reaches below that.
+    struct TableRowSize
+    {
+      LayoutUnit Height;
+      LayoutUnit Baseline {};
+      LayoutUnit Descent {};
+    };
+
+    /// @brief How high @p cell, laid out as @p laidOut with the edges @p edges, asks its rows to be.
+    KRYS_NODISCARD LayoutUnit TableCellHeight(const ElementBox &cell, const LaidOutBlockBox &laidOut,
+                                              const BlockLayoutBoxEdges &edges) const noexcept;
+
+    /// @brief Has @p row, the first that @p cell is in, make room for it.
+    /// @param spansRows Whether it's in others too, which make room for its height with this one.
+    void AddTableCellToRow(TableRowSize &row, const ElementBox &cell, const LaidOutBlockBox &laidOut,
+                           const BlockLayoutBoxEdges &edges, bool spansRows) const noexcept;
+
+    /// @brief The fragment of @p row, at @p rect in its row group, without its cells.
+    /// @param spacing The border spacing at its ends.
+    KRYS_NODISCARD BoxFragment StartTableRow(const ElementBox &row, const LayoutRect &rect,
+                                             LayoutUnit spacing) noexcept;
+
+    /// @brief Puts @p fragment, the table cell @p cell's, at @p rect in its row, with its content
+    /// @p contentOffset further down, in a table whose content box is @p tableContentWidth wide.
+    /// @param offsetsBasis The height that relative offsets go by, if it's definite.
+    /// @param collapsed Whether the table's borders collapse.
+    /// @param columns The columns that it's laid out in, if it is.
+    void PlaceTableCell(const ElementBox &cell, BoxFragment &fragment, const BlockLayoutBoxEdges &edges,
+                        const LayoutRect &rect, LayoutUnit contentOffset, LayoutUnit tableContentWidth,
+                        Maybe<LayoutUnit> offsetsBasis, bool collapsed, BlockLayoutColumns *columns) noexcept;
+
+    /// @brief What @p cell, whose edges are @p edges and which is given the width @p specified, asks of its
+    /// columns.
+    KRYS_NODISCARD KeptLayout::CellWidths AskedTableCellWidths(const ElementBox &cell,
+                                                               const BlockLayoutBoxEdges &edges,
+                                                               const TableCellWidth &specified) noexcept;
+
+    /// @brief Gives the boxes around @p box, which is laid out by itself, what laying it out asks of them.
+    void EnterAlone(const ElementBox &box, LayoutUnit containingBlockWidth, LayoutSize viewportSize) noexcept;
 
     /// @brief Gives the inline formatting context and float placement the geometry of a row group or row,
     /// at @p rect in its parent.

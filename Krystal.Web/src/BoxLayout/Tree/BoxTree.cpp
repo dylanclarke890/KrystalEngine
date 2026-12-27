@@ -1433,6 +1433,13 @@ namespace krys::web::layout
         {
           auto &markerParent = parent ? *parent : *fallback;
           markerParent.InsertChild(krys::move(marker), nullptr);
+          // What it's in isn't up to that alone, and may have been taken from the last tree without it.
+          markerParent.ForgetKeptLayouts();
+          for (auto *around = &markerParent; around != &box;
+               around = &const_cast<ElementBox &>(around->Parent()))
+          {
+            around->SetIsReusable(false);
+          }
           return;
         }
         if (box.FirstChild() && !box.FirstInFlowChild())
@@ -1998,7 +2005,9 @@ namespace krys::web::layout
             }
           }
         }
-        if (!counters.empty())
+        // One that only has those around it passes them on as they are, so its siblings look past it if it's
+        // taken from the last box tree. What shows a counter counts where it does.
+        if (!names.empty())
         {
           ++UnreusableBoxes;
         }
@@ -3370,6 +3379,30 @@ namespace krys::web::layout
 
   namespace
   {
+    /// @brief Puts @p replacement in place of @p box, which it returns.
+    KRYS_NODISCARD UniquePtr<Box> SwapBox(const Box &box, UniquePtr<Box> replacement) noexcept
+    {
+      auto &parent = const_cast<ElementBox &>(box.Parent());
+      auto *before = const_cast<Box *>(box.PreviousSibling());
+      auto old = const_cast<Box &>(box).RemoveFromParent();
+      parent.InsertChild(krys::move(replacement), before);
+      return old;
+    }
+
+    /// @brief Whether @p box is in a list item, whose marker goes in the first block that holds a line.
+    KRYS_NODISCARD bool IsInListItem(const Box &box) noexcept
+    {
+      for (const auto *around = &box.Parent(); !Is<InitialContainingBlock>(*around);
+           around = &around->Parent())
+      {
+        if (around->Style().Display() == css::computed::Display::ListItem)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     /// @brief Whether where what's in @p box shows is up to more of its style than layout goes by.
     KRYS_NODISCARD bool MovesItsContent(const Box &box) noexcept
     {
@@ -3436,7 +3469,7 @@ namespace krys::web::layout
     const auto *box = BoxOf(element);
     // `::first-letter` and `::first-line` reach into what they're not on.
     if (!box || !box->IsReusable() || _hasFirstLetters || _hasFirstLines || _hasVerticalText
-        || element.IsInTopLayer())
+        || element.IsInTopLayer() || IsInListItem(*box))
     {
       return null;
     }
@@ -3474,23 +3507,26 @@ namespace krys::web::layout
     return replacement;
   }
 
-  UniquePtr<Box> BoxTree::Replace(const Box &box, UniquePtr<Box> replacement) noexcept
+  UniquePtr<Box> BoxTree::Replace(const Box &box, Replacement &replacement) noexcept
   {
-    auto &parent = const_cast<ElementBox &>(box.Parent());
-    auto *before = const_cast<Box *>(box.PreviousSibling());
-    auto old = const_cast<Box &>(box).RemoveFromParent();
-    parent.InsertChild(krys::move(replacement), before);
-    return old;
+    // Layout asks for what the images without a file show.
+    for (auto &[missing, content] : replacement.MissingImages)
+    {
+      _missingImages.insert_or_assign(missing, krys::move(content));
+    }
+    return SwapBox(box, krys::move(replacement.NewBox));
+  }
+
+  void BoxTree::UndoReplace(const Box &box, UniquePtr<Box> old) noexcept
+  {
+    const auto undone = SwapBox(box, krys::move(old));
+    UnlistBoxes(*undone);
   }
 
   void BoxTree::ListReplacement(const Box &old, Box &box, BoxFragment &fragment,
                                 Replacement &replacement) noexcept
   {
     UnlistBoxes(old);
-    for (auto &[missing, content] : replacement.MissingImages)
-    {
-      _missingImages.insert_or_assign(missing, krys::move(content));
-    }
     for (auto &[ended, character] : replacement.LastCharacters)
     {
       _lastCharacters.insert_or_assign(ended, krys::move(character));

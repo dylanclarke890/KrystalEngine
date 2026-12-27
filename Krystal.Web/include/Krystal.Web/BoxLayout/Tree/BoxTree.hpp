@@ -111,9 +111,12 @@ namespace krys::web::layout
     /// nor it on what else is in the document but what it inherits.
     KRYS_NODISCARD Maybe<Replacement> CreateReplacement(Element &element) const noexcept;
 
-    /// @brief Puts @p replacement in place of @p box.
+    /// @brief Puts the box of @p replacement in place of @p box, to be laid out.
     /// @return @p box, which the fragments may still refer to.
-    KRYS_NODISCARD static UniquePtr<Box> Replace(const Box &box, UniquePtr<Box> replacement) noexcept;
+    KRYS_NODISCARD UniquePtr<Box> Replace(const Box &box, Replacement &replacement) noexcept;
+
+    /// @brief Puts @p old back in place of @p box, which Replace put there, and deletes that.
+    void UndoReplace(const Box &box, UniquePtr<Box> old) noexcept;
 
     /// @brief Forgets @p old, which @p box is in place of, and lists what's in that, laid out in
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.

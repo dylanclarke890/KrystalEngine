@@ -32,6 +32,8 @@ namespace krys::web::layout
     struct TableRow
     {
       SmallList<LayoutUnit, 8> ColumnPositions;
+      /// @brief How many columns each of its cells says it spans.
+      SmallList<size_t, 8> ColumnSpans;
       LayoutUnit Spacing;
       LayoutUnit Baseline;
       bool IsLeftToRight {true};
@@ -84,6 +86,8 @@ namespace krys::web::layout
       IntrinsicWidths Content;
       LayoutUnit BorderAndPadding;
       TableCellWidth Specified;
+
+      friend bool operator==(const CellWidths &, const CellWidths &) noexcept = default;
     };
 
     /// @brief What a cell with anything in it asks for, where that's up to it alone.

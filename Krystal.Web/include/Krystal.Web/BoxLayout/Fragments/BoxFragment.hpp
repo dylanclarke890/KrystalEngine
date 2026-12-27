@@ -150,6 +150,8 @@ namespace krys::web::layout
 
     /// @brief The ratio of its width to its height, if not its size's.
     Maybe<float> Ratio;
+
+    friend bool operator==(const MissingImageContent &, const MissingImageContent &) noexcept = default;
   };
 
   /// @brief A line box: the inline-level content laid out on one line of a block container.

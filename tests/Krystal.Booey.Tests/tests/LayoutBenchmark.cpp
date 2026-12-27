@@ -276,6 +276,11 @@ namespace krys::boo::tests
           Repeated(count, [&](int32, const utf8_string &id)
                    { return u8"<p" + id + u8">" + sentence + sentence + sentence + sentence + u8"</p>"; }));
       }
+      // What comes after a list has its counter around it.
+      report("list, then 1000 paragraphs",
+             u8"<ul><li>One<li>Two</ul>"
+               + Repeated(1'000, [&](int32, const utf8_string &id)
+                          { return u8"<p" + id + u8">" + sentence + sentence + u8"</p>"; }));
       report(
         "grid of 1000 cards",
         u8"<style>.g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .c { display: flex; "

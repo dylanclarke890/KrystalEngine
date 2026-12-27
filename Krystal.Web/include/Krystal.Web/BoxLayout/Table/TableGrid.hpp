@@ -137,6 +137,8 @@ namespace krys::web::layout
     TableColumnWidthType Type {TableColumnWidthType::Auto};
     float Value {0};
     bool IsCalculated {false};
+
+    friend bool operator==(const TableCellWidth &, const TableCellWidth &) noexcept = default;
   };
 
   /// @brief The width @p box, a cell's or column's, asks for along its table's inline axis, within its

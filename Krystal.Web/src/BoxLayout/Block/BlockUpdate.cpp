@@ -60,6 +60,17 @@ namespace krys::web::layout
              && !MenuListOf(element) && !FileInputOf(element);
     }
 
+    /// @brief Whether @p box is a table that's as high as its rows come to.
+    KRYS_NODISCARD bool IsAsHighAsItsRows(const ElementBox &box) noexcept
+    {
+      const auto &style = box.Style();
+      const auto writingMode = style.GetWritingMode();
+      return style.Display() == css::computed::Display::Table && box.IsBlockLevelBox() && box.IsInFlow()
+             && !box.IsMathBox() && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped()
+             && style.LogicalHeight().IsAuto() && style.LogicalMinHeight().IsAuto()
+             && style.LogicalMaxHeight().IsNone() && !style.AspectRatio().HasRatio();
+    }
+
     /// @brief The fragments from @p root to that of the box around @p box, each in the last, if all of them
     /// but @p root are blocks as high as what's in them, and nothing is placed in them by their height.
     KRYS_NODISCARD List<BoxFragment *> FragmentsAround(const BoxTree &tree, BoxFragment &root,
@@ -67,6 +78,18 @@ namespace krys::web::layout
     {
       List<const ElementBox *> boxes;
       const auto *ancestor = &box.Parent();
+      if (box.Style().Display() == css::computed::Display::TableRow)
+      {
+        // Its row group and its table grow with it as blocks do.
+        const auto &rowGroup = *ancestor;
+        if (!rowGroup.IsInternalTableBox() || !IsAsHighAsItsRows(rowGroup.Parent()))
+        {
+          return {};
+        }
+        boxes.push_back(&rowGroup);
+        boxes.push_back(&rowGroup.Parent());
+        ancestor = &rowGroup.Parent().Parent();
+      }
       for (; !Is<InitialContainingBlock>(*ancestor); ancestor = &ancestor->Parent())
       {
         if (!IsAsHighAsItsBlocks(tree, *ancestor))
@@ -119,58 +142,70 @@ namespace krys::web::layout
     }
   }
 
-  bool UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element, LayoutSize viewportSize,
-                          float pageScale) noexcept
+  InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
+                                   LayoutSize viewportSize, float pageScale) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(tree.BoxOf(element));
     const auto *kept = box ? tree.KeptBlockOf(*box) : nullptr;
     if (!kept || tree.GetDocument().InQuirksMode() || kept->LastBlock->CollapsesThrough
         || CountBoxes(*box) > MaxRemadeBoxes)
     {
-      return false;
+      return InPlaceUpdate::NotDone;
     }
     auto &fragment = *kept->LastBlock->Fragment;
     auto around = FragmentsAround(tree, root, *box);
     // What SVG's effects are drawn on is listed apart, and layers may be anywhere.
     if (around.empty() || !fragment.HoldsOnlyFlow || fragment.SVG || painting::IsLayerFragment(fragment))
     {
-      return false;
+      return InPlaceUpdate::NotDone;
     }
     auto &siblings = around.back()->Children;
     if (&fragment < siblings.data() || &fragment >= siblings.data() + siblings.size())
     {
-      return false;
+      return InPlaceUpdate::NotDone;
     }
     auto replacement = tree.CreateReplacement(element);
     auto *newBox = replacement ? DynamicDowncast<ElementBox>(replacement->NewBox.get()) : nullptr;
-    if (!newBox || !newBox->IsBlockLevelBox() || !newBox->IsInFlow())
+    const auto isRow = kept->LastBlock->Row.has_value();
+    if (!newBox
+        || (isRow ? newBox->Style().Display() != css::computed::Display::TableRow
+                  : !newBox->IsBlockLevelBox() || !newBox->IsInFlow()))
     {
-      return false;
+      return InPlaceUpdate::NotDone;
     }
 
-    auto old = BoxTree::Replace(*box, krys::move(replacement->NewBox));
+    auto old = tree.Replace(*box, *replacement);
     const auto &last = *kept->LastBlock;
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
-    auto laidOut = layout->LayOutAlone(*newBox, last.ContainingBlockWidth, viewportSize);
-    if (laidOut)
+    auto newFragment = Maybe<BoxFragment> {};
+    if (isRow)
     {
-      painting::RecordPaintedBounds(laidOut->Fragment);
+      newFragment = layout->LayOutTableRowAlone(*newBox, *box, fragment, viewportSize);
     }
-    if (!laidOut || laidOut->CollapsesThrough || laidOut->Margin != last.Margin
-        || !AreSame(laidOut->TopMargins, last.TopMargins)
-        || !AreSame(laidOut->BottomMargins, last.BottomMargins) || !laidOut->Fragment.HoldsOnlyFlow
-        || laidOut->Fragment.SVG || painting::IsLayerFragment(laidOut->Fragment))
+    else if (auto laidOut = layout->LayOutAlone(*newBox, last.ContainingBlockWidth, viewportSize);
+             laidOut && !laidOut->CollapsesThrough && laidOut->Margin == last.Margin
+             && AreSame(laidOut->TopMargins, last.TopMargins)
+             && AreSame(laidOut->BottomMargins, last.BottomMargins))
+    {
+      newFragment = krys::move(laidOut->Fragment);
+    }
+    if (newFragment)
+    {
+      painting::RecordPaintedBounds(*newFragment);
+    }
+    if (!newFragment || !newFragment->HoldsOnlyFlow || newFragment->SVG
+        || painting::IsLayerFragment(*newFragment))
     {
       // It decides more than its height. The new one goes with the layout that has it.
       layout = nullptr;
-      laidOut = null;
-      (void)BoxTree::Replace(*newBox, krys::move(old));
-      return false;
+      newFragment = null;
+      tree.UndoReplace(*newBox, krys::move(old));
+      return InPlaceUpdate::NotDone;
     }
 
-    const auto growth = laidOut->Fragment.BorderBoxRect.Height() - fragment.BorderBoxRect.Height();
-    laidOut->Fragment.BorderBoxRect.SetLocation(fragment.BorderBoxRect.Location());
-    fragment = krys::move(laidOut->Fragment);
+    const auto growth = newFragment->BorderBoxRect.Height() - fragment.BorderBoxRect.Height();
+    newFragment->BorderBoxRect.SetLocation(fragment.BorderBoxRect.Location());
+    fragment = krys::move(*newFragment);
     tree.ListReplacement(*old, *newBox, fragment, *replacement);
     old = nullptr;
 
@@ -190,7 +225,19 @@ namespace krys::web::layout
         if (index)
         {
           grown.BorderBoxRect.SetHeight(grown.BorderBoxRect.Height() + growth);
-          grown.ContentBoxRect.SetHeight(grown.ContentBoxRect.Height() + growth);
+          // A row group's fragment has no content box.
+          if (!grownBox.IsInternalTableBox())
+          {
+            grown.ContentBoxRect.SetHeight(grown.ContentBoxRect.Height() + growth);
+          }
+          // A table with captions, and a row group.
+          for (auto *rect : {&grown.DecorationRect, &grown.CellsBackgroundRect})
+          {
+            if (*rect)
+            {
+              (*rect)->SetHeight((*rect)->Height() + growth);
+            }
+          }
         }
       }
       const auto containingBlockWidth = index ? around[index - 1]->ContentBoxRect.Width() : 0_lu;
@@ -203,6 +250,8 @@ namespace krys::web::layout
       }
       changed = &grown;
     }
-    return KeepsScrollbars(root, overflowBefore, root.ScrollableOverflow, viewportSize, pageScale);
+    return KeepsScrollbars(root, overflowBefore, root.ScrollableOverflow, viewportSize, pageScale)
+             ? InPlaceUpdate::Done
+             : InPlaceUpdate::NeedsLayout;
   }
 }

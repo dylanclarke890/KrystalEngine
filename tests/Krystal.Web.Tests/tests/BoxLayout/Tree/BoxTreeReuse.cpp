@@ -260,6 +260,39 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: what comes after a counter keeps its boxes", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>.set { counter-reset: c 4 } .add { counter-increment: c } .shows::before { "
+      u8"content: counter(c) ' ' counter(list-item) }</style><body><ol><li>one<li>two</ol><div "
+      u8"id=after>after<p id=inside>a list</p></div><p id=changed>changed</p><div class=set><p "
+      u8"id=within>within</p><p id=adds class=add>adds</p><p id=past>past</p></div><p id=shows "
+      u8"class=shows>shows</p><ol start=3><li id=item>three</ol><p id=last class=shows>last</p>"};
+    page.Rebuild();
+    List<const Box *> kept;
+    const auto ids = {u8"after", u8"inside", u8"within", u8"past"};
+    for (const auto *id : ids)
+    {
+      kept.push_back(page.BoxOf(id));
+    }
+    (void)page.ElementOf(u8"changed").SetAttribute(u8"style", u8"padding: 3px");
+    page.Rebuild();
+    for (size_t index = 0; index < kept.size(); ++index)
+    {
+      CHECK(page.BoxOf(std::data(ids)[index]) == kept[index]);
+    }
+    // Those that show them go by what comes before, which Rebuild checks them against.
+    for (const auto *style : {u8"counter-increment: c 5", u8"counter-reset: c 9",
+                              u8"counter-set: list-item 7", u8"display: list-item", u8"display: none", u8""})
+    {
+      for (const auto *id : {u8"after", u8"changed", u8"adds", u8"past"})
+      {
+        (void)page.ElementOf(id).SetAttribute(u8"style", style);
+        page.Rebuild();
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: text that hasn't changed stays measured", "[Layout][BoxTree]")
   {
     ReuseFixture page {u8"<!DOCTYPE html><body><p id=before>one <b>two</b></p>"
