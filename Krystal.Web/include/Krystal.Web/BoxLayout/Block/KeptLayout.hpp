@@ -94,15 +94,17 @@ namespace krys::web::layout
     /// @brief What a cell with anything in it asks for, where that's up to it alone.
     Maybe<CellWidths> AskedCellWidths;
 
-    /// @brief Where the item is in a grid whose rows are each as high as their highest item.
-    struct GridPlace
+    /// @brief Where the item is in a grid or flex container whose rows are each as high as their highest
+    /// item: a flex container's lines, or in a column, each item.
+    struct RowPlace
     {
       uint32 Row {0};
-      /// @brief Its grid area, from the start of the grid's content box in each axis.
+      /// @brief Its grid area, from the start of the container's content box in each axis. In a flex
+      /// container, its row there, but from its border box's left edge, and as wide as it's laid out.
       LayoutRect Area;
     };
 
-    Maybe<GridPlace> PlaceInGrid;
+    Maybe<RowPlace> PlaceInRow;
 
     /// @brief The item's edges in a containing block so wide, in a flow with that writing mode.
     struct ItemEdges

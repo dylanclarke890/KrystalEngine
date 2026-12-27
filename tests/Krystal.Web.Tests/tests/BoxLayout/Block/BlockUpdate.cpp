@@ -155,9 +155,9 @@ namespace krys::web::layout::tests
     CHECK(page.Style(u8"after", u8"padding-top: 800px"));
     CHECK_FALSE(page.Style(u8"after", u8""));
     for (const auto *style :
-         {u8"height: 90px", u8"min-height: 90px", u8"max-height: 20px", u8"display: flex", u8"columns: 2",
-          u8"overflow: auto", u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block",
-          u8"position: absolute", u8"margin-trim: block", u8"display: table-cell"})
+         {u8"height: 90px", u8"min-height: 90px", u8"max-height: 20px", u8"columns: 2", u8"overflow: auto",
+          u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block", u8"position: absolute",
+          u8"margin-trim: block", u8"display: table-cell"})
     {
       (void)page.Style(u8"around", style);
       CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
@@ -243,6 +243,94 @@ namespace krys::web::layout::tests
     // One that spans rows shares its height between them.
     (void)page.Style(u8"beside", u8"grid-row: span 2");
     CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 9px"));
+  }
+
+  TEST_CASE("BlockUpdate: a flex container's line or column that gets higher moves what's after it",
+            "[Layout][BlockUpdate]")
+  {
+    for (const auto *flex :
+         {u8"flex-direction: column", u8"flex-direction: column; gap: 5px; padding: 6px; border: 3px solid",
+          u8"flex-direction: column; align-items: center", u8"flex-direction: column; direction: rtl",
+          u8"flex-direction: column; justify-content: space-between", u8"flex-wrap: wrap",
+          u8"flex-wrap: wrap; gap: 5px 3px; border: 4px solid", u8"flex-wrap: wrap; direction: rtl",
+          u8"flex-wrap: wrap; align-items: center; justify-content: end", u8"flex-flow: row-reverse wrap",
+          u8"flex-wrap: wrap; align-content: center", u8"", u8"align-items: end; overflow: clip"})
+    {
+      INFO(reinterpret_cast<const char *>(flex));
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>#flex > * { background: teal; flex: 1 1 auto; width: 90px } p { margin: "
+        u8"3px }</style><body><p>before</p><div id=flex style='display: flex; "
+        + utf8_string(flex)
+        + u8"'><div>one</div><div style='align-self: end'>two<br>two</div><div>three</div><div "
+          u8"id=low>four</div><div id=changed><p id=inside>five</p></div><div style='height: "
+          u8"50px'>six</div><div style='margin: auto'>seven</div><div id=last>eight</div><div "
+          u8"id=ordered style='order: -1'>nine</div></div><p id=after>after</p><div "
+          u8"style='height: 900px'></div>"};
+      for (const auto *id : {u8"changed", u8"low", u8"last", u8"ordered"})
+      {
+        const auto order = utf8_string(utf8_stringview(id) == u8"ordered" ? u8"order: -1; " : u8"");
+        for (const auto *style : {u8"padding-bottom: 80px", u8"padding-top: 9px", u8"margin-top: 60px",
+                                  u8"border-top: 3px solid; margin-bottom: 7px", u8"line-height: 5", u8""})
+        {
+          INFO(reinterpret_cast<const char *>(style));
+          CHECK(page.Style(id, (order + style).c_str()));
+        }
+      }
+      CHECK_FALSE(page.Style(u8"inside", u8"padding-top: 7px"));
+      (void)page.Page.ById(u8"inside").SetAttribute(u8"style", u8"padding-top: 90px");
+      CHECK(page.Update(u8"changed"));
+    }
+    // Lines align what's in them by itself.
+    UpdateFixture page {u8"<!DOCTYPE html><body><div style='display: flex; flex-wrap: wrap'><div "
+                        u8"id=changed style='width: 90px'>one</div><div>two<br>two</div></div>"};
+    for (const auto *style :
+         {u8"width: 90px; align-self: end", u8"width: 90px; align-self: center; padding-top: 50px",
+          u8"width: 90px; margin: auto 0", u8"width: 90px; margin-top: auto", u8"width: 90px"})
+    {
+      CHECK(page.Style(u8"changed", style));
+    }
+  }
+
+  TEST_CASE("BlockUpdate: a flex container that does more than move what's after it is laid out again",
+            "[Layout][BlockUpdate]")
+  {
+    for (const auto *direction : {u8"flex-direction: column", u8"flex-wrap: wrap"})
+    {
+      INFO(reinterpret_cast<const char *>(direction));
+      const auto flex = u8"display: flex; " + utf8_string(direction) + u8"; ";
+      const auto isColumn = utf8_stringview(direction).contains(u8"column");
+      UpdateFixture page {
+        u8"<!DOCTYPE html><body><div id=around><div id=flex style='" + flex
+        + u8"'><div>one</div><div id=changed>two</div><div>three</div></div></div><p>after</p>"};
+      CHECK(page.Style(u8"changed", u8"padding-top: 9px"));
+      for (const auto *style :
+           {u8"padding-left: 90px", u8"width: 200px", u8"min-width: 200px", u8"margin-left: auto",
+            u8"margin-right: 5px", u8"font-size: 40px", u8"order: 1", u8"flex-grow: 1", u8"flex-shrink: 0",
+            u8"flex-basis: 70px", u8"flex-basis: 0", u8"position: relative", u8"position: absolute",
+            u8"display: none", u8"display: table", u8"overflow: auto", u8"height: 50%", u8"aspect-ratio: 1"})
+      {
+        INFO(reinterpret_cast<const char *>(style));
+        CHECK_FALSE(page.Style(u8"changed", style));
+        (void)page.Style(u8"changed", u8"");
+        CHECK(page.Style(u8"changed", u8"padding-top: 9px"));
+        (void)page.Style(u8"changed", u8"");
+      }
+      CHECK(page.Style(u8"changed", u8"align-self: center") == !isColumn);
+      (void)page.Style(u8"changed", u8"");
+      CHECK_FALSE(page.Style(u8"changed", isColumn ? u8"height: 70px" : u8"align-self: baseline"));
+      (void)page.Style(u8"changed", u8"");
+      for (const auto *style :
+           {u8"height: 300px", u8"min-height: 300px", u8"max-height: 30px", u8"overflow: auto",
+            u8"margin-trim: block", u8"display: inline-flex", u8"float: left", u8"columns: 2; display: block",
+            u8"flex-direction: column-reverse", u8"flex-wrap: wrap-reverse",
+            u8"flex-flow: row wrap; align-items: baseline"})
+      {
+        INFO(reinterpret_cast<const char *>(style));
+        (void)page.Style(u8"flex", (flex + style).c_str());
+        CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
+        (void)page.Style(u8"changed", u8"");
+      }
+    }
   }
 
   TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")

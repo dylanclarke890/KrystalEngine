@@ -265,36 +265,53 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                       LayoutSize viewportSize) noexcept;
 
-    /// @brief What a grid item asks of the columns it's in, besides what its style says of its width.
-    struct GridItemAsks
+    /// @brief What a grid or flex item asks of the columns or line it's in, besides what its style says of
+    /// its width.
+    struct ItemAsks
     {
       IntrinsicWidths Widths;
       /// @brief Its margins, borders and padding along them, with percentages of nothing and of its area.
       std::array<LayoutUnit, 6> Edges;
       std::array<LayoutUnit, 6> EdgesInArea;
 
-      friend bool operator==(const GridItemAsks &, const GridItemAsks &) noexcept = default;
+      friend bool operator==(const ItemAsks &, const ItemAsks &) noexcept = default;
     };
 
     /// @brief What @p item, which is in a grid area @p areaWidth wide, asks of its columns.
-    KRYS_NODISCARD GridItemAsks AskedOfGridColumns(const ElementBox &item, LayoutUnit areaWidth,
-                                                   LayoutSize viewportSize) noexcept;
+    KRYS_NODISCARD ItemAsks AskedOfColumns(const ElementBox &item, LayoutUnit areaWidth,
+                                           LayoutSize viewportSize) noexcept;
 
-    /// @brief A grid's row laid out again.
-    struct GridRowLayout
+    /// @brief A row of a grid or flex container laid out again.
+    struct RowLayout
     {
       LayoutUnit Height;
       /// @brief The fragments that are different, the changed item's first, and what goes in their place.
       List<Pair<BoxFragment *, BoxFragment>> Items;
     };
 
+    /// @brief Whether @p item's row in @p container, a flex container as high as its content, is as high as
+    /// it comes out, or higher, whatever else is in it.
+    KRYS_NODISCARD static bool IsSizedAsFlexRow(const ElementBox &container, const ElementBox &item) noexcept;
+
+    /// @brief How high @p item, laid out @p width wide, asks its row in @p container to be, whose content box
+    /// is @p containerWidth wide.
+    KRYS_NODISCARD LayoutUnit FlexRowHeightFor(const ElementBox &container, const ElementBox &item,
+                                               LayoutUnit containerWidth, LayoutUnit width,
+                                               PlacedFloats &floats) noexcept;
+
+    /// @brief Lays out @p item in its row in @p container, whose content box is @p contentBox, and puts it at
+    /// @p area (`KeptLayout::RowPlace`). Its fragment was @p lastFragment.
+    KRYS_NODISCARD LaidOutBlockBox LayOutInFlexRow(const ElementBox &container, const ElementBox &item,
+                                                   const BoxFragment &lastFragment, const LayoutRect &area,
+                                                   const LayoutRect &contentBox,
+                                                   PlacedFloats &floats) noexcept;
+
     /// @brief Lays out the row that @p item is in again, by itself, now that it's in place of the one whose
-    /// fragment is @p itemFragment, in @p grid: it's where that was, at @p place, and must ask the same of
-    /// its columns. If the row can't be laid out so, nothing is taken from the fragments.
-    KRYS_NODISCARD Maybe<GridRowLayout> LayOutGridRowAlone(const ElementBox &item,
-                                                           const KeptLayout::GridPlace &place,
-                                                           BoxFragment &grid, BoxFragment &itemFragment,
-                                                           LayoutSize viewportSize) noexcept;
+    /// fragment is @p itemFragment, in @p containerFragment: it's where that was, at @p place, and must ask
+    /// the same of its columns. If the row can't be laid out so, nothing is taken from the fragments.
+    KRYS_NODISCARD Maybe<RowLayout> LayOutRowAlone(const ElementBox &item, const KeptLayout::RowPlace &place,
+                                                   BoxFragment &containerFragment, BoxFragment &itemFragment,
+                                                   LayoutSize viewportSize) noexcept;
 
     /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
     /// if its table's columns are as wide with it, and it was one that's kept (`KeptLayout::TableRow`).

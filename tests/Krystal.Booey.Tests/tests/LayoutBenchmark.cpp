@@ -301,6 +301,18 @@ namespace krys::boo::tests
                                                               u8"cell of text<td>5.00<td>Six</tr>";
                                                    })
                                         + u8"</table>");
+      // Too much in one container for all of it to be made again.
+      report("column flexbox of 1000",
+             u8"<div style='display: flex; flex-direction: column; gap: 4px'>"
+               + Repeated(1'000, [&](int32, const utf8_string &id)
+                          { return u8"<div" + id + u8">" + sentence + sentence + u8"</div>"; })
+               + u8"</div>");
+      report("wrapping flexbox of 1000",
+             u8"<style>.w { display: flex; flex-wrap: wrap; gap: 8px } .w > div { width: 230px }</style><div "
+             u8"class=w>"
+               + Repeated(1'000, [&](int32, const utf8_string &id)
+                          { return u8"<div" + id + u8">" + sentence + u8"</div>"; })
+               + u8"</div>");
       report("form, 300 rows",
              Repeated(
                300,

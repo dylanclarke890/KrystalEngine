@@ -72,21 +72,26 @@ namespace krys::web::layout
              && style.LogicalMaxHeight().IsNone() && !style.AspectRatio().HasRatio();
     }
 
-    /// @brief Whether @p box is a grid that's as high as its rows come to.
-    KRYS_NODISCARD bool IsGridAsHighAsItsRows(const BoxTree &tree, const ElementBox &box) noexcept
+    /// @brief Whether @p box is a grid or flex container that's as high as its rows or lines come to.
+    KRYS_NODISCARD bool IsAsHighAsItsLines(const BoxTree &tree, const ElementBox &box) noexcept
     {
       const auto &style = box.Style();
-      return tree.GeneratingElement(box) && style.Display() == css::computed::Display::Grid && box.IsInFlow()
-             && !box.IsReplacedBox() && !box.IsMathBox() && !box.IsFieldset() && !box.IsScrollContainer()
-             && style.LogicalHeight().IsAuto() && style.LogicalMinHeight().IsAuto()
-             && style.LogicalMaxHeight().IsNone() && !style.AspectRatio().HasRatio()
-             && style.BlockStepSize().IsNone() && !box.IsSizeContainmentBox();
+      const auto *element = tree.GeneratingElement(box);
+      return element
+             && (style.Display() == css::computed::Display::Grid
+                 || style.Display() == css::computed::Display::Flex)
+             && box.IsInFlow() && !box.IsImplicitFlexBox() && !TextControlOf(element) && !ListBoxOf(element)
+             && !MenuListOf(element) && !FileInputOf(element) && !box.IsReplacedBox() && !box.IsMathBox()
+             && !box.IsFieldset() && !box.IsScrollContainer() && style.LogicalHeight().IsAuto()
+             && style.LogicalMinHeight().IsAuto() && style.LogicalMaxHeight().IsNone()
+             && !style.AspectRatio().HasRatio() && style.BlockStepSize().IsNone()
+             && !box.IsSizeContainmentBox();
     }
 
-    /// @brief Whether an item with the style @p style goes where one with @p other did in its grid, and asks
-    /// the same of its columns if what's in it does.
-    KRYS_NODISCARD bool IsPlacedAlikeInGrid(const css::ComputedStyle &style,
-                                            const css::ComputedStyle &other) noexcept
+    /// @brief Whether an item with the style @p style goes where one with @p other did in its grid or flex
+    /// container, and asks the same of its columns or line if what's in it does.
+    KRYS_NODISCARD bool IsPlacedAlike(const css::ComputedStyle &style,
+                                      const css::ComputedStyle &other) noexcept
     {
       return style.GridItemColumnStart() == other.GridItemColumnStart()
              && style.GridItemColumnEnd() == other.GridItemColumnEnd()
@@ -95,26 +100,42 @@ namespace krys::web::layout
              && style.LogicalWidth() == other.LogicalWidth()
              && style.LogicalMinWidth() == other.LogicalMinWidth()
              && style.LogicalMaxWidth() == other.LogicalMaxWidth() && style.BoxSizing() == other.BoxSizing()
-             && style.UsedZoom() == other.UsedZoom();
+             && style.UsedZoom() == other.UsedZoom() && style.FlexBasis() == other.FlexBasis()
+             && style.FlexGrow() == other.FlexGrow() && style.FlexShrink() == other.FlexShrink();
     }
 
-    /// @brief Moves the rows of @p grid after @p row down by @p growth, which that grew by.
-    void MoveRowsAfter(BoxFragment &grid, uint32 row, LayoutUnit growth) noexcept
+    /// @brief Whether a flex item with the style @p style is where one with @p other was across its column,
+    /// or along its line, if it's as wide.
+    KRYS_NODISCARD bool IsAcrossAlikeInFlex(const css::ComputedStyle &container,
+                                            const css::ComputedStyle &style,
+                                            const css::ComputedStyle &other) noexcept
     {
-      for (auto &child : grid.Children)
+      return style.MarginStart() == other.MarginStart() && style.MarginEnd() == other.MarginEnd()
+             && (style.AlignSelf() == other.AlignSelf()
+                 || !css::computed::IsColumnDirection(container.FlexDirection()));
+    }
+
+    /// @brief Moves the rows of @p container after @p row down by @p growth, which that grew by.
+    void MoveRowsAfter(BoxFragment &container, uint32 row, LayoutUnit growth) noexcept
+    {
+      for (auto &child : container.Children)
       {
-        auto &place = Downcast<ElementBox>(*child.GeneratingBox).EnsureKeptLayout().PlaceInGrid;
+        auto &place = Downcast<ElementBox>(*child.GeneratingBox).EnsureKeptLayout().PlaceInRow;
         if (place && place->Row > row)
         {
           child.BorderBoxRect.Move(0_lu, growth);
           place->Area.Move(0_lu, growth);
         }
       }
+      if (!container.Grid)
+      {
+        return;
+      }
       auto tracks = AdoptRef(*new GridFragment);
-      tracks->Columns = grid.Grid->Columns;
-      tracks->Rows = grid.Grid->Rows;
+      tracks->Columns = container.Grid->Columns;
+      tracks->Rows = container.Grid->Rows;
       tracks->Rows.TrackSizes[row] += growth;
-      grid.Grid = krys::move(tracks);
+      container.Grid = krys::move(tracks);
     }
 
     /// @brief The fragments from @p root to that of the box around @p box, each in the last, if all of them
@@ -136,9 +157,9 @@ namespace krys::web::layout
         boxes.push_back(&rowGroup.Parent());
         ancestor = &rowGroup.Parent().Parent();
       }
-      else if (box.IsGridItem())
+      else if (box.IsGridItem() || box.IsFlexItem())
       {
-        if (!IsGridAsHighAsItsRows(tree, *ancestor))
+        if (!IsAsHighAsItsLines(tree, *ancestor))
         {
           return {};
         }
@@ -219,8 +240,9 @@ namespace krys::web::layout
     {
       return InPlaceUpdate::NotDone;
     }
-    const auto place = box->IsGridItem() ? kept->PlaceInGrid : null;
-    if (box->IsGridItem() && !place)
+    const auto isItem = box->IsGridItem() || box->IsFlexItem();
+    const auto place = isItem ? kept->PlaceInRow : null;
+    if (isItem && !place)
     {
       return InPlaceUpdate::NotDone;
     }
@@ -234,33 +256,35 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
 
-    if (place && !IsPlacedAlikeInGrid(newBox->Style(), box->Style()))
+    if (place
+        && (!IsPlacedAlike(newBox->Style(), box->Style())
+            || (box->IsFlexItem()
+                && !IsAcrossAlikeInFlex(box->Parent().Style(), newBox->Style(), box->Style()))))
     {
       return InPlaceUpdate::NotDone;
     }
 
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
     const auto asked =
-      place
-        ? Maybe<BoxLayout::GridItemAsks>(layout->AskedOfGridColumns(*box, place->Area.Width(), viewportSize))
-        : null;
+      place ? Maybe<BoxLayout::ItemAsks>(layout->AskedOfColumns(*box, place->Area.Width(), viewportSize))
+            : null;
     auto old = tree.Replace(*box, *replacement);
     const auto &last = *kept->LastBlock;
     auto newFragment = Maybe<BoxFragment> {};
-    auto gridRow = Maybe<BoxLayout::GridRowLayout> {};
+    auto itemRow = Maybe<BoxLayout::RowLayout> {};
     if (isRow)
     {
       newFragment = layout->LayOutTableRowAlone(*newBox, *box, fragment, viewportSize);
     }
     else if (place)
     {
-      if (*asked == layout->AskedOfGridColumns(*newBox, place->Area.Width(), viewportSize))
+      if (*asked == layout->AskedOfColumns(*newBox, place->Area.Width(), viewportSize))
       {
-        gridRow = layout->LayOutGridRowAlone(*newBox, *place, *around.back(), fragment, viewportSize);
+        itemRow = layout->LayOutRowAlone(*newBox, *place, *around.back(), fragment, viewportSize);
       }
-      if (gridRow)
+      if (itemRow)
       {
-        newFragment = krys::move(gridRow->Items.front().second);
+        newFragment = krys::move(itemRow->Items.front().second);
       }
     }
     else if (auto laidOut = layout->LayOutAlone(*newBox, last.ContainingBlockWidth, viewportSize);
@@ -284,18 +308,18 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
 
-    const auto growth = gridRow ? gridRow->Height - place->Area.Height()
+    const auto growth = itemRow ? itemRow->Height - place->Area.Height()
                                 : newFragment->BorderBoxRect.Height() - fragment.BorderBoxRect.Height();
-    if (!gridRow)
+    if (!itemRow)
     {
       newFragment->BorderBoxRect.SetLocation(fragment.BorderBoxRect.Location());
     }
     fragment = krys::move(*newFragment);
     tree.ListReplacement(*old, *newBox, fragment, *replacement);
     old = nullptr;
-    if (gridRow)
+    if (itemRow)
     {
-      for (auto &[changedFragment, laidOut] : gridRow->Items | std::views::drop(1))
+      for (auto &[changedFragment, laidOut] : itemRow->Items | std::views::drop(1))
       {
         *changedFragment = krys::move(laidOut);
         tree.KeepUpdatedFragment(*changedFragment);
@@ -314,10 +338,10 @@ namespace krys::web::layout
       const auto &grownBox = Downcast<ElementBox>(*grown.GeneratingBox);
       if (growth)
       {
-        // A grid's are in no such order, and have been moved.
-        const auto isGrid = gridRow && index + 1 == around.size();
+        // Those of a grid or flex container are in no such order, and have been moved.
+        const auto isMoved = itemRow && index + 1 == around.size();
         auto *end = grown.Children.data() + grown.Children.size();
-        for (auto *after = isGrid ? end : const_cast<BoxFragment *>(changed) + 1; after != end; ++after)
+        for (auto *after = isMoved ? end : const_cast<BoxFragment *>(changed) + 1; after != end; ++after)
         {
           after->BorderBoxRect.Move(0_lu, growth);
         }

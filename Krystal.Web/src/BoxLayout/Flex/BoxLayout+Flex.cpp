@@ -31,6 +31,7 @@
 
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
@@ -1153,6 +1154,20 @@ namespace krys::web::layout
       }
     }
 
+    // Where rows are only as high as their highest item, one can be laid out again by itself.
+    const auto writingMode = style.GetWritingMode();
+    const auto keepsPlaces =
+      !definiteHeight && !PaginatingColumns(container) && !wrapReverse && !(isColumn && (wraps || reversed))
+      && fragment.Children.empty() && marginTrim.IsNone() && writingMode.IsHorizontal()
+      && !writingMode.IsBlockFlipped()
+      && std::ranges::all_of(lines,
+                             [](const FlexLineLayout &line)
+                             {
+                               return std::ranges::none_of(line.Items, [](const FlexItemLayout &item)
+                                                           { return item.Ascent.has_value(); });
+                             });
+    uint32 keptRow = 0;
+
     // Each item goes where its line and its offsets along each axis say, measured from the end of an axis
     // that runs from it; `wrap-reverse` stacks the lines from the cross end.
     for (auto &line : lines)
@@ -1180,10 +1195,23 @@ namespace krys::web::layout
         geometry.SetHorizontalMargin({margin.Left, margin.Right});
         geometry.SetVerticalMargin({margin.Top, margin.Bottom});
         item.Top = location.Y();
+        if (keepsPlaces)
+        {
+          item.Box->EnsureKeptLayout().PlaceInRow = KeptLayout::RowPlace {
+            keptRow, isColumn
+                       ? LayoutRect(cross, main - margin.Top, item.CrossSize, mainSize + item.MainMargins())
+                       : LayoutRect(main, lineOffset, item.FlexedSize, line.CrossSize)};
+          keptRow += isColumn;
+        }
+        else if (auto *kept = item.Box->ExistingKeptLayout())
+        {
+          kept->PlaceInRow = null;
+        }
         // Relative positioning moves the item where it's painted.
         location.Move(RelativePositionOffset(*item.Box, width, definiteHeight));
         rect = LayoutRect(location, rect.Size());
       }
+      keptRow += !isColumn;
     }
 
     if (auto *columns = PaginatingColumns(container); columns && !columns->Flow.IsRestarting())

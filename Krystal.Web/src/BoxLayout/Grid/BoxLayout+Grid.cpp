@@ -11,8 +11,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLOutputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
-#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
-#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 
 #include <algorithm>
 #include <array>
@@ -316,97 +314,6 @@ namespace krys::web::layout
     return position;
   }
 
-  BoxLayout::GridItemAsks BoxLayout::AskedOfGridColumns(const ElementBox &item, LayoutUnit areaWidth,
-                                                        LayoutSize viewportSize) noexcept
-  {
-    EnterAlone(item, areaWidth, viewportSize);
-    const auto sides = [&](LayoutUnit width)
-    {
-      const auto edges = GridItemEdges(item, width);
-      return std::array {edges.Margin.Left,  edges.Margin.Right, edges.Border.Left,
-                         edges.Border.Right, edges.Padding.Left, edges.Padding.Right};
-    };
-    return {BorderBoxIntrinsicWidths(item), sides(0_lu), sides(areaWidth)};
-  }
-
-  Maybe<BoxLayout::GridRowLayout> BoxLayout::LayOutGridRowAlone(const ElementBox &item,
-                                                                const KeptLayout::GridPlace &place,
-                                                                BoxFragment &grid, BoxFragment &itemFragment,
-                                                                LayoutSize viewportSize) noexcept
-  {
-    const auto &container = item.Parent();
-    const auto contentWidth = grid.ContentBoxRect.Width();
-    EnterAlone(item, contentWidth, viewportSize);
-    auto floats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(container));
-
-    struct RowItem
-    {
-      const ElementBox *Box;
-      BoxFragment *Fragment;
-      LayoutRect Area;
-    };
-
-    List<RowItem> items {{&item, &itemFragment, place.Area}};
-    for (auto &child : grid.Children)
-    {
-      if (&child == &itemFragment)
-      {
-        continue;
-      }
-      const auto &box = Downcast<ElementBox>(*child.GeneratingBox);
-      const auto *kept = box.ExistingKeptLayout();
-      if (!kept || !kept->PlaceInGrid)
-      {
-        return null;
-      }
-      if (kept->PlaceInGrid->Row == place.Row)
-      {
-        if (!child.HoldsOnlyFlow || child.SVG || painting::IsLayerFragment(child))
-        {
-          return null;
-        }
-        items.push_back({&box, &child, kept->PlaceInGrid->Area});
-      }
-    }
-    auto result = GridRowLayout {};
-    for (const auto &[box, fragment, area] : items)
-    {
-      if (!KeepsItsLayout(*box) || WidthsMayDependOnHeight(*box) || IsAlignedByBaseline(container, *box))
-      {
-        return null;
-      }
-      const auto laidOut = LayOutGridItem(container, *box, area.Width(), null, *floats, true);
-      const auto margin = GridItemEdges(*box, area.Width()).Margin;
-      result.Height =
-        std::max(result.Height, laidOut.Fragment.BorderBoxRect.Height() + margin.Top + margin.Bottom);
-    }
-    for (const auto &[box, fragment, lastArea] : items)
-    {
-      auto area = lastArea;
-      area.SetHeight(result.Height);
-      auto laidOut = LayOutGridItem(container, *box, area.Width(), area.Height(), *floats);
-      (void)PlaceGridItem(container, *box, laidOut, GridItemEdges(*box, area.Width()).Margin, area,
-                          grid.ContentBoxRect.Location(), contentWidth, {}, {});
-      RecordMargins(laidOut.Fragment);
-      ConvertBlockLayoutFragmentToPhysical(laidOut.Fragment, container.Style().GetWritingMode());
-      painting::RecordPaintedBounds(laidOut.Fragment);
-      const auto &placed = laidOut.Fragment;
-      if (box == &item && (!placed.HoldsOnlyFlow || placed.SVG || painting::IsLayerFragment(placed)))
-      {
-        // Nothing has been taken from the others yet.
-        return null;
-      }
-      box->EnsureKeptLayout().PlaceInGrid = KeptLayout::GridPlace {place.Row, area};
-      result.Items.push_back({fragment, krys::move(laidOut.Fragment)});
-      if (result.Height == lastArea.Height())
-      {
-        // The others are as they were.
-        break;
-      }
-    }
-    return result;
-  }
-
   BoxLayout::FlexContentLayout BoxLayout::LayoutGridItems(const ElementBox &container, LayoutUnit width,
                                                           Maybe<LayoutUnit> definiteHeight,
                                                           Maybe<LayoutUnit> minHeight,
@@ -519,12 +426,12 @@ namespace krys::web::layout
         contentOrigin, width, {justifyGroupAscent, justifyShim}, {alignGroupAscent, alignShim});
       if (keepsPlaces)
       {
-        item->EnsureKeptLayout().PlaceInGrid = KeptLayout::GridPlace {
+        item->EnsureKeptLayout().PlaceInRow = KeptLayout::RowPlace {
           area.Rows.StartLine(), LayoutRect(columnStart, rowStart, areaWidth, areaHeight)};
       }
       else if (auto *kept = item->ExistingKeptLayout())
       {
-        kept->PlaceInGrid = null;
+        kept->PlaceInRow = null;
       }
       const auto &location = placed.Location;
       result.ItemsBottom = std::max(result.ItemsBottom, location.Y() + size.Height() + placed.MarginBottom);
