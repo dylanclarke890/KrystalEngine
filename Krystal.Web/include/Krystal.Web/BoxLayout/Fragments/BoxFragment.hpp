@@ -420,6 +420,10 @@ namespace krys::web::layout
     /// looking for those can leave it out. RecordPaintedBounds() finds that too.
     bool HoldsOnlyFlow {false};
 
+    /// @brief Whether anything in it may be a layer or move along a path, which PaintedBounds leaves out.
+    /// RecordPaintedBounds() finds that too.
+    bool HoldsLayers {true};
+
     /// @brief Whether those two have been found, for it and for everything in it.
     bool HasPaintedBounds {false};
   };

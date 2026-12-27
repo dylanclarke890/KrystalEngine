@@ -19,6 +19,10 @@ namespace krys::web::painting
   /// @see https://drafts.csswg.org/css-position-4/#stacking-context
   KRYS_NODISCARD bool EstablishesStackingContext(const layout::Box &box) noexcept;
 
+  /// @brief Whether @p box does by its style, whatever it's in, rather than as the root element's or by its
+  /// z-index.
+  KRYS_NODISCARD bool EstablishesStackingContextByStyle(const layout::Box &box) noexcept;
+
   /// @brief Whether the backdrops of the boxes in @p box show only what's in it: it's painted as a group.
   /// @see https://drafts.csswg.org/filter-effects-2/#BackdropRootTriggers
   KRYS_NODISCARD bool IsBackdropRoot(const layout::Box &box) noexcept;

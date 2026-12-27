@@ -4016,6 +4016,7 @@ set(KRYSTAL_WEB_MATHML_SOURCES
 set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Clients/WebClient.hpp
   include/Krystal.Web/Page/Clients/EditorClient.hpp
+  include/Krystal.Web/Page/ChangedArea.hpp
   include/Krystal.Web/Page/Frame.hpp
   include/Krystal.Web/Page/FrameFragments.hpp
   include/Krystal.Web/Page/FrameSnapshotting.hpp

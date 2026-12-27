@@ -31,6 +31,8 @@ namespace krys::web::painting
 
     /// @brief How far its overlay scrollbars have faded in, from 0 to 1.
     float OverlayScrollbarOpacity {1};
+
+    friend bool operator==(const FragmentScrollState &, const FragmentScrollState &) noexcept = default;
   };
 
   /// @brief The scrolling of the scroll containers that have moved or whose overlay scrollbars have faded,
@@ -47,6 +49,8 @@ namespace krys::web::painting
     RectF Rect;
 
     Colour Colour;
+
+    friend bool operator==(const FragmentCaret &, const FragmentCaret &) noexcept = default;
   };
 
   /// @brief The carets in the fragment tree @p Root is the root of.

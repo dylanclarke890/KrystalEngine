@@ -3,9 +3,12 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 
@@ -16,7 +19,9 @@ namespace krys::web::painting
 
 namespace krys::web
 {
+  class ChangedArea;
   class Document;
+  class Element;
   class FrameView;
   class HitTestLocation;
   class HitTestRequest;
@@ -38,6 +43,21 @@ namespace krys::web
     LayoutSize _viewportSize;
     float _pageScale {1};
 
+    /// @brief What painting goes by besides the fragments.
+    struct ShownState
+    {
+      painting::FragmentScrollStates ScrollStates;
+      List<painting::FragmentCaret> Carets;
+      Maybe<Pair<Position, Position>> Selection;
+      bool IsSelectionActive {false};
+      ScrollPosition ViewScroll;
+
+      friend bool operator==(const ShownState &, const ShownState &) noexcept = default;
+    };
+
+    /// @brief How that was when it was last asked for.
+    Maybe<ShownState> _shownState;
+
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
     /// viewport of @p viewportSize, with what `content-visibility` skips too if @p laysOutSkippedContent.
@@ -55,12 +75,18 @@ namespace krys::web
 
     /// @brief Gives what's marked in @p document its new style, if none of it needs laying out.
     /// @return Whether it could; if not, nothing is different, and it must be laid out again.
-    KRYS_NODISCARD bool Restyle(Document &document) noexcept;
+    /// @param changedArea Given what's painted differently.
+    KRYS_NODISCARD bool Restyle(Document &document, ChangedArea &changedArea) noexcept;
 
     /// @brief Lays out what's marked in @p document again where it is, if that's all in a block that only
     /// moves what comes after it.
     /// @return Whether it could; if not, they're to be laid out again, from the boxes there are.
-    KRYS_NODISCARD bool UpdateInPlace(Document &document) noexcept;
+    /// @param changedArea Given what's painted differently.
+    KRYS_NODISCARD bool UpdateInPlace(Document &document, ChangedArea &changedArea) noexcept;
+
+    /// @brief Gives @p changedArea what's painted differently in @p view for something else than what's in
+    /// the document since this was last asked: scrolling, the carets, the selection or highlights.
+    void AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept;
 
     /// @brief The boxes, for the next ones to take what hasn't changed from. The fragments go, and nothing
     /// else may be asked of them.
@@ -85,6 +111,10 @@ namespace krys::web
     void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1) noexcept;
 
   private:
+    /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in
+    /// them, or around them, may paint more differently.
+    void AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea) noexcept;
+
     /// @brief The selection's and a drag's carets that show in @p view.
     KRYS_NODISCARD painting::FragmentCarets CaretsIn(const FrameView &view) noexcept;
 

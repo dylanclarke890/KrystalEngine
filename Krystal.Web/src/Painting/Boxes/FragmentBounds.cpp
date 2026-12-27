@@ -356,6 +356,7 @@ namespace krys::web::painting
     auto flow = LayoutRect {};
     auto isKnown = true;
     auto holdsOnlyFlow = true;
+    auto holdsLayers = false;
     auto isInFlow = [&](const layout::Box &inFragment)
     {
       return !OutermostLayerInlineBox(inFragment, box, nullptr);
@@ -384,6 +385,7 @@ namespace krys::web::painting
       RecordLinePaintedBounds(line, inlineBounds);
       line.HoldsLayers = hasLayers;
       holdsOnlyFlow = holdsOnlyFlow && !hasLayers;
+      holdsLayers = holdsLayers || hasLayers;
       // What makes a line's unknown is among the children too.
       flow.Unite(line.PaintedBounds.value_or(line.LineBoxRect));
       flow.Unite(inlineBounds);
@@ -397,14 +399,17 @@ namespace krys::web::painting
       RecordPaintedBounds(child, restyled);
       const auto &childBox = *child.GeneratingBox;
       const auto isLayer = IsLayerFragment(child);
-      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !isLayer && isInFlow(childBox)
-                      && !MotionPath::NeedsContainingBlock(childBox.Style().OffsetPath());
+      const auto isLayerOrInOne =
+        isLayer || !isInFlow(childBox) || MotionPath::NeedsContainingBlock(childBox.Style().OffsetPath());
+      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !isLayerOrInOne;
+      holdsLayers = holdsLayers || child.HoldsLayers || isLayerOrInOne;
       if (!isLayer && !SkipsFlowChild(fragment, child, nullptr))
       {
         unite(child.PaintedBounds, child.BorderBoxRect.Location());
       }
     }
     fragment.HoldsOnlyFlow = holdsOnlyFlow;
+    fragment.HoldsLayers = holdsLayers;
     // However it's scrolled, nothing shows past its clip; a fieldset's legend isn't in that.
     if (box.ClipsOverflow() && !fragment.LegendGap)
     {

@@ -909,6 +909,18 @@ namespace krys::web
     _fragments->Paint(context, *this, deviceScaleFactor);
   }
 
+  ChangedArea FrameView::TakeChangedArea() noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document)
+    {
+      return {};
+    }
+    UpdateFragments(*document);
+    _fragments->AddChangedState(*this, _changedArea);
+    return std::exchange(_changedArea, ChangedArea::None());
+  }
+
   const painting::FragmentPlacement *FrameView::Placement() noexcept
   {
     auto *document = Frame().Document();
@@ -1031,7 +1043,8 @@ namespace krys::web
     {
       _fragmentsNeedStyles = false;
       if (_fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor())
-          && (_fragments->Restyle(document) || _fragments->UpdateInPlace(document)))
+          && (_fragments->Restyle(document, _changedArea)
+              || _fragments->UpdateInPlace(document, _changedArea)))
       {
         document.ClearLayoutMarks();
         return;
@@ -1040,6 +1053,7 @@ namespace krys::web
     }
     if (!_fragments)
     {
+      _changedArea.AddAll();
       _fragments =
         CreateUnique<FrameFragments>(document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
       document.ClearLayoutMarks();

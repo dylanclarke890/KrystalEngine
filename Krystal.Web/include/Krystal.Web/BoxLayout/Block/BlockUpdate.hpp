@@ -2,7 +2,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 
 namespace krys::web
@@ -35,6 +37,9 @@ namespace krys::web::layout
   /// It must be a block in a flow of others, or a row in the middle of a table with nothing but its cells'
   /// widths to go by. What comes after it moves by how much higher it gets, and what's around it, which must
   /// be as high as its content, grows.
+  /// @param changedArea Set to a rectangle in @p root around what may be painted differently once it's done,
+  /// or null if that's not known.
   KRYS_NODISCARD InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
-                                                  LayoutSize viewportSize, float pageScale) noexcept;
+                                                  LayoutSize viewportSize, float pageScale,
+                                                  Maybe<LayoutRect> *changedArea = nullptr) noexcept;
 }

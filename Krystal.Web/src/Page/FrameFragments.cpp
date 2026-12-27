@@ -4,6 +4,9 @@
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -14,6 +17,7 @@
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
@@ -156,11 +160,97 @@ namespace krys::web
     }
   }
 
-  bool FrameFragments::Restyle(Document &document) noexcept
+  void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
+                                      ChangedArea &changedArea) noexcept
+  {
+    const auto &placement = PlacementIn(view);
+    for (const auto &placed : placement.FragmentsOf(element))
+    {
+      const auto &fragment = *placed.Fragment;
+      const auto &fragmentBox = *fragment.GeneratingBox;
+      // The canvas takes the root's background, and a table paints borders its cells share.
+      if (placed.SVG || placed.Column || !fragment.PaintedBounds || fragment.HoldsLayers
+          || fragment.CollapsedBorder || fragmentBox.IsDocumentBox() || fragmentBox.IsBodyBox())
+      {
+        changedArea.AddAll();
+        return;
+      }
+      // What's on a line is in its block's bounds.
+      const auto *container = &placed;
+      if (!placed.IsBox())
+      {
+        const auto around = placement.FragmentsOf(fragmentBox);
+        const auto it = std::ranges::find(around, &fragment, &painting::PlacedFragment::Fragment);
+        if (it == around.end() || !it->IsBox())
+        {
+          changedArea.AddAll();
+          return;
+        }
+        container = &*it;
+      }
+      for (const auto *around = &fragmentBox; !Is<layout::InitialContainingBlock>(*around);
+           around = &around->Parent())
+      {
+        const auto &style = around->Style();
+        if (!style.Filter().IsNone() || css::computed::HasMask(style))
+        {
+          // It's drawn from more than what's where it is.
+          changedArea.AddAll();
+          return;
+        }
+      }
+      auto bounds = RectF(*fragment.PaintedBounds);
+      bounds.MoveBy(container->Rect.Location());
+      changedArea.Add(EnclosingRectI(placement.ToView(*container, bounds).BoundingBox()));
+    }
+  }
+
+  void FrameFragments::AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept
+  {
+    const auto &document = _tree.GetDocument();
+    const auto isUsed = [](const HighlightRegistry *registry)
+    {
+      return registry && !registry->IsEmpty();
+    };
+    auto state = ShownState {.ScrollStates = ScrollStatesIn(view),
+                             .Carets = CaretsIn(view).Carets,
+                             .Selection = document.Selection().PaintedRange(),
+                             .IsSelectionActive = document.Selection().IsFocusedAndActive(),
+                             .ViewScroll = view.GetScrollPosition()};
+    // FIXME: Only where the carets, the selection and scroll containers are.
+    if (!_shownState || !(*_shownState == state) || isUsed(document.HighlightRegistryIfExists())
+        || isUsed(document.FragmentHighlightRegistryIfExists()))
+    {
+      changedArea.AddAll();
+    }
+    _shownState = krys::move(state);
+  }
+
+  bool FrameFragments::Restyle(Document &document, ChangedArea &changedArea) noexcept
   {
     List<Element *> elements;
     auto restyled = layout::RestyledBoxes {};
-    if (!ListElementsToRepaint(document, elements) || !_tree.Restyle(elements, &restyled))
+    if (!ListElementsToRepaint(document, elements))
+    {
+      return false;
+    }
+    const auto *view = document.View();
+    const auto addElements = [&]
+    {
+      if (!view || _tree.HasBackdropFilters())
+      {
+        changedArea.AddAll();
+      }
+      for (const auto *element : elements)
+      {
+        if (!changedArea.IsAll())
+        {
+          AddFragmentsOf(*element, *view, changedArea);
+        }
+      }
+    };
+    addElements();
+    if (!_tree.Restyle(elements, &restyled))
     {
       return false;
     }
@@ -190,6 +280,7 @@ namespace krys::web
       _placement = nullptr;
     }
     _scrollTree = nullptr;
+    addElements();
     return true;
   }
 
@@ -231,7 +322,7 @@ namespace krys::web
     }
   }
 
-  bool FrameFragments::UpdateInPlace(Document &document) noexcept
+  bool FrameFragments::UpdateInPlace(Document &document, ChangedArea &changedArea) noexcept
   {
     // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
     // and what it's in not.
@@ -245,13 +336,35 @@ namespace krys::web
       }
       _placement = nullptr;
       _scrollTree = nullptr;
-      switch (layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale))
+      auto area = Maybe<LayoutRect> {};
+      const auto overflowBefore = _root.ScrollableOverflow;
+      switch (layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &area))
       {
         case layout::InPlaceUpdate::NotDone:     continue;
         case layout::InPlaceUpdate::NeedsLayout: return false;
         case layout::InPlaceUpdate::Done:        break;
       }
       painting::RecordPaintedBounds(_root);
+      const auto *view = document.View();
+      if (!view || !area || _tree.HasBackdropFilters())
+      {
+        changedArea.AddAll();
+        return true;
+      }
+      area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
+      auto inView = ToView(*view).MapRect(RectF(*area));
+      inView.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+      changedArea.Add(EnclosingRectI(inView));
+      if (_root.ScrollableOverflow != overflowBefore)
+      {
+        for (const auto *scrollbar : {view->VerticalScrollbar(), view->HorizontalScrollbar()})
+        {
+          if (scrollbar)
+          {
+            changedArea.Add(scrollbar->FrameRect());
+          }
+        }
+      }
       return true;
     }
     return false;

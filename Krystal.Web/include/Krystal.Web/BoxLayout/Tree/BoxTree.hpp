@@ -60,6 +60,8 @@ namespace krys::web::layout
     bool _hasFirstLines {false};
     /// @brief Whether an element is in a vertical writing mode, or was in a tree before.
     bool _hasVerticalText {false};
+    /// @brief Whether anything in it has had a `backdrop-filter`, which spreads what's under it.
+    bool _hasBackdropFilters {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -121,6 +123,12 @@ namespace krys::web::layout
     /// @brief Forgets @p old, which @p box is in place of, and lists what's in that, laid out in
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
     void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
+
+    /// @brief Whether anything in it may have a `backdrop-filter`.
+    KRYS_NODISCARD bool HasBackdropFilters() const noexcept
+    {
+      return _hasBackdropFilters;
+    }
 
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
     void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;

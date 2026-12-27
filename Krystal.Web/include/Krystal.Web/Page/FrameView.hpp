@@ -21,6 +21,7 @@
 #include "Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
+#include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
@@ -123,6 +124,8 @@ namespace krys::web
     /// @brief Whether styles have changed since it was made. If it holds for them, only its boxes' styles are
     /// brought up to date.
     bool _fragmentsNeedStyles {false};
+    /// @brief What of the fragments hasn't been painted since it changed.
+    ChangedArea _changedArea;
     /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
     UniquePtr<FrameFragments> _measuredFragments;
     bool _measuresSkippedContent {false};
@@ -741,6 +744,12 @@ namespace krys::web
     /// @brief Paints the view from its document's box layout, which is brought up to date first if it was
     /// dropped. Styles and the render tree's layout must be up to date.
     void PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept;
+
+    /// @brief What `PaintFragments` paints differently than when this was last asked, once the box layout is
+    /// brought up to date.
+    // FIXME: What's drawn anew without its element being marked, such as images as they load or animate,
+    // videos and canvases.
+    KRYS_NODISCARD ChangedArea TakeChangedArea() noexcept;
 
     /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
     /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.

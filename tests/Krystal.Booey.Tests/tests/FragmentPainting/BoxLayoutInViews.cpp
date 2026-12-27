@@ -150,10 +150,41 @@ namespace krys::boo::tests
       return *document.GetElementById(utf8_string(id));
     };
     auto last = fixture.Painted(view);
+    (void)document.View()->TakeChangedArea();
+    size_t knownAreas = 0;
+    // Everything that shows differently is where it's said to.
+    auto checkArea = [&](const web::ChangedArea &area, const decltype(last) &fresh)
+    {
+      knownAreas += !area.IsAll();
+      if (area.IsAll() || fresh.Width != last.Width || fresh.Height != last.Height)
+      {
+        CHECK(area.IsAll());
+        return;
+      }
+      const auto scale = view.DeviceScaleFactor();
+      size_t outside = 0;
+      auto first = PointI {};
+      for (uint32 y = 0; y < fresh.Height; ++y)
+      {
+        for (uint32 x = 0; x < fresh.Width; ++x)
+        {
+          const auto point = PointI(static_cast<int32>(static_cast<float>(x) / scale),
+                                    static_cast<int32>(static_cast<float>(y) / scale));
+          const auto index = static_cast<size_t>(y) * fresh.Width + x;
+          if (fresh.Pixels[index] != last.Pixels[index] && !area.Region().Contains(point))
+          {
+            first = outside++ ? first : point;
+          }
+        }
+      }
+      INFO(outside << " pixels changed outside the area, the first at " << first.X() << ", " << first.Y());
+      CHECK(outside == 0u);
+    };
     auto check = [&](const std::string &step, bool shows = true)
     {
       view.UpdateRendering();
       auto kept = fixture.Painted(view);
+      const auto area = document.View()->TakeChangedArea();
       document.View()->DropFragments();
       view.UpdateRendering();
       auto fresh = fixture.Painted(view);
@@ -165,6 +196,11 @@ namespace krys::boo::tests
         (void)SavePng(GoldenOutputDirectory() / ("kept-layout." + step + ".fresh.png"), fresh);
       }
       CHECK(comparison.PixelsOver == 0u);
+      {
+        INFO(step);
+        checkArea(area, fresh);
+      }
+      (void)document.View()->TakeChangedArea();
       // It's a change that shows, or this checks nothing.
       CHECK((CompareImages(fresh, last, 0u).PixelsOver > 0u) == shows);
       last = fresh;
@@ -259,6 +295,8 @@ namespace krys::boo::tests
     check("removed");
     view.SetDeviceScaleFactor(1.5f);
     check("device-scale");
+    INFO(knownAreas << " changes had a known area");
+    CHECK(knownAreas >= 20u);
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
