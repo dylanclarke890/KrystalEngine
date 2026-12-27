@@ -459,6 +459,69 @@ namespace krys::boo::tests
                          { ReportFrameCosts(name, body); });
   }
 
+  namespace
+  {
+    KRYS_NODISCARD utf8_string AsUtf8(const std::string &text)
+    {
+      return utf8_string(text.begin(), text.end());
+    }
+  }
+
+  TEST_CASE("Benchmark: what moving and fading a box with a layer costs", "[UI][GPU][.layer-frames]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(1'280u, 800u);
+    View view({1'280, 800});
+    utf8_string body =
+      u8"<div id=card style='position: absolute; left: 100px; top: 100px; width: 300px; height: 200px; "
+      u8"background: orange; will-change: transform; transform: translate(0, 0); opacity: .9'>A card</div>";
+    for (auto paragraph = 0; paragraph < 1'000; ++paragraph)
+    {
+      body += u8"<p>Some text that the card goes over, long enough to be most of a line of the page</p>";
+    }
+    view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+    WaitForCommit(view);
+    WaitForLoad(view);
+    const auto card = view.Document().GetElementById(u8"card");
+    REQUIRE(card);
+    std::string report;
+    for (const auto usesBoxLayout : {false, true})
+    {
+      view.SetUsesBoxLayout(usesBoxLayout);
+      (void)fixture.FrameCost(view);
+      const auto median = [&](const auto &styleFor)
+      {
+        std::vector<double> costs;
+        for (auto pass = 0; pass < 40; ++pass)
+        {
+          (void)card->SetAttribute(u8"style",
+                                   AsUtf8("position: absolute; left: 100px; top: 100px; width: 300px; "
+                                          "height: 200px; background: orange; will-change: transform; "
+                                          + styleFor(pass)));
+          const auto cost = fixture.FrameCost(view);
+          if (pass)
+          {
+            costs.push_back(cost);
+          }
+        }
+        std::ranges::sort(costs);
+        return costs[costs.size() / 2];
+      };
+      const auto move =
+        median([](int32 pass)
+               { return std::format("opacity: .9; transform: translate({}px, {}px)", pass * 3, pass); });
+      const auto turn =
+        median([](int32 pass) { return std::format("opacity: .9; transform: rotate({}deg)", pass + 1); });
+      const auto fade =
+        median([](int32 pass) { return std::format("transform: translate(0, 0); opacity: .{}", 10 + pass); });
+      report += std::format("\n  {}: move {:.2f}, turn {:.2f}, fade {:.2f}",
+                            usesBoxLayout ? "box layout" : "layers", move, turn, fade);
+    }
+    view.SetUsesBoxLayout(false);
+    WARN(report);
+  }
+
   TEST_CASE("Benchmark: what a change to a box layout costs", "[UI][.layout-breakdown]")
   {
     ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)

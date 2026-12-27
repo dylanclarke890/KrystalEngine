@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -34,10 +36,12 @@ namespace krys::web::css
         return dom::LayoutMark::NeedsBoxes;
       }
       auto difference = GetDifference(before, after);
-      // How far what it's in scrolls depends on where it's transformed to.
+      // A box contains what's positioned in it while it has a transform.
+      // FIXME: How far what it's in scrolls should depend on where it's transformed to, which layout doesn't
+      // take in yet.
       if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
-          || difference.ContextSensitiveProperties.contains(
-            StyleDifferenceContextSensitiveProperty::Transform))
+          || computed::AffectsTransform(before) != computed::AffectsTransform(after)
+          || used::Preserves3D(before) != used::Preserves3D(after))
       {
         return dom::LayoutMark::NeedsLayout;
       }

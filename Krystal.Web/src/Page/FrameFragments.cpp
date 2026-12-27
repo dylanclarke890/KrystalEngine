@@ -8,6 +8,7 @@
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -209,9 +210,11 @@ namespace krys::web
     {
       using enum css::StyleDifferenceContextSensitiveProperty;
       const auto difference = css::GetDifference(before, after);
-      return difference.Result <= css::StyleDifferenceResult::RecompositeLayer
-             && difference.ContextSensitiveProperties
-                  == EnumSet<css::StyleDifferenceContextSensitiveProperty> {Opacity};
+      auto others = difference.ContextSensitiveProperties;
+      others.Remove(Opacity);
+      others.Remove(Transform);
+      return difference.Result <= css::StyleDifferenceResult::RecompositeLayer && others.empty()
+             && !difference.ContextSensitiveProperties.empty();
     }
   }
 
@@ -362,10 +365,15 @@ namespace krys::web
     }
     const auto *view = document.View();
     List<Element *> onlyLayers;
+    auto isTransformed = false;
     for (auto *element : elements)
     {
       const auto *box = _tree.BoxOf(*element);
       const auto *style = element->ExistingComputedStyle();
+      isTransformed =
+        isTransformed
+        || (box && style
+            && (css::computed::AffectsTransform(box->Style()) || css::computed::AffectsTransform(*style)));
       if (box && style && painting::IsOwnFragmentPiece(*box) && LayerOwnerOf(*box) == element
           && OnlyChangesLayer(box->Style(), *style))
       {
@@ -413,7 +421,7 @@ namespace krys::web
       }
     }
     // Fragments that have stuck are copies, with the bounds they had.
-    if (restyled.MayMoveContent || (_placement && _placement->HasStuckFragments()))
+    if (restyled.MayMoveContent || isTransformed || (_placement && _placement->HasStuckFragments()))
     {
       _placement = nullptr;
     }

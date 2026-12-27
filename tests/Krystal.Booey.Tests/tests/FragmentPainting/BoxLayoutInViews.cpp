@@ -446,6 +446,13 @@ namespace krys::boo::tests
       {"fainter turned", u8"own", u8"left: 20px; top: 20px; opacity: .4; background: blue; rotate: 30deg"},
       {"another colour turned", u8"own",
        u8"left: 20px; top: 20px; opacity: .4; background: red; rotate: 30deg"},
+      {"moved over another", u8"own", u8"left: 20px; top: 20px; transform: translate(140px, 80px)"},
+      {"moved partly off it", u8"own", u8"left: 20px; top: 20px; transform: translate(200px, 60px)"},
+      {"moved out of the view", u8"own", u8"left: 20px; top: 20px; transform: translate(400px, 60px)"},
+      {"moved back into it", u8"own", u8"left: 20px; top: 20px; transform: translate(10px, 10px)"},
+      {"what's over it moved", u8"over", u8"left: 60px; top: 50px; transform: translate(0, 1px)"},
+      {"moved again", u8"over", u8"left: 60px; top: 50px; transform: translate(70px, -30px) rotate(9deg)"},
+      {"what's over it moved back", u8"over", u8"left: 60px; top: 50px"},
       {"as it was", u8"own", u8"left: 20px; top: 20px"},
       {"pushed under another", u8"lift", u8"height: 40px"},
       {"pushed past it", u8"lift", u8"height: 100px"},
@@ -474,7 +481,7 @@ namespace krys::boo::tests
       CHECK(comparison.PixelsOver == 0u);
     }
     // All of it is painted again when a layer moves.
-    CHECK((!countsAreas || knownAreas >= 7u));
+    CHECK((!countsAreas || knownAreas >= 12u));
   }
 
   TEST_CASE("View: what a scrolled box with a layer goes over changes layers", "[UI][GPU]")
@@ -605,6 +612,18 @@ namespace krys::boo::tests
     CHECK(area.Region().IsEmpty());
     REQUIRE(area.ChangedLayers().size() == 1);
     CHECK(area.ChangedLayers().front().get() == document.GetElementById(u8"own").get());
+
+    document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8; transform: rotate(10deg)");
+    view.UpdateRendering();
+    CHECK_FALSE(document.View()->UpdateFragmentLayers()->Children()[1]->Transform().IsIdentity());
+
+    // Another transform moves the layer, and paints nothing.
+    document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8; transform: rotate(15deg)");
+    view.UpdateRendering();
+    const auto turned = document.View()->TakeChangedArea();
+    CHECK_FALSE(turned.IsAll());
+    CHECK(turned.Region().IsEmpty());
+    CHECK(turned.ChangedLayers().size() == 1);
 
     document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8; transform: rotate(20deg)");
     view.UpdateRendering();

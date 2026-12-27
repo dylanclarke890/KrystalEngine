@@ -70,6 +70,13 @@ namespace krys::web
     fixture.Style(u8"a", u8"color: red; width: 50px; transform: translateX(5px)");
     CHECK(element.LayoutMarks().contains(NeedsLayout));
 
+    // What's positioned in it is placed by it either way.
+    fixture.LayOut();
+    fixture.Style(u8"a", u8"color: red; width: 50px; transform: translateX(9px)");
+    CHECK(element.LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
+    fixture.Style(u8"a", u8"color: red; width: 50px");
+    CHECK(element.LayoutMarks().contains(NeedsLayout));
+
     fixture.Style(u8"a", u8"display: inline");
     CHECK(element.LayoutMarks().contains(NeedsBoxes));
 
