@@ -126,8 +126,8 @@ namespace krys::web::layout
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
     void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
 
-    /// @brief Whether anything may stay in the view as the page scrolls, but for fixed and sticky boxes:
-    /// top layer boxes, or fixed backgrounds.
+    /// @brief Whether anything may stay in the view as the page scrolls that has no layer to: fixed
+    /// backgrounds.
     KRYS_NODISCARD bool HasViewportBoxes() const noexcept
     {
       return _hasViewportBoxes;

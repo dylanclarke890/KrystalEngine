@@ -14,6 +14,7 @@
 #include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -1210,6 +1211,11 @@ namespace krys::boo::tests
       }
       view.LoadHTML(page);
       WaitForLoad(view);
+      if (const auto dialog =
+            DynamicDowncast<web::HTMLDialogElement>(view.Document().GetElementById(u8"top")))
+      {
+        CHECK(!dialog->ShowModal().HasException());
+      }
       view.UpdateRendering();
       (void)fixture.Painted(view);
       auto &document = view.Document();
@@ -1421,6 +1427,16 @@ namespace krys::boo::tests
        u8"<style>#l { height: 90px; font-size: 60px; line-height: 90px } #l::first-letter { background: "
        u8"linear-gradient(red, blue) fixed }</style><div id=l>Letter</div>"},
       {"modal", true, u8"<dialog open style='position: fixed'>a dialog</dialog>"},
+      {"top modal", true,
+       u8"<dialog id=top>a dialog <b style='position: relative; background: lime'>in it</b></dialog>"},
+      {"top modal with layers", true,
+       u8"<style>#top::backdrop { background: rgb(0 0 255 / .3) }</style><dialog id=top style='overflow: "
+       u8"auto; height: "
+       u8"60px; border-radius: 9px'><p style='height: 200px'>a dialog</p></dialog><div style='position: "
+       u8"fixed; left: "
+       u8"9px; top: 9px; width: 90px; height: 90px; background: gold'></div>"},
+      {"top modal on the page", true,
+       u8"<dialog id=top style='position: absolute; top: 90px; margin: 0'>a dialog</dialog>"},
     }));
     // At the larger one, scrolling isn't always by whole pixels of the device.
     CheckScrollingPage(name, scrolls, extra, name == "fixed" || name == "sticky" ? 1.5f : 1.f);

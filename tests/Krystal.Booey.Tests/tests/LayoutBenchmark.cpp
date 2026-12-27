@@ -13,6 +13,7 @@
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -298,6 +299,10 @@ namespace krys::boo::tests
              u8"teal'>A bar</div>"
                + Repeated(1'000, [&](int32, const utf8_string &id)
                           { return u8"<p" + id + u8">" + sentence + sentence + u8"</p>"; }));
+      report("open modal, 1000 paragraphs",
+             u8"<dialog id=modal>A dialog</dialog>"
+               + Repeated(1'000, [&](int32, const utf8_string &id)
+                          { return u8"<p" + id + u8">" + sentence + sentence + u8"</p>"; }));
       report("sticky headers, 1000 paragraphs",
              u8"<style>h4 { position: sticky; top: 0; margin: 0; background: teal }</style>"
                + Repeated(1'000,
@@ -427,6 +432,11 @@ namespace krys::boo::tests
       view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
       WaitForCommit(view);
       WaitForLoad(view);
+      if (const auto modal =
+            DynamicDowncast<web::HTMLDialogElement>(view.Document().GetElementById(u8"modal")))
+      {
+        CHECK(!modal->ShowModal().HasException());
+      }
       auto changed = view.Document().GetElementById(u8"changed");
       REQUIRE(changed);
       auto report = name + ":";

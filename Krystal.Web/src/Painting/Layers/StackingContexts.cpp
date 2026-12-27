@@ -258,6 +258,11 @@ namespace krys::web::painting
       const auto isOwnPiece =
         pieces && !positioned.InlineBox
         && (IsOwnFragmentPiece(box) || (canHaveEffects && AffectsOwnPieces(positioned, scope)));
+      if (scope.Page && IsInTopLayer(box) && !IsFixedToViewport(box))
+      {
+        // It's on the page, but not in its layer, so that doesn't scroll it.
+        *scope.PaintsWhatStays = true;
+      }
       if (const auto *page = scope.Page;
           page && canHaveEffects && box.IsDocumentBox() && !EstablishesStackingContextByStyle(box))
       {

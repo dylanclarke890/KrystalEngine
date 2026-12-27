@@ -3649,7 +3649,7 @@ namespace krys::web::layout
       tree._hasFirstLines = builder.HasFirstLines;
       tree._hasVerticalText = builder.HasVerticalText;
       tree._hasBackdropFilters = builder.HasBackdropFilters;
-      tree._hasViewportBoxes = builder.HasViewportBoxes || !builder.TopLayerBoxes.empty();
+      tree._hasViewportBoxes = builder.HasViewportBoxes;
       if (tree._hasFirstLetters)
       {
         builder.SplitFirstLetters(*tree._root);
