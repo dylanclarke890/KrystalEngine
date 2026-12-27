@@ -15,6 +15,7 @@
 #include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 
@@ -25,6 +26,23 @@ namespace krys::web::painting
 {
   namespace
   {
+    /// @brief Whether a stacking context in @p box, which @p clips are of, has boxes in it that they don't
+    /// clip: it's painted as one, but only some of it scrolls.
+    KRYS_NODISCARD bool HoldsGroupThatReachesOut(const layout::Box &box,
+                                                 const List<FragmentOverflowClip> &clips) noexcept
+    {
+      const auto *element = DynamicDowncast<layout::ElementBox>(box);
+      for (const auto *child = element ? element->FirstChild() : nullptr; child; child = child->NextSibling())
+      {
+        if (EstablishesStackingContext(*child) ? HasLayersOutsideClips(clips, *child)
+                                               : HoldsGroupThatReachesOut(*child, clips))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     /// @brief Whether @p fragment has content to scroll, all of which can be painted in one go.
     KRYS_NODISCARD bool CanScrollOnLayer(const layout::BoxTree &tree,
                                          const layout::BoxFragment &fragment) noexcept
@@ -37,7 +55,7 @@ namespace krys::web::painting
         return overflow == Overflow::Auto || overflow == Overflow::Scroll;
       };
       if (!box.ClipsOverflow() || !(scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
-          || !IsFragmentVisible(style) || HasClipProperty(box) || box.IsReplacedBox() || fragment.HoldsLayers
+          || !IsFragmentVisible(style) || HasClipProperty(box) || box.IsReplacedBox()
           || !fragment.PaintedBounds || fragment.SVG || fragment.Math || !fragment.ColumnSets.empty()
           || fragment.LegendGap || fragment.CollapsedBorder
           || css::HasImageWithAttachment(style.BackgroundLayers(),
@@ -47,9 +65,10 @@ namespace krys::web::painting
         return false;
       }
       const auto *element = tree.GeneratingElement(box);
+      const auto clip = FragmentOverflowClipOf(fragment, {});
       return element && !Is<HTMLFormControlElement>(*element)
-             && !FragmentOverflowClipRect(FragmentOverflowClipOf(fragment, {}))
-                   .Contains(fragment.ScrollableOverflow);
+             && !FragmentOverflowClipRect(clip).Contains(fragment.ScrollableOverflow)
+             && !(fragment.HoldsLayers && HoldsGroupThatReachesOut(box, {clip}));
     }
 
     class LayeredScrollerFinder
@@ -190,12 +209,44 @@ namespace krys::web::painting
     return scope.Scrollers && !scope.Scrollers->Around.empty() && scope.Scrollers->Around.contains(&fragment);
   }
 
+  namespace
+  {
+    /// @brief Whether what's painted into @p context can be cut for the layers of scroll containers.
+    KRYS_NODISCARD bool CanEnterScrollers(const GraphicsContext &context,
+                                          const FragmentPaintScope &scope) noexcept
+    {
+      return scope.Scrollers && !scope.Scrollers->Fragments.empty() && scope.Pieces
+             && scope.Pieces->Records(context) && !scope.IsClippedOrTransformed && scope.Pieces->IsOnlyMoved()
+             && !scope.Pieces->IsInWholeOwn();
+    }
+  }
+
   bool ScrollsOnLayer(const GraphicsContext &context, const layout::BoxFragment &fragment,
                       const FragmentPaintScope &scope) noexcept
   {
-    return scope.Scrollers && !scope.Scrollers->Fragments.empty() && scope.ScrolledByLayer != &fragment
-           && scope.Scrollers->Fragments.contains(&fragment) && scope.Pieces && scope.Pieces->Records(context)
-           && !scope.IsClippedOrTransformed && scope.Pieces->IsOnlyMoved() && !scope.Pieces->IsInWholeOwn();
+    return CanEnterScrollers(context, scope) && scope.ScrolledByLayer != &fragment
+           && scope.Scrollers->Fragments.contains(&fragment);
+  }
+
+  const layout::BoxFragment *LayeredScrollerAround(const GraphicsContext &context,
+                                                   Span<const FragmentOverflowClip> clips,
+                                                   const FragmentPaintScope &scope) noexcept
+  {
+    if (clips.empty() || !CanEnterScrollers(context, scope))
+    {
+      return nullptr;
+    }
+    for (const auto &clip : clips)
+    {
+      for (const auto *fragment : scope.Scrollers->Fragments)
+      {
+        if (!clip.IsClipProperty && fragment->GeneratingBox.get() == clip.Box)
+        {
+          return fragment;
+        }
+      }
+    }
+    return nullptr;
   }
 
   SizeF LayerScrollOffset(LayoutSize scrolled, float deviceScaleFactor) noexcept
@@ -207,8 +258,9 @@ namespace krys::web::painting
     return {toDevicePixels(scrolled.Width()), toDevicePixels(scrolled.Height())};
   }
 
-  void PaintLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
-                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+  LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                              const FragmentPaintScope &scope,
+                                              float deviceScaleFactor) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
     const auto scrolled = FragmentScrollOffset(box, scope);
@@ -235,9 +287,18 @@ namespace krys::web::painting
     inIt.Pieces = &scope.Pieces->OwnPieces();
     inIt.ScrolledByLayer = &fragment;
     inIt.ToBackdropRoot = scope.ToBackdropRoot * toContainer;
-    PaintBlockContents(own, fragment, offset, inIt, deviceScaleFactor);
+    return {own, inIt};
+  }
+
+  void PaintLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
+                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+  {
+    auto content = EnterLayeredScroller(fragment, offset, scope, deviceScaleFactor);
+    PaintBlockContents(content.Context, fragment, offset, content.Scope, deviceScaleFactor);
     scope.Pieces->LeaveScroller();
 
+    const auto &box = *fragment.GeneratingBox;
+    const auto clipRect = FragmentOverflowClipRect(FragmentOverflowClipOf(fragment, offset));
     const auto borderBox = LayoutRect(offset, fragment.BorderBoxRect.Size());
     auto beside = Region(EnclosingRectI(borderBox));
     auto inside = EnclosingRectI(clipRect);

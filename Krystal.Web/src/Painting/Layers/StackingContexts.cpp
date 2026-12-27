@@ -33,6 +33,7 @@
 #include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 
@@ -506,6 +507,59 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Paints @p layers in order, up to the one that's to stop at, if there is one. Those next to each
+    /// other in a scroll container whose content a layer scrolls are painted for another that does.
+    void PaintLayersInOrder(GraphicsContext &context, Span<const PositionedFragment> layers,
+                            const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      for (size_t index = 0; index < layers.size(); ++index)
+      {
+        const auto *scroller = LayeredScrollerAround(context, layers[index].Clips, scope);
+        if (!scroller)
+        {
+          PaintPositionedFragment(context, layers[index], scope, deviceScaleFactor);
+          if (scope.BackdropStop && scope.BackdropStop->IsReached)
+          {
+            return;
+          }
+          continue;
+        }
+        const auto indexOfClip = [&](const PositionedFragment &layer)
+        {
+          const auto it = std::ranges::find_if(
+            layer.Clips, [&](const FragmentOverflowClip &clip)
+            { return !clip.IsClipProperty && clip.Box == scroller->GeneratingBox.get(); });
+          return std::distance(layer.Clips.begin(), it);
+        };
+        const auto clip = layers[index].Clips[static_cast<size_t>(indexOfClip(layers[index]))];
+        List<PositionedFragment> inIt;
+        for (;
+             index < layers.size() && LayeredScrollerAround(context, layers[index].Clips, scope) == scroller;
+             ++index)
+        {
+          auto &layer = inIt.emplace_back(layers[index]);
+          // The layer clips and scrolls them, and what's in it is where it is unscrolled.
+          layer.Clips.erase(layer.Clips.begin(), layer.Clips.begin() + indexOfClip(layer) + 1);
+          layer.BorderBox.Move(clip.ScrollOffset);
+          for (auto &inner : layer.Clips)
+          {
+            inner.BorderBox.Move(clip.ScrollOffset);
+            if (inner.Part)
+            {
+              inner.Part->Move(clip.ScrollOffset);
+            }
+          }
+        }
+        --index;
+        auto content = EnterLayeredScroller(*scroller, clip.BorderBox.Location(), scope, deviceScaleFactor);
+        PaintLayersInOrder(content.Context, inIt, content.Scope, deviceScaleFactor);
+        scope.Pieces->LeaveOwn();
+      }
+    }
+  }
+
   void PaintStackingContext(GraphicsContext &context, const layout::BoxFragment &fragment, LayoutPoint offset,
                             const FragmentPaintScope &scope, float deviceScaleFactor,
                             const layout::Box *inlineBox) noexcept
@@ -519,13 +573,10 @@ namespace krys::web::painting
     std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
     auto firstNonNegative =
       std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
-    for (auto it = positioned.begin(); it != firstNonNegative; ++it)
+    PaintLayersInOrder(context, {positioned.begin(), firstNonNegative}, scope, deviceScaleFactor);
+    if (isPastBackdrop())
     {
-      PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
-      if (isPastBackdrop())
-      {
-        return;
-      }
+      return;
     }
     if (scope.Pieces && scope.Pieces->Records(context) && scope.Pieces->HasOwn()
         && firstNonNegative != positioned.begin())
@@ -551,10 +602,7 @@ namespace krys::web::painting
                        deviceScaleFactor);
       }
     }
-    for (auto it = firstNonNegative; it != positioned.end() && !isPastBackdrop(); ++it)
-    {
-      PaintPositionedFragment(context, *it, scope, deviceScaleFactor);
-    }
+    PaintLayersInOrder(context, {firstNonNegative, positioned.end()}, scope, deviceScaleFactor);
   }
 
   void CollectMotionPaths(List<FragmentAncestor> &ancestors,

@@ -165,7 +165,7 @@ namespace krys::web
 
   bool FragmentLayers::MoveScrollers(const List<WeakPtr<Node>> &scrollers) noexcept
   {
-    size_t moved = 0;
+    HashSet<const Node *> moved;
     VisitLayers(_layers,
                 [&](PieceLayer &layer)
                 {
@@ -181,10 +181,10 @@ namespace krys::web
                     const auto scrolledBy = painting::LayerScrollOffset(*scrolled, DeviceScaleFactor());
                     MoveLayer(layer, layer.ScrolledBy - scrolledBy);
                     layer.ScrolledBy = scrolledBy;
-                    ++moved;
+                    moved.insert(node);
                   }
                 });
-    return moved == scrollers.size();
+    return moved.size() == scrollers.size();
   }
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
@@ -305,7 +305,8 @@ namespace krys::web
       else
       {
         layer.Layer = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
-        layer.Layer->SetName(piece.Box ? NameFor(node) : utf8_string(u8"fragments between"));
+        layer.Layer->SetName(piece.Box ? NameFor(node) + (piece.IsScrollbars ? u8" scrollbars" : u8"")
+                                       : utf8_string(u8"fragments between"));
         layer.Layer->SetAnchorPoint({});
         layer.HasCanvas = piece.Canvas != nullptr;
         layer.Layer->SetDrawsContent(!layer.HasCanvas);

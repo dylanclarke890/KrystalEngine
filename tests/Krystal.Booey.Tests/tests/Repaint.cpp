@@ -558,8 +558,12 @@ namespace krys::boo::tests
       /// @brief The layer holding what the composited element @p id scrolls.
       KRYS_NODISCARD web::GraphicsLayer &ScrolledContentsOf(utf8_stringview id) const
       {
-        // FIXME: The box layout's.
-        REQUIRE_FALSE(UsesBoxLayout(_view));
+        if (UsesBoxLayout(_view))
+        {
+          auto *layer = FindBoxLayer(*_view.Document().View()->UpdateFragmentLayers(), utf8_string(id));
+          REQUIRE(layer);
+          return *layer;
+        }
         auto element = _view.Document().GetElementById(id);
         auto *layer = krys::Downcast<web::RenderLayerModelObject>(*element->Renderer()).Layer();
         krys_assert(layer && layer->Backing() && layer->Backing()->ScrolledContentsLayer());

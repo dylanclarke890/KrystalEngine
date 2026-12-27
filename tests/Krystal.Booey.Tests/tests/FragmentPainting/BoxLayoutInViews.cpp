@@ -1389,6 +1389,30 @@ namespace krys::boo::tests
          u8"<p style='height: 200px'>after</p></div>"},
         {"right to left", true, u8"direction: rtl", u8"<p>before</p>", u8"<p>after</p>"},
         {"at a fraction", true, u8"margin: 3.3px 5.7px", u8"<p>before</p>", u8"<p>after</p>"},
+        {"with layers in it", true, u8"",
+         u8"<style>#lb, #ld, #lf { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { "
+         u8"z-index: 2 }</style><p>before</p>",
+         u8"<p>after</p>"},
+        {"with layers under it", true, u8"",
+         u8"<style>#lb, #ld { position: relative; z-index: -1; background: lime } #lc { will-change: "
+         u8"transform; background: aqua }</style>",
+         u8"<p style='position: relative; top: -30px; width: 90px; background: rgb(0 0 255 / .4)'>over</p>"},
+        {"with one that stays", true, u8"",
+         u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
+         u8"relative; background: gold }</style>",
+         u8""},
+        {"a stacking context with layers", true, u8"position: relative; z-index: 0",
+         u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
+         u8"relative; z-index: -1; background: gold }</style>",
+         u8""},
+        {"in one with layers", true, u8"",
+         u8"<style>#lb, #lt { position: relative; background: pink }</style><div id=outer style='width: "
+         u8"200px; height: 130px; overflow: auto'><p id=lt>before</p>",
+         u8"<p style='height: 200px'>after</p></div>"},
+        {"with a group that reaches out", false, u8"",
+         u8"<style>#lb { opacity: .5; background: lime } #lb::after { content: 'out'; position: absolute; "
+         u8"left: 140px; top: 60px; width: 60px; height: 50px; background: green }</style>",
+         u8""},
         {"overlapped by a box", false, u8"", u8"",
          u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
         {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},
@@ -1477,7 +1501,7 @@ namespace krys::boo::tests
       scroller->ScrollTo(0, 120);
       check("both scrolled");
     }
-    if (name == "in one")
+    if (name.starts_with("in one"))
     {
       const auto outer = document.GetElementById(u8"outer");
       outer->ScrollTo(0, 30);
