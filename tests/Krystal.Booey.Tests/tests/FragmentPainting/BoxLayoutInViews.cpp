@@ -1517,8 +1517,30 @@ namespace krys::boo::tests
          u8"<div id=clip style='width: 150px; height: 90px; overflow: auto'><p>before</p>",
          u8"<p style='height: 90px'>more</p></div><div style='margin-top: -12px; height: 30px; width: 60px; "
          u8"background: blue'></div>"},
-        {"positioned in what clips", false, u8"position: relative",
+        {"positioned in what clips", true, u8"position: relative",
          u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>", u8"</div>"},
+        {"positioned in what clips and has layers", true, u8"position: relative; left: 6px",
+         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+         u8"will-change: "
+         u8"transform; background: aqua } #lf { position: sticky; top: 3px; background: pink }</style><div "
+         u8"id=clip "
+         u8"style='width: 130px; height: 80px; overflow: hidden; border: 4px solid'><p>before</p>",
+         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+        {"below a positioned box in what clips", true, u8"",
+         u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 130px; "
+         u8"height: "
+         u8"80px; overflow: hidden'><div style='position: relative; z-index: 1; left: 9px'><div "
+         u8"style='width: 100px; "
+         u8"height: 60px; overflow: hidden; position: relative'>",
+         u8"</div></div><p style='height: 60px'>more</p></div>"},
+        {"below a faded box in what clips", false, u8"",
+         u8"<div id=clip style='width: 130px; height: 80px; overflow: hidden'><div style='opacity: .5'>",
+         u8"</div><p style='height: 60px'>more</p></div>"},
+        {"positioned out of what clips", true, u8"position: absolute; left: 60px; top: 30px",
+         u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 90px; "
+         u8"height: 50px; "
+         u8"overflow: hidden; background: silver'><p>before</p>",
+         u8"<p style='height: 90px'>more</p></div>"},
         {"in what clips under a box", false, u8"",
          u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
          u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},

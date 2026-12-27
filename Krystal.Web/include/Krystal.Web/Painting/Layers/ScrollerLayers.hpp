@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
@@ -74,10 +75,17 @@ namespace krys::web::painting
     FragmentPaintScope Scope;
   };
 
+  /// @brief What clips a layer of a scroll container in @p scope, but for that: the view, what clips the
+  /// layers around it, and @p clips.
+  KRYS_NODISCARD List<RoundedRect> ClipsAroundLayer(Span<const FragmentOverflowClip> clips,
+                                                    const FragmentPaintScope &scope,
+                                                    float deviceScaleFactor) noexcept;
+
   /// @brief Has what's painted next be in @p fragment, whose border box is at @p offset, for a layer to
   /// scroll, until LeaveOwn or LeaveScroller of @p scope 's pieces.
+  /// Its layers are clipped by @p around too, those of ClipsAroundLayer.
   KRYS_NODISCARD LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment,
-                                                             LayoutPoint offset,
+                                                             LayoutPoint offset, List<RoundedRect> around,
                                                              const FragmentPaintScope &scope,
                                                              float deviceScaleFactor) noexcept;
 

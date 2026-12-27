@@ -150,6 +150,9 @@ namespace krys::web::painting
     /// their own then have to have in them, as it has no piece itself.
     bool IsClippedOrTransformed {false};
 
+    /// @brief What clips the layers around it, if that's all that IsClippedOrTransformed is for.
+    const List<FragmentOverflowClip> *LayerClips {nullptr};
+
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;
 

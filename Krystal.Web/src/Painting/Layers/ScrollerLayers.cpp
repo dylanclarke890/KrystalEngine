@@ -132,11 +132,8 @@ namespace krys::web::painting
           {
             continue;
           }
-          if (IsLayerFragment(child) && !_clips.empty())
-          {
-            // Layers have clips of their own.
-            continue;
-          }
+          // Layers know what clips them.
+          auto lastClips = IsLayerFragment(child) ? std::exchange(_clips, {}) : _clips;
           auto steps = IsLayerFragment(child) ? std::exchange(_steps, {}) : _steps;
           const auto lastSteps = std::exchange(_steps, {});
           if (!IsLayerFragment(child))
@@ -180,6 +177,7 @@ namespace krys::web::painting
             _clips.pop_back();
           }
           _steps = IsLayerFragment(child) ? krys::move(steps) : lastSteps;
+          _clips = krys::move(lastClips);
         }
       }
 
@@ -261,8 +259,8 @@ namespace krys::web::painting
                                           const FragmentPaintScope &scope) noexcept
     {
       return scope.Scrollers && !scope.Scrollers->Fragments.empty() && scope.Pieces
-             && scope.Pieces->Records(context) && !scope.IsClippedOrTransformed && scope.Pieces->IsOnlyMoved()
-             && !scope.Pieces->IsInWholeOwn();
+             && scope.Pieces->Records(context) && (!scope.IsClippedOrTransformed || scope.LayerClips)
+             && scope.Pieces->IsOnlyMoved() && !scope.Pieces->IsInWholeOwn();
     }
   }
 
@@ -309,22 +307,38 @@ namespace krys::web::painting
            + LayerScrollOffset(scrolled, deviceScaleFactor);
   }
 
+  List<RoundedRect> ClipsAroundLayer(Span<const FragmentOverflowClip> clips, const FragmentPaintScope &scope,
+                                     float deviceScaleFactor) noexcept
+  {
+    List<RoundedRect> shapes;
+    if (scope.Pieces->IsOutermost())
+    {
+      shapes.push_back(RoundedRect(SnapRectToDevicePixels(scope.Viewport, deviceScaleFactor)));
+    }
+    const auto add = [&](const FragmentOverflowClip &clip)
+    {
+      std::ranges::move(FragmentOverflowClipShapes(clip, deviceScaleFactor), std::back_inserter(shapes));
+    };
+    if (scope.LayerClips)
+    {
+      std::ranges::for_each(*scope.LayerClips, add);
+    }
+    std::ranges::for_each(clips, add);
+    return shapes;
+  }
+
   namespace
   {
-    /// @brief What clips the layers of the scroll container @p fragment, at @p offset, but for itself.
-    KRYS_NODISCARD List<RoundedRect> ClipsAroundScroller(const layout::BoxFragment &fragment,
-                                                         LayoutPoint offset, const FragmentPaintScope &scope,
-                                                         float deviceScaleFactor) noexcept
+    /// @brief What clips the scroll container @p fragment, at @p offset, with the flow it's in.
+    KRYS_NODISCARD List<FragmentOverflowClip> FlowClipsOf(const layout::BoxFragment &fragment,
+                                                          LayoutPoint offset,
+                                                          const FragmentPaintScope &scope) noexcept
     {
-      List<RoundedRect> shapes;
-      if (scope.Pieces->IsOutermost())
-      {
-        shapes.push_back(RoundedRect(SnapRectToDevicePixels(scope.Viewport, deviceScaleFactor)));
-      }
+      List<FragmentOverflowClip> clips;
       const auto it = scope.Scrollers->Clips.find(&fragment);
       if (it == scope.Scrollers->Clips.end())
       {
-        return shapes;
+        return clips;
       }
       // Each has scrolled what's in it, the others too.
       auto scrolled = LayoutSize {};
@@ -334,25 +348,22 @@ namespace krys::web::painting
       }
       for (const auto &clip : it->second)
       {
-        std::ranges::move(
-          FragmentOverflowClipShapes(
-            FragmentOverflowClipOf(*clip.Fragment, offset + clip.Distance + scrolled), deviceScaleFactor),
-          std::back_inserter(shapes));
+        clips.push_back(FragmentOverflowClipOf(*clip.Fragment, offset + clip.Distance + scrolled));
         scrolled -= FragmentScrollOffset(*clip.Fragment->GeneratingBox, scope);
       }
-      return shapes;
+      return clips;
     }
   }
 
   LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
-                                              const FragmentPaintScope &scope,
+                                              List<RoundedRect> around, const FragmentPaintScope &scope,
                                               float deviceScaleFactor) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
     const auto scrolled = FragmentScrollOffset(box, scope);
     const auto clip = FragmentOverflowClipOf(fragment, offset);
     const auto clipRect = FragmentOverflowClipRect(clip);
-    auto clips = ClipsAroundScroller(fragment, offset, scope, deviceScaleFactor);
+    auto clips = krys::move(around);
     std::ranges::move(FragmentOverflowClipShapes(clip, deviceScaleFactor), std::back_inserter(clips));
     auto content = fragment.ScrollableOverflow;
     content.MoveBy(offset);
@@ -369,6 +380,9 @@ namespace krys::web::painting
     auto inIt = scope;
     inIt.Pieces = &scope.Pieces->OwnPieces();
     inIt.ScrolledByLayer = &fragment;
+    // Its layer is what those clip.
+    inIt.IsClippedOrTransformed = false;
+    inIt.LayerClips = nullptr;
     inIt.LayerScroll = scrolled;
     inIt.ToBackdropRoot = scope.ToBackdropRoot * toContainer;
     return {own, inIt};
@@ -377,7 +391,8 @@ namespace krys::web::painting
   void PaintLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
                             const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
-    auto content = EnterLayeredScroller(fragment, offset, scope, deviceScaleFactor);
+    auto around = ClipsAroundLayer(FlowClipsOf(fragment, offset, scope), scope, deviceScaleFactor);
+    auto content = EnterLayeredScroller(fragment, offset, around, scope, deviceScaleFactor);
     PaintBlockContents(content.Context, fragment, offset, content.Scope, deviceScaleFactor);
     scope.Pieces->LeaveScroller();
 
@@ -395,7 +410,6 @@ namespace krys::web::painting
     {
       return;
     }
-    auto around = ClipsAroundScroller(fragment, offset, scope, deviceScaleFactor);
     auto &scrollbars = scope.Pieces->EnterScrollbars(
       box, borderBox, {.Contents = RectF(beside.Bounds()), .Clips = krys::move(around)});
     PaintFragmentScrollbars(scrollbars, fragment, borderBox, scope);

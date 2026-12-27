@@ -456,10 +456,18 @@ namespace krys::web::painting
       auto groups = fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath
                     || IsolatesBlending(box, scope);
       // Its layer does those to what's in it, if it has one.
-      scope.IsClippedOrTransformed =
-        scope.IsClippedOrTransformed || (!isRoot && !isInOwnLayer && !positioned.Clips.empty())
-        || (!isInOwnLayer && fromParent) || (!positioned.InlineBox && HasClipProperty(box))
-        || !style.ClipPath().IsNone();
+      const auto isClippedAsLayer = !isRoot && !isInOwnLayer && !positioned.Clips.empty();
+      const auto isClippedOrTransformedOtherwise =
+        (scope.IsClippedOrTransformed && !scope.LayerClips) || (!isInOwnLayer && fromParent)
+        || (!positioned.InlineBox && HasClipProperty(box)) || !style.ClipPath().IsNone()
+        || (isClippedAsLayer && keepsLayersOutside);
+      auto layerClips = scope.LayerClips ? *scope.LayerClips : List<FragmentOverflowClip> {};
+      if (isClippedAsLayer)
+      {
+        layerClips.insert(layerClips.end(), positioned.Clips.begin(), positioned.Clips.end());
+      }
+      scope.LayerClips = isClippedOrTransformedOtherwise || layerClips.empty() ? nullptr : &layerClips;
+      scope.IsClippedOrTransformed = isClippedOrTransformedOtherwise || scope.LayerClips;
       if (isOwnPiece || groups || filter)
       {
         scope.Pieces = nullptr;
@@ -607,6 +615,10 @@ namespace krys::web::painting
           return std::distance(layer.Clips.begin(), it);
         };
         const auto clip = layers[index].Clips[static_cast<size_t>(indexOfClip(layers[index]))];
+        // What clips the scroll container clips what's in it too.
+        auto around = ClipsAroundLayer(Span<const FragmentOverflowClip>(layers[index].Clips)
+                                         .first(static_cast<size_t>(indexOfClip(layers[index]))),
+                                       scope, deviceScaleFactor);
         List<PositionedFragment> inIt;
         for (;
              index < layers.size() && LayeredScrollerAround(context, layers[index].Clips, scope) == scroller;
@@ -626,7 +638,8 @@ namespace krys::web::painting
           }
         }
         --index;
-        auto content = EnterLayeredScroller(*scroller, clip.BorderBox.Location(), scope, deviceScaleFactor);
+        auto content = EnterLayeredScroller(*scroller, clip.BorderBox.Location(), krys::move(around), scope,
+                                            deviceScaleFactor);
         PaintLayersInOrder(content.Context, inIt, content.Scope, deviceScaleFactor);
         scope.Pieces->LeaveOwn();
       }
