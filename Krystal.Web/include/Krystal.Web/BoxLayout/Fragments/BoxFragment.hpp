@@ -416,6 +416,13 @@ namespace krys::web::layout
     /// then it's always painted. RecordPaintedBounds() finds it, once everything's laid out.
     Maybe<LayoutRect> PaintedBounds;
 
+    /// @brief The same around each of its children's next few in turn, if it has many, relative to its own
+    /// border box, so that those that aren't painted can be passed over together.
+    List<Maybe<LayoutRect>> ChildrenPaintedBounds;
+
+    /// @brief How many children each of those takes in.
+    constexpr static size_t ChildrenPerBounds = 32;
+
     /// @brief Whether it's known that nothing in it is a layer, moves along a path or is an `<svg>`, so that
     /// looking for those can leave it out. RecordPaintedBounds() finds that too.
     bool HoldsOnlyFlow {false};

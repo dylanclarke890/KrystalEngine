@@ -30,9 +30,11 @@
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
 #include "Krystal.Web/Painting/Effects/BoxEffects.hpp"
 #include "Krystal.Web/Painting/Effects/MotionPath.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
@@ -398,9 +400,32 @@ namespace krys::web::painting
     {
       flow.Unite(rule);
     }
+    fragment.ChildrenPaintedBounds.clear();
+    const auto groups = fragment.Children.size() > 2 * layout::BoxFragment::ChildrenPerBounds;
+    size_t index = 0;
     for (auto &child : fragment.Children)
     {
       RecordPaintedBounds(child, restyled);
+      if (groups)
+      {
+        if (index++ % layout::BoxFragment::ChildrenPerBounds == 0)
+        {
+          fragment.ChildrenPaintedBounds.emplace_back(LayoutRect {});
+        }
+        if (auto &group = fragment.ChildrenPaintedBounds.back(); group && !IsLayerFragment(child))
+        {
+          if (child.PaintedBounds)
+          {
+            auto bounds = *child.PaintedBounds;
+            bounds.MoveBy(child.BorderBoxRect.Location());
+            group->Unite(bounds);
+          }
+          else
+          {
+            group = null;
+          }
+        }
+      }
       const auto &childBox = *child.GeneratingBox;
       const auto isLayer = IsLayerFragment(child);
       const auto isLayerOrInOne =
@@ -464,6 +489,34 @@ namespace krys::web::painting
                         const LayoutRect &visible) noexcept
   {
     return AreBoundsOutside(fragment.PaintedBounds, location, visible);
+  }
+
+  Span<const layout::BoxFragment> ChildrenPaintedIn(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                                    const LayoutRect &visible,
+                                                    const FragmentPaintScope &scope) noexcept
+  {
+    const auto all = Span<const layout::BoxFragment>(fragment.Children);
+    const auto &groups = fragment.ChildrenPaintedBounds;
+    if (groups.empty() || (scope.Scrollers && scope.Scrollers->Parents.contains(&fragment)))
+    {
+      return all;
+    }
+    size_t first = 0;
+    auto last = groups.size();
+    while (first < last && AreBoundsOutside(groups[first], offset, visible))
+    {
+      ++first;
+    }
+    while (last > first && AreBoundsOutside(groups[last - 1], offset, visible))
+    {
+      --last;
+    }
+    if (first == last)
+    {
+      return {};
+    }
+    const auto start = first * layout::BoxFragment::ChildrenPerBounds;
+    return all.subspan(start, std::min(last * layout::BoxFragment::ChildrenPerBounds, all.size()) - start);
   }
 
   bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,

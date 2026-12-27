@@ -346,7 +346,7 @@ namespace krys::web::painting
     // A flex or grid container's items, in their order.
     if (!layer && (fragment.GeneratingBox->IsFlexBox() || fragment.GeneratingBox->IsGridFormattingContext()))
     {
-      for (const auto &child : fragment.Children)
+      for (const auto &child : ChildrenPaintedIn(fragment, offset, visible, scope))
       {
         if (IsAtomicFragment(child))
         {
@@ -400,7 +400,8 @@ namespace krys::web::painting
         PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, layer);
       }
     }
-    for (const auto &child : fragment.Children)
+    for (const auto &child : layer ? Span<const layout::BoxFragment>(fragment.Children)
+                                   : ChildrenPaintedIn(fragment, offset, visible, scope))
     {
       const auto &childBox = *child.GeneratingBox;
       if (!childBox.IsBlockLevelBox() || !childBox.IsInFlow() || !childBox.Parent().IsInlineBox())

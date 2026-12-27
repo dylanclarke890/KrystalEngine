@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
@@ -49,6 +50,14 @@ namespace krys::web::painting
   /// @brief The same of the text and inline boxes on @p line of @p fragment.
   KRYS_NODISCARD bool MayPaintIn(const layout::BoxFragment &fragment, const layout::LineFragment &line,
                                  LayoutPoint location, const LayoutRect &rect) noexcept;
+
+  /// @brief The children of @p fragment, whose content is at @p offset, from the first to the last that may
+  /// be painted in @p visible with the flow it's in: not all of those between are. If a scroll container
+  /// whose content a layer scrolls is on the way, it's all of them, as that has to be come to.
+  KRYS_NODISCARD Span<const layout::BoxFragment> ChildrenPaintedIn(const layout::BoxFragment &fragment,
+                                                                   LayoutPoint offset,
+                                                                   const LayoutRect &visible,
+                                                                   const FragmentPaintScope &scope) noexcept;
 
   /// @brief The same of @p line, whose block container's border box is at @p offset.
   KRYS_NODISCARD bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,

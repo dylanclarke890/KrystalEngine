@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Booey.Tests/FragmentSceneTestUtils.hpp"
 #include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
@@ -13,6 +14,7 @@
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include <filesystem>
 #include <string>
+#include <tuple>
 
 namespace krys::boo::tests
 {
@@ -86,6 +88,39 @@ namespace krys::boo::tests
     WaitForCommit(view);
     WaitForLoad(view);
     SelectForFragmentPainting(view.Document(), u8"a", 2, u8"b", 5);
+    CheckBandsPaintTheSame(fixture, view);
+  }
+
+  TEST_CASE("FragmentPainting: leaving out groups of many children changes nothing that shows",
+            "[UI][GPU][FragmentPainting]")
+  {
+    // Children that aren't one after another, reach far out, or are painted apart from the rest.
+    const auto [name, style] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"in order", u8""},
+      {"reversed", u8"#list { display: flex; flex-direction: column-reverse }"},
+      {"ordered",
+       u8"#list { display: grid; grid-template-columns: 1fr 1fr 1fr } b:nth-child(3n) { order: 1 }"},
+      {"floated", u8"b { float: left; width: 30px }"},
+      {"on lines", u8"b { display: inline-block; width: 30px }"},
+      {"overlapping", u8"b:nth-child(40n) { margin-top: -90px }"},
+      {"reaching out", u8"b:nth-child(50n) { box-shadow: 40px 120px red; outline: 9px solid lime }"},
+      {"with layers", u8"b:nth-child(7n) { position: relative; top: 60px; background: gold }"},
+      {"out of the view", u8"#list { margin-top: 2000px } i { position: absolute; top: 9px }"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(Width, Height);
+    View view({static_cast<int32>(Width), static_cast<int32>(Height)});
+    auto html =
+      u8"<!DOCTYPE html><style>body { margin: 4px; font: 5px/6px 'Liberation Sans' } b { display: block; "
+      u8"background: rgb(0 128 255 / .3); width: 90px; border-bottom: 1px solid }"
+      + style + u8"</style><i>beside it</i><div id=list>";
+    for (auto index = 0; index < 150; ++index)
+    {
+      html += u8"<b>some text</b>";
+    }
+    view.LoadHTML(html + u8"</div>");
+    WaitForCommit(view);
+    WaitForLoad(view);
     CheckBandsPaintTheSame(fixture, view);
   }
 

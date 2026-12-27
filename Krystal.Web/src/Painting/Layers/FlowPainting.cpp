@@ -71,7 +71,8 @@ namespace krys::web::painting
       }
       auto visible = LayoutRect(context.ClipBounds());
       visible.Inflate(scope.HighlightReach);
-      for (const auto &child : fragment.Children)
+      for (const auto &child : layer ? Span<const layout::BoxFragment>(fragment.Children)
+                                     : ChildrenPaintedIn(fragment, offset, visible, scope))
       {
         if (IsLayerFragment(child) || IsAtomicFragment(child) || child.GeneratingBox->IsRenderedLegend()
             || SkipsFlowChild(fragment, child, layer))

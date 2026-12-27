@@ -28,6 +28,9 @@ namespace krys::web::painting
     /// @brief What's painted with the flow that those are in, and has them in it: it's painted, if there's
     /// nothing else of it to, so that which layers there are doesn't depend on how much is.
     HashSet<const layout::BoxFragment *> Around;
+
+    /// @brief The fragments that those of both are children of.
+    HashSet<const layout::BoxFragment *> Parents;
   };
 
   /// @brief Finds those of @p scrollers, scroll containers in @p root, laid out from @p tree, whose content

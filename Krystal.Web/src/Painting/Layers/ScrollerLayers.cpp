@@ -142,6 +142,7 @@ namespace krys::web::painting
             for (const auto &step : _steps)
             {
               _found.Around.insert(step.Child);
+              _found.Parents.insert(step.Fragment);
             }
             // What's in it is in a flow of its own.
             _steps.clear();
