@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
 #include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -92,6 +93,16 @@ namespace krys::web::layout
 
     /// @brief What a cell with anything in it asks for, where that's up to it alone.
     Maybe<CellWidths> AskedCellWidths;
+
+    /// @brief Where the item is in a grid whose rows are each as high as their highest item.
+    struct GridPlace
+    {
+      uint32 Row {0};
+      /// @brief Its grid area, from the start of the grid's content box in each axis.
+      LayoutRect Area;
+    };
+
+    Maybe<GridPlace> PlaceInGrid;
 
     /// @brief The item's edges in a containing block so wide, in a flow with that writing mode.
     struct ItemEdges

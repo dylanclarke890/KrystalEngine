@@ -3535,6 +3535,11 @@ namespace krys::web::layout
     KeepFragmentsUnder(fragment, _fragmentsId, false);
   }
 
+  void BoxTree::KeepUpdatedFragment(BoxFragment &fragment) const noexcept
+  {
+    KeepFragmentsUnder(fragment, _fragmentsId, false);
+  }
+
   const KeptLayout *BoxTree::KeptBlockOf(const ElementBox &box) const noexcept
   {
     const auto *kept = box.ExistingKeptLayout();

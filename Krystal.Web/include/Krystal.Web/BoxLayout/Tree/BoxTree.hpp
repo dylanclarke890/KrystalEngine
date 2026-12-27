@@ -122,6 +122,9 @@ namespace krys::web::layout
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
     void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
 
+    /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
+    void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;
+
     /// @brief How @p box last came out, if it's a block that the next layout may take, and nothing is laid
     /// out by its lines' or boxes' writing mode but along the page.
     KRYS_NODISCARD const KeptLayout *KeptBlockOf(const ElementBox &box) const noexcept;

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/GridFragment.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -55,6 +56,12 @@ namespace krys::web::layout::tests
         CHECK(fragment.ContentBoxRect == fresh.ContentBoxRect);
         CHECK(fragment.Margin == fresh.Margin);
         CHECK(fragment.MissingImage == fresh.MissingImage);
+        REQUIRE(!fragment.Grid == !fresh.Grid);
+        if (fragment.Grid)
+        {
+          CHECK(fragment.Grid->Rows.TrackSizes == fresh.Grid->Rows.TrackSizes);
+          CHECK(fragment.Grid->Columns.TrackSizes == fresh.Grid->Columns.TrackSizes);
+        }
         CHECK(fragment.ScrollableOverflow == fresh.ScrollableOverflow);
         CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
         CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
@@ -148,8 +155,8 @@ namespace krys::web::layout::tests
     CHECK(page.Style(u8"after", u8"padding-top: 800px"));
     CHECK_FALSE(page.Style(u8"after", u8""));
     for (const auto *style :
-         {u8"height: 90px", u8"min-height: 90px", u8"max-height: 20px", u8"display: flex", u8"display: grid",
-          u8"columns: 2", u8"overflow: auto", u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block",
+         {u8"height: 90px", u8"min-height: 90px", u8"max-height: 20px", u8"display: flex", u8"columns: 2",
+          u8"overflow: auto", u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block",
           u8"position: absolute", u8"margin-trim: block", u8"display: table-cell"})
     {
       (void)page.Style(u8"around", style);
@@ -160,6 +167,82 @@ namespace krys::web::layout::tests
     (void)page.Style(u8"around", u8"");
     CHECK_FALSE(page.Style(u8"after", u8"writing-mode: vertical-rl"));
     CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
+  }
+
+  TEST_CASE("BlockUpdate: a grid's row that gets higher moves those after it", "[Layout][BlockUpdate]")
+  {
+    for (const auto *grid :
+         {u8"", u8"gap: 7px 3px; border: 4px solid; padding: 6px", u8"direction: rtl",
+          u8"grid-auto-flow: column; grid-template-areas: 'a b' 'c d' 'e f'", u8"align-items: center",
+          u8"align-items: end; justify-items: center", u8"grid-template-columns: auto auto auto",
+          u8"grid-template-columns: repeat(auto-fit, minmax(90px, 1fr))", u8"overflow: clip"})
+    {
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>#grid > * { background: teal } p { margin: 3px }</style><body><p>before</p>"
+        u8"<div id=grid style='display: grid; grid-template-columns: repeat(3, 1fr); "
+        + utf8_string(grid)
+        + u8"'><div>one</div><div style='align-self: end'>two<br>two</div><div>three</div><div "
+          u8"id=low>four</div><div id=changed><p id=inside>five</p></div><div id=high style='height: "
+          u8"50px'>six</div><div style='margin: auto'>seven</div><div id=last>eight</div><div "
+          u8"id=ordered style='order: -1'>nine</div></div><p id=after>after</p>"};
+      for (const auto *id : {u8"changed", u8"low", u8"last", u8"ordered"})
+      {
+        const auto order = utf8_string(utf8_stringview(id) == u8"ordered" ? u8"order: -1; " : u8"");
+        for (const auto *style :
+             {u8"padding-bottom: 80px", u8"padding-top: 9px", u8"align-self: start; margin-top: 60px",
+              u8"align-self: center; padding-bottom: 70px", u8"margin: auto 0", u8"border-top: 3px solid",
+              u8"line-height: 5", u8""})
+        {
+          CHECK(page.Style(id, (order + style).c_str()));
+        }
+      }
+      // One with a height of its own isn't kept, so the next change to it is laid out again.
+      CHECK(page.Style(u8"changed", u8"min-height: 60px"));
+      CHECK_FALSE(page.Style(u8"changed", u8""));
+      // What's in an item is updated with it.
+      CHECK_FALSE(page.Style(u8"inside", u8"padding-top: 7px"));
+      (void)page.Page.ById(u8"inside").SetAttribute(u8"style", u8"padding-top: 90px");
+      CHECK(page.Update(u8"changed"));
+      CHECK(page.Style(u8"after", u8"padding-top: 5px"));
+    }
+  }
+
+  TEST_CASE("BlockUpdate: a grid's row that does more than move those after it is laid out again",
+            "[Layout][BlockUpdate]")
+  {
+    const auto html = utf8_string(
+      u8"<!DOCTYPE html><body><div id=grid style='display: grid; grid-template-columns: auto 1fr'><div>one"
+      u8"</div><div id=beside>two</div><div id=changed>three</div><div>four</div><div>five</div></div>");
+    UpdateFixture page {html};
+    CHECK(page.Style(u8"changed", u8"padding-top: 9px"));
+    // These may change its columns, where it goes, or what it's laid out by.
+    for (const auto *style :
+         {u8"padding-left: 90px", u8"width: 200px", u8"min-width: 0", u8"margin-right: 5px",
+          u8"font-size: 40px", u8"order: 1", u8"grid-column: 2", u8"grid-row: 1 / span 2",
+          u8"position: relative", u8"position: absolute", u8"display: none", u8"align-self: baseline",
+          u8"height: 50%", u8"overflow: auto"})
+    {
+      CHECK_FALSE(page.Style(u8"changed", style));
+      (void)page.Style(u8"changed", u8"");
+      CHECK(page.Style(u8"changed", u8"padding-top: 9px"));
+      (void)page.Style(u8"changed", u8"");
+    }
+    const auto columns = utf8_string(u8"display: grid; grid-template-columns: auto 1fr; ");
+    for (const auto *style :
+         {u8"height: 300px", u8"min-height: 300px", u8"max-height: 30px", u8"grid-template-rows: 20px 1fr",
+          u8"grid-auto-rows: 50px", u8"grid-auto-rows: 1fr", u8"row-gap: 10%", u8"align-items: baseline",
+          u8"overflow: auto", u8"margin-trim: block", u8"display: grid-lanes", u8"display: inline-grid",
+          u8"float: left", u8"columns: 2; display: block"})
+    {
+      (void)page.Style(u8"grid", (columns + style).c_str());
+      CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
+      (void)page.Style(u8"changed", u8"");
+    }
+    (void)page.Style(u8"grid", columns.c_str());
+    CHECK(page.Style(u8"changed", u8"padding-top: 7px"));
+    // One that spans rows shares its height between them.
+    (void)page.Style(u8"beside", u8"grid-row: span 2");
+    CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 9px"));
   }
 
   TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")

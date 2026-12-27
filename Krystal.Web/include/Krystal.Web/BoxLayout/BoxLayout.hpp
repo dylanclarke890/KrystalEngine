@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
@@ -49,6 +50,7 @@
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 #include <algorithm>
+#include <array>
 #include <utility>
 
 namespace krys::web::layout
@@ -262,6 +264,37 @@ namespace krys::web::layout
     /// by its size and margins.
     KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                       LayoutSize viewportSize) noexcept;
+
+    /// @brief What a grid item asks of the columns it's in, besides what its style says of its width.
+    struct GridItemAsks
+    {
+      IntrinsicWidths Widths;
+      /// @brief Its margins, borders and padding along them, with percentages of nothing and of its area.
+      std::array<LayoutUnit, 6> Edges;
+      std::array<LayoutUnit, 6> EdgesInArea;
+
+      friend bool operator==(const GridItemAsks &, const GridItemAsks &) noexcept = default;
+    };
+
+    /// @brief What @p item, which is in a grid area @p areaWidth wide, asks of its columns.
+    KRYS_NODISCARD GridItemAsks AskedOfGridColumns(const ElementBox &item, LayoutUnit areaWidth,
+                                                   LayoutSize viewportSize) noexcept;
+
+    /// @brief A grid's row laid out again.
+    struct GridRowLayout
+    {
+      LayoutUnit Height;
+      /// @brief The fragments that are different, the changed item's first, and what goes in their place.
+      List<Pair<BoxFragment *, BoxFragment>> Items;
+    };
+
+    /// @brief Lays out the row that @p item is in again, by itself, now that it's in place of the one whose
+    /// fragment is @p itemFragment, in @p grid: it's where that was, at @p place, and must ask the same of
+    /// its columns. If the row can't be laid out so, nothing is taken from the fragments.
+    KRYS_NODISCARD Maybe<GridRowLayout> LayOutGridRowAlone(const ElementBox &item,
+                                                           const KeptLayout::GridPlace &place,
+                                                           BoxFragment &grid, BoxFragment &itemFragment,
+                                                           LayoutSize viewportSize) noexcept;
 
     /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
     /// if its table's columns are as wide with it, and it was one that's kept (`KeptLayout::TableRow`).
@@ -1160,6 +1193,36 @@ namespace krys::web::layout
     KRYS_NODISCARD static LayoutUnit GridOverflowAlignmentOffset(css::used::OverflowAlignment overflow,
                                                                  LayoutUnit containerSize,
                                                                  LayoutUnit itemSize) noexcept;
+
+    /// @brief Whether @p item is aligned by its baseline along either axis of @p container.
+    KRYS_NODISCARD static bool IsAlignedByBaseline(const ElementBox &container,
+                                                   const ElementBox &item) noexcept;
+
+    /// @brief What a grid item shares its baseline by along an axis: the largest ascent in its group, or how
+    /// far it moves for that.
+    struct GridItemBaselineSharing
+    {
+      Maybe<LayoutUnit> GroupAscent {};
+      Maybe<LayoutUnit> Shim {};
+    };
+
+    struct GridItemPosition
+    {
+      /// @brief Its border box's top left corner, before relative positioning moves it.
+      LayoutPoint Location;
+      LayoutUnit MarginBottom;
+      bool HasAutoMarginsDown {false};
+    };
+
+    /// @brief Puts @p item, laid out as @p laidOut with the margins @p margin, where it's aligned in @p area,
+    /// from the start of @p container's content box, which is at @p contentOrigin and @p contentWidth wide.
+    /// @param justify What it shares its baseline by along its row, if it does.
+    /// @param align The same along its column.
+    GridItemPosition PlaceGridItem(const ElementBox &container, const ElementBox &item,
+                                   LaidOutBlockBox &laidOut, BlockLayoutEdges margin, const LayoutRect &area,
+                                   LayoutPoint contentOrigin, LayoutUnit contentWidth,
+                                   const GridItemBaselineSharing &justify,
+                                   const GridItemBaselineSharing &align) noexcept;
 
     /// @brief Lays a grid container's items out in its content box, @p width wide and @p definiteHeight
     /// high if that's definite, or else between @p minHeight and @p maxHeight, at @p contentOrigin in its
