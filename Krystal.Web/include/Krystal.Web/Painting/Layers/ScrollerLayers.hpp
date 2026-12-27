@@ -1,7 +1,9 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
@@ -31,6 +33,16 @@ namespace krys::web::painting
 
     /// @brief The fragments that those of both are children of.
     HashSet<const layout::BoxFragment *> Parents;
+
+    /// @brief What clips one with the flow it's in, and where that is from it if neither is scrolled.
+    struct Clip
+    {
+      const layout::BoxFragment *Fragment;
+      LayoutSize Distance;
+    };
+
+    /// @brief Those of each in anything that clips, outermost first.
+    HashMap<const layout::BoxFragment *, List<Clip>> Clips;
   };
 
   /// @brief Finds those of @p scrollers, scroll containers in @p root, laid out from @p tree, whose content

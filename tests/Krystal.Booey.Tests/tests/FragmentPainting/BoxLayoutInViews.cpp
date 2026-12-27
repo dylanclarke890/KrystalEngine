@@ -1492,12 +1492,45 @@ namespace krys::boo::tests
         {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},
         {"overlapped by a float", false, u8"", u8"",
          u8"<div style='float: left; margin-top: -20px; width: 60px; height: 30px; background: pink'></div>"},
-        {"in what clips", false, u8"", u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
+        {"in what clips and has layers", true, u8"",
+         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+         u8"will-change: transform; background: aqua }</style><div id=clip style='width: 130px; height: "
+         u8"80px; overflow: hidden; border: 4px solid'>",
+         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+        {"in what clips to round corners", true, u8"",
+         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+         u8"will-change: "
+         u8"transform; background: aqua }</style><div id=clip style='width: 130px; height: 80px; overflow: "
+         u8"hidden; "
+         u8"border: 4px solid; border-radius: 16px'>",
+         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+        {"in what clips in what clips", true, u8"",
+         u8"<div style='width: 140px; height: 85px; overflow: hidden; background: silver'><div id=clip "
+         u8"style='margin: 5px; width: 300px; height: 100px; overflow: hidden'><p>before</p>",
+         u8"<p style='height: 60px'>more</p></div></div>"},
+        {"in a layer that clips", true, u8"",
+         u8"<div id=clip style='position: absolute; left: 30px; top: 20px; width: 130px; height: 80px; "
+         u8"overflow: "
+         u8"hidden; border: 3px solid'><p>before</p>",
+         u8"<p style='height: 60px'>more</p></div>"},
+        {"a scroller in an overlapped one", true, u8"",
+         u8"<div id=clip style='width: 150px; height: 90px; overflow: auto'><p>before</p>",
+         u8"<p style='height: 90px'>more</p></div><div style='margin-top: -12px; height: 30px; width: 60px; "
+         u8"background: blue'></div>"},
+        {"positioned in what clips", false, u8"position: relative",
+         u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>", u8"</div>"},
+        {"in what clips under a box", false, u8"",
+         u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
+         u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
+        {"in what clips", true, u8"", u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>",
          u8"</div>"},
         {"faded", false, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
       }));
     // The larger one is a pixel's matter, not one of what's where.
-    const auto scale = name == "rounded" || name == "in one" || name == "at a fraction" ? 1.5f : 1.f;
+    const auto scale = name == "rounded" || name == "in one" || name == "at a fraction"
+                           || name == "in what clips and has layers"
+                         ? 1.5f
+                         : 1.f;
     INFO(name << " at " << scale);
     RepaintFixture fixture(static_cast<uint32>(300 * scale), static_cast<uint32>(200 * scale));
     View view({static_cast<int32>(300 * scale), static_cast<int32>(200 * scale)});
@@ -1534,7 +1567,11 @@ namespace krys::boo::tests
         (void)SavePng(GoldenOutputDirectory() / ("box-scroll." + name + ".png"), kept);
         (void)SavePng(GoldenOutputDirectory() / ("box-scroll." + name + ".whole.png"), whole);
       }
-      CHECK(comparison.PixelsOver == 0u);
+      // What's in a layer is cut to a round corner together, rather than each thing in it by itself, which
+      // the corner's soft edge shows.
+      const auto isRound = name == "in what clips to round corners";
+      CHECK(comparison.PixelsOver <= (isRound ? 30u : 0u));
+      CHECK(comparison.LargestDifference <= (isRound ? 60u : 2u));
     };
     const auto set = [&](utf8_stringview id, const char8_t *value)
     {
@@ -1567,6 +1604,18 @@ namespace krys::boo::tests
     (void)document.GetElementById(u8"ll")->GetBoundingClientRect();
     scroller->ScrollTo(0, 240);
     check("scrolled, changed and scrolled");
+    if (const auto clipping = document.GetElementById(u8"clip"))
+    {
+      clipping->ScrollTo(0, 14);
+      check("what clips it scrolled");
+      scroller->ScrollTo(0, 100);
+      check("it scrolled in that");
+      clipping->ScrollTo(0, 6);
+      scroller->ScrollTo(0, 60);
+      check("each scrolled");
+      clipping->ScrollTo(0, 0);
+      check("what clips it scrolled back");
+    }
     if (name == "on a page that scrolls")
     {
       document.View()->SetScrollPosition({0, 40});
