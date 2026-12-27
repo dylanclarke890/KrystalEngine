@@ -89,6 +89,17 @@ namespace krys::web::painting
     /// @brief Whether it's all of the page, which its layer scrolls.
     bool IsPage {false};
 
+    /// @brief Whether it's all that's in a scroll container, which its layer scrolls.
+    bool IsScroller {false};
+
+    /// @brief How far that moves it from where it is unscrolled.
+    SizeF ScrolledBy;
+
+    /// @brief Whether it's a scroll container's scrollbars, and if so, where its border box is, in the space
+    /// that they're painted in.
+    bool IsScrollbars {false};
+    LayoutRect ScrollerBox;
+
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     List<Ref<const DisplayList>> Contents;
 
@@ -131,6 +142,11 @@ namespace krys::web::painting
     UniquePtr<FragmentPieceRecorder> _ownPieces;
     List<FragmentPiece> _pieces;
     size_t _current {0};
+    /// @brief Which is painted into again after a scroll container's.
+    size_t _aroundScroller {0};
+    List<const layout::Box *> _scrollers;
+    /// @brief Whether it cuts what's painted into the view, rather than a box's own.
+    bool _isOutermost {true};
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
@@ -186,6 +202,37 @@ namespace krys::web::painting
     /// view, as it may be long.
     KRYS_NODISCARD GraphicsContext &EnterPage(const layout::Box &box, const LayoutRect &bounds,
                                               FragmentPieceEffects effects) noexcept;
+
+    /// @brief The same for what's in a scroll container, whose box @p box is, in the view of @p viewSize:
+    /// only what's around that if it's all of it. Nothing painted in the same flow overlaps it.
+    KRYS_NODISCARD GraphicsContext &EnterScroller(const layout::Box &box, const LayoutRect &bounds,
+                                                  const SizeF &scrolledBy, const SizeF &viewSize,
+                                                  FragmentPieceEffects effects) noexcept;
+
+    /// @brief The same for its scrollbars, whose border box is @p borderBox, once what's in it is painted.
+    KRYS_NODISCARD GraphicsContext &EnterScrollbars(const layout::Box &box, const LayoutRect &borderBox,
+                                                    FragmentPieceEffects effects) noexcept;
+
+    /// @brief What's painted next goes on in what was before EnterScroller, or EnterScrollbars.
+    void LeaveScroller() noexcept;
+
+    /// @brief The boxes of the scroll containers that have been.
+    KRYS_NODISCARD const List<const layout::Box *> &Scrollers() const noexcept
+    {
+      return _scrollers;
+    }
+
+    KRYS_NODISCARD bool IsOutermost() const noexcept
+    {
+      return _isOutermost;
+    }
+
+    /// @brief Whether what's painted is in a box's own that's painted with what its layer would do, so that
+    /// no layers can be in it.
+    KRYS_NODISCARD bool IsInWholeOwn() const noexcept
+    {
+      return _pieces[_current].Box && !_isAfterOwn;
+    }
 
     KRYS_NODISCARD FragmentPieceRecorder &OwnPieces() const noexcept
     {

@@ -903,6 +903,20 @@ namespace krys::web
     RecalculateScrollbarOverlayStyle();
   }
 
+  Maybe<LayoutSize> FrameView::LayeredScrollOffset(const Node &scroller) const noexcept
+  {
+    return _fragments ? _fragments->LayeredScrollOffset(scroller, *this) : Maybe<LayoutSize> {};
+  }
+
+  void FrameView::PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
+                                         const LayoutRect &borderBox) const noexcept
+  {
+    if (_fragments)
+    {
+      _fragments->PaintLayeredScrollbars(context, scroller, borderBox, *this);
+    }
+  }
+
   void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor,
                                  painting::FragmentPieceRecorder *pieces) noexcept
   {

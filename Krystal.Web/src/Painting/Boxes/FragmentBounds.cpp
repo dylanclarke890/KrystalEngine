@@ -12,6 +12,7 @@
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -23,6 +24,7 @@
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/Boxes/BoxDecorations.hpp"
@@ -468,5 +470,51 @@ namespace krys::web::painting
                         const LayoutRect &visible) noexcept
   {
     return AreBoundsOutside(line.PaintedBounds, offset, visible);
+  }
+
+  bool MayPaintIn(const layout::BoxFragment &fragment, const layout::LineFragment &line, LayoutPoint location,
+                  const LayoutRect &rect) noexcept
+  {
+    return !IsPaintedOutside(line, location, rect)
+           && FragmentLineInlineBounds(fragment, line, location, nullptr).Intersects(rect);
+  }
+
+  bool MayPaintIn(const layout::BoxFragment &fragment, LayoutPoint location, const LayoutRect &rect) noexcept
+  {
+    if (IsLayerFragment(fragment) || IsPaintedOutside(fragment, location, rect))
+    {
+      return false;
+    }
+    const auto &box = *fragment.GeneratingBox;
+    const auto &style = box.Style();
+    if (fragment.Math || fragment.SVG || box.IsListMarkerBox() || !fragment.CollapsedBorders.empty())
+    {
+      return true;
+    }
+    auto decorations = fragment.DecorationRect.value_or(LayoutRect({}, fragment.BorderBoxRect.Size()));
+    decorations.MoveBy(location);
+    if (css::computed::IsNativeAppearance(style.UsedAppearance()))
+    {
+      decorations.Inflate(DrawnPastEdges);
+    }
+    // Anything else has nothing of its own to show.
+    const auto isShown = box.IsReplacedBox() || css::computed::IsNativeAppearance(style.UsedAppearance())
+                         || HasFragmentBackground(style) || css::computed::HasVisibleBorder(style)
+                         || !style.BoxShadow().IsNone() || css::computed::HasOutline(style)
+                         || box.ClipsOverflow() || !fragment.ColumnSets.empty();
+    if (isShown && FragmentDecorationBounds(style, decorations).Intersects(rect))
+    {
+      return true;
+    }
+    // What a scroll container has in it is in that.
+    return !box.ClipsOverflow()
+           && (std::ranges::any_of(fragment.Lines, [&](const layout::LineFragment &line)
+                                   { return MayPaintIn(fragment, line, location, rect); })
+               || std::ranges::any_of(
+                 fragment.Children,
+                 [&](const layout::BoxFragment &child)
+                 {
+                   return MayPaintIn(child, location + ToLayoutSize(child.BorderBoxRect.Location()), rect);
+                 }));
   }
 }

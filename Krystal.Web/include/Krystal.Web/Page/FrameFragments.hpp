@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -62,6 +63,10 @@ namespace krys::web
 
     /// @brief How that was when it was last asked for.
     Maybe<ShownState> _shownState;
+    /// @brief The boxes that may have something to scroll, if they've been looked for since it was laid out.
+    Maybe<List<const layout::Box *>> _scrollers;
+    /// @brief The scroll containers whose content layers scroll since it was last painted.
+    HashMap<const layout::Box *, const layout::BoxFragment *> _layeredScrollers;
 
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
@@ -111,12 +116,25 @@ namespace krys::web
     bool HitTest(const HitTestRequest &request, const HitTestLocation &location, HitTestResult &result,
                  const FrameView &view) noexcept;
 
+    /// @brief How far what @p scroller has in it is scrolled in @p view, or null if no layer does that.
+    KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller,
+                                                         const FrameView &view) const noexcept;
+
+    /// @brief Paints only the scrollbars of @p scroller, whose content a layer scrolls, with its border box
+    /// at
+    /// @p borderBox.
+    void PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller, const LayoutRect &borderBox,
+                                const FrameView &view) const noexcept;
+
     /// @brief Paints what @p view shows of them: the document scrolled as far as the view is, over the view's
     /// base background, with its scrollbars.
     void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1,
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
+    /// @brief That scroller's fragment.
+    KRYS_NODISCARD const layout::BoxFragment *LayeredScroller(const Node &scroller) const noexcept;
+
     /// @brief Whether scrolling @p view moves all of the page, but for the view's scrollbars.
     KRYS_NODISCARD bool ScrollsTogether(const FrameView &view) const noexcept;
 

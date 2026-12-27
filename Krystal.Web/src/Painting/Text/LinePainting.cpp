@@ -30,6 +30,7 @@
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
@@ -351,7 +352,7 @@ namespace krys::web::painting
         {
           auto borderBox = child.BorderBoxRect;
           borderBox.MoveBy(offset);
-          if (!IsPaintedOutside(child, borderBox.Location(), visible))
+          if (!IsPaintedOutside(child, borderBox.Location(), visible) || HoldsLayeredScroller(child, scope))
           {
             PaintWholeFragment(context, child, borderBox, scope, deviceScaleFactor);
           }
@@ -366,7 +367,8 @@ namespace krys::web::painting
       }
       auto childOffset = offset;
       childOffset.MoveBy(child.BorderBoxRect.Location());
-      if (!IsPaintedOutside(child, childOffset, visible))
+      if ((!IsPaintedOutside(child, childOffset, visible) || HoldsLayeredScroller(child, scope))
+          && !ScrollsOnLayer(context, child, scope))
       {
         PaintInlineContent(context, child, childOffset, scope, deviceScaleFactor);
       }

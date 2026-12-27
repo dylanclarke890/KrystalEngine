@@ -8,6 +8,7 @@
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 
 namespace krys::web::painting
@@ -23,6 +24,11 @@ namespace krys::web::painting
                           const FragmentPaintScope &scope, float deviceScaleFactor,
                           const layout::Box *layer) noexcept
   {
+    if (!layer && ScrollsOnLayer(context, fragment, scope))
+    {
+      PaintLayeredScroller(fragment, offset, scope, deviceScaleFactor);
+      return;
+    }
     PaintBlockDecorations(context, fragment, offset, scope, deviceScaleFactor, layer);
     PaintFloats(context, fragment, offset, scope, deviceScaleFactor, layer);
     PaintInlineContent(context, fragment, offset, scope, deviceScaleFactor, layer);
@@ -34,12 +40,14 @@ namespace krys::web::painting
                           float deviceScaleFactor) noexcept
   {
     auto isolates = IsolatesBlending(*fragment.GeneratingBox, scope);
+    auto scopeInIt = scope;
     if (isolates)
     {
       context.BeginTransparencyLayer(1);
+      scopeInIt.Pieces = nullptr;
     }
-    PaintBoxDecorations(context, fragment, borderBox, scope, deviceScaleFactor);
-    PaintBlockContents(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
+    PaintBoxDecorations(context, fragment, borderBox, scopeInIt, deviceScaleFactor);
+    PaintBlockContents(context, fragment, borderBox.Location(), scopeInIt, deviceScaleFactor);
     PaintBoxOutline(context, fragment, borderBox, scope, deviceScaleFactor);
     if (isolates)
     {
@@ -72,12 +80,16 @@ namespace krys::web::painting
         }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        if (IsPaintedOutside(child, borderBox.Location(), visible))
+        if (IsPaintedOutside(child, borderBox.Location(), visible) && !HoldsLayeredScroller(child, scope))
         {
           continue;
         }
         if (!IsFloatFragment(child))
         {
+          if (ScrollsOnLayer(context, child, scope))
+          {
+            continue;
+          }
           PaintFloats(context, child, borderBox.Location(), scope, deviceScaleFactor);
           continue;
         }
@@ -94,6 +106,11 @@ namespace krys::web::painting
     auto clips =
       fragment.GeneratingBox->ClipsOverflow() || Is<layout::InitialContainingBlock>(*fragment.GeneratingBox);
     auto contentOffset = clips ? offset - FragmentScrollOffset(*fragment.GeneratingBox, scope) : offset;
+    if (ScrollsOnLayer(context, fragment, scope))
+    {
+      PaintLayeredScroller(fragment, offset, scope, deviceScaleFactor);
+    }
+    else
     {
       GraphicsContextStateSaver clipStateSaver(context, clips);
       if (clips)

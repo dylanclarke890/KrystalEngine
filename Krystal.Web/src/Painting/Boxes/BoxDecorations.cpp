@@ -24,6 +24,7 @@
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
@@ -252,7 +253,10 @@ namespace krys::web::painting
     }
     PaintBackgroundsInCells(context, fragment, borderBox, scope, deviceScaleFactor);
     PaintColumnRules(context, fragment, borderBox, scope, deviceScaleFactor);
-    PaintFragmentScrollbars(context, fragment, borderBox, scope);
+    if (!ScrollsOnLayer(context, fragment, scope))
+    {
+      PaintFragmentScrollbars(context, fragment, borderBox, scope);
+    }
     WithListBoxPainter(context, fragment, borderBox.Location(), scope,
                        [&](const ListBoxPainter &painter, const LayoutRect &paddingBox)
                        {
@@ -310,13 +314,19 @@ namespace krys::web::painting
       }
       auto borderBox = child.BorderBoxRect;
       borderBox.MoveBy(offset);
-      if (IsPaintedOutside(child, borderBox.Location(), visible))
+      if (IsPaintedOutside(child, borderBox.Location(), visible) && !HoldsLayeredScroller(child, scope))
       {
         continue;
       }
       if (!PaintsDecorationsWithContent(child, scope))
       {
         PaintBoxDecorations(context, child, borderBox, scope, deviceScaleFactor);
+      }
+      if (ScrollsOnLayer(context, child, scope))
+      {
+        // All of it, as nothing else goes over it.
+        PaintLayeredScroller(child, borderBox.Location(), scope, deviceScaleFactor);
+        continue;
       }
       PaintBlockDecorations(context, child, borderBox.Location(), scope, deviceScaleFactor);
     }

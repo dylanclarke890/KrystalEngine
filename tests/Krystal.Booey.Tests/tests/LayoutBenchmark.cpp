@@ -487,6 +487,51 @@ namespace krys::boo::tests
       });
   }
 
+  TEST_CASE("Benchmark: what scrolling a box costs", "[UI][GPU][.box-scroll-frames]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(1'280u, 800u);
+    View view({1'280, 800});
+    // A list beside a page's text.
+    const auto lines = [](int32 count)
+    {
+      return Repeated(count, [](int32, const utf8_string &id)
+                      { return u8"<p" + id + u8">The quick brown fox jumps over the <b>lazy</b> dog</p>"; });
+    };
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; display: flex; font: 16px/1.4 'Liberation Sans' } "
+      u8"#list { flex: none; width: 400px; height: 780px; overflow: auto }</style><div id=list>"
+      + lines(1'000) + u8"</div><div>" + lines(1'000) + u8"</div>");
+    WaitForCommit(view);
+    WaitForLoad(view);
+    auto list = view.Document().GetElementById(u8"list");
+    auto report = std::string {"a list of 1000 beside text:"};
+    for (auto usesBoxLayout : {false, true})
+    {
+      view.SetUsesBoxLayout(usesBoxLayout);
+      list->ScrollTo(0, 0);
+      (void)fixture.FrameCost(view);
+      const auto median = [&](const auto &positionAt)
+      {
+        std::vector<double> costs;
+        for (auto frame = 1; frame <= 40; ++frame)
+        {
+          list->ScrollTo(0, positionAt(frame));
+          costs.push_back(fixture.FrameCost(view));
+        }
+        std::ranges::sort(costs);
+        return costs[costs.size() / 2];
+      };
+      const auto backAndForth = median([](int32 frame) { return frame % 2 ? 40 : 80; });
+      const auto onwards = median([](int32 frame) { return 80 + frame * 40; });
+      report += std::format("\n  {}: back and forth {:.2f}, onwards {:.2f}",
+                            usesBoxLayout ? "box layout" : "layers", backAndForth, onwards);
+    }
+    view.SetUsesBoxLayout(false);
+    WARN(report);
+  }
+
   TEST_CASE("Benchmark: what painting a frame costs", "[UI][GPU][.layout-frames]")
   {
     ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)

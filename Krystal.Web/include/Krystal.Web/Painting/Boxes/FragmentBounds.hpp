@@ -41,6 +41,15 @@ namespace krys::web::painting
   KRYS_NODISCARD bool IsPaintedOutside(const layout::BoxFragment &fragment, LayoutPoint location,
                                        const LayoutRect &visible) noexcept;
 
+  /// @brief Whether @p fragment, whose border box is at @p location, or what's in it but for the layers
+  /// there, may paint anything in @p rect: unlike IsPaintedOutside, it leaves out what only comes close.
+  KRYS_NODISCARD bool MayPaintIn(const layout::BoxFragment &fragment, LayoutPoint location,
+                                 const LayoutRect &rect) noexcept;
+
+  /// @brief The same of the text and inline boxes on @p line of @p fragment.
+  KRYS_NODISCARD bool MayPaintIn(const layout::BoxFragment &fragment, const layout::LineFragment &line,
+                                 LayoutPoint location, const LayoutRect &rect) noexcept;
+
   /// @brief The same of @p line, whose block container's border box is at @p offset.
   KRYS_NODISCARD bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,
                                        const LayoutRect &visible) noexcept;

@@ -117,6 +117,7 @@ namespace krys::web::painting
     _ownRecorder->Scale(_deviceScaleFactor);
     _ownRecorder->Clip(part);
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
+    _ownPieces->_isOutermost = false;
     _pieces.back().Effects = krys::move(effects);
     return *_ownRecorder;
   }
@@ -158,6 +159,36 @@ namespace krys::web::painting
     auto &context = EnterOwn(box, bounds, krys::move(effects));
     _pieces.back().IsPage = true;
     return context;
+  }
+
+  GraphicsContext &FragmentPieceRecorder::EnterScroller(const layout::Box &box, const LayoutRect &bounds,
+                                                        const SizeF &scrolledBy, const SizeF &viewSize,
+                                                        FragmentPieceEffects effects) noexcept
+  {
+    _aroundScroller = _current;
+    SetForScope part(_part, _part || !_isOutermost ? _part : Maybe<RectF>(AroundView(viewSize)));
+    auto &context = EnterOwn(box, bounds, krys::move(effects));
+    _pieces.back().IsScroller = true;
+    _pieces.back().ScrolledBy = scrolledBy;
+    _scrollers.push_back(&box);
+    return context;
+  }
+
+  GraphicsContext &FragmentPieceRecorder::EnterScrollbars(const layout::Box &box, const LayoutRect &borderBox,
+                                                          FragmentPieceEffects effects) noexcept
+  {
+    _aroundScroller = _current;
+    auto &context = EnterOwn(box, borderBox, krys::move(effects));
+    _pieces.back().IsScrollbars = true;
+    _pieces.back().ScrollerBox = borderBox;
+    return context;
+  }
+
+  void FragmentPieceRecorder::LeaveScroller() noexcept
+  {
+    LeaveOwn();
+    _current = _aroundScroller;
+    _isAfterOwn = false;
   }
 
   bool FragmentPieceRecorder::Records(const GraphicsContext &context) const noexcept
@@ -205,6 +236,7 @@ namespace krys::web::painting
       piece.Contents = krys::move(inIt.front().Contents);
       std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
+      std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
       if (std::ranges::any_of(piece.Children,
                               [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))
       {

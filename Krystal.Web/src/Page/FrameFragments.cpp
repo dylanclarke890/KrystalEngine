@@ -26,9 +26,13 @@
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
 #include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
@@ -100,6 +104,28 @@ namespace krys::web
       for (const auto &child : svg.Children)
       {
         CollectScrollStatesInSVG(child, tree, states);
+      }
+    }
+  }
+
+  namespace
+  {
+    /// @brief Gathers the boxes under @p fragment that show scrollbars, or could.
+    void CollectScrollers(const layout::BoxFragment &fragment, List<const layout::Box *> &scrollers) noexcept
+    {
+      using css::computed::Overflow;
+      const auto scrolls = [](Overflow overflow)
+      {
+        return overflow == Overflow::Auto || overflow == Overflow::Scroll;
+      };
+      for (const auto &child : fragment.Children)
+      {
+        if (const auto &style = child.GeneratingBox->Style();
+            scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
+        {
+          scrollers.push_back(child.GeneratingBox.get());
+        }
+        CollectScrollers(child, scrollers);
       }
     }
   }
@@ -271,6 +297,38 @@ namespace krys::web
     }
   }
 
+  const layout::BoxFragment *FrameFragments::LayeredScroller(const Node &scroller) const noexcept
+  {
+    const auto it = std::ranges::find_if(_layeredScrollers, [&](const auto &layered)
+                                         { return layered.first->GeneratingNode() == &scroller; });
+    return it == _layeredScrollers.end() ? nullptr : it->second;
+  }
+
+  Maybe<LayoutSize> FrameFragments::LayeredScrollOffset(const Node &scroller,
+                                                        const FrameView &view) const noexcept
+  {
+    const auto *fragment = LayeredScroller(scroller);
+    if (!fragment)
+    {
+      return null;
+    }
+    const auto states = ScrollStatesIn(view);
+    return painting::FragmentScrollOffset(*fragment->GeneratingBox,
+                                          {.Tree = &_tree, .ScrollStates = &states});
+  }
+
+  void FrameFragments::PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
+                                              const LayoutRect &borderBox,
+                                              const FrameView &view) const noexcept
+  {
+    if (const auto *fragment = LayeredScroller(scroller))
+    {
+      const auto states = ScrollStatesIn(view);
+      painting::PaintFragmentScrollbars(context, *fragment, borderBox,
+                                        {.Tree = &_tree, .ScrollStates = &states});
+    }
+  }
+
   bool FrameFragments::ScrollsTogether(const FrameView &view) const noexcept
   {
     // Overlay scrollbars are over the page.
@@ -280,7 +338,10 @@ namespace krys::web
 
   bool FrameFragments::HasScrolled(const FrameView &view) const noexcept
   {
-    return _shownState && _shownState->ViewScroll != view.GetScrollPosition();
+    return _shownState
+           && (_shownState->ViewScroll != view.GetScrollPosition()
+               || (_shownState->ScrollStates.size() > 1
+                   && _shownState->ScrollStates != ScrollStatesIn(view)));
   }
 
   void FrameFragments::AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept
@@ -315,7 +376,7 @@ namespace krys::web
     }
     // FIXME: Only where highlights are, once they say when they've changed.
     const auto documentElement = document.DocumentElement();
-    const auto hasScrolled = HasScrolled(view);
+    const auto hasScrolled = _shownState && _shownState->ViewScroll != state.ViewScroll;
     if (!_shownState || (hasScrolled && (!ScrollsTogether(view) || !documentElement))
         || isUsed(document.HighlightRegistryIfExists())
         || isUsed(document.FragmentHighlightRegistryIfExists()))
@@ -375,6 +436,11 @@ namespace krys::web
   void FrameFragments::AddScrolled(const layout::Box &box, const FrameView &view,
                                    ChangedArea &changedArea) noexcept
   {
+    if (auto *element = _layeredScrollers.contains(&box) ? _tree.GeneratingElement(box) : nullptr)
+    {
+      changedArea.AddScrolled(const_cast<Element &>(*element));
+      return;
+    }
     const auto &placement = PlacementIn(view);
     const auto fragments = placement.FragmentsOf(box);
     if (Is<layout::InitialContainingBlock>(box) || fragments.empty() || !IsPaintedWhereItIs(box))
@@ -533,6 +599,9 @@ namespace krys::web
         case layout::InPlaceUpdate::Done:        break;
       }
       painting::RecordPaintedBounds(_root);
+      // They may be others now.
+      _layeredScrollers.clear();
+      _scrollers = null;
       const auto *view = document.View();
       if (!view || !area || HasScrolled(*view))
       {
@@ -684,7 +753,29 @@ namespace krys::web
     // The document starts past a scrollbar or gutter on the left.
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
-                                base, CaretsIn(view), pieces);
+    const auto scrollStates = ScrollStatesIn(view);
+    auto layered = painting::LayeredScrollers {};
+    if (pieces)
+    {
+      if (!_scrollers)
+      {
+        CollectScrollers(_root, _scrollers.emplace());
+      }
+      layered = painting::FindLayeredScrollers(_tree, _root, *_scrollers);
+    }
+    painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor, ToView(view), base,
+                                CaretsIn(view), pieces, pieces ? &layered : nullptr);
+    if (pieces && !pieces->SkipsPage())
+    {
+      _layeredScrollers.clear();
+      for (const auto *fragment : layered.Fragments)
+      {
+        // Something around one may be drawn as a whole.
+        if (const auto *box = fragment->GeneratingBox.get(); std::ranges::contains(pieces->Scrollers(), box))
+        {
+          _layeredScrollers.insert_or_assign(box, fragment);
+        }
+      }
+    }
   }
 }

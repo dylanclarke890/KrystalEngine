@@ -30,6 +30,7 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  struct LayeredScrollers;
   class FragmentPieceRecorder;
   struct FragmentSelectionStates;
 
@@ -125,6 +126,11 @@ namespace krys::web::painting
 
     /// @brief Where the page is, from its top left, if all of it scrolls together, so that a layer can.
     const LayoutRect *Page {nullptr};
+
+    /// @brief The scroll containers whose content layers scroll, if any do, and the one that's painted for
+    /// one.
+    const LayeredScrollers *Scrollers {nullptr};
+    const layout::BoxFragment *ScrolledByLayer {nullptr};
 
     /// @brief Set where a backdrop is painted, which is of what's under it, however little of it changes.
     bool *PaintsBackdrops {nullptr};

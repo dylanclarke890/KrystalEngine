@@ -141,7 +141,8 @@ namespace krys::web::painting
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
-                         FragmentCarets carets, FragmentPieceRecorder *pieces) noexcept
+                         FragmentCarets carets, FragmentPieceRecorder *pieces,
+                         const LayeredScrollers *scrollers) noexcept
   {
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
@@ -213,6 +214,7 @@ namespace krys::web::painting
       auto pageScope = scope;
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
+      pageScope.Scrollers = scrollers;
       auto page = root.ScrollableOverflow;
       page.Unite(LayoutRect(LayoutPoint {}, root.BorderBoxRect.Size()));
       const auto scrolls = page.Size() != root.BorderBoxRect.Size();

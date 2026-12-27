@@ -28,6 +28,16 @@ namespace krys::web
     }
   }
 
+  void ChangedArea::AddScrolled(Node &scroller) noexcept
+  {
+    if (!_isAll
+        && std::ranges::none_of(_scrolled,
+                                [&](const WeakPtr<Node> &other) { return other.get() == &scroller; }))
+    {
+      _scrolled.push_back(CreateWeakPtr<Node>(&scroller));
+    }
+  }
+
   void ChangedArea::AddLayer(Node &owner) noexcept
   {
     if (!_isAll)

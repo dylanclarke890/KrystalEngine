@@ -38,6 +38,13 @@ namespace krys::web
       bool HasCanvas {false};
       /// @brief Whether it's in the page that a layer scrolls, or that itself.
       bool IsInPage {false};
+      /// @brief Whether it's what's in a scroll container that a layer scrolls, or in that.
+      bool IsScroller {false};
+      bool IsInScroller {false};
+      SizeF ScrolledBy;
+      /// @brief Whether it's a scroll container's scrollbars, and where that's border box is.
+      bool IsScrollbars {false};
+      LayoutRect ScrollerBox;
       /// @brief The node of the innermost box that's to have its own that it's in, or whose it is, if any.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
@@ -63,6 +70,7 @@ namespace krys::web
       TransformationMatrix ToView;
       bool IsFlat {true};
       bool IsInPage {false};
+      bool IsInScroller {false};
       Node *Owner {nullptr};
       bool HasOwner {false};
     };
@@ -128,6 +136,13 @@ namespace krys::web
 
     /// @brief Moves the layer that scrolls the page to where it was just recorded to be.
     void MovePage() noexcept;
+
+    /// @brief Moves @p layer, and what's in it, by @p distance in the space of the layer it's in.
+    static void MoveLayer(PieceLayer &layer, const SizeF &distance) noexcept;
+
+    /// @brief Moves the layers that scroll what's in @p scrollers to where that's scrolled to.
+    /// @return Whether there are layers for them all.
+    KRYS_NODISCARD bool MoveScrollers(const List<WeakPtr<Node>> &scrollers) noexcept;
 
     /// @brief Gives each of @p pieces, which are in @p container, its layer: the one of @p layers it had, if
     /// it has the same box, or is as many pieces that are no box's up.

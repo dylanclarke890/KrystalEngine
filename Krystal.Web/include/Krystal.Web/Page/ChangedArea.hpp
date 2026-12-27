@@ -31,6 +31,7 @@ namespace krys::web
     krys::Region _scrollbars;
     List<Part> _parts;
     List<WeakPtr<Node>> _changedLayers;
+    List<WeakPtr<Node>> _scrolled;
 
   public:
     /// @brief That of a view that shows what it did.
@@ -85,6 +86,7 @@ namespace krys::web
       _scrollbars = {};
       _parts.clear();
       _changedLayers.clear();
+      _scrolled.clear();
     }
 
     void Add(const RectI &rect) noexcept
@@ -105,6 +107,15 @@ namespace krys::web
         _scrollbars.Unite(krys::Region(rect));
       }
     }
+
+    /// @brief The elements whose content has only been scrolled, which layers may do.
+    KRYS_NODISCARD const List<WeakPtr<Node>> &Scrolled() const noexcept
+    {
+      return _scrolled;
+    }
+
+    /// @brief Adds that what's in @p scroller has only been scrolled, and so its scrollbars have changed.
+    void AddScrolled(Node &scroller) noexcept;
 
     /// @brief Adds @p rect, where only what's in the layer of @p owner 's box has changed, if that has one of
     /// its own, or if it's null what's in none.

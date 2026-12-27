@@ -24,6 +24,7 @@
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
@@ -208,7 +209,10 @@ namespace krys::web::painting
       {
         continue;
       }
-      PaintFlowOutlines(context, child, borderBox.Location(), scope, deviceScaleFactor);
+      if (!ScrollsOnLayer(context, child, scope))
+      {
+        PaintFlowOutlines(context, child, borderBox.Location(), scope, deviceScaleFactor);
+      }
       PaintBoxOutline(context, child, borderBox, scope, deviceScaleFactor);
     }
   }

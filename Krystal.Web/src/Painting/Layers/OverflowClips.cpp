@@ -217,6 +217,11 @@ namespace krys::web::painting
                          const layout::BoxFragment &fragment, LayoutPoint &offset,
                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
+    if (scope.ScrolledByLayer == &fragment)
+    {
+      // That clips it too.
+      return;
+    }
     auto controlClip = FragmentControlClip(fragment, offset, scope);
     if (controlClip)
     {

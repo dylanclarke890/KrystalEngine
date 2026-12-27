@@ -13,6 +13,7 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
@@ -59,6 +60,17 @@ namespace krys::web
         {
           return piece.Effects && (piece.Box->GeneratingNode() == owner || HasEffects(piece.Children, owner));
         });
+    }
+
+    /// @brief Whether one of @p pieces is what's in the scroll container that @p element makes.
+    KRYS_NODISCARD bool HasScroller(Span<const painting::FragmentPiece> pieces, const Node *element) noexcept
+    {
+      return std::ranges::any_of(pieces,
+                                 [&](const painting::FragmentPiece &piece)
+                                 {
+                                   return (piece.IsScroller && piece.Box->GeneratingNode() == element)
+                                          || HasScroller(piece.Children, element);
+                                 });
     }
 
     /// @brief The piece in @p pieces whose layer in @p layers, which are those they were given, is @p layer.
@@ -130,14 +142,49 @@ namespace krys::web
     }
     const auto from = page->ToContainer->ToAffineTransform();
     const auto to = piece->Effects->ToContainer.ToAffineTransform();
-    const auto moved =
-      TransformationMatrix(AffineTransform().Translate(to.E() - from.E(), to.F() - from.F()));
-    auto position = page->Layer->Position();
-    position.Move(static_cast<float>(to.E() - from.E()), static_cast<float>(to.F() - from.F()));
-    page->Layer->SetPosition(position);
-    page->ToContainer = piece->Effects->ToContainer;
-    page->ToView = moved * page->ToView;
-    VisitLayers(page->Children, [&](PieceLayer &layer) { layer.ToView = moved * layer.ToView; });
+    MoveLayer(*page, SizeF(static_cast<float>(to.E() - from.E()), static_cast<float>(to.F() - from.F())));
+  }
+
+  void FragmentLayers::MoveLayer(PieceLayer &layer, const SizeF &distance) noexcept
+  {
+    const auto moved = TransformationMatrix(AffineTransform().Translate(
+      static_cast<double>(distance.Width()), static_cast<double>(distance.Height())));
+    auto position = layer.Layer->Position();
+    position.Move(distance.Width(), distance.Height());
+    layer.Layer->SetPosition(position);
+    // It's only moved in that, so the order doesn't matter.
+    layer.ToContainer = moved * *layer.ToContainer;
+    const auto toView = layer.ToView * moved;
+    if (const auto fromView = layer.ToView.Inverse())
+    {
+      const auto movedInView = toView * *fromView;
+      VisitLayers(layer.Children, [&](PieceLayer &child) { child.ToView = movedInView * child.ToView; });
+    }
+    layer.ToView = toView;
+  }
+
+  bool FragmentLayers::MoveScrollers(const List<WeakPtr<Node>> &scrollers) noexcept
+  {
+    size_t moved = 0;
+    VisitLayers(_layers,
+                [&](PieceLayer &layer)
+                {
+                  const auto *node = layer.Box.get();
+                  if (!layer.IsScroller
+                      || std::ranges::none_of(scrollers, [&](const WeakPtr<Node> &scroller)
+                                              { return scroller.get() == node; }))
+                  {
+                    return;
+                  }
+                  if (const auto scrolled = _view.LayeredScrollOffset(*node))
+                  {
+                    const auto scrolledBy = painting::LayerScrollOffset(*scrolled, DeviceScaleFactor());
+                    MoveLayer(layer, layer.ScrolledBy - scrolledBy);
+                    layer.ScrolledBy = scrolledBy;
+                    ++moved;
+                  }
+                });
+    return moved == scrollers.size();
   }
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
@@ -244,6 +291,8 @@ namespace krys::web
                                            [&](const PieceLayer &layer)
                                            {
                                              return layer.Layer && layer.HasBox == (piece.Box != nullptr)
+                                                    && layer.IsScroller == piece.IsScroller
+                                                    && layer.IsScrollbars == piece.IsScrollbars
                                                     && layer.HasCanvas == (piece.Canvas != nullptr)
                                                     && (!piece.Box || (node && layer.Box.get() == node));
                                            });
@@ -272,6 +321,11 @@ namespace krys::web
       layer.HasOwner = isOwners || container.HasOwner;
       layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
       layer.IsInPage = container.IsInPage || piece.IsPage;
+      layer.IsScroller = piece.IsScroller;
+      layer.ScrolledBy = piece.ScrolledBy;
+      layer.IsScrollbars = piece.IsScrollbars;
+      layer.ScrollerBox = piece.ScrollerBox;
+      layer.IsInScroller = container.IsInScroller || piece.IsScroller;
 
       const auto *effects = piece.Effects ? &*piece.Effects : nullptr;
       if (piece.IsPage && !effects->Clips.empty())
@@ -358,6 +412,7 @@ namespace krys::web
                      .ToView = effects && effects->Preserves3D ? layer.ToView : layer.ToView.To2dTransform(),
                      .IsFlat = layer.IsFlat,
                      .IsInPage = layer.IsInPage,
+                     .IsInScroller = layer.IsInScroller,
                      .Owner = owner,
                      .HasOwner = layer.HasOwner}));
       children.push_back(
@@ -419,19 +474,29 @@ namespace krys::web
                 { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
     const auto onlyScrolls = !isAll && hasPageMoved && !_paintsBackdrops
                              && changed.ChangedLayers().size() == 1 && changed.Anywhere().IsEmpty()
-                             && changed.Parts().empty();
-    if (onlyScrolls)
+                             && changed.Parts().empty() && changed.Scrolled().empty();
+    const auto onlyScrollersMove = !isAll && !_paintsBackdrops && !changed.Scrolled().empty()
+                                   && changed.ChangedLayers().empty() && changed.Region().IsEmpty()
+                                   && MoveScrollers(changed.Scrolled());
+    if (onlyScrollersMove)
+    {
+      // There's nothing else to do.
+    }
+    else if (onlyScrolls)
     {
       Record(changedRect, true);
       MovePage();
     }
-    else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty())
+    else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty()
+             || !changed.Scrolled().empty())
     {
       Record(isAll ? null : Maybe<RectF>(changedRect));
       // A layer that isn't painted by itself has what's changed about it in it.
       if (!isAll
-          && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
-                                 { return !HasEffects(_recording->Pieces, owner.get()); }))
+          && (std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
+                                  { return !HasEffects(_recording->Pieces, owner.get()); })
+              || std::ranges::any_of(changed.Scrolled(), [&](const WeakPtr<Node> &scroller)
+                                     { return !HasScroller(_recording->Pieces, scroller.get()); })))
       {
         isAll = true;
         Record(null);
@@ -492,6 +557,13 @@ namespace krys::web
                     }
                   };
                   repaint(changed.Anywhere());
+                  if (piece.IsScrollbars
+                      && std::ranges::any_of(changed.Scrolled(), [&](const WeakPtr<Node> &scroller)
+                                             { return scroller.get() == piece.Box.get(); }))
+                  {
+                    piece.Layer->SetNeedsDisplay();
+                    return;
+                  }
                   isOverPage = isOverPage || piece.IsInPage;
                   if (!_pageInView || (isOverPage && !piece.IsInPage))
                   {
@@ -545,6 +617,15 @@ namespace krys::web
     {
       return;
     }
+    if (const auto *scroller = painted->IsScrollbars ? painted->Box.get() : nullptr)
+    {
+      // Which needs nothing else to be found.
+      GraphicsContextStateSaver scrollbarStateSaver(context);
+      context.Clip(clip);
+      context.Translate(-static_cast<float>(painted->Rect.X()), -static_cast<float>(painted->Rect.Y()));
+      _view.PaintLayeredScrollbars(context, *scroller, painted->ScrollerBox);
+      return;
+    }
     auto inView = clip;
     inView.MoveBy(PointF(painted->Rect.Location()));
     inView = painted->ToView.MapRect(inView);
@@ -559,7 +640,7 @@ namespace krys::web
         return false;
       }
       // One in perspective is recorded whole.
-      if (!painted->IsFlat || (!recording->Rect && !painted->IsInPage))
+      if (!painted->IsFlat || (!recording->Rect && !painted->IsInPage && !painted->IsInScroller))
       {
         return true;
       }
@@ -586,12 +667,14 @@ namespace krys::web
     {
       // It's shown more than has changed. In the page, what's beside that is likely to be next.
       auto rect = Maybe<RectF> {};
-      if (painted->IsInPage)
+      if (painted->IsInPage || painted->IsInScroller)
       {
-        rect = painting::FragmentPieceRecorder::AroundView(frame);
-        rect->SetY(inView.Y());
-        rect->SetHeight(inView.Height());
-        rect->Unite(inView);
+        rect = inView;
+        if (!painted->IsInScroller)
+        {
+          const auto aroundView = painting::FragmentPieceRecorder::AroundView(frame);
+          rect->Unite(RectF(aroundView.X(), inView.Y(), aroundView.Width(), inView.Height()));
+        }
       }
       Record(rect);
     }

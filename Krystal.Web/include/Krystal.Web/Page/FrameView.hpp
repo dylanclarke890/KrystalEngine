@@ -756,6 +756,13 @@ namespace krys::web
     /// @return The root one, in the view's coordinates, or null if the host has no layers.
     KRYS_NODISCARD GraphicsLayer *UpdateFragmentLayers() noexcept;
 
+    /// @brief How far a layer scrolls what @p scroller has in it, or null if none does.
+    KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller) const noexcept;
+
+    /// @brief Paints only the scrollbars of @p scroller, for a layer, with its border box at @p borderBox.
+    void PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
+                                const LayoutRect &borderBox) const noexcept;
+
     /// @brief Shows what's been drawn on @p canvas, if one of those layers shows its pixels.
     /// @return Whether one does, so that nothing's to be painted for it.
     KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;

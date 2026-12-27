@@ -1360,6 +1360,161 @@ namespace krys::boo::tests
     check("something to scroll again");
   }
 
+  TEST_CASE("View: scrolling a box that nothing overlaps moves its layer", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    // The scroller is in what's between, or is given what's before it as its style.
+    const auto [name, isLayered, style, before, after] =
+      GENERATE(values<std::tuple<std::string, bool, utf8_string, utf8_string, utf8_string>>({
+        {"in the flow", true, u8"", u8"<p>before it</p>", u8"<p>after it</p>"},
+        {"rounded", true, u8"border-radius: 12px; border: 3px solid", u8"", u8""},
+        {"floated", true, u8"float: left", u8"<p>before it</p>", u8"<p>beside it</p>"},
+        {"a flex item", true, u8"flex: none", u8"<div style='display: flex'><p>first</p>",
+         u8"<p>last</p></div>"},
+        {"in a flex item", true, u8"", u8"<div style='display: flex'><p>first</p><div>", u8"</div></div>"},
+        {"positioned", true, u8"position: absolute; left: 41px; top: 31px; z-index: 1",
+         u8"<p>under it, with a line that goes on to the end</p>", u8"<p>more under it</p>"},
+        {"with a layer", true, u8"will-change: transform; transform: translate(4px, 6px)", u8"<p>before</p>",
+         u8""},
+        {"beside a layer", true, u8"",
+         u8"<div style='width: 40px; height: 20px; background: red; will-change: transform'></div>",
+         u8"<p>after</p>"},
+        {"under a layer", true, u8"", u8"",
+         u8"<div style='position: relative; top: -30px; left: 20px; width: 50px; height: 40px; background: "
+         u8"rgb(0 128 0 / .5)'></div>"},
+        {"on a page that scrolls", true, u8"", u8"<p>before</p>", u8"<p style='height: 600px'>after</p>"},
+        {"in one", true, u8"",
+         u8"<div id=outer style='width: 200px; height: 130px; overflow: auto'><p>before</p>",
+         u8"<p style='height: 200px'>after</p></div>"},
+        {"right to left", true, u8"direction: rtl", u8"<p>before</p>", u8"<p>after</p>"},
+        {"at a fraction", true, u8"margin: 3.3px 5.7px", u8"<p>before</p>", u8"<p>after</p>"},
+        {"overlapped by a box", false, u8"", u8"",
+         u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
+        {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},
+        {"overlapped by a float", false, u8"", u8"",
+         u8"<div style='float: left; margin-top: -20px; width: 60px; height: 30px; background: pink'></div>"},
+        {"in what clips", false, u8"", u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
+         u8"</div>"},
+        {"faded", false, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
+      }));
+    // The larger one is a pixel's matter, not one of what's where.
+    const auto scale = name == "rounded" || name == "in one" || name == "at a fraction" ? 1.5f : 1.f;
+    INFO(name << " at " << scale);
+    RepaintFixture fixture(static_cast<uint32>(300 * scale), static_cast<uint32>(200 * scale));
+    View view({static_cast<int32>(300 * scale), static_cast<int32>(200 * scale)});
+    view.SetDeviceScaleFactor(scale);
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page =
+      u8"<!DOCTYPE html><style>body { margin: 6px; font: 16px/20px 'Liberation Sans' } p { margin: 0 } #s { "
+      u8"width: 160px; height: 90px; background: linear-gradient(gold, tan); overflow: auto; "
+      + style
+      + u8" } i { float: right; width: 20px; height: 15px; background: teal } #wide { width: 260px }</style>"
+      + before + u8"<div id=s><p id=wide>";
+    for (auto line = 0; line < 16; ++line)
+    {
+      page += u8"<i></i><b id=l" + utf8_string(1, static_cast<char8_t>(u8'a' + line % 26))
+              + (line < 26 ? u8"" : u8"x") + u8" style='display: block'>A line in it, that's long</b>";
+    }
+    view.LoadHTML(page + u8"</p></div>" + after);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto check = [&](const std::string &step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      const auto whole = fixture.PaintedWithoutLayers(view);
+      const auto comparison = CompareImages(kept, whole, 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      if (comparison.PixelsOver)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("box-scroll." + name + ".png"), kept);
+        (void)SavePng(GoldenOutputDirectory() / ("box-scroll." + name + ".whole.png"), whole);
+      }
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    const auto set = [&](utf8_stringview id, const char8_t *value)
+    {
+      document.GetElementById(id)->SetAttribute(u8"style", value);
+    };
+    const auto scroller = document.GetElementById(u8"s");
+    const auto across = name == "right to left" ? -20 : 20;
+    check("first");
+    for (const auto y : {8, 60, 200, 100'000, 0, 40})
+    {
+      scroller->ScrollTo(y % 40 ? across : 0, y);
+      // Between the device's pixels it's rounded, which isn't what's painted without layers.
+      scroller->ScrollTo(scroller->ScrollLeft(), static_cast<int32>(scroller->ScrollTop()) / 2 * 2);
+      check("scrolled to " + std::to_string(y));
+    }
+    set(u8"lc", u8"display: block; color: red");
+    check("a colour");
+    set(u8"lc", u8"display: block; color: red; height: 44px");
+    check("a height");
+    // Out of its view, and scrolled to.
+    set(u8"lm", u8"display: block; background: lime");
+    check("something further down");
+    scroller->ScrollTo(0, 220);
+    check("scrolled to that");
+    // Both in a frame, with what's asked for in between.
+    set(u8"ll", u8"display: block; background: pink");
+    scroller->ScrollTo(0, 200);
+    (void)document.GetElementById(u8"ll")->GetBoundingClientRect();
+    set(u8"ll", u8"display: block; background: aqua");
+    (void)document.GetElementById(u8"ll")->GetBoundingClientRect();
+    scroller->ScrollTo(0, 240);
+    check("scrolled, changed and scrolled");
+    if (name == "on a page that scrolls")
+    {
+      document.View()->SetScrollPosition({0, 40});
+      check("the page scrolled");
+      document.View()->SetScrollPosition({0, 60});
+      scroller->ScrollTo(0, 120);
+      check("both scrolled");
+    }
+    if (name == "in one")
+    {
+      const auto outer = document.GetElementById(u8"outer");
+      outer->ScrollTo(0, 30);
+      check("the outer one scrolled");
+      outer->ScrollTo(0, 40);
+      scroller->ScrollTo(0, 120);
+      check("both scrolled");
+    }
+
+    // Scrolling by a little is all that changes.
+    scroller->ScrollTo(0, 80);
+    check("to 80");
+    (void)document.View()->TakeChangedArea();
+    scroller->ScrollTo(0, 88);
+    view.UpdateRendering();
+    CHECK(document.View()->TakeChangedArea().Scrolled().size() == (isLayered ? 1u : 0u));
+    document.View()->RepaintEntireView();
+    check("to 88");
+
+    // It gets something over it, and then it's gone.
+    scroller->SetAttribute(u8"style", u8"margin-bottom: -12px");
+    check("overlapped");
+    scroller->ScrollTo(0, 100);
+    check("scrolled under that");
+    scroller->SetAttribute(u8"style", u8"");
+    check("not overlapped");
+    scroller->ScrollTo(0, 60);
+    check("scrolled again");
+    // And something positioned in it, and nothing to scroll.
+    set(u8"ld", u8"display: block; position: relative; background: gold");
+    check("a layer in it");
+    scroller->ScrollTo(0, 70);
+    check("scrolled with that");
+    set(u8"wide", u8"display: none");
+    check("nothing to scroll");
+  }
+
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
             "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
   {
