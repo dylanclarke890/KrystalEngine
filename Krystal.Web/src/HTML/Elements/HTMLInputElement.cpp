@@ -14,6 +14,7 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -2205,6 +2206,8 @@ namespace krys::web
         UpdatePlaceholderVisibility();
         InvalidateStyleForSubtree();
         SetFormControlValueMatchesRenderer(false);
+        // A button's box has the text.
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
       }
       UpdateValidity();
       if (SelfOrPrecedingNodesAffectDirAuto())

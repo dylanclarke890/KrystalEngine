@@ -779,8 +779,8 @@ namespace krys::boo
     /// @brief Has the animations that run on layers update the page's style, for painting without those.
     void InvalidateLayerAnimations() noexcept;
 
-    /// @brief Paints the page from its box layout, laying it out again if it @p isStale.
-    void PaintFragments(gfx::Renderer2D &renderer, bool isStale) noexcept;
+    /// @brief Paints the page from its box layout, which Krystal.Web brings up to date with what changed.
+    void PaintFragments(gfx::Renderer2D &renderer) noexcept;
 
     /// @brief Replays @p displayList, which covers @p size, into @p renderer.
     void Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer, const SizeF &size) noexcept;

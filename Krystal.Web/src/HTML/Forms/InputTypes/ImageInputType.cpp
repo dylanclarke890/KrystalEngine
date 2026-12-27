@@ -2,6 +2,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -220,6 +221,11 @@ namespace krys::web::html
   void ImageInputType::AttributeChanged(const DOMStringAtom &localName) noexcept
   {
     krys_debug_assert(Element());
+    if (localName == u8"alt" || localName == u8"title" || localName == u8"value")
+    {
+      // Its box has the text, for while there's no image.
+      Element()->ReportLayoutChange(dom::LayoutMark::NeedsBoxes);
+    }
     if (localName == u8"alt")
     {
       if (auto *renderer = DynamicDowncast<RenderImage>(Element()->Renderer()))

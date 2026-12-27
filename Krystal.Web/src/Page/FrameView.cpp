@@ -1025,7 +1025,9 @@ namespace krys::web
   void FrameView::UpdateFragments(Document &document) noexcept
   {
     SetForScope isBuildingFragments(_isBuildingFragments, true);
-    if (_fragments && _fragmentsNeedStyles)
+    // What's marked may have changed neither styles nor the render tree's layout.
+    if (_fragments
+        && (_fragmentsNeedStyles || (!document.LayoutMarks().empty() && !document.NeedsStyleRecalc())))
     {
       _fragmentsNeedStyles = false;
       if (_fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor())

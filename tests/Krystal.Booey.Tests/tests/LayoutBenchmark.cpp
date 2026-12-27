@@ -1,4 +1,5 @@
 ﻿#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Booey/View.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
@@ -377,6 +378,67 @@ namespace krys::boo::tests
   TEST_CASE("Benchmark: a table row's height, over and over to profile", "[UI][.layout-table-height]")
   {
     ChangeHeights("table", 350);
+  }
+
+  namespace
+  {
+    /// @brief Reports how long the page @p body takes to paint a frame, layout and all, from its layers and
+    /// from its box layout, after its element with the id `changed` changes, it's scrolled, or nothing does.
+    void ReportFrameCosts(const std::string &name, const utf8_string &body)
+    {
+      static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+      (void)fonts;
+      RepaintFixture fixture(1'280u, 800u);
+      View view({1'280, 800});
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+      WaitForCommit(view);
+      WaitForLoad(view);
+      auto changed = view.Document().GetElementById(u8"changed");
+      REQUIRE(changed);
+      auto report = name + ":";
+      for (auto usesBoxLayout : {false, true})
+      {
+        view.SetUsesBoxLayout(usesBoxLayout);
+        (void)fixture.FrameCost(view);
+        const auto median = [&](const auto &change)
+        {
+          std::vector<double> costs;
+          for (auto pass = 0; pass < 10; ++pass)
+          {
+            change(pass);
+            const auto cost = fixture.FrameCost(view);
+            if (pass)
+            {
+              costs.push_back(cost);
+            }
+          }
+          std::ranges::sort(costs);
+          return costs[costs.size() / 2];
+        };
+        const auto nothing = median([](int32) {});
+        const auto scroll =
+          median([&](int32 pass) { view.Document().View()->SetScrollPosition({0, pass % 2 ? 40 : 80}); });
+        const auto colour =
+          median([&](int32 pass)
+                 { (void)changed->SetAttribute(u8"style", pass % 2 ? u8"color:red" : u8"color:blue"); });
+        const auto height = median(
+          [&](int32 pass)
+          {
+            (void)changed->SetAttribute(u8"style",
+                                        pass % 2 ? u8"padding-bottom:5px" : u8"padding-bottom:9px");
+          });
+        report += std::format("\n  {}: nothing {:.2f}, scroll {:.2f}, colour {:.2f}, height {:.2f}",
+                              usesBoxLayout ? "box layout" : "layers", nothing, scroll, colour, height);
+      }
+      view.SetUsesBoxLayout(false);
+      WARN(report);
+    }
+  }
+
+  TEST_CASE("Benchmark: what painting a frame costs", "[UI][GPU][.layout-frames]")
+  {
+    ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)
+                         { ReportFrameCosts(name, body); });
   }
 
   TEST_CASE("Benchmark: what a change to a box layout costs", "[UI][.layout-breakdown]")

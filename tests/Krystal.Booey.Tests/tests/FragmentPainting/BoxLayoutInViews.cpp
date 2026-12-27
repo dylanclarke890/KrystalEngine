@@ -132,6 +132,119 @@ namespace krys::boo::tests
     CHECK(std::ranges::all_of(image.Pixels, [](const auto &pixel) { return pixel[3] == 255u; }));
   }
 
+  TEST_CASE("View: a box layout that's kept from frame to frame paints what changed", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 300u);
+    View view({300, 300});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 4px; font: 14px/18px "Liberation Sans" } p { margin: 2px } .on { background: gold; letter-spacing: 2px } #scroller { height: 30px; overflow: auto } @media (max-width: 250px) { p { color: green } }</style><p id=text>Some text</p><div id=box style="width: 50px; height: 10px; background: teal"></div><p id=edit contenteditable>edited</p><input id=field value=text size=6> <input id=check type=checkbox> <input id=range type=range style="width: 60px"> <select id=select><option>One<option>Two</select><progress id=progress max=10 value=2 style="width: 60px"></progress><textarea id=area rows=2 cols=8>area</textarea><details id=details><summary>More</summary>inside</details><div id=scroller>one<br>two<br>three<br>four</div><svg width=60 height=20><rect id=rect width=20 height=20 fill=red></rect><text id=label x=22 y=14>svg</text></svg><ol id=list><li>first<li id=item>second</ol><svg id=view width=60 style="background: pink" viewBox="0 0 60 20"><circle cx=10 cy=10 r=8></circle></svg><canvas id=canvas width=20 height=10 style="background: teal"></canvas><img id=image alt="An image"><table><colgroup><col id=column></colgroup><tr><td style="background: gold">a<td>b</table><p><img id=titled title="A title"> <input id=picture type=image alt="Go"> <input id=named type=image value="Named"> <input id=reset type=reset value="Reset"> <input id=placeholder size=6 placeholder="hint"></p><table><tr><td id=cell style="background: gold">a<td>b<tr><td>c<td>d</table><select id=options size=2><optgroup id=group label="Group"><option id=option>One</select><math><mtable><mtr><mtd id=math style="background: gold"><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></math><div style="height: 300px"></div>)html");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    auto element = [&](const char8_t *id) -> web::Element &
+    {
+      return *document.GetElementById(utf8_string(id));
+    };
+    auto last = fixture.Painted(view);
+    auto check = [&](const std::string &step, bool shows = true)
+    {
+      view.UpdateRendering();
+      auto kept = fixture.Painted(view);
+      document.View()->DropFragments();
+      view.UpdateRendering();
+      auto fresh = fixture.Painted(view);
+      auto comparison = CompareImages(kept, fresh, 0u);
+      INFO(step << ": " << comparison.PixelsOver << " pixels differ");
+      if (comparison.PixelsOver)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("kept-layout." + step + ".kept.png"), kept);
+        (void)SavePng(GoldenOutputDirectory() / ("kept-layout." + step + ".fresh.png"), fresh);
+      }
+      CHECK(comparison.PixelsOver == 0u);
+      // It's a change that shows, or this checks nothing.
+      CHECK((CompareImages(fresh, last, 0u).PixelsOver > 0u) == shows);
+      last = fresh;
+    };
+    check("nothing", false);
+    auto set = [&](const char8_t *id, const char8_t *name, const char8_t *value, const std::string &step)
+    {
+      (void)element(id).SetAttribute(name, value);
+      check(step);
+    };
+    set(u8"box", u8"style", u8"width: 90px; height: 10px; background: red", "colour");
+    set(u8"box", u8"style", u8"width: 90px; height: 16px; background: red", "height");
+    set(u8"text", u8"class", u8"on", "class");
+    (void)element(u8"text").TextContent(u8"Other text");
+    check("text");
+    set(u8"rect", u8"fill", u8"blue", "svg-colour");
+    set(u8"rect", u8"width", u8"12", "svg-size");
+    (void)element(u8"label").TextContent(u8"SVG");
+    check("svg-text");
+    set(u8"progress", u8"value", u8"7", "progress");
+    set(u8"details", u8"open", u8"", "details");
+    set(u8"list", u8"start", u8"5", "list-numbers");
+    set(u8"list", u8"reversed", u8"", "list-reversed");
+    set(u8"item", u8"value", u8"30", "item-number");
+    (void)Downcast<web::HTMLInputElement>(element(u8"field")).SetValue(u8"typed");
+    check("field");
+    (void)Downcast<web::HTMLInputElement>(element(u8"range")).SetValue(u8"90");
+    check("range");
+    const auto box = element(u8"check").GetBoundingClientRect();
+    const PointI inside(static_cast<int32>(box->X()) + 4, static_cast<int32>(box->Y()) + 4);
+    view.MousePressed(inside, pal::MouseButton::Left);
+    view.MouseReleased(inside, pal::MouseButton::Left);
+    check("checkbox");
+    element(u8"scroller").ScrollTo(0, 25);
+    check("scroller");
+    auto &edited = Downcast<web::HTMLElement>(element(u8"edit"));
+    edited.Focus();
+    document.Selection().SelectAll();
+    check("selection");
+    CHECK(view.InsertText(u8"new"));
+    check("typing");
+    document.View()->SetScrollPosition({0, 200});
+    check("scrolled");
+    set(u8"view", u8"viewBox", u8"0 0 60 40", "svg-ratio");
+    set(u8"canvas", u8"width", u8"40", "canvas-size");
+    set(u8"image", u8"alt", u8"Other", "alternative-text");
+    set(u8"column", u8"width", u8"50", "column-width");
+    document.View()->SetScrollPosition({0, 330});
+    check("scrolled-further");
+    set(u8"titled", u8"title", u8"Another", "title");
+    set(u8"picture", u8"alt", u8"Went", "button-alternative-text");
+    set(u8"named", u8"value", u8"Renamed", "button-named");
+    set(u8"reset", u8"value", u8"Clear it", "button-value");
+    set(u8"placeholder", u8"placeholder", u8"other", "placeholder");
+    set(u8"placeholder", u8"size", u8"12", "field-size");
+    set(u8"cell", u8"colspan", u8"2", "colspan");
+    set(u8"cell", u8"rowspan", u8"2", "rowspan");
+    set(u8"group", u8"label", u8"Longer group", "group-label");
+    set(u8"option", u8"label", u8"Labelled", "option-label");
+    set(u8"math", u8"columnspan", u8"2", "math-columnspan");
+    document.View()->SetScrollPosition({0, 200});
+    check("scrolled-back");
+    auto style = document.CreateElement(u8"style");
+    REQUIRE_FALSE(style.HasException());
+    auto rules = style.ReleaseValue();
+    rules->TextContent(u8"td { padding: 6px } li { list-style: upper-roman }");
+    (void)element(u8"text").AppendChild(*rules);
+    check("rules");
+    document.Frame()->SetPageScaleFactor(1.5f, PointI(0, 200));
+    check("page-scale");
+    document.Frame()->SetPageScaleFactor(1.f, PointI(0, 200));
+    check("page-scale-back");
+    view.Resize({240, 300});
+    check("resized");
+    element(u8"item").Remove();
+    check("removed");
+    view.SetDeviceScaleFactor(1.5f);
+    check("device-scale");
+  }
+
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
             "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
   {

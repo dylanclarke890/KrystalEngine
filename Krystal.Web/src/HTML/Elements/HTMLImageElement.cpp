@@ -8,6 +8,7 @@
 #include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
@@ -843,6 +844,11 @@ namespace krys::web
       return;
     }
 
+    if (localName == u8"alt" || localName == u8"title")
+    {
+      // Its box has the text, for while there's no image.
+      ReportLayoutChange(dom::LayoutMark::NeedsBoxes);
+    }
     if (localName == u8"alt")
     {
       if (auto *renderImage = DynamicDowncast<RenderImage>(Renderer()))

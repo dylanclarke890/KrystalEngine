@@ -9,6 +9,7 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include <chrono>
 #include <string>
 
 namespace krys::boo::tests
@@ -61,6 +62,23 @@ namespace krys::boo::tests
     KRYS_NODISCARD GoldenImage Painted(View &view)
     {
       return Draw([&] { view.Paint(*_renderer); });
+    }
+
+    /// @brief How many milliseconds a frame takes as a host makes one, updating the page and then painting
+    /// it, without the GPU's work.
+    KRYS_NODISCARD double FrameCost(View &view)
+    {
+      using namespace std::chrono;
+      auto cost = 0.0;
+      (void)Draw(
+        [&]
+        {
+          const auto start = steady_clock::now();
+          view.UpdateRendering();
+          view.Paint(*_renderer);
+          cost = duration<double, std::milli>(steady_clock::now() - start).count();
+        });
+      return cost;
     }
 
     /// @brief The page composited where the host draws it: `offset` into the target.

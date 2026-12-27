@@ -1013,8 +1013,7 @@ namespace krys::boo
     }
 
     auto usesBoxLayout = Document().GetSettings().UsesBoxLayout;
-    auto isStale = NeedsPaint();
-    if (usesBoxLayout && isStale)
+    if (usesBoxLayout && NeedsPaint())
     {
       InvalidateLayerAnimations();
     }
@@ -1039,7 +1038,7 @@ namespace krys::boo
 
     if (usesBoxLayout)
     {
-      PaintFragments(renderer, isStale);
+      PaintFragments(renderer);
       _needsPaint = root->HasPlayingAnimations();
       PaintOverlay(renderer);
       PaintDragImage(renderer);
@@ -1167,20 +1166,15 @@ namespace krys::boo
     }
   }
 
-  void View::PaintFragments(gfx::Renderer2D &renderer, bool isStale) noexcept
+  void View::PaintFragments(gfx::Renderer2D &renderer) noexcept
   {
     const auto size = ViewportSize();
-    auto &view = *_frame->View();
-    if (isStale)
-    {
-      view.DropFragments();
-    }
     // Scaled as it's recorded, so that what's drawn in buffers is at the device's scale.
     auto scale = DeviceScaleFactor();
     auto deviceSize = SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())) * scale;
     web::DisplayListRecorder recorder(deviceSize);
     recorder.Scale(scale);
-    view.PaintFragments(recorder, scale);
+    _frame->View()->PaintFragments(recorder, scale);
     Replay(*recorder.TakeDisplayList(), renderer, deviceSize);
   }
 
