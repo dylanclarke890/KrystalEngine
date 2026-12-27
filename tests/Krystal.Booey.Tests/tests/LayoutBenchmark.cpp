@@ -25,6 +25,7 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 namespace krys::boo::tests
@@ -521,7 +522,8 @@ namespace krys::boo::tests
     View view({1'280, 800});
     // A list beside a page's text, by itself or in a panel that clips it.
     const auto isInPanel = GENERATE(false, true);
-    const auto isPositioned = GENERATE(false, true);
+    const auto [kind, style] = GENERATE(values<std::tuple<std::string, utf8_string>>(
+      {{"", u8""}, {", positioned", u8"position: relative"}, {", on a line", u8"display: inline-block"}}));
     const auto lines = [](int32 count)
     {
       return Repeated(count, [](int32, const utf8_string &id)
@@ -531,14 +533,13 @@ namespace krys::boo::tests
       u8"<!DOCTYPE html><style>body { margin: 0; display: flex; font: 16px/1.4 'Liberation Sans' } "
       u8"#list { flex: none; width: 400px; height: 780px; overflow: auto } "
       u8"#panel { flex: none; height: 780px; overflow: hidden; border-radius: 8px }</style>"
-      + utf8_string(isInPanel ? u8"<div id=panel>" : u8"")
-      + utf8_string(isPositioned ? u8"<div id=list style='position: relative'>" : u8"<div id=list>")
+      + utf8_string(isInPanel ? u8"<div id=panel>" : u8"") + u8"<div id=list style='" + style + u8"'>"
       + lines(1'000) + u8"</div>" + (isInPanel ? u8"</div>" : u8"") + u8"<div>" + lines(1'000) + u8"</div>");
     WaitForCommit(view);
     WaitForLoad(view);
     auto list = view.Document().GetElementById(u8"list");
-    auto report = std::string(isInPanel ? "a list of 1000 in a panel" : "a list of 1000 beside text")
-                  + (isPositioned ? ", positioned:" : ":");
+    auto report =
+      std::string(isInPanel ? "a list of 1000 in a panel" : "a list of 1000 beside text") + kind + ":";
     for (auto usesBoxLayout : {false, true})
     {
       view.SetUsesBoxLayout(usesBoxLayout);

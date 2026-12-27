@@ -1503,6 +1503,33 @@ namespace krys::boo::tests
          u8"<style>#lb, #lt { position: sticky; top: 6px; background: pink }</style><div id=outer "
          u8"style='width: 200px; height: 130px; overflow: auto'><p id=lt>before</p>",
          u8"<p style='height: 200px'>after</p></div>"},
+        {"on a line", true, u8"display: inline-block", u8"<p>before</p><span style='background: pink'>on it ",
+         u8" and</span> more that wraps on to another line<p>after</p>"},
+        {"on a line with layers", true, u8"display: inline-block; border: 2px solid",
+         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { position: "
+         u8"sticky; "
+         u8"top: 3px; background: lime }</style>on it ",
+         u8" and more"},
+        {"in a box on a line", true, u8"",
+         u8"on it <div style='display: inline-block; border: 2px solid; padding: 3px'><p>before</p>",
+         u8"<p>after</p></div> and more"},
+        {"on a line in what clips", true, u8"display: inline-block",
+         u8"<div id=clip style='width: 150px; height: 80px; overflow: hidden'>on <br>",
+         u8" and more<p style='height: 60px'>after</p></div>"},
+        {"on a line in a positioned one", false, u8"display: inline-block",
+         u8"<span style='position: relative; left: 5px; background: pink'>on it ", u8" and</span> more"},
+        {"on a line under text", false, u8"display: inline-block", u8"on it ",
+         u8"<span style='margin-left: -50px'>over it</span>"},
+        {"on a line in an outline", false, u8"display: inline-block",
+         u8"<span style='outline: 4px solid red'>on it ", u8" and</span> more"},
+        {"in columns", true, u8"width: auto",
+         u8"<div style='columns: 2; column-gap: 10px; column-rule: 2px solid red'><p style='height: "
+         u8"70px'>before</p>",
+         u8"<p style='height: 40px'>after</p></div>"},
+        {"in columns with layers", true, u8"width: auto; position: relative",
+         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) }</style><div "
+         u8"style='columns: 2; column-gap: 10px'><p style='height: 90px'>before</p>",
+         u8"<p style='height: 40px'>after</p></div>"},
         {"overlapped by a box", false, u8"", u8"",
          u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
         {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},

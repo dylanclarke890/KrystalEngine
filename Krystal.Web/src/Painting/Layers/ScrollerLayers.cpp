@@ -59,8 +59,8 @@ namespace krys::web::painting
       };
       if (!box.ClipsOverflow() || !(scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
           || !IsFragmentVisible(style) || HasClipProperty(box) || box.IsReplacedBox()
-          || !fragment.PaintedBounds || fragment.SVG || fragment.Math || !fragment.ColumnSets.empty()
-          || fragment.LegendGap || fragment.CollapsedBorder
+          || !fragment.IsFirstForBox || !fragment.IsLastForBox || !fragment.PaintedBounds || fragment.SVG
+          || fragment.Math || !fragment.ColumnSets.empty() || fragment.LegendGap || fragment.CollapsedBorder
           || css::HasImageWithAttachment(style.BackgroundLayers(),
                                          css::computed::FillAttachment::LocalBackground)
           || (css::computed::HasOutline(style) && !style.OutlineOffset().IsZero()))
@@ -120,15 +120,12 @@ namespace krys::web::painting
     private:
       void Visit(const layout::BoxFragment &fragment, LayoutPoint offset) noexcept
       {
-        if (!fragment.ColumnSets.empty())
-        {
-          return;
-        }
         for (const auto &child : fragment.Children)
         {
           const auto &box = *child.GeneratingBox;
           const auto isScroller = _scrollers.contains(&box);
-          if ((!isScroller && !_around.contains(&box)) || box.IsRenderedLegend())
+          if ((!isScroller && !_around.contains(&box)) || box.IsRenderedLegend()
+              || (!IsLayerFragment(child) && SkipsFlowChild(fragment, child, nullptr)))
           {
             continue;
           }
@@ -187,7 +184,8 @@ namespace krys::web::painting
         const auto &box = *fragment.GeneratingBox;
         const auto *element = _tree.GeneratingElement(box);
         return element && !Is<HTMLFormControlElement>(*element) && !HasClipProperty(box)
-               && !box.IsReplacedBox() && !fragment.LegendGap && !fragment.SVG && !fragment.Math;
+               && fragment.IsFirstForBox && fragment.IsLastForBox && !box.IsReplacedBox()
+               && !fragment.LegendGap && !fragment.SVG && !fragment.Math;
       }
 
       /// @brief Whether anything in the flow that a scroll container at @p rect is in may be over it, or be
@@ -225,9 +223,10 @@ namespace krys::web::painting
             {
               continue;
             }
-            if (MayPaintIn(fragment, line, step.Offset, rect)
-                || std::ranges::any_of(line.Items, [&](const layout::InlineFragment &item)
-                                       { return item.GeneratingBox.get() == child; }))
+            const auto onLine = std::ranges::find(line.Items, child, [](const layout::InlineFragment &item)
+                                                  { return item.GeneratingBox.get(); });
+            if (onLine == line.Items.end() ? MayPaintIn(fragment, line, step.Offset, rect)
+                                           : MayPaintAfter(line, *onLine, step.Offset, rect))
             {
               return true;
             }

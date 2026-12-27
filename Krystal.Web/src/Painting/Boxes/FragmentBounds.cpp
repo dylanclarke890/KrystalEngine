@@ -41,6 +41,8 @@
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
+#include <utility>
+
 namespace krys::web::painting
 {
   namespace
@@ -569,5 +571,35 @@ namespace krys::web::painting
                  {
                    return MayPaintIn(child, location + ToLayoutSize(child.BorderBoxRect.Location()), rect);
                  }));
+  }
+
+  bool MayPaintAfter(const layout::LineFragment &line, const layout::InlineFragment &item, LayoutPoint offset,
+                     const LayoutRect &rect) noexcept
+  {
+    if (item.IsFullyTruncated || line.EllipsisRect)
+    {
+      return true;
+    }
+    auto isAfter = false;
+    for (const auto &other : line.Items)
+    {
+      const auto &box = *other.GeneratingBox;
+      if (box.IsInlineBox() && css::computed::HasOutline(other.Style()))
+      {
+        // Outlines are over all of it.
+        return true;
+      }
+      if (std::exchange(isAfter, isAfter || &other == &item) && !box.IsAtomicInlineBox())
+      {
+        auto bounds = box.IsInlineBox() ? FragmentDecorationBounds(other.Style(), other.Rect) : other.Rect;
+        bounds.Unite(other.InkOverflow);
+        bounds.MoveBy(offset);
+        if (bounds.Intersects(rect))
+        {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 }

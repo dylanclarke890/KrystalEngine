@@ -62,4 +62,9 @@ namespace krys::web::painting
   /// @brief The same of @p line, whose block container's border box is at @p offset.
   KRYS_NODISCARD bool IsPaintedOutside(const layout::LineFragment &line, LayoutPoint offset,
                                        const LayoutRect &visible) noexcept;
+
+  /// @brief Whether anything on @p line, which is at @p offset, may be painted in @p rect after @p item,
+  /// one that's on it. What's before it is under it.
+  KRYS_NODISCARD bool MayPaintAfter(const layout::LineFragment &line, const layout::InlineFragment &item,
+                                    LayoutPoint offset, const LayoutRect &rect) noexcept;
 }
