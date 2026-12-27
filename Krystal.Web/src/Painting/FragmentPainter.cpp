@@ -25,6 +25,7 @@
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollbarPainting.hpp"
@@ -91,6 +92,7 @@ namespace krys::web::painting
     scope.OuterClips = nullptr;
     // As in the render tree, there are none in SVG content.
     scope.BackdropRoot = nullptr;
+    scope.Pieces = nullptr;
     auto stuck = WithStuckFragments(fragment, scope);
     const auto &root = stuck ? *stuck : *fragment.ForeignContent;
     Maybe<FragmentSelectionStates> selectionStates;
@@ -139,7 +141,7 @@ namespace krys::web::painting
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
-                         FragmentCarets carets) noexcept
+                         FragmentCarets carets, FragmentPieceRecorder *pieces) noexcept
   {
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
@@ -210,7 +212,15 @@ namespace krys::web::painting
         }};
       auto pageScope = scope;
       pageScope.BackdropRoot = &backdropRoot;
+      pageScope.Pieces = pieces;
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
+      if (pieces && pieces->HasOwn()
+          && (root.HasVerticalScrollbar || root.HasHorizontalScrollbar
+              || ScrollbarTheme::Theme().UsesOverlayScrollbars()))
+      {
+        // The scrollbars are over all of it.
+        pieces->EnterShared();
+      }
       auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
       if (ScrollbarTheme::Theme().UsesOverlayScrollbars())
       {

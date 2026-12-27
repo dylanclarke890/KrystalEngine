@@ -246,53 +246,48 @@ namespace krys::web::painting
              : borderBox;
   }
 
-  namespace
+  LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned, const FragmentPaintScope &scope,
+                                      float deviceScaleFactor) noexcept
   {
-    /// @brief A rectangle around what PaintPositionedFragment() paints of @p positioned.
-    KRYS_NODISCARD LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned,
-                                                       const FragmentPaintScope &scope,
-                                                       float deviceScaleFactor) noexcept
+    const auto &fragment = *positioned.Fragment;
+    const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
+    auto borderBox = positioned.BorderBox;
+    auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
+    auto bounds = LayoutRect {};
+    if (box.Style().Filter().IsNone())
     {
-      const auto &fragment = *positioned.Fragment;
-      const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
-      auto borderBox = positioned.BorderBox;
-      auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
-      auto bounds = LayoutRect {};
-      if (box.Style().Filter().IsNone())
-      {
-        bounds = FragmentLayerBounds(positioned, borderBox, scope, deviceScaleFactor);
-      }
-      else
-      {
-        auto reference = FilteredBorderBox(positioned, borderBox);
-        auto fromReference = borderBox;
-        fromReference.MoveBy(-reference.Location());
-        bounds = FragmentLayerBounds(positioned, fromReference, scope, deviceScaleFactor);
-        auto filter = FragmentFilterOf(box, reference, bounds, scope, deviceScaleFactor);
-        bounds.MoveBy(reference.Location());
-        switch (FilterEffectOn(filter.Box))
-        {
-          case layout::FilterEffect::None: break;
-          case layout::FilterEffect::Filters:
-            bounds = EnclosingLayoutRect(filter.Transform.MapRect(FilteredBounds(filter.Box, filter.Bounds)));
-            break;
-          case layout::FilterEffect::Hides: return {};
-        }
-      }
-      if (!positioned.InlineBox && HasClipProperty(box))
-      {
-        bounds.Intersect(FragmentOverflowClipRect(FragmentClipPropertyOf(fragment, borderBox.Location())));
-      }
-      if (transform)
-      {
-        bounds = EnclosingLayoutRect(transform->MapRect(RectF(bounds)));
-      }
-      for (const auto &clip : positioned.Clips)
-      {
-        bounds.Intersect(FragmentOverflowClipRect(clip));
-      }
-      return bounds;
+      bounds = FragmentLayerBounds(positioned, borderBox, scope, deviceScaleFactor);
     }
+    else
+    {
+      auto reference = FilteredBorderBox(positioned, borderBox);
+      auto fromReference = borderBox;
+      fromReference.MoveBy(-reference.Location());
+      bounds = FragmentLayerBounds(positioned, fromReference, scope, deviceScaleFactor);
+      auto filter = FragmentFilterOf(box, reference, bounds, scope, deviceScaleFactor);
+      bounds.MoveBy(reference.Location());
+      switch (FilterEffectOn(filter.Box))
+      {
+        case layout::FilterEffect::None: break;
+        case layout::FilterEffect::Filters:
+          bounds = EnclosingLayoutRect(filter.Transform.MapRect(FilteredBounds(filter.Box, filter.Bounds)));
+          break;
+        case layout::FilterEffect::Hides: return {};
+      }
+    }
+    if (!positioned.InlineBox && HasClipProperty(box))
+    {
+      bounds.Intersect(FragmentOverflowClipRect(FragmentClipPropertyOf(fragment, borderBox.Location())));
+    }
+    if (transform)
+    {
+      bounds = EnclosingLayoutRect(transform->MapRect(RectF(bounds)));
+    }
+    for (const auto &clip : positioned.Clips)
+    {
+      bounds.Intersect(FragmentOverflowClipRect(clip));
+    }
+    return bounds;
   }
 
   LayoutRect FragmentLayerBounds(const PositionedFragment &positioned, const LayoutRect &borderBox,

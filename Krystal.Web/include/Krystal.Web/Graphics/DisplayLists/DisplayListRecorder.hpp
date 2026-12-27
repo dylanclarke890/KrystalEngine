@@ -73,6 +73,12 @@ namespace krys::web
     /// @brief What's been recorded, as a display list, leaving the recorder empty.
     KRYS_NODISCARD Ref<const DisplayList> TakeDisplayList() noexcept;
 
+    /// @brief What's been recorded since the last split, as a display list to draw by itself: it undoes the
+    /// saves that are open, but not what changes the state outside those. What's recorded next has the same
+    /// state, transform and clip, which it starts by setting. No transparency layer may be open.
+    /// @return Null if nothing's been drawn since.
+    KRYS_NODISCARD RefPtr<const DisplayList> SplitDisplayList() noexcept;
+
     /// @brief What's been recorded, leaving the recorder empty.
     KRYS_NODISCARD List<display_list::Item> TakeItems() noexcept;
 

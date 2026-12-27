@@ -4067,6 +4067,7 @@ set(KRYSTAL_WEB_PAINTING_HEADERS
   include/Krystal.Web/Painting/FragmentQueries.hpp
   include/Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp
   include/Krystal.Web/Painting/Layers/FlowPainting.hpp
+  include/Krystal.Web/Painting/Layers/FragmentPieces.hpp
   include/Krystal.Web/Painting/Layers/LayerQueries.hpp
   include/Krystal.Web/Painting/Layers/OverflowClips.hpp
   include/Krystal.Web/Painting/Layers/PositionedFragments.hpp
@@ -4105,6 +4106,7 @@ set(KRYSTAL_WEB_PAINTING_SOURCES
   src/Painting/FormControls/ControlPainting.cpp
   src/Painting/FragmentQueries.cpp
   src/Painting/Layers/FlowPainting.cpp
+  src/Painting/Layers/FragmentPieces.cpp
   src/Painting/Layers/LayerQueries.cpp
   src/Painting/Layers/OverflowClips.cpp
   src/Painting/Layers/PositionedFragments.cpp

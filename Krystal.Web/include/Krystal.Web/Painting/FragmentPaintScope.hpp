@@ -30,6 +30,7 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  class FragmentPieceRecorder;
   struct FragmentSelectionStates;
 
   /// @brief The element whose paint `context-fill` and `context-stroke` are, in what's drawn for it.
@@ -118,6 +119,9 @@ namespace krys::web::painting
 
     /// @brief The carets to paint, if there are any.
     const List<FragmentCaret> *Carets {nullptr};
+
+    /// @brief What cuts it into pieces, unless it's in something drawn as a whole.
+    FragmentPieceRecorder *Pieces {nullptr};
 
     /// @brief The context element of the SVG content that's painted, if it has one.
     Maybe<SVGPaintContext> PaintContext;

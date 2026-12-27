@@ -17,8 +17,10 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
+#include <array>
 #include <filesystem>
 #include <string>
+#include <tuple>
 
 namespace krys::boo::tests
 {
@@ -189,7 +191,10 @@ namespace krys::boo::tests
       if (looksAtAreas)
       {
         area = document.View()->TakeChangedArea();
-        auto &layer = *document.View()->UpdateFragmentLayers();
+        // All of this page is in one.
+        const auto &layers = document.View()->UpdateFragmentLayers()->Children();
+        REQUIRE(layers.size() == 1);
+        auto &layer = *layers.front();
         if (area.IsAll())
         {
           layer.SetNeedsDisplay();
@@ -330,6 +335,125 @@ namespace krys::boo::tests
     check("device-scale");
     INFO(knownAreas << " changes had a known area");
     CHECK((!looksAtAreas || knownAreas >= 20u));
+  }
+
+  TEST_CASE("View: boxes with layers of their own paint as if they had none", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    // How many layers there are: what's under them, theirs, and one for what overlaps those.
+    const auto [name, layerCount, page] = GENERATE(values<std::tuple<std::string, size_t, utf8_string>>({
+      {"one", 2, u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px"></i>)html"},
+      {"under-text", 3,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b>)html"},
+      {"apart", 2,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 200px; top: 120px">apart</b>)html"},
+      {"two", 4,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 30px">between</b><i class=w style="left: 70px; top: 50px; background: teal"></i><b style="left: 190px; top: 10px">apart</b>)html"},
+      {"negative", 3,
+       u8R"html(<i class=w style="left: 20px; top: 0; z-index: -1"></i><p style="background: rgb(0 0 255 / .4)">over it</p>)html"},
+      {"clipped", 3,
+       u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; overflow: hidden; border-radius: 20px; transform: rotate(10deg)"><i class=w style="left: 30px; top: 20px"></i><b style="left: 20px; top: 40px">clipped too</b></div>)html"},
+      {"in-a-group", 1,
+       u8R"html(<div style="opacity: .5"><i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b></div>)html"},
+      // The scrollbar's over it.
+      {"scrolled", 3,
+       u8R"html(<i class=w style="left: 20px; top: 60px"></i><p style="height: 500px">tall</p>)html"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    const auto paint = [&](const char8_t *willChange)
+    {
+      view.LoadHTML(
+        u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } p { margin: 0 } i, b { position: absolute } b { z-index: 1; background: rgb(255 0 0 / .3) } .w { width: 60px; height: 50px; background: orange; z-index: 0; will-change: )html"
+        + utf8_string(willChange) + u8" }</style>" + page);
+      WaitForLoad(view);
+      if (name == "scrolled")
+      {
+        view.Document().View()->SetScrollPosition({0, 30});
+      }
+      view.UpdateRendering();
+      return fixture.Painted(view);
+    };
+    const auto whole = paint(u8"auto");
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == 1);
+    const auto split = paint(u8"transform");
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == layerCount);
+    const auto comparison = CompareImages(split, whole, 1u);
+    INFO(comparison.PixelsOver << " pixels differ");
+    if (comparison.PixelsOver)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("own-layers." + name + ".split.png"), split);
+      (void)SavePng(GoldenOutputDirectory() / ("own-layers." + name + ".whole.png"), whole);
+    }
+    CHECK(comparison.PixelsOver == 0u);
+  }
+
+  TEST_CASE("View: what changes on a page with layers of its boxes' own is painted again", "[UI][GPU]")
+  {
+    // What changes is taken by painting, so it's counted without.
+    const auto countsAreas = GENERATE(true, false);
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } i, b { position: absolute; z-index: 1; background: rgb(255 0 0 / .3) } .w { width: 60px; height: 50px; background: orange; will-change: transform } #in { position: relative; width: 300px; height: 190px; overflow: hidden } #lift { height: 0 }</style>
+<div id=in><p id=flow>the flow, under it all</p><div id=lift></div><div id=inflow class=w style="margin-left: 230px"></div><i id=own class=w style="left: 20px; top: 20px"></i><b id=over style="left: 60px; top: 50px">partly over it</b><b id=apart style="left: 170px; top: 120px">apart from it</b></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto changes = std::to_array<std::tuple<const char *, utf8_string, utf8_string>>({
+      {"its colour", u8"own", u8"left: 20px; top: 20px; background: rgb(0 128 0 / .5)"},
+      {"the flow", u8"flow", u8"color: blue"},
+      {"what's over it", u8"over", u8"left: 60px; top: 50px; color: green"},
+      {"moved over another", u8"own", u8"left: 150px; top: 90px"},
+      {"moved off both", u8"own", u8"left: 230px; top: 10px"},
+      {"moved back", u8"own", u8"left: 20px; top: 20px"},
+      {"another moved over it", u8"apart", u8"left: 30px; top: 30px"},
+      {"another moved off it", u8"apart", u8"left: 170px; top: 120px"},
+      {"without its own", u8"own", u8"left: 20px; top: 20px; will-change: auto"},
+      {"with its own again", u8"own", u8"left: 20px; top: 20px"},
+      {"bigger", u8"own", u8"left: 20px; top: 20px; width: 160px; height: 120px"},
+      {"gone", u8"own", u8"display: none"},
+      {"there again", u8"own", u8"left: 20px; top: 20px"},
+      {"moved by a transform", u8"own", u8"left: 20px; top: 20px; transform: translate(140px, 80px)"},
+      {"moved back by it", u8"own", u8"left: 20px; top: 20px; transform: translate(0, 0)"},
+      {"pushed under another", u8"lift", u8"height: 40px"},
+      {"pushed past it", u8"lift", u8"height: 100px"},
+      {"let back up", u8"lift", u8"height: 0"},
+      {"another with its own", u8"apart", u8"left: 150px; top: 60px; will-change: transform"},
+    });
+    size_t knownAreas = 0;
+    for (const auto &[name, id, style] : changes)
+    {
+      INFO(name);
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      if (countsAreas)
+      {
+        const auto isKnown = !view.Document().View()->TakeChangedArea().IsAll();
+        knownAreas += isKnown;
+        UNSCOPED_INFO(name << (isKnown ? ": part of it" : ": all of it"));
+        continue;
+      }
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto fresh = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fresh, 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    }
+    // All of it is painted again when a layer moves.
+    CHECK((!countsAreas || knownAreas >= 3u));
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",

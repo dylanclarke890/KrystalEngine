@@ -70,6 +70,92 @@ namespace krys::web
     return DisplayList::Create(TakeItems());
   }
 
+  namespace
+  {
+    template <typename... TItems>
+    KRYS_NODISCARD bool IsAnyOf(const display_list::Item &item) noexcept
+    {
+      return (std::holds_alternative<TItems>(item) || ...);
+    }
+
+    /// @brief The items of @p items that what's drawn after them is still drawn under: the saves that aren't
+    /// undone, and what changes the state in or outside those. @p openSaves is given how many there are, and
+    /// @p draws whether any draw anything.
+    KRYS_NODISCARD List<display_list::Item> OpenStateItems(Span<const display_list::Item> items,
+                                                           size_t &openSaves, bool &draws) noexcept
+    {
+      List<display_list::Item> open;
+      List<size_t> saves;
+      size_t transparencyLayers = 0;
+      for (const auto &item : items)
+      {
+        // What's in a transparency layer goes with it.
+        if (IsAnyOf<dl::BeginTransparencyLayer, dl::BeginTransparencyLayerWithCompositeMode>(item))
+        {
+          ++transparencyLayers;
+          draws = true;
+          continue;
+        }
+        if (IsAnyOf<dl::EndTransparencyLayer>(item))
+        {
+          --transparencyLayers;
+          continue;
+        }
+        if (transparencyLayers)
+        {
+          continue;
+        }
+        if (IsAnyOf<dl::Save>(item))
+        {
+          saves.push_back(open.size());
+          open.push_back(item);
+          continue;
+        }
+        if (IsAnyOf<dl::Restore>(item))
+        {
+          while (open.size() > saves.back())
+          {
+            open.pop_back();
+          }
+          saves.pop_back();
+          continue;
+        }
+        if (IsAnyOf<dl::ApplyDeviceScaleFactor, dl::Clip, dl::ClipRoundedRect, dl::ClipOut,
+                    dl::ClipOutRoundedRect, dl::ClipOutToPath, dl::ClipPath, dl::ClipToImageBuffer,
+                    dl::ConcatenateTransform, dl::ResetClip, dl::Rotate, dl::Scale, dl::SetTransform,
+                    dl::SetInlineFillColor, dl::SetInlineStroke, dl::SetState, dl::Translate>(item))
+        {
+          open.push_back(item);
+        }
+        else
+        {
+          draws = true;
+        }
+      }
+      krys_debug_assert(!transparencyLayers);
+      openSaves = saves.size();
+      return open;
+    }
+  }
+
+  RefPtr<const DisplayList> DisplayListRecorder::SplitDisplayList() noexcept
+  {
+    AppendStateChangeItemIfNecessary();
+    size_t openSaves = 0;
+    auto draws = false;
+    auto open = OpenStateItems(_items, openSaves, draws);
+    if (!draws)
+    {
+      _items = krys::move(open);
+      return nullptr;
+    }
+    for (size_t index = 0; index < openSaves; ++index)
+    {
+      _items.emplace_back(dl::Restore());
+    }
+    return DisplayList::Create(std::exchange(_items, krys::move(open)));
+  }
+
   List<display_list::Item> DisplayListRecorder::TakeItems() noexcept
   {
     AppendStateChangeItemIfNecessary();

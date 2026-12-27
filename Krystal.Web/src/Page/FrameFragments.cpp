@@ -565,8 +565,8 @@ namespace krys::web
     return carets;
   }
 
-  void FrameFragments::Paint(GraphicsContext &context, const FrameView &view,
-                             float deviceScaleFactor) noexcept
+  void FrameFragments::Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor,
+                             painting::FragmentPieceRecorder *pieces) noexcept
   {
     // Under the scrollbars too, which the document has no room for.
     auto base = view.IsTransparent() ? Colour() : view.BaseBackgroundColor();
@@ -578,6 +578,6 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
     painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
-                                base, CaretsIn(view));
+                                base, CaretsIn(view), pieces);
   }
 }

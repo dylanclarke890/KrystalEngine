@@ -113,7 +113,8 @@ namespace krys::web
 
     /// @brief Paints what @p view shows of them: the document scrolled as far as the view is, over the view's
     /// base background, with its scrollbars.
-    void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1) noexcept;
+    void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1,
+               painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
     /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in

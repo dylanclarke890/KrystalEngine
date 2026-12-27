@@ -903,7 +903,8 @@ namespace krys::web
     RecalculateScrollbarOverlayStyle();
   }
 
-  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept
+  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                                 painting::FragmentPieceRecorder *pieces) noexcept
   {
     auto *document = Frame().Document();
     if (!document)
@@ -911,7 +912,7 @@ namespace krys::web
       return;
     }
     UpdateFragments(*document);
-    _fragments->Paint(context, *this, deviceScaleFactor);
+    _fragments->Paint(context, *this, deviceScaleFactor, pieces);
   }
 
   GraphicsLayer *FrameView::UpdateFragmentLayers() noexcept

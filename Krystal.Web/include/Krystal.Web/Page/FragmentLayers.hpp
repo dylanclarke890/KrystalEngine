@@ -2,46 +2,58 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/DOM/Nodes/Node.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 
 namespace krys::web
 {
-  class DisplayList;
   class FrameView;
   class GraphicsContext;
   class GraphicsLayerFactory;
 
   /// @brief The graphics layers that a view's fragments are painted into, which keep what they show from
-  /// frame to frame.
-  // FIXME: More than one, for what moves or changes by itself.
+  /// frame to frame: one for each piece of what's painted, over each other in the root one.
+  /// @see painting::FragmentPieceRecorder
   class FragmentLayers final : public GraphicsLayerClient
   {
     KRYS_NON_COPY_MOVABLE(FragmentLayers);
 
   private:
-    FrameView &_view;
-    RefPtr<GraphicsLayer> _root;
+    struct PieceLayer
+    {
+      /// @brief The node whose box has the piece for its own, if it's one's, which it's kept for.
+      WeakPtr<Node> Owner;
+      bool HasOwner {false};
+      /// @brief Where it is in the view.
+      RectI Rect;
+      RefPtr<GraphicsLayer> Layer;
+    };
 
     /// @brief What's painted in @p Rect of the view, in the device's pixels. A layer is painted a tile at a
     /// time, and finding what the fragments paint takes in all of the page however little of it that is, so
-    /// it's found for all the tiles at once.
+    /// it's found for all the tiles and layers at once.
     struct Recording
     {
       RectF Rect;
       float DeviceScaleFactor {1};
-      Ref<const DisplayList> Contents;
+      List<painting::FragmentPiece> Pieces;
     };
 
+    FrameView &_view;
+    /// @brief The view's, which only holds the others.
+    RefPtr<GraphicsLayer> _root;
+    /// @brief From the one under all the others up.
+    List<PieceLayer> _layers;
     /// @brief What's been painted since the last update.
     Maybe<Recording> _recording;
-
-    /// @brief What of the view that found had changed.
-    RectF _changedRect;
 
   public:
     /// @brief The layers of @p view, which outlives them, made by the host's @p factory.
@@ -61,5 +73,13 @@ namespace krys::web
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
 
 #pragma endregion
+
+  private:
+    /// @brief Finds what the fragments paint in @p rect of the view.
+    void Record(const RectF &rect) noexcept;
+
+    /// @brief Gives each piece that's been recorded its layer: the one it had, if it has the same owner, or
+    /// is as many pieces that have none up.
+    void MatchLayers() noexcept;
   };
 }

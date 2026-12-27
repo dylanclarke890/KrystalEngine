@@ -338,4 +338,128 @@ namespace krys::web::tests
       CHECK(recorder.TakeDisplayList()->AsText({}) == displayList->AsText({}));
     }
   }
+
+  namespace
+  {
+    /// @brief What a rectangle is filled with, and where that ends up.
+    struct PlacedFill
+    {
+      RectF Rect;
+      RectI ClipBounds;
+      Colour Fill;
+
+      KRYS_NODISCARD bool operator==(const PlacedFill &) const noexcept = default;
+    };
+
+    /// @brief Where the rectangles that @p displayList fills end up, drawn into @p context.
+    void PlaceFills(const DisplayList &displayList, DisplayListRecorder &context, List<PlacedFill> &fills)
+    {
+      GraphicsContext &placed = context;
+      for (const auto &item : displayList.Items())
+      {
+        ApplyItem(context, item);
+        if (const auto *fill = std::get_if<FillRect>(&item))
+        {
+          const auto transform = placed.GetTransform();
+          fills.push_back({transform.MapRect(fill->Rect()),
+                           EnclosingRectI(transform.MapRect(RectF(placed.ClipBounds()))),
+                           placed.FillColor()});
+        }
+      }
+    }
+
+    /// @brief Draws a scene with nested state into @p context, calling @p between between what it fills.
+    void DrawNestedScene(GraphicsContext &context, const auto &between)
+    {
+      const auto rect = RectF(0, 0, 10, 10);
+      context.Translate(3, 4);
+      context.SetFillColor(Colour::red);
+      context.FillRect(rect);
+      between();
+      context.Save();
+      context.Clip({0, 0, 50, 60});
+      context.Scale({2, 2});
+      context.FillRect(rect);
+      between();
+      context.SetFillColor(Colour::blue);
+      between();
+      context.FillRect(rect);
+      context.Save();
+      context.Translate(5, 5);
+      context.ClipRoundedRect(RoundedRect({0, 0, 20, 20}, {5, 5}, {5, 5}, {5, 5}, {5, 5}));
+      between();
+      context.BeginTransparencyLayer(.5f);
+      context.Save();
+      context.Translate(1, 1);
+      context.FillRect(rect);
+      context.Restore();
+      context.EndTransparencyLayer();
+      between();
+      context.FillRect(rect);
+      context.Restore();
+      between();
+      context.FillRect(rect);
+      context.Restore();
+      between();
+      context.FillRect(rect);
+    }
+  }
+
+  TEST_CASE("DisplayListRecorder: what's split draws the same in pieces", "[Graphics][DisplayList]")
+  {
+    DisplayListRecorder whole({100, 100});
+    DrawNestedScene(whole, [] {});
+    List<PlacedFill> expected;
+    {
+      DisplayListRecorder context({100, 100});
+      PlaceFills(*whole.TakeDisplayList(), context, expected);
+    }
+    REQUIRE(expected.size() == 7);
+
+    DisplayListRecorder split({100, 100});
+    List<Ref<const DisplayList>> pieces;
+    size_t empty = 0;
+    DrawNestedScene(split,
+                    [&]
+                    {
+                      if (auto piece = split.SplitDisplayList())
+                      {
+                        pieces.push_back(ShareRef(*piece));
+                      }
+                      else
+                      {
+                        ++empty;
+                      }
+                    });
+    pieces.push_back(split.TakeDisplayList());
+    CHECK(pieces.size() == 7);
+    CHECK(empty == 1);
+    List<PlacedFill> fills;
+    for (const auto &piece : pieces)
+    {
+      // Each by itself, leaving nothing open.
+      DisplayListRecorder context({100, 100});
+      PlaceFills(*piece, context, fills);
+    }
+    CHECK(fills == expected);
+  }
+
+  TEST_CASE("DisplayListRecorder: what's split off undoes its saves", "[Graphics][DisplayList]")
+  {
+    DisplayListRecorder recorder({100, 100});
+    recorder.Save();
+    recorder.Translate(1, 2);
+    recorder.Save();
+    recorder.Clip({0, 0, 5, 5});
+    recorder.Restore();
+    recorder.FillRect({0, 0, 1, 1}, Colour::red);
+    CHECK(ItemNames(*recorder.SplitDisplayList())
+          == List<std::string_view> {"save", "translate", "save", "clip", "restore", "fill-rect-with-color",
+                                     "restore"});
+    recorder.FillRect({0, 0, 2, 2}, Colour::red);
+    recorder.Restore();
+    // Only what's still open is set again.
+    CHECK(ItemNames(recorder)
+          == List<std::string_view> {"save", "translate", "fill-rect-with-color", "restore"});
+  }
 }

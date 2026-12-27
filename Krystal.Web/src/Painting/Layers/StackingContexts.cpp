@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
@@ -27,6 +28,7 @@
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/FlowPainting.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
@@ -84,6 +86,32 @@ namespace krys::web::painting
       const auto &style = box.Style();
       auto borderBox = positioned.BorderBox;
       auto scope = outerScope;
+      auto *pieces = scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
+      const auto isOwnPiece = pieces && !positioned.InlineBox && IsOwnFragmentPiece(box);
+      // The root element is all that's painted, whatever's in it.
+      if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))
+      {
+        auto bounds = PositionedFragmentBounds(positioned, scope, deviceScaleFactor);
+        // Controls, selections and highlights may be drawn past them.
+        constexpr auto Reach = 16_lu;
+        bounds.Inflate(Reach + scope.HighlightReach);
+        if (isOwnPiece)
+        {
+          pieces->EnterOwn(box, bounds);
+        }
+        else
+        {
+          pieces->EnterShared(bounds);
+        }
+      }
+      auto leavePiece = MakeScopeExit(
+        [&]
+        {
+          if (isOwnPiece)
+          {
+            pieces->LeaveOwn();
+          }
+        });
       auto clip = [&](GraphicsContext &clipped)
       {
         for (const auto &overflowClip : positioned.Clips)
@@ -102,6 +130,7 @@ namespace krys::web::painting
         clip(context);
       }
       auto canvasScope = scope;
+      canvasScope.Pieces = nullptr;
       auto fromParent = Maybe<AffineTransform> {};
       if (auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor))
       {
@@ -151,6 +180,11 @@ namespace krys::web::painting
       auto masks = IsFragmentMasked(style, FragmentEffects(box, scope), clipReference.BorderBox);
       auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal || masks
                     || clipPath || IsolatesBlending(box, scope);
+      // FIXME: Boxes with pieces of their own in others with theirs.
+      if (isOwnPiece || groups || filter)
+      {
+        scope.Pieces = nullptr;
+      }
       if (groups)
       {
         // It's blended as a whole, not what's in it.
@@ -217,6 +251,7 @@ namespace krys::web::painting
         {
           auto backdropScope = scope;
           backdropScope.BackdropStop = &stop;
+          backdropScope.Pieces = nullptr;
           paintContent(backdropContext, backdropScope);
         };
         innerScope.BackdropRoot = &backdropRoot;
@@ -286,6 +321,11 @@ namespace krys::web::painting
       {
         return;
       }
+    }
+    if (scope.Pieces && scope.Pieces->Records(context) && scope.Pieces->HasOwn()
+        && firstNonNegative != positioned.begin())
+    {
+      scope.Pieces->EnterShared();
     }
     {
       GraphicsContextStateSaver clipStateSaver(context, scope.OuterClips);

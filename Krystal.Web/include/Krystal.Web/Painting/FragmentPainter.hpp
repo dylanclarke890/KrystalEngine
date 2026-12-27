@@ -22,6 +22,8 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  class FragmentPieceRecorder;
+
   /// @brief A scroll container's scrolling, which the painter's caller keeps.
   struct FragmentScrollState
   {
@@ -64,6 +66,7 @@ namespace krys::web::painting
   /// @p tree, into @p context, snapping to the pixels of a device with @p deviceScaleFactor.
   /// @p toView takes the scrolled document to the view, if the page is scaled. @p base is what's been painted
   /// under it, which shows through `backdrop-filter`. @p carets are painted over the content they're in.
+  /// @p pieces, if it's given, cuts what's painted into @p context.
   /// @note In the order CSS 2's Appendix E gives: the canvas background (the root element's, or the body's),
   /// then each stacking context's layers with negative z-indices, its block flow (in-flow blocks'
   /// backgrounds and borders, floats whole, then each line's inline content), the boxes clipping their
@@ -72,5 +75,6 @@ namespace krys::web::painting
   void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
                          float deviceScaleFactor = 1, const AffineTransform &toView = {},
-                         const Colour &base = {}, FragmentCarets carets = {}) noexcept;
+                         const Colour &base = {}, FragmentCarets carets = {},
+                         FragmentPieceRecorder *pieces = nullptr) noexcept;
 }

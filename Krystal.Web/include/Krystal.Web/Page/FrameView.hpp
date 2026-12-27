@@ -30,6 +30,7 @@
 
 namespace krys::web::painting
 {
+  class FragmentPieceRecorder;
   class FragmentPlacement;
 }
 
@@ -745,8 +746,9 @@ namespace krys::web
     void Paint(GraphicsContext &context, const RectI &rect) noexcept;
 
     /// @brief Paints the view from its document's box layout, which is brought up to date first if it was
-    /// dropped. Styles and the render tree's layout must be up to date.
-    void PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept;
+    /// dropped. Styles and the render tree's layout must be up to date. @p pieces, if it's given, cuts it.
+    void PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                        painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
     /// @brief Brings the layers that the document's box layout is painted into up to date, with what's
     /// changed painted when the host draws them.
