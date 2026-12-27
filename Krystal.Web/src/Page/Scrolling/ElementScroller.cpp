@@ -440,7 +440,8 @@ namespace krys::web
       layerScroller->InvalidateScrollbar(*layerScrollbar, rect);
       return;
     }
-    // FIXME: Repaint what's painted from the box layout, once that's by what changed.
+    // FIXME: Only the scrollbar.
+    _element.MarkForLayout(dom::LayoutMark::NeedsRepaint);
     if (auto *box = DynamicDowncast<RenderBox>(_element.Renderer()); box && box->Parent())
     {
       auto repainted = rect;

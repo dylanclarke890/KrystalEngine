@@ -37,6 +37,7 @@
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
+#include "Krystal.Web/Page/FragmentLayers.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameFragments.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
@@ -195,11 +196,13 @@ namespace krys::web
 
   void FrameView::RepaintEntireView() noexcept
   {
+    _changedArea.AddAll();
     InvalidateRect(RectI(PointI(), _frameRect.Size()));
   }
 
   void FrameView::InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept
   {
+    _changedArea.Add(scrollbar.FrameRect());
     if (&scrollbar == _horizontalScrollbar.get())
     {
       if (GraphicsLayer *graphicsLayer = LayerForHorizontalScrollbar())
@@ -882,6 +885,7 @@ namespace krys::web
 
   void FrameView::SetTransparent(bool isTransparent) noexcept
   {
+    _changedArea.AddAll();
     if (_isTransparent == isTransparent)
     {
       return;
@@ -895,6 +899,7 @@ namespace krys::web
   void FrameView::SetBaseBackgroundColor(const Colour &backgroundColor) noexcept
   {
     _baseBackgroundColor = backgroundColor.IsValid() ? backgroundColor : Colour(Colour::white);
+    _changedArea.AddAll();
     RecalculateScrollbarOverlayStyle();
   }
 
@@ -907,6 +912,25 @@ namespace krys::web
     }
     UpdateFragments(*document);
     _fragments->Paint(context, *this, deviceScaleFactor);
+  }
+
+  GraphicsLayer *FrameView::UpdateFragmentLayers() noexcept
+  {
+    if (!Frame().Document())
+    {
+      return nullptr;
+    }
+    if (!_fragmentLayers)
+    {
+      auto *factory = Frame().GetWebClient().GetGraphicsLayerFactory();
+      if (!factory)
+      {
+        return nullptr;
+      }
+      _changedArea.AddAll();
+      _fragmentLayers = CreateUnique<FragmentLayers>(*this, *factory);
+    }
+    return &_fragmentLayers->Update();
   }
 
   ChangedArea FrameView::TakeChangedArea() noexcept

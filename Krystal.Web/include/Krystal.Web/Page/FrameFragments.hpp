@@ -11,6 +11,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 
 namespace krys::web::painting
 {
@@ -48,7 +49,11 @@ namespace krys::web
     {
       painting::FragmentScrollStates ScrollStates;
       List<painting::FragmentCaret> Carets;
+      /// @brief Where those are in the view.
+      List<RectI> CaretAreas;
       Maybe<Pair<Position, Position>> Selection;
+      /// @brief Where its highlight is in the view, which shows whether the view has the focus.
+      RectI SelectionArea;
       bool IsSelectionActive {false};
       ScrollPosition ViewScroll;
 
@@ -114,6 +119,12 @@ namespace krys::web
     /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in
     /// them, or around them, may paint more differently.
     void AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea) noexcept;
+
+    /// @brief Gives @p changedArea where @p box, a scroll container's in @p view that has scrolled, is.
+    void AddScrolled(const layout::Box &box, const FrameView &view, ChangedArea &changedArea) noexcept;
+
+    /// @brief The selection's and a drag's carets that show in @p view, and where they are there.
+    KRYS_NODISCARD List<Pair<painting::PlacedCaret, Colour>> PlacedCaretsIn(const FrameView &view) noexcept;
 
     /// @brief The selection's and a drag's carets that show in @p view.
     KRYS_NODISCARD painting::FragmentCarets CaretsIn(const FrameView &view) noexcept;

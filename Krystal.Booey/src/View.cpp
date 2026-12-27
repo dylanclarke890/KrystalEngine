@@ -1036,13 +1036,16 @@ namespace krys::boo
     // Layers that animate are composited at the frame's time, and ask for the next frame while they run.
     (void)root->SampleAnimations(web::html::EventLoop::Current().Now());
 
+    // FIXME: Not the render tree's layers too, once the box layout has its own that animate.
+    auto *drawn = root;
     if (usesBoxLayout)
     {
-      PaintFragments(renderer);
-      _needsPaint = root->HasPlayingAnimations();
-      PaintOverlay(renderer);
-      PaintDragImage(renderer);
-      return;
+      auto *fragments = view->UpdateFragmentLayers();
+      if (!fragments)
+      {
+        return;
+      }
+      drawn = &Downcast<CompositedLayer>(*fragments);
     }
 
     // The layers are in CSS pixels, and their backing stores are drawn at the scale.
@@ -1050,8 +1053,8 @@ namespace krys::boo
     auto scale = DeviceScaleFactor();
     renderer.Scale(scale, scale);
     _textureMapper->BeginPainting(renderer, RectI(0, 0, size.Width(), size.Height()));
-    root->UpdateBackingStores(*_textureMapper);
-    root->Draw(*_textureMapper);
+    drawn->UpdateBackingStores(*_textureMapper);
+    drawn->Draw(*_textureMapper);
     _textureMapper->EndPainting();
     renderer.Restore();
 
@@ -1164,18 +1167,6 @@ namespace krys::boo
         }
       }
     }
-  }
-
-  void View::PaintFragments(gfx::Renderer2D &renderer) noexcept
-  {
-    const auto size = ViewportSize();
-    // Scaled as it's recorded, so that what's drawn in buffers is at the device's scale.
-    auto scale = DeviceScaleFactor();
-    auto deviceSize = SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())) * scale;
-    web::DisplayListRecorder recorder(deviceSize);
-    recorder.Scale(scale);
-    _frame->View()->PaintFragments(recorder, scale);
-    Replay(*recorder.TakeDisplayList(), renderer, deviceSize);
   }
 
   void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept

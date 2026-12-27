@@ -10,6 +10,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
+#include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -134,6 +135,8 @@ namespace krys::boo::tests
 
   TEST_CASE("View: a box layout that's kept from frame to frame paints what changed", "[UI][GPU]")
   {
+    // Painting takes what's changed, so it's looked at by giving the layer that here in its place.
+    const auto looksAtAreas = GENERATE(false, true);
     static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
     (void)fonts;
     RepaintFixture fixture(300u, 300u);
@@ -150,7 +153,6 @@ namespace krys::boo::tests
       return *document.GetElementById(utf8_string(id));
     };
     auto last = fixture.Painted(view);
-    (void)document.View()->TakeChangedArea();
     size_t knownAreas = 0;
     // Everything that shows differently is where it's said to.
     auto checkArea = [&](const web::ChangedArea &area, const decltype(last) &fresh)
@@ -183,8 +185,21 @@ namespace krys::boo::tests
     auto check = [&](const std::string &step, bool shows = true)
     {
       view.UpdateRendering();
+      auto area = web::ChangedArea {};
+      if (looksAtAreas)
+      {
+        area = document.View()->TakeChangedArea();
+        auto &layer = *document.View()->UpdateFragmentLayers();
+        if (area.IsAll())
+        {
+          layer.SetNeedsDisplay();
+        }
+        for (const auto &rect : area.Region().Rects())
+        {
+          layer.SetNeedsDisplayInRect(RectF(rect));
+        }
+      }
       auto kept = fixture.Painted(view);
-      const auto area = document.View()->TakeChangedArea();
       document.View()->DropFragments();
       view.UpdateRendering();
       auto fresh = fixture.Painted(view);
@@ -196,11 +211,11 @@ namespace krys::boo::tests
         (void)SavePng(GoldenOutputDirectory() / ("kept-layout." + step + ".fresh.png"), fresh);
       }
       CHECK(comparison.PixelsOver == 0u);
+      if (looksAtAreas)
       {
         INFO(step);
         checkArea(area, fresh);
       }
-      (void)document.View()->TakeChangedArea();
       // It's a change that shows, or this checks nothing.
       CHECK((CompareImages(fresh, last, 0u).PixelsOver > 0u) == shows);
       last = fresh;
@@ -242,6 +257,24 @@ namespace krys::boo::tests
     check("selection");
     CHECK(view.InsertText(u8"new"));
     check("typing");
+    // The caret goes to another place, and a selection grows from it.
+    auto &text = Downcast<web::Text>(*edited.FirstChild());
+    auto at = [&](uint32 offset)
+    {
+      return web::CreateContainerOffsetPosition(ShareRefPtr(&text), offset);
+    };
+    const auto known = knownAreas;
+    document.Selection().MoveTo(at(1), web::Affinity::Downstream);
+    check("caret");
+    document.Selection().SetSelection(web::VisibleSelection(at(1), at(2)));
+    check("selection-starts");
+    document.Selection().SetSelection(web::VisibleSelection(at(0), at(3)));
+    check("selection-grows");
+    element(u8"scroller").ScrollTo(0, 5);
+    check("scroller-with-selection");
+    CHECK(knownAreas == (looksAtAreas ? known + 4 : 0u));
+    document.Selection().MoveTo(at(3), web::Affinity::Downstream);
+    check("selection-goes");
     document.View()->SetScrollPosition({0, 200});
     check("scrolled");
     set(u8"view", u8"viewBox", u8"0 0 60 40", "svg-ratio");
@@ -296,7 +329,7 @@ namespace krys::boo::tests
     view.SetDeviceScaleFactor(1.5f);
     check("device-scale");
     INFO(knownAreas << " changes had a known area");
-    CHECK(knownAreas >= 20u);
+    CHECK((!looksAtAreas || knownAreas >= 20u));
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",

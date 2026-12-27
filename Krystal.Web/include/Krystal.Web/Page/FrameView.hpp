@@ -42,6 +42,7 @@ namespace krys::web
 {
   class Frame;
   class ElementScroller;
+  class FragmentLayers;
   class FrameFragments;
   class ScrollTree;
   class HitTestResult;
@@ -126,6 +127,8 @@ namespace krys::web
     bool _fragmentsNeedStyles {false};
     /// @brief What of the fragments hasn't been painted since it changed.
     ChangedArea _changedArea;
+    /// @brief What the fragments are painted into, once the host has asked for it.
+    UniquePtr<FragmentLayers> _fragmentLayers;
     /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
     UniquePtr<FrameFragments> _measuredFragments;
     bool _measuresSkippedContent {false};
@@ -745,10 +748,13 @@ namespace krys::web
     /// dropped. Styles and the render tree's layout must be up to date.
     void PaintFragments(GraphicsContext &context, float deviceScaleFactor) noexcept;
 
+    /// @brief Brings the layers that the document's box layout is painted into up to date, with what's
+    /// changed painted when the host draws them.
+    /// @return The root one, in the view's coordinates, or null if the host has no layers.
+    KRYS_NODISCARD GraphicsLayer *UpdateFragmentLayers() noexcept;
+
     /// @brief What `PaintFragments` paints differently than when this was last asked, once the box layout is
     /// brought up to date.
-    // FIXME: What's drawn anew without its element being marked, such as images as they load or animate,
-    // videos and canvases.
     KRYS_NODISCARD ChangedArea TakeChangedArea() noexcept;
 
     /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use

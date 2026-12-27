@@ -1896,6 +1896,10 @@ namespace krys::web
                                 dom::BoundaryPoint {ShareRef<Node>(*baseTextNode), extentOffset});
         _customCompositionUnderlines = underlines;
 
+        if (auto *parent = baseTextNode->ParentElement())
+        {
+          parent->MarkForLayout(dom::LayoutMark::NeedsRepaint);
+        }
         if (auto *renderer = baseTextNode->Renderer())
         {
           renderer->Repaint();

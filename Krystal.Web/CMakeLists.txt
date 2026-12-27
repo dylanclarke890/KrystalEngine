@@ -4018,6 +4018,7 @@ set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Clients/EditorClient.hpp
   include/Krystal.Web/Page/ChangedArea.hpp
   include/Krystal.Web/Page/Frame.hpp
+  include/Krystal.Web/Page/FragmentLayers.hpp
   include/Krystal.Web/Page/FrameFragments.hpp
   include/Krystal.Web/Page/FrameSnapshotting.hpp
   include/Krystal.Web/Page/FrameView.hpp
@@ -4037,6 +4038,7 @@ set(KRYSTAL_WEB_PAGE_HEADERS
 
 set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/Frame.cpp
+  src/Page/FragmentLayers.cpp
   src/Page/FrameFragments.cpp
   src/Page/FrameSnapshotting.cpp
   src/Page/FrameView.cpp

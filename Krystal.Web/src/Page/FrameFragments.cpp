@@ -27,6 +27,7 @@
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -160,6 +161,24 @@ namespace krys::web
     }
   }
 
+  namespace
+  {
+    /// @brief Whether nothing that @p box is in is drawn from more than what's where it is, as blurred.
+    KRYS_NODISCARD bool IsPaintedWhereItIs(const layout::Box &box) noexcept
+    {
+      for (const auto *around = &box; !Is<layout::InitialContainingBlock>(*around);
+           around = &around->Parent())
+      {
+        const auto &style = around->Style();
+        if (!style.Filter().IsNone() || css::computed::HasMask(style))
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
   void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
                                       ChangedArea &changedArea) noexcept
   {
@@ -188,16 +207,10 @@ namespace krys::web
         }
         container = &*it;
       }
-      for (const auto *around = &fragmentBox; !Is<layout::InitialContainingBlock>(*around);
-           around = &around->Parent())
+      if (!IsPaintedWhereItIs(fragmentBox))
       {
-        const auto &style = around->Style();
-        if (!style.Filter().IsNone() || css::computed::HasMask(style))
-        {
-          // It's drawn from more than what's where it is.
-          changedArea.AddAll();
-          return;
-        }
+        changedArea.AddAll();
+        return;
       }
       auto bounds = RectF(*fragment.PaintedBounds);
       bounds.MoveBy(container->Rect.Location());
@@ -217,13 +230,81 @@ namespace krys::web
                              .Selection = document.Selection().PaintedRange(),
                              .IsSelectionActive = document.Selection().IsFocusedAndActive(),
                              .ViewScroll = view.GetScrollPosition()};
-    // FIXME: Only where the carets, the selection and scroll containers are.
-    if (!_shownState || !(*_shownState == state) || isUsed(document.HighlightRegistryIfExists())
+    const auto &placement = PlacementIn(view);
+    for (const auto &[caret, colour] : PlacedCaretsIn(view))
+    {
+      auto area = EnclosingRectI(placement.ToView(*caret.Placed, caret.Rect).BoundingBox());
+      area.Inflate(1);
+      state.CaretAreas.push_back(area);
+    }
+    if (state.Selection)
+    {
+      // What fills the gaps in it goes to the edges of its blocks, and its style may have shadows.
+      constexpr auto Reach = 64.f;
+      auto area =
+        painting::SelectionBoundsIn(placement, state.Selection->first, state.Selection->second, false);
+      area.SetX(0);
+      area.SetWidth(static_cast<float>(view.FrameRect().Width()));
+      area.InflateY(Reach);
+      state.SelectionArea = EnclosingRectI(area);
+    }
+    // FIXME: Only where highlights are, once they say when they've changed.
+    if (!_shownState || _shownState->ViewScroll != state.ViewScroll || _tree.HasBackdropFilters()
+        || isUsed(document.HighlightRegistryIfExists())
         || isUsed(document.FragmentHighlightRegistryIfExists()))
     {
       changedArea.AddAll();
+      _shownState = krys::move(state);
+      return;
     }
+    const auto &last = *_shownState;
+    if (last.Carets != state.Carets || last.CaretAreas != state.CaretAreas)
+    {
+      for (const auto *areas : {&last.CaretAreas, &std::as_const(state.CaretAreas)})
+      {
+        for (const auto &area : *areas)
+        {
+          changedArea.Add(area);
+        }
+      }
+    }
+    if (last.Selection != state.Selection || last.SelectionArea != state.SelectionArea
+        || last.IsSelectionActive != state.IsSelectionActive)
+    {
+      changedArea.Add(last.SelectionArea);
+      changedArea.Add(state.SelectionArea);
+    }
+    const auto addScrolled = [&](const auto &states, const auto &others)
+    {
+      for (const auto &[box, scrolled] : states)
+      {
+        const auto other = others.find(box);
+        if (other == others.end() || !(other->second == scrolled))
+        {
+          AddScrolled(*box, view, changedArea);
+        }
+      }
+    };
+    addScrolled(state.ScrollStates, last.ScrollStates);
+    addScrolled(last.ScrollStates, state.ScrollStates);
     _shownState = krys::move(state);
+  }
+
+  void FrameFragments::AddScrolled(const layout::Box &box, const FrameView &view,
+                                   ChangedArea &changedArea) noexcept
+  {
+    const auto &placement = PlacementIn(view);
+    const auto fragments = placement.FragmentsOf(box);
+    if (Is<layout::InitialContainingBlock>(box) || fragments.empty() || !IsPaintedWhereItIs(box))
+    {
+      changedArea.AddAll();
+      return;
+    }
+    for (const auto &placed : fragments)
+    {
+      // What scrolls in it is clipped to it, as are its scrollbars.
+      changedArea.Add(EnclosingRectI(placement.ToView(placed, placed.Rect).BoundingBox()));
+    }
   }
 
   bool FrameFragments::Restyle(Document &document, ChangedArea &changedArea) noexcept
@@ -452,9 +533,9 @@ namespace krys::web
                                          inDocument, pointInView, result);
   }
 
-  painting::FragmentCarets FrameFragments::CaretsIn(const FrameView &view) noexcept
+  List<Pair<painting::PlacedCaret, Colour>> FrameFragments::PlacedCaretsIn(const FrameView &view) noexcept
   {
-    auto carets = painting::FragmentCarets {};
+    List<Pair<painting::PlacedCaret, Colour>> carets;
     auto &frame = view.Frame();
     for (const auto &position :
          {_tree.GetDocument().Selection().ShownCaret(), frame.GetDragCaretController().ShownCaretIn(frame)})
@@ -463,15 +544,23 @@ namespace krys::web
       {
         continue;
       }
-      const auto &placement = PlacementIn(view);
-      auto caret = painting::CaretAt(placement, position.DeepEquivalent(), position.GetAffinity());
+      auto caret = painting::CaretAt(PlacementIn(view), position.DeepEquivalent(), position.GetAffinity());
       if (caret && !caret->Rect.IsEmpty())
       {
-        carets.Root = &placement.Root();
-        carets.Carets.push_back({caret->Container, caret->SVGText,
-                                 caret->SVGText ? caret->Rect : caret->RectInContainer,
-                                 CaretBase::CaretColourIn(*position.DeepEquivalent().DeprecatedNode())});
+        carets.push_back({*caret, CaretBase::CaretColourIn(*position.DeepEquivalent().DeprecatedNode())});
       }
+    }
+    return carets;
+  }
+
+  painting::FragmentCarets FrameFragments::CaretsIn(const FrameView &view) noexcept
+  {
+    auto carets = painting::FragmentCarets {};
+    for (const auto &[caret, colour] : PlacedCaretsIn(view))
+    {
+      carets.Root = &PlacementIn(view).Root();
+      carets.Carets.push_back(
+        {caret.Container, caret.SVGText, caret.SVGText ? caret.Rect : caret.RectInContainer, colour});
     }
     return carets;
   }
