@@ -166,7 +166,8 @@ namespace krys::boo::tests
           [&]
           {
             (void)document.UpdateLayout();
-            (void)frameView.Placement();
+            // Fragments are placed as they're asked for.
+            (void)frameView.Placement()->FragmentsOf(*changed);
           },
           [&](int32 pass)
           {

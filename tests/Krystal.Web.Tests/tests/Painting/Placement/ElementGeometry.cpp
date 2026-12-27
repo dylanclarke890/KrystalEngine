@@ -2,18 +2,23 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Painting/PlacementPages.hpp"
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/DOM/Collections/NodeList.hpp"
+#include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Ranges/Range.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Geometry/DOMRectList.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -23,6 +28,7 @@
 #include <array>
 #include <cmath>
 #include <format>
+#include <ranges>
 #include <string>
 
 namespace krys::web::painting::tests
@@ -396,5 +402,81 @@ namespace krys::web::painting::tests
     auto expected = lists(false);
     CHECK(expected.starts_with("a"));
     CHECK(lists(true) == expected);
+  }
+
+  TEST_CASE("FragmentPlacement: fragments are where they are however they're asked for",
+            "[Painting][Placement]")
+  {
+    auto cells = utf8_string {};
+    for (auto index = 0; index < 40; ++index)
+    {
+      cells += u8"<i>cell</i> ";
+    }
+    css::tests::ResolverFixture page {
+      u8"<!DOCTYPE html><style>.t { transform: rotate(9deg) scale(1.1) } .s { overflow: auto; height: 40px } "
+      u8".p "
+      u8"{ position: absolute; left: 9px; top: 7px }</style><body><p>one <b>two <u>three</u></b></p><div "
+      u8"class=t>four<div class=s><p>five<span class=p>six</span></p><div "
+      u8"class=t>seven</div></div></div><div "
+      u8"style='columns: 2'>eight<br>nine<p>ten<br>eleven</p></div><table><col><tr><td>twelve<td "
+      u8"class=t>thirteen</table><div style='position: relative; clip-path: none' class=s><span "
+      u8"class=p>fourteen</span></div><svg width=20 height=20><g transform='scale(2)'><rect width=5 "
+      u8"height=5></rect></g></svg><p>"
+      + cells + u8"</p>"};
+    (void)page.Document->UpdateLayout();
+    auto tree = layout::BoxTree::Build(*page.Document);
+    auto root = layout::LayoutBoxTree(tree, LayoutSize(400, 300));
+    List<const Node *> nodes;
+    const auto list = [&](const auto &self, const Node &node) -> void
+    {
+      nodes.push_back(&node);
+      const auto *container = DynamicDowncast<ContainerNode>(node);
+      for (const auto *child = container ? container->FirstChild() : nullptr; child;
+           child = child->NextSibling())
+      {
+        self(self, *child);
+      }
+    };
+    list(list, *page.Document->Body());
+    // Only the first of those asked for are placed by themselves, and the last here are the first there.
+    REQUIRE(nodes.size() > 64);
+    const auto forwards = painting::FragmentPlacement(tree, root, {});
+    const auto backwards = painting::FragmentPlacement(tree, root, {});
+    for (const auto *node : nodes)
+    {
+      (void)forwards.FragmentsOf(*node);
+    }
+    for (const auto *node : nodes | std::views::reverse)
+    {
+      (void)backwards.FragmentsOf(*node);
+    }
+    size_t count = 0;
+    for (const auto *node : nodes)
+    {
+      const auto one = forwards.FragmentsOf(*node);
+      const auto other = backwards.FragmentsOf(*node);
+      REQUIRE(one.size() == other.size());
+      for (size_t index = 0; index < one.size(); ++index)
+      {
+        CHECK(one[index].Fragment == other[index].Fragment);
+        CHECK(one[index].Item == other[index].Item);
+        CHECK(one[index].Rect == other[index].Rect);
+        CHECK(one[index].LayoutLocation == other[index].LayoutLocation);
+        CHECK(forwards.ToView(one[index], one[index].Rect).BoundingBox()
+              == backwards.ToView(other[index], other[index].Rect).BoundingBox());
+        ++count;
+      }
+      // Each by itself.
+      const auto alone = painting::FragmentPlacement(tree, root, {});
+      const auto placed = alone.FragmentsOf(*node);
+      REQUIRE(placed.size() == one.size());
+      for (size_t index = 0; index < placed.size(); ++index)
+      {
+        CHECK(placed[index].Rect == one[index].Rect);
+        CHECK(alone.ToView(placed[index], placed[index].Rect).BoundingBox()
+              == forwards.ToView(one[index], one[index].Rect).BoundingBox());
+      }
+    }
+    CHECK(count > 80);
   }
 }

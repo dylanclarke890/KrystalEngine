@@ -152,12 +152,6 @@ namespace krys::web::layout
     /// text node, one of its text boxes. It's null if it generates none.
     KRYS_NODISCARD const Box *BoxOf(const Node &node) const noexcept;
 
-    /// @brief How many nodes have boxes.
-    KRYS_NODISCARD size_t BoxedNodeCount() const noexcept
-    {
-      return _boxes.size();
-    }
-
     /// @brief The text boxes @p text generates, in order: a first letter's is apart from the rest's.
     KRYS_NODISCARD Span<const Box *const> TextBoxesOf(const web::Text &text) const noexcept;
 

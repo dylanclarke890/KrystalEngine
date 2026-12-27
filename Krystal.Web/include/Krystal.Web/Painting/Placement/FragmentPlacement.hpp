@@ -138,7 +138,9 @@ namespace krys::web::painting
   /// out of date.
   KRYS_NODISCARD const FragmentPlacement *PlacementOf(const Node &node) noexcept;
 
-  /// @brief Where each fragment of a fragment tree is in the view: scrolled, stuck and transformed.
+  /// @brief Where each fragment of a fragment tree is in the view: scrolled, stuck and transformed. Those of
+  /// a few nodes are placed as they're asked for, by way of only what they're in; after that, all of them
+  /// are.
   class FragmentPlacement
   {
     KRYS_NON_COPY_MOVABLE(FragmentPlacement);
@@ -154,8 +156,9 @@ namespace krys::web::painting
     List<TransformationMatrix> _spaces;
     List<PlacedClip> _clips;
 
-    /// @brief Each node's fragments, of which most have one.
-    HashMap<const Node *, SmallList<PlacedFragment, 1>> _placed;
+    /// @brief The fragments of the nodes that have been asked for, of which most have one. They're referred
+    /// to while others are added.
+    NodeHashMap<const Node *, SmallList<PlacedFragment, 1>> _placed;
     mutable HashMap<const Text *, List<PlacedTextRun>> _textRuns;
 
   public:
@@ -223,6 +226,10 @@ namespace krys::web::painting
   private:
     struct Walk;
 
-    void Place(const layout::Box &box, PlacedFragment placed) noexcept;
+    /// @brief How many nodes are placed by themselves before the rest are at once.
+    constexpr static size_t MaxPlacedAlone = 32;
+
+    /// @brief What places fragments, until all of them have been.
+    mutable UniquePtr<Walk> _walk;
   };
 }

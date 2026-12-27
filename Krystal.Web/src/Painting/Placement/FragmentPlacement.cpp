@@ -23,9 +23,11 @@
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include <algorithm>
 #include <functional>
 #include <iterator>
+#include <ranges>
 #include <utility>
 
 namespace krys::web::painting
@@ -173,6 +175,74 @@ namespace krys::web::painting
 
     HashMap<const layout::BoxFragment *, MotionPathData> MotionPaths {};
 
+    /// @brief The spaces that have been added, by what's transformed: they're told apart by where they are.
+    HashMap<const layout::BoxFragment *, size_t> Spaces {};
+
+    /// @brief The node that fragments are being placed for, and the boxes its boxes are in, with those; or
+    /// null for all nodes that haven't been placed.
+    const Node *Target {nullptr};
+    SmallList<const layout::Box *, 16> PathToTarget {};
+
+    /// @brief The nodes that have been placed by themselves.
+    HashSet<const Node *> PlacedAlone {};
+
+    void Place(const layout::Box &box, PlacedFragment placed) noexcept
+    {
+      // A list marker's node is its list item, which has a box of its own, and a first letter's the text it's
+      // of, which the text in it is placed as.
+      const auto *node =
+        box.IsInlineTextBox() ? FragmentTextNode(Placement._tree, box) : Placement._tree.GeneratingNode(box);
+      if (node && !box.IsListMarkerBox() && box.IsInlineTextBox() == Is<Text>(*node)
+          && (Target ? node == Target : !PlacedAlone.contains(node)))
+      {
+        Placement._placed[node].push_back(krys::move(placed));
+      }
+    }
+
+    void PlaceAll() noexcept
+    {
+      const auto &root = *Placement._root;
+      PlaceContent(root, {.Offset = root.BorderBoxRect.Location() - ViewportScroll},
+                   root.BorderBoxRect.Location());
+    }
+
+    /// @brief Places the fragments of @p node by themselves.
+    /// @return Whether it could: what's in an `<svg>` has trees of its own.
+    KRYS_NODISCARD bool PlaceAlone(const Node &node) noexcept
+    {
+      if (Is<SVGElement>(node))
+      {
+        return false;
+      }
+      const auto &tree = Placement._tree;
+      const auto *text = DynamicDowncast<Text>(node);
+      const auto *only = text ? nullptr : tree.BoxOf(node);
+      PathToTarget.clear();
+      for (const auto *box :
+           text ? tree.TextBoxesOf(*text) : Span<const layout::Box *const>(&only, only ? 1 : 0))
+      {
+        for (; !Is<layout::InitialContainingBlock>(*box); box = &box->Parent())
+        {
+          if (!std::ranges::contains(PathToTarget, box))
+          {
+            PathToTarget.push_back(box);
+          }
+        }
+        if (box != &tree.Root())
+        {
+          return false;
+        }
+      }
+      PlacedAlone.insert(&node);
+      if (!PathToTarget.empty())
+      {
+        Target = &node;
+        PlaceAll();
+        Target = nullptr;
+      }
+      return true;
+    }
+
     /// @brief The scroll containers what's being placed is in.
     List<FragmentOverflowClip> Scrollers {};
 
@@ -205,6 +275,10 @@ namespace krys::web::painting
                                          const layout::BoxFragment &parent, const LayoutRect &parentBorderBox,
                                          size_t parentSpace) noexcept
     {
+      if (auto known = Spaces.find(&child); known != Spaces.end())
+      {
+        return known->second;
+      }
       auto motionPath = MotionPaths.find(&child);
       auto transform = FragmentTransformOf(child, borderBox, parent.GeneratingBox.get(), parentBorderBox,
                                            motionPath == MotionPaths.end() ? nullptr : &motionPath->second);
@@ -224,6 +298,7 @@ namespace krys::web::painting
       auto toView = Placement._spaces[parentSpace];
       toView *= matrix;
       Placement._spaces.push_back(toView);
+      Spaces.insert_or_assign(&child, Placement._spaces.size() - 1);
       return Placement._spaces.size() - 1;
     }
 
@@ -239,13 +314,13 @@ namespace krys::web::painting
       auto space = Placement._spaces.size() - 1;
       if (svg.Type != layout::SVGFragmentType::Root && svg.Type != layout::SVGFragmentType::Hidden)
       {
-        Placement.Place(*svg.GeneratingBox, {.Fragment = &root,
-                                             .SVG = &svg,
-                                             .Rect = svg.ObjectBoundingBox.value_or(RectF {}),
-                                             .LayoutLocation = LayoutPoint(svg.Viewport.Location()),
-                                             .StickyOffset = content.Sticky,
-                                             .Space = space,
-                                             .Clip = content.Clip});
+        Place(*svg.GeneratingBox, {.Fragment = &root,
+                                   .SVG = &svg,
+                                   .Rect = svg.ObjectBoundingBox.value_or(RectF {}),
+                                   .LayoutLocation = LayoutPoint(svg.Viewport.Location()),
+                                   .StickyOffset = content.Sticky,
+                                   .Space = space,
+                                   .Clip = content.Clip});
       }
       if (svg.ForeignContent)
       {
@@ -298,32 +373,36 @@ namespace krys::web::painting
             rect.SetLocation({item.TextLeft, item.TextTop});
           }
           rect.MoveBy(PointF(content.Offset));
-          Placement.Place(box, {.Fragment = &fragment,
-                                .Item = &item,
-                                .Rect = rect,
-                                .LayoutLocation = content.LayoutOffset + ToLayoutSize(item.Rect.Location()),
-                                .StickyOffset = content.Sticky + item.StickyOffset,
-                                .HoldsBlock = line.HeldBlock && box.IsInlineBox(),
-                                .Space = content.Space,
-                                .Clip = content.Clip});
+          Place(box, {.Fragment = &fragment,
+                      .Item = &item,
+                      .Rect = rect,
+                      .LayoutLocation = content.LayoutOffset + ToLayoutSize(item.Rect.Location()),
+                      .StickyOffset = content.Sticky + item.StickyOffset,
+                      .HoldsBlock = line.HeldBlock && box.IsInlineBox(),
+                      .Space = content.Space,
+                      .Clip = content.Clip});
         }
       }
       for (const auto &column : fragment.TableColumns)
       {
         auto rect = column.Rect;
         rect.MoveBy(content.Offset);
-        Placement.Place(*column.GeneratingBox,
-                        {.Fragment = &fragment,
-                         .Column = &column,
-                         .Rect = RectF(rect),
-                         .LayoutLocation = content.LayoutOffset + ToLayoutSize(column.Rect.Location()),
-                         .StickyOffset = content.Sticky,
-                         .Space = content.Space,
-                         .Clip = content.Clip});
+        Place(*column.GeneratingBox,
+              {.Fragment = &fragment,
+               .Column = &column,
+               .Rect = RectF(rect),
+               .LayoutLocation = content.LayoutOffset + ToLayoutSize(column.Rect.Location()),
+               .StickyOffset = content.Sticky,
+               .Space = content.Space,
+               .Clip = content.Clip});
       }
       for (const auto &child : fragment.Children)
       {
         const auto &box = *child.GeneratingBox;
+        if (Target && !std::ranges::contains(PathToTarget, &box))
+        {
+          continue;
+        }
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(content.Offset);
         // Those it's positioned outside of don't scroll it.
@@ -354,13 +433,13 @@ namespace krys::web::painting
         {
           childContent.Clip = AddClip(FragmentClipPropertyOf(child, childContent.Offset), childContent);
         }
-        Placement.Place(box, {.Fragment = &child,
-                              .Parent = &fragment,
-                              .Rect = RectF(borderBox),
-                              .LayoutLocation = childContent.LayoutOffset,
-                              .StickyOffset = childContent.Sticky,
-                              .Space = childContent.Space,
-                              .Clip = childContent.Clip});
+        Place(box, {.Fragment = &child,
+                    .Parent = &fragment,
+                    .Rect = RectF(borderBox),
+                    .LayoutLocation = childContent.LayoutOffset,
+                    .StickyOffset = childContent.Sticky,
+                    .Space = childContent.Space,
+                    .Clip = childContent.Clip});
         if (box.ClipsOverflow())
         {
           auto scrolled = Placement.ScrollOffsetOf(box);
@@ -368,7 +447,7 @@ namespace krys::web::painting
           childContent.Clip = AddClip(Scrollers.back(), childContent);
           childContent.Offset -= scrolled;
         }
-        if (child.SVG)
+        if (child.SVG && !Target)
         {
           auto toBox = AffineTransform {};
           toBox.Translate(PointF(childContent.Offset));
@@ -393,31 +472,27 @@ namespace krys::web::painting
       root = _stuck.back().get();
       _root = root;
     }
-    _placed.reserve(tree.BoxedNodeCount());
     _spaces.emplace_back(toView);
-    auto walk = Walk {.Placement = *this, .ViewportScroll = {}, .Viewport = root->BorderBoxRect};
-    walk.ViewportScroll = walk.Placement.ScrollOffsetOf(*root->GeneratingBox);
-    walk.CollectMotionPathsUnder(*root);
-    walk.PlaceContent(*root, {.Offset = root->BorderBoxRect.Location() - walk.ViewportScroll},
-                      root->BorderBoxRect.Location());
+    _walk = CreateUnique<Walk>(Walk {.Placement = *this,
+                                     .ViewportScroll = ScrollOffsetOf(*root->GeneratingBox),
+                                     .Viewport = root->BorderBoxRect});
+    _walk->CollectMotionPathsUnder(*root);
   }
 
   FragmentPlacement::~FragmentPlacement() noexcept = default;
 
-  void FragmentPlacement::Place(const layout::Box &box, PlacedFragment placed) noexcept
-  {
-    // A list marker's node is its list item, which has a box of its own, and a first letter's the text it's
-    // of, which the text in it is placed as.
-    const auto *node = box.IsInlineTextBox() ? FragmentTextNode(_tree, box) : _tree.GeneratingNode(box);
-    if (node && !box.IsListMarkerBox() && box.IsInlineTextBox() == Is<Text>(*node))
-    {
-      _placed[node].push_back(krys::move(placed));
-    }
-  }
-
   Span<const PlacedFragment> FragmentPlacement::FragmentsOf(const Node &node) const noexcept
   {
     auto it = _placed.find(&node);
+    if (it == _placed.end() && _walk && !_walk->PlacedAlone.contains(&node))
+    {
+      if (_walk->PlacedAlone.size() >= MaxPlacedAlone || !_walk->PlaceAlone(node))
+      {
+        _walk->PlaceAll();
+        _walk = nullptr;
+      }
+      it = _placed.find(&node);
+    }
     return it != _placed.end() ? Span<const PlacedFragment>(it->second) : Span<const PlacedFragment> {};
   }
 
