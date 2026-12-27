@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
+#include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
@@ -200,6 +201,20 @@ namespace krys::web
     }
   }
 
+  namespace
+  {
+    /// @brief Whether all that differs between @p before and @p after is what a box's own layer does.
+    KRYS_NODISCARD bool OnlyChangesLayer(const css::ComputedStyle &before,
+                                         const css::ComputedStyle &after) noexcept
+    {
+      using enum css::StyleDifferenceContextSensitiveProperty;
+      const auto difference = css::GetDifference(before, after);
+      return difference.Result <= css::StyleDifferenceResult::RecompositeLayer
+             && difference.ContextSensitiveProperties
+                  == EnumSet<css::StyleDifferenceContextSensitiveProperty> {Opacity};
+    }
+  }
+
   void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
                                       ChangedArea &changedArea) noexcept
   {
@@ -346,6 +361,18 @@ namespace krys::web
       return false;
     }
     const auto *view = document.View();
+    List<Element *> onlyLayers;
+    for (auto *element : elements)
+    {
+      const auto *box = _tree.BoxOf(*element);
+      const auto *style = element->ExistingComputedStyle();
+      if (box && style && painting::IsOwnFragmentPiece(*box) && LayerOwnerOf(*box) == element
+          && OnlyChangesLayer(box->Style(), *style))
+      {
+        onlyLayers.push_back(element);
+        changedArea.AddLayer(*element);
+      }
+    }
     const auto addElements = [&]
     {
       if (!view || _tree.HasBackdropFilters())
@@ -354,7 +381,7 @@ namespace krys::web
       }
       for (const auto *element : elements)
       {
-        if (!changedArea.IsAll())
+        if (!changedArea.IsAll() && !std::ranges::contains(onlyLayers, element))
         {
           AddFragmentsOf(*element, *view, changedArea);
         }

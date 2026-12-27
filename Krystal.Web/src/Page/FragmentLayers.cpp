@@ -30,14 +30,14 @@ namespace krys::web
     GraphicsLayer::UnparentAndClear(_root);
   }
 
-  void FragmentLayers::Record(const RectF &rect) noexcept
+  void FragmentLayers::Record(const Maybe<RectF> &rect) noexcept
   {
     const auto scale = DeviceScaleFactor();
     // Scaled as it's recorded, so that what's drawn in buffers is at the device's scale.
     DisplayListRecorder recorder(SizeF(_view.FrameRect().Size()) * scale);
     recorder.Scale(scale);
-    recorder.Clip(rect);
-    painting::FragmentPieceRecorder pieces(recorder);
+    recorder.Clip(rect.value_or(RectF({}, SizeF(_view.FrameRect().Size()))));
+    painting::FragmentPieceRecorder pieces(recorder, rect, scale);
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
     _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced()};
@@ -83,6 +83,44 @@ namespace krys::web
       }
       shared += !piece.Box && it == last.end();
       auto rect = view;
+      if (const auto &effects = piece.Effects)
+      {
+        rect = EnclosingRectI(effects->Contents);
+        if (layer.ToView != effects->ToView || rect != layer.Rect)
+        {
+          layer.ToView = effects->ToView;
+          // What only moves it stays its position.
+          const auto isMoved = effects->ToView.IsIdentityOrTranslation();
+          auto position = PointF(rect.Location());
+          if (isMoved)
+          {
+            position.Move(static_cast<float>(effects->ToView.E()), static_cast<float>(effects->ToView.F()));
+          }
+          layer.Layer->SetAnchorPoint({});
+          layer.Layer->SetPosition(isMoved ? position : PointF());
+          layer.Layer->SetTransform(
+            isMoved
+              ? TransformationMatrix()
+              : TransformationMatrix(AffineTransform(effects->ToView).Translate(PointF(rect.Location()))));
+        }
+        layer.Layer->SetOpacity(effects->Opacity);
+        if (rect != layer.Rect)
+        {
+          layer.Rect = rect;
+          layer.Layer->SetSize(SizeF(rect.Size()));
+          layer.Layer->SetNeedsDisplay();
+        }
+        children.push_back(ShareRef(*layer.Layer));
+        continue;
+      }
+      if (layer.ToView)
+      {
+        layer.ToView = null;
+        layer.Rect = {};
+        layer.Layer->SetTransform({});
+        layer.Layer->SetOpacity(1);
+        layer.Layer->SetNeedsDisplay();
+      }
       if (piece.Bounds)
       {
         auto bounds = *piece.Bounds;
@@ -107,8 +145,13 @@ namespace krys::web
 
   void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept
   {
-    for (const auto &rect : region.Rects())
+    const auto fromView = piece.ToView ? piece.ToView->Inverse() : null;
+    for (auto rect : region.Rects())
     {
+      if (piece.ToView)
+      {
+        rect = fromView ? EnclosingRectI(fromView->MapRect(RectF(rect))) : piece.Rect;
+      }
       if (auto inLayer = Intersection(rect, piece.Rect); !inLayer.IsEmpty())
       {
         inLayer.MoveBy(-piece.Rect.Location());
@@ -124,18 +167,36 @@ namespace krys::web
     _root->SetSize(size);
     const auto changed = _view.TakeChangedArea();
     auto isAll = changed.IsAll() || _layers.empty();
-    const auto changedRect = isAll ? view : RectF(changed.Region().Bounds());
+    const auto changedRect = RectF(changed.Region().Bounds());
     _recording = null;
-    if (!changedRect.IsEmpty())
+    List<Pair<const GraphicsLayer *, Maybe<AffineTransform>>> lastPlaces;
+    for (const auto &piece : _layers)
     {
-      Record(changedRect);
+      lastPlaces.push_back({piece.Layer.get(), piece.ToView});
+    }
+    if (isAll || !changedRect.IsEmpty() || !changed.ChangedLayers().empty())
+    {
+      Record(isAll ? null : Maybe<RectF>(changedRect));
+      // A layer that isn't painted by itself has what's changed about it in it.
+      if (!isAll
+          && std::ranges::any_of(changed.ChangedLayers(),
+                                 [&](const WeakPtr<Node> &owner)
+                                 {
+                                   return std::ranges::none_of(
+                                     _recording->Pieces, [&](const painting::FragmentPiece &piece)
+                                     { return piece.Effects && piece.Box->GeneratingNode() == owner.get(); });
+                                 }))
+      {
+        isAll = true;
+        Record(null);
+      }
       if (_recording->Placed != _placed)
       {
         // What's in another layer than it was has to go from that, wherever it is.
         if (!isAll)
         {
           isAll = true;
-          Record(view);
+          Record(null);
         }
         _placed = _recording->Placed;
       }
@@ -143,7 +204,11 @@ namespace krys::web
     }
     for (const auto &piece : _layers)
     {
-      if (isAll)
+      // Where what's changed was in it isn't known once it's moved.
+      const auto last =
+        std::ranges::find_if(lastPlaces, [&](const auto &place) { return place.first == piece.Layer.get(); });
+      const auto hasMoved = piece.ToView && last != lastPlaces.end() && last->second != piece.ToView;
+      if (isAll || (hasMoved && !changedRect.IsEmpty()))
       {
         piece.Layer->SetNeedsDisplay();
         continue;
@@ -177,11 +242,19 @@ namespace krys::web
     }
     auto inView = clip;
     inView.MoveBy(PointF(it->Rect.Location()));
-    if (!_recording || !_recording->Rect.Contains(inView)
+    if (it->ToView)
+    {
+      inView = it->ToView->MapRect(inView);
+    }
+    // Between pixels, as it may be turned.
+    constexpr auto Slack = .01f;
+    auto recorded = _recording && _recording->Rect ? *_recording->Rect : RectF {};
+    recorded.Inflate(Slack);
+    if (!_recording || (_recording->Rect && !recorded.Contains(inView))
         || _recording->DeviceScaleFactor != DeviceScaleFactor())
     {
       // It's shown more than has changed.
-      Record(RectF(RectI({}, _view.FrameRect().Size())));
+      Record(null);
     }
     const auto index = static_cast<size_t>(it - _layers.begin());
     if (index >= _recording->Pieces.size())

@@ -29,6 +29,7 @@ namespace krys::web
     /// @brief What anything painted in may have changed.
     krys::Region _anywhere;
     List<Part> _parts;
+    List<WeakPtr<Node>> _changedLayers;
 
   public:
     /// @brief That of a view that shows what it did.
@@ -63,12 +64,19 @@ namespace krys::web
       return _parts;
     }
 
+    /// @brief The nodes whose boxes' own layers show what they did otherwise: moved, or fainter.
+    KRYS_NODISCARD const List<WeakPtr<Node>> &ChangedLayers() const noexcept
+    {
+      return _changedLayers;
+    }
+
     void AddAll() noexcept
     {
       _isAll = true;
       _region = {};
       _anywhere = {};
       _parts.clear();
+      _changedLayers.clear();
     }
 
     void Add(const RectI &rect) noexcept
@@ -83,5 +91,8 @@ namespace krys::web
     /// @brief Adds @p rect, where only what's in the layer of @p owner 's box has changed, if that has one of
     /// its own, or if it's null what's in none.
     void AddIn(const RectI &rect, Node *owner) noexcept;
+
+    /// @brief Adds that the layer of @p owner 's box, if it has one of its own, shows it otherwise.
+    void AddLayer(Node &owner) noexcept;
   };
 }

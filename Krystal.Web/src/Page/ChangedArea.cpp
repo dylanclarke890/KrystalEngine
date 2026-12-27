@@ -27,4 +27,12 @@ namespace krys::web
       part.Owner = CreateWeakPtr<Node>(owner);
     }
   }
+
+  void ChangedArea::AddLayer(Node &owner) noexcept
+  {
+    if (!_isAll)
+    {
+      _changedLayers.push_back(CreateWeakPtr<Node>(&owner));
+    }
+  }
 }

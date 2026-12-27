@@ -246,13 +246,11 @@ namespace krys::web::painting
              : borderBox;
   }
 
-  LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned, const FragmentPaintScope &scope,
-                                      float deviceScaleFactor) noexcept
+  LayoutRect PositionedContentBounds(const PositionedFragment &positioned, const LayoutRect &borderBox,
+                                     const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
     const auto &fragment = *positioned.Fragment;
     const auto &box = positioned.InlineBox ? *positioned.InlineBox : *fragment.GeneratingBox;
-    auto borderBox = positioned.BorderBox;
-    auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
     auto bounds = LayoutRect {};
     if (box.Style().Filter().IsNone())
     {
@@ -279,6 +277,15 @@ namespace krys::web::painting
     {
       bounds.Intersect(FragmentOverflowClipRect(FragmentClipPropertyOf(fragment, borderBox.Location())));
     }
+    return bounds;
+  }
+
+  LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned, const FragmentPaintScope &scope,
+                                      float deviceScaleFactor) noexcept
+  {
+    auto borderBox = positioned.BorderBox;
+    auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
+    auto bounds = PositionedContentBounds(positioned, borderBox, scope, deviceScaleFactor);
     if (transform)
     {
       bounds = EnclosingLayoutRect(transform->MapRect(RectF(bounds)));

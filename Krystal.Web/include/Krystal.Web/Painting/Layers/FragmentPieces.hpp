@@ -4,8 +4,10 @@
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
@@ -23,6 +25,19 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  /// @brief How the layer of a box's own shows what's painted in it, which is painted without: changing these
+  /// paints nothing.
+  struct FragmentPieceEffects
+  {
+    /// @brief From the space it's painted in to the view's.
+    AffineTransform ToView;
+
+    float Opacity {1};
+
+    /// @brief A rectangle around all of it, in the space it's painted in.
+    RectF Contents;
+  };
+
   /// @brief Part of what a fragment tree paints, which goes over the pieces before it: a box that may move or
   /// change by itself, or what's around those.
   struct FragmentPiece
@@ -34,7 +49,10 @@ namespace krys::web::painting
     /// first is.
     Maybe<RectF> Bounds;
 
-    /// @brief What's drawn of it, in order, each by itself.
+    /// @brief What its layer does, if it's a box's own that nothing around it clips or transforms.
+    Maybe<FragmentPieceEffects> Effects;
+
+    /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     List<Ref<const DisplayList>> Contents;
   };
 
@@ -55,6 +73,11 @@ namespace krys::web::painting
 
   private:
     DisplayListRecorder &_recorder;
+    /// @brief What of the view is recorded, or null if it's everything, wherever it is.
+    Maybe<RectF> _part;
+    float _deviceScaleFactor;
+    /// @brief What a box's own with effects is recorded into.
+    UniquePtr<DisplayListRecorder> _ownRecorder;
     List<FragmentPiece> _pieces;
     size_t _current {0};
     List<PlacedInPiece> _placed;
@@ -62,7 +85,10 @@ namespace krys::web::painting
     bool _isAfterOwn {false};
 
   public:
-    explicit FragmentPieceRecorder(DisplayListRecorder &recorder) noexcept;
+    FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
+                          float deviceScaleFactor) noexcept;
+
+    ~FragmentPieceRecorder() noexcept;
 
     /// @brief Whether it's @p context that's cut, rather than something drawn into that later.
     KRYS_NODISCARD bool Records(const GraphicsContext &context) const noexcept;
@@ -76,7 +102,17 @@ namespace krys::web::painting
     /// @brief What's painted next is @p box, in @p bounds, until LeaveOwn.
     void EnterOwn(const layout::Box &box, const LayoutRect &bounds) noexcept;
 
+    /// @brief What's painted next is @p box, in @p bounds, until LeaveOwn, but its layer has @p effects,
+    /// which are given from where it's painted to the context's current coordinates.
+    /// @return What to paint it into, without them.
+    KRYS_NODISCARD GraphicsContext &EnterOwn(const layout::Box &box, const LayoutRect &bounds,
+                                             FragmentPieceEffects effects) noexcept;
+
     void LeaveOwn() noexcept;
+
+    /// @brief Whether what's painted at the context's current coordinates is only moved in the view, by whole
+    /// device pixels.
+    KRYS_NODISCARD bool IsOnlyMoved() const noexcept;
 
     /// @brief What's painted next is @p box, if it's given, in @p bounds, in the context's current
     /// coordinates, or anywhere.

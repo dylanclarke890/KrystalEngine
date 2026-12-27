@@ -18,6 +18,13 @@ namespace krys::web::painting
   LayoutRect FragmentLayerBounds(const PositionedFragment &positioned, const LayoutRect &borderBox,
                                  const FragmentPaintScope &scope, float deviceScaleFactor) noexcept;
 
+  /// @brief A rectangle around all that's painted of @p positioned, whose border box is @p borderBox, but for
+  /// its transform and what clips it from around it.
+  KRYS_NODISCARD LayoutRect PositionedContentBounds(const PositionedFragment &positioned,
+                                                    const LayoutRect &borderBox,
+                                                    const FragmentPaintScope &scope,
+                                                    float deviceScaleFactor) noexcept;
+
   /// @brief A rectangle around all that's painted of @p positioned: in its transform, filter and clips.
   KRYS_NODISCARD LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned,
                                                      const FragmentPaintScope &scope,

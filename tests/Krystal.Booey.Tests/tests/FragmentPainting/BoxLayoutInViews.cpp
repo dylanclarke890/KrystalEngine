@@ -356,6 +356,19 @@ namespace krys::boo::tests
        u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; overflow: hidden; border-radius: 20px; transform: rotate(10deg)"><i class=w style="left: 30px; top: 20px"></i><b style="left: 20px; top: 40px">clipped too</b></div>)html"},
       {"in-a-group", 1,
        u8R"html(<div style="opacity: .5"><i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b></div>)html"},
+      {"faint", 3,
+       u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .5"><u style="position: absolute; left: 10px; top: 10px; width: 80px; height: 20px; background: blue"></u></i><b style="left: 40px; top: 60px">over</b>)html"},
+      {"moved", 2,
+       u8R"html(<p>under</p><i class=w style="left: 20.4px; top: 20.7px; transform: translate(30px, 40px)">text</i>)html"},
+      {"faint-and-moved", 2,
+       u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .3; transform: translate(-40px, -30px)">text</i>)html"},
+      {"fixed-background", 2,
+       u8R"html(<i class=w style="left: 25px; top: 25px; background: linear-gradient(red, blue) fixed"></i>)html"},
+      {"shadow-and-outline", 2,
+       u8R"html(<i class=w style="left: 60px; top: 60px; box-shadow: 30px 30px 10px black; outline: 5px solid blue; outline-offset: 9px"></i>)html"},
+      {"filtered", 2, u8R"html(<i class=w style="left: 60px; top: 60px; filter: blur(4px)">text</i>)html"},
+      {"in-its-own", 2,
+       u8R"html(<i class=w style="left: 30px; top: 30px"><i class=w style="left: 20px; top: 30px; opacity: .5; background: blue"></i></i>)html"},
       // The scrollbar's over it.
       {"scrolled", 3,
        u8R"html(<i class=w style="left: 20px; top: 60px"></i><p style="height: 500px">tall</p>)html"},
@@ -426,6 +439,14 @@ namespace krys::boo::tests
       {"there again", u8"own", u8"left: 20px; top: 20px"},
       {"moved by a transform", u8"own", u8"left: 20px; top: 20px; transform: translate(140px, 80px)"},
       {"moved back by it", u8"own", u8"left: 20px; top: 20px; transform: translate(0, 0)"},
+      {"fainter", u8"own", u8"left: 20px; top: 20px; opacity: .8"},
+      {"fainter still", u8"own", u8"left: 20px; top: 20px; opacity: .3"},
+      {"fainter and another colour", u8"own", u8"left: 20px; top: 20px; opacity: .6; background: blue"},
+      {"turned", u8"own", u8"left: 20px; top: 20px; opacity: .6; background: blue; rotate: 30deg"},
+      {"fainter turned", u8"own", u8"left: 20px; top: 20px; opacity: .4; background: blue; rotate: 30deg"},
+      {"another colour turned", u8"own",
+       u8"left: 20px; top: 20px; opacity: .4; background: red; rotate: 30deg"},
+      {"as it was", u8"own", u8"left: 20px; top: 20px"},
       {"pushed under another", u8"lift", u8"height: 40px"},
       {"pushed past it", u8"lift", u8"height: 100px"},
       {"let back up", u8"lift", u8"height: 0"},
@@ -453,7 +474,7 @@ namespace krys::boo::tests
       CHECK(comparison.PixelsOver == 0u);
     }
     // All of it is painted again when a layer moves.
-    CHECK((!countsAreas || knownAreas >= 3u));
+    CHECK((!countsAreas || knownAreas >= 7u));
   }
 
   TEST_CASE("View: what a scrolled box with a layer goes over changes layers", "[UI][GPU]")
@@ -552,6 +573,42 @@ namespace krys::boo::tests
     const auto scrolled = document.View()->TakeChangedArea();
     CHECK(scrolled.Parts().empty());
     CHECK_FALSE(scrolled.Anywhere().IsEmpty());
+  }
+
+  TEST_CASE("View: how faint a box with a layer is, is the layer's", "[UI][GPU]")
+  {
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } .w { will-change: transform; opacity: .5; width: 50px; height: 50px }</style>
+<p id=under>under</p><div class=w id=own>own</div><div style="overflow: hidden; height: 40px"><div class=w id=clipped>clipped</div></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    auto &document = view.Document();
+    const auto &layers = document.View()->UpdateFragmentLayers()->Children();
+    REQUIRE(layers.size() >= 3);
+    CHECK(layers[1]->Opacity() == .5f);
+    CHECK(layers[1]->Transform().IsIdentity());
+    // What clips one is in what's painted of it, so that's all of it.
+    CHECK(layers[2]->Opacity() == 1.f);
+
+    document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .7");
+    view.UpdateRendering();
+    CHECK(document.View()->UpdateFragmentLayers()->Children()[1]->Opacity() == .7f);
+
+    document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8");
+    view.UpdateRendering();
+    const auto area = document.View()->TakeChangedArea();
+    CHECK_FALSE(area.IsAll());
+    CHECK(area.Region().IsEmpty());
+    REQUIRE(area.ChangedLayers().size() == 1);
+    CHECK(area.ChangedLayers().front().get() == document.GetElementById(u8"own").get());
+
+    document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8; transform: rotate(20deg)");
+    view.UpdateRendering();
+    CHECK_FALSE(document.View()->UpdateFragmentLayers()->Children()[1]->Transform().IsIdentity());
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",

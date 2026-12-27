@@ -73,8 +73,10 @@ namespace krys::web::painting
     /// @see https://drafts.csswg.org/css-transforms-1/#transform-rendering
     /// @see https://drafts.csswg.org/css-color-4/#transparency
     /// @see https://drafts.csswg.org/compositing-1/#mix-blend-mode
+    /// If @p isInOwnLayer, only what's in that: its transform and opacity are the layer's.
     void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
-                                 const FragmentPaintScope &outerScope, float deviceScaleFactor) noexcept
+                                 const FragmentPaintScope &outerScope, float deviceScaleFactor,
+                                 bool isInOwnLayer = false) noexcept
     {
       const auto &fragment = *positioned.Fragment;
       if (auto *stop = outerScope.BackdropStop; stop && !positioned.InlineBox && stop->Fragment == &fragment)
@@ -95,6 +97,23 @@ namespace krys::web::painting
         // Controls, selections and highlights may be drawn past them.
         constexpr auto Reach = 16_lu;
         bounds.Inflate(Reach + scope.HighlightReach);
+        // A backdrop is made of what's under the layer.
+        if (isOwnPiece && !scope.IsClippedOrTransformed && positioned.Clips.empty() && pieces->IsOnlyMoved()
+            && style.BackdropFilter().IsNone())
+        {
+          auto ownBorderBox = borderBox;
+          const auto transform = EnterFragmentTransform(positioned, ownBorderBox, scope, deviceScaleFactor);
+          auto contents = PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
+          contents.Inflate(Reach + scope.HighlightReach);
+          scope.Pieces = nullptr;
+          auto &own = pieces->EnterOwn(box, bounds,
+                                       {.ToView = transform.value_or(AffineTransform {}),
+                                        .Opacity = static_cast<float>(style.Opacity().Value.Value),
+                                        .Contents = RectF(EnclosingRectI(contents))});
+          PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
+          pieces->LeaveOwn();
+          return;
+        }
         if (isOwnPiece)
         {
           pieces->EnterOwn(box, bounds);
@@ -139,7 +158,10 @@ namespace krys::web::painting
         {
           return;
         }
-        context.ConcatTransform(*transform);
+        if (!isInOwnLayer)
+        {
+          context.ConcatTransform(*transform);
+        }
         scope.IsTransformed = true;
         scope.ToBackdropRoot = scope.ToBackdropRoot * *transform;
         // The root's fixed backgrounds are transformed with it.
@@ -178,8 +200,11 @@ namespace krys::web::painting
       const auto *clipPath = ApplyFragmentClipPath(context, box, clipReference, scope, deviceScaleFactor);
       auto blendMode = style.MixBlendMode();
       auto masks = IsFragmentMasked(style, FragmentEffects(box, scope), clipReference.BorderBox);
-      auto groups = !style.Opacity().IsOpaque() || blendMode != css::computed::MixBlendMode::Normal || masks
-                    || clipPath || IsolatesBlending(box, scope);
+      const auto fades = !isInOwnLayer && !style.Opacity().IsOpaque();
+      auto groups = fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath
+                    || IsolatesBlending(box, scope);
+      scope.IsClippedOrTransformed = scope.IsClippedOrTransformed || (!isRoot && !positioned.Clips.empty())
+                                     || fromParent || (!positioned.InlineBox && HasClipProperty(box));
       // FIXME: Boxes with pieces of their own in others with theirs.
       if (isOwnPiece || groups || filter)
       {
@@ -189,7 +214,7 @@ namespace krys::web::painting
       {
         // It's blended as a whole, not what's in it.
         context.SetCompositeOperation(context.CompositeOperation(), css::ConvertToPlatform(blendMode));
-        context.BeginTransparencyLayer(style.Opacity().Value.Value);
+        context.BeginTransparencyLayer(fades ? style.Opacity().Value.Value : 1);
         context.SetCompositeOperation(context.CompositeOperation(), BlendMode::Normal);
       }
       auto paintContent = [&](GraphicsContext &contentContext, const FragmentPaintScope &contentScope)

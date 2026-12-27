@@ -4,6 +4,7 @@
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include <cmath>
 
 namespace krys::web::painting
 {
@@ -12,9 +13,44 @@ namespace krys::web::painting
     return !box.IsDocumentBox() && box.Style().WillChange().CanTriggerCompositing();
   }
 
-  FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder) noexcept : _recorder(recorder)
+  FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
+                                               float deviceScaleFactor) noexcept
+      : _recorder(recorder), _part(part), _deviceScaleFactor(deviceScaleFactor)
   {
     _pieces.emplace_back();
+  }
+
+  FragmentPieceRecorder::~FragmentPieceRecorder() noexcept = default;
+
+  bool FragmentPieceRecorder::IsOnlyMoved() const noexcept
+  {
+    const GraphicsContext &context = _recorder;
+    const auto transform = context.GetTransform();
+    const auto scale = static_cast<double>(_deviceScaleFactor);
+    return transform.A() == scale && transform.D() == scale && !transform.B() && !transform.C()
+           && transform.E() == std::round(transform.E()) && transform.F() == std::round(transform.F());
+  }
+
+  GraphicsContext &FragmentPieceRecorder::EnterOwn(const layout::Box &box, const LayoutRect &bounds,
+                                                   FragmentPieceEffects effects) noexcept
+  {
+    EnterOwn(box, bounds);
+    const GraphicsContext &context = _recorder;
+    effects.ToView = AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
+                     * context.GetTransform() * effects.ToView;
+    auto part = effects.Contents;
+    if (_part)
+    {
+      const auto fromView = effects.ToView.Inverse();
+      part.Intersect(fromView ? fromView->MapRect(*_part) : RectF {});
+    }
+    auto clip = effects.Contents;
+    clip.Scale(_deviceScaleFactor);
+    _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
+    _ownRecorder->Scale(_deviceScaleFactor);
+    _ownRecorder->Clip(part);
+    _pieces.back().Effects = effects;
+    return *_ownRecorder;
   }
 
   bool FragmentPieceRecorder::Records(const GraphicsContext &context) const noexcept
@@ -55,7 +91,15 @@ namespace krys::web::painting
 
   void FragmentPieceRecorder::LeaveOwn() noexcept
   {
-    Flush();
+    if (_ownRecorder)
+    {
+      _pieces[_current].Contents.push_back(_ownRecorder->TakeDisplayList());
+      _ownRecorder = nullptr;
+    }
+    else
+    {
+      Flush();
+    }
     _isAfterOwn = true;
   }
 

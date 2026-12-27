@@ -32,8 +32,9 @@ namespace krys::web
       /// @brief The node whose box has the piece for its own, if it's one's, which it's kept for.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
-      /// @brief Where it is in the view.
+      /// @brief Where it is in the view, or in the space it's painted in if it has effects.
       RectI Rect;
+      Maybe<AffineTransform> ToView;
       RefPtr<GraphicsLayer> Layer;
     };
 
@@ -42,7 +43,8 @@ namespace krys::web
     /// it's found for all the tiles and layers at once.
     struct Recording
     {
-      RectF Rect;
+      /// @brief Null if it's everything, wherever it is.
+      Maybe<RectF> Rect;
       float DeviceScaleFactor {1};
       List<painting::FragmentPiece> Pieces;
       List<painting::PlacedInPiece> Placed;
@@ -78,8 +80,8 @@ namespace krys::web
 #pragma endregion
 
   private:
-    /// @brief Finds what the fragments paint in @p rect of the view.
-    void Record(const RectF &rect) noexcept;
+    /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
+    void Record(const Maybe<RectF> &rect) noexcept;
 
     /// @brief Gives each piece that's been recorded its layer: the one it had, if it has the same owner, or
     /// is as many pieces that have none up.
