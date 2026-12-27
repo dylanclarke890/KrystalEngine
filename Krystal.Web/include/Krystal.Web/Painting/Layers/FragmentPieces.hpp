@@ -10,6 +10,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web
@@ -17,6 +18,11 @@ namespace krys::web
   class DisplayList;
   class DisplayListRecorder;
   class GraphicsContext;
+}
+
+namespace krys::web::css
+{
+  class ComputedStyle;
 }
 
 namespace krys::web::layout
@@ -39,6 +45,9 @@ namespace krys::web::painting
     bool Preserves3D {false};
 
     bool HidesBackface {false};
+
+    /// @brief What it's filtered by before it fades.
+    List<krys::FilterFunction> Filters;
 
     /// @brief Whether it's in perspective, which isn't drawn, so that it isn't where it should be.
     bool IsInPerspective {false};
@@ -72,8 +81,12 @@ namespace krys::web::painting
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
-  // FIXME: Animations, canvases and filters.
+  // FIXME: Animations, canvases and backdrop filters.
   KRYS_NODISCARD bool IsOwnFragmentPiece(const layout::Box &box) noexcept;
+
+  /// @brief What a layer filters what's painted of a box with @p style by, or null if that's painted: a
+  /// filter that refers to a `<filter>`, or is in a mask or clip path.
+  KRYS_NODISCARD Maybe<List<krys::FilterFunction>> LayerFiltersOf(const css::ComputedStyle &style) noexcept;
 
   /// @brief The node of a box painted once there's a piece that's a box's own, only to tell it from others
   /// by, and the piece it's in.

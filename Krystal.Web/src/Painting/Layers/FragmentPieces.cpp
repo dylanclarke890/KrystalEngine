@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
@@ -30,9 +33,22 @@ namespace krys::web::painting
     }
     const auto &style = box.Style();
     // A box that isn't turned faces away with one that it's in the 3D space of.
-    return style.WillChange().CanTriggerCompositing() || Has3DTransform(style)
+    return style.WillChange().CanTriggerCompositing() || Has3DTransform(style) || !style.Filter().IsNone()
            || (style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
                && css::used::Preserves3D(box.Parent().Style()));
+  }
+
+  Maybe<List<krys::FilterFunction>> LayerFiltersOf(const css::ComputedStyle &style) noexcept
+  {
+    if (style.Filter().IsNone())
+    {
+      return List<krys::FilterFunction> {};
+    }
+    if (css::computed::HasMask(style) || !style.ClipPath().IsNone())
+    {
+      return null;
+    }
+    return css::ToFilterFunctions(style.Filter(), style);
   }
 
   FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,

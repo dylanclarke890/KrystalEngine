@@ -342,60 +342,59 @@ namespace krys::boo::tests
     static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
     (void)fonts;
     // How many layers there are: what's under them, theirs, and one for what overlaps those.
-    const auto
-      [name, layerCount, page] =
-        GENERATE(
-          values<std::tuple<std::string, size_t, utf8_string>>(
-            {
-              {"one", 2, u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px"></i>)html"},
-              {"under-text", 3,
-               u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b>)html"},
-              {"apart", 2,
-               u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 200px; top: 120px">apart</b>)html"},
-              {"two", 4,
-               u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 30px">between</b><i class=w style="left: 70px; top: 50px; background: teal"></i><b style="left: 190px; top: 10px">apart</b>)html"},
-              {"negative", 3,
-               u8R"html(<i class=w style="left: 20px; top: 0; z-index: -1"></i><p style="background: rgb(0 0 255 / .4)">over it</p>)html"},
-              {"clipped-and-turned", 2,
-               u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; overflow: hidden; border-radius: 20px; transform: rotate(10deg)"><i class=w style="left: 30px; top: 20px"></i><b style="left: 20px; top: 40px; width: 50px; height: 60px"></b></div>)html"},
-              {"in-a-moved-box", 3,
-               u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; background: silver; transform: translate(10px, 5px)"><i class=w style="left: 30px; top: 20px; opacity: .6"></i><b style="left: 20px; top: 40px">over</b></div><b style="left: 120px; top: 50px">over all of it</b>)html"},
-              {"in-two-groups", 2,
-               u8R"html(<div style="opacity: .5; background: silver"><p>under</p><div style="opacity: .6; background: teal; height: 60px"><i class=w style="left: 20px; top: 30px"><i class=w style="left: 20px; top: 20px; background: blue"></i></i><b style="left: 60px; top: 40px">over</b></div></div>)html"},
-              {"in-a-clipped-group", 2,
-               u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><div style="opacity: .5; margin: 20px 0 0 40px"><div class=w>text</div></div></div>)html"},
-              {"in-a-filter", 1,
-               u8R"html(<div style="filter: blur(1px)"><i class=w style="left: 20px; top: 20px"></i></div>)html"},
-              {"in-a-group", 2,
-               u8R"html(<div style="opacity: .5"><i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b></div>)html"},
-              {"faint", 3,
-               u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .5"><u style="position: absolute; left: 10px; top: 10px; width: 80px; height: 20px; background: blue"></u></i><b style="left: 40px; top: 60px">over</b>)html"},
-              {"moved", 2,
-               u8R"html(<p>under</p><i class=w style="left: 20.4px; top: 20.7px; transform: translate(30px, 40px)">text</i>)html"},
-              {"faint-and-moved", 2,
-               u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .3; transform: translate(-40px, -30px)">text</i>)html"},
-              {"fixed-background", 2,
-               u8R"html(<i class=w style="left: 25px; top: 25px; background: linear-gradient(red, blue) fixed"></i>)html"},
-              {"shadow-and-outline", 2,
-               u8R"html(<i class=w style="left: 60px; top: 60px; box-shadow: 30px 30px 10px black; outline: 5px solid blue; outline-offset: 9px"></i>)html"},
-              {"filtered", 2,
-               u8R"html(<i class=w style="left: 60px; top: 60px; filter: blur(4px)">text</i>)html"},
-              {"in-its-own", 2,
-               u8R"html(<i class=w style="left: 30px; top: 30px"><i class=w style="left: 20px; top: 30px; opacity: .5; background: blue"></i></i>)html"},
-              {"in-a-scroller", 2,
-               u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><div class=w style="margin: 40px 0 0 50px; opacity: .7">text</div></div>)html"},
-              {"in-two", 3,
-               u8R"html(<div style="width: 190px; height: 70px; overflow: clip visible; background: silver"><div style="width: 90px; height: 150px; overflow: hidden; background: teal"><div class=w style="margin: 40px 0 0 50px; transform: translate(-10px, 5px)">text</div></div></div><b style="left: 80px; top: 60px">over</b>)html"},
-              {"in-a-clip", 2,
-               u8R"html(<div style="position: absolute; width: 90px; height: 70px; clip: rect(10px, 80px, 60px, 5px); background: silver"><div class=w style="margin: 30px 0 0 50px">text</div></div>)html"},
-              {"in-a-rounded-clip", 2,
-               u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; border: 4px solid teal; border-radius: 30px"><div class=w style="margin: 20px 0 0 40px">text</div></div>)html"},
-              {"out-of-a-scroller", 2,
-               u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><i class=w style="left: 60px; top: 40px"></i></div>)html"},
-              // The scrollbar's over it.
-              {"scrolled", 3,
-               u8R"html(<i class=w style="left: 20px; top: 60px"></i><p style="height: 500px">tall</p>)html"},
-            }));
+    const auto [name, layerCount, page] = GENERATE(values<std::tuple<std::string, size_t, utf8_string>>({
+      {"one", 2, u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px"></i>)html"},
+      {"under-text", 3,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b>)html"},
+      {"apart", 2,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 200px; top: 120px">apart</b>)html"},
+      {"two", 4,
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 30px">between</b><i class=w style="left: 70px; top: 50px; background: teal"></i><b style="left: 190px; top: 10px">apart</b>)html"},
+      {"negative", 3,
+       u8R"html(<i class=w style="left: 20px; top: 0; z-index: -1"></i><p style="background: rgb(0 0 255 / .4)">over it</p>)html"},
+      {"clipped-and-turned", 2,
+       u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; overflow: hidden; border-radius: 20px; transform: rotate(10deg)"><i class=w style="left: 30px; top: 20px"></i><b style="left: 20px; top: 40px; width: 50px; height: 60px"></b></div>)html"},
+      {"in-a-moved-box", 3,
+       u8R"html(<div style="position: absolute; left: 30px; top: 20px; width: 90px; height: 70px; background: silver; transform: translate(10px, 5px)"><i class=w style="left: 30px; top: 20px; opacity: .6"></i><b style="left: 20px; top: 40px">over</b></div><b style="left: 120px; top: 50px">over all of it</b>)html"},
+      {"in-two-groups", 2,
+       u8R"html(<div style="opacity: .5; background: silver"><p>under</p><div style="opacity: .6; background: teal; height: 60px"><i class=w style="left: 20px; top: 30px"><i class=w style="left: 20px; top: 20px; background: blue"></i></i><b style="left: 60px; top: 40px">over</b></div></div>)html"},
+      {"in-a-clipped-group", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><div style="opacity: .5; margin: 20px 0 0 40px"><div class=w>text</div></div></div>)html"},
+      {"in-a-clip-path", 2,
+       u8R"html(<div style="clip-path: circle(35px at 40px 40px); width: 100px; height: 80px; background: silver"><i class=w style="left: 40px; top: 30px"></i></div>)html"},
+      {"in-its-own-clip-path", 2,
+       u8R"html(<div class=w style="clip-path: circle(35px at 40px 40px); width: 100px; height: 80px"><i class=w style="left: 40px; top: 30px; background: teal"></i></div>)html"},
+      {"in-a-filter", 2,
+       u8R"html(<div style="filter: blur(1px)"><i class=w style="left: 20px; top: 20px"></i></div>)html"},
+      {"in-a-group", 2,
+       u8R"html(<div style="opacity: .5"><i class=w style="left: 20px; top: 20px"></i><b style="left: 40px; top: 40px">over</b></div>)html"},
+      {"faint", 3,
+       u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .5"><u style="position: absolute; left: 10px; top: 10px; width: 80px; height: 20px; background: blue"></u></i><b style="left: 40px; top: 60px">over</b>)html"},
+      {"moved", 2,
+       u8R"html(<p>under</p><i class=w style="left: 20.4px; top: 20.7px; transform: translate(30px, 40px)">text</i>)html"},
+      {"faint-and-moved", 2,
+       u8R"html(<p>under</p><i class=w style="left: 20px; top: 20px; opacity: .3; transform: translate(-40px, -30px)">text</i>)html"},
+      {"fixed-background", 2,
+       u8R"html(<i class=w style="left: 25px; top: 25px; background: linear-gradient(red, blue) fixed"></i>)html"},
+      {"shadow-and-outline", 2,
+       u8R"html(<i class=w style="left: 60px; top: 60px; box-shadow: 30px 30px 10px black; outline: 5px solid blue; outline-offset: 9px"></i>)html"},
+      {"filtered", 2, u8R"html(<i class=w style="left: 60px; top: 60px; filter: blur(4px)">text</i>)html"},
+      {"in-its-own", 2,
+       u8R"html(<i class=w style="left: 30px; top: 30px"><i class=w style="left: 20px; top: 30px; opacity: .5; background: blue"></i></i>)html"},
+      {"in-a-scroller", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><div class=w style="margin: 40px 0 0 50px; opacity: .7">text</div></div>)html"},
+      {"in-two", 3,
+       u8R"html(<div style="width: 190px; height: 70px; overflow: clip visible; background: silver"><div style="width: 90px; height: 150px; overflow: hidden; background: teal"><div class=w style="margin: 40px 0 0 50px; transform: translate(-10px, 5px)">text</div></div></div><b style="left: 80px; top: 60px">over</b>)html"},
+      {"in-a-clip", 2,
+       u8R"html(<div style="position: absolute; width: 90px; height: 70px; clip: rect(10px, 80px, 60px, 5px); background: silver"><div class=w style="margin: 30px 0 0 50px">text</div></div>)html"},
+      {"in-a-rounded-clip", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; border: 4px solid teal; border-radius: 30px"><div class=w style="margin: 20px 0 0 40px">text</div></div>)html"},
+      {"out-of-a-scroller", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><i class=w style="left: 60px; top: 40px"></i></div>)html"},
+      // The scrollbar's over it.
+      {"scrolled", 3,
+       u8R"html(<i class=w style="left: 20px; top: 60px"></i><p style="height: 500px">tall</p>)html"},
+    }));
     INFO(name);
     RepaintFixture fixture(300u, 200u);
     View view({300, 200});
@@ -416,7 +415,9 @@ namespace krys::boo::tests
       return fixture.Painted(view);
     };
     const auto whole = paint(u8"auto");
-    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == 1);
+    // What's filtered has one either way.
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size()
+          == (name == "filtered" || name == "in-a-filter" ? 2u : 1u));
     const auto split = paint(u8"transform");
     CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == layerCount);
     // The edges of a turned layer are as smooth as what's in it, drawn at an angle.
@@ -845,6 +846,104 @@ namespace krys::boo::tests
       INFO(comparison.PixelsOver << " pixels differ");
       CHECK(comparison.PixelsOver == 0u);
       CHECK((CompareImages(fresh, last, 1u).PixelsOver > 0u) == shows);
+      last = fresh;
+    }
+  }
+
+  TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")
+  {
+    const auto [name, isLayers, style] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({
+      {"blur", true, u8"filter: blur(4px)"},
+      {"colours", true, u8"filter: invert(1) sepia(.5)"},
+      {"shadow", true, u8"filter: drop-shadow(12px 9px 3px navy)"},
+      {"moved", true, u8"filter: drop-shadow(12px 9px 0 navy); transform: translate(10px, 4px)"},
+      {"faint", true, u8"filter: brightness(.5); opacity: .5"},
+      {"a url", false, u8"filter: url(#f)"},
+      {"masked", false, u8"filter: blur(2px); clip-path: circle(30px)"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    const auto paint = [&](const char8_t *around)
+    {
+      view.LoadHTML(u8"<!DOCTYPE html><body style='margin: 0; overflow: hidden'><svg width=0 height=0 "
+                    u8"style='position: absolute'><filter "
+                    u8"id=f><feOffset dx=9 dy=9 /></filter></svg><div style='"
+                    + utf8_string(around)
+                    + u8"'><div style='position: absolute; left: 60px; top: 50px; width: 90px; height: 60px; "
+                      u8"background: orange; "
+                    + style + u8"'><p style='width: 40px; height: 20px; background: teal'></p></div></div>");
+      WaitForLoad(view);
+      view.UpdateRendering();
+      return fixture.Painted(view);
+    };
+    // What's in a mask has no layers.
+    const auto painted = paint(u8"mask-image: linear-gradient(black, black); width: 300px; height: 200px");
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == 1);
+    const auto layered = paint(u8"");
+    const auto &layers = view.Document().View()->UpdateFragmentLayers()->Children();
+    REQUIRE(layers.size() == 2);
+    CHECK(layers[1]->Filters().empty() == !isLayers);
+    const auto comparison = CompareImages(layered, painted, 6u);
+    INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+    if (comparison.PixelsOver)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("filters." + name + ".layer.png"), layered);
+      (void)SavePng(GoldenOutputDirectory() / ("filters." + name + ".painted.png"), painted);
+    }
+    CHECK(comparison.PixelsOver == 0u);
+  }
+
+  TEST_CASE("View: what changes in what's filtered is painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } div { position: absolute; width: 80px; height: 60px; background: silver } u { display: block; width: 30px; height: 20px; background: blue }</style><svg width=0 height=0 style="position: absolute"><filter id=f><feOffset dx=30 dy=20 /></filter></svg>
+<div id=blurred style="left: 20px; top: 20px; filter: blur(5px)"><u id=in-blurred></u></div>
+<div id=offset style="left: 130px; top: 10px; filter: url(#f)"><u id=in-offset></u></div>
+<div id=masked style="left: 20px; top: 110px; filter: drop-shadow(20px 20px 0 red); clip-path: inset(-40px)"><u id=in-masked></u></div>
+<div id=outer style="left: 170px; top: 110px; filter: drop-shadow(20px 10px 0 red)"><div id=inner style="left: 10px; top: 10px; width: 40px; height: 40px; filter: blur(2px)"><u id=in-inner></u></div></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    auto last = fixture.Painted(view);
+    const auto changes = std::to_array<Pair<utf8_string, utf8_string>>({
+      {u8"in-blurred", u8"background: red"},
+      {u8"in-offset", u8"background: red"},
+      {u8"in-masked", u8"background: green"},
+      {u8"in-inner", u8"background: red"},
+      {u8"in-blurred", u8"width: 50px"},
+      {u8"in-inner", u8"height: 30px"},
+      {u8"blurred", u8"left: 20px; top: 20px; filter: blur(9px)"},
+      {u8"blurred", u8"left: 20px; top: 20px; filter: blur(2px) invert(1)"},
+      {u8"blurred", u8"left: 20px; top: 20px; filter: url(#f)"},
+      {u8"blurred", u8"left: 20px; top: 20px; filter: none"},
+      {u8"blurred", u8"left: 20px; top: 20px; filter: drop-shadow(30px 30px 0 navy)"},
+      {u8"in-blurred", u8"background: lime"},
+      {u8"outer", u8"left: 170px; top: 110px; filter: drop-shadow(-20px 10px 0 red)"},
+      {u8"masked", u8"left: 20px; top: 110px; filter: drop-shadow(30px 10px 0 red); clip-path: inset(-40px)"},
+      {u8"offset", u8"left: 130px; top: 10px; filter: none"},
+    });
+    for (const auto &[id, style] : changes)
+    {
+      INFO(reinterpret_cast<const char *>(id.c_str())
+           << ": " << reinterpret_cast<const char *>(style.c_str()));
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto fresh = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fresh, 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      CHECK(CompareImages(fresh, last, 1u).PixelsOver > 0u);
       last = fresh;
     }
   }

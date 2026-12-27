@@ -233,6 +233,7 @@ namespace krys::web
         }
       }
       layer.Layer->SetPreserves3D(effects && effects->Preserves3D);
+      (void)layer.Layer->SetFilters(effects ? effects->Filters : List<krys::FilterFunction> {});
       layer.Layer->SetBackfaceVisibility(!effects || !effects->HidesBackface);
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
@@ -309,6 +310,9 @@ namespace krys::web
     // A box that could have a layer may not, in a filter, say.
     HashSet<const Node *> owners;
     VisitLayers(_layers, [&](const PieceLayer &piece) { owners.insert(piece.Owner.get()); });
+    isAll = isAll
+            || std::ranges::any_of(changed.Parts(), [&](const ChangedArea::Part &part)
+                                   { return part.HasOwner && !owners.contains(part.Owner.get()); });
     VisitLayers(_layers,
                 [&](const PieceLayer &piece)
                 {
@@ -324,11 +328,17 @@ namespace krys::web
                   for (const auto &part : changed.Parts())
                   {
                     const auto *owner = part.Owner.get();
-                    const auto isInAny = part.HasOwner && (!owner || !owners.contains(owner));
-                    if (isInAny || (part.HasOwner == piece.HasOwner && piece.Owner.get() == owner))
+                    if (part.HasOwner != piece.HasOwner || piece.Owner.get() != owner)
                     {
-                      SetNeedsDisplayIn(piece, part.Region);
+                      continue;
                     }
+                    if (piece.HasBox && !piece.ToContainer)
+                    {
+                      // It may be filtered as it's painted, and so further than where it is.
+                      piece.Layer->SetNeedsDisplay();
+                      return;
+                    }
+                    SetNeedsDisplayIn(piece, part.Region);
                   }
                 });
     _root->FlushCompositingState(view);

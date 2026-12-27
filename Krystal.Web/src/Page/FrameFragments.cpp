@@ -174,7 +174,10 @@ namespace krys::web
            around = &around->Parent())
       {
         const auto &style = around->Style();
-        if (!style.Filter().IsNone() || css::computed::HasMask(style))
+        // A layer's filter is of what's painted, not in it.
+        if ((!style.Filter().IsNone()
+             && !(painting::IsOwnFragmentPiece(*around) && painting::LayerFiltersOf(style)))
+            || css::computed::HasMask(style))
         {
           return false;
         }
@@ -212,6 +215,10 @@ namespace krys::web
       auto others = difference.ContextSensitiveProperties;
       others.Remove(Opacity);
       others.Remove(Transform);
+      if (painting::LayerFiltersOf(before) && painting::LayerFiltersOf(after))
+      {
+        others.Remove(Filter);
+      }
       return difference.Result <= css::StyleDifferenceResult::RecompositeLayer && others.empty()
              && !difference.ContextSensitiveProperties.empty();
     }

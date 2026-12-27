@@ -177,8 +177,10 @@ namespace krys::web::painting
       auto scope = outerScope;
       auto *pieces = !isInOwnLayer && scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
       // A backdrop is made of what's under the layer.
+      auto layerFilters = LayerFiltersOf(style);
       const auto canHaveEffects =
-        pieces && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved() && style.BackdropFilter().IsNone()
+        pieces && layerFilters && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
+        && style.BackdropFilter().IsNone()
         && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box));
       const auto isOwnPiece =
         pieces && !positioned.InlineBox
@@ -202,6 +204,8 @@ namespace krys::web::painting
             placed
             && (placed->Matrix.HasPerspective()
                 || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
+          // A filter may move all of what it's of.
+          contents.Unite(FragmentLayerBounds(positioned, ownBorderBox, scope, deviceScaleFactor));
           contents.Inflate(Reach + scope.HighlightReach);
           List<RoundedRect> clips;
           for (const auto &overflowClip : positioned.Clips)
@@ -215,6 +219,7 @@ namespace krys::web::painting
              .Opacity = static_cast<float>(style.Opacity().Value.Value),
              .Preserves3D = css::used::Preserves3D(style),
              .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
+             .Filters = krys::move(*layerFilters),
              .IsInPerspective = isInPerspective,
              .Contents = RectF(EnclosingRectI(contents)),
              .Clips = krys::move(clips)});
@@ -288,7 +293,7 @@ namespace krys::web::painting
       }
       auto clipReference = FragmentClipReferenceOf(fragment, borderBox, positioned.InlineBox);
       auto filter = Maybe<FragmentFilter> {};
-      if (!style.Filter().IsNone())
+      if (!isInOwnLayer && !style.Filter().IsNone())
       {
         // From its top left, so that what fraction of a pixel that's at makes no difference.
         auto filtered = FilteredBorderBox(positioned, borderBox);
@@ -319,7 +324,8 @@ namespace krys::web::painting
       // Its layer does those to what's in it, if it has one.
       scope.IsClippedOrTransformed =
         scope.IsClippedOrTransformed || (!isRoot && !isInOwnLayer && !positioned.Clips.empty())
-        || (!isInOwnLayer && fromParent) || (!positioned.InlineBox && HasClipProperty(box));
+        || (!isInOwnLayer && fromParent) || (!positioned.InlineBox && HasClipProperty(box))
+        || !style.ClipPath().IsNone();
       if (isOwnPiece || groups || filter)
       {
         scope.Pieces = nullptr;
