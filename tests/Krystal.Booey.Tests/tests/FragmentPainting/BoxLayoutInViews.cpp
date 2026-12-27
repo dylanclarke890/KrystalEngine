@@ -668,7 +668,7 @@ namespace krys::boo::tests
     view.SetUsesBoxLayout(true);
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } i, b { position: absolute; z-index: 1; background: rgb(255 0 0 / .3) } .w { width: 60px; height: 50px; background: orange; will-change: transform } #group { position: absolute; left: 20px; top: 10px; width: 200px; height: 150px; background: silver; opacity: .7; transform: translate(5px, 5px) }</style>
-<div id=group><p id=in-group>in the group</p><i class=w id=outer style="left: 20px; top: 40px">a<i class=w id=inner style="left: 30px; top: 20px; background: teal">b</i><b id=over-inner style="left: 40px; top: 40px">c</b></i><b id=over style="left: 90px; top: 90px">over</b></div><b id=over-all style="left: 150px; top: 130px">over it all</b>)html");
+<div id=group><p id=in-group>in the group</p><i class=w id=outer style="left: 20px; top: 40px">a<i class=w id=inner style="left: 30px; top: 20px; background: teal"><span id=in-inner>b</span></i><b id=over-inner style="left: 40px; top: 40px">c</b></i><b id=over style="left: 90px; top: 90px">over</b></div><b id=over-all style="left: 150px; top: 130px">over it all</b>)html");
     WaitForLoad(view);
     view.UpdateRendering();
     (void)fixture.Painted(view);
@@ -693,6 +693,13 @@ namespace krys::boo::tests
       {"the inner's colour in that", u8"inner", u8"left: 30px; top: 20px; background: navy"},
       {"the group fades", u8"group", u8"opacity: .4"},
       {"the group moves", u8"group", u8"opacity: .4; transform: translate(30px, 20px)"},
+      {"the inner shrinks", u8"inner", u8"left: 30px; top: 20px; transform: scale(.5)"},
+      {"the inner shrinks to nothing", u8"inner", u8"left: 30px; top: 20px; transform: scale(0)"},
+      {"what's in that changes", u8"in-inner", u8"color: white"},
+      {"the inner grows from nothing", u8"inner", u8"left: 30px; top: 20px; transform: scale(1.5)"},
+      {"the group shrinks to nothing", u8"group", u8"opacity: .4; transform: scale(0)"},
+      {"what's in that changes too", u8"in-group", u8"color: green"},
+      {"the group grows from nothing", u8"group", u8"opacity: .4; transform: scale(1)"},
       {"the group's no group", u8"group", u8"opacity: 1; transform: none"},
       {"it's one again", u8"group", u8""},
       {"the inner's gone", u8"inner", u8"display: none"},

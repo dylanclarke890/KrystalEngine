@@ -252,8 +252,14 @@ namespace krys::web
       }
       auto bounds = RectF(*fragment.PaintedBounds);
       bounds.MoveBy(container->Rect.Location());
-      changedArea.AddIn(EnclosingRectI(placement.ToView(*container, bounds).BoundingBox()),
-                        LayerOwnerOf(fragmentBox));
+      const auto inView = EnclosingRectI(placement.ToView(*container, bounds).BoundingBox());
+      if (inView.IsEmpty() && !bounds.IsEmpty())
+      {
+        // It's in something shrunk to nothing, whose layer may show it again without painting it.
+        changedArea.AddAll();
+        return;
+      }
+      changedArea.AddIn(inView, LayerOwnerOf(fragmentBox));
     }
   }
 

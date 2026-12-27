@@ -202,7 +202,8 @@ namespace krys::web::painting
       if (auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor))
       {
         fromParent = transform->Inverse();
-        if (!fromParent)
+        // It may show once its layer has another transform.
+        if (!fromParent && !isInOwnLayer)
         {
           return;
         }
@@ -213,7 +214,10 @@ namespace krys::web::painting
         scope.IsTransformed = true;
         scope.ToBackdropRoot = scope.ToBackdropRoot * *transform;
         // The root's fixed backgrounds are transformed with it.
-        canvasScope.View = EnclosingLayoutRect(fromParent->MapRect(RectF(scope.View)));
+        if (fromParent)
+        {
+          canvasScope.View = EnclosingLayoutRect(fromParent->MapRect(RectF(scope.View)));
+        }
         canvasScope.Viewport.Move(borderBox.Location() - positioned.BorderBox.Location());
       }
       if (!positioned.InlineBox && HasClipProperty(box))

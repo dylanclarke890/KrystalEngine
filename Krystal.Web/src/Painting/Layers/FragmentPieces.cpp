@@ -48,11 +48,11 @@ namespace krys::web::painting
                 * (1 / _deviceScaleFactor));
     }
     auto part = effects.Contents;
+    // All of it if it's shrunk to nothing, as it's shown again without being painted.
     auto ownPart = Maybe<RectF> {};
-    if (_part)
+    if (const auto fromContainer = _part ? effects.ToContainer.Inverse() : null)
     {
-      const auto fromContainer = effects.ToContainer.Inverse();
-      ownPart = fromContainer ? fromContainer->MapRect(*_part) : RectF {};
+      ownPart = fromContainer->MapRect(*_part);
       part.Intersect(*ownPart);
     }
     auto clip = effects.Contents;
