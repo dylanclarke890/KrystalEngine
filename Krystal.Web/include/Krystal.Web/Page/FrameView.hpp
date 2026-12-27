@@ -3,6 +3,7 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -758,6 +759,9 @@ namespace krys::web
 
     /// @brief How far a layer scrolls what @p scroller has in it, or null if none does.
     KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller) const noexcept;
+
+    /// @brief How far the sticky boxes in its box layout are moved, by their nodes.
+    KRYS_NODISCARD HashMap<const Node *, LayoutSize> StickyOffsets() const noexcept;
 
     /// @brief Paints only the scrollbars of @p scroller, for a layer, with its border box at @p borderBox.
     void PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,

@@ -1370,6 +1370,13 @@ namespace krys::boo::tests
        u8"rgb(0 0 255 / .5); z-index: 2'></div><div style='position: fixed; left: 60px; bottom: 9px; width: "
        u8"80px; "
        u8"height: 40px; background: gold; z-index: -1'></div>"},
+      {"fixed background and layers under scrollbars", false,
+       u8"<div style='width: 900px; height: 30px; background: linear-gradient(red, blue) fixed'></div><div "
+       u8"style='position: "
+       u8"absolute; left: 230px; top: 120px; width: 90px; height: 90px; background: green; will-change: "
+       u8"transform'></div><div "
+       u8"style='position: fixed; left: 10px; bottom: -20px; width: 60px; height: 40px; background: "
+       u8"gold'></div>"},
       {"fixed in a group", true,
        u8"<div style='opacity: .5; background: silver'>a group<div style='position: fixed; left: 30px; top: "
        u8"40px; "
@@ -1382,8 +1389,25 @@ namespace krys::boo::tests
        u8"<div style='width: 150px; height: 60px; overflow: auto'><p style='height: 200px'>in it</p><div "
        u8"style='position: fixed; left: 30px; top: 40px; width: 60px; height: 60px; background: "
        u8"green'></div></div>"},
-      {"sticky", false,
+      {"sticky", true,
        u8"<div style='position: sticky; top: 0; width: 80px; height: 30px; background: red'></div>"},
+      {"sticky headers", true,
+       u8"<style>h4 { position: sticky; top: 5px; margin: 0; height: 20px; width: 120px; background: rgb(0 0 "
+       u8"255 / .6) } "
+       u8"section { height: 90px; border: 2px solid "
+       u8"}</style><section><h4>one</h4></section><section><h4>two</h4><p "
+       u8"style='position: relative; background: pink; width: 60px'>over</p></section><section><h4 "
+       u8"style='top: auto; "
+       u8"bottom: 4px; transform: scale(.5)'></h4></section>"},
+      {"sticky in sticky", true,
+       u8"<div style='position: sticky; top: 4px; height: 90px; width: 140px; background: silver'><div "
+       u8"style='position: "
+       u8"sticky; top: 30px; height: 20px; background: green'></div></div>"},
+      {"sticky on a line", true,
+       u8"<p>some <b style='position: sticky; top: 9px; background: lime'>stuck</b> text</p>"},
+      {"sticky in a masked group", true,
+       u8"<div style='mask: linear-gradient(black, black); height: 190px; background: silver'>a group<div "
+       u8"style='position: sticky; top: 3px; width: 60px; height: 30px; background: green'></div></div>"},
       {"fixed background", false,
        u8"<div style='width: 200px; height: 400px; background: linear-gradient(red, blue) fixed'></div>"},
       {"fixed before", true,
@@ -1455,6 +1479,14 @@ namespace krys::boo::tests
          u8"<style>#lb { opacity: .5; background: lime } #lb::after { content: 'out'; position: absolute; "
          u8"left: 140px; top: 60px; width: 60px; height: 50px; background: green }</style>",
          u8""},
+        {"with sticky boxes", true, u8"",
+         u8"<style>#lb, #lf { position: sticky; top: 4px; background: rgb(0 0 255 / .5) } #lg { position: "
+         u8"sticky; left: 9px; width: 40px; background: lime }</style>",
+         u8""},
+        {"in one with sticky boxes", true, u8"position: relative",
+         u8"<style>#lb, #lt { position: sticky; top: 6px; background: pink }</style><div id=outer "
+         u8"style='width: 200px; height: 130px; overflow: auto'><p id=lt>before</p>",
+         u8"<p style='height: 200px'>after</p></div>"},
         {"overlapped by a box", false, u8"", u8"",
          u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
         {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},

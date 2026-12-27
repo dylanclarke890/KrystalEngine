@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Func.hpp"
@@ -88,4 +89,15 @@ namespace krys::web::layout
   void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, List<StickyAncestor> &ancestors,
                           const LayoutRect &viewport,
                           const Func<LayoutSize(const Box &)> &scrollOffset) noexcept;
+
+  /// @brief How far each sticky box is moved, by its fragment, for boxes that aren't inline.
+  using StickyOffsets = HashMap<const BoxFragment *, LayoutSize>;
+
+  /// @brief Finds how far ApplyStickyOffsets would move the sticky boxes under @p fragment into @p offsets,
+  /// without moving them.
+  /// @return Whether that's all there are: inline ones, whose lines have to be changed, aren't found.
+  KRYS_NODISCARD bool FindStickyOffsets(const BoxFragment &fragment, const LayoutRect &borderBox,
+                                        List<StickyAncestor> &ancestors, const LayoutRect &viewport,
+                                        const Func<LayoutSize(const Box &)> &scrollOffset,
+                                        StickyOffsets &offsets) noexcept;
 }

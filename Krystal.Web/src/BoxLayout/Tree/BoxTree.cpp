@@ -451,12 +451,11 @@ namespace krys::web::layout
     }
 
     /// @brief Whether a box with @p style may stay where it is in the view as the page scrolls, or its
-    /// background. Fixed boxes have layers that do.
+    /// background. Fixed and sticky boxes have layers for it.
     KRYS_NODISCARD bool MayStayInView(const css::ComputedStyle &style) noexcept
     {
-      return style.Position() == css::computed::PositionType::Sticky
-             || css::HasImageWithAttachment(style.BackgroundLayers(),
-                                            css::computed::FillAttachment::FixedBackground);
+      return css::HasImageWithAttachment(style.BackgroundLayers(),
+                                         css::computed::FillAttachment::FixedBackground);
     }
 
     struct BoxTreeBuilder

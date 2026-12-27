@@ -23,6 +23,9 @@ namespace krys::web::painting
     const layout::Box *InlineBox;
     int32 ZIndex;
     List<FragmentOverflowClip> Clips;
+
+    /// @brief How far that has it moved, if it's sticky.
+    LayoutSize StuckBy {};
   };
 
   /// @brief Of @p clips, those that clip @p box.

@@ -79,6 +79,24 @@ namespace krys::web::painting
     return stuck;
   }
 
+  Maybe<layout::StickyOffsets> StickyOffsetsIn(const layout::BoxFragment &root,
+                                               const FragmentScrollStates &scrollStates) noexcept
+  {
+    layout::StickyOffsets offsets;
+    List<layout::StickyAncestor> ancestors;
+    const auto isAll = layout::FindStickyOffsets(
+      root, root.BorderBoxRect, ancestors, root.BorderBoxRect,
+      [&](const layout::Box &box)
+      {
+        const auto it = scrollStates.find(&box);
+        return it == scrollStates.end()
+                 ? LayoutSize {}
+                 : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
+      },
+      offsets);
+    return isAll ? Maybe<layout::StickyOffsets>(krys::move(offsets)) : null;
+  }
+
   const layout::Box &PlacedFragment::GeneratingBox() const noexcept
   {
     if (Item)

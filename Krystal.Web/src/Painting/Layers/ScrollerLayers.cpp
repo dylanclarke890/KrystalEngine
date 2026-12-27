@@ -258,6 +258,12 @@ namespace krys::web::painting
     return {toDevicePixels(scrolled.Width()), toDevicePixels(scrolled.Height())};
   }
 
+  SizeF LayerStickyOffset(LayoutSize stuckBy, LayoutSize scrolled, float deviceScaleFactor) noexcept
+  {
+    return LayerScrollOffset(stuckBy - scrolled, deviceScaleFactor)
+           + LayerScrollOffset(scrolled, deviceScaleFactor);
+  }
+
   LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
                                               const FragmentPaintScope &scope,
                                               float deviceScaleFactor) noexcept
@@ -286,6 +292,7 @@ namespace krys::web::painting
     auto inIt = scope;
     inIt.Pieces = &scope.Pieces->OwnPieces();
     inIt.ScrolledByLayer = &fragment;
+    inIt.LayerScroll = scrolled;
     inIt.ToBackdropRoot = scope.ToBackdropRoot * toContainer;
     return {own, inIt};
   }

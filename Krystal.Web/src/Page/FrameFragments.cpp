@@ -317,6 +317,19 @@ namespace krys::web
                                           {.Tree = &_tree, .ScrollStates = &states});
   }
 
+  HashMap<const Node *, LayoutSize> FrameFragments::StickyOffsetsIn(const FrameView &view) const noexcept
+  {
+    HashMap<const Node *, LayoutSize> byNode;
+    if (const auto offsets = painting::StickyOffsetsIn(_root, ScrollStatesIn(view)))
+    {
+      for (const auto &[fragment, offset] : *offsets)
+      {
+        byNode.insert_or_assign(fragment->GeneratingBox->GeneratingNode(), offset);
+      }
+    }
+    return byNode;
+  }
+
   void FrameFragments::PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
                                               const LayoutRect &borderBox,
                                               const FrameView &view) const noexcept

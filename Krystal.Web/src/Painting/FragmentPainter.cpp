@@ -110,7 +110,7 @@ namespace krys::web::painting
     CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
     scope.MotionPaths = &motionPaths;
     auto positioned = ForeignObjectBox(fragment, root);
-    const auto &[box, borderBox, inlineBox, zIndex, clips] = positioned;
+    const auto &[box, borderBox, inlineBox, zIndex, clips, stuckBy] = positioned;
     // Its effects and transform are its SVG fragment's.
     auto isolates = IsolatesBlending(*box->GeneratingBox, scope);
     if (isolates)
@@ -144,16 +144,20 @@ namespace krys::web::painting
                          FragmentCarets carets, FragmentPieceRecorder *pieces,
                          const LayeredScrollers *scrollers) noexcept
   {
-    auto stuck = WithStuckFragments(laidOut, scrollStates);
+    // Layers move the sticky boxes, unless what's worked out from where they are is painted too.
+    auto stickyOffsets = pieces && !tree.GetDocument().Selection().PaintedRange()
+                           ? StickyOffsetsIn(laidOut, scrollStates)
+                           : Maybe<layout::StickyOffsets> {};
+    auto stuck = stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
-    if (stuck && carets.Root)
+    if (carets.Root && carets.Root != &root)
     {
-      // This one's stuck boxes have been moved in a copy of its own.
+      // They're in another copy than this one's, if sticky boxes have been moved in either.
       // FIXME: Carets in a `<foreignObject>` with sticky boxes in it.
       for (auto &caret : carets.Carets)
       {
         if (const auto *container =
-              caret.Container ? SameFragmentIn(*stuck, *carets.Root, *caret.Container) : nullptr)
+              caret.Container ? SameFragmentIn(root, *carets.Root, *caret.Container) : nullptr)
         {
           caret.Container = container;
         }
@@ -215,6 +219,11 @@ namespace krys::web::painting
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
       pageScope.Scrollers = scrollers;
+      pageScope.StickyOffsets = stickyOffsets ? &*stickyOffsets : nullptr;
+      if (pieces && stuck)
+      {
+        pieces->PaintsWhatStays() = true;
+      }
       auto page = root.ScrollableOverflow;
       page.Unite(LayoutRect(LayoutPoint {}, root.BorderBoxRect.Size()));
       const auto scrolls = page.Size() != root.BorderBoxRect.Size();

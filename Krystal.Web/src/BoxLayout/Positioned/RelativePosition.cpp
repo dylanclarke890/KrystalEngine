@@ -300,6 +300,36 @@ namespace krys::web::layout
     }
   }
 
+  namespace
+  {
+    /// @brief Moves @p childBox, where @p child is in the view if everything in @p ancestors scrolls it, back
+    /// by what doesn't, if it's out of flow.
+    void MoveOutOfFlowBack(const BoxFragment &child, LayoutRect &childBox,
+                           Span<const StickyAncestor> ancestors) noexcept
+    {
+      const auto &box = *child.GeneratingBox;
+      if (!box.IsOutOfFlowPositioned())
+      {
+        return;
+      }
+      // What's between it and its containing block doesn't scroll it, nor does the viewport if it's fixed
+      // to that.
+      const auto &containing = ContainingFragmentBoxOf(box);
+      for (auto it = ancestors.rbegin(); it != ancestors.rend(); ++it)
+      {
+        auto isContaining = it->Fragment->GeneratingBox.get() == &containing;
+        if (!isContaining || (box.IsFixedPositioned() && Is<InitialContainingBlock>(containing)))
+        {
+          childBox.Move(it->Scrolled);
+        }
+        if (isContaining)
+        {
+          break;
+        }
+      }
+    }
+  }
+
   void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, List<StickyAncestor> &ancestors,
                           const LayoutRect &viewport,
                           const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
@@ -314,25 +344,7 @@ namespace krys::web::layout
     {
       auto childBox = child.BorderBoxRect;
       childBox.MoveBy(borderBox.Location() - scrolled);
-      if (child.GeneratingBox->IsOutOfFlowPositioned())
-      {
-        // What's between it and its containing block doesn't scroll it, nor does the viewport if it's fixed
-        // to that.
-        const auto &containing = ContainingFragmentBoxOf(*child.GeneratingBox);
-        for (auto it = ancestors.rbegin(); it != ancestors.rend(); ++it)
-        {
-          auto isContaining = it->Fragment->GeneratingBox.get() == &containing;
-          if (!isContaining
-              || (child.GeneratingBox->IsFixedPositioned() && Is<InitialContainingBlock>(containing)))
-          {
-            childBox.Move(it->Scrolled);
-          }
-          if (isContaining)
-          {
-            break;
-          }
-        }
-      }
+      MoveOutOfFlowBack(child, childBox, ancestors);
       if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
       {
         auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewport);
@@ -343,5 +355,51 @@ namespace krys::web::layout
       ApplyStickyOffsets(child, childBox, ancestors, viewport, scrollOffset);
     }
     ancestors.pop_back();
+  }
+
+  bool FindStickyOffsets(const BoxFragment &fragment, const LayoutRect &borderBox,
+                         List<StickyAncestor> &ancestors, const LayoutRect &viewport,
+                         const Func<LayoutSize(const Box &)> &scrollOffset, StickyOffsets &offsets) noexcept
+  {
+    if (fragment.HoldsOnlyFlow)
+    {
+      return true;
+    }
+    for (const auto &line : fragment.Lines)
+    {
+      if (line.HoldsLayers
+          && std::ranges::any_of(
+            line.Items, [](const InlineFragment &item)
+            { return item.GeneratingBox->IsInlineBox() && item.GeneratingBox->IsStickyPositioned(); }))
+      {
+        return false;
+      }
+    }
+    const auto scrolled = scrollOffset(*fragment.GeneratingBox);
+    ancestors.push_back({&fragment, borderBox, scrolled});
+    auto isAll = true;
+    for (const auto &child : fragment.Children)
+    {
+      if (child.HoldsOnlyFlow && !child.GeneratingBox->IsStickyPositioned())
+      {
+        continue;
+      }
+      auto childBox = child.BorderBoxRect;
+      childBox.MoveBy(borderBox.Location() - scrolled);
+      MoveOutOfFlowBack(child, childBox, ancestors);
+      if (child.GeneratingBox->IsStickyPositioned() && !child.GeneratingBox->IsInlineBox())
+      {
+        const auto offset = StickyPositionOffset(*child.GeneratingBox, childBox, ancestors, viewport);
+        offsets.insert_or_assign(&child, offset);
+        childBox.Move(offset);
+      }
+      if (!FindStickyOffsets(child, childBox, ancestors, viewport, scrollOffset, offsets))
+      {
+        isAll = false;
+        break;
+      }
+    }
+    ancestors.pop_back();
+    return isAll;
   }
 }

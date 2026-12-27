@@ -7,6 +7,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
@@ -130,6 +131,12 @@ namespace krys::web::painting
     /// @brief How far that layer scrolls it, in it, and set if what stays in the view is painted there.
     Maybe<LayoutSize> PageScroll;
     bool *PaintsWhatStays {nullptr};
+
+    /// @brief How far the innermost layer around it that scrolls does, if there's one.
+    Maybe<LayoutSize> LayerScroll;
+
+    /// @brief How far the sticky boxes are moved, if their fragments haven't been.
+    const layout::StickyOffsets *StickyOffsets {nullptr};
 
     /// @brief The scroll containers whose content layers scroll, if any do, and the one that's painted for
     /// one.

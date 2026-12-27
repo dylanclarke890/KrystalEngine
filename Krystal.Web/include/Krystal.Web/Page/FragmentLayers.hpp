@@ -38,8 +38,12 @@ namespace krys::web
       bool HasCanvas {false};
       /// @brief Whether it's in the page that a layer scrolls, or that itself.
       bool IsInPage {false};
+      bool IsPage {false};
       /// @brief Whether it stays where it is in the view when that's moved.
       bool StaysInView {false};
+      /// @brief Whether it's a sticky box, and if so, how far it's moved.
+      bool IsSticky {false};
+      SizeF StuckBy;
       /// @brief Whether it's what's in a scroll container that a layer scrolls, or in that.
       bool IsScroller {false};
       bool IsInScroller {false};
@@ -145,6 +149,9 @@ namespace krys::web
 
     /// @brief Moves @p layer, and what's in it, by @p distance in the space of the layer it's in.
     static void MoveLayer(PieceLayer &layer, const SizeF &distance) noexcept;
+
+    /// @brief Moves the layers of sticky boxes to where they are now that what they're in is scrolled.
+    void MoveSticky() noexcept;
 
     /// @brief Moves the layers that scroll what's in @p scrollers to where that's scrolled to.
     /// @return Whether there are layers for them all.

@@ -69,6 +69,11 @@ namespace krys::web::painting
   /// @brief How far a layer moves what's @p scrolled: by whole pixels of the device, or all of it would blur.
   KRYS_NODISCARD SizeF LayerScrollOffset(LayoutSize scrolled, float deviceScaleFactor) noexcept;
 
+  /// @brief How far a layer moves a sticky box that's to move by @p stuckBy in what's scrolled by @p
+  /// scrolled: so that it's still in the view while it's stuck, whatever pixels that's rounded to.
+  KRYS_NODISCARD SizeF LayerStickyOffset(LayoutSize stuckBy, LayoutSize scrolled,
+                                         float deviceScaleFactor) noexcept;
+
   /// @brief Paints the content of @p fragment, whose border box is at @p offset, for a layer to scroll, and
   /// its scrollbars for another.
   void PaintLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,

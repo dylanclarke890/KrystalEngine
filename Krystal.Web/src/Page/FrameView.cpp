@@ -908,6 +908,11 @@ namespace krys::web
     return _fragments ? _fragments->LayeredScrollOffset(scroller, *this) : Maybe<LayoutSize> {};
   }
 
+  HashMap<const Node *, LayoutSize> FrameView::StickyOffsets() const noexcept
+  {
+    return _fragments ? _fragments->StickyOffsetsIn(*this) : HashMap<const Node *, LayoutSize> {};
+  }
+
   void FrameView::PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
                                          const LayoutRect &borderBox) const noexcept
   {

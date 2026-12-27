@@ -297,6 +297,16 @@ namespace krys::boo::tests
              u8"teal'>A bar</div>"
                + Repeated(1'000, [&](int32, const utf8_string &id)
                           { return u8"<p" + id + u8">" + sentence + sentence + u8"</p>"; }));
+      report("sticky headers, 1000 paragraphs",
+             u8"<style>h4 { position: sticky; top: 0; margin: 0; background: teal }</style>"
+               + Repeated(1'000,
+                          [&](int32 index, const utf8_string &id)
+                          {
+                            return (index % 20 ? u8"" : (index ? u8"</section><section>" : u8"<section>"))
+                                   + utf8_string(index % 20 ? u8"" : u8"<h4>A header</h4>") + u8"<p" + id
+                                   + u8">" + sentence + sentence + u8"</p>";
+                          })
+               + u8"</section>");
       report("table, 1000 rows of 6", u8"<table>"
                                         + Repeated(1'000,
                                                    [&](int32, const utf8_string &id)

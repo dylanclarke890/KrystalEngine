@@ -92,6 +92,10 @@ namespace krys::web::painting
     /// @brief Whether it stays where it is in the view when the page's layer is moved.
     bool StaysInView {false};
 
+    /// @brief Whether it's a sticky box, which scrolling what it's in moves.
+    bool IsSticky {false};
+    SizeF StuckBy;
+
     /// @brief Whether it's all that's in a scroll container, which its layer scrolls.
     bool IsScroller {false};
 
@@ -199,6 +203,14 @@ namespace krys::web::painting
     void StayInView() noexcept
     {
       _pieces.back().StaysInView = true;
+      _pieces.back().Bounds = null;
+    }
+
+    /// @brief The same if it's sticky, and moved by @p stuckBy.
+    void Stick(const SizeF &stuckBy) noexcept
+    {
+      _pieces.back().IsSticky = true;
+      _pieces.back().StuckBy = stuckBy;
       _pieces.back().Bounds = null;
     }
 

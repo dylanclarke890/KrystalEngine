@@ -120,6 +120,9 @@ namespace krys::web
     KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller,
                                                          const FrameView &view) const noexcept;
 
+    /// @brief How far the sticky boxes are moved in @p view, by their nodes.
+    KRYS_NODISCARD HashMap<const Node *, LayoutSize> StickyOffsetsIn(const FrameView &view) const noexcept;
+
     /// @brief Paints only the scrollbars of @p scroller, whose content a layer scrolls, with its border box
     /// at
     /// @p borderBox.

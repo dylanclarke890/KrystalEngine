@@ -195,6 +195,11 @@ namespace krys::web::painting
             || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
       contents.Inflate(Reach + outerScope.HighlightReach);
       List<RoundedRect> clips;
+      if (pieces->IsOutermost() && outerScope.View != outerScope.Viewport)
+      {
+        // It isn't over the view's scrollbars.
+        clips.push_back(RoundedRect(SnapRectToDevicePixels(outerScope.Viewport, deviceScaleFactor)));
+      }
       for (const auto &overflowClip : positioned.Clips)
       {
         std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
@@ -215,7 +220,7 @@ namespace krys::web::painting
          .Clips = krys::move(clips)});
       if (staysBy)
       {
-        pieces->StayInView();
+        box.IsStickyPositioned() ? pieces->Stick(*staysBy) : pieces->StayInView();
       }
       auto scope = outerScope;
       scope.Pieces = &pieces->OwnPieces();
@@ -288,6 +293,7 @@ namespace krys::web::painting
         scope.View = canvas;
         scope.Page = nullptr;
         scope.PageScroll = scrolled;
+        scope.LayerScroll = scrolled;
         scope.ToBackdropRoot = scope.ToBackdropRoot * toView;
         scope.Pieces = &pieces->OwnPieces();
         if (!pieces->SkipsPage())
@@ -315,6 +321,7 @@ namespace krys::web::painting
           inView.BorderBox.Move(-*scope.PageScroll);
           const auto scrolledBy = LayerScrollOffset(*scope.PageScroll, deviceScaleFactor);
           scope.PageScroll = null;
+          scope.LayerScroll = null;
           scope.ToBackdropRoot = scope.ToBackdropRoot
                                  * AffineTransform().Translate(static_cast<double>(scrolledBy.Width()),
                                                                static_cast<double>(scrolledBy.Height()));
@@ -322,6 +329,26 @@ namespace krys::web::painting
           return;
         }
         *scope.PaintsWhatStays = true;
+      }
+      if (scope.StickyOffsets && !isInOwnLayer && !positioned.InlineBox && box.IsStickyPositioned())
+      {
+        if (isOwnPiece && canHaveEffects)
+        {
+          // It's painted where it is unless it's stuck, and its layer moves it.
+          auto unstuck = positioned;
+          unstuck.BorderBox.Move(-positioned.StuckBy);
+          const auto stuckBy = LayerStickyOffset(
+            positioned.StuckBy, scope.LayerScroll.value_or(LayoutSize {}), deviceScaleFactor);
+          scope.ToBackdropRoot = scope.ToBackdropRoot
+                                 * AffineTransform().Translate(static_cast<double>(stuckBy.Width()),
+                                                               static_cast<double>(stuckBy.Height()));
+          PaintOwnFragment(context, unstuck, scope, deviceScaleFactor, stuckBy);
+          return;
+        }
+        if (scope.PaintsWhatStays)
+        {
+          *scope.PaintsWhatStays = true;
+        }
       }
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))

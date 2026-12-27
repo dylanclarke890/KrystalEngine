@@ -177,6 +177,46 @@ namespace krys::web
     layer.ToView = toView;
   }
 
+  void FragmentLayers::MoveSticky() noexcept
+  {
+    auto hasSticky = false;
+    VisitLayers(_layers, [&](const PieceLayer &layer) { hasSticky = hasSticky || layer.IsSticky; });
+    if (!hasSticky)
+    {
+      return;
+    }
+    const auto offsets = _view.StickyOffsets();
+    const auto move = [&](this const auto &self, List<PieceLayer> &layers, LayoutSize scrolled) -> void
+    {
+      for (auto &layer : layers)
+      {
+        auto inIt = scrolled;
+        if (layer.IsPage)
+        {
+          inIt = ToLayoutSize(LayoutPoint(_view.GetScrollPosition()));
+        }
+        else if (layer.IsScroller)
+        {
+          inIt = _view.LayeredScrollOffset(*layer.Box).value_or(LayoutSize {});
+        }
+        else if (layer.StaysInView)
+        {
+          inIt = {};
+        }
+        else if (layer.IsSticky)
+        {
+          const auto it = offsets.find(layer.Box.get());
+          const auto stuckBy = painting::LayerStickyOffset(it == offsets.end() ? LayoutSize {} : it->second,
+                                                           scrolled, DeviceScaleFactor());
+          MoveLayer(layer, stuckBy - layer.StuckBy);
+          layer.StuckBy = stuckBy;
+        }
+        self(layer.Children, inIt);
+      }
+    };
+    move(_layers, {});
+  }
+
   bool FragmentLayers::MoveScrollers(const List<WeakPtr<Node>> &scrollers) noexcept
   {
     HashSet<const Node *> moved;
@@ -336,7 +376,10 @@ namespace krys::web
       layer.HasOwner = isOwners || container.HasOwner;
       layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
       layer.IsInPage = container.IsInPage || piece.IsPage;
+      layer.IsPage = piece.IsPage;
       layer.StaysInView = piece.StaysInView;
+      layer.IsSticky = piece.IsSticky;
+      layer.StuckBy = piece.StuckBy;
       layer.IsScroller = piece.IsScroller;
       layer.ScrolledBy = piece.ScrolledBy;
       layer.IsScrollbars = piece.IsScrollbars;
@@ -477,7 +520,7 @@ namespace krys::web
       _pageInView
       && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                              { return documentElement && owner.get() == documentElement; });
-    isAll = isAll || (hasPageMoved && _paintsWhatStays);
+    isAll = isAll || (_paintsWhatStays && (hasPageMoved || !changed.Scrolled().empty()));
     if (hasPageMoved)
     {
       auto beside = Region(RectI({}, _view.FrameRect().Size()));
@@ -497,12 +540,13 @@ namespace krys::web
                                    && MoveScrollers(changed.Scrolled());
     if (onlyScrollersMove)
     {
-      // There's nothing else to do.
+      MoveSticky();
     }
     else if (onlyScrolls)
     {
       Record(changedRect, true);
       MovePage();
+      MoveSticky();
     }
     else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty()
              || !changed.Scrolled().empty())

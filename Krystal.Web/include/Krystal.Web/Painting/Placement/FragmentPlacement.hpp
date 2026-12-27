@@ -13,6 +13,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 
@@ -35,6 +36,11 @@ namespace krys::web::painting
   KRYS_NODISCARD Maybe<layout::BoxFragment>
     WithStuckFragments(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates,
                        const Maybe<LayoutRect> &viewport = null) noexcept;
+
+  /// @brief How far scrolling moves the sticky boxes in @p root, an initial containing block's fragment, or
+  /// null if some are inline, which take WithStuckFragments.
+  KRYS_NODISCARD Maybe<layout::StickyOffsets>
+    StickyOffsetsIn(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates) noexcept;
 
   /// @brief What takes the space of @p fragment, from its border box's top left, to the one its border box is
   /// @p borderBox in: its transform, along @p motionPath if that depends on its containing block, and the

@@ -241,8 +241,15 @@ namespace krys::web::painting
         {
           auto layerBorderBox = borderBox;
           layerBorderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
+          auto stuckBy = LayoutSize {};
+          if (scope.StickyOffsets && box.IsStickyPositioned())
+          {
+            const auto it = scope.StickyOffsets->find(&child);
+            stuckBy = it == scope.StickyOffsets->end() ? LayoutSize {} : it->second;
+            layerBorderBox.Move(stuckBy);
+          }
           positioned.push_back(
-            {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box)});
+            {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box), stuckBy});
           if (EstablishesStackingContext(box))
           {
             continue;
