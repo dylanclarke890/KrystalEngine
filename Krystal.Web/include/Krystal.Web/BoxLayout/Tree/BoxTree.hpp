@@ -62,6 +62,8 @@ namespace krys::web::layout
     bool _hasVerticalText {false};
     /// @brief Whether anything in it has had a `backdrop-filter`, which spreads what's under it.
     bool _hasBackdropFilters {false};
+    /// @brief Whether any box may be placed or painted by the view rather than the page.
+    bool _hasViewportBoxes {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -123,6 +125,13 @@ namespace krys::web::layout
     /// @brief Forgets @p old, which @p box is in place of, and lists what's in that, laid out in
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
     void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
+
+    /// @brief Whether anything may stay in the view as the page scrolls: fixed, sticky or top layer boxes, or
+    /// fixed backgrounds.
+    KRYS_NODISCARD bool HasViewportBoxes() const noexcept
+    {
+      return _hasViewportBoxes;
+    }
 
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
     void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;

@@ -117,6 +117,13 @@ namespace krys::web
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
+    /// @brief Whether scrolling @p view moves all of the page, but for the view's scrollbars.
+    KRYS_NODISCARD bool ScrollsTogether(const FrameView &view) const noexcept;
+
+    /// @brief Whether @p view has been scrolled since it was last shown, so that areas of it that changed
+    /// before and after aren't in the same place.
+    KRYS_NODISCARD bool HasScrolled(const FrameView &view) const noexcept;
+
     /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in
     /// them, or around them, may paint more differently.
     void AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea) noexcept;

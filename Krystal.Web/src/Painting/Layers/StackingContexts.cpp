@@ -37,6 +37,7 @@
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 #include <ranges>
 
@@ -184,6 +185,59 @@ namespace krys::web::painting
       const auto isOwnPiece =
         pieces && !positioned.InlineBox
         && (IsOwnFragmentPiece(box) || (canHaveEffects && AffectsOwnPieces(positioned, scope)));
+      if (const auto *page = scope.Page;
+          page && canHaveEffects && box.IsDocumentBox() && !EstablishesStackingContextByStyle(box))
+      {
+        auto outsideScope = scope;
+        outsideScope.Pieces = nullptr;
+        // The canvas goes on past the page, whose edge may be within a pixel of the device.
+        auto canvas = *page;
+        canvas.Expand(LayoutSize(1_lu, 1_lu));
+        if (canvas.X())
+        {
+          // After a scrollbar on the left.
+          canvas.Move(-1_lu, 0_lu);
+          canvas.Expand(LayoutSize(1_lu, 0_lu));
+        }
+        // The page is painted from its own corner, and its layer scrolls it.
+        const auto scrolled = FragmentScrollOffset(scope.Tree->Root(), scope);
+        List<RoundedRect> clips;
+        for (const auto &overflowClip : positioned.Clips)
+        {
+          std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
+                            std::back_inserter(clips));
+        }
+        auto inPage = positioned;
+        inPage.BorderBox.Move(scrolled);
+        inPage.Clips.clear();
+        // By whole pixels of the device, or all of it would blur.
+        const auto toDevicePixels = [&](LayoutUnit distance)
+        {
+          return std::round(distance.ToDouble() * deviceScaleFactor) / deviceScaleFactor;
+        };
+        const auto toView =
+          AffineTransform().Translate(-toDevicePixels(scrolled.Width()), -toDevicePixels(scrolled.Height()));
+        auto &own = pieces->EnterPage(box, scope.View,
+                                      {.ToContainer = TransformationMatrix(toView),
+                                       .Contents = RectF(EnclosingRectI(canvas)),
+                                       .Clips = krys::move(clips)});
+        scope.View = canvas;
+        scope.Page = nullptr;
+        scope.ToBackdropRoot = scope.ToBackdropRoot * toView;
+        scope.Pieces = &pieces->OwnPieces();
+        PaintPositionedFragment(own, inPage, scope, deviceScaleFactor, true);
+        pieces->LeaveOwn();
+        if (outsideScope.View != outsideScope.Viewport)
+        {
+          // The canvas is behind the view's scrollbars too, where the page isn't.
+          pieces->EnterShared();
+          GraphicsContextStateSaver stateSaver(context);
+          context.ClipOut(SnapRectToDevicePixels(outsideScope.Viewport, deviceScaleFactor));
+          PaintCanvasBackground(context, *positioned.Fragment, positioned.BorderBox, outsideScope.View,
+                                outsideScope, deviceScaleFactor);
+        }
+        return;
+      }
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))
       {

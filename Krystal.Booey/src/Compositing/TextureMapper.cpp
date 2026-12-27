@@ -219,6 +219,22 @@ namespace krys::boo
     _renderer->Restore();
   }
 
+  namespace
+  {
+    /// @brief The pixels of the target that @p quad touches, but for those it only does by rounding: an edge
+    /// that's meant to be between pixels may come out a little past that.
+    KRYS_NODISCARD RectI TouchedPixels(const QuadF &quad) noexcept
+    {
+      constexpr auto Slack = 1.f / 256;
+      auto rect = quad.BoundingBox();
+      if (rect.Width() > 2 * Slack && rect.Height() > 2 * Slack)
+      {
+        rect.Inflate(-Slack);
+      }
+      return EnclosingRectI(rect);
+    }
+  }
+
   void TextureMapper::BeginClip(const TransformationMatrix &modelViewMatrix,
                                 const RoundedRect &targetRect) noexcept
   {
@@ -228,11 +244,11 @@ namespace krys::boo
     {
       // A rectilinear clip is a scissor around the pixels it touches, so a clip at a fractional position
       // doesn't fade the edge it cuts.
-      auto quad = modelViewMatrix.ProjectQuad(QuadF(targetRect.Rect()));
-      auto rect = quad.EnclosingBoundingBox();
+      const auto quad = _baseTransform.MapQuad(modelViewMatrix.ProjectQuad(QuadF(targetRect.Rect())));
+      const auto rect = TouchedPixels(quad);
       if (modelViewMatrix.IsAffine() && quad.IsRectilinear() && !rect.IsEmpty())
       {
-        SetTransform(TransformationMatrix());
+        _renderer->SetTransform(AffineTransform());
         _renderer->ClipRect(RectF(rect));
         SetTransform(modelViewMatrix);
       }

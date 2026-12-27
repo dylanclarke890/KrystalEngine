@@ -99,8 +99,10 @@ namespace krys::boo::tests
     KRYS_NODISCARD GoldenImage PaintedWithoutLayers(View &view)
     {
       auto &frameView = *view.Document().View();
-      web::DisplayListRecorder recorder(SizeF(frameView.FrameRect().Size()));
-      frameView.PaintFragments(recorder, 1);
+      const auto scale = view.DeviceScaleFactor();
+      web::DisplayListRecorder recorder(SizeF(frameView.FrameRect().Size()) * scale);
+      recorder.Scale(scale);
+      frameView.PaintFragments(recorder, scale);
       const auto displayList = recorder.TakeDisplayList();
       return Draw([&] { view.Replay(*displayList, *_renderer); });
     }

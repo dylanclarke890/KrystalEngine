@@ -36,6 +36,8 @@ namespace krys::web
       bool HasBox {false};
       /// @brief Whether it shows its canvas's pixels.
       bool HasCanvas {false};
+      /// @brief Whether it's in the page that a layer scrolls, or that itself.
+      bool IsInPage {false};
       /// @brief The node of the innermost box that's to have its own that it's in, or whose it is, if any.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
@@ -60,6 +62,7 @@ namespace krys::web
       /// @brief From the space that it shows them in, which is flat unless it preserves 3D.
       TransformationMatrix ToView;
       bool IsFlat {true};
+      bool IsInPage {false};
       Node *Owner {nullptr};
       bool HasOwner {false};
     };
@@ -133,7 +136,9 @@ namespace krys::web
     /// @brief Takes the layers of @p piece away, and those in it.
     static void RemoveLayers(PieceLayer &piece) noexcept;
 
-    /// @brief Has what shows @p region of the view in @p piece painted again.
-    static void SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept;
+    /// @brief Has what shows @p region of the view in @p piece painted again, where that's shown by @p
+    /// toView.
+    static void SetNeedsDisplayIn(const PieceLayer &piece, const TransformationMatrix &toView,
+                                  const Region &region) noexcept;
   };
 }

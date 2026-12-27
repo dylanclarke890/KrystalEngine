@@ -12,6 +12,7 @@
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -162,6 +163,11 @@ namespace krys::boo::tests
     auto checkArea = [&](const web::ChangedArea &area, const decltype(last) &fresh)
     {
       knownAreas += !area.IsAll();
+      if (!area.ChangedLayers().empty())
+      {
+        // The page's layer moves all of it.
+        return;
+      }
       if (area.IsAll() || fresh.Width != last.Width || fresh.Height != last.Height)
       {
         CHECK(area.IsAll());
@@ -188,22 +194,37 @@ namespace krys::boo::tests
     };
     auto check = [&](const std::string &step, bool shows = true)
     {
+      INFO("at " << step);
       view.UpdateRendering();
       auto area = web::ChangedArea {};
       if (looksAtAreas)
       {
         area = document.View()->TakeChangedArea();
-        // All of this page is in one.
-        const auto &layers = document.View()->UpdateFragmentLayers()->Children();
-        REQUIRE(layers.size() == 1);
-        auto &layer = *layers.front();
-        if (area.IsAll())
+        if (area.IsAll() || !area.ChangedLayers().empty())
         {
-          layer.SetNeedsDisplay();
+          // The layers would have been told, had that not been taken from them.
+          document.View()->RepaintEntireView();
         }
-        for (const auto &rect : area.Region().Rects())
+        // What's behind the page, that, and the scrollbars over it, or one with all of them.
+        const auto &layers = document.View()->UpdateFragmentLayers()->Children();
+        REQUIRE((layers.size() == 1 || layers.size() == 3));
+        const auto mark = [&](this const auto &self, web::GraphicsLayer &layer, PointF origin) -> void
         {
-          layer.SetNeedsDisplayInRect(RectF(rect));
+          origin.MoveBy(layer.Position());
+          for (const auto &rect : area.Region().Rects())
+          {
+            auto inLayer = RectF(rect);
+            inLayer.MoveBy(-origin);
+            layer.SetNeedsDisplayInRect(inLayer);
+          }
+          for (const auto &child : layer.Children())
+          {
+            self(*child, origin);
+          }
+        };
+        for (const auto &layer : layers)
+        {
+          mark(*layer, {});
         }
       }
       auto kept = fixture.Painted(view);
@@ -417,9 +438,11 @@ namespace krys::boo::tests
       return fixture.Painted(view);
     };
     const auto whole = paint(u8"auto");
-    // What's filtered has one either way.
+    // What's filtered has one either way, and a page that scrolls, with one for the scrollbars over it.
     CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size()
-          == (name == "filtered" || name == "in-a-filter" ? 2u : 1u));
+          == (name == "scrolled"                            ? 3u
+              : name == "filtered" || name == "in-a-filter" ? 2u
+                                                            : 1u));
     const auto split = paint(u8"transform");
     CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == layerCount);
     // The edges of a turned layer are as smooth as what's in it, drawn at an angle.
@@ -1160,6 +1183,165 @@ namespace krys::boo::tests
     CHECK(CompareImages(third, second, 6u).PixelsOver > 0u);
     context->FillRect(0, 0, 100, 60);
     CHECK(CompareImages(check(), third, 6u).PixelsOver > 0u);
+  }
+
+  TEST_CASE("View: scrolling the page moves its layer", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto [name, scrolls, extra] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({
+      {"plain", true, u8""},
+      {"with a layer", true,
+       u8"<div id=own style='position: absolute; left: 61px; top: 91px; width: 91px; height: 60px; "
+       u8"background: orange; opacity: .8; will-change: transform'></div><b style='position: absolute; left: "
+       u8"100px; top: 130px; background: rgb(255 0 0 / .4)'>over it</b>"},
+      {"with a background", true,
+       u8"<style>html { background: linear-gradient(gold, teal) } body { background: rgb(255 255 255 / .5) "
+       u8"}</style>"},
+      {"wide", true,
+       u8"<div style='width: 900px; height: 20px; background: linear-gradient(90deg, red, blue)'></div>"},
+      {"with a scroller", true,
+       u8"<div id=inner style='width: 150px; height: 60px; overflow: auto'><p style='height: 200px'>in "
+       u8"it</p></div>"},
+      {"with a backdrop filter", true,
+       u8"<div style='position: absolute; left: 30px; top: 50px; width: 120px; height: 90px; "
+       u8"backdrop-filter: invert(1)'></div>"},
+      {"fixed", false,
+       u8"<div style='position: fixed; left: 10px; top: 10px; width: 40px; height: 40px; background: "
+       u8"red'></div>"},
+      {"sticky", false,
+       u8"<div style='position: sticky; top: 0; width: 80px; height: 30px; background: red'></div>"},
+      {"fixed background", false,
+       u8"<div style='width: 200px; height: 400px; background: linear-gradient(red, blue) fixed'></div>"},
+      {"fixed before", false,
+       u8"<style>#l::before { content: 'x'; position: fixed; left: 200px; top: 50px; width: 40px; height: "
+       u8"40px; "
+       u8"background: red }</style><div id=l></div>"},
+      {"fixed background before", false,
+       u8"<style>#l::before { content: ''; display: block; width: 200px; height: 400px; background: "
+       u8"linear-gradient(red, blue) fixed }</style><div id=l></div>"},
+      {"fixed first letter", false,
+       u8"<style>#l { height: 90px; font-size: 60px; line-height: 90px } #l::first-letter { background: "
+       u8"linear-gradient(red, blue) fixed }</style><div id=l>Letter</div>"},
+      {"modal", false, u8"<dialog open style='position: fixed'>a dialog</dialog>"},
+    }));
+    // At the larger one, scrolling isn't always by whole pixels of the device.
+    const auto scale = GENERATE(1.f, 1.5f);
+    INFO(name << " at " << scale);
+    RepaintFixture fixture(static_cast<uint32>(300 * scale), static_cast<uint32>(200 * scale));
+    View view({static_cast<int32>(300 * scale), static_cast<int32>(200 * scale)});
+    view.SetDeviceScaleFactor(scale);
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page = u8"<!DOCTYPE html><style>body { margin: 0; font: 16px/20px 'Liberation Sans' } p { "
+                       u8"margin: 4px }</style>"
+                       + extra;
+    for (auto line = 0; line < 120; ++line)
+    {
+      page += u8"<p id=l" + utf8_string(1, static_cast<char8_t>(u8'a' + line % 26))
+              + (line < 26 ? u8"" : u8"x") + u8">A line of the page, long enough to go on</p>";
+    }
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto check = [&](const std::string &step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fixture.PaintedWithoutLayers(view), 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      if (comparison.PixelsOver)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("page-scroll." + name + ".png"), kept);
+      }
+
+      CHECK(comparison.PixelsOver == 0u);
+    };
+
+    check("first");
+    // By little, by more than what's kept, back, and to the end.
+    for (const auto y : {8, 60, 190, 900, 1'700, 1'650, 300, 0, 100'000, 40})
+    {
+      document.View()->SetScrollPosition({y % 3 ? 0 : y / 3, y});
+      check("scrolled to " + std::to_string(y));
+    }
+    if (name == "plain" && scale != 1)
+    {
+      // By half a pixel of the device it's as sharp, so the same as a pixel further on but for that.
+      const auto scrolledTo = [&](int32 y)
+      {
+        document.View()->SetScrollPosition({0, y});
+        view.UpdateRendering();
+        return fixture.Painted(view);
+      };
+      const auto between = scrolledTo(7);
+      const auto whole = scrolledTo(8);
+      size_t different = 0;
+      for (uint32 y = 0; y + 1 < whole.Height; ++y)
+      {
+        // Beside the scrollbar.
+        for (uint32 x = 0; x < 390; ++x)
+        {
+          different += whole.Pixels[y * whole.Width + x] != between.Pixels[(y + 1) * whole.Width + x];
+        }
+      }
+      CHECK(different == 0u);
+    }
+    const auto style = [&](utf8_stringview id, const char8_t *value)
+    {
+      document.GetElementById(id)->SetAttribute(u8"style", value);
+    };
+    style(u8"lc", u8"color: red");
+    check("a colour");
+    style(u8"lc", u8"color: red; height: 60px");
+    check("a height");
+    // What's out of the view changes, and is scrolled to.
+    style(u8"lz", u8"color: blue; background: silver");
+    check("something further down");
+    document.View()->SetScrollPosition({0, 500});
+    check("scrolled to that");
+    // Both in a frame, in either order, with what's asked for in between.
+    style(u8"lx", u8"background: gold");
+    document.View()->SetScrollPosition({0, 520});
+    check("changed, then scrolled");
+    document.View()->SetScrollPosition({0, 480});
+    (void)document.GetElementById(u8"lx")->GetBoundingClientRect();
+    style(u8"lx", u8"background: lime");
+    (void)document.GetElementById(u8"lx")->GetBoundingClientRect();
+    document.View()->SetScrollPosition({0, 530});
+    check("scrolled, changed and scrolled");
+    if (name == "with a layer")
+    {
+      document.View()->SetScrollPosition({0, 30});
+      check("back to the layer");
+      style(u8"own", u8"position: absolute; left: 60px; top: 90px; width: 90px; height: 60px; background: "
+                     u8"orange; opacity: .5; will-change: transform; transform: translate(10px, 20px)");
+      check("the layer moved");
+    }
+
+    // Scrolling by a little paints none of it.
+    document.View()->SetScrollPosition({0, 100});
+    check("to 100");
+    (void)document.View()->TakeChangedArea();
+    document.View()->SetScrollPosition({0, 110});
+    view.UpdateRendering();
+    const auto area = document.View()->TakeChangedArea();
+    CHECK(area.IsAll() == !scrolls);
+    CHECK(area.ChangedLayers().size() == (scrolls ? 1u : 0u));
+
+    // Something that stays in the view from now on, and a page that no longer scrolls and does again.
+    style(u8"lf", u8"height: 90px; background: linear-gradient(red, blue) fixed");
+    check("a fixed background");
+    document.View()->SetScrollPosition({0, 150});
+    check("scrolled under that");
+    document.Body()->SetAttribute(u8"style", u8"display: none");
+    check("nothing to scroll");
+    document.Body()->SetAttribute(u8"style", u8"");
+    check("something to scroll again");
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",

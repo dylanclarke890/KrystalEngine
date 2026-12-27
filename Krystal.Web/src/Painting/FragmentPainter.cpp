@@ -213,6 +213,16 @@ namespace krys::web::painting
       auto pageScope = scope;
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
+      auto page = root.ScrollableOverflow;
+      page.Unite(LayoutRect(LayoutPoint {}, root.BorderBoxRect.Size()));
+      const auto scrolls = page.Size() != root.BorderBoxRect.Size();
+      // In steps, so that its layer isn't resized each time that it grows or shrinks.
+      constexpr auto Step = 2'048;
+      page.SetHeight(LayoutUnit((page.Height().Ceil() + Step - 1) / Step * Step));
+      if (pieces && scrolls && toView.IsIdentity() && !tree.HasViewportBoxes())
+      {
+        pageScope.Page = &page;
+      }
       pageScope.PaintsBackdrops = pieces ? &pieces->PaintsBackdrops() : nullptr;
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
       if (pieces && pieces->HasOwn()

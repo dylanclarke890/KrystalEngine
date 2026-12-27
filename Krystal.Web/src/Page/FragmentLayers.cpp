@@ -17,6 +17,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace krys::web
@@ -164,6 +165,33 @@ namespace krys::web
     return inner;
   }
 
+  namespace
+  {
+    /// @brief The smallest rect around @p rect whose edges are between pixels of a device at @p scale, so
+    /// that a layer of it is as sharp as what's painted into it, or @p rect if that's too far out.
+    KRYS_NODISCARD RectI AlignedToDevicePixels(const RectI &rect, float scale) noexcept
+    {
+      constexpr auto FurthestStep = 20;
+      constexpr auto Tolerance = .001f;
+      for (auto step = 1; step <= FurthestStep; ++step)
+      {
+        const auto inDevice = static_cast<float>(step) * scale;
+        if (std::abs(inDevice - std::round(inDevice)) > Tolerance)
+        {
+          continue;
+        }
+        const auto before = [step](int32 edge)
+        {
+          return edge - ((edge % step) + step) % step;
+        };
+        const auto x = before(rect.X());
+        const auto y = before(rect.Y());
+        return RectI(x, y, -before(-rect.MaxX()) - x, -before(-rect.MaxY()) - y);
+      }
+      return rect;
+    }
+  }
+
   List<Ref<GraphicsLayer>> FragmentLayers::MatchLayers(Span<const painting::FragmentPiece> pieces,
                                                        List<PieceLayer> &layers,
                                                        const Container &container) noexcept
@@ -205,6 +233,7 @@ namespace krys::web
       auto *owner = isOwners ? node : container.Owner;
       layer.HasOwner = isOwners || container.HasOwner;
       layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
+      layer.IsInPage = container.IsInPage || piece.IsPage;
 
       const auto *effects = piece.Effects ? &*piece.Effects : nullptr;
       if (layer.ToContainer.has_value() != (effects != nullptr))
@@ -224,6 +253,7 @@ namespace krys::web
         bounds.Scale(1 / scale);
         rect.Intersect(EnclosingRectI(bounds));
       }
+      rect = AlignedToDevicePixels(rect, scale);
       layer.ToContainer = effects ? Maybe<TransformationMatrix>(effects->ToContainer) : null;
       layer.ToView = effects ? container.ToView * effects->ToContainer : container.ToView;
       layer.IsFlat =
@@ -285,6 +315,7 @@ namespace krys::web
                     {.Rect = rect,
                      .ToView = effects && effects->Preserves3D ? layer.ToView : layer.ToView.To2dTransform(),
                      .IsFlat = layer.IsFlat,
+                     .IsInPage = layer.IsInPage,
                      .Owner = owner,
                      .HasOwner = layer.HasOwner}));
       children.push_back(
@@ -298,10 +329,11 @@ namespace krys::web
     return children;
   }
 
-  void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept
+  void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const TransformationMatrix &toView,
+                                         const Region &region) noexcept
   {
     // FIXME: Only what shows there of one in perspective.
-    const auto fromView = piece.IsFlat ? piece.ToView.ToAffineTransform().Inverse() : null;
+    const auto fromView = piece.IsFlat ? toView.ToAffineTransform().Inverse() : null;
     for (auto rect : region.Rects())
     {
       rect = fromView ? EnclosingRectI(fromView->MapRect(RectF(rect))) : piece.Rect;
@@ -365,15 +397,23 @@ namespace krys::web
     VisitLayers(_layers,
                 [&](const PieceLayer &piece)
                 {
-                  // Where what's changed was in it isn't known once it's moved.
                   const auto lastPlace = lastPlaces.find(piece.Layer.get());
                   const auto hasMoved = lastPlace != lastPlaces.end() && lastPlace->second != piece.ToView;
-                  if (isAll || (hasMoved && !changedRect.IsEmpty()))
+                  if (isAll || (hasMoved && !piece.IsFlat && !changedRect.IsEmpty()))
                   {
                     piece.Layer->SetNeedsDisplay();
                     return;
                   }
-                  SetNeedsDisplayIn(piece, changed.Anywhere());
+                  const auto repaint = [&](const Region &region)
+                  {
+                    SetNeedsDisplayIn(piece, piece.ToView, region);
+                    if (hasMoved)
+                    {
+                      // It may have changed before that.
+                      SetNeedsDisplayIn(piece, lastPlace->second, region);
+                    }
+                  };
+                  repaint(changed.Anywhere());
                   for (const auto &part : changed.Parts())
                   {
                     const auto *owner = part.Owner.get();
@@ -387,9 +427,23 @@ namespace krys::web
                       piece.Layer->SetNeedsDisplay();
                       return;
                     }
-                    SetNeedsDisplayIn(piece, part.Region);
+                    repaint(part.Region);
                   }
                 });
+    const auto page =
+      std::ranges::find_if(_layers, [](const PieceLayer &piece) { return piece.IsInPage && piece.HasBox; });
+    if (page != _layers.end())
+    {
+      if (const auto last = lastPlaces.find(page->Layer.get());
+          last != lastPlaces.end() && last->second != page->ToView)
+      {
+        // The scrollbars are over it.
+        for (auto over = page + 1; over != _layers.end(); ++over)
+        {
+          over->Layer->SetNeedsDisplay();
+        }
+      }
+    }
     _root->FlushCompositingState(view);
     return *_root;
   }
@@ -423,14 +477,34 @@ namespace krys::web
     inView = painted->ToView.MapRect(inView);
     // Between pixels, as it may be turned.
     constexpr auto Slack = .01f;
-    auto recorded = _recording && _recording->Rect ? *_recording->Rect : RectF {};
-    recorded.Inflate(Slack);
-    // One in perspective is recorded whole.
-    if (!_recording || (_recording->Rect && painted->IsFlat && !recorded.Contains(inView))
-        || _recording->DeviceScaleFactor != DeviceScaleFactor())
+    const auto frame = SizeF(_view.FrameRect().Size());
+    const auto isRecorded = [&]
     {
-      // It's shown more than has changed.
-      Record(null);
+      if (!_recording || _recording->DeviceScaleFactor != DeviceScaleFactor())
+      {
+        return false;
+      }
+      // One in perspective is recorded whole.
+      if (!painted->IsFlat || (!_recording->Rect && !painted->IsInPage))
+      {
+        return true;
+      }
+      auto recorded = _recording->Rect.value_or(painting::FragmentPieceRecorder::AroundView(frame));
+      recorded.Inflate(Slack);
+      return recorded.Contains(inView);
+    };
+    if (!isRecorded())
+    {
+      // It's shown more than has changed. In the page, what's beside that is likely to be next.
+      auto rect = Maybe<RectF> {};
+      if (painted->IsInPage)
+      {
+        rect = painting::FragmentPieceRecorder::AroundView(frame);
+        rect->SetY(inView.Y());
+        rect->SetHeight(inView.Height());
+        rect->Unite(inView);
+      }
+      Record(rect);
     }
     const auto *piece =
       FindLayer(_layers, Span<const painting::FragmentPiece>(_recording->Pieces), layer).second;

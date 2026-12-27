@@ -86,6 +86,9 @@ namespace krys::web::painting
     RoundedRect CanvasClip {};
     bool IsPixelated {false};
 
+    /// @brief Whether it's all of the page, which its layer scrolls.
+    bool IsPage {false};
+
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     List<Ref<const DisplayList>> Contents;
 
@@ -142,6 +145,10 @@ namespace krys::web::painting
     /// @brief Whether it's @p context that's cut, rather than something drawn into that later.
     KRYS_NODISCARD bool Records(const GraphicsContext &context) const noexcept;
 
+    /// @brief What of the view is recorded of a page that a layer scrolls when it's everything: what's in it,
+    /// and that may be scrolled into it soon.
+    KRYS_NODISCARD static RectF AroundView(const SizeF &view) noexcept;
+
     /// @brief Whether anything painted is a backdrop, rather than its layer's.
     KRYS_NODISCARD bool &PaintsBackdrops() noexcept
     {
@@ -162,6 +169,11 @@ namespace krys::web::painting
     /// @return What to paint it into, without them, which OwnPieces cuts.
     KRYS_NODISCARD GraphicsContext &EnterOwn(const layout::Box &box, const LayoutRect &bounds,
                                              FragmentPieceEffects effects) noexcept;
+
+    /// @brief The same for the page, whose root element's box @p box is: all of it is only what's around the
+    /// view, as it may be long.
+    KRYS_NODISCARD GraphicsContext &EnterPage(const layout::Box &box, const LayoutRect &bounds,
+                                              FragmentPieceEffects effects) noexcept;
 
     KRYS_NODISCARD FragmentPieceRecorder &OwnPieces() const noexcept
     {

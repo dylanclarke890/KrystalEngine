@@ -270,6 +270,16 @@ namespace krys::web
     }
   }
 
+  bool FrameFragments::ScrollsTogether(const FrameView &view) const noexcept
+  {
+    return view.FrameScaleFactor() == 1 && !_tree.HasViewportBoxes();
+  }
+
+  bool FrameFragments::HasScrolled(const FrameView &view) const noexcept
+  {
+    return _shownState && _shownState->ViewScroll != view.GetScrollPosition();
+  }
+
   void FrameFragments::AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept
   {
     const auto &document = _tree.GetDocument();
@@ -301,13 +311,30 @@ namespace krys::web
       state.SelectionArea = EnclosingRectI(area);
     }
     // FIXME: Only where highlights are, once they say when they've changed.
-    if (!_shownState || _shownState->ViewScroll != state.ViewScroll
+    const auto documentElement = document.DocumentElement();
+    const auto hasScrolled = HasScrolled(view);
+    if (!_shownState || (hasScrolled && (!ScrollsTogether(view) || !documentElement))
         || isUsed(document.HighlightRegistryIfExists())
         || isUsed(document.FragmentHighlightRegistryIfExists()))
     {
       changedArea.AddAll();
       _shownState = krys::move(state);
       return;
+    }
+    if (hasScrolled)
+    {
+      // The page's layer scrolls it, with all that's in it.
+      changedArea.AddLayer(const_cast<Element &>(*documentElement));
+      const auto moved = _shownState->ViewScroll - state.ViewScroll;
+      for (auto &area : _shownState->CaretAreas)
+      {
+        area.Move(moved);
+      }
+      _shownState->SelectionArea.Move(moved);
+      if (const auto page = state.ScrollStates.find(&_tree.Root()); page != state.ScrollStates.end())
+      {
+        _shownState->ScrollStates.insert_or_assign(page->first, page->second);
+      }
     }
     const auto &last = *_shownState;
     if (last.Carets != state.Carets || last.CaretAreas != state.CaretAreas)
@@ -395,7 +422,7 @@ namespace krys::web
     }
     const auto addElements = [&]
     {
-      if (!view)
+      if (!view || HasScrolled(*view))
       {
         changedArea.AddAll();
       }
@@ -504,7 +531,7 @@ namespace krys::web
       }
       painting::RecordPaintedBounds(_root);
       const auto *view = document.View();
-      if (!view || !area)
+      if (!view || !area || HasScrolled(*view))
       {
         changedArea.AddAll();
         return true;

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
+#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
@@ -139,6 +140,25 @@ namespace krys::web::painting
     piece.CanvasClip = clip;
     piece.IsPixelated = isPixelated;
     _placed.push_back({box.GeneratingNode(), _pieces.size() - 1});
+  }
+
+  RectF FragmentPieceRecorder::AroundView(const SizeF &view) noexcept
+  {
+    // A layer keeps half as much again on each side, in tiles.
+    constexpr auto Tile = 512.f;
+    auto rect = RectF({}, view);
+    rect.InflateX(view.Width() / 2 + Tile);
+    rect.InflateY(view.Height() / 2 + Tile);
+    return rect;
+  }
+
+  GraphicsContext &FragmentPieceRecorder::EnterPage(const layout::Box &box, const LayoutRect &bounds,
+                                                    FragmentPieceEffects effects) noexcept
+  {
+    SetForScope part(_part, _part ? _part : Maybe<RectF>(AroundView(SizeF(bounds.Size()))));
+    auto &context = EnterOwn(box, bounds, krys::move(effects));
+    _pieces.back().IsPage = true;
+    return context;
   }
 
   bool FragmentPieceRecorder::Records(const GraphicsContext &context) const noexcept
