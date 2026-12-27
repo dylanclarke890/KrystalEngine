@@ -7,9 +7,9 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
-#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web
@@ -31,9 +31,17 @@ namespace krys::web::painting
   struct FragmentPieceEffects
   {
     /// @brief From the space it's painted in to that of the piece it's in, or the view's.
-    AffineTransform ToContainer;
+    TransformationMatrix ToContainer;
 
     float Opacity {1};
+
+    /// @brief Whether what's in it with a layer is in its 3D space, rather than flattened into it.
+    bool Preserves3D {false};
+
+    bool HidesBackface {false};
+
+    /// @brief Whether it's in perspective, which isn't drawn, so that it isn't where it should be.
+    bool IsInPerspective {false};
 
     /// @brief A rectangle around all of it, in the space it's painted in.
     RectF Contents;
@@ -64,7 +72,7 @@ namespace krys::web::painting
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
-  // FIXME: Animations, 3D transforms, canvases and filters.
+  // FIXME: Animations, canvases and filters.
   KRYS_NODISCARD bool IsOwnFragmentPiece(const layout::Box &box) noexcept;
 
   /// @brief The node of a box painted once there's a piece that's a box's own, only to tell it from others

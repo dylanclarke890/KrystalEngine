@@ -202,8 +202,10 @@ namespace krys::web
         bounds.Scale(1 / scale);
         rect.Intersect(EnclosingRectI(bounds));
       }
-      layer.ToContainer = effects ? Maybe<AffineTransform>(effects->ToContainer) : null;
+      layer.ToContainer = effects ? Maybe<TransformationMatrix>(effects->ToContainer) : null;
       layer.ToView = effects ? container.ToView * effects->ToContainer : container.ToView;
+      layer.IsFlat =
+        container.IsFlat && (!effects || (effects->ToContainer.IsAffine() && !effects->IsInPerspective));
       if (rect != layer.Rect)
       {
         layer.Rect = rect;
@@ -214,26 +216,34 @@ namespace krys::web
       const auto isClipped = effects && !effects->Clips.empty();
       auto position = isClipped ? PointF() : PointF(-container.Rect.Location());
       auto transform = TransformationMatrix {};
-      if (effects && !effects->ToContainer.IsIdentityOrTranslation())
+      const auto flat = effects && effects->ToContainer.IsAffine()
+                          ? Maybe<AffineTransform>(effects->ToContainer.ToAffineTransform())
+                          : null;
+      if (effects && (!flat || !flat->IsIdentityOrTranslation()))
       {
-        transform =
-          TransformationMatrix(AffineTransform(effects->ToContainer).Translate(PointF(rect.Location())));
+        transform = effects->ToContainer;
+        transform.Translate(static_cast<double>(rect.X()), static_cast<double>(rect.Y()));
       }
       else
       {
         position.MoveBy(PointF(rect.Location()));
-        if (effects)
+        if (flat)
         {
-          position.Move(static_cast<float>(effects->ToContainer.E()),
-                        static_cast<float>(effects->ToContainer.F()));
+          position.Move(static_cast<float>(flat->E()), static_cast<float>(flat->F()));
         }
       }
+      layer.Layer->SetPreserves3D(effects && effects->Preserves3D);
+      layer.Layer->SetBackfaceVisibility(!effects || !effects->HidesBackface);
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
       layer.Layer->SetOpacity(effects ? effects->Opacity : 1.f);
       (void)layer.Layer->SetChildren(
         MatchLayers(piece.Children, layer.Children,
-                    {.Rect = rect, .ToView = layer.ToView, .Owner = owner, .HasOwner = layer.HasOwner}));
+                    {.Rect = rect,
+                     .ToView = effects && effects->Preserves3D ? layer.ToView : layer.ToView.To2dTransform(),
+                     .IsFlat = layer.IsFlat,
+                     .Owner = owner,
+                     .HasOwner = layer.HasOwner}));
       children.push_back(
         ClipLayer(layer, effects ? Span<const RoundedRect>(effects->Clips) : Span<const RoundedRect> {},
                   container.Rect));
@@ -247,7 +257,8 @@ namespace krys::web
 
   void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept
   {
-    const auto fromView = piece.ToView.Inverse();
+    // FIXME: Only what shows there of one in perspective.
+    const auto fromView = piece.IsFlat ? piece.ToView.ToAffineTransform().Inverse() : null;
     for (auto rect : region.Rects())
     {
       rect = fromView ? EnclosingRectI(fromView->MapRect(RectF(rect))) : piece.Rect;
@@ -268,7 +279,7 @@ namespace krys::web
     auto isAll = changed.IsAll() || _layers.empty();
     const auto changedRect = RectF(changed.Region().Bounds());
     _recording = null;
-    HashMap<const GraphicsLayer *, AffineTransform> lastPlaces;
+    HashMap<const GraphicsLayer *, TransformationMatrix> lastPlaces;
     VisitLayers(_layers, [&](const PieceLayer &piece)
                 { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
     if (isAll || !changedRect.IsEmpty() || !changed.ChangedLayers().empty())
@@ -339,7 +350,8 @@ namespace krys::web
     constexpr auto Slack = .01f;
     auto recorded = _recording && _recording->Rect ? *_recording->Rect : RectF {};
     recorded.Inflate(Slack);
-    if (!_recording || (_recording->Rect && !recorded.Contains(inView))
+    // One in perspective is recorded whole.
+    if (!_recording || (_recording->Rect && painted->IsFlat && !recorded.Contains(inView))
         || _recording->DeviceScaleFactor != DeviceScaleFactor())
     {
       // It's shown more than has changed.

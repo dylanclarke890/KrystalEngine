@@ -12,6 +12,8 @@
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/Perspective.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -40,30 +42,78 @@
 
 namespace krys::web::painting
 {
+  namespace
+  {
+    /// @brief What a box's own transform is, and about where in the space it's given for.
+    struct PlacedTransform
+    {
+      PointF Location;
+      TransformationMatrix Matrix;
+      PointF Origin;
+    };
+
+    /// @brief The transform of @p positioned, if it has one, whose border box @p borderBox is moved to where
+    /// it is in it.
+    KRYS_NODISCARD Maybe<PlacedTransform> PlaceTransform(const PositionedFragment &positioned,
+                                                         LayoutRect &borderBox,
+                                                         const FragmentPaintScope &scope,
+                                                         float deviceScaleFactor) noexcept
+    {
+      const auto &fragment = *positioned.Fragment;
+      const auto &style = fragment.GeneratingBox->Style();
+      if (positioned.InlineBox || !css::computed::AffectsTransform(style))
+      {
+        return null;
+      }
+      auto reference = TransformReferenceBoxOf(fragment, style.TransformBox());
+      auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
+      data.Zoom = style.UsedZoomForLength();
+      if (scope.MotionPaths)
+      {
+        if (auto motionPath = scope.MotionPaths->find(&fragment); motionPath != scope.MotionPaths->end())
+        {
+          data.MotionPathData = motionPath->second;
+        }
+      }
+      auto snappedLocation = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
+      borderBox.Move(-LayoutUnit(snappedLocation.X()), -LayoutUnit(snappedLocation.Y()));
+      const auto origin = css::TransformResolver::ComputeTransformOrigin(
+        style, RectF(SnapRectToDevicePixels(reference, deviceScaleFactor)));
+      return PlacedTransform {PointF(snappedLocation), css::TransformResolver::ComputeTransform(style, data),
+                              PointF(origin.X(), origin.Y())};
+    }
+  }
+
   Maybe<AffineTransform> EnterFragmentTransform(const PositionedFragment &positioned, LayoutRect &borderBox,
                                                 const FragmentPaintScope &scope,
                                                 float deviceScaleFactor) noexcept
   {
-    const auto &fragment = *positioned.Fragment;
-    const auto &style = fragment.GeneratingBox->Style();
-    if (positioned.InlineBox || !css::computed::AffectsTransform(style))
+    const auto placed = PlaceTransform(positioned, borderBox, scope, deviceScaleFactor);
+    return placed ? Maybe<AffineTransform>(AffineTransform().Translate(placed->Location)
+                                           * placed->Matrix.ToAffineTransform())
+                  : null;
+  }
+
+  Maybe<TransformationMatrix> EnterFragmentTransform3D(const PositionedFragment &positioned,
+                                                       LayoutRect &borderBox, const FragmentPaintScope &scope,
+                                                       float deviceScaleFactor) noexcept
+  {
+    const auto placed = PlaceTransform(positioned, borderBox, scope, deviceScaleFactor);
+    if (!placed)
     {
       return null;
     }
-    auto reference = TransformReferenceBoxOf(fragment, style.TransformBox());
-    auto data = TransformOperationData(SnapRectToDevicePixels(reference, deviceScaleFactor));
-    data.Zoom = style.UsedZoomForLength();
-    if (scope.MotionPaths)
+    const auto location = TransformationMatrix(AffineTransform().Translate(placed->Location));
+    if (!placed->Matrix.HasPerspective())
     {
-      if (auto motionPath = scope.MotionPaths->find(&fragment); motionPath != scope.MotionPaths->end())
-      {
-        data.MotionPathData = motionPath->second;
-      }
+      return location * placed->Matrix;
     }
-    auto snappedLocation = RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor);
-    borderBox.Move(-LayoutUnit(snappedLocation.X()), -LayoutUnit(snappedLocation.Y()));
-    return AffineTransform().Translate(snappedLocation)
-           * css::TransformResolver::ComputeTransform(style, data).ToAffineTransform();
+    // FIXME: It's left out about its origin, or what's drawn flat would be slanted.
+    const auto toOrigin = AffineTransform().Translate(-placed->Origin.X(), -placed->Origin.Y());
+    const auto fromOrigin = AffineTransform().Translate(placed->Origin);
+    const auto flat = (TransformationMatrix(toOrigin) * placed->Matrix * TransformationMatrix(fromOrigin))
+                        .ToAffineTransform();
+    return location * TransformationMatrix(fromOrigin * flat * toOrigin);
   }
 
   namespace
@@ -98,7 +148,7 @@ namespace krys::web::painting
       const auto &style = box.Style();
       return !positioned.InlineBox && !box.IsDocumentBox() && EstablishesStackingContext(box)
              && (!style.Opacity().IsOpaque() || css::computed::AffectsTransform(style)
-                 || !positioned.Clips.empty())
+                 || css::used::Preserves3D(style) || !positioned.Clips.empty())
              && style.Filter().IsNone() && !css::computed::HasMask(style) && style.ClipPath().IsNone()
              && style.MixBlendMode() == css::computed::MixBlendMode::Normal && !IsolatesBlending(box, scope)
              && HoldsOwnPieces(*positioned.Fragment, positioned.BorderBox.Location(), scope);
@@ -143,8 +193,15 @@ namespace krys::web::painting
         if (isOwnPiece && canHaveEffects)
         {
           auto ownBorderBox = borderBox;
-          const auto transform = EnterFragmentTransform(positioned, ownBorderBox, scope, deviceScaleFactor);
+          const auto transform = EnterFragmentTransform3D(positioned, ownBorderBox, scope, deviceScaleFactor);
           auto contents = PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
+          auto flatBorderBox = borderBox;
+          const auto placed = PlaceTransform(positioned, flatBorderBox, scope, deviceScaleFactor);
+          // One that isn't turned in its parent's perspective is as it is without.
+          const auto isInPerspective =
+            placed
+            && (placed->Matrix.HasPerspective()
+                || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
           contents.Inflate(Reach + scope.HighlightReach);
           List<RoundedRect> clips;
           for (const auto &overflowClip : positioned.Clips)
@@ -152,11 +209,15 @@ namespace krys::web::painting
             std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
                               std::back_inserter(clips));
           }
-          auto &own = pieces->EnterOwn(box, bounds,
-                                       {.ToContainer = transform.value_or(AffineTransform {}),
-                                        .Opacity = static_cast<float>(style.Opacity().Value.Value),
-                                        .Contents = RectF(EnclosingRectI(contents)),
-                                        .Clips = krys::move(clips)});
+          auto &own = pieces->EnterOwn(
+            box, bounds,
+            {.ToContainer = transform.value_or(TransformationMatrix {}),
+             .Opacity = static_cast<float>(style.Opacity().Value.Value),
+             .Preserves3D = css::used::Preserves3D(style),
+             .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
+             .IsInPerspective = isInPerspective,
+             .Contents = RectF(EnclosingRectI(contents)),
+             .Clips = krys::move(clips)});
           scope.Pieces = &pieces->OwnPieces();
           PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
           pieces->LeaveOwn();

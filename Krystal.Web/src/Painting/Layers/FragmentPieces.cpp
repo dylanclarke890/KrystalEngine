@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
@@ -11,9 +13,26 @@
 
 namespace krys::web::painting
 {
+  namespace
+  {
+    KRYS_NODISCARD bool Has3DTransform(const css::ComputedStyle &style) noexcept
+    {
+      return style.Transform().Has3DOperation() || style.Translate().Is3DOperation()
+             || style.Rotate().Is3DOperation() || style.Scale().Is3DOperation();
+    }
+  }
+
   bool IsOwnFragmentPiece(const layout::Box &box) noexcept
   {
-    return !box.IsDocumentBox() && box.Style().WillChange().CanTriggerCompositing();
+    if (box.IsDocumentBox() || box.IsInlineBox())
+    {
+      return false;
+    }
+    const auto &style = box.Style();
+    // A box that isn't turned faces away with one that it's in the 3D space of.
+    return style.WillChange().CanTriggerCompositing() || Has3DTransform(style)
+           || (style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
+               && css::used::Preserves3D(box.Parent().Style()));
   }
 
   FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
@@ -39,8 +58,10 @@ namespace krys::web::painting
   {
     EnterOwn(box, bounds);
     const GraphicsContext &context = _recorder;
-    effects.ToContainer = AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
-                          * context.GetTransform() * effects.ToContainer;
+    effects.ToContainer =
+      TransformationMatrix(AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
+                           * context.GetTransform())
+      * effects.ToContainer;
     const auto toView = context.GetTransform();
     for (auto &clip : effects.Clips)
     {
@@ -48,9 +69,15 @@ namespace krys::web::painting
                 * (1 / _deviceScaleFactor));
     }
     auto part = effects.Contents;
-    // All of it if it's shrunk to nothing, as it's shown again without being painted.
+    // All of it if it's shrunk to nothing, as it's shown again without being painted; or in perspective.
     auto ownPart = Maybe<RectF> {};
-    if (const auto fromContainer = _part ? effects.ToContainer.Inverse() : null)
+    const auto isFlat = effects.ToContainer.IsAffine() && !effects.IsInPerspective;
+    if (!isFlat)
+    {
+      // FIXME: Where it's in perspective.
+      _pieces.back().Bounds = null;
+    }
+    if (const auto fromContainer = _part && isFlat ? effects.ToContainer.ToAffineTransform().Inverse() : null)
     {
       ownPart = fromContainer->MapRect(*_part);
       part.Intersect(*ownPart);
@@ -110,6 +137,11 @@ namespace krys::web::painting
       piece.Contents = krys::move(inIt.front().Contents);
       std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
+      if (std::ranges::any_of(piece.Children,
+                              [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))
+      {
+        piece.Bounds = null;
+      }
       _ownPieces = nullptr;
       _ownRecorder = nullptr;
     }

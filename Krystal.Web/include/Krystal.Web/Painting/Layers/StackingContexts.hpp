@@ -16,6 +16,13 @@
 
 namespace krys::web::painting
 {
+  /// @brief What EnterFragmentTransform gives, before it's flattened.
+  // FIXME: The perspective of its parent, once hosts can draw layers in it.
+  KRYS_NODISCARD Maybe<TransformationMatrix> EnterFragmentTransform3D(const PositionedFragment &positioned,
+                                                                      LayoutRect &borderBox,
+                                                                      const FragmentPaintScope &scope,
+                                                                      float deviceScaleFactor) noexcept;
+
   /// @brief What takes the space that @p positioned is painted in to the one it's in, if it has a
   /// transform: it's about its origin in its reference box, its border box or content box. Moves @p
   /// borderBox, its border box, to where it is in the former: at a whole device pixel, but for what's left

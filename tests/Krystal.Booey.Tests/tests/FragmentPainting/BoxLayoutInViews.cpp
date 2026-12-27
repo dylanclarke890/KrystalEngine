@@ -727,6 +727,128 @@ namespace krys::boo::tests
     CHECK((!countsAreas || knownAreas >= 10u));
   }
 
+  TEST_CASE("View: boxes in 3D are drawn flat", "[UI][GPU]")
+  {
+    // FIXME: Perspective, which Render2D can't draw.
+    const auto [name, page] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"perspective",
+       u8R"html(<div style="perspective: 150px; width: 200px"><i style="transform: rotateY(50deg)"></i></div>)html"},
+      {"perspective-origin",
+       u8R"html(<div style="perspective: 150px; perspective-origin: 0 100%; width: 200px"><i style="transform: rotateX(50deg)"></i></div>)html"},
+      {"own-perspective", u8R"html(<i style="transform: perspective(150px) rotateX(40deg)"></i>)html"},
+      {"nearer",
+       u8R"html(<div style="perspective: 200px; width: 200px"><i style="transform: translateZ(60px)"></i></div>)html"},
+      {"preserved",
+       u8R"html(<div style="perspective: 200px; width: 200px"><div style="transform-style: preserve-3d; transform: rotateY(40deg); width: 100px; height: 80px; background: silver"><i style="transform: rotateY(-40deg)"></i></div></div>)html"},
+      {"flattened",
+       u8R"html(<div style="perspective: 200px; width: 200px"><div style="transform: rotateY(40deg); width: 100px; height: 80px; background: silver"><i style="transform: rotateY(-40deg)"></i></div></div>)html"},
+      {"card-front",
+       u8R"html(<div style="transform-style: preserve-3d; transform: rotateY(20deg); width: 100px; height: 80px"><i class=face></i><i class=face style="background: teal; transform: rotateY(180deg)"></i></div>)html"},
+      {"card-back",
+       u8R"html(<div style="transform-style: preserve-3d; transform: rotateY(200deg); width: 100px; height: 80px"><i class=face></i><i class=face style="background: teal; transform: rotateY(180deg)"></i></div>)html"},
+      {"faint",
+       u8R"html(<div style="opacity: .5; perspective: 200px; width: 200px"><i style="transform: rotateY(50deg)"></i></div>)html"},
+      {"over",
+       u8R"html(<div style="perspective: 200px; width: 200px"><i style="transform: rotateY(50deg)"></i></div><b></b>)html"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    const auto paint = [&](bool usesBoxLayout)
+    {
+      view.SetUsesBoxLayout(usesBoxLayout);
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 30px } i { display: block; width: 100px; height: "
+                    u8"80px; background: "
+                    u8"linear-gradient(orange, red) } .face { position: absolute; backface-visibility: "
+                    u8"hidden } b { position: absolute; left: "
+                    u8"60px; top: 60px; width: 90px; height: 30px; background: rgb(0 0 255 / .4) }</style>"
+                    + page);
+      WaitForLoad(view);
+      view.UpdateRendering();
+      return fixture.Painted(view);
+    };
+    const auto fresh = paint(true);
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() >= 2);
+    // The render tree flattens each box into the one it's in, and shows those that face away.
+    if (name == "card-front" || name == "preserved")
+    {
+      const auto &front = fresh.Pixels[70u * fresh.Width + 80u];
+      CHECK(front[0] > 200u);
+      CHECK(front[2] < 50u);
+      // Turned back by as much, it's as wide as it was.
+      const auto &edge = fresh.Pixels[70u * fresh.Width + 32u];
+      CHECK((edge[2] < 50u) == (name == "preserved"));
+      return;
+    }
+    const auto old = paint(false);
+    // The edges of layers are smoothed otherwise.
+    const auto comparison = CompareImages(fresh, old, 110u);
+    INFO(comparison.PixelsOver << " pixels differ");
+    if (comparison.PixelsOver)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("in-3d." + name + ".new.png"), fresh);
+      (void)SavePng(GoldenOutputDirectory() / ("in-3d." + name + ".old.png"), old);
+    }
+    CHECK(comparison.PixelsOver == 0u);
+    CHECK(CompareImages(fresh, old, 40u).PixelsOver < 250u);
+  }
+
+  TEST_CASE("View: what changes in 3D is painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } div { width: 120px; height: 90px } u { display: block; width: 30px; height: 20px; background: blue } .face { position: absolute; backface-visibility: hidden }</style>
+<div style="perspective: 120px; perspective-origin: 200% 200%; position: absolute; left: 10px; top: 10px"><div id=turned style="transform: rotateY(50deg); background: gold"><u id=in-turned></u><div style="will-change: transform; width: 60px; height: 40px; background: pink"><u id=in-inner></u></div></div></div>
+<div id=own style="position: absolute; left: 150px; top: 10px; transform: perspective(80px) rotateX(50deg); background: silver"><u id=in-own></u></div>
+<div id=card style="position: absolute; left: 150px; top: 100px; transform-style: preserve-3d; transform: rotateY(10deg)"><div class=face style="background: orange"><u id=in-front></u></div><div class=face style="background: teal; transform: rotateY(180deg)"><u id=in-back></u></div></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    auto last = fixture.Painted(view);
+    // Whether each shows: what's on the back of a card doesn't, until it's turned.
+    const auto changes = std::to_array<std::tuple<const char *, utf8_string, utf8_string, bool>>({
+      {"in what's turned", u8"in-turned", u8"background: red", true},
+      {"in a layer in that", u8"in-inner", u8"background: red", true},
+      {"in its own perspective", u8"in-own", u8"background: red", true},
+      {"on the front", u8"in-front", u8"background: red", true},
+      {"on the back", u8"in-back", u8"background: red", false},
+      {"the card turns", u8"card",
+       u8"position: absolute; left: 150px; top: 100px; transform-style: preserve-3d; transform: "
+       u8"rotateY(190deg)",
+       true},
+      {"on the back, turned", u8"in-back", u8"background: lime", true},
+      {"on the front, turned", u8"in-front", u8"background: lime", false},
+      {"the card turns back", u8"card",
+       u8"position: absolute; left: 150px; top: 100px; transform-style: preserve-3d; transform: "
+       u8"rotateY(20deg)",
+       true},
+      {"edge on", u8"turned", u8"transform: rotateY(90deg); background: gold", true},
+      {"in that", u8"in-turned", u8"background: black", false},
+      {"no longer edge on", u8"turned", u8"transform: rotateY(30deg); background: gold", true},
+      {"not in 3D", u8"turned", u8"transform: rotate(5deg); background: gold", true},
+    });
+    for (const auto &[name, id, style, shows] : changes)
+    {
+      INFO(name);
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto fresh = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fresh, 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      CHECK((CompareImages(fresh, last, 1u).PixelsOver > 0u) == shows);
+      last = fresh;
+    }
+  }
+
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
             "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
   {

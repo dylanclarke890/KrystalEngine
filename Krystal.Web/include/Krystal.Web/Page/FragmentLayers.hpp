@@ -38,9 +38,11 @@ namespace krys::web
       bool HasOwner {false};
       /// @brief Where it is in the space it's painted in, and from that to the view's.
       RectI Rect;
-      AffineTransform ToView;
+      TransformationMatrix ToView;
+      /// @brief Whether that's where it shows: it isn't known in 3D.
+      bool IsFlat {true};
       /// @brief From that to what its container's painted in, if it has effects.
-      Maybe<AffineTransform> ToContainer;
+      Maybe<TransformationMatrix> ToContainer;
       RefPtr<GraphicsLayer> Layer;
       /// @brief What clips that, from the outermost in: each holds only the next.
       List<RefPtr<GraphicsLayer>> Clips;
@@ -52,7 +54,9 @@ namespace krys::web
     struct Container
     {
       RectI Rect;
-      AffineTransform ToView;
+      /// @brief From the space that it shows them in, which is flat unless it preserves 3D.
+      TransformationMatrix ToView;
+      bool IsFlat {true};
       Node *Owner {nullptr};
       bool HasOwner {false};
     };
