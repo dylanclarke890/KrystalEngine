@@ -19,6 +19,7 @@ namespace krys::web
   class FrameView;
   class GraphicsContext;
   class GraphicsLayerFactory;
+  class HTMLCanvasElement;
 
   /// @brief The graphics layers that a view's fragments are painted into, which keep what they show from
   /// frame to frame: one for each piece of what's painted, over each other in the root one.
@@ -33,6 +34,8 @@ namespace krys::web
       /// @brief The node whose box has the piece, if it's one's, which it's kept for.
       WeakPtr<Node> Box;
       bool HasBox {false};
+      /// @brief Whether it shows its canvas's pixels.
+      bool HasCanvas {false};
       /// @brief The node of the innermost box that's to have its own that it's in, or whose it is, if any.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
@@ -83,6 +86,7 @@ namespace krys::web
     Maybe<Recording> _recording;
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
+    bool _paintsBackdrops {false};
 
   public:
     /// @brief The layers of @p view, which outlives them, made by the host's @p factory.
@@ -93,6 +97,10 @@ namespace krys::web
     /// @brief Has them paint what's changed since the last time.
     /// @return The root one, in the view's coordinates, for the host to draw.
     GraphicsLayer &Update() noexcept;
+
+    /// @brief Shows what's been drawn on @p canvas, if a layer shows its pixels.
+    /// @return Whether one does, so that nothing's to be painted for it.
+    KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;
 
 #pragma region The client of the graphics layers
 

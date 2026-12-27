@@ -27,6 +27,7 @@ namespace krys::web::html
     if (auto *canvas = HtmlCanvas())
     {
       canvas->InvalidateStyleAndLayerComposition();
+      canvas->MarkForLayout(dom::LayoutMark::NeedsRepaint);
       if (auto *renderer = canvas->GetRenderBox())
       {
         renderer->ContentChanged(ContentChangeType::Canvas);

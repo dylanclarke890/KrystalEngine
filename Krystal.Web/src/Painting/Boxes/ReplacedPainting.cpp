@@ -5,6 +5,7 @@
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
@@ -29,6 +30,7 @@
 #include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -40,6 +42,8 @@
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/ImageQualityController.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
+#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
@@ -210,6 +214,56 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Whether something around @p box may clip it.
+    KRYS_NODISCARD bool IsInClip(const layout::Box &box) noexcept
+    {
+      for (const auto *around = &box.Parent(); !Is<layout::InitialContainingBlock>(*around);
+           around = &around->Parent())
+      {
+        if (around->ClipsOverflow() || HasClipProperty(*around))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /// @brief Shows the pixels of @p fragment 's canvas, if it's one that the GPU draws, in a layer.
+    /// @return Whether it could, or else they're to be painted.
+    // FIXME: Canvases in what clips its overflow.
+    KRYS_NODISCARD bool ShowCanvas(GraphicsContext &context, const layout::BoxFragment &fragment,
+                                   const LayoutRect &borderBox, const LayoutRect &contentBox,
+                                   const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
+    {
+      const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
+      const auto &style = box.Style();
+      auto *pieces = scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
+      auto *element = pieces ? scope.Tree->GeneratingElement(box) : nullptr;
+      auto *canvas = element ? DynamicDowncast<HTMLCanvasElement>(*element) : nullptr;
+      if (!canvas || !canvas->RenderingContext() || !canvas->RenderingContext()->DelegatesDisplay()
+          || !IsFragmentVisible(style) || scope.IsClippedOrTransformed || !pieces->IsOnlyMoved()
+          || IsInClip(box) || HasClipProperty(box))
+      {
+        return false;
+      }
+      const auto image =
+        SnappedRectI(LayoutRect(css::used::ObjectFitRect(style, RectF(contentBox), box.ObjectDimensions())));
+      auto clip = RoundedRect(RectF(SnappedRectI(contentBox)));
+      if (css::computed::HasBorderRadius(style))
+      {
+        auto border = FragmentBorderWidths(style);
+        clip = BorderShape::ShapeForBorderRect(style, borderBox, border + FragmentPadding(fragment, border))
+                 .DeprecatedPixelSnappedInnerRoundedRect(deviceScaleFactor);
+      }
+      const auto isPixelated = style.ImageRendering() == css::computed::ImageRendering::Pixelated
+                               || style.ImageRendering() == css::computed::ImageRendering::CrispEdges;
+      pieces->AddCanvas(box, *canvas, RectF(image), clip, isPixelated);
+      return true;
+    }
+  }
+
   void PaintReplacedContent(GraphicsContext &context, const layout::BoxFragment &fragment,
                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
                             float deviceScaleFactor) noexcept
@@ -226,6 +280,10 @@ namespace krys::web::painting
     contentBox.MoveBy(borderBox.Location());
     const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
     const auto &style = box.Style();
+    if (ShowCanvas(context, fragment, borderBox, contentBox, scope, deviceScaleFactor))
+    {
+      return;
+    }
     auto isRounded = css::computed::HasBorderRadius(style);
     GraphicsContextStateSaver roundedStateSaver(context, isRounded);
     if (isRounded)

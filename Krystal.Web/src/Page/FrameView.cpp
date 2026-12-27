@@ -934,6 +934,11 @@ namespace krys::web
     return &_fragmentLayers->Update();
   }
 
+  bool FrameView::ShowDrawn(const HTMLCanvasElement &canvas) noexcept
+  {
+    return _fragmentLayers && _fragmentLayers->ShowDrawn(canvas);
+  }
+
   ChangedArea FrameView::TakeChangedArea() noexcept
   {
     auto *document = Frame().Document();

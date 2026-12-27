@@ -36,6 +36,7 @@
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/HTML/Canvas/EngineTextureRenderingContext.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 
 namespace krys::web
@@ -242,7 +243,10 @@ namespace krys::web
 
   void HTMLCanvasElement::DidDraw(const Maybe<RectF> &rect) noexcept
   {
-    MarkForLayout(dom::LayoutMark::NeedsRepaint);
+    if (auto *view = NodeDocument().View(); !view || !view->ShowDrawn(*this))
+    {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
+    }
     ClearCopiedImage();
     if (auto *renderer = GetRenderBox())
     {
@@ -507,6 +511,7 @@ namespace krys::web
     {
       // Recalculate compositing requirements if acceleration state changed.
       const_cast<HTMLCanvasElement *>(this)->InvalidateStyleAndLayerComposition();
+      const_cast<HTMLCanvasElement *>(this)->MarkForLayout(dom::LayoutMark::NeedsRepaint);
       if (auto *renderer = GetRenderBox())
       {
         if (UsesContentsAsLayerContents())

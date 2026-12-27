@@ -11,6 +11,8 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -1057,6 +1059,94 @@ namespace krys::boo::tests
       last = fresh;
     }
     CHECK((!countsAreas || knownAreas >= 5u));
+  }
+
+  TEST_CASE("View: a canvas that the GPU draws is shown by a layer", "[UI][GPU][Canvas]")
+  {
+    const auto [name, isLayer, page] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({
+      {"plain", true, u8"<canvas id=c width=100 height=60></canvas>"},
+      {"in the flow", true,
+       u8"<p>before</p><canvas id=c width=100 height=60></canvas> text beside it<p>after</p>"},
+      {"fitted", true,
+       u8"<canvas id=c width=100 height=60 style='width: 120px; height: 120px; border: 5px solid navy; "
+       u8"padding: 4px; object-fit: contain'></canvas>"},
+      {"cut", true,
+       u8"<canvas id=c width=100 height=60 style='width: 60px; height: 60px; object-fit: cover'></canvas>"},
+      {"round", true, u8"<canvas id=c width=100 height=60 style='border-radius: 20px'></canvas>"},
+      {"pixelated", true,
+       u8"<canvas id=c width=100 height=60 style='width: 200px; height: 120px; image-rendering: "
+       u8"pixelated'></canvas>"},
+      {"under text", true,
+       u8"<canvas id=c width=100 height=60></canvas><b style='position: absolute; left: 30px; top: 20px; "
+       u8"background: rgb(255 255 255 / .5)'>over it</b>"},
+      {"faint", true,
+       u8"<canvas id=c width=100 height=60 style='opacity: .5; will-change: transform'></canvas>"},
+      {"in a clip", false,
+       u8"<div style='overflow: hidden; width: 70px; height: 40px'><canvas id=c width=100 "
+       u8"height=60></canvas></div>"},
+      {"in a mask", false,
+       u8"<div style='mask-image: linear-gradient(black, transparent)'><canvas id=c width=100 "
+       u8"height=60></canvas></div>"},
+      {"hidden", false, u8"<canvas id=c width=100 height=60 style='visibility: hidden'></canvas>"},
+    }));
+    INFO(name);
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    view.SetDevice(fixture.Device());
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; font: 16px/20px 'Liberation Sans' } p { margin: 0 }</style>"
+      + page);
+    WaitForLoad(view);
+    auto canvas = view.Document().GetElementById(u8"c");
+    auto &element = Downcast<web::HTMLCanvasElement>(*canvas);
+    const auto made = element.GetContext(u8"2d");
+    auto *context = DynamicDowncast<web::html::CanvasRenderingContext2D>(made.get());
+    REQUIRE(context);
+    context->SetFillStyle(web::DOMString(u8"red"));
+    context->FillRect(0, 0, 50, 60);
+    context->SetFillStyle(web::DOMString(u8"rgba(0, 0, 255, 0.5)"));
+    context->FillRect(40, 20, 60, 40);
+    const auto check = [&]
+    {
+      view.UpdateRendering();
+      const auto painted = fixture.Painted(view);
+      const auto comparison = CompareImages(painted, fixture.PaintedWithoutLayers(view), 6u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+      return painted;
+    };
+    const auto first = check();
+    size_t canvases = 0;
+    const auto count = [&](this auto &self, const web::GraphicsLayer &layer) -> void
+    {
+      canvases += !layer.DrawsContent() && !layer.ContentsRect().IsEmpty();
+      for (const auto &child : layer.Children())
+      {
+        self(*child);
+      }
+    };
+    count(*view.Document().View()->UpdateFragmentLayers());
+    CHECK(canvases == (isLayer ? 1u : 0u));
+
+    // What's drawn on it is shown, without painting where a layer shows it.
+    context->SetFillStyle(web::DOMString(u8"lime"));
+    context->FillRect(10, 10, 30, 30);
+    view.UpdateRendering();
+    CHECK(view.Document().View()->ShowDrawn(element) == isLayer);
+    const auto second = check();
+    CHECK((CompareImages(second, first, 6u).PixelsOver > 0u) == (name != "hidden"));
+
+    // As is it in another size, and moved.
+    element.SetAttribute(u8"style", u8"margin-left: 40px; width: 80px; height: 70px");
+    const auto third = check();
+    CHECK(CompareImages(third, second, 6u).PixelsOver > 0u);
+    context->FillRect(0, 0, 100, 60);
+    CHECK(CompareImages(check(), third, 6u).PixelsOver > 0u);
   }
 
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",

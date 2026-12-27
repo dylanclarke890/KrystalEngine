@@ -44,6 +44,7 @@ namespace krys::web
   class Frame;
   class ElementScroller;
   class FragmentLayers;
+  class HTMLCanvasElement;
   class FrameFragments;
   class ScrollTree;
   class HitTestResult;
@@ -754,6 +755,10 @@ namespace krys::web
     /// changed painted when the host draws them.
     /// @return The root one, in the view's coordinates, or null if the host has no layers.
     KRYS_NODISCARD GraphicsLayer *UpdateFragmentLayers() noexcept;
+
+    /// @brief Shows what's been drawn on @p canvas, if one of those layers shows its pixels.
+    /// @return Whether one does, so that nothing's to be painted for it.
+    KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;
 
     /// @brief What `PaintFragments` paints differently than when this was last asked, once the box layout is
     /// brought up to date.

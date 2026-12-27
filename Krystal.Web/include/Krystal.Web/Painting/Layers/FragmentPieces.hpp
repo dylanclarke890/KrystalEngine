@@ -18,6 +18,7 @@ namespace krys::web
   class DisplayList;
   class DisplayListRecorder;
   class GraphicsContext;
+  class HTMLCanvasElement;
 }
 
 namespace krys::web::css
@@ -51,7 +52,7 @@ namespace krys::web::painting
 
     /// @brief What it filters what's under it by, and where, in the space it's painted in.
     List<krys::FilterFunction> BackdropFilters;
-    RoundedRect BackdropRect;
+    RoundedRect BackdropRect {};
 
     /// @brief Whether that's only what's under it in this, for what's in this.
     bool IsBackdropRoot {false};
@@ -80,6 +81,11 @@ namespace krys::web::painting
     /// @brief What its layer does, if it's a box's own that no layer around it clips or transforms.
     Maybe<FragmentPieceEffects> Effects;
 
+    /// @brief The canvas whose pixels it shows, where its effects' contents are, if it's that.
+    HTMLCanvasElement *Canvas {nullptr};
+    RoundedRect CanvasClip {};
+    bool IsPixelated {false};
+
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     List<Ref<const DisplayList>> Contents;
 
@@ -88,7 +94,7 @@ namespace krys::web::painting
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
-  // FIXME: Animations and canvases.
+  // FIXME: Animations.
   KRYS_NODISCARD bool IsOwnFragmentPiece(const layout::Box &box) noexcept;
 
   /// @brief What a layer filters what's painted of a box with @p style by, or null if that's painted: a
@@ -164,6 +170,11 @@ namespace krys::web::painting
 
     void LeaveOwn() noexcept;
 
+    /// @brief Puts the pixels of @p canvas, in @p rect clipped to @p clip, in a piece of their own for @p
+    /// box: over what's been painted, and the rest of the flow that they're in, which goes on under them.
+    void AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
+                   const RoundedRect &clip, bool isPixelated) noexcept;
+
     /// @brief Whether what's painted at the context's current coordinates is only moved in the view, by whole
     /// device pixels.
     KRYS_NODISCARD bool IsOnlyMoved() const noexcept;
@@ -182,6 +193,9 @@ namespace krys::web::painting
     KRYS_NODISCARD List<FragmentPiece> Take() noexcept;
 
   private:
+    /// @brief From the context's current coordinates to the space that the pieces are in.
+    KRYS_NODISCARD TransformationMatrix ToPieces() const noexcept;
+
     /// @brief Puts what's been painted in the piece that it's in.
     void Flush() noexcept;
 

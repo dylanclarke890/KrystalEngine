@@ -89,10 +89,7 @@ namespace krys::web::painting
   {
     EnterOwn(box, bounds);
     const GraphicsContext &context = _recorder;
-    effects.ToContainer =
-      TransformationMatrix(AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
-                           * context.GetTransform())
-      * effects.ToContainer;
+    effects.ToContainer = ToPieces() * effects.ToContainer;
     const auto toView = context.GetTransform();
     for (auto &clip : effects.Clips)
     {
@@ -121,6 +118,27 @@ namespace krys::web::painting
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _pieces.back().Effects = krys::move(effects);
     return *_ownRecorder;
+  }
+
+  TransformationMatrix FragmentPieceRecorder::ToPieces() const noexcept
+  {
+    const GraphicsContext &context = _recorder;
+    return TransformationMatrix(AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
+                                * context.GetTransform());
+  }
+
+  void FragmentPieceRecorder::AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
+                                        const RoundedRect &clip, bool isPixelated) noexcept
+  {
+    Flush();
+    auto &piece = _pieces.emplace_back();
+    piece.Box = &box;
+    piece.Bounds = ToRecorder(EnclosingLayoutRect(rect));
+    piece.Effects = FragmentPieceEffects {.ToContainer = ToPieces(), .Contents = rect};
+    piece.Canvas = &canvas;
+    piece.CanvasClip = clip;
+    piece.IsPixelated = isPixelated;
+    _placed.push_back({box.GeneratingNode(), _pieces.size() - 1});
   }
 
   bool FragmentPieceRecorder::Records(const GraphicsContext &context) const noexcept

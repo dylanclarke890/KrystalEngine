@@ -7,6 +7,8 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
@@ -158,6 +160,7 @@ namespace krys::web
                                            [&](const PieceLayer &layer)
                                            {
                                              return layer.Layer && layer.HasBox == (piece.Box != nullptr)
+                                                    && layer.HasCanvas == (piece.Canvas != nullptr)
                                                     && (!piece.Box || (node && layer.Box.get() == node));
                                            });
       auto &layer = layers.emplace_back();
@@ -171,7 +174,8 @@ namespace krys::web
         layer.Layer = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
         layer.Layer->SetName(piece.Box ? u8"a box's fragments" : u8"fragments between");
         layer.Layer->SetAnchorPoint({});
-        layer.Layer->SetDrawsContent(true);
+        layer.HasCanvas = piece.Canvas != nullptr;
+        layer.Layer->SetDrawsContent(!layer.HasCanvas);
         layer.Layer->SetNeedsDisplay();
         layer.HasBox = piece.Box != nullptr;
         if (node)
@@ -244,6 +248,20 @@ namespace krys::web
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
       layer.Layer->SetOpacity(effects ? effects->Opacity : 1.f);
+      if (auto *canvas = piece.Canvas)
+      {
+        auto contents = effects->Contents;
+        contents.MoveBy(-PointF(rect.Location()));
+        auto clip = piece.CanvasClip;
+        clip.Move(SizeF(-static_cast<float>(rect.X()), -static_cast<float>(rect.Y())));
+        const auto filter =
+          piece.IsPixelated ? GraphicsLayerScalingFilter::Nearest : GraphicsLayerScalingFilter::Linear;
+        layer.Layer->SetContentsRect(contents);
+        layer.Layer->SetContentsClippingRect(clip);
+        layer.Layer->SetContentsMinificationFilter(filter);
+        layer.Layer->SetContentsMagnificationFilter(filter);
+        canvas->RenderingContext()->SetContentsToLayer(*layer.Layer);
+      }
       (void)layer.Layer->SetChildren(
         MatchLayers(piece.Children, layer.Children,
                     {.Rect = rect,
@@ -300,7 +318,8 @@ namespace krys::web
         isAll = true;
         Record(null);
       }
-      if (!isAll && _recording->PaintsBackdrops)
+      _paintsBackdrops = _recording->PaintsBackdrops;
+      if (!isAll && _paintsBackdrops)
       {
         // FIXME: Only those that what's changed is under.
         isAll = true;
@@ -355,6 +374,22 @@ namespace krys::web
                 });
     _root->FlushCompositingState(view);
     return *_root;
+  }
+
+  bool FragmentLayers::ShowDrawn(const HTMLCanvasElement &canvas) noexcept
+  {
+    auto isShown = false;
+    VisitLayers(_layers,
+                [&](const PieceLayer &piece)
+                {
+                  if (piece.HasCanvas && piece.Box.get() == &canvas)
+                  {
+                    piece.Layer->SetContentsNeedsDisplay();
+                    isShown = true;
+                  }
+                });
+    // Its pixels are in the backdrops that are painted.
+    return isShown && !_paintsBackdrops;
   }
 
   void FragmentLayers::PaintContents(const GraphicsLayer &layer, GraphicsContext &context, const RectF &clip,
