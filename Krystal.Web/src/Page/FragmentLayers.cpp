@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Page/FragmentLayers.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -15,6 +17,53 @@
 
 namespace krys::web
 {
+  namespace
+  {
+    /// @brief Calls @p visit with each of @p layers and those in them, from the bottom one up.
+    void VisitLayers(auto &layers, const auto &visit) noexcept
+    {
+      for (auto &layer : layers)
+      {
+        visit(layer);
+        VisitLayers(layer.Children, visit);
+      }
+    }
+
+    /// @brief Whether the layer of @p owner 's box, in @p pieces, has its effects.
+    KRYS_NODISCARD bool HasEffects(Span<const painting::FragmentPiece> pieces, const Node *owner) noexcept
+    {
+      return std::ranges::any_of(
+        pieces,
+        [&](const painting::FragmentPiece &piece)
+        {
+          return piece.Effects && (piece.Box->GeneratingNode() == owner || HasEffects(piece.Children, owner));
+        });
+    }
+
+    /// @brief The piece in @p pieces whose layer in @p layers, which are those they were given, is @p layer.
+    template <typename TLayer>
+    KRYS_NODISCARD Pair<const TLayer *, const painting::FragmentPiece *>
+      FindLayer(const List<TLayer> &layers, Span<const painting::FragmentPiece> pieces,
+                const GraphicsLayer &layer) noexcept
+    {
+      for (size_t index = 0; index < layers.size(); ++index)
+      {
+        const auto *piece = index < pieces.size() ? &pieces[index] : nullptr;
+        if (layers[index].Layer.get() == &layer)
+        {
+          return {&layers[index], piece};
+        }
+        const auto inIt = piece ? Span<const painting::FragmentPiece>(piece->Children)
+                                : Span<const painting::FragmentPiece> {};
+        if (auto found = FindLayer(layers[index].Children, inIt, layer); found.first)
+        {
+          return found;
+        }
+      }
+      return {nullptr, nullptr};
+    }
+  }
+
   FragmentLayers::FragmentLayers(FrameView &view, GraphicsLayerFactory &factory) noexcept
       : _view(view), _root(GraphicsLayer::Create(&factory, *this))
   {
@@ -45,6 +94,11 @@ namespace krys::web
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
   {
+    for (auto &child : piece.Children)
+    {
+      RemoveLayers(child);
+    }
+    piece.Children.clear();
     GraphicsLayer::UnparentAndClear(piece.Layer);
     while (!piece.Clips.empty())
     {
@@ -53,7 +107,8 @@ namespace krys::web
     }
   }
 
-  Ref<GraphicsLayer> FragmentLayers::ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes) noexcept
+  Ref<GraphicsLayer> FragmentLayers::ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes,
+                                               const RectI &container) noexcept
   {
     while (piece.Clips.size() > shapes.size())
     {
@@ -67,7 +122,6 @@ namespace krys::web
       layer->SetContentsRectClipsDescendants(true);
       piece.Clips.push_back(krys::move(layer));
     }
-    const auto view = RectF({}, SizeF(_view.FrameRect().Size()));
     auto inner = ShareRef(*piece.Layer);
     for (size_t index = shapes.size(); index-- > 0;)
     {
@@ -77,10 +131,12 @@ namespace krys::web
       {
         // It may go on for ever along an axis.
         auto rect = shape.Rect();
-        rect.Intersect(view);
+        rect.Intersect(RectF(container));
         shape = RoundedRect(rect);
       }
-      layer.SetSize(view.Size());
+      layer.SetSize(SizeF(container.Size()));
+      // What's in it is where it is in the container's space, not from its corner.
+      layer.SetPosition(index ? PointF() : PointF(-container.Location()));
       layer.SetContentsClippingRect(shape);
       (void)layer.SetChildren({inner});
       inner = ShareRef(layer);
@@ -88,27 +144,23 @@ namespace krys::web
     return inner;
   }
 
-  void FragmentLayers::MatchLayers() noexcept
+  List<Ref<GraphicsLayer>> FragmentLayers::MatchLayers(Span<const painting::FragmentPiece> pieces,
+                                                       List<PieceLayer> &layers,
+                                                       const Container &container) noexcept
   {
-    const auto view = RectI({}, _view.FrameRect().Size());
     const auto scale = _recording->DeviceScaleFactor;
-    auto last = std::exchange(_layers, {});
-    size_t shared = 0;
+    auto last = std::exchange(layers, {});
     List<Ref<GraphicsLayer>> children;
-    for (const auto &piece : _recording->Pieces)
+    for (const auto &piece : pieces)
     {
-      auto *owner = piece.Box ? piece.Box->GeneratingNode() : nullptr;
-      size_t others = shared;
-      auto it = std::ranges::find_if(last,
-                                     [&](const PieceLayer &layer)
-                                     {
-                                       if (!layer.Layer || layer.HasOwner != (piece.Box != nullptr))
-                                       {
-                                         return false;
-                                       }
-                                       return piece.Box ? owner && layer.Owner.get() == owner : !others--;
-                                     });
-      auto &layer = _layers.emplace_back();
+      auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
+      const auto it = std::ranges::find_if(last,
+                                           [&](const PieceLayer &layer)
+                                           {
+                                             return layer.Layer && layer.HasBox == (piece.Box != nullptr)
+                                                    && (!piece.Box || (node && layer.Box.get() == node));
+                                           });
+      auto &layer = layers.emplace_back();
       if (it != last.end())
       {
         layer = krys::move(*it);
@@ -118,85 +170,87 @@ namespace krys::web
       {
         layer.Layer = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
         layer.Layer->SetName(piece.Box ? u8"a box's fragments" : u8"fragments between");
+        layer.Layer->SetAnchorPoint({});
         layer.Layer->SetDrawsContent(true);
         layer.Layer->SetNeedsDisplay();
-        layer.HasOwner = piece.Box != nullptr;
-        if (owner)
+        layer.HasBox = piece.Box != nullptr;
+        if (node)
         {
-          layer.Owner = CreateWeakPtr<Node>(owner);
+          layer.Box = CreateWeakPtr<Node>(node);
         }
       }
-      shared += !piece.Box && it == last.end();
-      auto rect = view;
-      if (const auto &effects = piece.Effects)
+      const auto isOwners = piece.Box && painting::IsOwnFragmentPiece(*piece.Box);
+      auto *owner = isOwners ? node : container.Owner;
+      layer.HasOwner = isOwners || container.HasOwner;
+      layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
+
+      const auto *effects = piece.Effects ? &*piece.Effects : nullptr;
+      if (layer.ToContainer.has_value() != (effects != nullptr))
       {
-        rect = EnclosingRectI(effects->Contents);
-        if (layer.ToView != effects->ToView || rect != layer.Rect)
-        {
-          layer.ToView = effects->ToView;
-          // What only moves it stays its position.
-          const auto isMoved = effects->ToView.IsIdentityOrTranslation();
-          auto position = PointF(rect.Location());
-          if (isMoved)
-          {
-            position.Move(static_cast<float>(effects->ToView.E()), static_cast<float>(effects->ToView.F()));
-          }
-          layer.Layer->SetAnchorPoint({});
-          layer.Layer->SetPosition(isMoved ? position : PointF());
-          layer.Layer->SetTransform(
-            isMoved
-              ? TransformationMatrix()
-              : TransformationMatrix(AffineTransform(effects->ToView).Translate(PointF(rect.Location()))));
-        }
-        layer.Layer->SetOpacity(effects->Opacity);
-        if (rect != layer.Rect)
-        {
-          layer.Rect = rect;
-          layer.Layer->SetSize(SizeF(rect.Size()));
-          layer.Layer->SetNeedsDisplay();
-        }
-        children.push_back(ClipLayer(layer, effects->Clips));
-        continue;
-      }
-      if (layer.ToView)
-      {
-        layer.ToView = null;
+        // It's painted in another space.
         layer.Rect = {};
-        layer.Layer->SetTransform({});
-        layer.Layer->SetOpacity(1);
         layer.Layer->SetNeedsDisplay();
       }
-      if (piece.Bounds)
+      auto rect = container.Rect;
+      if (effects)
+      {
+        rect = EnclosingRectI(effects->Contents);
+      }
+      else if (piece.Bounds)
       {
         auto bounds = *piece.Bounds;
         bounds.Scale(1 / scale);
         rect.Intersect(EnclosingRectI(bounds));
       }
+      layer.ToContainer = effects ? Maybe<AffineTransform>(effects->ToContainer) : null;
+      layer.ToView = effects ? container.ToView * effects->ToContainer : container.ToView;
       if (rect != layer.Rect)
       {
         layer.Rect = rect;
-        layer.Layer->SetPosition(PointF(rect.Location()));
         layer.Layer->SetSize(SizeF(rect.Size()));
         layer.Layer->SetNeedsDisplay();
       }
-      children.push_back(ClipLayer(layer, {}));
+      // What clips it has its container's origin.
+      const auto isClipped = effects && !effects->Clips.empty();
+      auto position = isClipped ? PointF() : PointF(-container.Rect.Location());
+      auto transform = TransformationMatrix {};
+      if (effects && !effects->ToContainer.IsIdentityOrTranslation())
+      {
+        transform =
+          TransformationMatrix(AffineTransform(effects->ToContainer).Translate(PointF(rect.Location())));
+      }
+      else
+      {
+        position.MoveBy(PointF(rect.Location()));
+        if (effects)
+        {
+          position.Move(static_cast<float>(effects->ToContainer.E()),
+                        static_cast<float>(effects->ToContainer.F()));
+        }
+      }
+      layer.Layer->SetPosition(position);
+      layer.Layer->SetTransform(transform);
+      layer.Layer->SetOpacity(effects ? effects->Opacity : 1.f);
+      (void)layer.Layer->SetChildren(
+        MatchLayers(piece.Children, layer.Children,
+                    {.Rect = rect, .ToView = layer.ToView, .Owner = owner, .HasOwner = layer.HasOwner}));
+      children.push_back(
+        ClipLayer(layer, effects ? Span<const RoundedRect>(effects->Clips) : Span<const RoundedRect> {},
+                  container.Rect));
     }
     for (auto &gone : last)
     {
       RemoveLayers(gone);
     }
-    (void)_root->SetChildren(krys::move(children));
+    return children;
   }
 
   void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept
   {
-    const auto fromView = piece.ToView ? piece.ToView->Inverse() : null;
+    const auto fromView = piece.ToView.Inverse();
     for (auto rect : region.Rects())
     {
-      if (piece.ToView)
-      {
-        rect = fromView ? EnclosingRectI(fromView->MapRect(RectF(rect))) : piece.Rect;
-      }
+      rect = fromView ? EnclosingRectI(fromView->MapRect(RectF(rect))) : piece.Rect;
       if (auto inLayer = Intersection(rect, piece.Rect); !inLayer.IsEmpty())
       {
         inLayer.MoveBy(-piece.Rect.Location());
@@ -214,23 +268,16 @@ namespace krys::web
     auto isAll = changed.IsAll() || _layers.empty();
     const auto changedRect = RectF(changed.Region().Bounds());
     _recording = null;
-    List<Pair<const GraphicsLayer *, Maybe<AffineTransform>>> lastPlaces;
-    for (const auto &piece : _layers)
-    {
-      lastPlaces.push_back({piece.Layer.get(), piece.ToView});
-    }
+    HashMap<const GraphicsLayer *, AffineTransform> lastPlaces;
+    VisitLayers(_layers, [&](const PieceLayer &piece)
+                { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
     if (isAll || !changedRect.IsEmpty() || !changed.ChangedLayers().empty())
     {
       Record(isAll ? null : Maybe<RectF>(changedRect));
       // A layer that isn't painted by itself has what's changed about it in it.
       if (!isAll
-          && std::ranges::any_of(changed.ChangedLayers(),
-                                 [&](const WeakPtr<Node> &owner)
-                                 {
-                                   return std::ranges::none_of(
-                                     _recording->Pieces, [&](const painting::FragmentPiece &piece)
-                                     { return piece.Effects && piece.Box->GeneratingNode() == owner.get(); });
-                                 }))
+          && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
+                                 { return !HasEffects(_recording->Pieces, owner.get()); }))
       {
         isAll = true;
         Record(null);
@@ -245,33 +292,34 @@ namespace krys::web
         }
         _placed = _recording->Placed;
       }
-      MatchLayers();
+      (void)_root->SetChildren(
+        MatchLayers(_recording->Pieces, _layers, {.Rect = RectI({}, _view.FrameRect().Size())}));
     }
-    for (const auto &piece : _layers)
-    {
-      // Where what's changed was in it isn't known once it's moved.
-      const auto last =
-        std::ranges::find_if(lastPlaces, [&](const auto &place) { return place.first == piece.Layer.get(); });
-      const auto hasMoved = piece.ToView && last != lastPlaces.end() && last->second != piece.ToView;
-      if (isAll || (hasMoved && !changedRect.IsEmpty()))
-      {
-        piece.Layer->SetNeedsDisplay();
-        continue;
-      }
-      SetNeedsDisplayIn(piece, changed.Anywhere());
-      for (const auto &part : changed.Parts())
-      {
-        const auto *owner = part.Owner.get();
-        // A box that could have a layer may not, in a group, say.
-        const auto isInAny = part.HasOwner
-                             && std::ranges::none_of(_layers, [&](const PieceLayer &layer)
-                                                     { return owner && layer.Owner.get() == owner; });
-        if (isInAny || (part.HasOwner == piece.HasOwner && piece.Owner.get() == owner))
-        {
-          SetNeedsDisplayIn(piece, part.Region);
-        }
-      }
-    }
+    // A box that could have a layer may not, in a filter, say.
+    HashSet<const Node *> owners;
+    VisitLayers(_layers, [&](const PieceLayer &piece) { owners.insert(piece.Owner.get()); });
+    VisitLayers(_layers,
+                [&](const PieceLayer &piece)
+                {
+                  // Where what's changed was in it isn't known once it's moved.
+                  const auto lastPlace = lastPlaces.find(piece.Layer.get());
+                  const auto hasMoved = lastPlace != lastPlaces.end() && lastPlace->second != piece.ToView;
+                  if (isAll || (hasMoved && !changedRect.IsEmpty()))
+                  {
+                    piece.Layer->SetNeedsDisplay();
+                    return;
+                  }
+                  SetNeedsDisplayIn(piece, changed.Anywhere());
+                  for (const auto &part : changed.Parts())
+                  {
+                    const auto *owner = part.Owner.get();
+                    const auto isInAny = part.HasOwner && (!owner || !owners.contains(owner));
+                    if (isInAny || (part.HasOwner == piece.HasOwner && piece.Owner.get() == owner))
+                    {
+                      SetNeedsDisplayIn(piece, part.Region);
+                    }
+                  }
+                });
     _root->FlushCompositingState(view);
     return *_root;
   }
@@ -279,18 +327,14 @@ namespace krys::web
   void FragmentLayers::PaintContents(const GraphicsLayer &layer, GraphicsContext &context, const RectF &clip,
                                      EnumSet<GraphicsLayerPaintBehavior>) noexcept
   {
-    const auto it =
-      std::ranges::find_if(_layers, [&](const PieceLayer &piece) { return piece.Layer.get() == &layer; });
-    if (it == _layers.end())
+    const auto *painted = FindLayer(_layers, Span<const painting::FragmentPiece> {}, layer).first;
+    if (!painted)
     {
       return;
     }
     auto inView = clip;
-    inView.MoveBy(PointF(it->Rect.Location()));
-    if (it->ToView)
-    {
-      inView = it->ToView->MapRect(inView);
-    }
+    inView.MoveBy(PointF(painted->Rect.Location()));
+    inView = painted->ToView.MapRect(inView);
     // Between pixels, as it may be turned.
     constexpr auto Slack = .01f;
     auto recorded = _recording && _recording->Rect ? *_recording->Rect : RectF {};
@@ -301,16 +345,17 @@ namespace krys::web
       // It's shown more than has changed.
       Record(null);
     }
-    const auto index = static_cast<size_t>(it - _layers.begin());
-    if (index >= _recording->Pieces.size())
+    const auto *piece =
+      FindLayer(_layers, Span<const painting::FragmentPiece>(_recording->Pieces), layer).second;
+    if (!piece)
     {
       return;
     }
     GraphicsContextStateSaver stateSaver(context);
     context.Clip(clip);
-    context.Translate(-static_cast<float>(it->Rect.X()), -static_cast<float>(it->Rect.Y()));
+    context.Translate(-static_cast<float>(painted->Rect.X()), -static_cast<float>(painted->Rect.Y()));
     context.Scale(1 / _recording->DeviceScaleFactor);
-    for (const auto &contents : _recording->Pieces[index].Contents)
+    for (const auto &contents : piece->Contents)
     {
       GraphicsContextStateSaver contentsStateSaver(context);
       context.DrawDisplayList(*contents);

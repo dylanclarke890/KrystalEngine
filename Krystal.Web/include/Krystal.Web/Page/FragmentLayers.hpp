@@ -30,15 +30,31 @@ namespace krys::web
   private:
     struct PieceLayer
     {
-      /// @brief The node whose box has the piece for its own, if it's one's, which it's kept for.
+      /// @brief The node whose box has the piece, if it's one's, which it's kept for.
+      WeakPtr<Node> Box;
+      bool HasBox {false};
+      /// @brief The node of the innermost box that's to have its own that it's in, or whose it is, if any.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
-      /// @brief Where it is in the view, or in the space it's painted in if it has effects.
+      /// @brief Where it is in the space it's painted in, and from that to the view's.
       RectI Rect;
-      Maybe<AffineTransform> ToView;
+      AffineTransform ToView;
+      /// @brief From that to what its container's painted in, if it has effects.
+      Maybe<AffineTransform> ToContainer;
       RefPtr<GraphicsLayer> Layer;
       /// @brief What clips that, from the outermost in: each holds only the next.
       List<RefPtr<GraphicsLayer>> Clips;
+      /// @brief Those in it, over what's painted into it.
+      List<PieceLayer> Children;
+    };
+
+    /// @brief What layers are put in.
+    struct Container
+    {
+      RectI Rect;
+      AffineTransform ToView;
+      Node *Owner {nullptr};
+      bool HasOwner {false};
     };
 
     /// @brief What's painted in @p Rect of the view, in the device's pixels. A layer is painted a tile at a
@@ -86,15 +102,20 @@ namespace krys::web
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect) noexcept;
 
-    /// @brief Gives each piece that's been recorded its layer: the one it had, if it has the same owner, or
-    /// is as many pieces that have none up.
-    void MatchLayers() noexcept;
+    /// @brief Gives each of @p pieces, which are in @p container, its layer: the one of @p layers it had, if
+    /// it has the same box, or is as many pieces that are no box's up.
+    /// @return Those to put in the container's.
+    KRYS_NODISCARD List<Ref<GraphicsLayer>> MatchLayers(Span<const painting::FragmentPiece> pieces,
+                                                        List<PieceLayer> &layers,
+                                                        const Container &container) noexcept;
 
-    /// @brief Puts @p piece in layers that clip it to @p shapes.
+    /// @brief Puts @p piece, which is in a layer that shows @p container, in layers that clip it to @p
+    /// shapes.
     /// @return The outermost, or its own if there are none.
-    KRYS_NODISCARD Ref<GraphicsLayer> ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes) noexcept;
+    KRYS_NODISCARD Ref<GraphicsLayer> ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes,
+                                                const RectI &container) noexcept;
 
-    /// @brief Takes the layers of @p piece away.
+    /// @brief Takes the layers of @p piece away, and those in it.
     static void RemoveLayers(PieceLayer &piece) noexcept;
 
     /// @brief Has what shows @p region of the view in @p piece painted again.

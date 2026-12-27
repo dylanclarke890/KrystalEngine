@@ -182,23 +182,22 @@ namespace krys::web
       return true;
     }
 
-    /// @brief The node of the outermost box around @p box that may have a layer of its own that it's in.
+    /// @brief The node of the innermost box around @p box that may have a layer of its own that it's in.
     KRYS_NODISCARD Node *LayerOwnerOf(const layout::Box &box) noexcept
     {
-      const layout::Box *owner = nullptr;
       for (const auto *around = &box; !Is<layout::InitialContainingBlock>(*around);
            around = &around->Parent())
       {
         if (painting::IsOwnFragmentPiece(*around))
         {
-          owner = around;
+          return around->GeneratingNode();
         }
         if (painting::IsInTopLayer(*around))
         {
           break;
         }
       }
-      return owner ? owner->GeneratingNode() : nullptr;
+      return nullptr;
     }
   }
 

@@ -4,7 +4,10 @@
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <ranges>
 
 namespace krys::web::painting
 {
@@ -36,8 +39,8 @@ namespace krys::web::painting
   {
     EnterOwn(box, bounds);
     const GraphicsContext &context = _recorder;
-    effects.ToView = AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
-                     * context.GetTransform() * effects.ToView;
+    effects.ToContainer = AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
+                          * context.GetTransform() * effects.ToContainer;
     const auto toView = context.GetTransform();
     for (auto &clip : effects.Clips)
     {
@@ -45,16 +48,19 @@ namespace krys::web::painting
                 * (1 / _deviceScaleFactor));
     }
     auto part = effects.Contents;
+    auto ownPart = Maybe<RectF> {};
     if (_part)
     {
-      const auto fromView = effects.ToView.Inverse();
-      part.Intersect(fromView ? fromView->MapRect(*_part) : RectF {});
+      const auto fromContainer = effects.ToContainer.Inverse();
+      ownPart = fromContainer ? fromContainer->MapRect(*_part) : RectF {};
+      part.Intersect(*ownPart);
     }
     auto clip = effects.Contents;
     clip.Scale(_deviceScaleFactor);
     _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
     _ownRecorder->Scale(_deviceScaleFactor);
     _ownRecorder->Clip(part);
+    _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _pieces.back().Effects = krys::move(effects);
     return *_ownRecorder;
   }
@@ -99,7 +105,12 @@ namespace krys::web::painting
   {
     if (_ownRecorder)
     {
-      _pieces[_current].Contents.push_back(_ownRecorder->TakeDisplayList());
+      auto inIt = _ownPieces->Take();
+      auto &piece = _pieces[_current];
+      piece.Contents = krys::move(inIt.front().Contents);
+      std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
+      std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
+      _ownPieces = nullptr;
       _ownRecorder = nullptr;
     }
     else

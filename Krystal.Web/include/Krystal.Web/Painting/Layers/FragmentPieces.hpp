@@ -30,15 +30,15 @@ namespace krys::web::painting
   /// paints nothing.
   struct FragmentPieceEffects
   {
-    /// @brief From the space it's painted in to the view's.
-    AffineTransform ToView;
+    /// @brief From the space it's painted in to that of the piece it's in, or the view's.
+    AffineTransform ToContainer;
 
     float Opacity {1};
 
     /// @brief A rectangle around all of it, in the space it's painted in.
     RectF Contents;
 
-    /// @brief What clips it from around it, in the view.
+    /// @brief What clips it from around it, in the latter.
     List<RoundedRect> Clips;
   };
 
@@ -58,6 +58,9 @@ namespace krys::web::painting
 
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     List<Ref<const DisplayList>> Contents;
+
+    /// @brief If it has effects, the pieces of what's painted in it, over that.
+    List<FragmentPiece> Children;
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
@@ -82,6 +85,8 @@ namespace krys::web::painting
     float _deviceScaleFactor;
     /// @brief What a box's own with effects is recorded into.
     UniquePtr<DisplayListRecorder> _ownRecorder;
+    /// @brief What cuts that.
+    UniquePtr<FragmentPieceRecorder> _ownPieces;
     List<FragmentPiece> _pieces;
     size_t _current {0};
     List<PlacedInPiece> _placed;
@@ -108,9 +113,14 @@ namespace krys::web::painting
 
     /// @brief What's painted next is @p box, in @p bounds, until LeaveOwn, but its layer has @p effects,
     /// which are given from where it's painted to the context's current coordinates.
-    /// @return What to paint it into, without them.
+    /// @return What to paint it into, without them, which OwnPieces cuts.
     KRYS_NODISCARD GraphicsContext &EnterOwn(const layout::Box &box, const LayoutRect &bounds,
                                              FragmentPieceEffects effects) noexcept;
+
+    KRYS_NODISCARD FragmentPieceRecorder &OwnPieces() const noexcept
+    {
+      return *_ownPieces;
+    }
 
     void LeaveOwn() noexcept;
 

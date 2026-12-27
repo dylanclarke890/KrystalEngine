@@ -124,8 +124,7 @@ namespace krys::web::painting
     FragmentPieceRecorder *Pieces {nullptr};
 
     /// @brief Whether a layer that it's in clips or transforms what's in it, which the pieces for boxes of
-    /// their own then have to have in them.
-    // FIXME: Layers for those.
+    /// their own then have to have in them, as it has no piece itself.
     bool IsClippedOrTransformed {false};
 
     /// @brief The context element of the SVG content that's painted, if it has one.

@@ -68,6 +68,42 @@ namespace krys::web::painting
 
   namespace
   {
+    /// @brief Whether a box in @p fragment, a stacking context at @p offset, is to have a piece of its own.
+    KRYS_NODISCARD bool HoldsOwnPieces(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                       const FragmentPaintScope &scope) noexcept
+    {
+      return fragment.HoldsLayers
+             && std::ranges::any_of(
+               StackingContextLayers(fragment, offset, scope, nullptr),
+               [&](const PositionedFragment &layer)
+               {
+                 if (layer.InlineBox)
+                 {
+                   return false;
+                 }
+                 const auto &box = *layer.Fragment->GeneratingBox;
+                 return IsOwnFragmentPiece(box)
+                        || (EstablishesStackingContext(box)
+                            && HoldsOwnPieces(*layer.Fragment, layer.BorderBox.Location(), scope));
+               });
+    }
+
+    /// @brief Whether @p positioned does something to all of what's painted in it, which has a box with a
+    /// piece of its own, that its layer can do to theirs.
+    // FIXME: Filters, masks, clip paths and blending.
+    KRYS_NODISCARD bool AffectsOwnPieces(const PositionedFragment &positioned,
+                                         const FragmentPaintScope &scope) noexcept
+    {
+      const auto &box = *positioned.Fragment->GeneratingBox;
+      const auto &style = box.Style();
+      return !positioned.InlineBox && !box.IsDocumentBox() && EstablishesStackingContext(box)
+             && (!style.Opacity().IsOpaque() || css::computed::AffectsTransform(style)
+                 || !positioned.Clips.empty())
+             && style.Filter().IsNone() && !css::computed::HasMask(style) && style.ClipPath().IsNone()
+             && style.MixBlendMode() == css::computed::MixBlendMode::Normal && !IsolatesBlending(box, scope)
+             && HoldsOwnPieces(*positioned.Fragment, positioned.BorderBox.Location(), scope);
+    }
+
     /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
     /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
     /// layers in it left to the stacking context it's in.
@@ -89,8 +125,14 @@ namespace krys::web::painting
       const auto &style = box.Style();
       auto borderBox = positioned.BorderBox;
       auto scope = outerScope;
-      auto *pieces = scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
-      const auto isOwnPiece = pieces && !positioned.InlineBox && IsOwnFragmentPiece(box);
+      auto *pieces = !isInOwnLayer && scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
+      // A backdrop is made of what's under the layer.
+      const auto canHaveEffects =
+        pieces && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved() && style.BackdropFilter().IsNone()
+        && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box));
+      const auto isOwnPiece =
+        pieces && !positioned.InlineBox
+        && (IsOwnFragmentPiece(box) || (canHaveEffects && AffectsOwnPieces(positioned, scope)));
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))
       {
@@ -98,16 +140,12 @@ namespace krys::web::painting
         // Controls, selections and highlights may be drawn past them.
         constexpr auto Reach = 16_lu;
         bounds.Inflate(Reach + scope.HighlightReach);
-        // A backdrop is made of what's under the layer.
-        if (isOwnPiece && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
-            && style.BackdropFilter().IsNone()
-            && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box)))
+        if (isOwnPiece && canHaveEffects)
         {
           auto ownBorderBox = borderBox;
           const auto transform = EnterFragmentTransform(positioned, ownBorderBox, scope, deviceScaleFactor);
           auto contents = PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
           contents.Inflate(Reach + scope.HighlightReach);
-          scope.Pieces = nullptr;
           List<RoundedRect> clips;
           for (const auto &overflowClip : positioned.Clips)
           {
@@ -115,10 +153,11 @@ namespace krys::web::painting
                               std::back_inserter(clips));
           }
           auto &own = pieces->EnterOwn(box, bounds,
-                                       {.ToView = transform.value_or(AffineTransform {}),
+                                       {.ToContainer = transform.value_or(AffineTransform {}),
                                         .Opacity = static_cast<float>(style.Opacity().Value.Value),
                                         .Contents = RectF(EnclosingRectI(contents)),
                                         .Clips = krys::move(clips)});
+          scope.Pieces = &pieces->OwnPieces();
           PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
           pieces->LeaveOwn();
           return;
@@ -212,9 +251,10 @@ namespace krys::web::painting
       const auto fades = !isInOwnLayer && !style.Opacity().IsOpaque();
       auto groups = fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath
                     || IsolatesBlending(box, scope);
-      scope.IsClippedOrTransformed = scope.IsClippedOrTransformed || (!isRoot && !positioned.Clips.empty())
-                                     || fromParent || (!positioned.InlineBox && HasClipProperty(box));
-      // FIXME: Boxes with pieces of their own in others with theirs.
+      // Its layer does those to what's in it, if it has one.
+      scope.IsClippedOrTransformed =
+        scope.IsClippedOrTransformed || (!isRoot && !isInOwnLayer && !positioned.Clips.empty())
+        || (!isInOwnLayer && fromParent) || (!positioned.InlineBox && HasClipProperty(box));
       if (isOwnPiece || groups || filter)
       {
         scope.Pieces = nullptr;
