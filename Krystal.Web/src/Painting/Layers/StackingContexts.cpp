@@ -35,6 +35,7 @@
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <ranges>
 
 namespace krys::web::painting
@@ -98,18 +99,26 @@ namespace krys::web::painting
         constexpr auto Reach = 16_lu;
         bounds.Inflate(Reach + scope.HighlightReach);
         // A backdrop is made of what's under the layer.
-        if (isOwnPiece && !scope.IsClippedOrTransformed && positioned.Clips.empty() && pieces->IsOnlyMoved()
-            && style.BackdropFilter().IsNone())
+        if (isOwnPiece && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
+            && style.BackdropFilter().IsNone()
+            && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box)))
         {
           auto ownBorderBox = borderBox;
           const auto transform = EnterFragmentTransform(positioned, ownBorderBox, scope, deviceScaleFactor);
           auto contents = PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
           contents.Inflate(Reach + scope.HighlightReach);
           scope.Pieces = nullptr;
+          List<RoundedRect> clips;
+          for (const auto &overflowClip : positioned.Clips)
+          {
+            std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
+                              std::back_inserter(clips));
+          }
           auto &own = pieces->EnterOwn(box, bounds,
                                        {.ToView = transform.value_or(AffineTransform {}),
                                         .Opacity = static_cast<float>(style.Opacity().Value.Value),
-                                        .Contents = RectF(EnclosingRectI(contents))});
+                                        .Contents = RectF(EnclosingRectI(contents)),
+                                        .Clips = krys::move(clips)});
           PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
           pieces->LeaveOwn();
           return;
@@ -144,7 +153,7 @@ namespace krys::web::painting
       GraphicsContextStateSaver stateSaver(context);
       // The canvas is in the root element's group, which the viewport doesn't clip then, only what's on it.
       auto isRoot = box.IsDocumentBox();
-      if (!isRoot && !keepsLayersOutside)
+      if (!isRoot && !keepsLayersOutside && !isInOwnLayer)
       {
         clip(context);
       }

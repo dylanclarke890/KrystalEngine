@@ -369,6 +369,16 @@ namespace krys::boo::tests
       {"filtered", 2, u8R"html(<i class=w style="left: 60px; top: 60px; filter: blur(4px)">text</i>)html"},
       {"in-its-own", 2,
        u8R"html(<i class=w style="left: 30px; top: 30px"><i class=w style="left: 20px; top: 30px; opacity: .5; background: blue"></i></i>)html"},
+      {"in-a-scroller", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><div class=w style="margin: 40px 0 0 50px; opacity: .7">text</div></div>)html"},
+      {"in-two", 3,
+       u8R"html(<div style="width: 190px; height: 70px; overflow: clip visible; background: silver"><div style="width: 90px; height: 150px; overflow: hidden; background: teal"><div class=w style="margin: 40px 0 0 50px; transform: translate(-10px, 5px)">text</div></div></div><b style="left: 80px; top: 60px">over</b>)html"},
+      {"in-a-clip", 2,
+       u8R"html(<div style="position: absolute; width: 90px; height: 70px; clip: rect(10px, 80px, 60px, 5px); background: silver"><div class=w style="margin: 30px 0 0 50px">text</div></div>)html"},
+      {"in-a-rounded-clip", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; border: 4px solid teal; border-radius: 30px"><div class=w style="margin: 20px 0 0 40px">text</div></div>)html"},
+      {"out-of-a-scroller", 2,
+       u8R"html(<div style="width: 90px; height: 70px; overflow: hidden; background: silver"><i class=w style="left: 60px; top: 40px"></i></div>)html"},
       // The scrollbar's over it.
       {"scrolled", 3,
        u8R"html(<i class=w style="left: 20px; top: 60px"></i><p style="height: 500px">tall</p>)html"},
@@ -598,8 +608,10 @@ namespace krys::boo::tests
     REQUIRE(layers.size() >= 3);
     CHECK(layers[1]->Opacity() == .5f);
     CHECK(layers[1]->Transform().IsIdentity());
-    // What clips one is in what's painted of it, so that's all of it.
-    CHECK(layers[2]->Opacity() == 1.f);
+    // What clips one is a layer around its own.
+    CHECK(layers[2]->ContentsRectClipsDescendants());
+    REQUIRE(layers[2]->Children().size() == 1);
+    CHECK(layers[2]->Children().front()->Opacity() == .5f);
 
     document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .7");
     view.UpdateRendering();

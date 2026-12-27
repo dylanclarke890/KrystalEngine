@@ -38,6 +38,12 @@ namespace krys::web::painting
     const GraphicsContext &context = _recorder;
     effects.ToView = AffineTransform().Scale(1 / static_cast<double>(_deviceScaleFactor))
                      * context.GetTransform() * effects.ToView;
+    const auto toView = context.GetTransform();
+    for (auto &clip : effects.Clips)
+    {
+      clip.Move(SizeF(static_cast<float>(toView.E()), static_cast<float>(toView.F()))
+                * (1 / _deviceScaleFactor));
+    }
     auto part = effects.Contents;
     if (_part)
     {
@@ -49,7 +55,7 @@ namespace krys::web::painting
     _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
     _ownRecorder->Scale(_deviceScaleFactor);
     _ownRecorder->Clip(part);
-    _pieces.back().Effects = effects;
+    _pieces.back().Effects = krys::move(effects);
     return *_ownRecorder;
   }
 

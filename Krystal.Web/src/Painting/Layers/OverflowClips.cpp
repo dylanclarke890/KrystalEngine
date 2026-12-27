@@ -117,15 +117,33 @@ namespace krys::web::painting
     return rect;
   }
 
+  List<RoundedRect> FragmentOverflowClipShapes(const FragmentOverflowClip &clip,
+                                               float deviceScaleFactor) noexcept
+  {
+    List<RoundedRect> shapes;
+    if (const auto &style = clip.Box->Style(); !clip.IsClipProperty && css::computed::HasBorderRadius(style))
+    {
+      shapes.push_back(BorderShape::ShapeForBorderRect(style, clip.BorderBox)
+                         .DeprecatedPixelSnappedInnerRoundedRect(deviceScaleFactor));
+    }
+    shapes.push_back(RoundedRect(SnapRectToDevicePixels(FragmentOverflowClipRect(clip), deviceScaleFactor)));
+    return shapes;
+  }
+
   void ApplyFragmentOverflowClip(GraphicsContext &context, const FragmentOverflowClip &clip,
                                  float deviceScaleFactor) noexcept
   {
-    auto rect = FragmentOverflowClipRect(clip);
-    if (const auto &style = clip.Box->Style(); !clip.IsClipProperty && css::computed::HasBorderRadius(style))
+    for (const auto &shape : FragmentOverflowClipShapes(clip, deviceScaleFactor))
     {
-      BorderShape::ShapeForBorderRect(style, clip.BorderBox).ClipToInnerShape(context, deviceScaleFactor);
+      if (shape.IsRounded())
+      {
+        context.ClipRoundedRect(shape);
+      }
+      else
+      {
+        context.Clip(shape.Rect());
+      }
     }
-    context.Clip(SnapRectToDevicePixels(rect, deviceScaleFactor));
   }
 
   bool OverflowClipApplies(const FragmentOverflowClip &clip, const layout::Box &box) noexcept

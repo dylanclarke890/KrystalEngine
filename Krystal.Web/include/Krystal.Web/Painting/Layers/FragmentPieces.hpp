@@ -9,6 +9,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web
@@ -36,6 +37,9 @@ namespace krys::web::painting
 
     /// @brief A rectangle around all of it, in the space it's painted in.
     RectF Contents;
+
+    /// @brief What clips it from around it, in the view.
+    List<RoundedRect> Clips;
   };
 
   /// @brief Part of what a fragment tree paints, which goes over the pieces before it: a box that may move or
@@ -49,7 +53,7 @@ namespace krys::web::painting
     /// first is.
     Maybe<RectF> Bounds;
 
-    /// @brief What its layer does, if it's a box's own that nothing around it clips or transforms.
+    /// @brief What its layer does, if it's a box's own that no layer around it clips or transforms.
     Maybe<FragmentPieceEffects> Effects;
 
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.

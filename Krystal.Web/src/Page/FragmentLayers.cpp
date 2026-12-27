@@ -25,7 +25,7 @@ namespace krys::web
   {
     for (auto &piece : _layers)
     {
-      GraphicsLayer::UnparentAndClear(piece.Layer);
+      RemoveLayers(piece);
     }
     GraphicsLayer::UnparentAndClear(_root);
   }
@@ -41,6 +41,51 @@ namespace krys::web
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
     _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced()};
+  }
+
+  void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
+  {
+    GraphicsLayer::UnparentAndClear(piece.Layer);
+    while (!piece.Clips.empty())
+    {
+      GraphicsLayer::UnparentAndClear(piece.Clips.back());
+      piece.Clips.pop_back();
+    }
+  }
+
+  Ref<GraphicsLayer> FragmentLayers::ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes) noexcept
+  {
+    while (piece.Clips.size() > shapes.size())
+    {
+      GraphicsLayer::UnparentAndClear(piece.Clips.back());
+      piece.Clips.pop_back();
+    }
+    while (piece.Clips.size() < shapes.size())
+    {
+      auto layer = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
+      layer->SetName(u8"a clip");
+      layer->SetContentsRectClipsDescendants(true);
+      piece.Clips.push_back(krys::move(layer));
+    }
+    const auto view = RectF({}, SizeF(_view.FrameRect().Size()));
+    auto inner = ShareRef(*piece.Layer);
+    for (size_t index = shapes.size(); index-- > 0;)
+    {
+      auto &layer = *piece.Clips[index];
+      auto shape = shapes[index];
+      if (!shape.IsRounded())
+      {
+        // It may go on for ever along an axis.
+        auto rect = shape.Rect();
+        rect.Intersect(view);
+        shape = RoundedRect(rect);
+      }
+      layer.SetSize(view.Size());
+      layer.SetContentsClippingRect(shape);
+      (void)layer.SetChildren({inner});
+      inner = ShareRef(layer);
+    }
+    return inner;
   }
 
   void FragmentLayers::MatchLayers() noexcept
@@ -110,7 +155,7 @@ namespace krys::web
           layer.Layer->SetSize(SizeF(rect.Size()));
           layer.Layer->SetNeedsDisplay();
         }
-        children.push_back(ShareRef(*layer.Layer));
+        children.push_back(ClipLayer(layer, effects->Clips));
         continue;
       }
       if (layer.ToView)
@@ -134,11 +179,11 @@ namespace krys::web
         layer.Layer->SetSize(SizeF(rect.Size()));
         layer.Layer->SetNeedsDisplay();
       }
-      children.push_back(ShareRef(*layer.Layer));
+      children.push_back(ClipLayer(layer, {}));
     }
     for (auto &gone : last)
     {
-      GraphicsLayer::UnparentAndClear(gone.Layer);
+      RemoveLayers(gone);
     }
     (void)_root->SetChildren(krys::move(children));
   }

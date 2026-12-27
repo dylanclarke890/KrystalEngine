@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
@@ -36,6 +37,8 @@ namespace krys::web
       RectI Rect;
       Maybe<AffineTransform> ToView;
       RefPtr<GraphicsLayer> Layer;
+      /// @brief What clips that, from the outermost in: each holds only the next.
+      List<RefPtr<GraphicsLayer>> Clips;
     };
 
     /// @brief What's painted in @p Rect of the view, in the device's pixels. A layer is painted a tile at a
@@ -86,6 +89,13 @@ namespace krys::web
     /// @brief Gives each piece that's been recorded its layer: the one it had, if it has the same owner, or
     /// is as many pieces that have none up.
     void MatchLayers() noexcept;
+
+    /// @brief Puts @p piece in layers that clip it to @p shapes.
+    /// @return The outermost, or its own if there are none.
+    KRYS_NODISCARD Ref<GraphicsLayer> ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes) noexcept;
+
+    /// @brief Takes the layers of @p piece away.
+    static void RemoveLayers(PieceLayer &piece) noexcept;
 
     /// @brief Has what shows @p region of the view in @p piece painted again.
     static void SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept;
