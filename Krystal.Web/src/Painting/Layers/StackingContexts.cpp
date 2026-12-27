@@ -156,6 +156,73 @@ namespace krys::web::painting
              && HoldsOwnPieces(*positioned.Fragment, positioned.BorderBox.Location(), scope);
     }
 
+    void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
+                                 const FragmentPaintScope &outerScope, float deviceScaleFactor,
+                                 bool isInOwnLayer = false) noexcept;
+
+    /// @brief Paints @p positioned as a piece of its own, whose layer has its transform and effects. If it
+    /// stays in the view, the page that it's in is scrolled @p staysBy.
+    void PaintOwnFragment(GraphicsContext &, const PositionedFragment &positioned,
+                          const FragmentPaintScope &outerScope, float deviceScaleFactor,
+                          const Maybe<SizeF> &staysBy = null) noexcept
+    {
+      const auto &fragment = *positioned.Fragment;
+      const auto &box = *fragment.GeneratingBox;
+      const auto &style = box.Style();
+      const auto &borderBox = positioned.BorderBox;
+      auto *pieces = outerScope.Pieces;
+      auto layerFilters = LayerFiltersOf(style);
+      auto backdropFilters = LayerBackdropFiltersOf(style);
+      const auto stayed = TransformationMatrix(
+        AffineTransform().Translate(staysBy ? static_cast<double>(staysBy->Width()) : 0,
+                                    staysBy ? static_cast<double>(staysBy->Height()) : 0));
+      auto bounds = PositionedFragmentBounds(positioned, outerScope, deviceScaleFactor);
+      constexpr auto Reach = 16_lu;
+      bounds.Inflate(Reach + outerScope.HighlightReach);
+      auto ownBorderBox = borderBox;
+      const auto transform =
+        EnterFragmentTransform3D(positioned, ownBorderBox, outerScope, deviceScaleFactor);
+      // What the layer filters is painted without that, whose room it has by itself.
+      auto contents = style.Filter().IsNone()
+                        ? PositionedContentBounds(positioned, ownBorderBox, outerScope, deviceScaleFactor)
+                        : FragmentLayerBounds(positioned, ownBorderBox, outerScope, deviceScaleFactor);
+      auto flatBorderBox = borderBox;
+      const auto placed = PlaceTransform(positioned, flatBorderBox, outerScope, deviceScaleFactor);
+      // One that isn't turned in its parent's perspective is as it is without.
+      const auto isInPerspective =
+        placed
+        && (placed->Matrix.HasPerspective()
+            || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
+      contents.Inflate(Reach + outerScope.HighlightReach);
+      List<RoundedRect> clips;
+      for (const auto &overflowClip : positioned.Clips)
+      {
+        std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
+                          std::back_inserter(clips));
+      }
+      auto &own = pieces->EnterOwn(
+        box, bounds,
+        {.ToContainer = stayed * transform.value_or(TransformationMatrix {}),
+         .Opacity = static_cast<float>(style.Opacity().Value.Value),
+         .Preserves3D = css::used::Preserves3D(style),
+         .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
+         .Filters = krys::move(*layerFilters),
+         .BackdropFilters = krys::move(*backdropFilters),
+         .BackdropRect = FragmentBackdropRect(fragment, ownBorderBox, deviceScaleFactor),
+         .IsBackdropRoot = IsBackdropRoot(box),
+         .IsInPerspective = isInPerspective,
+         .Contents = RectF(EnclosingRectI(contents)),
+         .Clips = krys::move(clips)});
+      if (staysBy)
+      {
+        pieces->StayInView();
+      }
+      auto scope = outerScope;
+      scope.Pieces = &pieces->OwnPieces();
+      PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
+      pieces->LeaveOwn();
+    }
+
     /// @brief Paints @p positioned, a layer: within its transform, and as a group at its opacity, blended
     /// into what's under it by its blend mode; as a stacking context if it establishes one, or else with the
     /// layers in it left to the stacking context it's in.
@@ -165,7 +232,7 @@ namespace krys::web::painting
     /// If @p isInOwnLayer, only what's in that: its transform and opacity are the layer's.
     void PaintPositionedFragment(GraphicsContext &context, const PositionedFragment &positioned,
                                  const FragmentPaintScope &outerScope, float deviceScaleFactor,
-                                 bool isInOwnLayer = false) noexcept
+                                 bool isInOwnLayer) noexcept
     {
       const auto &fragment = *positioned.Fragment;
       if (auto *stop = outerScope.BackdropStop; stop && !positioned.InlineBox && stop->Fragment == &fragment)
@@ -211,19 +278,16 @@ namespace krys::web::painting
         auto inPage = positioned;
         inPage.BorderBox.Move(scrolled);
         inPage.Clips.clear();
-        // By whole pixels of the device, or all of it would blur.
-        const auto toDevicePixels = [&](LayoutUnit distance)
-        {
-          return std::round(distance.ToDouble() * deviceScaleFactor) / deviceScaleFactor;
-        };
-        const auto toView =
-          AffineTransform().Translate(-toDevicePixels(scrolled.Width()), -toDevicePixels(scrolled.Height()));
+        const auto scrolledBy = LayerScrollOffset(scrolled, deviceScaleFactor);
+        const auto toView = AffineTransform().Translate(-static_cast<double>(scrolledBy.Width()),
+                                                        -static_cast<double>(scrolledBy.Height()));
         auto &own = pieces->EnterPage(box, scope.View,
                                       {.ToContainer = TransformationMatrix(toView),
                                        .Contents = RectF(EnclosingRectI(canvas)),
                                        .Clips = krys::move(clips)});
         scope.View = canvas;
         scope.Page = nullptr;
+        scope.PageScroll = scrolled;
         scope.ToBackdropRoot = scope.ToBackdropRoot * toView;
         scope.Pieces = &pieces->OwnPieces();
         if (!pieces->SkipsPage())
@@ -242,6 +306,23 @@ namespace krys::web::painting
         }
         return;
       }
+      if (scope.PageScroll && !isInOwnLayer && !positioned.InlineBox && IsFixedToViewport(box))
+      {
+        if (isOwnPiece && canHaveEffects && positioned.Clips.empty())
+        {
+          // It's painted where it is in the view, and its layer undoes how the page's moves it.
+          auto inView = positioned;
+          inView.BorderBox.Move(-*scope.PageScroll);
+          const auto scrolledBy = LayerScrollOffset(*scope.PageScroll, deviceScaleFactor);
+          scope.PageScroll = null;
+          scope.ToBackdropRoot = scope.ToBackdropRoot
+                                 * AffineTransform().Translate(static_cast<double>(scrolledBy.Width()),
+                                                               static_cast<double>(scrolledBy.Height()));
+          PaintOwnFragment(context, inView, scope, deviceScaleFactor, scrolledBy);
+          return;
+        }
+        *scope.PaintsWhatStays = true;
+      }
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))
       {
@@ -251,42 +332,7 @@ namespace krys::web::painting
         bounds.Inflate(Reach + scope.HighlightReach);
         if (isOwnPiece && canHaveEffects)
         {
-          auto ownBorderBox = borderBox;
-          const auto transform = EnterFragmentTransform3D(positioned, ownBorderBox, scope, deviceScaleFactor);
-          // What the layer filters is painted without that, whose room it has by itself.
-          auto contents = style.Filter().IsNone()
-                            ? PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor)
-                            : FragmentLayerBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
-          auto flatBorderBox = borderBox;
-          const auto placed = PlaceTransform(positioned, flatBorderBox, scope, deviceScaleFactor);
-          // One that isn't turned in its parent's perspective is as it is without.
-          const auto isInPerspective =
-            placed
-            && (placed->Matrix.HasPerspective()
-                || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
-          contents.Inflate(Reach + scope.HighlightReach);
-          List<RoundedRect> clips;
-          for (const auto &overflowClip : positioned.Clips)
-          {
-            std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
-                              std::back_inserter(clips));
-          }
-          auto &own = pieces->EnterOwn(
-            box, bounds,
-            {.ToContainer = transform.value_or(TransformationMatrix {}),
-             .Opacity = static_cast<float>(style.Opacity().Value.Value),
-             .Preserves3D = css::used::Preserves3D(style),
-             .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
-             .Filters = krys::move(*layerFilters),
-             .BackdropFilters = krys::move(*backdropFilters),
-             .BackdropRect = FragmentBackdropRect(fragment, ownBorderBox, deviceScaleFactor),
-             .IsBackdropRoot = IsBackdropRoot(box),
-             .IsInPerspective = isInPerspective,
-             .Contents = RectF(EnclosingRectI(contents)),
-             .Clips = krys::move(clips)});
-          scope.Pieces = &pieces->OwnPieces();
-          PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
-          pieces->LeaveOwn();
+          PaintOwnFragment(context, positioned, scope, deviceScaleFactor);
           return;
         }
         if (isOwnPiece)

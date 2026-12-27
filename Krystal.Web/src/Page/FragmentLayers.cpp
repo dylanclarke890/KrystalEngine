@@ -126,8 +126,13 @@ namespace krys::web
     }
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
-    _recording =
-      Recording {rect, scale, krys::move(taken), pieces.TakePlaced(), pieces.PaintsBackdrops(), skipsPage};
+    _recording = Recording {rect,
+                            scale,
+                            krys::move(taken),
+                            pieces.TakePlaced(),
+                            pieces.PaintsBackdrops(),
+                            skipsPage,
+                            pieces.PaintsWhatStays()};
   }
 
   void FragmentLayers::MovePage() noexcept
@@ -142,7 +147,16 @@ namespace krys::web
     }
     const auto from = page->ToContainer->ToAffineTransform();
     const auto to = piece->Effects->ToContainer.ToAffineTransform();
-    MoveLayer(*page, SizeF(static_cast<float>(to.E() - from.E()), static_cast<float>(to.F() - from.F())));
+    const auto distance = SizeF(static_cast<float>(to.E() - from.E()), static_cast<float>(to.F() - from.F()));
+    MoveLayer(*page, distance);
+    VisitLayers(page->Children,
+                [&](PieceLayer &layer)
+                {
+                  if (layer.StaysInView)
+                  {
+                    MoveLayer(layer, -distance);
+                  }
+                });
   }
 
   void FragmentLayers::MoveLayer(PieceLayer &layer, const SizeF &distance) noexcept
@@ -322,6 +336,7 @@ namespace krys::web
       layer.HasOwner = isOwners || container.HasOwner;
       layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
       layer.IsInPage = container.IsInPage || piece.IsPage;
+      layer.StaysInView = piece.StaysInView;
       layer.IsScroller = piece.IsScroller;
       layer.ScrolledBy = piece.ScrolledBy;
       layer.IsScrollbars = piece.IsScrollbars;
@@ -462,6 +477,7 @@ namespace krys::web
       _pageInView
       && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                              { return documentElement && owner.get() == documentElement; });
+    isAll = isAll || (hasPageMoved && _paintsWhatStays);
     if (hasPageMoved)
     {
       auto beside = Region(RectI({}, _view.FrameRect().Size()));
@@ -503,6 +519,7 @@ namespace krys::web
         Record(null);
       }
       _paintsBackdrops = _recording->PaintsBackdrops;
+      _paintsWhatStays = _recording->PaintsWhatStays;
       if (!isAll && _paintsBackdrops)
       {
         // FIXME: Only those that what's changed is under.
@@ -678,6 +695,7 @@ namespace krys::web
         }
       }
       Record(rect);
+      _paintsWhatStays = _paintsWhatStays || _recording->PaintsWhatStays;
     }
     const auto *piece =
       FindLayer(_layers, Span<const painting::FragmentPiece>(_recording->Pieces), layer).second;

@@ -127,6 +127,10 @@ namespace krys::web::painting
     /// @brief Where the page is, from its top left, if all of it scrolls together, so that a layer can.
     const LayoutRect *Page {nullptr};
 
+    /// @brief How far that layer scrolls it, in it, and set if what stays in the view is painted there.
+    Maybe<LayoutSize> PageScroll;
+    bool *PaintsWhatStays {nullptr};
+
     /// @brief The scroll containers whose content layers scroll, if any do, and the one that's painted for
     /// one.
     const LayeredScrollers *Scrollers {nullptr};

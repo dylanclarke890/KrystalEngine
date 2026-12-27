@@ -97,6 +97,11 @@ namespace krys::web::painting
            || (!child.IsColumnSpanner && OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer));
   }
 
+  bool IsFixedToViewport(const layout::Box &box) noexcept
+  {
+    return box.IsFixedPositioned() && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock());
+  }
+
   bool ClipsOverflowInFlow(const layout::BoxFragment &fragment) noexcept
   {
     return fragment.GeneratingBox->ClipsOverflow() && !IsLayerFragment(fragment);

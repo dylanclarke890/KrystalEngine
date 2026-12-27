@@ -89,6 +89,9 @@ namespace krys::web::painting
     /// @brief Whether it's all of the page, which its layer scrolls.
     bool IsPage {false};
 
+    /// @brief Whether it stays where it is in the view when the page's layer is moved.
+    bool StaysInView {false};
+
     /// @brief Whether it's all that's in a scroll container, which its layer scrolls.
     bool IsScroller {false};
 
@@ -152,6 +155,7 @@ namespace krys::web::painting
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     bool _paintsBackdrops {false};
+    bool _paintsWhatStays {false};
 
   public:
     FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
@@ -181,6 +185,21 @@ namespace krys::web::painting
     KRYS_NODISCARD bool &PaintsBackdrops() noexcept
     {
       return _paintsBackdrops;
+    }
+
+    /// @brief Whether anything that stays in the view is painted in the page, rather than in a layer that
+    /// does.
+    KRYS_NODISCARD bool &PaintsWhatStays() noexcept
+    {
+      return _paintsWhatStays;
+    }
+
+    /// @brief Has the box that EnterOwn was last given stay where it is in the view: it may be anywhere on
+    /// the page, so all that's painted after it is over it.
+    void StayInView() noexcept
+    {
+      _pieces.back().StaysInView = true;
+      _pieces.back().Bounds = null;
     }
 
     /// @brief Whether any box has had its own, so that where what's painted next is matters.

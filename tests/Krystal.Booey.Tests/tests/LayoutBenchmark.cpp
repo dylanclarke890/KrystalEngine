@@ -292,6 +292,11 @@ namespace krys::boo::tests
                               + u8"</p><button>Open</button></div>";
                      })
           + u8"</div>");
+      report("fixed bar, 1000 paragraphs",
+             u8"<div style='position: fixed; left: 0; top: 0; width: 100%; height: 40px; background: "
+             u8"teal'>A bar</div>"
+               + Repeated(1'000, [&](int32, const utf8_string &id)
+                          { return u8"<p" + id + u8">" + sentence + sentence + u8"</p>"; }));
       report("table, 1000 rows of 6", u8"<table>"
                                         + Repeated(1'000,
                                                    [&](int32, const utf8_string &id)

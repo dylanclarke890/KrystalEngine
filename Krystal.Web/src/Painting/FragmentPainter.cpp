@@ -226,6 +226,7 @@ namespace krys::web::painting
       {
         pageScope.Page = &page;
       }
+      pageScope.PaintsWhatStays = pieces ? &pieces->PaintsWhatStays() : nullptr;
       pageScope.PaintsBackdrops = pieces ? &pieces->PaintsBackdrops() : nullptr;
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
       if (pieces && pieces->HasOwn()

@@ -50,7 +50,7 @@ namespace krys::web::painting
 
   LayoutSize ViewportUnscrolledOffsetFor(const layout::Box &box, const FragmentPaintScope &scope) noexcept
   {
-    if (!box.IsFixedPositioned() || !Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
+    if (!IsFixedToViewport(box))
     {
       return {};
     }

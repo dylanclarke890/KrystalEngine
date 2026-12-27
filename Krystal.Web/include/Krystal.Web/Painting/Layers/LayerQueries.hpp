@@ -47,6 +47,9 @@ namespace krys::web::painting
 
   KRYS_NODISCARD bool IsFloatFragment(const layout::BoxFragment &fragment) noexcept;
 
+  /// @brief Whether @p box is fixed to the viewport, rather than to a box that contains those that are fixed.
+  KRYS_NODISCARD bool IsFixedToViewport(const layout::Box &box) noexcept;
+
   /// @brief Whether @p fragment paints whole, as if it established a stacking context, with its
   /// container's inline content: an atomic inline-level box's, with its line, or a flex or grid item's.
   /// @see https://drafts.csswg.org/css-flexbox-1/#painting

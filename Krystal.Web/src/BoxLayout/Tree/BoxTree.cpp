@@ -451,11 +451,10 @@ namespace krys::web::layout
     }
 
     /// @brief Whether a box with @p style may stay where it is in the view as the page scrolls, or its
-    /// background.
+    /// background. Fixed boxes have layers that do.
     KRYS_NODISCARD bool MayStayInView(const css::ComputedStyle &style) noexcept
     {
-      return style.Position() == css::computed::PositionType::Fixed
-             || style.Position() == css::computed::PositionType::Sticky
+      return style.Position() == css::computed::PositionType::Sticky
              || css::HasImageWithAttachment(style.BackgroundLayers(),
                                             css::computed::FillAttachment::FixedBackground);
     }

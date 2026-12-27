@@ -38,6 +38,8 @@ namespace krys::web
       bool HasCanvas {false};
       /// @brief Whether it's in the page that a layer scrolls, or that itself.
       bool IsInPage {false};
+      /// @brief Whether it stays where it is in the view when that's moved.
+      bool StaysInView {false};
       /// @brief Whether it's what's in a scroll container that a layer scrolls, or in that.
       bool IsScroller {false};
       bool IsInScroller {false};
@@ -88,6 +90,8 @@ namespace krys::web
       bool PaintsBackdrops {false};
       /// @brief Whether what's in the page that a layer scrolls was left out.
       bool SkipsPage {false};
+      /// @brief Whether what stays in the view is painted in what doesn't.
+      bool PaintsWhatStays {false};
     };
 
     FrameView &_view;
@@ -102,6 +106,8 @@ namespace krys::web
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
     bool _paintsBackdrops {false};
+    /// @brief Whether scrolling the page changes what's painted in its layer.
+    bool _paintsWhatStays {false};
     /// @brief Where in the view a layer scrolls the page, if one does.
     Maybe<RectF> _pageInView;
 
