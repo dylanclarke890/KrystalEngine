@@ -219,7 +219,8 @@ namespace krys::web::painting
       // In steps, so that its layer isn't resized each time that it grows or shrinks.
       constexpr auto Step = 2'048;
       page.SetHeight(LayoutUnit((page.Height().Ceil() + Step - 1) / Step * Step));
-      if (pieces && scrolls && toView.IsIdentity() && !tree.HasViewportBoxes())
+      if (pieces && scrolls && toView.IsIdentity() && !tree.HasViewportBoxes()
+          && !ScrollbarTheme::Theme().UsesOverlayScrollbars())
       {
         pageScope.Page = &page;
       }

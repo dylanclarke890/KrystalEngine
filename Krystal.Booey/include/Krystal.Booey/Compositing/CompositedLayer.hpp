@@ -183,7 +183,8 @@ namespace krys::boo
     KRYS_NODISCARD bool HasPlayingAnimations() const noexcept;
 
     /// @brief Paints what's dirty of its and its descendants' tiles.
-    void UpdateBackingStores(TextureMapper &textureMapper) noexcept;
+    /// @param isFiltered Whether what it's in is, so that more than what's visible of it may show.
+    void UpdateBackingStores(TextureMapper &textureMapper, bool isFiltered = false) noexcept;
 
     /// @brief Draws it and its descendants, as the root of the tree.
     void Draw(TextureMapper &textureMapper) noexcept;

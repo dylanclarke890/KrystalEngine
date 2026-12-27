@@ -132,6 +132,7 @@ namespace krys::web::painting
     List<FragmentPiece> _pieces;
     size_t _current {0};
     List<PlacedInPiece> _placed;
+    bool _skipsPage {false};
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     bool _paintsBackdrops {false};
@@ -145,8 +146,19 @@ namespace krys::web::painting
     /// @brief Whether it's @p context that's cut, rather than something drawn into that later.
     KRYS_NODISCARD bool Records(const GraphicsContext &context) const noexcept;
 
+    /// @brief Leaves what's in the page that a layer scrolls out, for where only what's beside it is needed.
+    void SkipPage() noexcept
+    {
+      _skipsPage = true;
+    }
+
+    KRYS_NODISCARD bool SkipsPage() const noexcept
+    {
+      return _skipsPage;
+    }
+
     /// @brief What of the view is recorded of a page that a layer scrolls when it's everything: what's in it,
-    /// and that may be scrolled into it soon.
+    /// and just around it.
     KRYS_NODISCARD static RectF AroundView(const SizeF &view) noexcept;
 
     /// @brief Whether anything painted is a backdrop, rather than its layer's.

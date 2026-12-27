@@ -21,7 +21,7 @@ namespace krys::boo
       RectI(PointI(), _size));
   }
 
-  void LayerBackingStore::Cover(const RectI &visibleRect) noexcept
+  RectI LayerBackingStore::Cover(const RectI &visibleRect) noexcept
   {
     const RectI bounds(PointI(), _size);
     RectI covered = visibleRect;
@@ -51,7 +51,7 @@ namespace krys::boo
                     if (fitted != tile.Rect)
                     {
                       tile.Rect = fitted;
-                      tile.Dirty = fitted;
+                      tile.Dirty = Region(fitted);
                       if (tile.Texture)
                       {
                         tile.Texture->Reset(fitted.Size(), {BitmapTexture::Flags::SupportsAlpha});
@@ -62,7 +62,7 @@ namespace krys::boo
 
     if (covered.IsEmpty())
     {
-      return;
+      return covered;
     }
     const int32 firstColumn = covered.X() / _tileSize.Width();
     const int32 lastColumn = (covered.MaxX() - 1) / _tileSize.Width();
@@ -77,15 +77,16 @@ namespace krys::boo
           std::ranges::any_of(_tiles, [&](const LayerTile &tile) { return tile.Rect == rect; });
         if (!rect.IsEmpty() && !present)
         {
-          _tiles.push_back({.Rect = rect, .Texture = nullptr, .Dirty = rect});
+          _tiles.push_back({.Rect = rect, .Texture = nullptr, .Dirty = Region(rect)});
         }
       }
     }
+    return covered;
   }
 
   void LayerBackingStore::Update(TextureMapper &textureMapper, const web::GraphicsLayer &layer,
                                  const SizeF &size, float scale, const RectF &dirtyRect,
-                                 const RectI &visibleRect) noexcept
+                                 const RectI &visibleRect, bool paintsMargin) noexcept
   {
     _scaledSize = size;
     _scaledSize.Scale(scale);
@@ -107,13 +108,24 @@ namespace krys::boo
       _tileSize = tileSize;
     }
 
-    Cover(ScaledOut(RectF(visibleRect), scale));
+    const auto covered = Cover(ScaledOut(RectF(visibleRect), scale));
+
+    auto painted = covered;
+    if (!paintsMargin && !visibleRect.IsEmpty())
+    {
+      painted = ScaledOut(RectF(visibleRect), scale);
+      // What's drawn between pixels takes from those beside it.
+      painted.Inflate(2);
+    }
 
     const RectI dirty = ScaledOut(dirtyRect, scale);
     for (auto &tile : _tiles)
     {
-      tile.Dirty.Unite(Intersection(tile.Rect, dirty));
-      if (tile.Dirty.IsEmpty())
+      tile.Dirty.Unite(Region(Intersection(tile.Rect, dirty)));
+      auto due = tile.Dirty;
+      due.Intersect(Region(painted));
+      const auto dueRect = due.Bounds();
+      if (dueRect.IsEmpty())
       {
         continue;
       }
@@ -123,10 +135,10 @@ namespace krys::boo
                                              {BitmapTexture::Flags::SupportsAlpha});
       }
       // Into the tile's texture, from where the dirty part is in the layer's pixels.
-      RectI target = tile.Dirty;
+      RectI target = dueRect;
       target.Move(-tile.Rect.X(), -tile.Rect.Y());
-      textureMapper.UpdateContents(*tile.Texture, layer, target, tile.Dirty.Location(), _scale);
-      tile.Dirty = {};
+      textureMapper.UpdateContents(*tile.Texture, layer, target, dueRect.Location(), _scale);
+      tile.Dirty.Subtract(Region(dueRect));
     }
   }
 

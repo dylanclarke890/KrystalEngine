@@ -33,6 +33,7 @@
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
@@ -272,7 +273,9 @@ namespace krys::web
 
   bool FrameFragments::ScrollsTogether(const FrameView &view) const noexcept
   {
-    return view.FrameScaleFactor() == 1 && !_tree.HasViewportBoxes();
+    // Overlay scrollbars are over the page.
+    return view.FrameScaleFactor() == 1 && !_tree.HasViewportBoxes()
+           && !ScrollbarTheme::Theme().UsesOverlayScrollbars();
   }
 
   bool FrameFragments::HasScrolled(const FrameView &view) const noexcept
@@ -546,7 +549,7 @@ namespace krys::web
         {
           if (scrollbar)
           {
-            changedArea.Add(scrollbar->FrameRect());
+            changedArea.AddScrollbar(scrollbar->FrameRect());
           }
         }
       }

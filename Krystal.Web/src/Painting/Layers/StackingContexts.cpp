@@ -225,7 +225,10 @@ namespace krys::web::painting
         scope.Page = nullptr;
         scope.ToBackdropRoot = scope.ToBackdropRoot * toView;
         scope.Pieces = &pieces->OwnPieces();
-        PaintPositionedFragment(own, inPage, scope, deviceScaleFactor, true);
+        if (!pieces->SkipsPage())
+        {
+          PaintPositionedFragment(own, inPage, scope, deviceScaleFactor, true);
+        }
         pieces->LeaveOwn();
         if (outsideScope.View != outsideScope.Viewport)
         {

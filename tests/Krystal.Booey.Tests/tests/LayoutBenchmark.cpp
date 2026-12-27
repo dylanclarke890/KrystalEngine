@@ -453,6 +453,40 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("Benchmark: what scrolling on down a page costs", "[UI][GPU][.scroll-frames]")
+  {
+    ForEachBenchmarkPage(
+      [](const std::string &name, const utf8_string &body)
+      {
+        static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+        (void)fonts;
+        RepaintFixture fixture(1'280u, 800u);
+        View view({1'280, 800});
+        view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+        WaitForCommit(view);
+        WaitForLoad(view);
+        auto report = name + ":";
+        for (auto usesBoxLayout : {false, true})
+        {
+          view.SetUsesBoxLayout(usesBoxLayout);
+          view.Document().View()->SetScrollPosition({});
+          (void)fixture.FrameCost(view);
+          std::vector<double> costs;
+          for (auto frame = 1; frame <= 60; ++frame)
+          {
+            view.Document().View()->SetScrollPosition({0, frame * 40});
+            costs.push_back(fixture.FrameCost(view));
+          }
+          std::ranges::sort(costs);
+          report +=
+            std::format("\n  {}: median {:.2f}, slowest {:.2f}", usesBoxLayout ? "box layout" : "layers",
+                        costs[costs.size() / 2], costs.back());
+        }
+        view.SetUsesBoxLayout(false);
+        WARN(report);
+      });
+  }
+
   TEST_CASE("Benchmark: what painting a frame costs", "[UI][GPU][.layout-frames]")
   {
     ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)

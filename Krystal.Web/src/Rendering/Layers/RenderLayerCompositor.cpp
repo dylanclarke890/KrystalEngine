@@ -716,7 +716,8 @@ namespace krys::web
     const auto &frameView = _renderView.FrameView();
 
     // Having a _scrolledContentsLayer indicates that we're doing scrolling via GraphicsLayers.
-    RectF visibleRect = _scrolledContentsLayer ? RectF({}, SizeF(frameView.SizeForVisibleContent()))
+    // With the scrollbars, which have layers too.
+    RectF visibleRect = _scrolledContentsLayer ? RectF({}, SizeF(frameView.FrameRect().Size()))
                                                : RectF(frameView.VisibleContentRect());
 
     // FIXME: The view's exposed rect (viewExposedRect), once hosts can expose part of the view.

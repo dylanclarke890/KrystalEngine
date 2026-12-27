@@ -100,7 +100,7 @@ namespace krys::web
     GraphicsLayer::UnparentAndClear(_root);
   }
 
-  void FragmentLayers::Record(const Maybe<RectF> &rect) noexcept
+  void FragmentLayers::Record(const Maybe<RectF> &rect, bool skipsPage) noexcept
   {
     const auto scale = DeviceScaleFactor();
     // Scaled as it's recorded, so that what's drawn in buffers is at the device's scale.
@@ -108,9 +108,36 @@ namespace krys::web
     recorder.Scale(scale);
     recorder.Clip(rect.value_or(RectF({}, SizeF(_view.FrameRect().Size()))));
     painting::FragmentPieceRecorder pieces(recorder, rect, scale);
+    if (skipsPage)
+    {
+      pieces.SkipPage();
+    }
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
-    _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced(), pieces.PaintsBackdrops()};
+    _recording =
+      Recording {rect, scale, krys::move(taken), pieces.TakePlaced(), pieces.PaintsBackdrops(), skipsPage};
+  }
+
+  void FragmentLayers::MovePage() noexcept
+  {
+    const auto piece = std::ranges::find_if(_recording->Pieces, &painting::FragmentPiece::IsPage);
+    const auto page =
+      std::ranges::find_if(_layers, [](const PieceLayer &layer) { return layer.IsInPage && layer.HasBox; });
+    if (piece == _recording->Pieces.end() || page == _layers.end() || !page->ToContainer)
+    {
+      krys_debug_assert(false);
+      return;
+    }
+    const auto from = page->ToContainer->ToAffineTransform();
+    const auto to = piece->Effects->ToContainer.ToAffineTransform();
+    const auto moved =
+      TransformationMatrix(AffineTransform().Translate(to.E() - from.E(), to.F() - from.F()));
+    auto position = page->Layer->Position();
+    position.Move(static_cast<float>(to.E() - from.E()), static_cast<float>(to.F() - from.F()));
+    page->Layer->SetPosition(position);
+    page->ToContainer = piece->Effects->ToContainer;
+    page->ToView = moved * page->ToView;
+    VisitLayers(page->Children, [&](PieceLayer &layer) { layer.ToView = moved * layer.ToView; });
   }
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
@@ -167,6 +194,17 @@ namespace krys::web
 
   namespace
   {
+    /// @brief The pixels that are wholly in @p rect.
+    KRYS_NODISCARD Region PixelsWithin(const RectF &rect) noexcept
+    {
+      auto pixels = EnclosingRectI(rect);
+      if (RectF(pixels) != rect)
+      {
+        pixels.Inflate(-1);
+      }
+      return pixels.IsEmpty() ? Region {} : Region(pixels);
+    }
+
     /// @brief The smallest rect around @p rect whose edges are between pixels of a device at @p scale, so
     /// that a layer of it is as sharp as what's painted into it, or @p rect if that's too far out.
     KRYS_NODISCARD RectI AlignedToDevicePixels(const RectI &rect, float scale) noexcept
@@ -236,6 +274,10 @@ namespace krys::web
       layer.IsInPage = container.IsInPage || piece.IsPage;
 
       const auto *effects = piece.Effects ? &*piece.Effects : nullptr;
+      if (piece.IsPage && !effects->Clips.empty())
+      {
+        _pageInView = effects->Clips.front().Rect();
+      }
       if (layer.ToContainer.has_value() != (effects != nullptr))
       {
         // It's painted in another space.
@@ -352,12 +394,38 @@ namespace krys::web
     _root->SetSize(size);
     const auto changed = _view.TakeChangedArea();
     auto isAll = changed.IsAll() || _layers.empty();
-    const auto changedRect = RectF(changed.Region().Bounds());
+    // A page may have changed all the way down, and what's of that and of the view may be apart.
+    const auto aroundView = painting::FragmentPieceRecorder::AroundView(size);
+    auto changedAroundView = changed.Region();
+    changedAroundView.Intersect(Region(EnclosingRectI(aroundView)));
+    auto changedRect = RectF(changedAroundView.Bounds());
+    // The view's scrollbars show how far the page is scrolled, and are beside it.
+    const auto *documentElement =
+      _view.Frame().Document() ? _view.Frame().Document()->DocumentElement().get() : nullptr;
+    const auto hasPageMoved =
+      _pageInView
+      && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
+                             { return documentElement && owner.get() == documentElement; });
+    if (hasPageMoved)
+    {
+      auto beside = Region(RectI({}, _view.FrameRect().Size()));
+      beside.Subtract(PixelsWithin(*_pageInView));
+      changedRect.Unite(RectF(beside.Bounds()));
+    }
     _recording = null;
+    _otherRecordings.clear();
     HashMap<const GraphicsLayer *, TransformationMatrix> lastPlaces;
     VisitLayers(_layers, [&](const PieceLayer &piece)
                 { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
-    if (isAll || !changedRect.IsEmpty() || !changed.ChangedLayers().empty())
+    const auto onlyScrolls = !isAll && hasPageMoved && !_paintsBackdrops
+                             && changed.ChangedLayers().size() == 1 && changed.Anywhere().IsEmpty()
+                             && changed.Parts().empty();
+    if (onlyScrolls)
+    {
+      Record(changedRect, true);
+      MovePage();
+    }
+    else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty())
     {
       Record(isAll ? null : Maybe<RectF>(changedRect));
       // A layer that isn't painted by itself has what's changed about it in it.
@@ -385,6 +453,7 @@ namespace krys::web
         }
         _placed = _recording->Placed;
       }
+      _pageInView = null;
       (void)_root->SetChildren(
         MatchLayers(_recording->Pieces, _layers, {.Rect = RectI({}, _view.FrameRect().Size())}));
     }
@@ -394,18 +463,27 @@ namespace krys::web
     isAll = isAll
             || std::ranges::any_of(changed.Parts(), [&](const ChangedArea::Part &part)
                                    { return part.HasOwner && !owners.contains(part.Owner.get()); });
+    const auto onlyPage = _pageInView ? PixelsWithin(*_pageInView) : Region {};
+    auto besidePage = Region(RectI({}, _view.FrameRect().Size()));
+    besidePage.Subtract(onlyPage);
+    auto isOverPage = false;
     VisitLayers(_layers,
                 [&](const PieceLayer &piece)
                 {
                   const auto lastPlace = lastPlaces.find(piece.Layer.get());
                   const auto hasMoved = lastPlace != lastPlaces.end() && lastPlace->second != piece.ToView;
-                  if (isAll || (hasMoved && !piece.IsFlat && !changedRect.IsEmpty()))
+                  if (isAll || (hasMoved && !piece.IsFlat && !changed.Region().IsEmpty()))
                   {
                     piece.Layer->SetNeedsDisplay();
                     return;
                   }
-                  const auto repaint = [&](const Region &region)
+                  const auto repaint = [&](Region region)
                   {
+                    if (!piece.IsInPage)
+                    {
+                      // Only the page is there.
+                      region.Subtract(onlyPage);
+                    }
                     SetNeedsDisplayIn(piece, piece.ToView, region);
                     if (hasMoved)
                     {
@@ -414,6 +492,15 @@ namespace krys::web
                     }
                   };
                   repaint(changed.Anywhere());
+                  isOverPage = isOverPage || piece.IsInPage;
+                  if (!_pageInView || (isOverPage && !piece.IsInPage))
+                  {
+                    repaint(changed.Scrollbars());
+                    if (hasPageMoved)
+                    {
+                      repaint(besidePage);
+                    }
+                  }
                   for (const auto &part : changed.Parts())
                   {
                     const auto *owner = part.Owner.get();
@@ -430,20 +517,6 @@ namespace krys::web
                     repaint(part.Region);
                   }
                 });
-    const auto page =
-      std::ranges::find_if(_layers, [](const PieceLayer &piece) { return piece.IsInPage && piece.HasBox; });
-    if (page != _layers.end())
-    {
-      if (const auto last = lastPlaces.find(page->Layer.get());
-          last != lastPlaces.end() && last->second != page->ToView)
-      {
-        // The scrollbars are over it.
-        for (auto over = page + 1; over != _layers.end(); ++over)
-        {
-          over->Layer->SetNeedsDisplay();
-        }
-      }
-    }
     _root->FlushCompositingState(view);
     return *_root;
   }
@@ -478,22 +551,38 @@ namespace krys::web
     // Between pixels, as it may be turned.
     constexpr auto Slack = .01f;
     const auto frame = SizeF(_view.FrameRect().Size());
-    const auto isRecorded = [&]
+    const auto isRecordedIn = [&](const Recording *recording)
     {
-      if (!_recording || _recording->DeviceScaleFactor != DeviceScaleFactor())
+      if (!recording || recording->DeviceScaleFactor != DeviceScaleFactor()
+          || (recording->SkipsPage && painted->IsInPage))
       {
         return false;
       }
       // One in perspective is recorded whole.
-      if (!painted->IsFlat || (!_recording->Rect && !painted->IsInPage))
+      if (!painted->IsFlat || (!recording->Rect && !painted->IsInPage))
       {
         return true;
       }
-      auto recorded = _recording->Rect.value_or(painting::FragmentPieceRecorder::AroundView(frame));
+      auto recorded = recording->Rect.value_or(painting::FragmentPieceRecorder::AroundView(frame));
       recorded.Inflate(Slack);
       return recorded.Contains(inView);
     };
-    if (!isRecorded())
+    if (!isRecordedIn(_recording ? &*_recording : nullptr))
+    {
+      if (_recording)
+      {
+        _otherRecordings.push_back(krys::move(*_recording));
+        _recording = null;
+      }
+      if (const auto other = std::ranges::find_if(_otherRecordings, [&](const Recording &recording)
+                                                  { return isRecordedIn(&recording); });
+          other != _otherRecordings.end())
+      {
+        _recording = krys::move(*other);
+        _otherRecordings.erase(other);
+      }
+    }
+    if (!_recording)
     {
       // It's shown more than has changed. In the page, what's beside that is likely to be next.
       auto rect = Maybe<RectF> {};

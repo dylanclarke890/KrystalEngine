@@ -28,6 +28,7 @@ namespace krys::web
     Region _region;
     /// @brief What anything painted in may have changed.
     krys::Region _anywhere;
+    krys::Region _scrollbars;
     List<Part> _parts;
     List<WeakPtr<Node>> _changedLayers;
 
@@ -58,6 +59,12 @@ namespace krys::web
       return _anywhere;
     }
 
+    /// @brief Where the view's own scrollbars have changed.
+    KRYS_NODISCARD const krys::Region &Scrollbars() const noexcept
+    {
+      return _scrollbars;
+    }
+
     /// @brief The rest of it.
     KRYS_NODISCARD const List<Part> &Parts() const noexcept
     {
@@ -75,6 +82,7 @@ namespace krys::web
       _isAll = true;
       _region = {};
       _anywhere = {};
+      _scrollbars = {};
       _parts.clear();
       _changedLayers.clear();
     }
@@ -85,6 +93,16 @@ namespace krys::web
       {
         _region.Unite(krys::Region(rect));
         _anywhere.Unite(krys::Region(rect));
+      }
+    }
+
+    /// @brief Adds @p rect, where one of the view's own scrollbars is, which is beside the page.
+    void AddScrollbar(const RectI &rect) noexcept
+    {
+      if (!_isAll && !rect.IsEmpty())
+      {
+        _region.Unite(krys::Region(rect));
+        _scrollbars.Unite(krys::Region(rect));
       }
     }
 

@@ -713,8 +713,9 @@ namespace krys::boo
     _visibleRect = EnclosingRectI(rect);
   }
 
-  void CompositedLayer::UpdateBackingStores(TextureMapper &textureMapper) noexcept
+  void CompositedLayer::UpdateBackingStores(TextureMapper &textureMapper, bool isFiltered) noexcept
   {
+    isFiltered = isFiltered || !CurrentFilters().empty();
     if (_backingStore)
     {
       RectF dirty(PointF(), Size());
@@ -723,18 +724,18 @@ namespace krys::boo
         dirty.Intersect(_needsDisplayRect);
       }
       _backingStore->Update(textureMapper, *this, Size(), PageScaleFactor() * DeviceScaleFactor(), dirty,
-                            _visibleRect);
+                            _visibleRect, isFiltered);
       _needsDisplay = false;
       _needsDisplayRect = {};
     }
 
     if (auto *mask = MaskLayer())
     {
-      Downcast<CompositedLayer>(*mask).UpdateBackingStores(textureMapper);
+      Downcast<CompositedLayer>(*mask).UpdateBackingStores(textureMapper, isFiltered);
     }
     for (auto &child : Children())
     {
-      Downcast<CompositedLayer>(*child).UpdateBackingStores(textureMapper);
+      Downcast<CompositedLayer>(*child).UpdateBackingStores(textureMapper, isFiltered);
     }
   }
 

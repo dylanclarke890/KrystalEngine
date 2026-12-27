@@ -144,11 +144,10 @@ namespace krys::web::painting
 
   RectF FragmentPieceRecorder::AroundView(const SizeF &view) noexcept
   {
-    // A layer keeps half as much again on each side, in tiles.
-    constexpr auto Tile = 512.f;
+    // What's between pixels at its edges.
+    constexpr auto Margin = 8.f;
     auto rect = RectF({}, view);
-    rect.InflateX(view.Width() / 2 + Tile);
-    rect.InflateY(view.Height() / 2 + Tile);
+    rect.Inflate(Margin);
     return rect;
   }
 

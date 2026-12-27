@@ -202,7 +202,7 @@ namespace krys::web
 
   void FrameView::InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept
   {
-    _changedArea.Add(scrollbar.FrameRect());
+    _changedArea.AddScrollbar(scrollbar.FrameRect());
     if (&scrollbar == _horizontalScrollbar.get())
     {
       if (GraphicsLayer *graphicsLayer = LayerForHorizontalScrollbar())

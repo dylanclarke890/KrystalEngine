@@ -78,6 +78,8 @@ namespace krys::web
       List<painting::FragmentPiece> Pieces;
       List<painting::PlacedInPiece> Placed;
       bool PaintsBackdrops {false};
+      /// @brief Whether what's in the page that a layer scrolls was left out.
+      bool SkipsPage {false};
     };
 
     FrameView &_view;
@@ -87,9 +89,13 @@ namespace krys::web
     List<PieceLayer> _layers;
     /// @brief What's been painted since the last update.
     Maybe<Recording> _recording;
+    /// @brief Others of the same update, of other parts of the view.
+    List<Recording> _otherRecordings;
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
     bool _paintsBackdrops {false};
+    /// @brief Where in the view a layer scrolls the page, if one does.
+    Maybe<RectF> _pageInView;
 
   public:
     /// @brief The layers of @p view, which outlives them, made by the host's @p factory.
@@ -118,7 +124,10 @@ namespace krys::web
 
   private:
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
-    void Record(const Maybe<RectF> &rect) noexcept;
+    void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;
+
+    /// @brief Moves the layer that scrolls the page to where it was just recorded to be.
+    void MovePage() noexcept;
 
     /// @brief Gives each of @p pieces, which are in @p container, its layer: the one of @p layers it had, if
     /// it has the same box, or is as many pieces that are no box's up.

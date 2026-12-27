@@ -1304,6 +1304,22 @@ namespace krys::boo::tests
     check("something further down");
     document.View()->SetScrollPosition({0, 500});
     check("scrolled to that");
+    // Under the scrollbar too, if it's wide, which then goes out of the way.
+    style(u8"lm", u8"background: lime; width: 900px");
+    check("something wide");
+    document.View()->SetScrollPosition({60, 500});
+    check("scrolled to its side");
+    // Out of the view, moving all that's after it, and then scrolled to.
+    document.View()->SetScrollPosition({0, 1'000});
+    check("scrolled further");
+    document.View()->SetScrollPosition({0, 0});
+    check("scrolled back up");
+    style(u8"lz", u8"height: 90px; background: silver");
+    check("a height further down");
+    document.View()->SetScrollPosition({0, 1'040});
+    check("scrolled to what that moved");
+    document.View()->SetScrollPosition({0, 500});
+    check("scrolled back");
     // Both in a frame, in either order, with what's asked for in between.
     style(u8"lx", u8"background: gold");
     document.View()->SetScrollPosition({0, 520});
