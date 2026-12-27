@@ -756,6 +756,7 @@ set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
   tests/BoxLayout/Block/BlockLayout.cpp
+  tests/BoxLayout/Block/BlockUpdate.cpp
   tests/BoxLayout/Block/BoxSizing.cpp
   tests/BoxLayout/Block/ContentAlignment.cpp
   tests/BoxLayout/Block/Overflow.cpp

@@ -236,6 +236,9 @@ namespace krys::web::layout
     /// parents, for placing them again once the cells' rows have stretched them.
     HashMap<const Box *, LayoutRect> _staticRectsInCells;
 
+    /// @brief Whether the containing block whose absolutely positioned boxes are being placed has any.
+    bool _hasPlacedOutOfFlow {false};
+
     /// @brief The multi-column container whose flow is being laid out.
     BlockLayoutColumns *_columns {nullptr};
 
@@ -252,6 +255,17 @@ namespace krys::web::layout
     /// @brief Lays out @p root, which is @p size in size, in a viewport @p viewportSize in size.
     KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize size,
                                       LayoutSize viewportSize) noexcept;
+
+    /// @brief Lays out @p box, a block in a containing block @p containingBlockWidth wide, by itself, if
+    /// nothing around it but that decides how it comes out (`KeepsBlockLayout`), nor it what's around it but
+    /// by its size and margins.
+    KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
+                                                      LayoutSize viewportSize) noexcept;
+
+    /// @brief The scrollable overflow of @p box, a block as high as its content that isn't a scroll
+    /// container, or the initial containing block, once what's in its fragment @p fragment has moved.
+    KRYS_NODISCARD LayoutRect ScrollableOverflowAfterMove(const ElementBox &box, const BoxFragment &fragment,
+                                                          LayoutUnit containingBlockWidth) const noexcept;
 
     /// @brief How wide @p box's border box is with none of its lines wrapping.
     /// @see https://drafts.csswg.org/css-sizing-3/#max-content-inline-size

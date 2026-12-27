@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp"
 
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include <initializer_list>
 #include <utility>
 

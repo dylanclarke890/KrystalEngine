@@ -375,6 +375,9 @@ namespace krys::web::layout
     /// @brief For an absolutely positioned box, where it is in what it's positioned in.
     Maybe<OutOfFlowPlacement> OutOfFlow;
 
+    /// @brief Whether absolutely positioned boxes in it were placed in it, as their containing block.
+    bool ContainsOutOfFlow {false};
+
     /// @brief For a grid container, its tracks.
     RefPtr<const GridFragment> Grid;
 

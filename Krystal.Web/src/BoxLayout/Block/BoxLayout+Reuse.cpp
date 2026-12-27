@@ -149,6 +149,50 @@ namespace krys::web::layout
     return true;
   }
 
+  Maybe<LaidOutBlockBox> BoxLayout::LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
+                                                LayoutSize viewportSize) noexcept
+  {
+    _viewportWidth = viewportSize.Width();
+    _viewportHeight = viewportSize.Height();
+    // Only floats, which there are none of, go by where what it's in is.
+    for (const ElementBox *ancestor = &box.Parent();; ancestor = &ancestor->Parent())
+    {
+      auto &geometry = _layoutState->EnsureGeometryForBox(*ancestor);
+      geometry.SetTopLeft({});
+      SetBlockLayoutGeometryEdges(geometry, {});
+      geometry.SetContentBoxSize(LayoutSize(containingBlockWidth, 0_lu));
+      if (Is<InitialContainingBlock>(*ancestor))
+      {
+        break;
+      }
+    }
+    auto placedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
+    if (!KeepsBlockLayout(box, *placedFloats))
+    {
+      return null;
+    }
+    auto laidOut = LayoutBlockBox(box, containingBlockWidth, null, 0_lu, 0_lu, *placedFloats);
+    if (!placedFloats->IsEmpty())
+    {
+      return null;
+    }
+    RecordMargins(laidOut.Fragment);
+    ConvertBlockLayoutFragmentToPhysical(laidOut.Fragment, box.Style().GetWritingMode());
+    return laidOut;
+  }
+
+  LayoutRect BoxLayout::ScrollableOverflowAfterMove(const ElementBox &box, const BoxFragment &fragment,
+                                                    LayoutUnit containingBlockWidth) const noexcept
+  {
+    if (Is<InitialContainingBlock>(box))
+    {
+      return ScrollableOverflowRect(box, fragment, {}, 0_lu);
+    }
+    const auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+    return ScrollableOverflowRect(box, fragment, edges,
+                                  fragment.BorderBoxRect.Height() - edges.Border.Bottom);
+  }
+
   BoxFragment BoxLayout::TakeLastFragment(const ElementBox &box) noexcept
   {
     auto &kept = box.EnsureKeptLayout();

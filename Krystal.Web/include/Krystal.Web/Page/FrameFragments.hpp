@@ -57,6 +57,11 @@ namespace krys::web
     /// @return Whether it could; if not, nothing is different, and it must be laid out again.
     KRYS_NODISCARD bool Restyle(Document &document) noexcept;
 
+    /// @brief Lays out what's marked in @p document again where it is, if that's all in a block that only
+    /// moves what comes after it.
+    /// @return Whether it could; if not, they're to be laid out again, from the boxes there are.
+    KRYS_NODISCARD bool UpdateInPlace(Document &document) noexcept;
+
     /// @brief The boxes, for the next ones to take what hasn't changed from. The fragments go, and nothing
     /// else may be asked of them.
     KRYS_NODISCARD UniquePtr<layout::BoxTree> TakeBoxes() noexcept;

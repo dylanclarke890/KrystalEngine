@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -190,6 +191,71 @@ namespace krys::web
     }
     _scrollTree = nullptr;
     return true;
+  }
+
+  namespace
+  {
+    /// @brief The innermost node in and under @p node that all that's marked there is in.
+    KRYS_NODISCARD Node &MarkedNodeUnder(Node &node) noexcept
+    {
+      auto *innermost = &node;
+      for (;;)
+      {
+        const auto marks = innermost->LayoutMarks();
+        const auto *element = DynamicDowncast<Element>(*innermost);
+        auto *container = DynamicDowncast<ContainerNode>(*innermost);
+        if (marks != dom::LayoutMarks {dom::LayoutMark::DescendantChanged} || !container
+            || (element && dom::TreeTraversal::GetShadowRoot(*element)))
+        {
+          return *innermost;
+        }
+        Node *marked = nullptr;
+        for (auto *child = container->FirstChild(); child; child = child->NextSibling())
+        {
+          if (child->LayoutMarks().empty())
+          {
+            continue;
+          }
+          if (marked)
+          {
+            return *innermost;
+          }
+          marked = child;
+        }
+        if (!marked)
+        {
+          return *innermost;
+        }
+        innermost = marked;
+      }
+    }
+  }
+
+  bool FrameFragments::UpdateInPlace(Document &document) noexcept
+  {
+    // It's in the nearest block, whose lines it may be on.
+    auto *node = &MarkedNodeUnder(document);
+    for (; node; node = node->ParentInComposedTree())
+    {
+      auto *element = DynamicDowncast<Element>(*node);
+      const auto *box = element ? DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element)) : nullptr;
+      if (box && _tree.KeptBlockOf(*box))
+      {
+        _placement = nullptr;
+        _scrollTree = nullptr;
+        if (!layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale))
+        {
+          return false;
+        }
+        painting::RecordPaintedBounds(_root);
+        return true;
+      }
+      if (box && !box->IsInlineLevelBox())
+      {
+        return false;
+      }
+    }
+    return false;
   }
 
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept

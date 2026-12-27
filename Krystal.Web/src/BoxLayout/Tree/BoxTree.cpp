@@ -459,6 +459,8 @@ namespace krys::web::layout
       /// @brief Whether an element has a `::first-letter` or `::first-line`.
       bool HasFirstLetters {false};
       bool HasFirstLines {false};
+      /// @brief Whether an element is in a vertical writing mode.
+      bool HasVerticalText {false};
       /// @brief The document's last boxes, if it has any to take.
       Maybe<PreviousBoxes> Previous {};
       /// @brief How many boxes were made that the next box tree can't take: they depend on what's before them
@@ -590,6 +592,7 @@ namespace krys::web::layout
       {
         HasFirstLetters = HasFirstLetters || style.HasPseudoStyle(css::PseudoElementType::FirstLetter);
         HasFirstLines = HasFirstLines || style.HasPseudoStyle(css::PseudoElementType::FirstLine);
+        HasVerticalText = HasVerticalText || style.GetWritingMode().IsVertical();
       }
 
       /// @brief Lets the next box tree take @p box, which @p element generated, if all that's in it was made
@@ -3428,6 +3431,83 @@ namespace krys::web::layout
     return true;
   }
 
+  Maybe<BoxTree::Replacement> BoxTree::CreateReplacement(Element &element) const noexcept
+  {
+    const auto *box = BoxOf(element);
+    // `::first-letter` and `::first-line` reach into what they're not on.
+    if (!box || !box->IsReusable() || _hasFirstLetters || _hasFirstLines || _hasVerticalText
+        || element.IsInTopLayer())
+    {
+      return null;
+    }
+    auto replacement = Replacement {};
+    HashMap<const Box *, utf8_string> markerTexts;
+    HashMap<const Box *, const StyleImage *> generatedImages;
+    HashMap<const Box *, size_t> textOffsets;
+    auto builder = BoxTreeBuilder {*_document,      markerTexts, replacement.MissingImages,
+                                   generatedImages, textOffsets, replacement.LastCharacters};
+    if (const auto *style = element.ExistingComputedStyle())
+    {
+      builder.NotePseudoElements(*style);
+      builder.InstantiateCounters(element, *style);
+    }
+    replacement.NewBox = builder.CreateBox(element, box->Parent().Style());
+    builder.EndCounterScope(element);
+    if (replacement.NewBox)
+    {
+      builder.AllowReuse(*replacement.NewBox, element, 0, 0);
+    }
+    const auto lastCharacterIn = [](const HashMap<const Box *, utf8_string> &characters, const Box *of)
+    {
+      auto it = characters.find(of);
+      return it == characters.end() ? utf8_string(u8" ") : it->second;
+    };
+    if (!replacement.NewBox || !replacement.NewBox->IsReusable() || builder.UnreusableBoxes
+        || builder.HasFirstLetters || builder.HasFirstLines || builder.HasVerticalText || builder.HasSubgrids
+        || !builder.TopLayerBoxes.empty() || !markerTexts.empty() || !generatedImages.empty()
+        || !textOffsets.empty()
+        || lastCharacterIn(replacement.LastCharacters, replacement.NewBox.get())
+             != lastCharacterIn(_lastCharacters, box))
+    {
+      return null;
+    }
+    return replacement;
+  }
+
+  UniquePtr<Box> BoxTree::Replace(const Box &box, UniquePtr<Box> replacement) noexcept
+  {
+    auto &parent = const_cast<ElementBox &>(box.Parent());
+    auto *before = const_cast<Box *>(box.PreviousSibling());
+    auto old = const_cast<Box &>(box).RemoveFromParent();
+    parent.InsertChild(krys::move(replacement), before);
+    return old;
+  }
+
+  void BoxTree::ListReplacement(const Box &old, Box &box, BoxFragment &fragment,
+                                Replacement &replacement) noexcept
+  {
+    UnlistBoxes(old);
+    for (auto &[missing, content] : replacement.MissingImages)
+    {
+      _missingImages.insert_or_assign(missing, krys::move(content));
+    }
+    for (auto &[ended, character] : replacement.LastCharacters)
+    {
+      _lastCharacters.insert_or_assign(ended, krys::move(character));
+    }
+    ListBoxes(box);
+    KeepFragmentsUnder(fragment, _fragmentsId, false);
+  }
+
+  const KeptLayout *BoxTree::KeptBlockOf(const ElementBox &box) const noexcept
+  {
+    const auto *kept = box.ExistingKeptLayout();
+    return kept && kept->LastBlock && kept->LastBlock->Fragment
+               && kept->LastBlock->FragmentsId == _fragmentsId
+             ? kept
+             : nullptr;
+  }
+
   BoxTree BoxTree::Build(Document &document, UniquePtr<BoxTree> previous) noexcept
   {
     auto tree = BoxTree(document, CreateUnique<InitialContainingBlock>(css::ComputedStyle::Create()));
@@ -3449,6 +3529,7 @@ namespace krys::web::layout
         builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_fragmentsId});
         builder.HasFirstLetters = previous->_hasFirstLetters;
         builder.HasFirstLines = previous->_hasFirstLines;
+        builder.HasVerticalText = previous->_hasVerticalText;
       }
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
@@ -3493,6 +3574,7 @@ namespace krys::web::layout
       }
       tree._hasFirstLetters = builder.HasFirstLetters;
       tree._hasFirstLines = builder.HasFirstLines;
+      tree._hasVerticalText = builder.HasVerticalText;
       if (tree._hasFirstLetters)
       {
         builder.SplitFirstLetters(*tree._root);

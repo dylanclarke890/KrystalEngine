@@ -3662,6 +3662,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp
   include/Krystal.Web/BoxLayout/Block/BoxSizing.hpp
   include/Krystal.Web/BoxLayout/Block/BlockFlow.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockUpdate.hpp
   include/Krystal.Web/BoxLayout/Block/KeptLayout.hpp
   include/Krystal.Web/BoxLayout/Block/BoxQueries.hpp
   include/Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp
@@ -3789,6 +3790,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
 )
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
+  src/BoxLayout/Block/BlockUpdate.cpp
   src/BoxLayout/Block/BoxLayout+Block.cpp
   src/BoxLayout/Block/BoxLayout+IntrinsicWidths.cpp
   src/BoxLayout/Block/BoxLayout+Reuse.cpp

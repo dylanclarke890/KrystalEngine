@@ -20,6 +20,7 @@ namespace krys::web::layout
 
   class Box;
   class InitialContainingBlock;
+  struct KeptLayout;
 
   /// @brief What `BoxTree::Restyle` did.
   struct RestyledBoxes
@@ -57,6 +58,8 @@ namespace krys::web::layout
     /// @brief Whether an element has a `::first-letter` or `::first-line`, or had one in a tree before.
     bool _hasFirstLetters {false};
     bool _hasFirstLines {false};
+    /// @brief Whether an element is in a vertical writing mode, or was in a tree before.
+    bool _hasVerticalText {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -95,6 +98,30 @@ namespace krys::web::layout
     /// @param restyled Set to what it did, if it's given.
     /// @return Whether it could; if not, no box is different, and they must be built and laid out again.
     KRYS_NODISCARD bool Restyle(Span<Element *const> elements, RestyledBoxes *restyled = nullptr) noexcept;
+
+    /// @brief A box to go in place of the one its element has.
+    struct Replacement
+    {
+      UniquePtr<Box> NewBox;
+      HashMap<const Box *, MissingImageContent> MissingImages;
+      HashMap<const Box *, utf8_string> LastCharacters;
+    };
+
+    /// @brief Makes the box of @p element again, for what's marked in it, if nothing but that depends on it,
+    /// nor it on what else is in the document but what it inherits.
+    KRYS_NODISCARD Maybe<Replacement> CreateReplacement(Element &element) const noexcept;
+
+    /// @brief Puts @p replacement in place of @p box.
+    /// @return @p box, which the fragments may still refer to.
+    KRYS_NODISCARD static UniquePtr<Box> Replace(const Box &box, UniquePtr<Box> replacement) noexcept;
+
+    /// @brief Forgets @p old, which @p box is in place of, and lists what's in that, laid out in
+    /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
+    void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
+
+    /// @brief How @p box last came out, if it's a block that the next layout may take, and nothing is laid
+    /// out by its lines' or boxes' writing mode but along the page.
+    KRYS_NODISCARD const KeptLayout *KeptBlockOf(const ElementBox &box) const noexcept;
 
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents

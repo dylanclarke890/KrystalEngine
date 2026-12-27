@@ -68,7 +68,10 @@ namespace krys::web::layout
                      ? Maybe<LayoutUnit>(FlowTopOf(fragmentBox) + paddingBox.Y())
                      : null;
     auto outerFlowTop = std::exchange(_outOfFlowContainingBlockFlowTop, flowTop);
+    auto placedAround = std::exchange(_hasPlacedOutOfFlow, false);
     PlaceOutOfFlowBoxesUnder(containingBlock, fragment, fragment, paddingBox, {});
+    fragment.ContainsOutOfFlow =
+      std::exchange(_hasPlacedOutOfFlow, placedAround) || fragment.ContainsOutOfFlow;
     _outOfFlowContainingBlockFlowTop = outerFlowTop;
   }
 
@@ -138,6 +141,7 @@ namespace krys::web::layout
       }
       if (childBox.IsOutOfFlowPositioned() && &childBox.OutOfFlowContainingBlock() == &containingBlock)
       {
+        _hasPlacedOutOfFlow = true;
         // Where a grid container is its containing block, its grid area is. As the container's child,
         // it's aligned there too.
         // @see https://drafts.csswg.org/css-grid-2/#abspos-items
