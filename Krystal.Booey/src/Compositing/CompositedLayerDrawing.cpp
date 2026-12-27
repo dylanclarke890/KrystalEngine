@@ -78,12 +78,13 @@ namespace krys::boo
   CompositedLayer &CompositedLayer::BackdropRoot() noexcept
   {
     // The nearest ancestor that composites its subtree on its own: at less than full opacity, filtered or
-    // masked.
+    // masked, or that says it is one.
     CompositedLayer *topmost = this;
     for (auto *ancestor = Parent(); ancestor; ancestor = ancestor->Parent())
     {
       auto &layer = Downcast<CompositedLayer>(*ancestor);
-      if (layer.CurrentOpacity() < 1 || layer.MaskLayer() || !layer.CurrentFilters().empty())
+      if (layer.IsBackdropRoot() || layer.CurrentOpacity() < 1 || layer.MaskLayer()
+          || !layer.CurrentFilters().empty())
       {
         return layer;
       }

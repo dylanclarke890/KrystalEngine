@@ -213,6 +213,7 @@ namespace krys::web::painting
       auto pageScope = scope;
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
+      pageScope.PaintsBackdrops = pieces ? &pieces->PaintsBackdrops() : nullptr;
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
       if (pieces && pieces->HasOwn()
           && (root.HasVerticalScrollbar || root.HasHorizontalScrollbar

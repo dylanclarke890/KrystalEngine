@@ -102,23 +102,11 @@ namespace krys::web::painting
     return nullptr;
   }
 
-  void PaintFragmentBackdrop(GraphicsContext &context, const layout::BoxFragment &fragment,
-                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
-                             float deviceScaleFactor) noexcept
+  RoundedRect FragmentBackdropRect(const layout::BoxFragment &fragment, const LayoutRect &borderBox,
+                                   float deviceScaleFactor) noexcept
   {
     const auto &box = *fragment.GeneratingBox;
     const auto &style = box.Style();
-    if (style.BackdropFilter().IsNone() || !scope.BackdropRoot || scope.BackdropStop)
-    {
-      return;
-    }
-    // FIXME: SVG filters.
-    auto filters = css::ToFilterFunctions(style.BackdropFilter(), style);
-    auto fromRoot = scope.ToBackdropRoot.Inverse();
-    if (!filters || filters->empty() || !fromRoot || borderBox.IsEmpty())
-    {
-      return;
-    }
     auto rect = RoundedRect(SnapRectToDevicePixels(borderBox, deviceScaleFactor));
     if (HasClipProperty(box))
     {
@@ -132,6 +120,31 @@ namespace krys::web::painting
                .DeprecatedRoundedRect()
                .PixelSnappedRoundedRectForPainting(deviceScaleFactor);
     }
+    return rect;
+  }
+
+  void PaintFragmentBackdrop(GraphicsContext &context, const layout::BoxFragment &fragment,
+                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
+                             float deviceScaleFactor) noexcept
+  {
+    const auto &box = *fragment.GeneratingBox;
+    const auto &style = box.Style();
+    if (style.BackdropFilter().IsNone() || !scope.BackdropRoot || scope.BackdropStop)
+    {
+      return;
+    }
+    if (scope.PaintsBackdrops)
+    {
+      *scope.PaintsBackdrops = true;
+    }
+    // FIXME: SVG filters.
+    auto filters = css::ToFilterFunctions(style.BackdropFilter(), style);
+    auto fromRoot = scope.ToBackdropRoot.Inverse();
+    if (!filters || filters->empty() || !fromRoot || borderBox.IsEmpty())
+    {
+      return;
+    }
+    const auto rect = FragmentBackdropRect(fragment, borderBox, deviceScaleFactor);
     GraphicsContextStateSaver stateSaver(context);
     context.ClipRoundedRect(rect);
     // The first applies to what's painted, and so is innermost.

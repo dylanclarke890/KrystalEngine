@@ -176,11 +176,10 @@ namespace krys::web::painting
       auto borderBox = positioned.BorderBox;
       auto scope = outerScope;
       auto *pieces = !isInOwnLayer && scope.Pieces && scope.Pieces->Records(context) ? scope.Pieces : nullptr;
-      // A backdrop is made of what's under the layer.
       auto layerFilters = LayerFiltersOf(style);
+      auto backdropFilters = LayerBackdropFiltersOf(style);
       const auto canHaveEffects =
-        pieces && layerFilters && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
-        && style.BackdropFilter().IsNone()
+        pieces && layerFilters && backdropFilters && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
         && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box));
       const auto isOwnPiece =
         pieces && !positioned.InlineBox
@@ -220,6 +219,9 @@ namespace krys::web::painting
              .Preserves3D = css::used::Preserves3D(style),
              .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
              .Filters = krys::move(*layerFilters),
+             .BackdropFilters = krys::move(*backdropFilters),
+             .BackdropRect = FragmentBackdropRect(fragment, ownBorderBox, deviceScaleFactor),
+             .IsBackdropRoot = IsBackdropRoot(box),
              .IsInPerspective = isInPerspective,
              .Contents = RectF(EnclosingRectI(contents)),
              .Clips = krys::move(clips)});
@@ -404,7 +406,7 @@ namespace krys::web::painting
       }
       auto paintAll = [&](GraphicsContext &contentContext)
       {
-        if (!positioned.InlineBox)
+        if (!positioned.InlineBox && !isInOwnLayer)
         {
           PaintFragmentBackdrop(contentContext, fragment, borderBox, scope, deviceScaleFactor);
         }

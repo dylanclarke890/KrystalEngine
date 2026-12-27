@@ -89,7 +89,7 @@ namespace krys::web
     painting::FragmentPieceRecorder pieces(recorder, rect, scale);
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
-    _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced()};
+    _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced(), pieces.PaintsBackdrops()};
   }
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
@@ -234,6 +234,12 @@ namespace krys::web
       }
       layer.Layer->SetPreserves3D(effects && effects->Preserves3D);
       (void)layer.Layer->SetFilters(effects ? effects->Filters : List<krys::FilterFunction> {});
+      (void)layer.Layer->SetBackdropFilters(effects ? effects->BackdropFilters
+                                                    : List<krys::FilterFunction> {});
+      auto backdropRect = effects ? effects->BackdropRect : RoundedRect {};
+      backdropRect.Move(SizeF(-static_cast<float>(rect.X()), -static_cast<float>(rect.Y())));
+      layer.Layer->SetBackdropFiltersRect(backdropRect);
+      layer.Layer->SetIsBackdropRoot(effects && effects->IsBackdropRoot);
       layer.Layer->SetBackfaceVisibility(!effects || !effects->HidesBackface);
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
@@ -291,6 +297,12 @@ namespace krys::web
           && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                                  { return !HasEffects(_recording->Pieces, owner.get()); }))
       {
+        isAll = true;
+        Record(null);
+      }
+      if (!isAll && _recording->PaintsBackdrops)
+      {
+        // FIXME: Only those that what's changed is under.
         isAll = true;
         Record(null);
       }

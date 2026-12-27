@@ -124,12 +124,6 @@ namespace krys::web::layout
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.
     void ListReplacement(const Box &old, Box &box, BoxFragment &fragment, Replacement &replacement) noexcept;
 
-    /// @brief Whether anything in it may have a `backdrop-filter`.
-    KRYS_NODISCARD bool HasBackdropFilters() const noexcept
-    {
-      return _hasBackdropFilters;
-    }
-
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
     void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;
 

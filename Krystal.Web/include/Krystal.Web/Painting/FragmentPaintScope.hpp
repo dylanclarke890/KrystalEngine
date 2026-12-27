@@ -123,6 +123,9 @@ namespace krys::web::painting
     /// @brief What cuts it into pieces, unless it's in something drawn as a whole.
     FragmentPieceRecorder *Pieces {nullptr};
 
+    /// @brief Set where a backdrop is painted, which is of what's under it, however little of it changes.
+    bool *PaintsBackdrops {nullptr};
+
     /// @brief Whether a layer that it's in clips or transforms what's in it, which the pieces for boxes of
     /// their own then have to have in them, as it has no piece itself.
     bool IsClippedOrTransformed {false};

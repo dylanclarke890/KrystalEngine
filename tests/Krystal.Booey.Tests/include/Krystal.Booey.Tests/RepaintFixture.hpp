@@ -9,6 +9,9 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
 #include <chrono>
 #include <string>
 
@@ -90,6 +93,16 @@ namespace krys::boo::tests
           _renderer->Translate(offset.x, offset.y);
           view.Paint(*_renderer);
         });
+    }
+
+    /// @brief The whole page painted from its box layout, without layers.
+    KRYS_NODISCARD GoldenImage PaintedWithoutLayers(View &view)
+    {
+      auto &frameView = *view.Document().View();
+      web::DisplayListRecorder recorder(SizeF(frameView.FrameRect().Size()));
+      frameView.PaintFragments(recorder, 1);
+      const auto displayList = recorder.TakeDisplayList();
+      return Draw([&] { view.Replay(*displayList, *_renderer); });
     }
 
     /// @brief The whole page painted again.

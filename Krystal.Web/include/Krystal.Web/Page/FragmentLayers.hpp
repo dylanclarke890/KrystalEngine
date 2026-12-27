@@ -71,6 +71,7 @@ namespace krys::web
       float DeviceScaleFactor {1};
       List<painting::FragmentPiece> Pieces;
       List<painting::PlacedInPiece> Placed;
+      bool PaintsBackdrops {false};
     };
 
     FrameView &_view;

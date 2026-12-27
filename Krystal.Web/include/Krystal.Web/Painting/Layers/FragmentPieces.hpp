@@ -49,6 +49,13 @@ namespace krys::web::painting
     /// @brief What it's filtered by before it fades.
     List<krys::FilterFunction> Filters;
 
+    /// @brief What it filters what's under it by, and where, in the space it's painted in.
+    List<krys::FilterFunction> BackdropFilters;
+    RoundedRect BackdropRect;
+
+    /// @brief Whether that's only what's under it in this, for what's in this.
+    bool IsBackdropRoot {false};
+
     /// @brief Whether it's in perspective, which isn't drawn, so that it isn't where it should be.
     bool IsInPerspective {false};
 
@@ -81,12 +88,17 @@ namespace krys::web::painting
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
-  // FIXME: Animations, canvases and backdrop filters.
+  // FIXME: Animations and canvases.
   KRYS_NODISCARD bool IsOwnFragmentPiece(const layout::Box &box) noexcept;
 
   /// @brief What a layer filters what's painted of a box with @p style by, or null if that's painted: a
   /// filter that refers to a `<filter>`, or is in a mask or clip path.
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>> LayerFiltersOf(const css::ComputedStyle &style) noexcept;
+
+  /// @brief What a layer filters what's under a box with @p style by, or null if that's painted: if it's in a
+  /// mask or clip path.
+  KRYS_NODISCARD Maybe<List<krys::FilterFunction>>
+    LayerBackdropFiltersOf(const css::ComputedStyle &style) noexcept;
 
   /// @brief The node of a box painted once there's a piece that's a box's own, only to tell it from others
   /// by, and the piece it's in.
@@ -113,6 +125,7 @@ namespace krys::web::painting
     List<PlacedInPiece> _placed;
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
+    bool _paintsBackdrops {false};
 
   public:
     FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
@@ -122,6 +135,12 @@ namespace krys::web::painting
 
     /// @brief Whether it's @p context that's cut, rather than something drawn into that later.
     KRYS_NODISCARD bool Records(const GraphicsContext &context) const noexcept;
+
+    /// @brief Whether anything painted is a backdrop, rather than its layer's.
+    KRYS_NODISCARD bool &PaintsBackdrops() noexcept
+    {
+      return _paintsBackdrops;
+    }
 
     /// @brief Whether any box has had its own, so that where what's painted next is matters.
     KRYS_NODISCARD bool HasOwn() const noexcept

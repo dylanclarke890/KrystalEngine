@@ -948,6 +948,117 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: layers' backdrops look as what's painted with them does", "[UI][GPU]")
+  {
+    const auto [name, page] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"blur", u8"<div class=b></div>"},
+      {"round", u8"<div class=b style='border-radius: 20px; background: rgb(255 255 0 / .3)'>on it</div>"},
+      {"invert", u8"<div class=b style='backdrop-filter: invert(1)'></div>"},
+      {"faint", u8"<div class=b style='backdrop-filter: invert(1); opacity: .5'></div>"},
+      {"filtered", u8"<div class=b style='backdrop-filter: invert(1); filter: brightness(.5)'></div>"},
+      {"in a group",
+       u8"<div style='opacity: .6; position: absolute; left: 40px; top: 30px; width: 100px; height: 90px; "
+       u8"background: teal'><div class=b style='backdrop-filter: invert(1); left: 20px'></div></div>"},
+      {"in a root",
+       u8"<div style='will-change: opacity; position: absolute; left: 40px; top: 30px; width: 70px; height: "
+       u8"90px; background: teal'><div class=b style='backdrop-filter: invert(1); left: 20px'></div></div>"},
+      {"in another", u8"<div class=b style='backdrop-filter: invert(1)'><div class=b style='backdrop-filter: "
+                     u8"invert(1); left: 20px; top: 20px; width: 90px'></div></div>"},
+      {"over another", u8"<div class=b style='backdrop-filter: invert(1)'></div><div class=b "
+                       u8"style='backdrop-filter: blur(3px); left: 90px; top: 60px'></div>"},
+      {"over a layer", u8"<div style='will-change: transform; position: absolute; left: 80px; top: 60px; "
+                       u8"width: 60px; height: 40px; background: navy'></div><div class=b></div>"},
+      {"clipped", u8"<div style='overflow: hidden; width: 110px; height: 80px'><div class=b style='position: "
+                  u8"relative; backdrop-filter: invert(1)'></div></div>"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 0; overflow: hidden; background: "
+                  u8"repeating-linear-gradient(90deg, orange 0 20px, "
+                  u8"white 20px 40px) } .b { position: absolute; left: 50px; top: 40px; width: 100px; "
+                  u8"height: 70px; backdrop-filter: blur(4px) }</style>"
+                  + page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    const auto layered = fixture.Painted(view);
+    CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() >= 2);
+    // All of it, by itself, without layers.
+    const auto painted = fixture.PaintedWithoutLayers(view);
+    const auto comparison = CompareImages(layered, painted, 6u);
+    INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+    if (comparison.PixelsOver)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("backdrops." + name + ".layer.png"), layered);
+      (void)SavePng(GoldenOutputDirectory() / ("backdrops." + name + ".painted.png"), painted);
+    }
+    CHECK(comparison.PixelsOver == 0u);
+  }
+
+  TEST_CASE("View: what changes under a backdrop filter shows through it", "[UI][GPU]")
+  {
+    const auto isMasked = GENERATE(false, true);
+    const auto countsAreas = GENERATE(true, false);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; overflow: hidden } div { position: absolute } u { display: "
+      u8"block; width: 60px; height: 20px; background: orange } #glass { left: 20px; top: 10px; width: "
+      u8"150px; height: 120px; backdrop-filter: blur(5px)"
+      + utf8_string(isMasked ? u8"; clip-path: circle(60px)" : u8"")
+      + u8" }</style><u id=under style='margin: 40px 0 0 50px'></u><u id=apart style='margin: 100px 0 0 "
+        u8"200px'></u><div id=layer style='left: 90px; top: 80px; width: 40px; height: 40px; background: "
+        u8"navy; will-change: transform'></div><div id=glass><u id=on-it></u></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    auto last = fixture.Painted(view);
+    (void)view.Document().View()->TakeChangedArea();
+    const auto changes = std::to_array<Pair<utf8_string, utf8_string>>({
+      {u8"under", u8"margin: 40px 0 0 50px; background: red"},
+      {u8"apart", u8"margin: 100px 0 0 200px; background: red"},
+      {u8"on-it", u8"background: red"},
+      {u8"layer",
+       u8"left: 90px; top: 80px; width: 40px; height: 40px; background: red; will-change: transform"},
+      {u8"layer", u8"left: 90px; top: 80px; width: 40px; height: 40px; background: red; will-change: "
+                  u8"transform; transform: translate(-9px, -9px)"},
+      {u8"layer", u8"left: 90px; top: 80px; width: 40px; height: 40px; background: red; will-change: "
+                  u8"transform; transform: translate(-40px, -30px)"},
+      {u8"glass", u8"backdrop-filter: blur(1px)"},
+      {u8"glass", u8"backdrop-filter: invert(1)"},
+      {u8"glass", u8"backdrop-filter: none"},
+      {u8"glass", u8""},
+    });
+    size_t knownAreas = 0;
+    for (const auto &[id, style] : changes)
+    {
+      INFO(reinterpret_cast<const char *>(id.c_str())
+           << ": " << reinterpret_cast<const char *>(style.c_str()));
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      if (countsAreas)
+      {
+        knownAreas += !view.Document().View()->TakeChangedArea().IsAll();
+        continue;
+      }
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto fresh = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fresh, 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      CHECK(CompareImages(fresh, last, 1u).PixelsOver > 0u);
+      last = fresh;
+    }
+    CHECK((!countsAreas || knownAreas >= 5u));
+  }
+
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
             "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
   {

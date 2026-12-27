@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -15,6 +16,12 @@
 
 namespace krys::web::painting
 {
+  /// @brief Where the backdrop of @p fragment, whose border box is @p borderBox, is filtered: in its border
+  /// box, with its corners.
+  KRYS_NODISCARD RoundedRect FragmentBackdropRect(const layout::BoxFragment &fragment,
+                                                  const LayoutRect &borderBox,
+                                                  float deviceScaleFactor) noexcept;
+
   /// @brief Paints what's behind @p fragment, whose border box is @p borderBox, through its
   /// `backdrop-filter`, in its border box, if it has one: its backdrop root is painted again as far as it.
   /// The backdrops of what's painted for that are left out.

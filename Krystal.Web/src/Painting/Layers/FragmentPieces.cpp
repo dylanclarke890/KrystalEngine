@@ -34,6 +34,7 @@ namespace krys::web::painting
     const auto &style = box.Style();
     // A box that isn't turned faces away with one that it's in the 3D space of.
     return style.WillChange().CanTriggerCompositing() || Has3DTransform(style) || !style.Filter().IsNone()
+           || !style.BackdropFilter().IsNone()
            || (style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
                && css::used::Preserves3D(box.Parent().Style()));
   }
@@ -49,6 +50,20 @@ namespace krys::web::painting
       return null;
     }
     return css::ToFilterFunctions(style.Filter(), style);
+  }
+
+  Maybe<List<krys::FilterFunction>> LayerBackdropFiltersOf(const css::ComputedStyle &style) noexcept
+  {
+    if (style.BackdropFilter().IsNone())
+    {
+      return List<krys::FilterFunction> {};
+    }
+    if (css::computed::HasMask(style) || !style.ClipPath().IsNone())
+    {
+      return null;
+    }
+    // FIXME: SVG filters, which aren't painted either.
+    return css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {});
   }
 
   FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,

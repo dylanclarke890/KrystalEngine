@@ -301,7 +301,7 @@ namespace krys::web
       state.SelectionArea = EnclosingRectI(area);
     }
     // FIXME: Only where highlights are, once they say when they've changed.
-    if (!_shownState || _shownState->ViewScroll != state.ViewScroll || _tree.HasBackdropFilters()
+    if (!_shownState || _shownState->ViewScroll != state.ViewScroll
         || isUsed(document.HighlightRegistryIfExists())
         || isUsed(document.FragmentHighlightRegistryIfExists()))
     {
@@ -395,7 +395,7 @@ namespace krys::web
     }
     const auto addElements = [&]
     {
-      if (!view || _tree.HasBackdropFilters())
+      if (!view)
       {
         changedArea.AddAll();
       }
@@ -504,7 +504,7 @@ namespace krys::web
       }
       painting::RecordPaintedBounds(_root);
       const auto *view = document.View();
-      if (!view || !area || _tree.HasBackdropFilters())
+      if (!view || !area)
       {
         changedArea.AddAll();
         return true;
