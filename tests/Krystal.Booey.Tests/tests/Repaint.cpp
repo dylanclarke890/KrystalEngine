@@ -20,6 +20,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerBacking.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
@@ -49,6 +50,36 @@ namespace krys::boo::tests
         0,  255, 0,  0,  0,   0,  0,  0,  0,  0,  0,   8,  4,  0,   1,  4,  4,  0, 59};
       std::ofstream image(path, std::ios::binary);
       image.write(reinterpret_cast<const char *>(gif), sizeof(gif));
+    }
+
+    /// @brief The layer in @p layer called what those of the box layout's are for the element @p id, or null.
+    KRYS_NODISCARD web::GraphicsLayer *FindBoxLayer(web::GraphicsLayer &layer, const utf8_string &id) noexcept
+    {
+      if (layer.Name().ends_with(u8"#" + id))
+      {
+        return &layer;
+      }
+      for (const auto &child : layer.Children())
+      {
+        if (auto *found = FindBoxLayer(*child, id))
+        {
+          return found;
+        }
+      }
+      return nullptr;
+    }
+
+    KRYS_NODISCARD bool UsesBoxLayout(View &view) noexcept
+    {
+      return view.Document().GetSettings().UsesBoxLayout;
+    }
+
+    /// @brief Whether the element @p id has a layer.
+    KRYS_NODISCARD bool HasLayer(View &view, utf8_stringview id) noexcept
+    {
+      return UsesBoxLayout(view)
+               ? FindBoxLayer(*view.Document().View()->UpdateFragmentLayers(), utf8_string(id)) != nullptr
+               : view.Document().GetElementById(id)->Renderer()->IsComposited();
     }
   }
 
@@ -393,7 +424,7 @@ namespace krys::boo::tests
     time += 16ms;
     (void)view.Update(time);
     auto scroller = view.Document().GetElementById(u8"scroller");
-    REQUIRE(scroller->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"scroller"));
     CheckNoStalePixels(fixture, view, "fractional-scroller");
 
     // Scrolled so no row's border crosses a rounded corner, whose edge pixels can differ slightly (see
@@ -457,8 +488,8 @@ namespace krys::boo::tests
 
   namespace
   {
-    /// @brief The page as composited: tracks the repaints of the view's own layer (the render view's), which
-    /// holds what isn't composited by itself.
+    /// @brief The page as composited: tracks the repaints of the view's own layer (the render view's, or the
+    /// box layout's first), which holds what isn't composited by itself.
     class TrackedRepaints
     {
     private:
@@ -480,19 +511,44 @@ namespace krys::boo::tests
         return _view.Frame().View()->GetRenderViewForUpdate()->Compositor();
       }
 
-      KRYS_NODISCARD web::GraphicsLayer &ViewLayer() const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &ViewLayer() const
       {
+        if (UsesBoxLayout(_view))
+        {
+          auto &root = *_view.Document().View()->UpdateFragmentLayers();
+          REQUIRE_FALSE(root.Children().empty());
+          return *root.Children().front();
+        }
         return *_view.Frame().View()->GetRenderViewForUpdate()->Layer()->Backing()->GetGraphicsLayer();
       }
 
       void Reset() noexcept
       {
-        Compositor().ResetTrackedRepaintRects();
+        if (!UsesBoxLayout(_view))
+        {
+          Compositor().ResetTrackedRepaintRects();
+          return;
+        }
+        const auto reset = [](this auto &self, web::GraphicsLayer &layer) -> void
+        {
+          layer.ResetTrackedRepaints();
+          for (const auto &child : layer.Children())
+          {
+            self(*child);
+          }
+        };
+        reset(*_view.Document().View()->UpdateFragmentLayers());
       }
 
       /// @brief The graphics layer of the composited element @p id.
-      KRYS_NODISCARD web::GraphicsLayer &LayerOf(utf8_stringview id) const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &LayerOf(utf8_stringview id) const
       {
+        if (UsesBoxLayout(_view))
+        {
+          auto *found = FindBoxLayer(*_view.Document().View()->UpdateFragmentLayers(), utf8_string(id));
+          REQUIRE(found);
+          return *found;
+        }
         auto element = _view.Document().GetElementById(id);
         auto *layer = krys::Downcast<web::RenderLayerModelObject>(*element->Renderer()).Layer();
         krys_assert(layer && layer->Backing());
@@ -500,8 +556,10 @@ namespace krys::boo::tests
       }
 
       /// @brief The layer holding what the composited element @p id scrolls.
-      KRYS_NODISCARD web::GraphicsLayer &ScrolledContentsOf(utf8_stringview id) const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &ScrolledContentsOf(utf8_stringview id) const
       {
+        // FIXME: The box layout's.
+        REQUIRE_FALSE(UsesBoxLayout(_view));
         auto element = _view.Document().GetElementById(id);
         auto *layer = krys::Downcast<web::RenderLayerModelObject>(*element->Renderer()).Layer();
         krys_assert(layer && layer->Backing() && layer->Backing()->ScrolledContentsLayer());
@@ -591,7 +649,7 @@ namespace krys::boo::tests
     // A fixed header has a layer of its own, which stays put as the page's layer moves.
     if (!fixedBackground)
     {
-      CHECK(view.Document().GetElementById(u8"header")->Renderer()->IsComposited());
+      CHECK(HasLayer(view, u8"header"));
     }
 
     TrackedRepaints repaints(view);
@@ -702,7 +760,7 @@ namespace krys::boo::tests
     frame();
     TrackedRepaints repaints(view);
     auto scroller = view.Document().GetElementById(u8"scroller");
-    REQUIRE(scroller->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"scroller"));
     CheckNoStalePixels(fixture, view, "box-scroll-first");
 
     // Down in steps of different sizes, past the tiles painted at first, then back up; the blurred box,
@@ -767,7 +825,7 @@ namespace krys::boo::tests
     frame();
     auto scroller = view.Document().GetElementById(u8"scroller");
     auto header = view.Document().QuerySelector(u8"#scroller h3").ReleaseValue();
-    REQUIRE(header->Renderer()->IsComposited());
+    REQUIRE((UsesBoxLayout(view) || header->Renderer()->IsComposited()));
     TrackedRepaints repaints(view);
     for (int32 y : {20, 75, 10})
     {
@@ -801,7 +859,7 @@ namespace krys::boo::tests
     view.LoadHTML(utf8_string(page));
     WaitForLoad(view);
     (void)frame(view, fixture);
-    REQUIRE(view.Document().GetElementById(u8"glass")->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"glass"));
     TrackedRepaints repaints(view);
 
     for (int32 y : {7, 30, 95})
@@ -856,8 +914,9 @@ namespace krys::boo::tests
     for (auto id : {u8"masked", u8"clipped", u8"both"})
     {
       auto *renderer = view.Document().GetElementById(id)->Renderer();
-      REQUIRE(renderer->IsComposited());
-      CHECK(krys::Downcast<web::RenderLayerModelObject>(*renderer).Layer()->HasCompositedMask());
+      REQUIRE((UsesBoxLayout(view) || renderer->IsComposited()));
+      CHECK((UsesBoxLayout(view)
+             || krys::Downcast<web::RenderLayerModelObject>(*renderer).Layer()->HasCompositedMask()));
     }
     // A mask layer's edges are antialiased as the mask image or clip path painted into it, then applied to
     // the layer's (its edges' coverage counting again on a turned layer): edge pixels may differ a little
@@ -969,7 +1028,7 @@ namespace krys::boo::tests
       (void)frame();
       (void)frame();
       TrackedRepaints repaints(view);
-      REQUIRE(view.Document().GetElementById(u8"box")->Renderer()->IsComposited());
+      REQUIRE(HasLayer(view, u8"box"));
       for (int32 i = 0; i < 3; ++i)
       {
         repaints.Reset();

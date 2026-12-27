@@ -945,14 +945,21 @@ namespace krys::boo
       SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
     if (auto *view = _frame->View())
     {
-      // The composited layers paint into the recording too, as a snapshot: canvases that show their pixels
-      // as layer contents paint them.
-      auto paintBehavior = view->GetPaintBehavior();
-      auto flattened = paintBehavior;
-      flattened.Add({web::PaintBehavior::FlattenCompositingLayers, web::PaintBehavior::Snapshotting});
-      view->SetPaintBehavior(flattened);
-      view->Paint(recorder, RectI(0, 0, size.Width(), size.Height()));
-      view->SetPaintBehavior(paintBehavior);
+      if (Document().GetSettings().UsesBoxLayout)
+      {
+        view->PaintFragments(recorder, DeviceScaleFactor());
+      }
+      else
+      {
+        // The composited layers paint into the recording too, as a snapshot: canvases that show their pixels
+        // as layer contents paint them.
+        auto paintBehavior = view->GetPaintBehavior();
+        auto flattened = paintBehavior;
+        flattened.Add({web::PaintBehavior::FlattenCompositingLayers, web::PaintBehavior::Snapshotting});
+        view->SetPaintBehavior(flattened);
+        view->Paint(recorder, RectI(0, 0, size.Width(), size.Height()));
+        view->SetPaintBehavior(paintBehavior);
+      }
     }
     if (_overlay)
     {
@@ -975,7 +982,15 @@ namespace krys::boo
 
   void View::SetUsesBoxLayout(bool usesBoxLayout) noexcept
   {
-    Document().GetSettings().UsesBoxLayout = usesBoxLayout;
+    if (std::exchange(Document().GetSettings().UsesBoxLayout, usesBoxLayout) == usesBoxLayout)
+    {
+      return;
+    }
+    // The render tree has layers only without.
+    if (auto *view = _frame->View())
+    {
+      view->LayoutContext().SetNeedsLayoutAfterViewConfigurationChange();
+    }
     _needsPaint = true;
   }
 
@@ -1012,22 +1027,21 @@ namespace krys::boo
       return;
     }
 
-    auto usesBoxLayout = Document().GetSettings().UsesBoxLayout;
-    if (usesBoxLayout && NeedsPaint())
-    {
-      InvalidateLayerAnimations();
-    }
-
     // The rendering update runs in Update; painting only needs the layout and the layers up to date.
+    const auto usesBoxLayout = Document().GetSettings().UsesBoxLayout;
     (void)Document().UpdateLayout({web::layout::LayoutOptions::UpdateCompositingLayers});
-    (void)view->FlushCompositingState();
+    if (!usesBoxLayout)
+    {
+      (void)view->FlushCompositingState();
+    }
 
     // What the view repaints is in its layers: the damage it tracks for a page that isn't composited is
     // dropped.
     (void)view->TakeDamage();
     _needsPaint = false;
 
-    auto *root = _webClient->RootLayer();
+    auto *root = usesBoxLayout ? DynamicDowncast<CompositedLayer>(view->UpdateFragmentLayers())
+                               : _webClient->RootLayer();
     if (!root)
     {
       return;
@@ -1036,25 +1050,13 @@ namespace krys::boo
     // Layers that animate are composited at the frame's time, and ask for the next frame while they run.
     (void)root->SampleAnimations(web::html::EventLoop::Current().Now());
 
-    // FIXME: Not the render tree's layers too, once the box layout has its own that animate.
-    auto *drawn = root;
-    if (usesBoxLayout)
-    {
-      auto *fragments = view->UpdateFragmentLayers();
-      if (!fragments)
-      {
-        return;
-      }
-      drawn = &Downcast<CompositedLayer>(*fragments);
-    }
-
     // The layers are in CSS pixels, and their backing stores are drawn at the scale.
     renderer.Save();
     auto scale = DeviceScaleFactor();
     renderer.Scale(scale, scale);
     _textureMapper->BeginPainting(renderer, RectI(0, 0, size.Width(), size.Height()));
-    drawn->UpdateBackingStores(*_textureMapper);
-    drawn->Draw(*_textureMapper);
+    root->UpdateBackingStores(*_textureMapper);
+    root->Draw(*_textureMapper);
     _textureMapper->EndPainting();
     renderer.Restore();
 
@@ -1150,21 +1152,6 @@ namespace krys::boo
       if (_accessibility)
       {
         _accessibility->OverlayHidden(overlay);
-      }
-    }
-  }
-
-  void View::InvalidateLayerAnimations() noexcept
-  {
-    // Animations that run on layers don't update the page's style each frame.
-    if (auto *timeline = Document().ExistingTimeline())
-    {
-      for (const auto &animation : timeline->RelevantAnimations())
-      {
-        if (auto *effect = animation->GetKeyframeEffect())
-        {
-          effect->Invalidate();
-        }
       }
     }
   }

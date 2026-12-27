@@ -109,6 +109,8 @@ namespace krys::web
 
     KRYS_NODISCARD float DeviceScaleFactor() const noexcept override;
 
+    KRYS_NODISCARD bool IsTrackingRepaints() const noexcept override;
+
 #pragma endregion
 
   private:

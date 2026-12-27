@@ -31,6 +31,7 @@
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyle.hpp"
 #include "Krystal.Web/CSS/CounterStyles/TreeScopedCounterStyles.hpp"
+#include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
 #include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/Counters.hpp"
@@ -3175,8 +3176,13 @@ namespace krys::web::layout
     {
       const auto &before = box.Style();
       const auto &after = restyled.Style();
-      if (before.Filter() != after.Filter() || before.ClipPath() != after.ClipPath()
-          || before.MaskLayers() != after.MaskLayers()
+      // Only what a `<filter>` does is worked out by layout.
+      const auto hasFilterElement = [](const css::ComputedStyle &style)
+      {
+        return !css::ToFilterFunctions(style.Filter(), style);
+      };
+      if ((before.Filter() != after.Filter() && (hasFilterElement(before) || hasFilterElement(after)))
+          || before.ClipPath() != after.ClipPath() || before.MaskLayers() != after.MaskLayers()
           || box.IsContainingBlockForFixedPosition() != restyled.IsContainingBlockForFixedPosition()
           || box.IsContainingBlockForOutOfFlowPosition() != restyled.IsContainingBlockForOutOfFlowPosition())
       {

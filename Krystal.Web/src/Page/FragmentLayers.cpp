@@ -13,6 +13,8 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
+#include "Krystal.Web/Rendering/RenderView.hpp"
 
 #include <algorithm>
 #include <utility>
@@ -29,6 +31,22 @@ namespace krys::web
         visit(layer);
         VisitLayers(layer.Children, visit);
       }
+    }
+
+    /// @brief What a layer for the box of @p node is called.
+    KRYS_NODISCARD utf8_string NameFor(const Node *node) noexcept
+    {
+      const auto *element = node ? DynamicDowncast<Element>(*node) : nullptr;
+      if (!element)
+      {
+        return u8"a box's fragments";
+      }
+      auto name = utf8_string(element->LocalName().View());
+      if (const auto id = element->IdForStyleResolution(); !id.empty())
+      {
+        name += u8"#" + id;
+      }
+      return name;
     }
 
     /// @brief Whether the layer of @p owner 's box, in @p pieces, has its effects.
@@ -172,7 +190,7 @@ namespace krys::web
       else
       {
         layer.Layer = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
-        layer.Layer->SetName(piece.Box ? u8"a box's fragments" : u8"fragments between");
+        layer.Layer->SetName(piece.Box ? NameFor(node) : utf8_string(u8"fragments between"));
         layer.Layer->SetAnchorPoint({});
         layer.HasCanvas = piece.Canvas != nullptr;
         layer.Layer->SetDrawsContent(!layer.HasCanvas);
@@ -429,6 +447,14 @@ namespace krys::web
       GraphicsContextStateSaver contentsStateSaver(context);
       context.DrawDisplayList(*contents);
     }
+  }
+
+  bool FragmentLayers::IsTrackingRepaints() const noexcept
+  {
+    // FIXME: Not the render tree's to say.
+    auto *renderView = _view.GetRenderViewForUpdate();
+    return renderView
+           && static_cast<const GraphicsLayerClient &>(renderView->Compositor()).IsTrackingRepaints();
   }
 
   float FragmentLayers::DeviceScaleFactor() const noexcept

@@ -624,8 +624,9 @@ namespace krys::web
   {
     // Compositing is on whenever the host makes graphics layers, as forceCompositingMode has it.
     // FIXME: The Krystal.Web client's compositing triggers.
-    bool hasAcceleratedCompositing = GetGraphicsLayerFactory() != nullptr;
     const auto &settings = _renderView.GetDocument().GetSettings();
+    // The box layout has layers of its own.
+    bool hasAcceleratedCompositing = GetGraphicsLayerFactory() != nullptr && !settings.UsesBoxLayout;
     bool showDebugBorders = settings.ShowDebugBorders;
     bool showRepaintCounter = settings.ShowRepaintCounter;
 
@@ -817,6 +818,10 @@ namespace krys::web
     if (!_compositing && _forceCompositingMode)
     {
       EnableCompositingMode(true);
+    }
+    else if (_compositing && !_forceCompositingMode)
+    {
+      EnableCompositingMode(false);
     }
 
     bool isPageScroll = !updateRoot || updateRoot == &RootRenderLayer();

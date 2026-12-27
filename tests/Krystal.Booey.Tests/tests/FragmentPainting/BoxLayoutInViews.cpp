@@ -654,6 +654,19 @@ namespace krys::boo::tests
     CHECK(turned.Region().IsEmpty());
     CHECK(turned.ChangedLayers().size() == 1);
 
+    // As does another filter.
+    document.GetElementById(u8"own")->SetAttribute(
+      u8"style", u8"opacity: .8; transform: rotate(15deg); filter: blur(1px)");
+    view.UpdateRendering();
+    (void)document.View()->UpdateFragmentLayers();
+    document.GetElementById(u8"own")->SetAttribute(
+      u8"style", u8"opacity: .8; transform: rotate(15deg); filter: blur(5px)");
+    view.UpdateRendering();
+    const auto filtered = document.View()->TakeChangedArea();
+    CHECK_FALSE(filtered.IsAll());
+    CHECK(filtered.Region().IsEmpty());
+    CHECK(filtered.ChangedLayers().size() == 1);
+
     document.GetElementById(u8"own")->SetAttribute(u8"style", u8"opacity: .8; transform: rotate(20deg)");
     view.UpdateRendering();
     CHECK_FALSE(document.View()->UpdateFragmentLayers()->Children()[1]->Transform().IsIdentity());

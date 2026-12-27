@@ -776,9 +776,6 @@ namespace krys::boo
     /// @brief Paints the drag's image under the cursor, over the page and the overlay.
     void PaintDragImage(gfx::Renderer2D &renderer) noexcept;
 
-    /// @brief Has the animations that run on layers update the page's style, for painting without those.
-    void InvalidateLayerAnimations() noexcept;
-
     /// @brief Replays @p displayList, which covers @p size, into @p renderer.
     void Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer, const SizeF &size) noexcept;
 

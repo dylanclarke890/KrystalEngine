@@ -19,6 +19,8 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
+#include <utility>
+
 namespace krys::web::tests
 {
   namespace
@@ -153,6 +155,7 @@ namespace krys::web::tests
     struct CompositingFixture : css::tests::ResolverFixture
     {
       CompositingWebClient *Client {nullptr};
+      bool UsedBoxLayout {false};
 
       explicit CompositingFixture(utf8_stringview markup) noexcept
           : ResolverFixture(u8"<!DOCTYPE html><style>body{margin:0}</style>" + utf8_string(markup),
@@ -161,9 +164,16 @@ namespace krys::web::tests
         auto client = CreateUnique<CompositingWebClient>();
         Client = client.get();
         Frame = web::Frame::Create(krys::move(client));
+        // The render tree is only composited without the box layout.
+        UsedBoxLayout = std::exchange(web::Settings::Default().UsesBoxLayout, false);
         Frame->CreateView({200, 100});
         Frame->SetDocument(ShareRefPtr<web::Document>(Document.get()));
         Frame->UpdateRendering();
+      }
+
+      ~CompositingFixture() noexcept
+      {
+        web::Settings::Default().UsesBoxLayout = UsedBoxLayout;
       }
 
       KRYS_NODISCARD RenderLayerCompositor &Compositor() noexcept
@@ -270,6 +280,7 @@ namespace krys::web::tests
     CHECK_FALSE(fixture.GraphicsLayerOf(u8"blurred").IsShowingRepaintCounter());
 
     auto settings = Settings::Create();
+    settings->UsesBoxLayout = false;
     settings->ShowDebugBorders = true;
     settings->ShowRepaintCounter = true;
     fixture.Document->SetSettings(Ref<Settings>(settings));

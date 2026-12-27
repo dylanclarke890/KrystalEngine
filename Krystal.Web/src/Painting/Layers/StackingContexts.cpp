@@ -195,7 +195,10 @@ namespace krys::web::painting
         {
           auto ownBorderBox = borderBox;
           const auto transform = EnterFragmentTransform3D(positioned, ownBorderBox, scope, deviceScaleFactor);
-          auto contents = PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
+          // What the layer filters is painted without that, whose room it has by itself.
+          auto contents = style.Filter().IsNone()
+                            ? PositionedContentBounds(positioned, ownBorderBox, scope, deviceScaleFactor)
+                            : FragmentLayerBounds(positioned, ownBorderBox, scope, deviceScaleFactor);
           auto flatBorderBox = borderBox;
           const auto placed = PlaceTransform(positioned, flatBorderBox, scope, deviceScaleFactor);
           // One that isn't turned in its parent's perspective is as it is without.
@@ -203,8 +206,6 @@ namespace krys::web::painting
             placed
             && (placed->Matrix.HasPerspective()
                 || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
-          // A filter may move all of what it's of.
-          contents.Unite(FragmentLayerBounds(positioned, ownBorderBox, scope, deviceScaleFactor));
           contents.Inflate(Reach + scope.HighlightReach);
           List<RoundedRect> clips;
           for (const auto &overflowClip : positioned.Clips)
