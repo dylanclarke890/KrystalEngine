@@ -1,0 +1,30 @@
+﻿#include "Krystal.Web/Page/ChangedArea.hpp"
+#include "Krystal.Web/DOM/Nodes/Node.hpp"
+#include <algorithm>
+
+namespace krys::web
+{
+  void ChangedArea::AddIn(const RectI &rect, Node *owner) noexcept
+  {
+    if (_isAll || rect.IsEmpty())
+    {
+      return;
+    }
+    _region.Unite(krys::Region(rect));
+    const auto it =
+      std::ranges::find_if(_parts, [&](const Part &part)
+                           { return part.HasOwner == (owner != nullptr) && part.Owner.get() == owner; });
+    if (it != _parts.end())
+    {
+      it->Region.Unite(krys::Region(rect));
+      return;
+    }
+    auto &part = _parts.emplace_back();
+    part.HasOwner = owner != nullptr;
+    part.Region = krys::Region(rect);
+    if (owner)
+    {
+      part.Owner = CreateWeakPtr<Node>(owner);
+    }
+  }
+}

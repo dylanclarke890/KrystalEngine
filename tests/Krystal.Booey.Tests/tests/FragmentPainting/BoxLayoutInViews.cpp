@@ -456,6 +456,104 @@ namespace krys::boo::tests
     CHECK((!countsAreas || knownAreas >= 3u));
   }
 
+  TEST_CASE("View: what a scrolled box with a layer goes over changes layers", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto countsAreas = GENERATE(true, false);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    // What's over the scroller is partly outside it, where scrolling changes nothing else.
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } b { position: absolute; z-index: 1; left: 60px; top: 90px; width: 150px; height: 60px; background: rgb(255 0 0 / .3) } #scroller { width: 100px; height: 120px; overflow: hidden; background: silver } .w { height: 30px; background: orange; will-change: transform }</style>
+<div id=scroller><div class=w></div><div style="height: 300px"></div></div><b>over it</b>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto scroller = view.Document().GetElementById(u8"scroller");
+    size_t knownAreas = 0;
+    List<size_t> layerCounts;
+    // The box with a layer goes under what's over the scroller at first, and then not.
+    scroller->QuerySelector(u8".w").Value()->SetAttribute(u8"style", u8"margin-top: 80px");
+    for (const auto top : {0, 60, 0, 20, 100, 0})
+    {
+      INFO("scrolled to " << top);
+      scroller->SetScrollTop(top);
+      view.UpdateRendering();
+      if (countsAreas)
+      {
+        knownAreas += !view.Document().View()->TakeChangedArea().IsAll();
+        continue;
+      }
+      const auto kept = fixture.Painted(view);
+      layerCounts.push_back(view.Document().View()->UpdateFragmentLayers()->Children().size());
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    }
+    if (countsAreas)
+    {
+      CHECK(knownAreas == 5u);
+    }
+    else
+    {
+      CHECK(layerCounts == List<size_t> {3, 2, 3, 3, 2, 3});
+    }
+  }
+
+  TEST_CASE("View: a change is in the layer of the box that it's in", "[UI][GPU]")
+  {
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(u8R"html(<!DOCTYPE html><style>.w { will-change: transform }</style>
+<p id=flow>in none</p><div class=w id=own><p id=in-it>in its</p></div><div class=w id=outer><div class=w><p id=deep>in the outer one's</p></div></div>
+<div class=w id=scroller style="height: 40px; overflow: hidden"><p style="height: 100px">tall</p></div>
+<div id=plain-scroller style="height: 40px; overflow: hidden"><p style="height: 100px">tall</p></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    auto &document = view.Document();
+    (void)document.View()->TakeChangedArea();
+    const auto [id, ownerId, scrolls] = GENERATE(values<std::tuple<utf8_string, utf8_string, bool>>({
+      {u8"flow", u8"", false},
+      {u8"own", u8"own", false},
+      {u8"in-it", u8"own", false},
+      {u8"deep", u8"outer", false},
+      {u8"scroller", u8"scroller", true},
+    }));
+    auto changed = document.GetElementById(id);
+    if (scrolls)
+    {
+      changed->SetScrollTop(20);
+    }
+    else
+    {
+      changed->SetAttribute(u8"style", u8"color: green");
+    }
+    view.UpdateRendering();
+    const auto area = document.View()->TakeChangedArea();
+    REQUIRE_FALSE(area.IsAll());
+    CHECK(area.Anywhere().IsEmpty());
+    REQUIRE(area.Parts().size() == 1);
+    const auto &part = area.Parts().front();
+    CHECK(part.HasOwner == !ownerId.empty());
+    CHECK(part.Owner.get() == (ownerId.empty() ? nullptr : document.GetElementById(ownerId).get()));
+    CHECK_FALSE(part.Region.IsEmpty());
+
+    // What's in it may have layers, which move then.
+    document.GetElementById(u8"plain-scroller")->SetScrollTop(20);
+    view.UpdateRendering();
+    const auto scrolled = document.View()->TakeChangedArea();
+    CHECK(scrolled.Parts().empty());
+    CHECK_FALSE(scrolled.Anywhere().IsEmpty());
+  }
+
   TEST_CASE("View: backdrop filters are the layers' when painted from the box layout",
             "[UI][GPU][filter-effects-2:BackdropFilterProperty]")
   {

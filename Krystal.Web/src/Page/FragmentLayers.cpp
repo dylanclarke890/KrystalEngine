@@ -39,7 +39,8 @@ namespace krys::web
     recorder.Clip(rect);
     painting::FragmentPieceRecorder pieces(recorder);
     _view.PaintFragments(recorder, scale, &pieces);
-    _recording = Recording {rect, scale, pieces.Take()};
+    auto taken = pieces.Take();
+    _recording = Recording {rect, scale, krys::move(taken), pieces.TakePlaced()};
   }
 
   void FragmentLayers::MatchLayers() noexcept
@@ -104,37 +105,64 @@ namespace krys::web
     (void)_root->SetChildren(krys::move(children));
   }
 
+  void FragmentLayers::SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept
+  {
+    for (const auto &rect : region.Rects())
+    {
+      if (auto inLayer = Intersection(rect, piece.Rect); !inLayer.IsEmpty())
+      {
+        inLayer.MoveBy(-piece.Rect.Location());
+        piece.Layer->SetNeedsDisplayInRect(RectF(inLayer));
+      }
+    }
+  }
+
   GraphicsLayer &FragmentLayers::Update() noexcept
   {
     const auto size = SizeF(_view.FrameRect().Size());
+    const auto view = RectF({}, size);
     _root->SetSize(size);
     const auto changed = _view.TakeChangedArea();
-    const auto isAll = changed.IsAll() || _layers.empty();
-    const auto changedRect = isAll ? RectF({}, size) : RectF(changed.Region().Bounds());
+    auto isAll = changed.IsAll() || _layers.empty();
+    const auto changedRect = isAll ? view : RectF(changed.Region().Bounds());
     _recording = null;
     if (!changedRect.IsEmpty())
     {
       Record(changedRect);
+      if (_recording->Placed != _placed)
+      {
+        // What's in another layer than it was has to go from that, wherever it is.
+        if (!isAll)
+        {
+          isAll = true;
+          Record(view);
+        }
+        _placed = _recording->Placed;
+      }
       MatchLayers();
     }
     for (const auto &piece : _layers)
     {
-      // FIXME: Only those that what's changed is in. What a box's own moves over or off changes layers, which
-      // has to be painted again in both once that moves without painting everything.
       if (isAll)
       {
         piece.Layer->SetNeedsDisplay();
+        continue;
       }
-      for (const auto &rect : changed.Region().Rects())
+      SetNeedsDisplayIn(piece, changed.Anywhere());
+      for (const auto &part : changed.Parts())
       {
-        if (auto inLayer = Intersection(rect, piece.Rect); !inLayer.IsEmpty())
+        const auto *owner = part.Owner.get();
+        // A box that could have a layer may not, in a group, say.
+        const auto isInAny = part.HasOwner
+                             && std::ranges::none_of(_layers, [&](const PieceLayer &layer)
+                                                     { return owner && layer.Owner.get() == owner; });
+        if (isInAny || (part.HasOwner == piece.HasOwner && piece.Owner.get() == owner))
         {
-          inLayer.MoveBy(-piece.Rect.Location());
-          piece.Layer->SetNeedsDisplayInRect(RectF(inLayer));
+          SetNeedsDisplayIn(piece, part.Region);
         }
       }
     }
-    _root->FlushCompositingState(RectF({}, size));
+    _root->FlushCompositingState(view);
     return *_root;
   }
 

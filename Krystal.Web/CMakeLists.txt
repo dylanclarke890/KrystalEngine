@@ -4038,6 +4038,7 @@ set(KRYSTAL_WEB_PAGE_HEADERS
 
 set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/Frame.cpp
+  src/Page/ChangedArea.cpp
   src/Page/FragmentLayers.cpp
   src/Page/FrameFragments.cpp
   src/Page/FrameSnapshotting.cpp

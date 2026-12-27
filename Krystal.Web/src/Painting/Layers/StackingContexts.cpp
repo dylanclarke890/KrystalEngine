@@ -101,7 +101,7 @@ namespace krys::web::painting
         }
         else
         {
-          pieces->EnterShared(bounds);
+          pieces->EnterShared(bounds, &box);
         }
       }
       auto leavePiece = MakeScopeExit(

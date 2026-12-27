@@ -45,6 +45,7 @@ namespace krys::web
       RectF Rect;
       float DeviceScaleFactor {1};
       List<painting::FragmentPiece> Pieces;
+      List<painting::PlacedInPiece> Placed;
     };
 
     FrameView &_view;
@@ -54,6 +55,8 @@ namespace krys::web
     List<PieceLayer> _layers;
     /// @brief What's been painted since the last update.
     Maybe<Recording> _recording;
+    /// @brief Which layers the boxes on the page were in when it was last painted.
+    List<painting::PlacedInPiece> _placed;
 
   public:
     /// @brief The layers of @p view, which outlives them, made by the host's @p factory.
@@ -81,5 +84,8 @@ namespace krys::web
     /// @brief Gives each piece that's been recorded its layer: the one it had, if it has the same owner, or
     /// is as many pieces that have none up.
     void MatchLayers() noexcept;
+
+    /// @brief Has what shows @p region of the view in @p piece painted again.
+    static void SetNeedsDisplayIn(const PieceLayer &piece, const Region &region) noexcept;
   };
 }

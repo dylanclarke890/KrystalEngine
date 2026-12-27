@@ -25,6 +25,8 @@
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
@@ -177,6 +179,25 @@ namespace krys::web
       }
       return true;
     }
+
+    /// @brief The node of the outermost box around @p box that may have a layer of its own that it's in.
+    KRYS_NODISCARD Node *LayerOwnerOf(const layout::Box &box) noexcept
+    {
+      const layout::Box *owner = nullptr;
+      for (const auto *around = &box; !Is<layout::InitialContainingBlock>(*around);
+           around = &around->Parent())
+      {
+        if (painting::IsOwnFragmentPiece(*around))
+        {
+          owner = around;
+        }
+        if (painting::IsInTopLayer(*around))
+        {
+          break;
+        }
+      }
+      return owner ? owner->GeneratingNode() : nullptr;
+    }
   }
 
   void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
@@ -214,7 +235,8 @@ namespace krys::web
       }
       auto bounds = RectF(*fragment.PaintedBounds);
       bounds.MoveBy(container->Rect.Location());
-      changedArea.Add(EnclosingRectI(placement.ToView(*container, bounds).BoundingBox()));
+      changedArea.AddIn(EnclosingRectI(placement.ToView(*container, bounds).BoundingBox()),
+                        LayerOwnerOf(fragmentBox));
     }
   }
 
@@ -300,10 +322,18 @@ namespace krys::web
       changedArea.AddAll();
       return;
     }
+    auto *owner = LayerOwnerOf(box);
     for (const auto &placed : fragments)
     {
       // What scrolls in it is clipped to it, as are its scrollbars.
-      changedArea.Add(EnclosingRectI(placement.ToView(placed, placed.Rect).BoundingBox()));
+      const auto area = EnclosingRectI(placement.ToView(placed, placed.Rect).BoundingBox());
+      if (owner)
+      {
+        changedArea.AddIn(area, owner);
+        continue;
+      }
+      // There may be boxes with layers in it.
+      changedArea.Add(area);
     }
   }
 

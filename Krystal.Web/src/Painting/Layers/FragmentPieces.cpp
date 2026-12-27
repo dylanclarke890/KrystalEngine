@@ -50,6 +50,7 @@ namespace krys::web::painting
     _isAfterOwn = false;
     _current = _pieces.size();
     _pieces.push_back({.Box = &box, .Bounds = ToRecorder(bounds), .Contents = {}});
+    _placed.push_back({box.GeneratingNode(), _current});
   }
 
   void FragmentPieceRecorder::LeaveOwn() noexcept
@@ -58,7 +59,7 @@ namespace krys::web::painting
     _isAfterOwn = true;
   }
 
-  void FragmentPieceRecorder::EnterShared(const Maybe<LayoutRect> &bounds) noexcept
+  void FragmentPieceRecorder::EnterShared(const Maybe<LayoutRect> &bounds, const layout::Box *box) noexcept
   {
     if (!_isAfterOwn)
     {
@@ -93,6 +94,7 @@ namespace krys::web::painting
       }
     }
     _current = index;
+    _placed.push_back({box ? box->GeneratingNode() : nullptr, index});
   }
 
   List<FragmentPiece> FragmentPieceRecorder::Take() noexcept
