@@ -811,7 +811,8 @@ namespace krys::web
         case layout::InPlaceUpdate::NeedsLayout: return false;
         case layout::InPlaceUpdate::Done:        break;
       }
-      if (scrollTree && sizeBefore && sizeBefore == sizeOf() && scrollTree->IsApartFrom(*element))
+      const auto isSameSize = sizeBefore && sizeBefore == sizeOf();
+      if (scrollTree && isSameSize && scrollTree->IsApartFrom(*element))
       {
         // Nothing that scrolls is of another size or in another place.
         _scrollTree = krys::move(scrollTree);
@@ -832,7 +833,15 @@ namespace krys::web
       area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
       auto inView = ToView(*view).MapRect(RectF(*area));
       inView.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-      changedArea.Add(EnclosingRectI(inView));
+      if (isSameSize)
+      {
+        // Nothing else moved, and what's in it has no layers.
+        changedArea.AddIn(EnclosingRectI(inView), LayerOwnerOf(*_tree.BoxOf(*element)));
+      }
+      else
+      {
+        changedArea.Add(EnclosingRectI(inView));
+      }
       if (_root.ScrollableOverflow != overflowBefore)
       {
         for (const auto *scrollbar : {view->VerticalScrollbar(), view->HorizontalScrollbar()})

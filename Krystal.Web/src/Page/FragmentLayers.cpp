@@ -662,9 +662,6 @@ namespace krys::web
     auto isAll = changed.IsAll() || _layers.empty();
     // A page may have changed all the way down, and what's of that and of the view may be apart.
     const auto aroundView = painting::FragmentPieceRecorder::AroundView(size);
-    auto changedAroundView = changed.Region();
-    changedAroundView.Intersect(Region(EnclosingRectI(aroundView)));
-    const auto changedRect = RectF(changedAroundView.Bounds());
     // The view's scrollbars show how far the page is scrolled, and are beside it.
     const auto *documentElement =
       _view.Frame().Document() ? _view.Frame().Document()->DocumentElement().get() : nullptr;
@@ -673,11 +670,34 @@ namespace krys::web
       && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                              { return documentElement && owner.get() == documentElement; });
     isAll = isAll || (_paintsWhatStays && (hasPageMoved || !changed.Scrolled().empty()));
+    auto changedAroundView = changed.Region();
     auto beside = Region {};
     if (hasPageMoved)
     {
       beside = Region(RectI({}, _view.FrameRect().Size()));
       beside.Subtract(PixelsWithin(*_pageInView));
+      changedAroundView.Subtract(changed.Scrollbars());
+    }
+    changedAroundView.Intersect(Region(EnclosingRectI(aroundView)));
+    auto changedRect = RectF(changedAroundView.Bounds());
+    const auto lastScroll = std::exchange(_lastScroll, _view.GetScrollPosition());
+    if (hasPageMoved && lastScroll.X() == _lastScroll.X())
+    {
+      // What scrolling brings into the view is painted next, so it's recorded with that if they're near.
+      const auto distance = static_cast<float>(_lastScroll.Y() - lastScroll.Y()) * _view.FrameScaleFactor();
+      constexpr auto Margin = 4.f;
+      auto shown = aroundView;
+      shown.SetHeight(std::min(aroundView.Height(), std::abs(distance) - aroundView.Y() + Margin));
+      if (distance > 0)
+      {
+        shown.SetY(aroundView.MaxY() - shown.Height());
+      }
+      auto both = shown;
+      both.Unite(changedRect);
+      if (changedRect.IsEmpty() || both.Height() <= size.Height() / 2)
+      {
+        changedRect = both;
+      }
     }
     _recording = null;
     _otherRecordings.clear();
@@ -780,7 +800,7 @@ namespace krys::web
                   const auto lastPlace = lastPlaces.find(piece.Layer.get());
                   const auto hasMoved = lastPlace != lastPlaces.end() && lastPlace->second != piece.ToView;
                   // Where one in 3D, or that an animation moves, shows what's changed isn't known.
-                  if (isAll || (!piece.IsFlat && !changed.Region().IsEmpty()))
+                  if (isAll || (!piece.IsFlat && !changed.Anywhere().IsEmpty()))
                   {
                     SetNeedsDisplay(piece);
                     return;
@@ -808,7 +828,8 @@ namespace krys::web
                     return;
                   }
                   isOverPage = isOverPage || piece.IsInPage;
-                  if (!_pageInView || (isOverPage && !piece.IsInPage))
+                  // The view's own aren't in a box's layer that an animation moves.
+                  if (piece.IsFlat && (!_pageInView || (isOverPage && !piece.IsInPage)))
                   {
                     repaint(changed.Scrollbars());
                     if (hasPageMoved)
