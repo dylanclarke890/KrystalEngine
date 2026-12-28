@@ -110,15 +110,16 @@ namespace krys::web::painting
     CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
     scope.MotionPaths = &motionPaths;
     auto positioned = ForeignObjectBox(fragment, root);
-    const auto &[box, borderBox, inlineBox, zIndex, clips, stuckBy] = positioned;
+    const auto &box = *positioned.Fragment;
+    const auto &borderBox = positioned.BorderBox;
     // Its effects and transform are its SVG fragment's.
-    auto isolates = IsolatesBlending(*box->GeneratingBox, scope);
+    auto isolates = IsolatesBlending(*box.GeneratingBox, scope);
     if (isolates)
     {
       context.BeginTransparencyLayer(1);
     }
-    PaintBoxDecorations(context, *box, borderBox, scope, deviceScaleFactor);
-    PaintStackingContext(context, *box, borderBox.Location(), scope, deviceScaleFactor);
+    PaintBoxDecorations(context, box, borderBox, scope, deviceScaleFactor);
+    PaintStackingContext(context, box, borderBox.Location(), scope, deviceScaleFactor);
     if (isolates)
     {
       context.EndTransparencyLayer();

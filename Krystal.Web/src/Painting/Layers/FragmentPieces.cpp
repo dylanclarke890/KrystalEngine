@@ -123,7 +123,19 @@ namespace krys::web::painting
   {
     EnterOwn(box, bounds);
     const GraphicsContext &context = _recorder;
-    effects.ToContainer = ToPieces() * effects.ToContainer;
+    const auto toPieces = ToPieces();
+    effects.ToContainer = toPieces * effects.ToContainer;
+    if (effects.Animated)
+    {
+      // What effects are in is only ever moved.
+      const auto by = SizeF(static_cast<float>(toPieces.M41()), static_cast<float>(toPieces.M42()));
+      effects.Animated->Location.Move(by.Width(), by.Height());
+      if (auto &perspective = effects.Animated->Perspective)
+      {
+        *perspective = toPieces * *perspective
+                       * TransformationMatrix(AffineTransform().Translate(-by.Width(), -by.Height()));
+      }
+    }
     const auto toView = context.GetTransform();
     for (auto &clip : effects.Clips)
     {

@@ -48,6 +48,9 @@ namespace krys::web::painting
 
     /// @brief The size of its transform reference box.
     SizeF ReferenceSize;
+
+    /// @brief The perspective that its parent has it in, in its container's space, if any.
+    Maybe<TransformationMatrix> Perspective {};
   };
 
   /// @brief How the layer of a box's own shows what's painted in it, which is painted without: changing these

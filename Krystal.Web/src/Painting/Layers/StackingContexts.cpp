@@ -96,26 +96,45 @@ namespace krys::web::painting
                   : null;
   }
 
+  namespace
+  {
+    /// @brief The perspective that the parent of @p positioned has it in.
+    KRYS_NODISCARD Maybe<TransformationMatrix> PerspectiveOn(const PositionedFragment &positioned) noexcept
+    {
+      if (!positioned.PerspectiveOrigin)
+      {
+        return null;
+      }
+      const auto &origin = *positioned.PerspectiveOrigin;
+      auto matrix = TransformationMatrix {};
+      matrix.Translate(origin.X(), origin.Y());
+      matrix.ApplyPerspective(css::used::Perspective(positioned.Fragment->GeneratingBox->Parent().Style()));
+      matrix.Translate(-origin.X(), -origin.Y());
+      return matrix;
+    }
+
+    /// @brief Whether what @p placed has of @p positioned's own transform, or what's in it, leaves the plane
+    /// it's in, so that perspective shows.
+    KRYS_NODISCARD bool LeavesPlane(const PositionedFragment &positioned,
+                                    const Maybe<PlacedTransform> &placed) noexcept
+    {
+      return (placed && !placed->Matrix.IsAffine())
+             || css::used::Preserves3D(positioned.Fragment->GeneratingBox->Style());
+    }
+  }
+
   Maybe<TransformationMatrix> EnterFragmentTransform3D(const PositionedFragment &positioned,
                                                        LayoutRect &borderBox, const FragmentPaintScope &scope,
                                                        float deviceScaleFactor) noexcept
   {
     const auto placed = PlaceTransform(positioned, borderBox, scope, deviceScaleFactor);
+    const auto perspective = LeavesPlane(positioned, placed) ? PerspectiveOn(positioned) : null;
     if (!placed)
     {
-      return null;
+      return perspective;
     }
-    const auto location = TransformationMatrix(AffineTransform().Translate(placed->Location));
-    if (!placed->Matrix.HasPerspective())
-    {
-      return location * placed->Matrix;
-    }
-    // FIXME: It's left out about its origin, or what's drawn flat would be slanted.
-    const auto toOrigin = AffineTransform().Translate(-placed->Origin.X(), -placed->Origin.Y());
-    const auto fromOrigin = AffineTransform().Translate(placed->Origin);
-    const auto flat = (TransformationMatrix(toOrigin) * placed->Matrix * TransformationMatrix(fromOrigin))
-                        .ToAffineTransform();
-    return location * TransformationMatrix(fromOrigin * flat * toOrigin);
+    const auto own = TransformationMatrix(AffineTransform().Translate(placed->Location)) * placed->Matrix;
+    return perspective ? *perspective * own : own;
   }
 
   namespace
@@ -180,19 +199,24 @@ namespace krys::web::painting
       constexpr auto Reach = 16_lu;
       bounds.Inflate(Reach + outerScope.HighlightReach);
       auto ownBorderBox = borderBox;
-      const auto transform =
-        EnterFragmentTransform3D(positioned, ownBorderBox, outerScope, deviceScaleFactor);
+      const auto placed = PlaceTransform(positioned, ownBorderBox, outerScope, deviceScaleFactor);
+      const auto perspective = PerspectiveOn(positioned);
+      const auto isInParentsPerspective = perspective && LeavesPlane(positioned, placed);
+      auto transform = stayed;
+      if (placed)
+      {
+        transform =
+          stayed * TransformationMatrix(AffineTransform().Translate(placed->Location)) * placed->Matrix;
+      }
+      if (isInParentsPerspective)
+      {
+        transform = *perspective * transform;
+      }
       // What the layer filters is painted without that, whose room it has by itself.
       auto contents = style.Filter().IsNone()
                         ? PositionedContentBounds(positioned, ownBorderBox, outerScope, deviceScaleFactor)
                         : FragmentLayerBounds(positioned, ownBorderBox, outerScope, deviceScaleFactor);
-      auto flatBorderBox = borderBox;
-      const auto placed = PlaceTransform(positioned, flatBorderBox, outerScope, deviceScaleFactor);
-      // One that isn't turned in its parent's perspective is as it is without.
-      const auto isInPerspective =
-        placed
-        && (placed->Matrix.HasPerspective()
-            || (!box.Parent().Style().Perspective().IsNone() && !placed->Matrix.IsAffine()));
+      const auto isInPerspective = isInParentsPerspective || (placed && placed->Matrix.HasPerspective());
       contents.Inflate(Reach + outerScope.HighlightReach);
       List<RoundedRect> clips;
       if (pieces->IsOutermost() && outerScope.View != outerScope.Viewport)
@@ -223,11 +247,12 @@ namespace krys::web::painting
                                   .Origin = {at.X() + origin.X(), at.Y() + origin.Y(), origin.Z()},
                                   .Matrix = css::TransformResolver::ComputeTransform(
                                     style, data, css::TransformResolver::IndividualTransformOperations),
-                                  .ReferenceSize = RectF(reference).Size()};
+                                  .ReferenceSize = RectF(reference).Size(),
+                                  .Perspective = perspective};
       }
       auto &own = pieces->EnterOwn(
         box, bounds,
-        {.ToContainer = stayed * transform.value_or(TransformationMatrix {}),
+        {.ToContainer = transform,
          .Opacity = static_cast<float>(style.Opacity().Value.Value),
          .Preserves3D = css::used::Preserves3D(style),
          .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,

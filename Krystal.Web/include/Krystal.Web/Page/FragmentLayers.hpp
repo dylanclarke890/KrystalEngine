@@ -75,6 +75,8 @@ namespace krys::web
       Maybe<css::WeakStyleable> Target;
       /// @brief Whether it's had animations to run by itself.
       bool RunsAnimations {false};
+      /// @brief What has that in its parent's perspective, if it's animated, and holds only it.
+      RefPtr<GraphicsLayer> Perspective;
       /// @brief What clips that, from the outermost in: each holds only the next.
       List<RefPtr<GraphicsLayer>> Clips;
       /// @brief Those in it, over what's painted into it.
@@ -202,6 +204,11 @@ namespace krys::web
     KRYS_NODISCARD List<Ref<GraphicsLayer>> MatchLayers(Span<const painting::FragmentPiece> pieces,
                                                         List<PieceLayer> &layers,
                                                         const Container &container) noexcept;
+
+    /// @brief Puts the layer of @p piece in one that has it in @p perspective, which is at @p position; or in
+    /// none without.
+    void PutInPerspective(PieceLayer &piece, const Maybe<TransformationMatrix> &perspective,
+                          PointF position) noexcept;
 
     /// @brief Puts @p piece, which is in a layer that shows @p container, in layers that clip it to @p
     /// shapes.

@@ -663,9 +663,10 @@ namespace krys::gfx
     void SetTransform(const AffineTransform &transform) noexcept;
 
     /// @brief Replaces the current transform with where @p transform has the plane z = 0, in perspective if
-    /// it does that. What's behind the viewer isn't drawn. `FillRect`, `FillRoundedRect`, `DrawImage` and the
-    /// clips to and out of rects and rounded rects are in perspective, unless their corners are elliptical;
-    /// anything else, and gradients, patterns and shadows, are as `GetTransform` has them.
+    /// it does that. What's behind the viewer isn't drawn. `FillRect`, `FillRoundedRect`,
+    /// `FillRectWithRoundedHole`, `StrokeLine`, `DrawImage` and the clips to and out of rects and rounded
+    /// rects are in perspective, unless their corners are elliptical; anything else, and gradients, patterns
+    /// and shadows, are as `GetTransform` has them.
     void SetTransform(const TransformationMatrix &transform) noexcept;
 
     /// @brief The current transform, without its perspective.
@@ -835,7 +836,7 @@ namespace krys::gfx
 
     /// @brief Adds a rounded rect in `transform`'s coordinates, its radii constrained.
     void AddRoundedRect(const CircularRoundedRect &rect, const ResolvedPaint &paint,
-                        const AffineTransform &transform) noexcept;
+                        const PlaneTransform &plane) noexcept;
 
     /// @brief Fills in the instance's transform and adds it to the batch it can join, or a new one; skips it
     /// when nothing would show.

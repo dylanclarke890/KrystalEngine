@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
@@ -286,15 +287,45 @@ namespace krys::web::painting
     return bounds;
   }
 
+  namespace
+  {
+    /// @brief The bounds of where @p matrix has @p rect: as good as everywhere if some of it's behind the
+    /// viewer, as what isn't goes on for ever.
+    KRYS_NODISCARD LayoutRect BoundsInPerspective(const TransformationMatrix &matrix,
+                                                  const RectF &rect) noexcept
+    {
+      constexpr auto Nearest = 1e-3;
+      const auto isInFront = [&](float x, float y)
+      {
+        return matrix.M14() * x + matrix.M24() * y + matrix.M44() > Nearest;
+      };
+      if (isInFront(rect.X(), rect.Y()) && isInFront(rect.MaxX(), rect.Y())
+          && isInFront(rect.X(), rect.MaxY()) && isInFront(rect.MaxX(), rect.MaxY()))
+      {
+        return EnclosingLayoutRect(matrix.MapRect(rect));
+      }
+      constexpr auto Far = 1'000'000;
+      return LayoutRect(-Far, -Far, 2 * Far, 2 * Far);
+    }
+  }
+
   LayoutRect PositionedFragmentBounds(const PositionedFragment &positioned, const FragmentPaintScope &scope,
                                       float deviceScaleFactor) noexcept
   {
     auto borderBox = positioned.BorderBox;
     auto transform = EnterFragmentTransform(positioned, borderBox, scope, deviceScaleFactor);
-    auto bounds = PositionedContentBounds(positioned, borderBox, scope, deviceScaleFactor);
+    const auto ownBounds = PositionedContentBounds(positioned, borderBox, scope, deviceScaleFactor);
+    auto bounds = ownBounds;
     if (transform)
     {
-      bounds = EnclosingLayoutRect(transform->MapRect(RectF(bounds)));
+      bounds = EnclosingLayoutRect(transform->MapRect(RectF(ownBounds)));
+    }
+    auto borderBoxIn3D = positioned.BorderBox;
+    const auto in3D = EnterFragmentTransform3D(positioned, borderBoxIn3D, scope, deviceScaleFactor);
+    if (in3D && in3D->HasPerspective())
+    {
+      // Without a layer it's painted flat.
+      bounds.Unite(BoundsInPerspective(*in3D, RectF(ownBounds)));
     }
     for (const auto &clip : positioned.Clips)
     {

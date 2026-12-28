@@ -2,6 +2,7 @@
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Gfx/Render2D/PlaneTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
@@ -64,7 +65,7 @@ namespace krys::boo
 
   void TextureMapper::SetTransform(const TransformationMatrix &matrix) noexcept
   {
-    _renderer->SetTransform(_baseTransform * matrix.ToAffineTransform());
+    _renderer->SetTransform(TransformationMatrix(_baseTransform) * matrix);
   }
 
   void TextureMapper::DrawBorder(const Colour &color, float width, const RectF &targetRect,
@@ -75,11 +76,21 @@ namespace krys::boo
       return;
     }
 
-    web::Path path;
-    path.AddRect(targetRect);
+    // As wide on either side of its edges.
+    auto outer = targetRect;
+    outer.Inflate(width / 2);
+    auto inner = targetRect;
+    inner.Inflate(-width / 2);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(color));
+    if (inner.IsEmpty())
+    {
+      _renderer->FillRect(outer, gfx::Paint2D(color));
+    }
+    else
+    {
+      _renderer->FillRectWithRoundedHole(outer, RoundedRect(inner), gfx::Paint2D(color));
+    }
     _renderer->Restore();
   }
 
@@ -262,7 +273,8 @@ namespace krys::boo
       _renderer->ClipRoundedRect(targetRect);
     }
 
-    auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());
+    const auto seen = gfx::PlaneTransform::Of(modelViewMatrix).SeenBounds(targetRect.Rect());
+    auto bounds = seen ? EnclosingRectI(*seen) : RectI();
     bounds.Intersect(ClipBounds());
     _clipBounds.push_back(bounds);
   }

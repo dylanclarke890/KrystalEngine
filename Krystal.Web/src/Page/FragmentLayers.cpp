@@ -261,11 +261,36 @@ namespace krys::web
       _unanimated.push_back(*piece.Target);
     }
     GraphicsLayer::UnparentAndClear(piece.Layer);
+    PutInPerspective(piece, null, {});
     while (!piece.Clips.empty())
     {
       GraphicsLayer::UnparentAndClear(piece.Clips.back());
       piece.Clips.pop_back();
     }
+  }
+
+  void FragmentLayers::PutInPerspective(PieceLayer &piece, const Maybe<TransformationMatrix> &perspective,
+                                        PointF position) noexcept
+  {
+    if (!perspective)
+    {
+      if (piece.Perspective)
+      {
+        GraphicsLayer::UnparentAndClear(piece.Perspective);
+      }
+      return;
+    }
+    if (!piece.Perspective)
+    {
+      piece.Perspective =
+        GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
+      piece.Perspective->SetName(u8"a perspective");
+      piece.Perspective->SetPreserves3D(true);
+      piece.Perspective->SetAnchorPoint({});
+    }
+    piece.Perspective->SetPosition(position);
+    piece.Perspective->SetTransform(*perspective);
+    (void)piece.Perspective->SetChildren({ShareRef(*piece.Layer)});
   }
 
   Ref<GraphicsLayer> FragmentLayers::ClipLayer(PieceLayer &piece, Span<const RoundedRect> shapes,
@@ -283,7 +308,7 @@ namespace krys::web
       layer->SetContentsRectClipsDescendants(true);
       piece.Clips.push_back(krys::move(layer));
     }
-    auto inner = ShareRef(*piece.Layer);
+    auto inner = ShareRef(piece.Perspective ? *piece.Perspective : *piece.Layer);
     for (size_t index = shapes.size(); index-- > 0;)
     {
       auto &layer = *piece.Clips[index];
@@ -481,6 +506,8 @@ namespace krys::web
       auto position = isClipped ? PointF() : PointF(-container.Rect.Location());
       auto transform = TransformationMatrix {};
       auto anchor = Point3F {};
+      const TransformationMatrix *perspective = nullptr;
+      auto perspectivePosition = PointF {};
       const auto flat = effects && effects->ToContainer.IsAffine()
                           ? Maybe<AffineTransform>(effects->ToContainer.ToAffineTransform())
                           : null;
@@ -492,6 +519,11 @@ namespace krys::web
                   (origin.Y() - static_cast<float>(rect.Y())) / static_cast<float>(rect.Height()),
                   origin.Z()};
         transform = layer.Animated->Matrix;
+        if (layer.Animated->Perspective)
+        {
+          perspective = &*layer.Animated->Perspective;
+          perspectivePosition = std::exchange(position, PointF());
+        }
         position.MoveBy(PointF(rect.Location()));
         position.MoveBy(layer.Animated->Location);
       }
@@ -520,6 +552,8 @@ namespace krys::web
       layer.Layer->SetAnchorPoint(anchor);
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
+      PutInPerspective(layer, perspective ? Maybe<TransformationMatrix>(*perspective) : null,
+                       perspectivePosition);
       layer.Layer->SetOpacity(effects ? effects->Opacity : 1.f);
       if (auto *canvas = piece.Canvas)
       {

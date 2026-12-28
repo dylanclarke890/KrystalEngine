@@ -17,7 +17,6 @@
 namespace krys::web::painting
 {
   /// @brief What EnterFragmentTransform gives, before it's flattened.
-  // FIXME: The perspective of its parent, once hosts can draw layers in it.
   KRYS_NODISCARD Maybe<TransformationMatrix> EnterFragmentTransform3D(const PositionedFragment &positioned,
                                                                       LayoutRect &borderBox,
                                                                       const FragmentPaintScope &scope,

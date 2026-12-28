@@ -2,6 +2,7 @@
 #include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -690,6 +691,20 @@ namespace krys::boo::tests
       {"moving over", u8"from { translate: 0 } to { translate: 90px 40px }", u8""},
       {"from outside", u8"from { transform: translateX(-200px) } to { transform: translateX(200px) }", u8""},
       {"growing", u8"from { scale: 1 } to { scale: 2 }", u8""},
+      {"flipping in perspective", u8"from { transform: rotateY(0) } to { transform: rotateY(180deg) }",
+       u8"} #around { perspective: 150px; perspective-origin: 20% 30%; width: 200px"},
+      {"flipping in perspective, clipped", u8"from { rotate: x 10deg } to { rotate: x 170deg }",
+       u8"} #around { perspective: 120px; width: 90px; overflow: hidden"},
+      {"moving in what's moved", u8"from { translate: 0 } to { translate: 90px 40px }",
+       u8"} #around { transform: translate(15px, 9px)"},
+      {"flipping in perspective in what's moved",
+       u8"from { transform: rotateY(0) } to { transform: rotateY(180deg) }",
+       u8"} body { position: relative; transform: translate(15px, 9px) } #around { perspective: 150px; "
+       u8"width: 200px"},
+      {"flipping in its own perspective",
+       u8"from { transform: perspective(150px) rotateX(0) } to { transform: perspective(150px) "
+       u8"rotateX(180deg) }",
+       u8""},
       {"filtered", u8"from { filter: grayscale(0) } to { filter: grayscale(1) }", u8""},
       {"backdrop", u8"from { backdrop-filter: invert(0) } to { backdrop-filter: invert(1) }",
        u8"background: none; position: absolute; top: 5px"},
@@ -724,6 +739,7 @@ namespace krys::boo::tests
       shown->Document().DocumentElement()->SetAttribute(u8"class", u8"run");
     }
     HashMap<utf8_string, RectF> lastAt;
+    HashMap<utf8_string, utf8_string> lastIds;
     const auto check = [&](const std::string &step, bool isByLayer)
     {
       INFO(step);
@@ -759,7 +775,13 @@ namespace krys::boo::tests
           const auto at = in.Document().ElementFromPoint(x, y);
           return at ? utf8_string(at->GetAttribute(u8"id").value_or(u8"none")) : utf8_string(u8"nothing");
         };
-        CHECK((idAt(view) == idAt(reference)));
+        // As that's by the time that's held too.
+        const auto idNow = idAt(reference);
+        auto &lastId = lastIds[id];
+        // Close to edge on, it moves further than it's wide.
+        const auto isClickable = shouldBeAt->Width() > 8 && shouldBeAt->Height() > 8;
+        CHECK((!isClickable || idAt(view) == idNow || idAt(view) == lastId));
+        lastId = idNow;
       }
       const auto shown = fixture.Painted(view);
       const auto expected = fixture.Painted(reference);
@@ -1267,9 +1289,8 @@ namespace krys::boo::tests
     CHECK((!countsAreas || knownAreas >= 10u));
   }
 
-  TEST_CASE("View: boxes in 3D are drawn flat", "[UI][GPU]")
+  TEST_CASE("View: boxes in 3D are drawn in perspective", "[UI][GPU]")
   {
-    // FIXME: Perspective, which Render2D can't draw.
     const auto [name, page] = GENERATE(values<std::tuple<std::string, utf8_string>>({
       {"perspective",
        u8R"html(<div style="perspective: 150px; width: 200px"><i style="transform: rotateY(50deg)"></i></div>)html"},
@@ -1322,17 +1343,57 @@ namespace krys::boo::tests
       CHECK((edge[2] < 50u) == (name == "preserved"));
       return;
     }
-    const auto old = paint(false);
-    // The edges of layers are smoothed otherwise.
-    const auto comparison = CompareImages(fresh, old, 110u);
-    INFO(comparison.PixelsOver << " pixels differ");
-    if (comparison.PixelsOver)
+    if (name == "perspective")
     {
-      (void)SavePng(GoldenOutputDirectory() / ("in-3d." + name + ".new.png"), fresh);
-      (void)SavePng(GoldenOutputDirectory() / ("in-3d." + name + ".old.png"), old);
+      // Its left edge is nearer, at 19.7, where it's 107.4 high, and its right one is at 115.8 and 63.7 high.
+      const auto heightAt = [&](uint32 x)
+      {
+        auto height = 0;
+        for (auto y = 0u; y < fresh.Height; ++y)
+        {
+          height += fresh.Pixels[y * fresh.Width + x][2] < 128u ? 1 : 0;
+        }
+        return height;
+      };
+      CHECK(std::abs(heightAt(21) - 107) <= 2);
+      CHECK(std::abs(heightAt(114) - 64) <= 2);
+      CHECK(heightAt(17) == 0);
+      CHECK(heightAt(118) == 0);
     }
-    CHECK(comparison.PixelsOver == 0u);
-    CHECK(CompareImages(fresh, old, 40u).PixelsOver < 250u);
+    // Everything's drawn where it says it is.
+    auto expected = Maybe<RectF> {};
+    for (const auto *tag : {u8"i", u8"b"})
+    {
+      const auto elements = view.Document().GetElementsByTagName(tag);
+      for (auto index = 0u; index < elements->Length(); ++index)
+      {
+        const auto rect = elements->Item(index)->GetBoundingClientRect();
+        const auto bounds = RectF(static_cast<float>(rect->X()), static_cast<float>(rect->Y()),
+                                  static_cast<float>(rect->Width()), static_cast<float>(rect->Height()));
+        expected = expected ? UnionRect(*expected, bounds) : bounds;
+      }
+    }
+    REQUIRE(expected);
+    expected->Intersect(RectF(0, 0, 300, 200));
+    auto drawn = Maybe<RectI> {};
+    for (auto y = 0u; y < fresh.Height; ++y)
+    {
+      for (auto x = 0u; x < fresh.Width; ++x)
+      {
+        const auto &pixel = fresh.Pixels[y * fresh.Width + x];
+        // Not what it's on, which is silver.
+        if (std::max({pixel[0], pixel[1], pixel[2]}) - std::min({pixel[0], pixel[1], pixel[2]}) > 60)
+        {
+          const auto at = RectI(static_cast<int32>(x), static_cast<int32>(y), 1, 1);
+          drawn = drawn ? UnionRect(*drawn, at) : at;
+        }
+      }
+    }
+    REQUIRE(drawn);
+    CHECK(std::abs(static_cast<float>(drawn->X()) - expected->X()) < 1.5f);
+    CHECK(std::abs(static_cast<float>(drawn->Y()) - expected->Y()) < 1.5f);
+    CHECK(std::abs(static_cast<float>(drawn->MaxX()) - expected->MaxX()) < 1.5f);
+    CHECK(std::abs(static_cast<float>(drawn->MaxY()) - expected->MaxY()) < 1.5f);
   }
 
   TEST_CASE("View: what changes in 3D is painted again", "[UI][GPU]")
@@ -1344,7 +1405,7 @@ namespace krys::boo::tests
     view.SetUsesBoxLayout(true);
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 0 } div { width: 120px; height: 90px } u { display: block; width: 30px; height: 20px; background: blue } .face { position: absolute; backface-visibility: hidden }</style>
-<div style="perspective: 120px; perspective-origin: 200% 200%; position: absolute; left: 10px; top: 10px"><div id=turned style="transform: rotateY(50deg); background: gold"><u id=in-turned></u><div style="will-change: transform; width: 60px; height: 40px; background: pink"><u id=in-inner></u></div></div></div>
+<div style="perspective: 120px; perspective-origin: 60% 40%; position: absolute; left: 10px; top: 10px"><div id=turned style="transform: rotateY(50deg); background: gold"><u id=in-turned></u><div style="will-change: transform; width: 60px; height: 40px; background: pink"><u id=in-inner></u></div></div></div>
 <div id=own style="position: absolute; left: 150px; top: 10px; transform: perspective(80px) rotateX(50deg); background: silver"><u id=in-own></u></div>
 <div id=card style="position: absolute; left: 150px; top: 100px; transform-style: preserve-3d; transform: rotateY(10deg)"><div class=face style="background: orange"><u id=in-front></u></div><div class=face style="background: teal; transform: rotateY(180deg)"><u id=in-back></u></div></div>)html");
     WaitForLoad(view);
@@ -1367,9 +1428,9 @@ namespace krys::boo::tests
        u8"position: absolute; left: 150px; top: 100px; transform-style: preserve-3d; transform: "
        u8"rotateY(20deg)",
        true},
-      {"edge on", u8"turned", u8"transform: rotateY(90deg); background: gold", true},
-      {"in that", u8"in-turned", u8"background: black", false},
-      {"no longer edge on", u8"turned", u8"transform: rotateY(30deg); background: gold", true},
+      {"turned right away", u8"turned", u8"transform: rotateY(90deg); background: gold", true},
+      {"in that, which is seen from the side", u8"in-turned", u8"background: black", true},
+      {"turned less", u8"turned", u8"transform: rotateY(30deg); background: gold", true},
       {"not in 3D", u8"turned", u8"transform: rotate(5deg); background: gold", true},
     });
     for (const auto &[name, id, style, shows] : changes)

@@ -6,6 +6,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
@@ -387,6 +388,18 @@ namespace krys::web::painting
     }
     CollectPositionedFragments(fragment, contentOffset, positioned, scope, nullptr, clips);
     PutBrokenLayersInTreeOrder(positioned);
+    if (!box.Style().Perspective().IsNone())
+    {
+      const auto origin = css::TransformResolver::ComputePerspectiveOrigin(
+        box.Style(), RectF(LayoutRect(offset, fragment.BorderBoxRect.Size())));
+      for (auto &layer : positioned)
+      {
+        if (!layer.InlineBox && &layer.Fragment->GeneratingBox->Parent() == &box)
+        {
+          layer.PerspectiveOrigin = origin;
+        }
+      }
+    }
     return positioned;
   }
 }

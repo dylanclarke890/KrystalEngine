@@ -1545,12 +1545,12 @@ void main()
     }
     if (const auto resolved = ResolvePaint(paint))
     {
-      AddRoundedRect(*circular, *resolved, _state.Transform);
+      AddRoundedRect(*circular, *resolved, CurrentPlane());
     }
   }
 
   void Renderer2D::AddRoundedRect(const CircularRoundedRect &roundedRect, const ResolvedPaint &paint,
-                                  const AffineTransform &transform) noexcept
+                                  const PlaneTransform &plane) noexcept
   {
     const auto &rect = roundedRect.Rect;
     if (rect.Width() <= 0.f || rect.Height() <= 0.f)
@@ -1567,7 +1567,7 @@ void main()
                            .HoleRadii = {},
                            .Colour = paint.Colour,
                            .Flags = 0u};
-    if (const auto shadow = PlaceShadow(transform, paint))
+    if (const auto shadow = PlaceShadow(plane.Affine, paint))
     {
       auto cast = instance;
       cast.UV = {shadow->Sigma[0], shadow->Sigma[1], 0.f, 0.f};
@@ -1575,8 +1575,8 @@ void main()
       cast.Flags = shadow->IsBlurred() ? Shadow : 0u;
       AddInstance(cast, shadow->Transform, {}, {});
     }
-    instance.Perspective = CurrentPlane().PerspectiveF();
-    AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
+    instance.Perspective = plane.PerspectiveF();
+    AddInstance(instance, plane.Affine, {}, {}, paint.Gradient, paint.Pattern);
   }
 
   void Renderer2D::StrokePath(const Path &path, const StrokeStyle &style, const Paint2D &paint) noexcept
@@ -1616,7 +1616,7 @@ void main()
     const float length = std::sqrt(dx * dx + dy * dy);
     const Vec2f along = length > 0.f ? Vec2f {dx / length, dy / length} : Vec2f {1.f, 0.f};
     const auto transform =
-      _state.Transform * AffineTransform(along.x, along.y, -along.y, along.x, from.x, from.y);
+      CurrentPlane() * AffineTransform(along.x, along.y, -along.y, along.x, from.x, from.y);
 
     // Square and round caps reach half the width past each end; round ones are the rect's rounded ends.
     const float extension = style.Cap == LineCap::Butt ? 0.f : halfWidth;
@@ -1709,6 +1709,7 @@ void main()
       cast.Flags = shadow->IsBlurred() ? Hole | Shadow : Hole;
       AddInstance(cast, shadow->Transform, {}, {});
     }
+    instance.Perspective = CurrentPlane().PerspectiveF();
     AddInstance(instance, _state.Transform, {}, {}, resolved->Gradient, resolved->Pattern);
   }
 
