@@ -570,12 +570,15 @@ namespace krys::web::painting
       const auto isClippedAsLayer = !isRoot && !isInOwnLayer && !positioned.Clips.empty();
       const auto isClippedOrTransformedOtherwise =
         (scope.IsClippedOrTransformed && !scope.LayerClips) || (!isInOwnLayer && fromParent)
-        || (!positioned.InlineBox && HasClipProperty(box)) || (!isMaskedAsLayer && !style.ClipPath().IsNone())
-        || (isClippedAsLayer && keepsLayersOutside);
+        || (!isMaskedAsLayer && !style.ClipPath().IsNone()) || (isClippedAsLayer && keepsLayersOutside);
       auto layerClips = scope.LayerClips ? *scope.LayerClips : List<FragmentOverflowClip> {};
       if (isClippedAsLayer)
       {
         layerClips.insert(layerClips.end(), positioned.Clips.begin(), positioned.Clips.end());
+      }
+      if (!positioned.InlineBox && HasClipProperty(box))
+      {
+        layerClips.push_back(FragmentClipPropertyOf(fragment, borderBox.Location()));
       }
       scope.LayerClips = isClippedOrTransformedOtherwise || layerClips.empty() ? nullptr : &layerClips;
       scope.IsClippedOrTransformed = isClippedOrTransformedOtherwise || scope.LayerClips;

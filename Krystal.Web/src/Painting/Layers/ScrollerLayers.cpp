@@ -49,6 +49,7 @@ namespace krys::web::painting
     }
 
     /// @brief Whether @p fragment has content to scroll, all of which can be painted in one go.
+    // FIXME: Backgrounds that scroll with it, column rules, and cells with collapsed borders.
     KRYS_NODISCARD bool CanScrollOnLayer(const layout::BoxTree &tree,
                                          const layout::BoxFragment &fragment) noexcept
     {
@@ -60,12 +61,13 @@ namespace krys::web::painting
         return overflow == Overflow::Auto || overflow == Overflow::Scroll;
       };
       if (!box.ClipsOverflow() || !(scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
-          || !IsFragmentVisible(style) || HasClipProperty(box) || box.IsReplacedBox()
-          || !fragment.IsFirstForBox || !fragment.IsLastForBox || !fragment.PaintedBounds || fragment.SVG
-          || fragment.Math || !fragment.ColumnSets.empty() || fragment.LegendGap || fragment.CollapsedBorder
+          || !IsFragmentVisible(style) || box.IsReplacedBox() || !fragment.IsFirstForBox
+          || !fragment.IsLastForBox || !fragment.PaintedBounds || fragment.SVG || fragment.Math
+          || !FragmentColumnRules(fragment, {}).empty() || fragment.LegendGap || fragment.CollapsedBorder
           || css::HasImageWithAttachment(style.BackgroundLayers(),
                                          css::computed::FillAttachment::LocalBackground)
-          || (css::computed::HasOutline(style) && !style.OutlineOffset().IsZero()))
+          || (css::computed::HasOutline(style)
+              && css::ToUsed<LayoutUnit>(style.OutlineOffset(), style.UsedZoomForLength()) < 0_lu))
       {
         return false;
       }
@@ -158,7 +160,7 @@ namespace krys::web::painting
             Visit(child, borderBox.Location());
             _clips = clips;
           }
-          else if (!box.ClipsOverflow() && !HasClipProperty(box))
+          else if (!box.ClipsOverflow())
           {
             Visit(child, borderBox.Location());
           }
@@ -204,9 +206,9 @@ namespace krys::web::painting
       {
         const auto &box = *fragment.GeneratingBox;
         const auto *element = _tree.GeneratingElement(box);
-        return element && !Is<HTMLFormControlElement>(*element) && !HasClipProperty(box)
-               && fragment.IsFirstForBox && fragment.IsLastForBox && !box.IsReplacedBox()
-               && !fragment.LegendGap && !fragment.SVG && !fragment.Math;
+        return element && !Is<HTMLFormControlElement>(*element) && fragment.IsFirstForBox
+               && fragment.IsLastForBox && !box.IsReplacedBox() && !fragment.LegendGap && !fragment.SVG
+               && !fragment.Math;
       }
 
       /// @brief Whether anything in the flow that a scroll container at @p rect is in may be over it, or be

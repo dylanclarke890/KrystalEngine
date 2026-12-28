@@ -2378,6 +2378,19 @@ namespace krys::boo::tests
        u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
       {"in what clips", true, u8"", u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>",
        u8"</div>"},
+      {"with an outline around it", true, u8"outline: 3px solid red; outline-offset: 2px", u8"<p>before</p>",
+       u8"<p>after</p>"},
+      {"with an outline in it", false, u8"outline: 3px solid red; outline-offset: -6px", u8"<p>before</p>",
+       u8"<p>after</p>"},
+      {"with columns in it", true, u8"columns: 2; column-gap: 8px", u8"<p>before</p>", u8"<p>after</p>"},
+      {"with rules between its columns", false, u8"columns: 2; column-rule: 2px solid red", u8"<p>before</p>",
+       u8"<p>after</p>"},
+      {"cut by a clip", true, u8"position: absolute; clip: rect(5px, 130px, 70px, 8px)", u8"<p>under it</p>",
+       u8""},
+      {"in what a clip cuts", true, u8"",
+       u8"<div style='position: absolute; left: 20px; top: 8px; clip: rect(5px, 130px, 90px, 8px); "
+       u8"background: pink'><p>before</p>",
+       u8"<p>after</p></div>"},
       {"in a masked box", true, u8"",
        u8"<div style='mask: linear-gradient(black, transparent); background: pink; padding: "
        u8"5px'><p>before</p>",
@@ -2529,7 +2542,9 @@ namespace krys::boo::tests
     scroller->ScrollTo(0, 80);
     check("to 80");
     (void)document.View()->TakeChangedArea();
-    scroller->ScrollTo(0, 88);
+    // Columns that don't fit go on to the side.
+    const auto goesAcross = name.ends_with("columns") || name == "with columns in it";
+    scroller->ScrollTo(goesAcross ? 8 : 0, 88);
     view.UpdateRendering();
     CHECK(document.View()->TakeChangedArea().Scrolled().size() == (isLayered ? 1u : 0u));
     document.View()->RepaintEntireView();
