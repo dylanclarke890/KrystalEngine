@@ -579,6 +579,56 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("Benchmark: what a frame of an animation costs", "[UI][GPU][.animation-frames]")
+  {
+    const auto [name, keyframes] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"fading", u8"from { opacity: 1 } to { opacity: .2 }"},
+      {"moving", u8"from { transform: none } to { transform: translate(300px, 90px) }"},
+      {"colouring", u8"from { background: orange } to { background: teal }"},
+    }));
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(1'280u, 800u);
+    utf8_string body =
+      u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' } @keyframes run { " + keyframes
+      + u8" } #card { position: absolute; left: 100px; top: 100px; width: 300px; height: 200px; "
+        u8"background: orange; animation: run 2s linear infinite alternate }</style><div id=card>A "
+        u8"card</div>";
+    for (auto paragraph = 0; paragraph < 1'000; ++paragraph)
+    {
+      body += u8"<p>Some text that the card goes over, long enough to be most of a line of the page</p>";
+    }
+    auto report = name + ":";
+    for (auto usesBoxLayout : {false, true})
+    {
+      // A page of its own, as the other's layers would go on running it.
+      View view({1'280, 800});
+      view.SetUsesBoxLayout(usesBoxLayout);
+      view.LoadHTML(body);
+      WaitForCommit(view);
+      WaitForLoad(view);
+      auto time = web::html::EventLoop::Current().Now() + 1s;
+      std::vector<double> costs;
+      for (auto frame = 0; frame < 40; ++frame)
+      {
+        time += 16ms;
+        const auto start = std::chrono::steady_clock::now();
+        (void)view.Update(time);
+        const std::chrono::duration<double, std::milli> updating = std::chrono::steady_clock::now() - start;
+        const auto painting = fixture.FrameCost(view);
+        if (frame >= 10)
+        {
+          costs.push_back(updating.count() + painting);
+        }
+      }
+      view.SetUsesBoxLayout(false);
+      std::ranges::sort(costs);
+      report += std::format("\n  {}: a frame {:.2f}", usesBoxLayout ? "box layout" : "layers",
+                            costs[costs.size() / 2]);
+    }
+    WARN(report);
+  }
+
   TEST_CASE("Benchmark: what moving and fading a box with a layer costs", "[UI][GPU][.layer-frames]")
   {
     static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});

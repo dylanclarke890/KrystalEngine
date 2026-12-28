@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
@@ -8,10 +9,12 @@
 #include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iterator>
 #include <ranges>
@@ -27,6 +30,21 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Whether an animation of @p box changes what a layer of its own does from frame to frame.
+    KRYS_NODISCARD bool AnimatesOwnPiece(const layout::Box &box) noexcept
+    {
+      using enum css::PropertyId;
+      const auto *element = DynamicDowncast<Element>(box.GeneratingNode());
+      const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr;
+      return effects && EstablishesStackingContext(box)
+             && std::ranges::any_of(
+               std::array {Opacity, Transform, Translate, Rotate, Scale, Filter, BackdropFilter},
+               [&](css::PropertyId property) { return effects->IsCurrentlyAffectingProperty(property); });
+    }
+  }
+
   bool IsOwnFragmentPiece(const layout::Box &box) noexcept
   {
     if (box.IsDocumentBox() || box.IsInlineBox())
@@ -38,7 +56,8 @@ namespace krys::web::painting
     return IsFixedToViewport(box) || box.IsStickyPositioned() || style.WillChange().CanTriggerCompositing()
            || Has3DTransform(style) || !style.Filter().IsNone() || !style.BackdropFilter().IsNone()
            || (style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
-               && css::used::Preserves3D(box.Parent().Style()));
+               && css::used::Preserves3D(box.Parent().Style()))
+           || AnimatesOwnPiece(box);
   }
 
   Maybe<List<krys::FilterFunction>> LayerFiltersOf(const css::ComputedStyle &style) noexcept

@@ -41,10 +41,11 @@ namespace krys::web::painting
 
   bool EstablishesStackingContext(const layout::Box &box) noexcept
   {
-    // A flex or grid item's z-index applies though it isn't positioned.
+    // A flex or grid item's z-index applies though it isn't positioned, and what's animated is given one if
+    // that makes it a stacking context, whatever its style is on the way.
+    // @see https://drafts.csswg.org/web-animations-1/#side-effects-section
     return box.IsDocumentBox() || IsInTopLayer(box)
-           || ((box.IsPositioned() || box.IsFlexItem() || box.IsGridItem())
-               && !box.Style().UsedZIndex().IsAuto())
+           || ((box.IsPositioned() || !box.IsInlineBox()) && !box.Style().UsedZIndex().IsAuto())
            || EstablishesStackingContextByStyle(box);
   }
 

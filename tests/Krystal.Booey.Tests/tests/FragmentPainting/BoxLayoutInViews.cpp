@@ -585,6 +585,77 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: a box that's animated keeps its layer, and only that changes", "[UI][GPU]")
+  {
+    const auto [name, keyframes] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"fading", u8"from { opacity: 1 } to { opacity: 0 }"},
+      {"turning", u8"from { transform: none } to { transform: rotate(90deg) }"},
+      {"moving over", u8"from { translate: 0 } to { translate: 90px 40px }"},
+      {"growing", u8"from { scale: 1 } to { scale: 2 }"},
+      {"filtered", u8"from { filter: grayscale(0) } to { filter: grayscale(1) }"},
+    }));
+    // Finding what's changed takes it from what's painted.
+    const auto countsAreas = GENERATE(false, true);
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } @keyframes run { " + keyframes
+      + u8" } #box { width: 80px; height: 50px; background: teal; animation: run 1s linear infinite } #after "
+        u8"{ "
+        u8"position: relative; left: 60px; width: 120px; height: 60px; background: rgb(255 165 0 / .7) "
+        u8"}</style><p>before</p><div id=box>"
+      + utf8_string(name == "growing" ? u8"" : u8"in it") + u8"</div><div id=after>after</div>");
+    WaitForLoad(view);
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    const auto update = [&]
+    {
+      time += 48ms;
+      (void)view.Update(time);
+    };
+    for (auto frame = 0; frame < 4; ++frame)
+    {
+      update();
+      (void)fixture.Painted(view);
+    }
+    auto *frameView = view.Document().View();
+    const auto layers = [&]
+    {
+      List<const web::GraphicsLayer *> found;
+      for (const auto &child : frameView->UpdateFragmentLayers()->Children())
+      {
+        found.push_back(&*child);
+      }
+      return found;
+    };
+    const auto before = layers();
+    CHECK(before.size() > 1u);
+    for (auto frame = 0; frame < 24; ++frame)
+    {
+      INFO("frame " << frame);
+      update();
+      if (countsAreas)
+      {
+        const auto area = frameView->TakeChangedArea();
+        CHECK(!area.IsAll());
+        CHECK(area.Region().IsEmpty());
+        continue;
+      }
+      const auto kept = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fixture.PaintedWithoutLayers(view), 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      // A layer's edges are soft where it's stretched, and text is where it was painted, between pixels.
+      const auto differsBy = name == "growing"                            ? 700u
+                             : name == "turning" || name == "moving over" ? 210u
+                                                                          : 0u;
+      CHECK(comparison.PixelsOver <= differsBy);
+      CHECK(layers() == before);
+    }
+  }
+
   TEST_CASE("View: boxes without a node keep their layers", "[UI][GPU]")
   {
     View view({300, 200});

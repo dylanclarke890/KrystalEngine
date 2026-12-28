@@ -3201,6 +3201,7 @@ namespace krys::web::layout
         return !css::ToFilterFunctions(style.Filter(), style);
       };
       if ((before.Filter() != after.Filter() && (hasFilterElement(before) || hasFilterElement(after)))
+          || before.UsedZIndex().IsAuto() != after.UsedZIndex().IsAuto()
           || before.ClipPath() != after.ClipPath() || before.MaskLayers() != after.MaskLayers()
           || box.IsContainingBlockForFixedPosition() != restyled.IsContainingBlockForFixedPosition()
           || box.IsContainingBlockForOutOfFlowPosition() != restyled.IsContainingBlockForOutOfFlowPosition())
