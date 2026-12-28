@@ -85,6 +85,16 @@ namespace krys::web::layout
     }
   }
 
+  bool BoxLayout::MayShrink(const FlexLineLayout &line, LayoutUnit mainSize, LayoutUnit gap) noexcept
+  {
+    auto size = gap * static_cast<int32>(line.Items.size() - 1);
+    for (const auto &item : line.Items)
+    {
+      size += item.HypotheticalSize + item.MainBorderAndPadding + item.MainMargins();
+    }
+    return size > mainSize;
+  }
+
   void BoxLayout::ResolveFlexibleLengths(FlexLineLayout &line, LayoutUnit mainSize, LayoutUnit gap) noexcept
   {
     auto gaps = gap * static_cast<int32>(line.Items.size() - 1);
@@ -660,6 +670,16 @@ namespace krys::web::layout
         // caps its minimum, as the render tree has it.
         // An orthogonal item's main axis in a column is its own inline axis, so its minimum content
         // width there.
+        const auto specifiedMain = innerFromStyle(mainSizeStyle);
+        if (!isColumn && !ratio && !replaced && !BlockLayoutIsOrthogonal(*child)
+            && itemStyle.Display() != css::computed::Display::Table && specifiedMain
+            && item.BaseSize >= *specifiedMain)
+        {
+          item.UnmeasuredMinSize = item.MaxSize ? std::min(*specifiedMain, *item.MaxSize) : *specifiedMain;
+          item.HypotheticalSize = item.ConstrainedSize(item.BaseSize);
+          items.push_back(krys::move(item));
+          continue;
+        }
         auto content =
           isReplacedRatio && explicitCross ? throughRatio(*explicitCross)
           : isColumn && BlockLayoutIsOrthogonal(*child)
@@ -677,7 +697,7 @@ namespace krys::web::layout
         {
           content = std::min(content, *item.MaxSize);
         }
-        if (auto specified = innerFromStyle(mainSizeStyle))
+        if (const auto &specified = specifiedMain)
         {
           content = std::min(content, item.MaxSize ? std::min(*specified, *item.MaxSize) : *specified);
         }
@@ -853,6 +873,22 @@ namespace krys::web::layout
           hypothetical += item.HypotheticalSize + item.MainBorderAndPadding + item.MainMargins();
         }
         mainSize = definiteHeight ? *definiteHeight : BlockLayoutClamp(hypothetical, minHeight, maxHeight);
+      }
+      if (MayShrink(line, mainSize, itemGap))
+      {
+        for (auto &item : line.Items)
+        {
+          if (!item.UnmeasuredMinSize)
+          {
+            continue;
+          }
+          const auto &child = *item.Box;
+          const auto minimum =
+            WithKnownHeights(child, {null, StretchedFlexItemHeight(container, child, item.Edges, rowHeight)},
+                             [&] { return ContentIntrinsicWidths(child).Minimum; });
+          item.MinSize = std::min(minimum + item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right,
+                                  *item.UnmeasuredMinSize);
+        }
       }
       ResolveFlexibleLengths(line, mainSize, itemGap);
 

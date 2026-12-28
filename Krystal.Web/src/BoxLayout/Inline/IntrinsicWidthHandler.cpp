@@ -182,8 +182,56 @@ namespace krys::web::layout
     initializeRangeAndTextOnlyBuilderEligibility();
   }
 
+  Maybe<InlineLayoutUnit> IntrinsicWidthHandler::WidestWord() const noexcept
+  {
+    if (_firstLineItems || !_mayUseSimplifiedTextOnlyInlineLayoutInRange || _inlineItemRange.IsEmpty())
+    {
+      return null;
+    }
+    const auto items =
+      Span(GetInlineItemList())
+        .subspan(_inlineItemRange.StartIndex(), _inlineItemRange.EndIndex() - _inlineItemRange.StartIndex());
+    // Words may go on from one box into another.
+    const auto &box = items.front().LayoutBox();
+    const auto &style = box.Style();
+    if (&style != &box.FirstLineStyle() || !TextUtil::IsWrappingAllowed(style)
+        || TextUtil::ShouldPreserveSpacesAndTabs(box)
+        || (style.WordBreak() != css::computed::WordBreak::Normal
+            && style.WordBreak() != css::computed::WordBreak::KeepAll)
+        || style.LineBreak() == css::computed::LineBreak::Anywhere
+        || style.OverflowWrap() == css::computed::OverflowWrap::Anywhere)
+    {
+      return null;
+    }
+    auto widest = InlineLayoutUnit {};
+    for (const auto &item : items)
+    {
+      const auto *text = DynamicDowncast<InlineTextItem>(item);
+      if (!text || &text->LayoutBox() != &box || text->HasTrailingSoftHyphen())
+      {
+        return null;
+      }
+      if (text->IsWhitespace())
+      {
+        continue;
+      }
+      const auto width = text->Width();
+      if (!width)
+      {
+        return null;
+      }
+      widest = std::max(widest, *width);
+    }
+    return widest;
+  }
+
   InlineLayoutUnit IntrinsicWidthHandler::MinimumContentSize() noexcept
   {
+    if (const auto widest = WidestWord())
+    {
+      return *widest;
+    }
+
     auto minimumContentSize = InlineLayoutUnit {};
 
     if (!_firstLineItems

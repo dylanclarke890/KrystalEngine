@@ -1092,6 +1092,10 @@ namespace krys::web::layout
       LayoutUnit MinSize;
       Maybe<LayoutUnit> MaxSize;
       LayoutUnit FlexedSize;
+
+      /// @brief The most that its MinSize can be, if its content is only to be measured for that if it
+      /// shrinks: it's as large as that without.
+      Maybe<LayoutUnit> UnmeasuredMinSize;
       bool Frozen {false};
       /// @brief Whether its flex basis is definite: a length, or its main size's.
       bool DefiniteBasis {false};
@@ -1266,6 +1270,10 @@ namespace krys::web::layout
     /// flex factors the rest share.
     static void FreezeFlexItems(const List<FlexItemLayout *> &items, LayoutUnit &freeSpace, double &totalGrow,
                                 double &totalShrink, double &totalWeightedShrink) noexcept;
+
+    /// @brief Whether the items of @p line, with @p gap between them, are larger than @p mainSize together.
+    KRYS_NODISCARD static bool MayShrink(const FlexLineLayout &line, LayoutUnit mainSize,
+                                         LayoutUnit gap) noexcept;
 
     /// @brief Resolves the flexible lengths of @p line's items in a main size @p mainSize with @p gap
     /// between the items, as the render tree does: the inflexible ones are frozen at their hypothetical

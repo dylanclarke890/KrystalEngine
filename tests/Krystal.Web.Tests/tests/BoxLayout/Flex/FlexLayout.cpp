@@ -30,6 +30,12 @@ namespace krys::web::layout::tests
       u8R"html(<section style="align-items: center; height: 50px"><div id=e style="height: 20px"></div><div id=f style="align-self: flex-end">x</div><div id=g style="align-self: flex-start; margin: 3px">x</div><div id=h style="margin-top: auto">x</div><div id=i style="margin: auto 0">x</div></section>)html"
       u8R"html(<section style="height: 40px"><div id=j><p id=k style="height: 50%; margin: 0"></p></div><div id=l style="height: 50%"></div><div id=m style="order: -1; height: 5px; position: relative; top: 3px"></div></section>)html"
       u8R"html(<section>xxx <div id=n>x</div> xx xx <span id=o>yy</span><div id=p style="position: absolute; top: 0">x</div></section>)html"));
+    // Items are as small as their content at least, however wide they're to be.
+    CheckBlockLayoutMatchesRenderTree(AhemDocument(
+      u8"section { display: flex; margin-bottom: 10px }",
+      u8R"html(<section style="width: 100px"><div id=m1 style="width: 90px">xxxxxxx xx</div><div id=m2 style="width: 90px; flex-shrink: 3">xx xxxx</div><div id=m3 style="width: 90px; max-width: 40px">xxxxxx</div></section>)html"
+      u8R"html(<section style="width: 60px; flex-wrap: wrap"><div id=m4 style="width: 30px">xxxxxxxxx</div><div id=m5 style="width: 90px">xxxxxxxxxx x</div><div id=m6 style="width: 90px">x</div></section>)html"
+      u8R"html(<section style="width: 60px"><div id=m7 style="flex: 0 1 80px; width: 40px">xxxxxxxx</div><div id=m8 style="width: 80px; overflow: hidden">xxxxxxxx</div><div id=m9 style="width: 50px; padding: 0 3px; box-sizing: border-box">xxxxx</div></section>)html"));
     // Wrapping lines, placed by `align-content` (stretched by default) and gaps, or from the bottom up.
     CheckBlockLayoutMatchesRenderTree(AhemDocument(
       u8"section { display: flex; flex-wrap: wrap; width: 100px; margin-bottom: 10px } div { width: 40px; "

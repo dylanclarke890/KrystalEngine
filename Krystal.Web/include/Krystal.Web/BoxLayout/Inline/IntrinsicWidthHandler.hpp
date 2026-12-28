@@ -79,6 +79,10 @@ namespace krys::web::layout
       MayCacheLayoutResult mayCacheLayoutResult = MayCacheLayoutResult::No,
       AbstractLineBuilder *firstLineTextBuilder = nullptr) noexcept;
 
+    /// @brief How wide the widest word is, if the content is only text that breaks between words and nowhere
+    /// else, in which case that's the least it can be.
+    KRYS_NODISCARD Maybe<InlineLayoutUnit> WidestWord() const noexcept;
+
     KRYS_NODISCARD InlineLayoutUnit SimplifiedMinimumWidth(const ElementBox &root) const noexcept;
 
     KRYS_NODISCARD InlineLayoutUnit
