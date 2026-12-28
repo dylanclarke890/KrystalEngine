@@ -545,6 +545,95 @@ namespace krys::boo::tests
     CHECK(comparison.PixelsOver == 0u);
   }
 
+  TEST_CASE("View: boxes that are blended leave the page its layers", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto [name, page] = GENERATE(values<std::pair<std::string, utf8_string>>({
+      {"apart",
+       u8R"html(<i class=w style="left: 200px; top: 20px"></i><b style="left: 20px; top: 30px"></b>)html"},
+      {"over",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 40px"></b>)html"},
+      {"over-another",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 40px"></b><b style="left: 70px; top: 60px; mix-blend-mode: difference"></b>)html"},
+      {"under",
+       u8R"html(<b style="left: 50px; top: 40px"></b><i class=w style="left: 20px; top: 20px"></i>)html"},
+      {"between",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 40px"></b><i class=w style="left: 80px; top: 60px; background: teal"></i>)html"},
+      {"clipped",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><div style="position: relative; width: 80px; height: 60px; overflow: hidden; border-radius: 20px"><b style="left: 30px; top: 20px"></b></div>)html"},
+      {"faint",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 40px; opacity: .5"></b>)html"},
+      {"turned",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b style="left: 50px; top: 40px; rotate: 90deg"></b>)html"},
+      {"isolated",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><div style="isolation: isolate; position: absolute; left: 40px; top: 30px; background: teal; width: 50px; height: 50px"><b style="left: 20px; top: 20px"></b></div>)html"},
+      {"in-its-own",
+       u8R"html(<i class=w style="left: 20px; top: 20px; z-index: 0"><i class=w style="left: 10px; top: 10px; background: teal"></i><b style="left: 20px; top: 20px"></b></i>)html"},
+      {"inline",
+       u8R"html(<i class=w style="left: 20px; top: 0"></i><p>text <span style="position: relative; background: gold; mix-blend-mode: multiply">blended text</span></p>)html"},
+      {"in-a-transform",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><div style="transform: translate(5px, 5px)"><i class=w style="left: 40px; top: 40px; background: teal"></i><b style="left: 50px; top: 40px"></b></div>)html"},
+      {"layered-itself",
+       u8R"html(<i class=w style="left: 20px; top: 20px"></i><b class=w style="left: 50px; top: 40px"></b>)html"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    const auto compare = [&](const std::string &step, const GoldenImage &one, const GoldenImage &other)
+    {
+      const auto comparison = CompareImages(one, other, 2u);
+      INFO(step << ": " << comparison.PixelsOver << " pixels differ, by up to "
+                << comparison.LargestDifference);
+      if (comparison.PixelsOver)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("own-layers.blended-" + name + "." + step + ".png"), one);
+        (void)SavePng(GoldenOutputDirectory() / ("own-layers.blended-" + name + "." + step + ".whole.png"),
+                      other);
+      }
+      // A rounded clip's edges are cut once by a layer.
+      CHECK(comparison.PixelsOver <= (name == "clipped" ? 40u : 0u));
+    };
+    for (const auto *height : {u8"100px", u8"900px"})
+    {
+      const auto load = [&](const char8_t *willChange)
+      {
+        view.LoadHTML(
+          u8R"html(<!DOCTYPE html><style>html { background: linear-gradient(90deg, gold, white) } body { margin: 0; font: 16px/20px "Liberation Sans" } p { margin: 0 } i, b { position: absolute; width: 60px; height: 50px } i { background: tomato } b { background: skyblue; mix-blend-mode: multiply } .w { will-change: )html"
+          + utf8_string(willChange) + u8" }</style><div id=tall style='height: " + height + u8"'>" + page
+          + u8"</div>");
+        WaitForLoad(view);
+        view.UpdateRendering();
+        return fixture.Painted(view);
+      };
+      const auto whole = load(u8"auto");
+      const auto split = load(u8"transform");
+      const auto step = std::string(reinterpret_cast<const char *>(height));
+      compare(step, split, whole);
+      compare(step + "-painted", split, fixture.PaintedWithoutLayers(view));
+      // Moved over and off what has a layer.
+      for (const auto *style : {u8"margin-left: 90px", u8"margin-top: 40px", u8""})
+      {
+        for (const auto *selector : {u8"b", u8"span"})
+        {
+          auto found = view.Document().QuerySelector(selector);
+          if (auto blended = found.HasException() ? nullptr : found.ReleaseValue())
+          {
+            const auto was = blended->GetAttribute(u8"style").value_or(web::DOMString {});
+            (void)blended->SetAttribute(u8"style", was + u8";" + style);
+            view.UpdateRendering();
+            const auto moved = fixture.Painted(view);
+            compare(step + "-moved", moved, fixture.PaintedWithoutLayers(view));
+            (void)blended->SetAttribute(u8"style", was);
+          }
+        }
+      }
+    }
+  }
+
   TEST_CASE("View: what changes on a page with layers of its boxes' own is painted again", "[UI][GPU]")
   {
     // What changes is taken by painting, so it's counted without.
@@ -2149,6 +2238,24 @@ namespace krys::boo::tests
       check("scrolled further");
       document.View()->SetScrollPosition({0, 0});
       check("scrolled back up");
+      // Both in a frame, in either order, with what's asked for in between.
+      style(u8"lc", u8"color: green; height: 60px");
+      document.View()->SetScrollPosition({0, 30});
+      check("a colour, then scrolled");
+      document.View()->SetScrollPosition({0, 70});
+      style(u8"lc", u8"color: red; height: 90px");
+      check("scrolled, then a height");
+      style(u8"lc", u8"color: blue; height: 90px; background: gold");
+      (void)document.GetElementById(u8"lc")->GetBoundingClientRect();
+      document.View()->SetScrollPosition({0, 20});
+      (void)document.GetElementById(u8"lc")->GetBoundingClientRect();
+      style(u8"lc", u8"color: blue; height: 20px; background: teal");
+      (void)document.GetElementById(u8"lc")->GetBoundingClientRect();
+      document.View()->SetScrollPosition({0, 50});
+      style(u8"ld", u8"background: pink");
+      check("changed and scrolled twice");
+      document.View()->SetScrollPosition({0, 0});
+      check("scrolled back up again");
       style(u8"lz", u8"height: 90px; background: silver");
       check("a height further down");
       document.View()->SetScrollPosition({0, 1'040});

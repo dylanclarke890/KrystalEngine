@@ -347,7 +347,15 @@ namespace krys::boo
     {
       return;
     }
-    _needsDisplayRect.Unite(rect);
+    constexpr size_t MostRects = 16;
+    if (_needsDisplayRects.size() < MostRects)
+    {
+      _needsDisplayRects.push_back(rect);
+    }
+    else
+    {
+      _needsDisplayRects.back().Unite(rect);
+    }
     AddRepaintRect(rect);
     RequestFlush();
   }
@@ -634,7 +642,7 @@ namespace krys::boo
     {
       UpdateDebugIndicators();
     }
-    if (IsShowingRepaintCounter() && _backingStore && (_needsDisplay || !_needsDisplayRect.IsEmpty()))
+    if (IsShowingRepaintCounter() && _backingStore && (_needsDisplay || !_needsDisplayRects.empty()))
     {
       IncrementRepaintCount();
     }
@@ -718,15 +726,14 @@ namespace krys::boo
     isFiltered = isFiltered || !CurrentFilters().empty();
     if (_backingStore)
     {
-      RectF dirty(PointF(), Size());
-      if (!_needsDisplay)
+      if (_needsDisplay)
       {
-        dirty.Intersect(_needsDisplayRect);
+        _needsDisplayRects = {RectF(PointF(), Size())};
       }
-      _backingStore->Update(textureMapper, *this, Size(), PageScaleFactor() * DeviceScaleFactor(), dirty,
-                            _visibleRect, isFiltered);
+      _backingStore->Update(textureMapper, *this, Size(), PageScaleFactor() * DeviceScaleFactor(),
+                            _needsDisplayRects, _visibleRect, isFiltered);
       _needsDisplay = false;
-      _needsDisplayRect = {};
+      _needsDisplayRects.clear();
     }
 
     if (auto *mask = MaskLayer())

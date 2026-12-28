@@ -113,6 +113,8 @@ namespace krys::web
       bool SkipsPage {false};
       /// @brief Whether what stays in the view is painted in what doesn't.
       bool PaintsWhatStays {false};
+      /// @brief Whether anything is blended that pieces can't.
+      bool BlendsAcross {false};
     };
 
     FrameView &_view;
@@ -130,6 +132,8 @@ namespace krys::web
     bool _paintsBackdrops {false};
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
+    /// @brief Whether something in the page is blended that layers in it can't, so that it has none.
+    bool _keepsBlendedWhole {false};
     /// @brief Where in the view a layer scrolls the page, if one does.
     Maybe<RectF> _pageInView;
 

@@ -274,6 +274,8 @@ namespace krys::web::painting
         box, bounds,
         {.ToContainer = transform,
          .Opacity = static_cast<float>(style.Opacity().Value.Value),
+         .Blend = css::ConvertToPlatform(style.MixBlendMode()),
+         .IsolatesBlending = IsolatesBlending(box, outerScope),
          .Preserves3D = css::used::Preserves3D(style),
          .HidesBackface = style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden,
          .Filters = krys::move(*layerFilters),
@@ -330,9 +332,26 @@ namespace krys::web::painting
       const auto canHaveEffects =
         pieces && layerFilters && backdropFilters && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
         && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box));
-      const auto isOwnPiece =
-        pieces && !positioned.InlineBox
-        && (IsOwnFragmentPiece(box) || (canHaveEffects && AffectsOwnPieces(positioned, scope)));
+      const auto pieceBounds = [&]
+      {
+        auto bounds = PositionedFragmentBounds(positioned, scope, deviceScaleFactor);
+        // Controls, selections and highlights may be drawn past them.
+        constexpr auto Reach = 16_lu;
+        bounds.Inflate(Reach + scope.HighlightReach);
+        return bounds;
+      };
+      const auto isBlended = style.MixBlendMode() != css::computed::MixBlendMode::Normal;
+      const auto isBlendedOverOwn =
+        isBlended && pieces && pieces->HasOwn() && pieces->IsOverOwn(pieceBounds());
+      const auto isOwnPiece = pieces && !positioned.InlineBox
+                              && (IsOwnFragmentPiece(box) || (canHaveEffects && isBlendedOverOwn)
+                                  || (canHaveEffects && AffectsOwnPieces(positioned, scope)));
+      // Its layer can't blend it, or it can't have one.
+      if (isBlended && scope.BlendsAcross && (!canHaveEffects || positioned.InlineBox)
+          && (isOwnPiece || isBlendedOverOwn))
+      {
+        *scope.BlendsAcross = true;
+      }
       if (scope.Page && IsInTopLayer(box) && !IsFixedToViewport(box))
       {
         // It's on the page, but not in its layer, so that doesn't scroll it.
@@ -368,6 +387,7 @@ namespace krys::web::painting
                                                         -static_cast<double>(scrolledBy.Height()));
         auto &own = pieces->EnterPage(box, scope.View,
                                       {.ToContainer = TransformationMatrix(toView),
+                                       .IsolatesBlending = IsolatesBlending(box, scope),
                                        .Contents = RectF(EnclosingRectI(canvas)),
                                        .Clips = krys::move(clips)});
         scope.View = canvas;
@@ -433,10 +453,7 @@ namespace krys::web::painting
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))
       {
-        auto bounds = PositionedFragmentBounds(positioned, scope, deviceScaleFactor);
-        // Controls, selections and highlights may be drawn past them.
-        constexpr auto Reach = 16_lu;
-        bounds.Inflate(Reach + scope.HighlightReach);
+        const auto bounds = pieceBounds();
         if (isOwnPiece && canHaveEffects)
         {
           PaintOwnFragment(context, positioned, scope, deviceScaleFactor);
@@ -529,7 +546,9 @@ namespace krys::web::painting
           case layout::FilterEffect::Hides:   return;
         }
       }
-      auto blendMode = style.MixBlendMode();
+      // Its layer blends it, and what's in it is blended in that.
+      auto blendMode = isInOwnLayer ? css::computed::MixBlendMode::Normal : style.MixBlendMode();
+      const auto isolates = IsolatesBlending(box, scope) && (!isInOwnLayer || scope.KeepsBlendedWhole);
       auto masks = IsFragmentMasked(style, FragmentEffects(box, scope), clipReference.BorderBox);
       const auto cutToClipPath = [&](GraphicsContext &cut, const layout::SVGFragment &clipPath)
       {
@@ -565,8 +584,8 @@ namespace krys::web::painting
                                ? nullptr
                                : ApplyFragmentClipPath(context, box, clipReference, scope, deviceScaleFactor);
       const auto fades = !isInOwnLayer && !style.Opacity().IsOpaque();
-      auto groups = fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath
-                    || IsolatesBlending(box, scope);
+      auto groups =
+        fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath || isolates;
       // Its layer does those to what's in it, if it has one.
       const auto isClippedAsLayer = !isRoot && !isInOwnLayer && !positioned.Clips.empty();
       const auto isClippedOrTransformedOtherwise =

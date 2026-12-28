@@ -63,6 +63,12 @@ namespace krys::web::painting
 
     float Opacity {1};
 
+    /// @brief How it's blended into what's under it in the nearest that isolates that.
+    BlendMode Blend {BlendMode::Normal};
+
+    /// @brief Whether it's what the blended pieces in it are blended in, if there are any.
+    bool IsolatesBlending {false};
+
     /// @brief Whether what's in it with a layer is in its 3D space, rather than flattened into it.
     bool Preserves3D {false};
 
@@ -193,6 +199,8 @@ namespace krys::web::painting
     bool _isAfterOwn {false};
     bool _paintsBackdrops {false};
     bool _paintsWhatStays {false};
+    bool _blendsAcross {false};
+    bool _keepsBlendedWhole {false};
 
   public:
     FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
@@ -231,6 +239,24 @@ namespace krys::web::painting
       return _paintsWhatStays;
     }
 
+    /// @brief Whether anything is blended that isn't in the same piece as all that's under it, nor has a
+    /// layer that can blend it.
+    KRYS_NODISCARD bool &BlendsAcross() noexcept
+    {
+      return _blendsAcross;
+    }
+
+    /// @brief Has what isolates blending painted whole, with no pieces in it.
+    void KeepBlendedWhole() noexcept
+    {
+      _keepsBlendedWhole = true;
+    }
+
+    KRYS_NODISCARD bool KeepsBlendedWhole() const noexcept
+    {
+      return _keepsBlendedWhole;
+    }
+
     /// @brief Has the box that EnterOwn was last given stay where it is in the view: it may be anywhere on
     /// the page, so all that's painted after it is over it.
     void StayInView() noexcept
@@ -258,6 +284,10 @@ namespace krys::web::painting
     {
       return _pieces.size() > 1;
     }
+
+    /// @brief Whether what's painted next, in @p bounds, may be over a box's own, so that not all that's
+    /// under it is painted into the same piece.
+    KRYS_NODISCARD bool IsOverOwn(const LayoutRect &bounds) const noexcept;
 
     /// @brief What's painted next is @p box, in @p bounds, until LeaveOwn.
     void EnterOwn(const layout::Box &box, const LayoutRect &bounds) noexcept;
@@ -352,5 +382,8 @@ namespace krys::web::painting
     void Flush() noexcept;
 
     KRYS_NODISCARD RectF ToRecorder(const LayoutRect &rect) const noexcept;
+
+    /// @brief Which piece what's painted next in @p rect goes in, or how many there are if it's a new one.
+    KRYS_NODISCARD size_t PieceUnder(const Maybe<RectF> &rect) const noexcept;
   };
 }

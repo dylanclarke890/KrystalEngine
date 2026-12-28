@@ -132,6 +132,11 @@ namespace krys::web::painting
     Maybe<LayoutSize> PageScroll;
     bool *PaintsWhatStays {nullptr};
 
+    /// @brief Set if something is blended that pieces can't, and whether what isolates blending is painted
+    /// whole for that.
+    bool *BlendsAcross {nullptr};
+    bool KeepsBlendedWhole {false};
+
     /// @brief How far the innermost layer around it that scrolls does, if there's one.
     Maybe<LayoutSize> LayerScroll;
 

@@ -354,12 +354,47 @@ namespace krys::web
            && !ScrollbarTheme::Theme().UsesOverlayScrollbars();
   }
 
-  bool FrameFragments::HasScrolled(const FrameView &view) const noexcept
+  bool FrameFragments::TakesAreas(const FrameView &view, ChangedArea &changedArea) noexcept
   {
-    return _shownState
-           && (_shownState->ViewScroll != view.GetScrollPosition()
-               || (_shownState->ScrollStates.size() > 1
-                   && _shownState->ScrollStates != ScrollStatesIn(view)));
+    if (!_shownState || changedArea.IsAll())
+    {
+      return !changedArea.IsAll();
+    }
+    // What's been scrolled in it is in other places than what was added before it was.
+    const auto *page = &_tree.Root();
+    const auto states = ScrollStatesIn(view);
+    const auto isKeptIn = [&](const auto &others)
+    {
+      return [&, page](const auto &scrolled)
+      {
+        const auto other = others.find(scrolled.first);
+        return scrolled.first == page || (other != others.end() && other->second == scrolled.second);
+      };
+    };
+    if (!std::ranges::all_of(states, isKeptIn(_shownState->ScrollStates))
+        || !std::ranges::all_of(_shownState->ScrollStates, isKeptIn(states)))
+    {
+      changedArea.AddAll();
+      return false;
+    }
+    return MoveAreas(view, changedArea);
+  }
+
+  bool FrameFragments::MoveAreas(const FrameView &view, ChangedArea &changedArea) noexcept
+  {
+    const auto scroll = view.GetScrollPosition();
+    if (scroll == _areaScroll)
+    {
+      return true;
+    }
+    if (!ScrollsTogether(view))
+    {
+      changedArea.AddAll();
+      return false;
+    }
+    changedArea.AddMoved(_areaScroll - scroll);
+    _areaScroll = scroll;
+    return true;
   }
 
   void FrameFragments::AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept
@@ -374,6 +409,11 @@ namespace krys::web
                              .Selection = document.Selection().PaintedRange(),
                              .IsSelectionActive = document.Selection().IsFocusedAndActive(),
                              .ViewScroll = view.GetScrollPosition()};
+    if (_shownState)
+    {
+      (void)MoveAreas(view, changedArea);
+    }
+    _areaScroll = state.ViewScroll;
     for (const auto &[caret, colour] : PlacedCaretsIn(view))
     {
       auto area = EnclosingRectI(PlacementIn(view).ToView(*caret.Placed, caret.Rect).BoundingBox());
@@ -508,7 +548,7 @@ namespace krys::web
     }
     const auto addElements = [&]
     {
-      if (!view || HasScrolled(*view))
+      if (!view || !TakesAreas(*view, changedArea))
       {
         changedArea.AddAll();
       }
@@ -686,7 +726,7 @@ namespace krys::web
     const auto *view = document.View();
     const auto addAreas = [&]
     {
-      if (!view || HasScrolled(*view) || layout::IsUsedOutsideSVGs(_root, _tree, svgs))
+      if (!view || !TakesAreas(*view, changedArea) || layout::IsUsedOutsideSVGs(_root, _tree, svgs))
       {
         changedArea.AddAll();
       }
@@ -761,7 +801,7 @@ namespace krys::web
       _scrollers = null;
       _scrolledBoxes = null;
       const auto *view = document.View();
-      if (!view || !area || HasScrolled(*view))
+      if (!view || !area || !TakesAreas(*view, changedArea))
       {
         changedArea.AddAll();
         return true;

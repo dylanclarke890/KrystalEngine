@@ -98,6 +98,10 @@ namespace krys::web
       }
     }
 
+    /// @brief Adds where what's been added is now if it was on the page, which has since been scrolled so
+    /// that what's on it has moved @p by.
+    void AddMoved(const SizeI &by) noexcept;
+
     /// @brief Adds @p rect, where one of the view's own scrollbars is, which is beside the page.
     void AddScrollbar(const RectI &rect) noexcept
     {

@@ -45,7 +45,8 @@ namespace krys::boo
     /// @brief Whether it's asked its client for a flush that hasn't happened yet.
     bool _flushRequested {false};
     bool _needsDisplay {false};
-    RectF _needsDisplayRect;
+    /// @brief What of it needs painting, if not all of it: a few apart, so that what's between isn't.
+    List<RectF> _needsDisplayRects;
 
     LayerAnimations _animations;
     /// @brief Its animations of `backdrop-filter`, which filter its backdrop.

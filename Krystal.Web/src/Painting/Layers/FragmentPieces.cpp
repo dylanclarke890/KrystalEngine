@@ -52,6 +52,22 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Whether any of @p pieces, or of those in them that aren't isolated, is blended by its layer.
+    KRYS_NODISCARD bool HoldsBlended(Span<const FragmentPiece> pieces) noexcept
+    {
+      return std::ranges::any_of(
+        pieces,
+        [](const FragmentPiece &piece)
+        {
+          return piece.Effects
+                 && (piece.Effects->Blend != BlendMode::Normal
+                     || (!piece.Effects->IsolatesBlending && HoldsBlended(piece.Children)));
+        });
+    }
+  }
+
   bool IsTransformAnimated(const layout::Box &box) noexcept
   {
     using enum css::PropertyId;
@@ -290,6 +306,7 @@ namespace krys::web::painting
       piece.Contents = krys::move(inIt.front().Contents);
       piece.Effects->Mask = krys::move(_ownPieces->_mask);
       std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
+      piece.Effects->IsolatesBlending = piece.Effects->IsolatesBlending && HoldsBlended(piece.Children);
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
       std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
       if (std::ranges::any_of(piece.Children,
@@ -317,14 +334,8 @@ namespace krys::web::painting
     _mask = recorder.TakeDisplayList();
   }
 
-  void FragmentPieceRecorder::EnterShared(const Maybe<LayoutRect> &bounds, const layout::Box *box) noexcept
+  size_t FragmentPieceRecorder::PieceUnder(const Maybe<RectF> &rect) const noexcept
   {
-    if (!_isAfterOwn)
-    {
-      Flush();
-    }
-    _isAfterOwn = false;
-    const auto rect = bounds ? Maybe<RectF>(ToRecorder(*bounds)) : null;
     // Over the last that it overlaps, and in that if it's not a box's own.
     auto index = _pieces.size() - 1;
     while (index && rect && _pieces[index].Bounds && !_pieces[index].Bounds->Intersects(*rect))
@@ -335,6 +346,23 @@ namespace krys::web::painting
     {
       ++index;
     }
+    return index;
+  }
+
+  bool FragmentPieceRecorder::IsOverOwn(const LayoutRect &bounds) const noexcept
+  {
+    return PieceUnder(ToRecorder(bounds)) > 0;
+  }
+
+  void FragmentPieceRecorder::EnterShared(const Maybe<LayoutRect> &bounds, const layout::Box *box) noexcept
+  {
+    if (!_isAfterOwn)
+    {
+      Flush();
+    }
+    _isAfterOwn = false;
+    const auto rect = bounds ? Maybe<RectF>(ToRecorder(*bounds)) : null;
+    const auto index = PieceUnder(rect);
     if (index == _pieces.size())
     {
       _pieces.push_back({.Box = nullptr, .Bounds = rect, .Contents = {}});

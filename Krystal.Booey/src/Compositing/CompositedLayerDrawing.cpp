@@ -83,7 +83,8 @@ namespace krys::boo
   bool CompositedLayer::DrawsAsGroup() const noexcept
   {
     // A layer that preserves 3D passes its opacity on to its descendants instead (they draw flattened).
-    return (CurrentOpacity() < 1 && !Preserves3D()) || !CurrentFilters().empty() || MaskLayer();
+    return (CurrentOpacity() < 1 && !Preserves3D()) || !CurrentFilters().empty() || MaskLayer()
+           || GetBlendMode() != BlendMode::Normal || IsolatesBlending();
   }
 
   CompositedLayer &CompositedLayer::BackdropRoot() noexcept
@@ -132,9 +133,10 @@ namespace krys::boo
     if (mask)
     {
       mapper.BeginClip(_placement.Layer, RoundedRect(RectF(PointF(), Size())));
-      mapper.BeginGroup(state.Opacity, BlendMode::Normal, {});
+      mapper.BeginGroup(state.Opacity, GetBlendMode(), {});
     }
-    mapper.BeginGroup(mask ? 1.f : state.Opacity, BlendMode::Normal, CurrentFilters());
+    mapper.BeginGroup(mask ? 1.f : state.Opacity, mask ? BlendMode::Normal : GetBlendMode(),
+                      CurrentFilters());
     {
       SetForScope opacity(state.Opacity, 1.f);
       DrawSelfAndChildren(state);

@@ -239,6 +239,8 @@ namespace krys::web::painting
       }
       pageScope.PaintsWhatStays = pieces ? &pieces->PaintsWhatStays() : nullptr;
       pageScope.PaintsBackdrops = pieces ? &pieces->PaintsBackdrops() : nullptr;
+      pageScope.BlendsAcross = pieces ? &pieces->BlendsAcross() : nullptr;
+      pageScope.KeepsBlendedWhole = pieces && pieces->KeepsBlendedWhole();
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);
       if (pieces && pieces->HasOwn()
           && (root.HasVerticalScrollbar || root.HasHorizontalScrollbar

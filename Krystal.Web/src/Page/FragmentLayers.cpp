@@ -145,6 +145,10 @@ namespace krys::web
     {
       pieces.SkipPage();
     }
+    if (_keepsBlendedWhole)
+    {
+      pieces.KeepBlendedWhole();
+    }
     _view.PaintFragments(recorder, scale, &pieces);
     auto taken = pieces.Take();
     _recording = Recording {rect,
@@ -153,7 +157,8 @@ namespace krys::web
                             pieces.TakePlaced(),
                             pieces.PaintsBackdrops(),
                             skipsPage,
-                            pieces.PaintsWhatStays()};
+                            pieces.PaintsWhatStays(),
+                            pieces.BlendsAcross()};
   }
 
   void FragmentLayers::MovePage() noexcept
@@ -589,6 +594,8 @@ namespace krys::web
       backdropRect.Move(SizeF(-static_cast<float>(rect.X()), -static_cast<float>(rect.Y())));
       layer.Layer->SetBackdropFiltersRect(backdropRect);
       layer.Layer->SetIsBackdropRoot(effects && effects->IsBackdropRoot);
+      layer.Layer->SetBlendMode(effects ? effects->Blend : BlendMode::Normal);
+      layer.Layer->SetIsolatesBlending(effects && effects->IsolatesBlending);
       layer.Layer->SetBackfaceVisibility(!effects || !effects->HidesBackface);
       layer.Layer->SetAnchorPoint(anchor);
       layer.Layer->SetPosition(position);
@@ -696,7 +703,17 @@ namespace krys::web
     else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty()
              || !changed.Scrolled().empty())
     {
+      if (changed.IsAll())
+      {
+        _keepsBlendedWhole = false;
+      }
       Record(isAll ? null : Maybe<RectF>(changedRect));
+      if (_recording->BlendsAcross)
+      {
+        _keepsBlendedWhole = true;
+        isAll = true;
+        Record(null);
+      }
       // A layer that isn't painted by itself has what's changed about it in it.
       if (!isAll
           && (std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)

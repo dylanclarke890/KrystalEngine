@@ -28,6 +28,22 @@ namespace krys::web
     }
   }
 
+  void ChangedArea::AddMoved(const SizeI &by) noexcept
+  {
+    const auto addMoved = [&](krys::Region &region)
+    {
+      auto moved = region;
+      moved.Translate(by);
+      region.Unite(moved);
+    };
+    addMoved(_region);
+    addMoved(_anywhere);
+    for (auto &part : _parts)
+    {
+      addMoved(part.Region);
+    }
+  }
+
   void ChangedArea::AddScrolled(Node &scroller) noexcept
   {
     if (!_isAll

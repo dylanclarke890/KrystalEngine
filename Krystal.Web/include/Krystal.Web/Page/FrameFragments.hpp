@@ -66,6 +66,8 @@ namespace krys::web
 
     /// @brief How that was when it was last asked for.
     Maybe<ShownState> _shownState;
+    /// @brief How far the view was scrolled when areas of it that changed were last noted.
+    ScrollPosition _areaScroll;
     /// @brief The boxes that may have something to scroll, if they've been looked for since it was laid out.
     Maybe<List<const layout::Box *>> _scrollers;
     /// @brief The boxes that may be scrolled, if they've been asked for since what's laid out last changed.
@@ -163,9 +165,12 @@ namespace krys::web
     /// @brief Whether scrolling @p view moves all of the page, but for the view's scrollbars.
     KRYS_NODISCARD bool ScrollsTogether(const FrameView &view) const noexcept;
 
-    /// @brief Whether @p view has been scrolled since it was last shown, so that areas of it that changed
-    /// before and after aren't in the same place.
-    KRYS_NODISCARD bool HasScrolled(const FrameView &view) const noexcept;
+    /// @brief Whether @p changedArea takes areas of @p view as it's scrolled now, rather than being all of
+    /// it: what's in it is moved with the page if that's been scrolled since.
+    KRYS_NODISCARD bool TakesAreas(const FrameView &view, ChangedArea &changedArea) noexcept;
+
+    /// @brief Does that for how far @p view is scrolled alone.
+    KRYS_NODISCARD bool MoveAreas(const FrameView &view, ChangedArea &changedArea) noexcept;
 
     /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in
     /// them, or around them, may paint more differently.

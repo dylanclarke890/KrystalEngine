@@ -85,7 +85,7 @@ namespace krys::boo
   }
 
   void LayerBackingStore::Update(TextureMapper &textureMapper, const web::GraphicsLayer &layer,
-                                 const SizeF &size, float scale, const RectF &dirtyRect,
+                                 const SizeF &size, float scale, Span<const RectF> dirtyRects,
                                  const RectI &visibleRect, bool paintsMargin) noexcept
   {
     _scaledSize = size;
@@ -118,10 +118,12 @@ namespace krys::boo
       painted.Inflate(2);
     }
 
-    const RectI dirty = ScaledOut(dirtyRect, scale);
     for (auto &tile : _tiles)
     {
-      tile.Dirty.Unite(Region(Intersection(tile.Rect, dirty)));
+      for (const auto &dirtyRect : dirtyRects)
+      {
+        tile.Dirty.Unite(Region(Intersection(tile.Rect, ScaledOut(dirtyRect, scale))));
+      }
       auto due = tile.Dirty;
       due.Intersect(Region(painted));
       const auto dueRect = due.Bounds();
