@@ -89,6 +89,10 @@ namespace krys::web
 
   private:
     /// @brief Whether the element has a `title` or `desc` child, which SVG-AAM says includes it.
+    /// @brief Whether it's drawn where it is, rather than kept for something else to use, as what's in a
+    /// `<defs>` is.
+    KRYS_NODISCARD bool IsDrawn() const noexcept;
+
     KRYS_NODISCARD bool HasTitleOrDescriptionChild() const noexcept;
   };
 }

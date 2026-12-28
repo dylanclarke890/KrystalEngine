@@ -11,16 +11,15 @@
         10: Link name="Linked" focusable at 10,72 60x10
           11: SVGText at 10,72 60x10
             12: StaticText name="Linked" value="Linked" at 10,72 60x10
-        13: Image identifier="u" name="In defs" at 0,0 10x10
-        14: Image name="Used" at 150,10 10x10
-          15: Image identifier="u" name="In defs" at 150,10 10x10
-        16: Paragraph at 120,60 60x10
-          17: StaticText name="Foreign" value="Foreign" at 120,60 70x10
-        18: Image name="Icon" at 10,100 10x10
+        13: Image name="Used" at 150,10 10x10
+          14: Image identifier="u" name="In defs" at 150,10 10x10
+        15: Paragraph at 120,60 60x10
+          16: StaticText name="Foreign" value="Foreign" at 120,60 70x10
+        17: Image name="Icon" at 10,100 10x10
 y=5: 3 3 3 3 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2
 y=25: 3 4 4 4 5 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2
 y=45: 3 3 3 3 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2
-y=65: 3 3 3 3 3 3 17 17 17 3 2 2 2 2 2 2 2 2 2 2
+y=65: 3 3 3 3 3 3 16 16 16 3 2 2 2 2 2 2 2 2 2 2
 y=85: 3 3 3 3 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2
 y=105: 3 3 3 3 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2
 y=125: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

@@ -29,8 +29,9 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
-#include "Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp"
-#include "Krystal.Web/Rendering/MathML/RenderMathMLOperator.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLOperatorElement.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLRowElement.hpp"
+#include "Krystal.Web/MathML/Elements/MathMLTokenElement.hpp"
 
 namespace krys::web
 {
@@ -54,7 +55,7 @@ namespace krys::web
 
   AXRole AXMathMLElement::DetermineAccessibilityRole() noexcept
   {
-    if (!Renderer())
+    if (!IsRendered())
     {
       return AXRole::Unknown;
     }
@@ -81,33 +82,31 @@ namespace krys::web
 
   bool AXMathMLElement::IsMathFraction() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLFraction();
+    return IsRendered() && HasLocalName(u8"mfrac");
   }
 
   bool AXMathMLElement::IsMathSubscriptSuperscript() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLScripts() && !IsMathMultiscript();
+    return IsRendered()
+           && (HasLocalName(u8"msub") || HasLocalName(u8"msup") || HasLocalName(u8"msubsup")
+               || IsMathUnderOver());
   }
 
   bool AXMathMLElement::IsMathRow() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLRow() && !IsMathRoot() && !IsMathUnderOver()
+    return IsRendered() && Is<MathMLRowElement>(GetNode()) && !IsMathRoot() && !IsMathSubscriptSuperscript()
            && !IsMathMultiscript() && !IsMathFraction();
   }
 
   bool AXMathMLElement::IsMathUnderOver() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLUnderOver();
+    return IsRendered()
+           && (HasLocalName(u8"munder") || HasLocalName(u8"mover") || HasLocalName(u8"munderover"));
   }
 
   bool AXMathMLElement::IsMathRoot() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLRoot();
+    return IsRendered() && (HasLocalName(u8"msqrt") || HasLocalName(u8"mroot"));
   }
 
   bool AXMathMLElement::IsMathSquareRoot() const noexcept
@@ -117,26 +116,24 @@ namespace krys::web
 
   bool AXMathMLElement::IsMathToken() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLToken();
+    return IsRendered() && Is<MathMLTokenElement>(GetNode());
   }
 
   bool AXMathMLElement::IsMathOperator() const noexcept
   {
-    auto *renderer = Renderer();
-    return renderer && renderer->IsRenderMathMLOperator();
+    return IsRendered() && Is<MathMLOperatorElement>(GetNode());
   }
 
   bool AXMathMLElement::IsMathFenceOperator() const noexcept
   {
-    auto *mathOperator = DynamicDowncast<RenderMathMLOperator>(Renderer());
-    return mathOperator && mathOperator->HasOperatorFlag(MathMLOperatorDictionary::Fence);
+    auto *mathOperator = IsMathOperator() ? DynamicDowncast<MathMLOperatorElement>(GetNode()) : nullptr;
+    return mathOperator && mathOperator->HasProperty(MathMLOperatorDictionary::Fence);
   }
 
   bool AXMathMLElement::IsMathSeparatorOperator() const noexcept
   {
-    auto *mathOperator = DynamicDowncast<RenderMathMLOperator>(Renderer());
-    return mathOperator && mathOperator->HasOperatorFlag(MathMLOperatorDictionary::Separator);
+    auto *mathOperator = IsMathOperator() ? DynamicDowncast<MathMLOperatorElement>(GetNode()) : nullptr;
+    return mathOperator && mathOperator->HasProperty(MathMLOperatorDictionary::Separator);
   }
 
   bool AXMathMLElement::IsMathText() const noexcept

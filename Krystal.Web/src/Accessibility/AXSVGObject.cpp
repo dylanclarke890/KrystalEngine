@@ -26,11 +26,15 @@
  */
 
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
+#include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 
 namespace krys::web
@@ -42,6 +46,42 @@ namespace krys::web
       auto *element = DynamicDowncast<Element>(node);
       return element && Is<SVGElement>(*element) && element->LocalName() == localName;
     }
+
+    /// @brief Whether @p element is a `TElement`, a kind of SVG element.
+    template <typename TElement>
+    KRYS_NODISCARD bool IsSVGElementOf(const Element *element) noexcept
+    {
+      auto *svgElement = DynamicDowncast<SVGElement>(element);
+      return svgElement && Is<TElement>(*svgElement);
+    }
+  }
+
+  bool AXSVGObject::IsDrawn() const noexcept
+  {
+    if (!IsRendered())
+    {
+      return false;
+    }
+    auto *node = GetNode();
+    for (auto *element = Is<web::Text>(node) ? node->ParentElementInComposedTree() : GetElement();
+         element && Is<SVGElement>(*element); element = element->ParentElementInComposedTree())
+    {
+      const auto *style = element->ExistingComputedStyle();
+      if (!style || style->Display() == css::computed::Display::None)
+      {
+        return false;
+      }
+      // What's in these is only drawn where something else asks for it.
+      for (auto name : {u8"defs", u8"symbol", u8"clipPath", u8"mask", u8"marker", u8"pattern",
+                        u8"linearGradient", u8"radialGradient", u8"filter"})
+      {
+        if (element->LocalName() == DOMStringView(name))
+        {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   AXSVGObject::AXSVGObject(AXId id, RenderObject *renderer, Node *node, AXObjectCache &cache,
@@ -135,8 +175,8 @@ namespace krys::web
     {
       return true;
     }
-    auto *renderer = Renderer();
-    if (!renderer || renderer->IsLegacyRenderSVGHiddenContainer())
+    auto *element = GetElement();
+    if (!IsDrawn())
     {
       return true;
     }
@@ -156,12 +196,12 @@ namespace krys::web
     }
 
     // Text elements are included if they have content.
-    if (renderer->IsRenderSVGText() || renderer->IsRenderSVGTextPath())
+    if (IsSVGElementNamed(element, u8"text") || IsSVGElementNamed(element, u8"textPath"))
     {
-      for (auto *child = Downcast<RenderElement>(*renderer).FirstChild(); child; child = child->NextSibling())
+      for (auto *child = element->FirstChild(); child; child = child->NextSibling())
       {
-        if (auto *text = DynamicDowncast<RenderText>(*child);
-            text && !text->ContainsOnlyCollapsibleWhitespace())
+        if (auto *text = DynamicDowncast<web::Text>(*child);
+            text && !infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(text->Data()).empty())
         {
           return false;
         }
@@ -170,9 +210,8 @@ namespace krys::web
 
     // Shapes are left out unless there's a reason to include them: they're focusable or have event
     // listeners, or they're in a named group.
-    if (renderer->IsLegacyRenderSVGShape())
+    if (IsSVGElementOf<SVGGeometryElement>(element))
     {
-      auto *element = GetElement();
       if (CanSetFocusAttribute() || (element && !element->EventListeners().empty()))
       {
         return false;
@@ -212,8 +251,7 @@ namespace krys::web
     {
       return _ariaRole;
     }
-    auto *renderer = Renderer();
-    if (!renderer)
+    if (!IsRendered())
     {
       return AXRole::Unknown;
     }
@@ -223,12 +261,12 @@ namespace krys::web
     }
 
     auto *element = GetElement();
-    if (renderer->IsLegacyRenderSVGShape() || renderer->IsLegacyRenderSVGPath()
-        || renderer->IsLegacyRenderSVGImage() || IsSVGElementNamed(element, u8"use"))
+    if (IsSVGElementOf<SVGGeometryElement>(element) || IsSVGElementOf<SVGImageElement>(element)
+        || IsSVGElementNamed(element, u8"use"))
     {
       return AXRole::Image;
     }
-    if (renderer->IsLegacyRenderSVGForeignObject())
+    if (IsSVGElementOf<SVGForeignObjectElement>(element))
     {
       return AXRole::Generic;
     }
@@ -240,19 +278,19 @@ namespace krys::web
                ? AXRole::Group
                : AXRole::Generic;
     }
-    if (renderer->IsRenderSVGInlineText())
+    if (Is<web::Text>(GetNode()))
     {
       return AXRole::StaticText;
     }
-    if (renderer->IsRenderSVGText())
+    if (IsSVGElementNamed(element, u8"text"))
     {
       return AXRole::SVGText;
     }
-    if (renderer->IsRenderSVGTextPath())
+    if (IsSVGElementNamed(element, u8"textPath"))
     {
       return AXRole::SVGTextPath;
     }
-    if (renderer->IsRenderSVGTSpan())
+    if (IsSVGElementNamed(element, u8"tspan"))
     {
       return AXRole::SVGTSpan;
     }

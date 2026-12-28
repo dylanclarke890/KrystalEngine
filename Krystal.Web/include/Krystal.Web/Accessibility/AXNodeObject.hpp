@@ -357,6 +357,12 @@ namespace krys::web
     KRYS_NODISCARD bool IsStyleFormatGroup() const noexcept;
 
     /// @brief Whether the element is hidden by `display: none` or `visibility: hidden`.
+    /// @brief Whether its node has a box, or is drawn some other way.
+    KRYS_NODISCARD bool IsRendered() const noexcept
+    {
+      return Renderer() != nullptr;
+    }
+
     KRYS_NODISCARD bool IsRenderHidden() const noexcept;
 
     KRYS_NODISCARD AXObjectRareData &EnsureRareData() noexcept;

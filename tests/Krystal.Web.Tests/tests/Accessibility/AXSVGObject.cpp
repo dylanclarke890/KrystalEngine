@@ -44,6 +44,24 @@ namespace krys::web::ax::tests
     CHECK_FALSE(page.Object(u8"described").IsIgnored());
   }
 
+  TEST_CASE("AXSVGObject: what's only drawn elsewhere isn't in the tree", "[Accessibility][AXSVGObject]")
+  {
+    AXFixture page(
+      u8"<svg width=100 height=100><defs><g><rect id=kept width=9 height=9><title>A</title></rect>"
+      u8"</g></defs><mask><circle id=mask r=9><title>B</title></circle></mask>"
+      u8"<g style='display: none'><rect id=none width=9 height=9><title>C</title></rect></g>"
+      u8"<use id=use href='#kept'><title>D</title></use>"
+      u8"<text y=50>See <a id=link href='#'>this</a></text></svg>");
+    CHECK(page.Object(u8"kept").IsIgnored());
+    CHECK(page.Object(u8"mask").IsIgnored());
+    if (auto *none = page.Cache().GetOrCreate(page.ById(u8"none")))
+    {
+      CHECK(none->IsIgnored());
+    }
+    CHECK_FALSE(page.Object(u8"use").IsIgnored());
+    CHECK(page.Object(u8"link").Role() == AXRole::Link);
+  }
+
   TEST_CASE("AXSVGObject: names and descriptions", "[Accessibility][AXSVGObject]")
   {
     AXFixture page(u8"<svg width=200 height=100>"
