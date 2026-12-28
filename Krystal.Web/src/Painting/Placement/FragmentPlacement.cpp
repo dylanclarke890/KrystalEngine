@@ -741,6 +741,39 @@ namespace krys::web::painting
       auto to = FragmentTextOffset(_tree, item, end, length, 0, length);
       quads.push_back(ToView(placed, FragmentTextPartRect(item, placed.Rect, from, to)));
     }
+    // SVG text is placed as its element.
+    const auto *element = quads.empty() ? text.ParentElement() : nullptr;
+    auto parentFragments = element ? FragmentsOf(*element) : Span<const PlacedFragment> {};
+    const auto *svg = parentFragments.empty() ? nullptr : parentFragments.front().SVG;
+    if (!svg || !svg->TextPart.Text)
+    {
+      return quads;
+    }
+    const auto &svgText = *svg->TextPart.Text;
+    for (auto index = svg->TextPart.FirstRun; index < svg->TextPart.EndRun; ++index)
+    {
+      const auto &run = svgText.Runs[index];
+      const auto &item = svgText.FragmentOf(run);
+      if (FragmentTextNode(_tree, *item.GeneratingBox) != &text)
+      {
+        continue;
+      }
+      auto runStart = _tree.TextOffset(*item.GeneratingBox) + item.TextStart;
+      auto cells = Maybe<RectF> {};
+      for (const auto &character : run.Characters)
+      {
+        if (!character.IsEllipsis && !character.IsHidden && runStart + character.Start < end
+            && start < runStart + character.End)
+        {
+          auto cell = svgText.CellOf(run, character);
+          cells = cells ? UnionRect(*cells, cell) : cell;
+        }
+      }
+      if (cells)
+      {
+        quads.push_back(ToView(parentFragments.front(), *cells));
+      }
+    }
     return quads;
   }
 

@@ -34,6 +34,7 @@
 #include "Krystal.Web/Accessibility/AXObjectRareData.hpp"
 #include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
@@ -2241,9 +2242,9 @@ namespace krys::web
       {
         return &Downcast<Element>(*node);
       }
-      if (auto *renderer = node->Renderer(); renderer && cache)
+      if (cache && RenderedStyleOf(*node))
       {
-        if (auto *object = cache->GetOrCreate(*renderer); object && object->IsLink())
+        if (auto *object = cache->GetOrCreate(*node); object && object->IsLink())
         {
           return DynamicDowncast<Element>(*node);
         }
@@ -2777,15 +2778,20 @@ namespace krys::web
 
     // The nearest text control, list box or editable region.
     auto *cache = AxObjectCache();
-    for (auto *renderer = Renderer(); cache && renderer && renderer->GetNode(); renderer = renderer->Parent())
+    auto *node = GetNode();
+    if (!cache || !node || !RenderedStyleOf(*node))
     {
-      auto *rendererElement = DynamicDowncast<Element>(renderer->GetNode());
-      if (Is<RenderTextControl>(*renderer) || Is<RenderListBox>(*renderer)
-          || (rendererElement
-              && (ax::HasRole(*rendererElement, u8"listbox") || ax::HasRole(*rendererElement, u8"textbox")
-                  || ContentEditableAttributeIsEnabled(*rendererElement))))
+      return nullptr;
+    }
+    for (; node; node = node->ParentInComposedTree())
+    {
+      auto *element = DynamicDowncast<Element>(*node);
+      if (element && RenderedStyleOf(*element)
+          && (Is<HTMLTextFormControlElement>(*element) || layout::ListBoxOf(element)
+              || ax::HasRole(*element, u8"listbox") || ax::HasRole(*element, u8"textbox")
+              || ContentEditableAttributeIsEnabled(*element)))
       {
-        return cache->GetOrCreate(*renderer);
+        return cache->GetOrCreate(*element);
       }
     }
     return nullptr;
@@ -2813,10 +2819,11 @@ namespace krys::web
       // If the ARIA role is set to a non-table role, this isn't a table.
       return false;
     }
-    // Some sites put display: table on tbody, thead or tfoot, making a table renderer for it: those aren't
+    // Some sites put display: table on tbody, thead or tfoot, making a table of it: those aren't
     // tables (they're typically in an actual table element).
     auto *node = GetNode();
-    return (Is<RenderTable>(Renderer()) && !Is<HTMLTableSectionElement>(node)) || Is<HTMLTableElement>(node);
+    return (node && !Is<HTMLTableSectionElement>(*node) && IsRenderedAsTable(*node))
+           || Is<HTMLTableElement>(node);
   }
 
   bool AXNodeObject::IsAriaTable() const noexcept
@@ -2905,55 +2912,14 @@ namespace krys::web
 
     if (IsTableCell())
     {
-      // Get (not create) the table's object: this can be called while the render tree is being changed, when
-      // creating a table's object can reach into the render tree in a bad state. The table's object is made
-      // before its cells' when assistive technology asks for a table.
-      AXObject *tableFromRenderTree = nullptr;
-      if (auto *cellRenderer = DynamicDowncast<RenderTableCell>(Renderer()))
+      for (auto *ancestor = ParentObject(); ancestor; ancestor = ancestor->ParentObject())
       {
-        if (auto *table = cellRenderer->Table())
+        if (ancestor->IsTable())
         {
-          tableFromRenderTree = cache->Get(*table);
+          return ancestor;
         }
       }
-
-      if (!tableFromRenderTree || !tableFromRenderTree->IsTable())
-      {
-        if (!GetNode())
-        {
-          return nullptr;
-        }
-        for (auto *ancestor = ParentObject(); ancestor; ancestor = ancestor->ParentObject())
-        {
-          if (ancestor->IsTable())
-          {
-            return ancestor;
-          }
-        }
-        return nullptr;
-      }
-
-      // The cell renderer's table can be anonymous: find the right table.
-      if (!tableFromRenderTree->GetNode())
-      {
-        for (auto *ancestor = ParentObject(); ancestor; ancestor = ancestor->ParentObject())
-        {
-          // Stop at a table with a node that isn't exposed: another table further up isn't this cell's.
-          if (ancestor->IsTable())
-          {
-            if (ancestor->IsExposableTable())
-            {
-              return ancestor;
-            }
-            if (ancestor->GetNode())
-            {
-              break;
-            }
-          }
-        }
-        return nullptr;
-      }
-      return tableFromRenderTree;
+      return nullptr;
     }
 
     if (IsTableRow())
@@ -3010,19 +2976,15 @@ namespace krys::web
       return true;
     }
 
-    if (auto *tableElement = ax::TableElementIncludingAncestors(node, Renderer()))
-    {
-      if (ax::TableElementIndicatesAccessibleTable(*tableElement))
-      {
-        return true;
-      }
-    }
-
     // The rest only applies to an actual table element.
     auto *table = DynamicDowncast<HTMLTableElement>(node);
     if (!table)
     {
       return false;
+    }
+    if (ax::TableElementIndicatesAccessibleTable(*table))
+    {
+      return true;
     }
 
     // A valid column or row count says the author wants a data table.
@@ -3855,9 +3817,7 @@ namespace krys::web
     // An area's rect is its shape's, in its image.
     if (auto *area = DynamicDowncast<HTMLAreaElement>(GetNode()))
     {
-      auto image = area->ImageElement();
-      auto *renderer = image ? image->Renderer() : nullptr;
-      return renderer ? area->ComputeRect(renderer) : LayoutRect();
+      return area->RectInDocument();
     }
     // A display: contents element covers its children.
     if (auto *element = GetElement(); element && element->HasDisplayContents())

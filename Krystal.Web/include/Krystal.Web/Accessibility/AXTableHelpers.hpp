@@ -35,7 +35,6 @@ namespace krys::web
   class HTMLTableElement;
   class HTMLTableSectionElement;
   class Node;
-  class RenderObject;
 }
 
 /// @brief What the table, row and cell objects share: which elements are tables, rows and cells, and the
@@ -71,10 +70,6 @@ namespace krys::web::ax
   /// @brief Whether @p element is a cell: a cell role, or a `td` or `th` (or `display: table-cell` element)
   /// with no role.
   KRYS_NODISCARD bool IsTableCellElement(const web::Element &element) noexcept;
-
-  /// @brief The `table` element @p node is, or that @p renderer (a table renderer) is for.
-  KRYS_NODISCARD web::HTMLTableElement *TableElementIncludingAncestors(web::Node *node,
-                                                                       RenderObject *renderer) noexcept;
 
   /// @brief Whether the table has something only data tables have: a caption, summary, header or footer,
   /// rules, or columns.

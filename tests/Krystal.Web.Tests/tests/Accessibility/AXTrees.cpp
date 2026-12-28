@@ -4,6 +4,7 @@
 #include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Accessibility/AXLogger.hpp"
 #include "Krystal.Web/Accessibility/AXObject.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -126,6 +127,13 @@ namespace krys::web::ax::tests
       }
       auto recording = entry.path();
       recording.replace_extension(".txt");
+      // Where the render tree has things in the wrong place.
+      auto ofRenderTree = entry.path();
+      ofRenderTree.replace_extension(".render-tree.txt");
+      if (!page.Document->GetSettings().UsesBoxLayout && std::filesystem::exists(ofRenderTree))
+      {
+        recording = ofRenderTree;
+      }
       INFO(entry.path().filename().string());
       if (!std::filesystem::exists(recording))
       {

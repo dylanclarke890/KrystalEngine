@@ -1235,11 +1235,19 @@ namespace krys::web
         view && space == CoordinateSpace::Client && behavior.empty() ? view->Placement() : nullptr;
       auto addPlaced = [&](const Node &node, const List<QuadF> &quads)
       {
+        if (quads.empty())
+        {
+          return;
+        }
+        // SVG text is placed as its element.
+        auto fragments = placement->FragmentsOf(node);
+        const auto &placed =
+          fragments.empty() ? placement->FragmentsOf(*node.ParentElement()).front() : fragments.front();
+        const auto scale = view->AbsoluteToDocumentScaleFactor(placed.GeneratingBox().Style().UsedZoom());
         for (const auto &quad : quads)
         {
           auto rect = quad.BoundingBox();
-          rect.Scale(view->AbsoluteToDocumentScaleFactor(
-            placement->FragmentsOf(node).front().GeneratingBox().Style().UsedZoom()));
+          rect.Scale(scale);
           rects.push_back(rect);
         }
       };

@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Painting/PlacementPages.hpp"
@@ -335,6 +336,35 @@ namespace krys::web::painting::tests
     rects = range->GetClientRects();
     REQUIRE(rects->Length() == 1u);
     CHECK(rects->Item(0)->X() > letterWidth);
+  }
+
+  TEST_CASE("Box layout answers where ranges in SVG text are", "[Painting][Placement]")
+  {
+    layout::tests::RegisterAhem();
+    PageInFrameFixture fixture(u8"<body style='margin:0'><svg style='display:block;font:10px Ahem'>"
+                               u8"<text id=t x=20 y=30>ab<tspan>cde</tspan></text></svg>");
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    auto &first = *fixture.ById(u8"t").FirstChild();
+    auto &second = *first.NextSibling()->FirstChild();
+    auto range = document.CreateRange();
+    const auto check = [&](Node &text, uint32 start, uint32 end, double x, double width)
+    {
+      REQUIRE_FALSE(range->SetStart(text, start).HasException());
+      REQUIRE_FALSE(range->SetEnd(text, end).HasException());
+      auto rects = range->GetClientRects();
+      REQUIRE(rects->Length() == 1u);
+      CHECK(rects->Item(0)->X() == Catch::Approx(x));
+      CHECK(rects->Item(0)->Y() == Catch::Approx(22));
+      CHECK(rects->Item(0)->Width() == Catch::Approx(width));
+      CHECK(rects->Item(0)->Height() == Catch::Approx(10));
+    };
+    check(first, 0, 2, 20, 20);
+    check(first, 1, 2, 30, 10);
+    check(second, 0, 3, 40, 30);
+    check(second, 1, 2, 50, 10);
   }
 
   TEST_CASE("Element geometry: hidden controls take no space in the box layout", "[Painting][Placement]")

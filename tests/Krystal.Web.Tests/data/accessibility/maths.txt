@@ -14,7 +14,7 @@
           13: MathElement at 83,13 7x7
             14: StaticText name="x" value="𝑥" at 83,10 7x11
           15: MathElement at 89,10 15x11
-            16: StaticText name="-" value="-" at 89,10 11x11
+            16: StaticText name="-" value="-" at 91,10 11x11
           17: MathElement at 103,10 11x11
             18: StaticText name="1" value="1" at 103,10 11x11
         19: MathElement at 113,11 19x13
@@ -42,7 +42,7 @@
           41: StaticText name="1" value="1" at 148,36 8x7
       42: MathElement at 157,34 13x24
         43: MathElement at 157,41 13x11
-          44: StaticText name="∑" value="∑" at 157,41 11x11
+          44: StaticText name="∑" value="∑" at 158,41 11x11
         45: MathElement at 161,52 5x6
           46: StaticText name="n" value="𝑛" at 161,50 5x8
         47: MathElement at 161,34 5x8

@@ -38,7 +38,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
-#include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -462,35 +461,7 @@ namespace krys::web
       default: break;
     }
 
-    if (const auto *placement = painting::PlacementOf(node))
-    {
-      // What the scroll containers it's in clip isn't on the screen.
-      auto viewport = RectF(containerViewportRect);
-      viewport.MoveBy(-PointF(frameView->GetScrollPosition()));
-      return std::ranges::none_of(placement->FragmentsOf(node),
-                                  [&](const painting::PlacedFragment &placed)
-                                  {
-                                    auto shown = placement->ClippedRectOf(
-                                      placed, placed.Rect, nullptr,
-                                      [](const painting::FragmentOverflowClip &clip)
-                                      { return RectF(painting::FragmentOverflowClipRect(clip)); });
-                                    return shown && !shown->IsEmpty() && viewport.Intersects(*shown);
-                                  });
-    }
-
-    auto *render = node.Renderer();
-    if (!render)
-    {
-      return true;
-    }
-
-    LayoutRect rect(render->AbsoluteClippedOverflowRectForSpatialNavigation());
-    if (rect.IsEmpty())
-    {
-      return true;
-    }
-
-    return !containerViewportRect.Intersects(rect);
+    return !IsRenderedIn(node, containerViewportRect);
   }
 
   bool ScrollInDirection(Frame *frame, html::FocusDirection direction) noexcept

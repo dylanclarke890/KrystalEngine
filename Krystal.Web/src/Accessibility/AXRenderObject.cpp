@@ -31,6 +31,7 @@
 #include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
@@ -55,14 +56,12 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -1051,38 +1050,24 @@ namespace krys::web
 
   bool AXRenderObject::IsOffScreen() const noexcept
   {
-    auto *renderer = _renderer.get();
-    auto *view = renderer ? renderer->GetDocument().View() : nullptr;
-    if (!view)
-    {
-      return true;
-    }
-    auto contentRect = SnappedRectI(renderer->AbsoluteClippedOverflowRectForSpatialNavigation());
-    auto viewRect = view->VisibleContentRect();
-    viewRect.Intersect(contentRect);
-    return viewRect.IsEmpty();
+    auto *node = GetNode();
+    auto *view = node && _renderer ? node->NodeDocument().View() : nullptr;
+    return !view || !IsRenderedIn(*node, LayoutRect(view->VisibleContentRect()));
   }
 
   AXObject *AXRenderObject::AccessibilityHitTest(const PointI &point) const noexcept
   {
-    auto *renderer = DynamicDowncast<RenderLayerModelObject>(_renderer.get());
-    if (!renderer || !renderer->HasLayer())
+    // Only the page is hit tested, for what's in it.
+    auto *document = IsWebArea() ? GetDocument() : nullptr;
+    if (!document)
     {
       return nullptr;
     }
-    (void)renderer->GetDocument().UpdateLayout();
-    // Layout may have destroyed the renderer or its layer.
-    renderer = DynamicDowncast<RenderLayerModelObject>(_renderer.get());
-    if (!renderer || !renderer->HasLayer())
-    {
-      return nullptr;
-    }
-
+    Ref protectedDocument = ShareRef(*document);
     HitTestResult hitTestResult {LayoutPoint(point)};
-    (void)renderer->Layer()->HitTest(
-      HitTestRequest({HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active,
-                      HitTestRequest::Type::AccessibilityHitTest}),
-      hitTestResult);
+    (void)document->HitTest(HitTestRequest({HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active,
+                                            HitTestRequest::Type::AccessibilityHitTest}),
+                            hitTestResult);
     Node *node = hitTestResult.InnerNode();
     if (!node)
     {
@@ -1101,17 +1086,14 @@ namespace krys::web
     }
     result->UpdateChildrenIfNecessary();
 
-    // A list box's options have no renderers: the hit one is found from their rows.
-    if (auto *listBox = DynamicDowncast<RenderListBox>(result->Renderer()); listBox && result->IsListBox())
+    // A list box's options have no boxes of their own: the hit one is found from their rows.
+    if (result->IsListBox() && layout::ListBoxOf(result->GetElement()))
     {
-      auto parentRect = result->ElementRect();
-      const auto &children = result->Children();
-      for (size_t i = 0; i < children.size(); ++i)
+      for (const auto &child : result->Children())
       {
-        if (listBox->ItemBoundingBoxRect(parentRect.Location(), static_cast<int32>(i))
-              .Contains(LayoutPoint(point)))
+        if (child->ElementRect().Contains(LayoutPoint(point)))
         {
-          return children[i].get();
+          return child.get();
         }
       }
       return result.get();
@@ -1161,19 +1143,19 @@ namespace krys::web
     {
       return AXNodeObject::ElementRect();
     }
-    // (The quads cover each of an inline's line boxes and a text's text boxes; Krystal.Web has no
-    // continuations.)
-    LayoutRect rect(renderer->AbsoluteBoundingBoxRect());
-    // An SVG element's box is its bounding box, as for getBoundingClientRect (an SVG text renderer's quads
-    // leave out where its text is).
-    if (auto *svgElement = DynamicDowncast<SVGElement>(GetElement());
-        svgElement && svgElement->HasAssociatedSVGLayoutBox())
+    auto *node = GetNode();
+    auto bounds = node ? RenderedBoundsInDocument(*node) : RectF {};
+    // Without the box layout, an SVG element's box still has to be made its bounding box, as for
+    // getBoundingClientRect (an SVG text renderer's quads leave out where its text is).
+    if (auto *svgElement = DynamicDowncast<SVGElement>(node);
+        svgElement && !painting::PlacementOf(*svgElement) && svgElement->HasAssociatedSVGLayoutBox())
     {
       if (auto box = svgElement->GetBoundingBox())
       {
-        rect = LayoutRect(EnclosingRectI(renderer->LocalToAbsoluteQuad(*box).BoundingBox()));
+        bounds = renderer->LocalToAbsoluteQuad(*box).BoundingBox();
       }
     }
+    auto rect = LayoutRect(EnclosingRectI(bounds));
     if (rect.IsEmpty() && !IsWebArea())
     {
       return NonEmptyAncestorBoundingBox();

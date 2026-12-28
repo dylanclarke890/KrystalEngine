@@ -74,6 +74,27 @@ namespace krys::web::ax::tests
     CHECK(item.Children()[1]->Role() == AXRole::StaticText);
   }
 
+  TEST_CASE("AXRenderObject: what's scrolled out of view", "[Accessibility][AXRenderObject]")
+  {
+    AXFixture page(
+      u8"<div id=scroller style='height:50px;width:100px;overflow:scroll'>"
+      u8"<button id=in style='display:block;height:30px'>In</button><div style='height:60px'></div>"
+      u8"<button id=out style='display:block;height:30px'>Out</button></div>");
+    auto &in = page.Object(u8"in");
+    auto &out = page.Object(u8"out");
+    CHECK_FALSE(in.IsOffScreen());
+    CHECK(out.IsOffScreen());
+    const auto before = out.ElementRect();
+    page.ById(u8"scroller").SetScrollTop(100);
+    (void)page.Document->UpdateLayout();
+    CHECK(in.IsOffScreen());
+    CHECK_FALSE(out.IsOffScreen());
+    CHECK(out.ElementRect().Y() < before.Y());
+    auto *hit = page.Cache().RootObject()->AccessibilityHitTest(RoundedPointI(out.ElementRect().Center()));
+    REQUIRE(hit);
+    CHECK((hit == &out || hit->ParentObjectUnignored() == &out));
+  }
+
   TEST_CASE("AXRenderObject: which lists are lists", "[Accessibility][AXRenderObject]")
   {
     AXFixture page(u8"<ul id=marked><li>A</li><li>B</li></ul>"

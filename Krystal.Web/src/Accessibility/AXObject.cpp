@@ -65,6 +65,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
@@ -657,31 +658,20 @@ namespace krys::web
     }
 
     // Nor is something stacked above the dialog.
-    auto nearestRenderer = [](const Node &start) -> RenderObject *
+    const auto zIndex = [](const Node &start) -> int32
     {
       for (auto *ancestor = &start; ancestor; ancestor = ancestor->ParentInComposedTree())
       {
-        if (auto *renderer = ancestor->Renderer())
+        const auto *style = RenderedStyleOf(*ancestor);
+        const auto value = style ? style->UsedZIndex().TryValue() : null;
+        if (value && value->Value)
         {
-          return renderer;
-        }
-      }
-      return nullptr;
-    };
-    auto zIndex = [](RenderObject &renderer)
-    {
-      for (auto *layer = renderer.EnclosingLayer(); layer; layer = layer->Parent())
-      {
-        if (auto value = layer->ZIndex())
-        {
-          return value;
+          return value->Value;
         }
       }
       return 0;
     };
-    auto *renderer = nearestRenderer(*node);
-    auto *modalRenderer = nearestRenderer(*modalNode);
-    if (renderer && modalRenderer && zIndex(*renderer) > zIndex(*modalRenderer))
+    if (zIndex(*node) > zIndex(*modalNode))
     {
       return false;
     }

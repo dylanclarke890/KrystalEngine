@@ -7,6 +7,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
 namespace krys::web
 {
@@ -54,6 +55,8 @@ namespace krys::web
   KRYS_NODISCARD bool IsRenderedAsTable(const Node &node) noexcept;
 
   KRYS_NODISCARD bool IsRenderedAsTableCell(const Node &node) noexcept;
+
+  KRYS_NODISCARD bool IsRenderedAsTableRow(const Node &node) noexcept;
 
   KRYS_NODISCARD bool IsRenderedAsTablePart(const Node &node) noexcept;
 
@@ -125,6 +128,13 @@ namespace krys::web
 
   /// @brief The rectangle around @p node, from the top left of its document.
   KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
+
+  /// @brief Whether any of @p node is in @p rect, from the top left of the document, and not clipped by what
+  /// it's in.
+  KRYS_NODISCARD bool IsRenderedIn(const Node &node, const LayoutRect &rect) noexcept;
+
+  /// @brief How wide @p element's borders are on each side: a table cell's are its halves of those it shares.
+  KRYS_NODISCARD RectEdges<LayoutUnit> RenderedBordersOf(const Element &element) noexcept;
 
   /// @brief Whether @p item has a list marker, what that shows as text, with its suffix, and the rectangle
   /// around it, from the top left of the document.

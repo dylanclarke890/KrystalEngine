@@ -18,6 +18,7 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/UsedValues.hpp"
@@ -259,6 +260,13 @@ namespace krys::web
         return renderer.IsRenderTableCell() || renderer.IsRenderTableRow() || renderer.IsRenderTableSection()
                || renderer.IsRenderTableCol();
       });
+  }
+
+  bool IsRenderedAsTableRow(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box) { return box.IsTableRow(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderTableRow(); });
   }
 
   bool IsRenderedAsBlockTableRow(const Node &node) noexcept
@@ -845,13 +853,83 @@ namespace krys::web
     return text;
   }
 
+  namespace
+  {
+    /// @brief The rectangle around @p text, from the top left of the document, if it's in an SVG `<text>`:
+    /// it has no fragments then.
+    KRYS_NODISCARD RectF SVGTextBoundsInDocument(const painting::FragmentPlacement &placement,
+                                                 const Text &text) noexcept
+    {
+      auto bounds = Maybe<RectF> {};
+      for (const auto &quad : placement.QuadsOfText(text, 0, text.Length()))
+      {
+        bounds = bounds ? UnionRect(*bounds, quad.BoundingBox()) : quad.BoundingBox();
+      }
+      if (bounds)
+      {
+        bounds->MoveBy(PointF(text.NodeDocument().View()->GetScrollPosition()));
+      }
+      return bounds.value_or(RectF {});
+    }
+  }
+
   RectF RenderedBoundsInDocument(const Node &node) noexcept
   {
     if (const auto *placement = painting::PlacementOf(node))
     {
-      return BoundsInDocument(*placement, placement->FragmentsOf(node), node.NodeDocument());
+      const auto *text = DynamicDowncast<Text>(node);
+      if (text && placement->FragmentsOf(*text).empty())
+      {
+        return SVGTextBoundsInDocument(*placement, *text);
+      }
+      return Is<Document>(node)
+               ? RectF(placement->Root().BorderBoxRect)
+               : BoundsInDocument(*placement, placement->FragmentsOf(node), node.NodeDocument());
     }
     return node.Renderer() ? RectF(node.Renderer()->AbsoluteBoundingBoxRect()) : RectF {};
+  }
+
+  bool IsRenderedIn(const Node &node, const LayoutRect &rect) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      auto inView = RectF(rect);
+      inView.MoveBy(-PointF(node.NodeDocument().View()->GetScrollPosition()));
+      if (Is<Document>(node))
+      {
+        return !inView.IsEmpty();
+      }
+      if (const auto *text = DynamicDowncast<Text>(node); text && placement->FragmentsOf(*text).empty())
+      {
+        const auto *element = text->ParentElement();
+        return element && RectF(rect).Intersects(SVGTextBoundsInDocument(*placement, *text))
+               && IsRenderedIn(*element, rect);
+      }
+      return std::ranges::any_of(placement->FragmentsOf(node),
+                                 [&](const painting::PlacedFragment &placed)
+                                 {
+                                   auto shown = placement->ClippedRectOf(
+                                     placed, placed.Rect, nullptr,
+                                     [](const painting::FragmentOverflowClip &clip)
+                                     { return RectF(painting::FragmentOverflowClipRect(clip)); });
+                                   return shown && !shown->IsEmpty() && inView.Intersects(*shown);
+                                 });
+    }
+    const auto *renderer = node.Renderer();
+    return renderer && rect.Intersects(renderer->AbsoluteClippedOverflowRectForSpatialNavigation());
+  }
+
+  RectEdges<LayoutUnit> RenderedBordersOf(const Element &element) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(element))
+    {
+      const auto *placed = FirstBoxFragmentOf(*placement, element);
+      return placed ? painting::FragmentBorderWidths(*placed->Fragment) : RectEdges<LayoutUnit> {};
+    }
+    const auto *renderer = DynamicDowncast<RenderBox>(element.Renderer());
+    return renderer ? RectEdges<LayoutUnit> {renderer->BorderTop(), renderer->BorderRight(),
+                                             renderer->BorderBottom(), renderer->BorderLeft()}
+                    : RectEdges<LayoutUnit> {};
   }
 
   text::TextDirection RenderedDirectionAt(const Node &node) noexcept

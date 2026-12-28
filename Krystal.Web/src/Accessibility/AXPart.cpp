@@ -111,8 +111,7 @@ namespace krys::web
   {
     const auto boundsOf = [](const Element *element)
     {
-      auto *renderer = element ? element->Renderer() : nullptr;
-      return renderer ? LayoutRect(renderer->AbsoluteBoundingBoxRect()) : LayoutRect();
+      return element ? LayoutRect(EnclosingRectI(RenderedBoundsInDocument(*element))) : LayoutRect();
     };
     auto *input = DynamicDowncast<HTMLInputElement>(ControlNode());
     switch (_type)

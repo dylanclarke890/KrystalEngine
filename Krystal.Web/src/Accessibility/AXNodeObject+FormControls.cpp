@@ -39,6 +39,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/SpinButtonElement.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -356,11 +358,22 @@ namespace krys::web
     {
       return object->ElementRect();
     }
-    auto *listBox = DynamicDowncast<RenderListBox>(select.Renderer());
     const auto &items = select.ListItems();
     const auto it = std::ranges::find_if(items, [&](const auto &item) { return item.get() == GetNode(); });
-    return listBox && it != items.end() ? listBox->ItemBoundingBoxRect(object->ElementRect().Location(),
-                                                                       static_cast<int32>(it - items.begin()))
-                                        : LayoutRect();
+    if (it == items.end())
+    {
+      return {};
+    }
+    const auto index = static_cast<int32>(it - items.begin());
+    const auto location = object->ElementRect().Location();
+    if (const auto *placement = painting::PlacementOf(select))
+    {
+      const auto rows = painting::ListBoxRows::Of(*placement, select);
+      auto rect = rows ? rows->RectOf(index) : LayoutRect();
+      rect.MoveBy(location);
+      return rect;
+    }
+    const auto *listBox = DynamicDowncast<RenderListBox>(select.Renderer());
+    return listBox ? listBox->ItemBoundingBoxRect(location, index) : LayoutRect();
   }
 }
