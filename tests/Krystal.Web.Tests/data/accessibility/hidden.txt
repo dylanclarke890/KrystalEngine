@@ -1,5 +1,5 @@
-0: ScrollArea at 0,0 400x600
-  1: WebArea at 0,0 400x600
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
     2: StaticText name="shown" value="shown" at 100,0 50x10
     3: Generic offscreen at 0,20 400x10
       4: Paragraph at 0,20 400x10

@@ -21,6 +21,8 @@
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/UsedValues.hpp"
+#include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
+#include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
@@ -685,21 +687,169 @@ namespace krys::web
                : null;
   }
 
-  RectF RenderedBoundsInDocument(const Node &node) noexcept
+  namespace
   {
-    if (const auto *placement = painting::PlacementOf(node))
+    /// @brief The rectangle around @p fragments, from the top left of @p document.
+    KRYS_NODISCARD RectF BoundsInDocument(const painting::FragmentPlacement &placement,
+                                          Span<const painting::PlacedFragment> fragments,
+                                          const Document &document) noexcept
     {
       auto bounds = Maybe<RectF> {};
-      for (const auto &placed : placement->FragmentsOf(node))
+      for (const auto &placed : fragments)
       {
-        auto box = placement->ToView(placed, placed.Rect).BoundingBox();
+        const auto box = placement.ToView(placed, placed.Rect).BoundingBox();
         bounds = bounds ? UnionRect(*bounds, box) : box;
       }
       if (bounds)
       {
-        bounds->MoveBy(PointF(node.NodeDocument().View()->GetScrollPosition()));
+        bounds->MoveBy(PointF(document.View()->GetScrollPosition()));
       }
       return bounds.value_or(RectF {});
+    }
+
+    /// @brief Where @p box is, if it's on a line of @p fragment, whose border box is at @p offset, or of a
+    /// block in it.
+    KRYS_NODISCARD Maybe<LayoutRect> RectOnLines(const layout::BoxFragment &fragment, const layout::Box &box,
+                                                 LayoutPoint offset) noexcept
+    {
+      for (const auto &line : fragment.Lines)
+      {
+        for (const auto &item : line.Items)
+        {
+          if (item.GeneratingBox.get() == &box)
+          {
+            auto rect = item.Rect;
+            rect.MoveBy(offset);
+            return rect;
+          }
+        }
+      }
+      for (const auto &child : fragment.Children)
+      {
+        if (auto rect = RectOnLines(child, box, offset + ToLayoutSize(child.BorderBoxRect.Location())))
+        {
+          return rect;
+        }
+      }
+      return null;
+    }
+
+    KRYS_NODISCARD const RenderListMarker *MarkerRendererOf(const Element &item) noexcept
+    {
+      const auto *listItem = DynamicDowncast<RenderListItem>(item.Renderer());
+      return listItem ? listItem->MarkerRenderer() : nullptr;
+    }
+
+    void AppendTextUnder(const layout::Box &box, utf8_string &text) noexcept
+    {
+      if (const auto *textBox = DynamicDowncast<layout::InlineTextBox>(box))
+      {
+        text += textBox->Content();
+        return;
+      }
+      const auto *element = DynamicDowncast<layout::ElementBox>(box);
+      for (const auto *child = element ? element->FirstChild() : nullptr; child; child = child->NextSibling())
+      {
+        if (!child->IsListMarkerBox())
+        {
+          AppendTextUnder(*child, text);
+        }
+      }
+    }
+  }
+
+  utf8_string ShownTextOf(const Text &text) noexcept
+  {
+    const auto *placement = painting::PlacementOf(text);
+    if (!placement)
+    {
+      return RenderedTextOf(text).Characters;
+    }
+    auto shown = utf8_string {};
+    for (const auto *box : placement->Tree().TextBoxesOf(text))
+    {
+      shown += Downcast<layout::InlineTextBox>(*box).Content();
+    }
+    return shown;
+  }
+
+  bool HasListMarker(const Element &item) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(item))
+    {
+      return placement->Tree().ListMarkerOf(item) != nullptr;
+    }
+    return MarkerRendererOf(item) != nullptr;
+  }
+
+  utf8_string ListMarkerText(const Element &item) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(item))
+    {
+      const auto *marker = placement->Tree().ListMarkerOf(item);
+      return marker ? utf8_string(placement->Tree().MarkerText(*marker)) : utf8_string {};
+    }
+    const auto *marker = MarkerRendererOf(item);
+    return marker ? utf8_string(marker->TextWithSuffix()) : utf8_string {};
+  }
+
+  RectF ListMarkerBoundsInDocument(const Element &item) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(item))
+    {
+      const auto *marker = placement->Tree().ListMarkerOf(item);
+      for (const auto &placed :
+           marker ? placement->FragmentsOf(item) : Span<const painting::PlacedFragment> {})
+      {
+        if (auto rect = placed.IsBox() ? RectOnLines(*placed.Fragment, *marker, {}) : null)
+        {
+          rect->MoveBy(LayoutPoint(placed.Rect.Location()));
+          auto bounds = placement->ToView(placed, RectF(*rect)).BoundingBox();
+          bounds.MoveBy(PointF(item.NodeDocument().View()->GetScrollPosition()));
+          return bounds;
+        }
+      }
+      return {};
+    }
+    const auto *marker = MarkerRendererOf(item);
+    return marker ? RectF(marker->AbsoluteBoundingBoxRect()) : RectF {};
+  }
+
+  utf8_string GeneratedTextOf(const Element &pseudoElement) noexcept
+  {
+    const auto *style = RenderedStyleOf(pseudoElement);
+    const auto *content = style ? style->Content().TryData() : nullptr;
+    if (!content)
+    {
+      return {};
+    }
+    if (content->AltText)
+    {
+      return utf8_string(utf8_stringview(*content->AltText));
+    }
+    auto text = utf8_string {};
+    if (const auto *placement = painting::PlacementOf(pseudoElement))
+    {
+      AppendTextUnder(*BoxOf(*placement, pseudoElement), text);
+      return text;
+    }
+    const auto *renderer = pseudoElement.Renderer();
+    for (const auto *descendant = renderer->FirstChildSlow(); descendant;
+         descendant = descendant->NextInPreOrder(renderer))
+    {
+      if (const auto *textRenderer = DynamicDowncast<RenderText>(*descendant))
+      {
+        text += textRenderer->Text();
+      }
+    }
+    return text;
+  }
+
+  RectF RenderedBoundsInDocument(const Node &node) noexcept
+  {
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      return BoundsInDocument(*placement, placement->FragmentsOf(node), node.NodeDocument());
     }
     return node.Renderer() ? RectF(node.Renderer()->AbsoluteBoundingBoxRect()) : RectF {};
   }

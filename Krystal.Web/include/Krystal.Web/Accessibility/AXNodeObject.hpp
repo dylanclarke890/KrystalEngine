@@ -367,6 +367,9 @@ namespace krys::web
 
     KRYS_NODISCARD AXObjectRareData &EnsureRareData() noexcept;
 
+    /// @brief Adds a part of that type, unless it's ignored.
+    void AddPart(AXPartType type) noexcept;
+
     /// @brief The role of a form control that no `role` changes, or of an option.
     KRYS_NODISCARD Maybe<AXRole> NativeControlRole() const noexcept;
 
@@ -403,9 +406,6 @@ namespace krys::web
 
     /// @brief The value and limits of a range input, `<progress>` or `<meter>`.
     KRYS_NODISCARD Maybe<NativeRange> RangeOfNativeControl() const noexcept;
-
-    /// @brief Adds a part of that type, unless it's ignored.
-    void AddControlPart(AXPartType type) noexcept;
 
     /// @brief A menu list's pop-up, or null if it hasn't been made yet.
     KRYS_NODISCARD AXPart *ExistingMenuListPopup() const noexcept;

@@ -42,6 +42,8 @@ namespace krys::web
     SpinButtonDecrement,
     /// @brief What a drop-down `<select>` opens, which holds its options.
     MenuListPopup,
+    /// @brief A list item's marker.
+    ListMarker,
     Scrollbar,
   };
 
@@ -95,6 +97,10 @@ namespace krys::web
 
     KRYS_NODISCARD LayoutRect ElementRect() const noexcept override;
 
+    KRYS_NODISCARD DOMString StringValue() const noexcept override;
+
+    KRYS_NODISCARD bool IsOffScreen() const noexcept override;
+
     /// @brief Steps the number input, for a spin button's buttons.
     bool Press() noexcept override;
 
@@ -121,13 +127,10 @@ namespace krys::web
 
     KRYS_NODISCARD AXRole DetermineAccessibilityRole() noexcept override;
 
-    KRYS_NODISCARD bool ComputeIsIgnored() const noexcept override
-    {
-      return IsIgnoredByDefault();
-    }
+    KRYS_NODISCARD bool ComputeIsIgnored() const noexcept override;
 
   private:
-    /// @brief The node of the control that it's a part of.
+    /// @brief The node of what it's a part of.
     KRYS_NODISCARD Node *ControlNode() const noexcept;
   };
 }

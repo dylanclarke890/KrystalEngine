@@ -39,7 +39,7 @@ namespace krys::web
   {
   public:
     KRYS_NODISCARD static Ref<AXMathMLObject> Create(AXId id, RenderObject &renderer,
-                                                      AXObjectCache &cache) noexcept;
+                                                     AXObjectCache &cache) noexcept;
 
     ~AXMathMLObject() noexcept override;
 

@@ -1,5 +1,5 @@
-0: ScrollArea at 0,0 400x600
-  1: WebArea at 0,0 400x600
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
     2: LandmarkMain at 0,13 400x261
       3: Heading name="Title" level=1 at 0,13 400x21
         4: StaticText name="Title" value="Title" at 0,13 100x21

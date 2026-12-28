@@ -1,5 +1,5 @@
-0: ScrollArea at 0,0 400x600
-  1: WebArea at 0,0 400x600
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
     2: Generic at 0,0 400x122
       3: Generic name="Picture" description="About it" at 0,0 200x120
         4: Group name="Group" at 10,10 80x30

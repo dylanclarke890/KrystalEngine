@@ -20,8 +20,8 @@ namespace krys::web::css
   class ComputedStyle;
 }
 
-// What editing asks of how a page is rendered: from its box layout if that's in use, or else from the render
-// tree.
+// What editing and accessibility ask of how a page is rendered: from its box layout if that's in use, or else
+// from the render tree.
 // FIXME: The render tree's half goes with it.
 namespace krys::web
 {
@@ -126,6 +126,18 @@ namespace krys::web
   /// @brief The rectangle around @p node, from the top left of its document.
   KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
 
+  /// @brief Whether @p item has a list marker, what that shows as text, with its suffix, and the rectangle
+  /// around it, from the top left of the document.
+  KRYS_NODISCARD bool HasListMarker(const Element &item) noexcept;
+
+  KRYS_NODISCARD utf8_string ListMarkerText(const Element &item) noexcept;
+
+  KRYS_NODISCARD RectF ListMarkerBoundsInDocument(const Element &item) noexcept;
+
+  /// @brief The text that `content` gives @p pseudoElement, in place of which goes its alternative text if it
+  /// has that.
+  KRYS_NODISCARD utf8_string GeneratedTextOf(const Element &pseudoElement) noexcept;
+
   /// @brief The direction of the block container @p node is in or is.
   KRYS_NODISCARD text::TextDirection RenderedDirectionAt(const Node &node) noexcept;
 
@@ -162,6 +174,9 @@ namespace krys::web
   /// @brief @p text, which is rendered, in @p form.
   KRYS_NODISCARD RenderedText RenderedTextOf(const Text &text,
                                              RenderedTextForm form = RenderedTextForm::Shown) noexcept;
+
+  /// @brief All of @p text once it's transformed, which may not be as long as it is in the document.
+  KRYS_NODISCARD utf8_string ShownTextOf(const Text &text) noexcept;
 
   /// @brief Whether any of @p text shows, or keeps a line.
   KRYS_NODISCARD bool HasRenderedText(const Text &text) noexcept;

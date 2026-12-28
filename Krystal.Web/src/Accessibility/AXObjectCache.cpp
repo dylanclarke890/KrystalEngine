@@ -111,6 +111,12 @@ namespace krys::web
       return !renderer->BeingDestroyed();
     }
 
+    /// @brief The node that @p renderer is for: the document, for the view.
+    KRYS_NODISCARD web::Node *NodeOf(const RenderObject &renderer) noexcept
+    {
+      return Is<RenderView>(renderer) ? &renderer.GetDocument() : renderer.GetNode();
+    }
+
     /// @brief Whether @p renderer is out of date (laid out or styled again soon), so a change to it is better
     /// handled once it's been brought up to date.
     KRYS_NODISCARD bool RendererNeedsDeferredUpdate(const RenderObject &renderer) noexcept
@@ -326,7 +332,7 @@ namespace krys::web
 
   AXObject *AXObjectCache::Get(const RenderObject &renderer) const noexcept
   {
-    if (auto *node = renderer.GetNode())
+    if (auto *node = NodeOf(renderer))
     {
       auto found = _nodeIdMapping.find(node);
       return found == _nodeIdMapping.end() ? nullptr : ObjectForID(found->second);
@@ -501,7 +507,7 @@ namespace krys::web
 
     auto object = CreateObjectFromRenderer(renderer);
     krys_debug_assert(!Get(renderer));
-    CacheAndInitializeWrapper(*object, renderer.GetNode(), &renderer);
+    CacheAndInitializeWrapper(*object, NodeOf(renderer), &renderer);
     // Compute the object's initial ignored state.
     object->RecomputeIsIgnored();
     // Asking whether it's ignored can detach it.
@@ -538,7 +544,7 @@ namespace krys::web
 
   void AXObjectCache::Remove(RenderObject &renderer) noexcept
   {
-    if (auto *node = renderer.GetNode())
+    if (auto *node = NodeOf(renderer))
     {
       // Objects with nodes are removed when their node is, not their renderer.
       if (auto *object = DynamicDowncast<AXRenderObject>(Get(*node)))

@@ -28,6 +28,7 @@
 
 #include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -40,6 +41,7 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -54,8 +56,6 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
-#include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
-#include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
@@ -63,8 +63,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -101,7 +99,8 @@ namespace krys::web
 
   Ref<AXRenderObject> AXRenderObject::Create(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
   {
-    return AdoptRef(*new AXRenderObject(id, &renderer, renderer.GetNode(), cache));
+    auto *node = Is<RenderView>(renderer) ? &renderer.GetDocument() : renderer.GetNode();
+    return AdoptRef(*new AXRenderObject(id, &renderer, node, cache));
   }
 
   Ref<AXRenderObject> AXRenderObject::Create(AXId id, Node &node, AXObjectCache &cache) noexcept
@@ -237,6 +236,13 @@ namespace krys::web
       return AXNodeObject::ParentObject();
     }
 
+    // The web area's parent is the view it's in.
+    if (Is<RenderView>(*renderer))
+    {
+      auto *view = DocumentFrameView();
+      return view ? cache->GetOrCreate(*view) : nullptr;
+    }
+
     // ::before and ::after are the first and last children of the element that generates them (see
     // AddChildren), not siblings of it as their renderers are.
     if (auto *pseudo = DynamicDowncast<PseudoElement>(GetNode()))
@@ -252,24 +258,6 @@ namespace krys::web
       return owner;
     }
 
-    // A list marker is a child of its list item, even when it isn't the item's renderer's direct child.
-    if (renderer->IsRenderListMarker())
-    {
-      for (auto *ancestor = renderer->Parent(); ancestor; ancestor = ancestor->Parent())
-      {
-        if (ancestor->IsRenderListItem())
-        {
-          return cache->GetOrCreate(*ancestor);
-        }
-      }
-    }
-    // The web area's parent is the view it's in.
-    if (Is<RenderView>(*renderer))
-    {
-      auto *view = DocumentFrameView();
-      return view ? cache->GetOrCreate(*view) : nullptr;
-    }
-
     // Other anonymous renderers are under the nearest renderer with a node.
     for (auto *ancestor = renderer->Parent(); ancestor; ancestor = ancestor->Parent())
     {
@@ -279,16 +267,6 @@ namespace krys::web
       }
     }
     return nullptr;
-  }
-
-  RenderObject *AXRenderObject::MarkerRenderer() const noexcept
-  {
-    auto *listItem = DynamicDowncast<RenderListItem>(_renderer.get());
-    if (!listItem || !IsListItem() || IsIgnored())
-    {
-      return nullptr;
-    }
-    return listItem->MarkerRenderer();
   }
 
   void AXRenderObject::AddChildren() noexcept
@@ -329,13 +307,13 @@ namespace krys::web
     // ::before and ::after are the first and last children of the element that generates them.
     if (auto *before = element ? element->BeforePseudoElement() : nullptr)
     {
-      AddChild(cache->GetOrCreate(*before));
+      AddPseudoElement(*before);
     }
 
     // A list item's marker is its first child (or second, after ::before).
-    if (auto *marker = MarkerRenderer())
+    if (element && IsListItem() && !IsIgnored() && HasListMarker(*element))
     {
-      AddChild(cache->GetOrCreate(*marker));
+      AddPart(AXPartType::ListMarker);
     }
 
     if (node && !Is<PseudoElement>(*node))
@@ -361,22 +339,10 @@ namespace krys::web
         }
       }
     }
-    else if (auto *renderElement = DynamicDowncast<RenderElement>(_renderer.get()))
-    {
-      // An anonymous renderer that's in the tree (generated content, a list marker) gets its children from
-      // the render tree. Anonymous blocks' children belong to their nearest ancestor with a node.
-      if (!renderElement->IsAnonymousBlock())
-      {
-        for (auto *child = renderElement->FirstChild(); child; child = child->NextSibling())
-        {
-          AddChild(cache->GetOrCreate(*child));
-        }
-      }
-    }
 
     if (auto *after = element ? element->AfterPseudoElement() : nullptr)
     {
-      AddChild(cache->GetOrCreate(*after));
+      AddPseudoElement(*after);
     }
 
     AddImageMapChildren();
@@ -403,6 +369,17 @@ namespace krys::web
     }
 
     UpdateRoleAfterChildrenCreation();
+  }
+
+  void AXRenderObject::AddPseudoElement(PseudoElement &pseudoElement) noexcept
+  {
+    auto *cache = AxObjectCache();
+    if (auto *object = cache ? cache->GetOrCreate(pseudoElement) : nullptr)
+    {
+      // It goes by the content, which may be another than when it was made.
+      object->UpdateRole();
+      AddChild(object);
+    }
   }
 
   void AXRenderObject::UpdateRoleAfterChildrenCreation() noexcept
@@ -486,9 +463,22 @@ namespace krys::web
     {
       return AXNodeObject::DetermineAccessibilityRole();
     }
-    if (renderer->IsRenderText())
+    if (Is<web::Text>(GetNode()))
     {
       return AXRole::StaticText;
+    }
+    if (auto *pseudoElement = DynamicDowncast<PseudoElement>(GetNode()))
+    {
+      // What it generates is one object: its text, or if there's only an image, that.
+      const auto *content = renderer->Style().Content().TryData();
+      const auto isImage = [](const auto &item)
+      {
+        return krys::HoldsAlternative<css::computed::Content::Image>(item);
+      };
+      return content && !std::ranges::empty(content->List) && std::ranges::all_of(content->List, isImage)
+               ? AXRole::Image
+             : GeneratedTextOf(*pseudoElement).empty() ? AXRole::Unknown
+                                                       : AXRole::StaticText;
     }
 
     if (_ariaRole != AXRole::Unknown && !(_ariaRole == AXRole::TreeItem && !_isValidTreeItem))
@@ -514,10 +504,6 @@ namespace krys::web
       {
         return AXRole::ListItem;
       }
-    }
-    if (renderer->IsRenderListMarker())
-    {
-      return AXRole::ListMarker;
     }
     if (renderer->IsBR())
     {
@@ -703,33 +689,26 @@ namespace krys::web
       return true;
     }
 
-    if (auto *text = DynamicDowncast<RenderText>(*renderer))
+    auto *pseudoElement = DynamicDowncast<PseudoElement>(GetNode());
+    if (pseudoElement)
     {
-      // Text with no rendered text, or only whitespace, isn't in the tree.
-      if (!text->HasRenderedText())
+      // The alternative text that `content` gives decides: an empty one marks it decorative.
+      const auto *content = renderer->Style().Content().TryData();
+      const auto inclusion =
+        ObjectInclusionFromAltText(content && content->AltText ? Maybe<DOMString>(*content->AltText) : null);
+      if (inclusion != AXObjectInclusion::DefaultBehavior)
+      {
+        return inclusion == AXObjectInclusion::IgnoreObject;
+      }
+    }
+    if (Role() == AXRole::StaticText)
+    {
+      auto *text = DynamicDowncast<web::Text>(GetNode());
+      // Text that doesn't show, or is only white space, isn't in the tree.
+      if ((text && !HasRenderedText(*text))
+          || infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(StringValue()).empty())
       {
         return true;
-      }
-      if (infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(text->Text()).empty())
-      {
-        return true;
-      }
-      if (text->Parent() && text->Parent()->IsFirstLetter())
-      {
-        return true;
-      }
-      // The alt text CSS content gives generated text decides (an empty one marks it decorative).
-      if (auto *fragment = DynamicDowncast<RenderTextFragment>(*text))
-      {
-        auto inclusion = ObjectInclusionFromAltText(fragment->AltText());
-        if (inclusion == AXObjectInclusion::IgnoreObject)
-        {
-          return true;
-        }
-        if (inclusion == AXObjectInclusion::IncludeObject)
-        {
-          return false;
-        }
       }
 
       bool checkForIgnored = true;
@@ -885,12 +864,6 @@ namespace krys::web
         return true;
       }
       // Otherwise its name decides, below.
-    }
-
-    if (renderer->IsRenderListMarker())
-    {
-      auto *parent = ParentObjectUnignored();
-      return parent && !parent->IsListItem();
     }
 
     if (IsWebArea())
@@ -1064,19 +1037,14 @@ namespace krys::web
     {
       return AXNodeObject::StringValue();
     }
-    // Generated text's CSS alt text stands in for it.
-    if (auto *fragment = DynamicDowncast<RenderTextFragment>(*renderer); fragment && fragment->AltText())
+    if (auto *pseudoElement = DynamicDowncast<PseudoElement>(GetNode()))
     {
-      return *fragment->AltText();
+      return GeneratedTextOf(*pseudoElement);
     }
-    if (auto *text = DynamicDowncast<RenderText>(*renderer))
+    if (auto *text = DynamicDowncast<web::Text>(GetNode()))
     {
-      // The rendered text (after text-transform and whitespace processing).
-      return DOMString(text->Text());
-    }
-    if (auto *marker = DynamicDowncast<RenderListMarker>(*renderer))
-    {
-      return DOMString(marker->TextWithSuffix());
+      // As it shows: transformed, say.
+      return ShownTextOf(*text);
     }
     return AXNodeObject::StringValue();
   }

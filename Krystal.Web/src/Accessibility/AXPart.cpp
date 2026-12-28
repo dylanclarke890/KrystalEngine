@@ -31,9 +31,11 @@
 #include "Krystal.Web/Accessibility/AXNodeObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/SpinButtonElement.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
@@ -59,6 +61,7 @@ namespace krys::web
       case AXPartType::SpinButtonIncrement:
       case AXPartType::SpinButtonDecrement: return AXRole::SpinButtonPart;
       case AXPartType::MenuListPopup:       return AXRole::MenuListPopup;
+      case AXPartType::ListMarker:          return AXRole::ListMarker;
       case AXPartType::Scrollbar:           return AXRole::ScrollBar;
     }
     krys_unreachable();
@@ -74,6 +77,29 @@ namespace krys::web
       }
     }
     return nullptr;
+  }
+
+  bool AXPart::ComputeIsIgnored() const noexcept
+  {
+    if (IsIgnoredByDefault())
+    {
+      return true;
+    }
+    auto *parent = _type == AXPartType::ListMarker ? ParentObjectUnignored() : nullptr;
+    return parent && !parent->IsListItem();
+  }
+
+  DOMString AXPart::StringValue() const noexcept
+  {
+    auto *item = _type == AXPartType::ListMarker ? DynamicDowncast<Element>(ControlNode()) : nullptr;
+    return item ? ListMarkerText(*item) : DOMString {};
+  }
+
+  bool AXPart::IsOffScreen() const noexcept
+  {
+    auto *item = _type == AXPartType::ListMarker ? ControlNode() : nullptr;
+    auto *view = item ? item->NodeDocument().View() : nullptr;
+    return view && !view->VisibleContentRect().Intersects(SnappedRectI(ElementRect()));
   }
 
   bool AXPart::IsEnabled() const noexcept
@@ -104,6 +130,11 @@ namespace krys::web
         }
         rect.SetHeight(rect.Height() / 2);
         return rect;
+      }
+      case AXPartType::ListMarker:
+      {
+        auto *item = DynamicDowncast<Element>(ControlNode());
+        return item ? LayoutRect(ListMarkerBoundsInDocument(*item)) : LayoutRect();
       }
       // The host shows it, not the page.
       case AXPartType::MenuListPopup:

@@ -180,6 +180,9 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-position-4/#backdrop
     KRYS_NODISCARD Element *BackdropElement(const Box &box) const noexcept;
 
+    /// @brief The list marker of @p item, or null if it has none.
+    KRYS_NODISCARD const Box *ListMarkerOf(const Element &item) const noexcept;
+
     /// @brief The text the list marker @p box shows, with its suffix. A bullet (`disc`, `circle` or
     /// `square`) is drawn in place of its text.
     KRYS_NODISCARD utf8_stringview MarkerText(const Box &box) const noexcept;

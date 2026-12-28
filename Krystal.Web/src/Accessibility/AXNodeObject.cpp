@@ -46,6 +46,7 @@
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
@@ -323,8 +324,7 @@ namespace krys::web
 
       KRYS_NODISCARD static bool IsInline(const Node &node) noexcept
       {
-        auto *renderer = node.Renderer();
-        return !renderer || renderer->IsInline();
+        return !RenderedStyleOf(node) || IsRenderedInline(node);
       }
 
       KRYS_NODISCARD DOMString ComputeNode(const Node &current, Context context) noexcept
@@ -831,30 +831,8 @@ namespace krys::web
       {
         auto textOf = [](const PseudoElement *pseudo) -> DOMString
         {
-          auto *renderer = pseudo ? pseudo->Renderer() : nullptr;
-          if (!renderer)
-          {
-            return {};
-          }
-          DOMString text;
-          for (auto *descendant = renderer->FirstChildSlow(); descendant;
-               descendant = descendant->NextInPreOrder(renderer))
-          {
-            if (auto *fragment = DynamicDowncast<RenderTextFragment>(*descendant);
-                fragment && fragment->AltText())
-            {
-              text += *fragment->AltText();
-            }
-            else if (auto *renderText = DynamicDowncast<RenderText>(*descendant))
-            {
-              text += renderText->Text();
-            }
-            else if (auto *image = DynamicDowncast<RenderImage>(*descendant))
-            {
-              text += image->AltText();
-            }
-          }
-          if (!text.empty() && !renderer->IsInline())
+          auto text = pseudo ? GeneratedTextOf(*pseudo) : DOMString {};
+          if (!text.empty() && !IsRenderedInline(*pseudo))
           {
             text = u8' ' + text + u8' ';
           }
@@ -1724,11 +1702,10 @@ namespace krys::web
       else if (child->Role() == AXRole::ListItem)
       {
         // Rendered list items always count.
-        if (auto *listItem = DynamicDowncast<RenderListItem>(child->Renderer()))
+        auto *item = child->GetElement();
+        if (item && IsRenderedAsListItem(*item))
         {
-          if (!hasVisibleMarkers
-              && (listItem->MarkerRenderer()
-                  || (child->GetNode() && ChildHasPseudoVisibleListItemMarkers(*child->GetNode()))))
+          if (!hasVisibleMarkers && (HasListMarker(*item) || ChildHasPseudoVisibleListItemMarkers(*item)))
           {
             hasVisibleMarkers = true;
           }

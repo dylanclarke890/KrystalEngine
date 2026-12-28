@@ -33,6 +33,7 @@
 namespace krys::web
 {
   class AXSVGObject;
+  class PseudoElement;
 
   /// @brief An accessibility object for a renderer: what the renderer adds to its node's object (whether
   /// it's in the tree given how it's rendered, its role from the kind of renderer, and its bounds). Its
@@ -133,8 +134,8 @@ namespace krys::web
     /// @brief Updates the roles that depend on the children (a menu with no items, a list).
     void UpdateRoleAfterChildrenCreation() noexcept;
 
-    /// @brief The list item's marker renderer, if this is an unignored list item with one.
-    KRYS_NODISCARD RenderObject *MarkerRenderer() const noexcept;
+    /// @brief Adds what a `::before` or `::after` generates.
+    void AddPseudoElement(PseudoElement &pseudoElement) noexcept;
   };
 }
 

@@ -1,5 +1,5 @@
-0: ScrollArea at 0,0 400x600
-  1: WebArea at 0,0 400x600
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
     2: Paragraph at 0,10 400x10
       3: StaticText value="Before " at 0,10 70x10
       4: StaticText name="Text" value="Text" at 70,10 40x10
@@ -11,34 +11,32 @@
       10: StaticText name="Silent" value="Silent" at 10,50 60x10
     11: StaticText name="Box" value="Box" at 0,80 30x10
     12: Paragraph at 0,100 400x10
-      13: StaticText value="1" at 0,100 10x10
-      14: StaticText value=". " at 10,100 20x10
-      15: StaticText name="One" value="One" at 30,100 30x10
-    16: Paragraph at 0,120 400x10
-      17: StaticText value="2" at 0,120 10x10
-      18: StaticText value=". " at 10,120 20x10
-      19: StaticText name="Two" value="Two" at 30,120 30x10
-    20: Paragraph at 0,140 400x20
-      21: StaticText name="Letter" value="etter" at 20,148 50x10
-    22: Paragraph at 0,170 400x10
-      23: StaticText value=""" at 0,170 10x10
-      24: StaticText name="Said" value="Said" at 10,170 40x10
-    25: Button name="Before Press" focusable at 0,190 136x19
-    26: Heading name="Heading After" level=2 at 0,221 400x16
-      27: StaticText name="Heading" value="Heading" at 0,221 105x16
-      28: StaticText value=" After" at 105,221 90x16
+      13: StaticText value="1. " at 0,100 30x10
+      14: StaticText name="One" value="One" at 30,100 30x10
+    15: Paragraph at 0,120 400x10
+      16: StaticText value="2. " at 0,120 30x10
+      17: StaticText name="Two" value="Two" at 30,120 30x10
+    18: Paragraph at 0,140 400x20
+      19: StaticText name="Letter" value="Letter" at 20,148 50x10
+    20: Paragraph at 0,170 400x10
+      21: StaticText value=""" at 0,170 10x10
+      22: StaticText name="Said" value="Said" at 10,170 40x10
+    23: Button name="Before Press" focusable at 0,190 136x19
+    24: Heading name="Heading After" level=2 at 0,221 400x16
+      25: StaticText name="Heading" value="Heading" at 0,221 105x16
+      26: StaticText value=" After" at 105,221 90x16
 y=5: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=25: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=45: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=65: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=85: 11 11 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-y=105: 12 12 15 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
-y=125: 16 16 19 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16
-y=145: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+y=105: 12 12 14 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
+y=125: 15 15 17 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15
+y=145: 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18 18
 y=165: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=185: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-y=205: 25 25 25 25 25 25 25 1 1 1 1 1 1 1 1 1 1 1 1 1
-y=225: 27 27 27 27 27 26 26 26 26 26 26 26 26 26 26 26 26 26 26 26
+y=205: 23 23 23 23 23 23 23 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=225: 25 25 25 25 25 24 24 24 24 24 24 24 24 24 24 24 24 24 24 24
 y=245: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=265: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 y=285: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

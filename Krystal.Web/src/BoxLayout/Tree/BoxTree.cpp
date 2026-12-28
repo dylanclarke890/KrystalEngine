@@ -3463,6 +3463,12 @@ namespace krys::web::layout
     }
   }
 
+  const Box *BoxTree::ListMarkerOf(const Element &item) const noexcept
+  {
+    const auto *box = BoxOf(item);
+    return box ? FindListMarker(*this, *box, item) : nullptr;
+  }
+
   bool BoxTree::Restyle(Span<Element *const> elements, RestyledBoxes *restyledBoxes) noexcept
   {
     List<RestyledBox> restyled;

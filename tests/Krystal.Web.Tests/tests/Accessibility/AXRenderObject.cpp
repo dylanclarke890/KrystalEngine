@@ -108,6 +108,47 @@ namespace krys::web::ax::tests
     CHECK(quote.AccessibleName().empty());
   }
 
+  TEST_CASE("AXRenderObject: generated content and list markers follow changes",
+            "[Accessibility][AXRenderObject]")
+  {
+    AXFixture page(u8"<style>.a::before { content: 'A' counter(c) } .b::before { content: 'B' }"
+                   u8".none::before { content: '' } #item { counter-increment: c }</style>"
+                   u8"<ol><li id=item>Item</ol><p id=letter>Letter</p>");
+    auto &item = page.Object(u8"item");
+    const auto values = [&](AXObject &object)
+    {
+      (void)page.Document->UpdateLayout();
+      page.Cache().PerformDeferredCacheUpdate();
+      utf8_string text;
+      for (const auto &child : object.Children())
+      {
+        text += child->StringValue() + u8"|";
+      }
+      return text;
+    };
+    CHECK(values(item) == u8"1. |Item|");
+    page.ById(u8"item").ClassName(u8"a");
+    CHECK(values(item) == u8"A1|1. |Item|");
+    page.ById(u8"item").ClassName(u8"b");
+    CHECK(values(item) == u8"B|1. |Item|");
+    page.ById(u8"item").ClassName(u8"none");
+    CHECK(values(item) == u8"1. |Item|");
+    page.ById(u8"item").ClassName(u8"a");
+    CHECK(values(item) == u8"A1|1. |Item|");
+    CHECK(item.Children()[0]->Role() == AXRole::StaticText);
+
+    REQUIRE_FALSE(page.ById(u8"item").SetAttribute(u8"style", u8"list-style: none").HasException());
+    CHECK(values(item) == u8"A1|Item|");
+    REQUIRE_FALSE(page.ById(u8"item").SetAttribute(u8"value", u8"5").HasException());
+    REQUIRE_FALSE(page.ById(u8"item").SetAttribute(u8"style", u8"list-style: upper-roman").HasException());
+    CHECK(values(item) == u8"A1|V. |Item|");
+
+    auto sheet = page.Document->CreateElement(u8"style").ReleaseValue();
+    sheet->TextContent(u8"#letter::first-letter { font-size: 2em } #letter { text-transform: uppercase }");
+    REQUIRE_FALSE(page.Document->Body()->AppendChild(*sheet).HasException());
+    CHECK(values(page.Object(u8"letter")) == u8"LETTER|");
+  }
+
   TEST_CASE("AXRenderObject: bounds", "[Accessibility][AXRenderObject]")
   {
     AXFixture page(u8"<style>body { margin: 0 }</style>"

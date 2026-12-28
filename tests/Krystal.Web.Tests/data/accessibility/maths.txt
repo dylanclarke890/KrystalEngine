@@ -1,5 +1,5 @@
-0: ScrollArea at 0,0 400x600
-  1: WebArea at 0,0 400x600
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
     2: Paragraph at 0,10 400x14
       3: StaticText name="Then" value="Then " at 0,11 50x10
       4: DocumentMath at 50,10 82x14

@@ -119,7 +119,7 @@ namespace krys::web
              : AXOrientation::Horizontal;
   }
 
-  void AXNodeObject::AddControlPart(AXPartType type) noexcept
+  void AXNodeObject::AddPart(AXPartType type) noexcept
   {
     auto *cache = AxObjectCache();
     if (!cache)
@@ -140,7 +140,7 @@ namespace krys::web
     // Their user agent shadow trees aren't exposed: only the parts that stand for them.
     if (IsNativeSlider())
     {
-      AddControlPart(AXPartType::SliderThumb);
+      AddPart(AXPartType::SliderThumb);
       return true;
     }
     if (IsMenuList())
@@ -156,7 +156,7 @@ namespace krys::web
       auto *input = DynamicDowncast<HTMLInputElement>(GetNode());
       if (input && input->InnerSpinButtonElement())
       {
-        AddControlPart(AXPartType::SpinButton);
+        AddPart(AXPartType::SpinButton);
       }
       return true;
     }
