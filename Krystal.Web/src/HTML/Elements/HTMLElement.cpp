@@ -1924,6 +1924,12 @@ namespace krys::web
     {
       InvalidateStyleForSubtree();
     }
+
+    // What's inert is part of the style, and no selector need match it for that.
+    if (namespaceURI == null && localName == u8"inert" && oldValue.has_value() != value.has_value())
+    {
+      InvalidateStyleForSubtree();
+    }
   }
 
 #pragma endregion

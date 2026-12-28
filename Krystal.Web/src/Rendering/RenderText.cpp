@@ -33,7 +33,6 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Text/Hyphenation.hpp"
 #include "Krystal.Text/TextBreakIterator.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/BreakablePositions.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/BoxLayout/Math/MathVariant.hpp"
@@ -433,10 +432,6 @@ namespace krys::web
     SetRenderedText(krys::move(text));
 
     SetNeedsLayoutAndPreferredWidthsUpdate();
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->DeferTextChangedIfNeeded(TextNode());
-    }
   }
 
   void RenderText::SetText(utf8_string newContent, bool force) noexcept

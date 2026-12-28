@@ -36,6 +36,7 @@
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
+#include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -44,6 +45,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
 #include "Krystal.Web/HTML/CustomElements/ElementInternals.hpp"
@@ -65,10 +67,6 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include <utility>
@@ -101,31 +99,46 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD bool NodeRendererIsValid(const web::Node &node) noexcept
+    /// @brief Whether @p document is laid out or styled again soon, so a change to it is better handled once
+    /// it's been brought up to date.
+    KRYS_NODISCARD bool NeedsDeferredUpdate(const web::Document &document) noexcept
     {
-      auto *renderer = node.Renderer();
-      if (!renderer)
-      {
-        return false;
-      }
-      // A node's renderer may still be one it no longer uses while it's being torn down.
-      return !renderer->BeingDestroyed();
-    }
-
-    /// @brief The node that @p renderer is for: the document, for the view.
-    KRYS_NODISCARD web::Node *NodeOf(const RenderObject &renderer) noexcept
-    {
-      return Is<RenderView>(renderer) ? &renderer.GetDocument() : renderer.GetNode();
-    }
-
-    /// @brief Whether @p renderer is out of date (laid out or styled again soon), so a change to it is better
-    /// handled once it's been brought up to date.
-    KRYS_NODISCARD bool RendererNeedsDeferredUpdate(const RenderObject &renderer) noexcept
-    {
-      auto &document = renderer.GetDocument();
       auto *view = document.View();
-      return renderer.NeedsLayout() || document.NeedsStyleRecalc() || document.InRenderTreeUpdate()
-             || (view && view->LayoutContext().IsInRenderTreeLayout());
+      return document.NeedsStyleRecalc() || document.InStyleRecalc() || document.InRenderTreeUpdate()
+             || (view
+                 && (view->LayoutContext().NeedsLayout() || view->LayoutContext().IsInRenderTreeLayout()));
+    }
+
+    /// @brief Whether an element styled @p style, which may be none, is shown.
+    KRYS_NODISCARD bool IsShown(const css::ComputedStyle *style) noexcept
+    {
+      return style && style->Display() != css::computed::Display::None;
+    }
+
+    KRYS_NODISCARD bool ChangesListMarkers(const css::ComputedStyle &before,
+                                           const css::ComputedStyle &after) noexcept
+    {
+      return before.ListStyleType() != after.ListStyleType()
+             || before.ListStyleImage() != after.ListStyleImage();
+    }
+
+    /// @brief Whether something with style @p after in place of @p before shows other generated content.
+    KRYS_NODISCARD bool ChangesGeneratedContent(const css::ComputedStyle &before,
+                                                const css::ComputedStyle &after) noexcept
+    {
+      if (after.Display() == css::computed::Display::ListItem && ChangesListMarkers(before, after))
+      {
+        return true;
+      }
+      using enum css::PseudoElementType;
+      return std::ranges::any_of(
+        Array {Before, After, Marker},
+        [&](css::PseudoElementType type)
+        {
+          const auto *old = before.GetCachedPseudoStyle(css::PseudoElementIdentifier {type});
+          const auto *now = after.GetCachedPseudoStyle(css::PseudoElementIdentifier {type});
+          return IsShown(old) != IsShown(now) || (old && now && old->Content() != now->Content());
+        });
     }
 
     /// @brief Whether @p element is part of an HTML table (a row, cell, section, column or caption).
@@ -146,17 +159,6 @@ namespace krys::web
     KRYS_NODISCARD bool HasAnyARIALabelling(const web::Element &element) noexcept
     {
       return element.HasAttribute(u8"aria-label") || element.HasAttribute(u8"aria-labelledby");
-    }
-
-    /// @brief A label's control, unless it's a descendant of the label that's being torn down.
-    KRYS_NODISCARD RefPtr<HTMLElement> ControlForLabelElement(const HTMLLabelElement &label) noexcept
-    {
-      auto control = label.Control();
-      if (!control || (control->Renderer() && !control->Renderer()->Parent()))
-      {
-        return nullptr;
-      }
-      return control;
     }
 
     /// @brief The attributes that relate an element to others.
@@ -232,7 +234,7 @@ namespace krys::web
     {
       return GetOrCreate(*view);
     }
-    return GetOrCreate(_document.GetRenderView());
+    return GetOrCreate(_document);
   }
 
   AXObject *AXObjectCache::GetOrCreate(FrameView &view) noexcept
@@ -322,19 +324,7 @@ namespace krys::web
 
   AXObject *AXObjectCache::Get(const web::Node &node) const noexcept
   {
-    if (auto *document = DynamicDowncast<web::Document>(node)) KRYS_UNLIKELY
-    {
-      auto *renderView = document->GetRenderView();
-      return renderView ? Get(*renderView) : nullptr;
-    }
     auto found = _nodeIdMapping.find(&node);
-    return found == _nodeIdMapping.end() ? nullptr : ObjectForID(found->second);
-  }
-
-  AXObject *AXObjectCache::Get(const RenderObject &renderer) const noexcept
-  {
-    const auto *node = NodeOf(renderer);
-    auto found = node ? _nodeIdMapping.find(node) : _nodeIdMapping.end();
     return found == _nodeIdMapping.end() ? nullptr : ObjectForID(found->second);
   }
 
@@ -407,7 +397,7 @@ namespace krys::web
       RefPtr<AXObject> object;
       if (select->UsesMenuList())
       {
-        if (!option || !select->Renderer())
+        if (!option || !web::IsRendered(*select))
         {
           return nullptr;
         }
@@ -421,14 +411,14 @@ namespace krys::web
       return object.get();
     }
 
-    if (NodeRendererIsValid(node))
+    if (web::IsRendered(node))
     {
-      return GetOrCreate(*node.Renderer());
-    }
-
-    if (auto *document = DynamicDowncast<web::Document>(node)) KRYS_UNLIKELY
-    {
-      return GetOrCreate(document->GetRenderView());
+      auto rendered = CreateFromNode(node);
+      krys_debug_assert(!Get(node));
+      CacheAndInitializeWrapper(*rendered, &node);
+      // Compute the object's initial ignored state, which can detach it.
+      rendered->RecomputeIsIgnored();
+      return rendered->IsDetached() ? nullptr : rendered.get();
     }
 
     auto *composedParent = node.ParentElementInComposedTree();
@@ -474,38 +464,6 @@ namespace krys::web
     return object.get();
   }
 
-  AXObject *AXObjectCache::GetOrCreate(RenderObject &renderer) noexcept
-  {
-    if (auto *object = Get(renderer))
-    {
-      return object;
-    }
-
-    // Don't create an object for this renderer if it's being destroyed.
-    if (renderer.BeingDestroyed())
-    {
-      return nullptr;
-    }
-
-    // Nothing stands for an anonymous renderer.
-    auto *node = NodeOf(renderer);
-    if (!node)
-    {
-      return nullptr;
-    }
-    auto object = CreateFromNode(*node);
-    krys_debug_assert(!Get(renderer));
-    CacheAndInitializeWrapper(*object, node);
-    // Compute the object's initial ignored state.
-    object->RecomputeIsIgnored();
-    // Asking whether it's ignored can detach it.
-    if (object->IsDetached())
-    {
-      return nullptr;
-    }
-    return object.get();
-  }
-
   void AXObjectCache::Remove(AXId id) noexcept
   {
     StopCachingComputedObjectAttributes();
@@ -525,18 +483,9 @@ namespace krys::web
     }
     _deferredChildrenChangedList.erase(id);
     _changedLiveRegions.erase(id);
-    _deferredRendererChangedList.erase(id);
+    _deferredRoleChangedList.erase(id);
     _deferredRecomputeTableIsExposedList.erase(id);
     _deferredRecomputeTableCellSlotsList.erase(id);
-  }
-
-  void AXObjectCache::Remove(RenderObject &renderer) noexcept
-  {
-    // Objects are removed when their node is, but what they say depends on whether it's rendered.
-    if (auto *object = Get(renderer))
-    {
-      _deferredRendererChangedList.insert(object->ObjectID());
-    }
   }
 
   void AXObjectCache::Remove(web::Node &node) noexcept
@@ -547,11 +496,6 @@ namespace krys::web
       auto id = found->second;
       _nodeIdMapping.erase(found);
       Remove(id);
-    }
-
-    if (auto *renderer = node.Renderer())
-    {
-      Remove(*renderer);
     }
 
     _deferredTextChangedList.erase(&node);
@@ -573,44 +517,19 @@ namespace krys::web
 
   void AXObjectCache::ChildrenChanged(web::Node &node) noexcept
   {
-    // A rendered node's renderer reports its children changing.
-    if (!node.Renderer())
+    // What a select shows itself in isn't in the tree: its options are.
+    auto *shadowRoot = dom::TreeTraversal::ContainingShadowRoot(node);
+    if (shadowRoot && Is<HTMLSelectElement>(shadowRoot->Host()))
     {
-      ChildrenChanged(Get(node));
+      return;
     }
-  }
-
-  void AXObjectCache::ChildrenChanged(RenderObject &renderer, RenderObject *newChild) noexcept
-  {
-    if (renderer.IsAnonymous())
+    // Not everything in the composed tree has an object: a shadow root, say.
+    for (auto *ancestor = &node; ancestor; ancestor = ancestor->ParentInComposedTree())
     {
-      // The tree is built from the DOM, so an anonymous renderer rarely has an object, and its subtree can
-      // change with no other renderer reporting it: tell the nearest ancestor that has one.
-      for (auto *ancestor = &renderer; ancestor; ancestor = ancestor->Parent())
+      if (auto *object = Get(*ancestor))
       {
-        if (auto *object = Get(*ancestor))
-        {
-          ChildrenChanged(object);
-          break;
-        }
-      }
-    }
-    else
-    {
-      ChildrenChanged(Get(renderer));
-    }
-
-    if (newChild)
-    {
-      auto *node = newChild->GetNode();
-      DeferElementAddedOrRemoved(DynamicDowncast<web::Element>(node));
-      // The display: contents elements between the child and its parent renderer's element have no renderers
-      // of their own, so were added with it.
-      for (auto *ancestor = node ? node->ParentElement() : nullptr;
-           ancestor && ancestor != renderer.GetNode() && ancestor->HasDisplayContents();
-           ancestor = ancestor->ParentElement())
-      {
-        DeferElementAddedOrRemoved(ancestor);
+        ChildrenChanged(object);
+        return;
       }
     }
   }
@@ -736,26 +655,34 @@ namespace krys::web
   bool AXObjectCache::IsNodeVisible(const web::Node *node) noexcept
   {
     auto *element = DynamicDowncast<web::Element>(node);
-    auto *renderer = element ? element->Renderer() : nullptr;
-    if (!renderer)
+    if (!element || !web::IsRendered(*element))
     {
       return false;
     }
-    const auto &style = renderer->Style();
-    if (style.EffectiveDisplay() == css::computed::Display::None)
+    // What's in a hidden element may still be visible.
+    const auto isVisible = [](const web::Node &shown)
     {
-      return false;
+      auto *shownElement = DynamicDowncast<web::Element>(shown);
+      const auto *style = shownElement ? shownElement->ExistingComputedStyle() : nullptr;
+      return IsShown(style) && css::used::Visibility(*style) == css::computed::Visibility::Visible;
+    };
+    auto anyIsVisible = isVisible(*element);
+    if (!anyIsVisible)
+    {
+      for (auto &descendant : dom::ComposedTreeDescendants(const_cast<web::Element &>(*element)))
+      {
+        anyIsVisible = anyIsVisible || isVisible(descendant);
+      }
     }
-    if (auto *layer = renderer->EnclosingLayer();
-        css::used::Visibility(style) != css::computed::Visibility::Visible && layer
-        && !layer->HasVisibleContent())
+    if (!anyIsVisible)
     {
       return false;
     }
     // An element is transparent if it or any of its ancestors is.
-    for (auto *ancestor = renderer; ancestor; ancestor = ancestor->Parent())
+    for (auto *ancestor = element; ancestor; ancestor = ancestor->ParentElementInComposedTree())
     {
-      if (ancestor->Style().Opacity().IsTransparent())
+      const auto *style = ancestor->ExistingComputedStyle();
+      if (style && style->Opacity().IsTransparent())
       {
         return false;
       }
@@ -791,7 +718,7 @@ namespace krys::web
 
   void AXObjectCache::HandleMenuOpened(web::Element &element) noexcept
   {
-    if (element.Renderer() && ax::HasRole(element, u8"menu"))
+    if (web::IsRendered(element) && ax::HasRole(element, u8"menu"))
     {
       PostNotification(GetOrCreate(element), AXNotification::MenuOpened);
     }
@@ -799,8 +726,8 @@ namespace krys::web
 
   void AXObjectCache::HandleLiveRegionCreated(web::Element &element) noexcept
   {
-    // (A display: contents live region has no renderer, but is in the tree.)
-    if (!element.Renderer() && !element.HasDisplayContents())
+    // (A display: contents live region isn't rendered, but is in the tree.)
+    if (!web::IsRendered(element) && !element.HasDisplayContents())
     {
       return;
     }
@@ -1035,17 +962,9 @@ namespace krys::web
     }
   }
 
-  void AXObjectCache::RecomputeIsIgnored(RenderObject &renderer) noexcept
-  {
-    if (auto *object = Get(renderer))
-    {
-      object->RecomputeIsIgnored();
-    }
-  }
-
   void AXObjectCache::DeferRecomputeIsIgnored(web::Element *element) noexcept
   {
-    if (!element || !NodeRendererIsValid(*element))
+    if (!element)
     {
       return;
     }
@@ -1055,16 +974,16 @@ namespace krys::web
 
   void AXObjectCache::DeferRecomputeIsIgnoredIfNeeded(web::Element *element) noexcept
   {
-    if (!element || !NodeRendererIsValid(*element))
+    if (!element)
     {
       return;
     }
-    if (RendererNeedsDeferredUpdate(*element->Renderer()))
+    if (NeedsDeferredUpdate(_document))
     {
       DeferRecomputeIsIgnored(element);
       return;
     }
-    RecomputeIsIgnored(*element->Renderer());
+    RecomputeIsIgnored(*element);
   }
 
   void AXObjectCache::DeferAttributeChangeIfNeeded(web::Element &element, const DOMStringAtom &name,
@@ -1082,7 +1001,7 @@ namespace krys::web
     }
     auto oldString = oldValue.value_or(DOMStringView {});
     auto newString = newValue.value_or(DOMStringView {});
-    if (NodeRendererIsValid(element) && RendererNeedsDeferredUpdate(*element.Renderer()))
+    if (NeedsDeferredUpdate(_document))
     {
       _deferredAttributeChanges.push_back({&element, name, DOMString(oldString), DOMString(newString)});
       StartPerformCacheUpdateTimer();
@@ -1781,7 +1700,7 @@ namespace krys::web
   bool AXObjectCache::AddLabelForRelation(web::Element &origin) noexcept
   {
     auto *label = DynamicDowncast<HTMLLabelElement>(origin);
-    auto control = label ? ControlForLabelElement(*label) : nullptr;
+    auto control = label ? label->Control() : nullptr;
     return control && AddRelation(origin, *control, AXRelation::LabelFor);
   }
 
@@ -1995,7 +1914,7 @@ namespace krys::web
     {
       return false;
     }
-    if (auto control = ControlForLabelElement(*labelElement); control && HasAnyARIALabelling(*control))
+    if (auto control = labelElement->Control(); control && HasAnyARIALabelling(*control))
     {
       return false;
     }
@@ -2212,11 +2131,11 @@ namespace krys::web
 
   void AXObjectCache::DeferTextChangedIfNeeded(web::Node *node) noexcept
   {
-    if (!node || !NodeRendererIsValid(*node))
+    if (!node)
     {
       return;
     }
-    if (RendererNeedsDeferredUpdate(*node->Renderer()))
+    if (NeedsDeferredUpdate(_document))
     {
       _deferredTextChangedList.insert(node);
       StartPerformCacheUpdateTimer();
@@ -2282,21 +2201,9 @@ namespace krys::web
     PostNotification(node, AXNotification::SelectedChildrenChanged);
   }
 
-  void AXObjectCache::SelectedChildrenChanged(RenderObject *renderer) noexcept
-  {
-    if (renderer)
-    {
-      SelectedChildrenChanged(renderer->GetNode());
-    }
-  }
-
   void AXObjectCache::DeferSelectedChildrenChangedIfNeeded(web::Element &select) noexcept
   {
-    if (!NodeRendererIsValid(select))
-    {
-      return;
-    }
-    if (RendererNeedsDeferredUpdate(*select.Renderer()))
+    if (NeedsDeferredUpdate(_document))
     {
       _deferredSelectedChildrenChangedList.insert(&select);
       StartPerformCacheUpdateTimer();
@@ -2305,11 +2212,11 @@ namespace krys::web
     SelectedChildrenChanged(&select);
   }
 
-  void AXObjectCache::OnSelectedOptionChanged(RenderObject &menuList, int32 optionIndex) noexcept
+  void AXObjectCache::OnMenuListSelectionChanged(HTMLSelectElement &menuList) noexcept
   {
-    if (auto menuListObject = ShareRefPtr(DynamicDowncast<AXNodeObject>(Get(menuList))))
+    if (auto object = ShareRefPtr(DynamicDowncast<AXNodeObject>(Get(menuList))))
     {
-      menuListObject->DidUpdateActiveOption(optionIndex);
+      object->DidUpdateActiveOption(menuList.SelectedIndex());
     }
   }
 
@@ -2386,7 +2293,7 @@ namespace krys::web
 
   void AXObjectCache::OnFocusChange(web::Element *oldElement, web::Element *newElement) noexcept
   {
-    // An element whose renderer is out of date (or not made yet) can't say yet whether it's ignored, which
+    // An element that's out of date (or not rendered yet) can't say yet whether it's ignored, which
     // the focus change depends on.
     auto shouldDefer = [](web::Element *element)
     {
@@ -2394,16 +2301,15 @@ namespace krys::web
       {
         return false;
       }
-      auto *renderer = element->Renderer();
-      if (renderer)
+      if (web::IsRendered(*element))
       {
-        return RendererNeedsDeferredUpdate(*renderer);
+        return NeedsDeferredUpdate(element->NodeDocument());
       }
       if (const auto *style = element->ExistingComputedStyle())
       {
         return element->RendererIsNeeded(*style);
       }
-      // With no style, assume the renderer just hasn't been made yet.
+      // With no style, assume it just isn't rendered yet.
       return true;
     };
     if (!shouldDefer(newElement))
@@ -2430,8 +2336,8 @@ namespace krys::web
     }
 
     // A pending layout updates the tree anyway.
-    auto *renderer = newElement->Renderer();
-    if (!renderer || !renderer->NeedsLayout())
+    auto *view = _document.View();
+    if (!view || !view->LayoutContext().NeedsLayout())
     {
       StartPerformCacheUpdateTimer();
     }
@@ -2472,7 +2378,7 @@ namespace krys::web
     // The tree is only updated correctly against a clean layout.
     (void)_document.UpdateLayoutIgnorePendingStylesheets();
 
-    auto rendererChanged = std::exchange(_deferredRendererChangedList, {});
+    auto rendererChanged = std::exchange(_deferredRoleChangedList, {});
     for (auto id : rendererChanged)
     {
       if (auto object = ShareRefPtr(ObjectForID(id)))
@@ -2518,16 +2424,16 @@ namespace krys::web
     for (auto *node : textChanged)
     {
       Ref protectedNode = ShareRef(*node);
-      HandleTextChanged(GetOrCreate(*node));
+      if (web::IsRendered(*node))
+      {
+        HandleTextChanged(GetOrCreate(*node));
+      }
     }
 
     auto recomputeIsIgnored = std::exchange(_deferredRecomputeIsIgnoredList, {});
     for (auto *element : recomputeIsIgnored)
     {
-      if (auto *renderer = element->Renderer())
-      {
-        RecomputeIsIgnored(*renderer);
-      }
+      RecomputeIsIgnored(*element);
     }
 
     // Handling one change can't remove another's element (that needs the DOM to change), but it can defer
@@ -2589,11 +2495,32 @@ namespace krys::web
     }
   }
 
-  void AXObjectCache::OnRendererCreated(web::Node &node) noexcept
+  void AXObjectCache::OnTextDataChange(web::Text &text) noexcept
+  {
+    _deferredTextChangedList.insert(&text);
+    // Whether it has any text to show may have changed, for it and for the block it's in.
+    if (auto *object = Get(text);
+        !object || object->IsIgnored()
+        || infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(text.Data()).empty())
+    {
+      if (auto *parent = text.ParentInComposedTree())
+      {
+        ChildrenChanged(*parent);
+      }
+    }
+    StartPerformCacheUpdateTimer();
+  }
+
+  void AXObjectCache::OnTextStyleChange(web::Text &text) noexcept
+  {
+    UpdateRoleLater(text);
+  }
+
+  void AXObjectCache::UpdateRoleLater(web::Node &node) noexcept
   {
     if (auto *object = Get(node))
     {
-      _deferredRendererChangedList.insert(object->ObjectID());
+      _deferredRoleChangedList.insert(object->ObjectID());
       StartPerformCacheUpdateTimer();
     }
   }
@@ -2601,44 +2528,65 @@ namespace krys::web
   void AXObjectCache::OnStyleChange(web::Element &element, const css::ComputedStyle *oldStyle,
                                     const css::ComputedStyle *newStyle) noexcept
   {
-    if (!oldStyle || !newStyle)
+    // An option is its select's, however it's styled itself.
+    if (Is<HTMLOptionElement>(element) || Is<HTMLOptGroupElement>(element))
     {
       return;
     }
-    auto *object = Get(element);
-    if (!object)
+    const auto wasShown = IsShown(oldStyle);
+    const auto isShown = IsShown(newStyle);
+    if (!wasShown && !isShown)
     {
       return;
     }
-    if (element.Renderer())
+    const auto childrenOfParentChanged = [&]
     {
-      // Unlike visibility, content-visibility changes don't reach the tree through the render tree.
-      auto isContentVisibilityHidden = [](const css::ComputedStyle &style)
+      if (auto *parent = element.ParentInComposedTree())
       {
-        return style.ContentVisibility() == css::computed::ContentVisibility::Hidden;
-      };
-      if (isContentVisibilityHidden(*oldStyle) != isContentVisibilityHidden(*newStyle))
-      {
-        ChildrenChanged(object);
+        ChildrenChanged(*parent);
       }
-    }
-    else if ((css::used::Visibility(*oldStyle) == css::computed::Visibility::Visible)
-             != (css::used::Visibility(*newStyle) == css::computed::Visibility::Visible))
+      if (isShown)
+      {
+        DeferElementAddedOrRemoved(&element);
+      }
+    };
+    if (wasShown != isShown || oldStyle->Display() != newStyle->Display())
     {
-      // A rendered element would hear of it from the render tree.
-      ChildrenChanged(object);
+      childrenOfParentChanged();
+      UpdateRoleLater(element);
+      ChildrenChanged(Get(element));
+      if (!isShown)
+      {
+        // What's in it isn't styled any more, so isn't told of by itself.
+        for (auto &descendant : dom::ComposedTreeDescendants(element))
+        {
+          UpdateRoleLater(descendant);
+        }
+      }
+      return;
+    }
+    if (css::used::Visibility(*oldStyle) != css::used::Visibility(*newStyle)
+        || oldStyle->EffectiveInert() != newStyle->EffectiveInert())
+    {
+      childrenOfParentChanged();
+    }
+    if (ChangesListMarkers(*oldStyle, *newStyle))
+    {
+      // A list with no markers may not be one.
+      UpdateRoleLater(element);
+    }
+    const auto isContentVisibilityHidden = [](const css::ComputedStyle &style)
+    {
+      return style.ContentVisibility() == css::computed::ContentVisibility::Hidden;
+    };
+    if (isContentVisibilityHidden(*oldStyle) != isContentVisibilityHidden(*newStyle)
+        || ChangesGeneratedContent(*oldStyle, *newStyle))
+    {
+      ChildrenChanged(Get(element));
     }
   }
 
-  void AXObjectCache::OnInertOrVisibilityChange(RenderElement &renderer) noexcept
-  {
-    if (auto *parent = renderer.Parent())
-    {
-      ChildrenChanged(*parent, &renderer);
-    }
-  }
-
-  void AXObjectCache::OnLayoutComplete(RenderObject &layoutRoot) noexcept
+  void AXObjectCache::OnLayoutComplete(web::Node &layoutRoot) noexcept
   {
     PostNotification(&layoutRoot, AXNotification::LayoutComplete);
   }
@@ -2661,7 +2609,7 @@ namespace krys::web
     while (object && object->IsIgnored())
     {
       node = ShareRefPtr(dom::TreeQueries::Next(*node, nullptr));
-      while (node && !node->Renderer())
+      while (node && !web::IsRendered(*node))
       {
         node = ShareRefPtr(dom::TreeTraversal::NextSkippingChildren(*node));
       }
@@ -2692,7 +2640,7 @@ namespace krys::web
     {
       if (auto *object = IsHTMLElementNamed(*child, u8"summary") ? Get(*child) : nullptr)
       {
-        _deferredRendererChangedList.insert(object->ObjectID());
+        _deferredRoleChangedList.insert(object->ObjectID());
         StartPerformCacheUpdateTimer();
       }
     }
@@ -2818,18 +2766,6 @@ namespace krys::web
     for (; node; node = node->ParentNode())
     {
       if (auto *object = Get(*node))
-      {
-        PostNotification(object, notification);
-        return;
-      }
-    }
-  }
-
-  void AXObjectCache::PostNotification(RenderObject *renderer, AXNotification notification) noexcept
-  {
-    for (; renderer; renderer = renderer->Parent())
-    {
-      if (auto *object = Get(*renderer))
       {
         PostNotification(object, notification);
         return;

@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
@@ -155,14 +154,6 @@ namespace krys::web
     return Downcast<HTMLSelectElement>(NodeForNonAnonymous());
   }
 
-  void RenderMenuList::DidAttachChild(RenderObject &child, RenderObject *) noexcept
-  {
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->ChildrenChanged(*this, &child);
-    }
-  }
-
   void RenderMenuList::StyleDidChange(css::StyleDifference diff, const css::ComputedStyle *oldStyle) noexcept
   {
     // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
@@ -251,7 +242,6 @@ namespace krys::web
     }
 
     SetText(utf8_string(infra::StringAlgorithms::StripLeadingAndTrailingWhitespace(text)));
-    DidUpdateActiveOption(optionIndex);
   }
 
   void RenderMenuList::SetText(const utf8_string &text) noexcept
@@ -363,31 +353,5 @@ namespace krys::web
                                                : VerticalBorderAndPaddingExtent());
 
     ClearNeedsPreferredWidthsUpdate();
-  }
-
-  void RenderMenuList::DidSetSelectedIndex(int32 listIndex) noexcept
-  {
-    DidUpdateActiveOption(SelectElement().ListToOptionIndex(listIndex));
-  }
-
-  void RenderMenuList::DidUpdateActiveOption(int32 optionIndex) noexcept
-  {
-    if (!AXObjectCache::AccessibilityEnabled())
-    {
-      return;
-    }
-    auto *cache = GetDocument().ExistingAXObjectCache();
-    if (!cache || _lastActiveIndex == optionIndex)
-    {
-      return;
-    }
-    _lastActiveIndex = optionIndex;
-
-    auto listIndex = SelectElement().OptionToListIndex(optionIndex);
-    if (listIndex < 0 || static_cast<size_t>(listIndex) >= SelectElement().ListItems().size())
-    {
-      return;
-    }
-    cache->OnSelectedOptionChanged(*this, optionIndex);
   }
 }

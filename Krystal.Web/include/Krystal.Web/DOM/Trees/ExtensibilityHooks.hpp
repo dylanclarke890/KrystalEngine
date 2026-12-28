@@ -30,6 +30,9 @@ namespace krys::web::dom
     /// @see https://dom.spec.whatwg.org/#concept-node-post-connection-ext
     static void NodePostConnection(Node &connectedNode) noexcept;
 
+    /// @brief Hook for @p node having other children than it did, rather than one's text having changed.
+    static void NodeChildListChanged(ContainerNode &node) noexcept;
+
     /// @param onlyReplacedElementsInserted Whether the change inserted replaced elements and nothing else,
     /// which is neutral to the auto directionality of the node.
     /// @see https://dom.spec.whatwg.org/#concept-node-children-changed-ext

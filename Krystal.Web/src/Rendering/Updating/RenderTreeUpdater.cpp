@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
@@ -651,10 +650,6 @@ namespace krys::web
     _builder->Attach(insertionPosition.Parent(), krys::move(newRenderer), insertionPosition.NextSibling());
 
     // FIXME: The text manipulation controller, once there is one.
-    if (auto *cache = element.NodeDocument().ExistingAXObjectCache())
-    {
-      cache->OnRendererCreated(element);
-    }
   }
 
   bool RenderTreeUpdater::TextRendererIsNeeded(const Text &textNode) noexcept
@@ -782,10 +777,6 @@ namespace krys::web
     _builder->Attach(renderTreePosition.Parent(), krys::move(textRenderer), renderTreePosition.NextSibling());
 
     // FIXME: The text manipulation controller, once there is one.
-    if (auto *cache = textNode.NodeDocument().ExistingAXObjectCache())
-    {
-      cache->OnRendererCreated(textNode);
-    }
   }
 
   void RenderTreeUpdater::UpdateTextRenderer(Text &text, const css::TextStyleUpdate *textUpdate,

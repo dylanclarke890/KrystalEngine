@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
+#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
@@ -1288,6 +1289,10 @@ namespace krys::web
     {
       renderer->SelectionChanged();
     }
+    if (auto *cache = NodeDocument().ExistingAXObjectCache())
+    {
+      cache->DeferSelectedChildrenChangedIfNeeded(*this);
+    }
   }
 
   bool HTMLSelectElement::RevealListItem(int32 index, ScrollIsAnimated animated) noexcept
@@ -1528,6 +1533,7 @@ namespace krys::web
 
   void HTMLSelectElement::SelectOption(int32 optionIndex, SelectOptionFlags flags) noexcept
   {
+    const auto previousIndex = SelectedIndex();
     bool shouldDeselect = !_multiple || flags.contains(SelectOptionFlag::DeselectOtherOptions);
 
     auto &items = ListItems();
@@ -1586,13 +1592,14 @@ namespace krys::web
       {
         DispatchChangeEventForMenuList();
       }
-      if (auto *renderMenuList = DynamicDowncast<RenderMenuList>(Renderer()))
-      {
-        renderMenuList->DidSetSelectedIndex(listIndex);
-      }
-      else if (auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer()))
+      if (auto *renderListBox = DynamicDowncast<RenderListBox>(Renderer()))
       {
         renderListBox->SelectionChanged();
+      }
+      auto *cache = NodeDocument().ExistingAXObjectCache();
+      if (cache && SelectedIndex() != previousIndex)
+      {
+        cache->OnMenuListSelectionChanged(*this);
       }
     }
   }

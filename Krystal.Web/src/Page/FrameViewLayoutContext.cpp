@@ -310,7 +310,12 @@ namespace krys::web
     {
       if (auto *cache = document->ExistingAXObjectCache(); cache && layoutRoot)
       {
-        cache->OnLayoutComplete(*layoutRoot);
+        const RenderObject *root = layoutRoot.get();
+        while (!root->GetNode() && root->Parent())
+        {
+          root = root->Parent();
+        }
+        cache->OnLayoutComplete(root->GetNode() ? *root->GetNode() : *document);
       }
     }
   }

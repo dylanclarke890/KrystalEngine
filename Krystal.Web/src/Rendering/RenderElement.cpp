@@ -23,7 +23,6 @@
  */
 
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
@@ -1120,15 +1119,6 @@ namespace krys::web
       }
       // FIXME: The stacking context's z-order lists, rendering-dependent regions and the enclosing layer's
       // visible content status and event region, once there are any.
-      if (css::used::Visibility(_style) != css::used::Visibility(newStyle)
-          || _style.EffectiveInert() != newStyle.EffectiveInert())
-      {
-        if (auto *cache = GetDocument().ExistingAXObjectCache())
-        {
-          cache->OnInertOrVisibilityChange(*this);
-        }
-      }
-
       if ((IsFloating() && _style.Floating() != newStyle.Floating())
           || (IsOutOfFlowPositioned() && _style.Position() != newStyle.Position()))
       {

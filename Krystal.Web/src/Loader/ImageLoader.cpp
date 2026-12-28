@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Loader/ImageLoader.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
+#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -489,6 +490,11 @@ namespace krys::web
   {
     _imageComplete = true;
     UpdateRenderer();
+    // Whether an image is left out of the accessibility tree can depend on its size.
+    if (auto *cache = GetDocument().ExistingAXObjectCache())
+    {
+      cache->DeferRecomputeIsIgnored(&GetElement());
+    }
   }
 
   void ImageLoader::UpdatedHasPendingEvent() noexcept

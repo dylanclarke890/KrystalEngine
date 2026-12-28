@@ -1,0 +1,962 @@
+## nothing
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## text
+LayoutComplete: WebArea
+TextChanged: StaticText name="Changed"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Changed"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## text to nothing
+ChildrenChanged: LandmarkMain identifier="main"
+ChildrenChanged: Paragraph identifier="second"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## text in a live region
+LayoutComplete: WebArea
+LiveRegionChanged: Generic identifier="live"
+TextChanged: StaticText name="Loud"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Loud"
+
+## new content
+ChildrenChanged: Paragraph identifier="p"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="New"
+        Link name="link"
+          StaticText name="link"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## removed element
+ChildrenChanged: Paragraph identifier="p"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## display: none
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkRegion identifier="section"
+ChildrenChanged: Paragraph identifier="inner"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## display: none around a section
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkMain identifier="main"
+ChildrenChanged: LandmarkRegion identifier="section"
+ChildrenChanged: Paragraph identifier="inner"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## display: block
+ChildrenChanged: LandmarkMain identifier="main"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      Generic identifier="off"
+        Button identifier="inOff" name="In off"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## display: contents
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkRegion identifier="section" name="Part"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## display: flex
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkMain identifier="main"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## visibility: hidden
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkRegion identifier="section"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## inert
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: Generic identifier="wrapper"
+ChildrenChanged: LandmarkRegion identifier="section" name="Part"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## ::before
+ChildrenChanged: Paragraph identifier="second"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## no list markers
+ChildrenChanged: ListItem
+ChildrenChanged: ListItem identifier="item"
+LayoutComplete: WebArea
+RoleChanged: Group identifier="list"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      Group identifier="list"
+        ListItem identifier="item"
+          StaticText name="Item"
+        ListItem
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## colour
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## table row removed
+ChildrenChanged: Ignored
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## cell text
+LayoutComplete: WebArea
+TextChanged: StaticText name="100"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="100 2"
+          Cell identifier="cell" name="100"
+            StaticText name="100"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## menu selection
+FocusedUIElementChanged: MenuListOption identifier="two"
+LayoutComplete: WebArea
+MenuListItemSelected: MenuListOption identifier="two"
+MenuListValueChanged: PopUpButton identifier="menu"
+SelectedStateChanged: MenuListOption
+SelectedStateChanged: MenuListOption identifier="two"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## list box selection
+SelectedChildrenChanged: ListBox identifier="box"
+SelectedStateChanged: ListBoxOption identifier="blue"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## option removed
+ChildrenChanged: LandmarkMain identifier="main"
+ChildrenChanged: PopUpButton identifier="menu"
+LayoutComplete: WebArea
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      Paragraph identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+
+## role
+ChildrenChanged: LandmarkMain identifier="main"
+ScrollArea
+  WebArea
+    LandmarkMain identifier="main"
+      Paragraph identifier="p"
+        StaticText name="First"
+        StaticText name="bold"
+      DocumentNote identifier="second"
+        StaticText name="Second"
+      LandmarkRegion identifier="section" name="Part"
+        Paragraph identifier="inner"
+          StaticText name="Inner"
+      List identifier="list"
+        ListItem identifier="item"
+          ListMarker
+          StaticText name="Item"
+        ListItem
+          ListMarker
+          StaticText name="Other"
+      Table identifier="table" name="Data"
+        Caption
+          StaticText name="Data"
+        Row identifier="row" name="A B"
+          Cell name="A"
+            StaticText name="A"
+          Cell name="B"
+            StaticText name="B"
+        Row name="1 2"
+          Cell identifier="cell" name="1"
+            StaticText name="1"
+          Cell name="2"
+            StaticText name="2"
+      PopUpButton identifier="menu"
+        MenuListPopup
+          MenuListOption
+          MenuListOption identifier="two"
+      ListBox identifier="box"
+        ListBoxOption
+        ListBoxOption identifier="blue"
+      Generic identifier="live"
+        StaticText name="Quiet"
+

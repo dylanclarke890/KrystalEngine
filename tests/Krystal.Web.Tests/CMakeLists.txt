@@ -94,6 +94,7 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_HEADERS
 set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/ARIAMixin.cpp
   tests/Accessibility/AXActions.cpp
+  tests/Accessibility/AXChanges.cpp
   tests/Accessibility/AXImageMap.cpp
   tests/Accessibility/AXListBoxOption.cpp
   tests/Accessibility/AXLiveRegions.cpp

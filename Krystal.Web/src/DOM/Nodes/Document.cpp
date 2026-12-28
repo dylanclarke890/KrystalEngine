@@ -3343,6 +3343,10 @@ namespace krys::web
     }
 
     EnsurePendingRenderTreeUpdate().AddText(text, {offsetOfReplacedText, lengthOfReplacedText, null});
+    if (auto *cache = ExistingAXObjectCache())
+    {
+      cache->OnTextDataChange(text);
+    }
   }
 
   void Document::UpdateSVGRenderer(SVGElement &element) noexcept

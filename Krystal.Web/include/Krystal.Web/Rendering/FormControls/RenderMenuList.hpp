@@ -47,8 +47,6 @@ namespace krys::web
     bool _needsOptionsWidthUpdate {true};
     int32 _optionsWidth {0};
 
-    Maybe<int32> _lastActiveIndex;
-
     UniquePtr<css::ComputedStyle> _optionStyle;
 
   public:
@@ -63,8 +61,6 @@ namespace krys::web
       _needsOptionsWidthUpdate = changed;
     }
 
-    void DidSetSelectedIndex(int32 listIndex) noexcept;
-
     KRYS_NODISCARD utf8_string Text() const noexcept;
 
     KRYS_NODISCARD RenderBlock *InnerRenderer() const noexcept
@@ -73,8 +69,6 @@ namespace krys::web
     }
 
     void SetInnerRenderer(RenderBlock &innerRenderer) noexcept;
-
-    void DidAttachChild(RenderObject &child, RenderObject *beforeChild) noexcept;
 
   private:
     void WillBeDestroyed() noexcept override;
@@ -128,8 +122,6 @@ namespace krys::web
     void SetTextFromOption(int32 optionIndex) noexcept;
 
     void UpdateOptionsWidth() noexcept;
-
-    void DidUpdateActiveOption(int32 optionIndex) noexcept;
 
     KRYS_NODISCARD bool IsFlexibleBoxImpl() const noexcept override
     {

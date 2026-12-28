@@ -24,7 +24,6 @@
 
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
@@ -3775,12 +3774,7 @@ namespace krys::web
 
     switch (invalidationReason)
     {
-      case InvalidationReason::InternalMove:
-        if (auto *cache = GetDocument().ExistingAXObjectCache())
-        {
-          cache->DeferRecomputeIsIgnored(GetElement());
-        }
-        break;
+      case InvalidationReason::InternalMove: break;
       case InvalidationReason::ContentChange:
       {
         // Since we eagerly remove the display content here, repaints issued between this invalidation

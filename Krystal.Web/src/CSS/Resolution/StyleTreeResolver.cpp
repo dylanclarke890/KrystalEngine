@@ -278,6 +278,10 @@ namespace krys::web::css
           textUpdate.InheritedDisplayContentsStyle =
             InheritedDisplayContentsStyleIfNeeded(parent.Style, ParentBoxStyle());
           _update->AddText(*text, parent.Element, krys::move(textUpdate));
+          if (auto *cache = text->NodeDocument().ExistingAXObjectCache())
+          {
+            cache->OnTextStyleChange(const_cast<Text &>(*text));
+          }
         }
         if (!isWhitespace)
         {

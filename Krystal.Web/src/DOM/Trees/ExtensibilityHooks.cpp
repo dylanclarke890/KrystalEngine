@@ -238,14 +238,18 @@ namespace krys::web::dom
     connectedNode.OnPostConnection();
   }
 
-  void ExtensibilityHooks::NodeChildrenChanged(ContainerNode &node,
-                                               bool onlyReplacedElementsInserted) noexcept
+  void ExtensibilityHooks::NodeChildListChanged(ContainerNode &node) noexcept
   {
-    node.OnChildrenChanged();
     if (auto *cache = node.NodeDocument().ExistingAXObjectCache())
     {
       cache->ChildrenChanged(node);
     }
+  }
+
+  void ExtensibilityHooks::NodeChildrenChanged(ContainerNode &node,
+                                               bool onlyReplacedElementsInserted) noexcept
+  {
+    node.OnChildrenChanged();
 
     if (node.NodeDocument().IsDirAttributeDirty()) KRYS_UNLIKELY
     {

@@ -29,7 +29,6 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
@@ -2093,11 +2092,6 @@ namespace krys::web
   void RenderObject::WillBeDestroyed() noexcept
   {
     krys_debug_assert(!_parent);
-
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->Remove(*this);
-    }
 
     RemoveRareData();
 

@@ -29,7 +29,6 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
 #include "Krystal.Web/CSS/Images/StyleImage.hpp"
@@ -294,11 +293,6 @@ namespace krys::web
       imageSizeChange = SetImageSizeForAltText(GetCachedImage());
     }
     RepaintOrMarkForLayout(imageSizeChange, rect);
-    // Whether an image is ignored can depend on its size.
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->DeferRecomputeIsIgnoredIfNeeded(GetElement());
-    }
     // FIXME: Telling the page the image loaded (didLoadImage, for largest contentful paint), once there's
     // one.
   }

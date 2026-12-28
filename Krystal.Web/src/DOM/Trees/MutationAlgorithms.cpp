@@ -505,6 +505,7 @@ namespace krys::web::dom
                                                             });
     // 9. Run the children changed steps for parent.
     ExtensibilityHooks::NodeChildrenChanged(parent, onlyReplacedElementsInserted);
+    ExtensibilityHooks::NodeChildListChanged(parent);
 
     RebuildSVGExtensionsElementsIfNecessary(parent);
 
@@ -1055,6 +1056,7 @@ namespace krys::web::dom
 
     // 17. Run the children changed steps for parent.
     ExtensibilityHooks::NodeChildrenChanged(parent);
+    ExtensibilityHooks::NodeChildListChanged(parent);
 
     RebuildSVGExtensionsElementsIfNecessary(parent);
 

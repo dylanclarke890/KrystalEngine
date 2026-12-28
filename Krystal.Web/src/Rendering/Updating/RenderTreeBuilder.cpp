@@ -26,7 +26,6 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Node.hpp"
@@ -627,11 +626,6 @@ namespace krys::web
       {
         parent.SetChildNeedsLayout();
       }
-    }
-
-    if (auto *cache = parent.GetDocument().ExistingAXObjectCache())
-    {
-      cache->ChildrenChanged(parent, newChild);
     }
 
     if ((parent.HasOutlineAutoAncestor()
@@ -1343,11 +1337,6 @@ namespace krys::web
     // This is needed to avoid race conditions where willBeRemovedFromTree() would dirty the tree's structure
     // and the code running here would force an untimely rebuilding, leaving |child| dangling.
     auto childToTake = parent.DetachRendererInternal(child);
-
-    if (auto *cache = parent.GetDocument().ExistingAXObjectCache())
-    {
-      cache->ChildrenChanged(parent);
-    }
 
     return childToTake;
   }

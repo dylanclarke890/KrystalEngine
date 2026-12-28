@@ -29,7 +29,6 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
@@ -219,11 +218,6 @@ namespace krys::web
       {
         ScrollToRevealSelection();
       }
-    }
-
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->DeferSelectedChildrenChangedIfNeeded(SelectElement());
     }
   }
 
