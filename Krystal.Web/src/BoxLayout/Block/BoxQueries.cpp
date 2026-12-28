@@ -98,6 +98,16 @@ namespace krys::web::layout
     return *root;
   }
 
+  const ElementBox &NamedParentOf(const Box &box) noexcept
+  {
+    const auto *parent = &box.Parent();
+    while (parent->IsAnonymous() && !Is<InitialContainingBlock>(*parent))
+    {
+      parent = &parent->Parent();
+    }
+    return *parent;
+  }
+
   const Box &BoxInTree(const Box &box) noexcept
   {
     const auto *text = DynamicDowncast<InlineTextBox>(box);

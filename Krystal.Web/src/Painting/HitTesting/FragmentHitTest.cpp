@@ -3,6 +3,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
@@ -407,8 +408,8 @@ namespace krys::web::painting
             _scope.OuterClips = outerClips;
           });
         auto borderBox = layer.BorderBox;
-        auto isInContext = around.Box && !layer.InlineBox && &box.Parent() == around.Box
-                           && css::used::Preserves3D(around.Box->Style());
+        const auto isChild = around.Box && !layer.InlineBox && &layout::NamedParentOf(box) == around.Box;
+        auto isInContext = isChild && css::used::Preserves3D(around.Box->Style());
         if (!layer.InlineBox)
         {
           const auto *motionPath = static_cast<const MotionPathData *>(nullptr);
@@ -416,7 +417,7 @@ namespace krys::web::painting
           {
             motionPath = &found->second;
           }
-          auto parent = around.Box && &box.Parent() == around.Box ? around : Around {};
+          auto parent = isChild ? around : Around {};
           auto matrix = FragmentTransformOf(fragment, borderBox, parent.Box, parent.BorderBox, motionPath);
           if (!matrix && css::used::Preserves3D(style))
           {

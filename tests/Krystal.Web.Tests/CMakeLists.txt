@@ -605,6 +605,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Images/BitmapImage.cpp
   tests/Graphics/Images/ImageNaturalDimensions.cpp
   tests/Graphics/Images/NativeImage.cpp
+  tests/Graphics/Layers/DepthOrder.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp

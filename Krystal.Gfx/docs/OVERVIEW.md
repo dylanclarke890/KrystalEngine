@@ -43,7 +43,7 @@ Krystal.Gfx holds the render hardware interface (the RHI, `krys::gfx`) and Rende
 - Text contrast and gamma adjustment (Skia's) and DirectWrite-like rendering.
 - No partial clear, no threaded painting, and no hardware blending through `KHR_blend_equation_advanced`.
 - Colour management: sRGB only, 8 bits a channel.
-- Rects, rounded rects, images and clips to them can be in perspective (`Renderer2D::SetTransform` with a `TransformationMatrix`, by `PlaneTransform`), and what's behind the viewer is cut off. Paths, text, gradients, patterns, shadows and rounded rects with elliptical corners leave perspective out, and nothing is ordered by depth: draws cover the ones before them.
+- Rects, rounded rects, images and clips to them can be in perspective (`Renderer2D::SetTransform` with a `TransformationMatrix`, by `PlaneTransform`), and what's behind the viewer is cut off. Paths, text, gradients, patterns, shadows and rounded rects with elliptical corners leave perspective out, and nothing is ordered by depth: draws cover the ones before them, and `ClipToSide` cuts what goes through something else.
 - RHI: no compute, texture views, explicit barriers (OpenGL doesn't need them; another backend would), multiple queues, multithreaded command recording, bindless resources or push constants. There's no second backend (Vulkan or D3D) and no shader toolchain (reflection, offline compile, SPIR-V, cross-compilation); `gl.cpp` has a Windows-only loader (FIXME). There's no 3D scene renderer and no shared asset layer.
 
 ## Differences

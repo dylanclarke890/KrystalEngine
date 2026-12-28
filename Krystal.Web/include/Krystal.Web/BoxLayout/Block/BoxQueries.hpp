@@ -46,6 +46,10 @@ namespace krys::web::layout
   /// one.
   KRYS_NODISCARD const ElementBox &BlockFormattingContextRootOf(const ElementBox &box) noexcept;
 
+  /// @brief The innermost box that @p box is in but for anonymous ones, which stand between it and what it's
+  /// a child of.
+  KRYS_NODISCARD const ElementBox &NamedParentOf(const Box &box) noexcept;
+
   /// @brief @p box, or the text box in the tree it stands for on a first line.
   KRYS_NODISCARD const Box &BoxInTree(const Box &box) noexcept;
 

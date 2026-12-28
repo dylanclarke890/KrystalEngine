@@ -140,7 +140,7 @@ struct Clip
   vec4 Rect;               // x, y, width, height in the clip's coordinates
   vec4 Radii;              // top-left, top-right, bottom-right, bottom-left
   vec4 InverseLinear;      // the inverse transform's a, b, c, d: from target pixels to the clip
-  vec4 InverseTranslation; // the inverse transform's e, f; then 1 for a clip-out
+  vec4 InverseTranslation; // the inverse transform's e, f; then 1 for a clip-out; then 1 for a half plane
   vec4 InversePerspective; // the depth it has a target pixel at: x, y and 1 times these
 };
 
@@ -297,8 +297,12 @@ float ClipCoverage()
     vec2 pixel = TargetPixel();
     float depth = dot(clip.InversePerspective.xyz, vec3(pixel, 1.0));
     float inside = 0.0;
+    if (clip.InverseTranslation.w != 0.0)
+    {
+      inside = (inverseLinear * pixel + clip.InverseTranslation.xy).y > 0.0 ? 1.0 : 0.0;
+    }
     // What isn't above 0 is past the clip's horizon: only what's behind the viewer is seen there.
-    if (depth > 0.0)
+    else if (depth > 0.0)
     {
       vec2 local = (inverseLinear * pixel + clip.InverseTranslation.xy) / depth;
       mat2 scale = (inverseLinear - outerProduct(local, clip.InversePerspective.xy)) / depth;
@@ -1383,6 +1387,22 @@ void main()
       return;
     }
     AddClip(*circular, false);
+  }
+
+  void Renderer2D::ClipToSide(Vec2f through, Vec2f along, bool isLeft) noexcept
+  {
+    const auto inverse =
+      (_state.Transform * AffineTransform(along.x, along.y, -along.y, along.x, through.x, through.y))
+        .Inverse();
+    ClipChain chain = _state.Chain != NoChain ? _chains[_state.Chain] : ClipChain {};
+    krys_assert_msg(chain.Shapes.size() < MaxClips, "Too many shape clips at once.");
+    if (!inverse || chain.Shapes.size() >= MaxClips)
+    {
+      return;
+    }
+    chain.Shapes.push_back({.Inverse = {.Affine = *inverse}, .Out = isLeft, .IsHalfPlane = true});
+    _chains.push_back(krys::move(chain));
+    _state.Chain = static_cast<uint32>(_chains.size() - 1u);
   }
 
   void Renderer2D::ClipOutRect(const RectF &rect) noexcept
@@ -2984,7 +3004,7 @@ void main()
                              .InverseLinear = LinearPartF(inverse.Affine),
                              .InverseTranslation = {static_cast<float>(inverse.Affine.E()),
                                                     static_cast<float>(inverse.Affine.F()),
-                                                    clip.Out ? 1.f : 0.f, 0.f},
+                                                    clip.Out ? 1.f : 0.f, clip.IsHalfPlane ? 1.f : 0.f},
                              .InversePerspective = {perspective[0], perspective[1], perspective[2], 0.f}};
           }
         }

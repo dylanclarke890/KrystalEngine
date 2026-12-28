@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
@@ -108,7 +109,8 @@ namespace krys::web::painting
       const auto &origin = *positioned.PerspectiveOrigin;
       auto matrix = TransformationMatrix {};
       matrix.Translate(origin.X(), origin.Y());
-      matrix.ApplyPerspective(css::used::Perspective(positioned.Fragment->GeneratingBox->Parent().Style()));
+      matrix.ApplyPerspective(
+        css::used::Perspective(layout::NamedParentOf(*positioned.Fragment->GeneratingBox).Style()));
       matrix.Translate(-origin.X(), -origin.Y());
       return matrix;
     }

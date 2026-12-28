@@ -64,7 +64,7 @@ Krystal.Booey is the only module that knows both Krystal.Web and Krystal.Gfx: it
 ### Missing
 
 - The colour picker (`ColorChooserOverlay`) has no alpha control, so a colour it picks for an `<input type=color alpha>` is opaque.
-- `CompositedLayer` draws 3D transforms and perspective, but in the order of the layers rather than of their depths. Clips with elliptical corners are flat in it. Reference filters in `TextureMapper` and repeating textures are FIXMEs.
+- `CompositedLayer` draws 3D transforms and perspective. What shares a 3D space (a layer that preserves 3D and what's in it) is drawn from the furthest to the nearest, by `web::OrderByDepth`, which cuts layers that go through each other along whole pixels, so that nothing shows between the parts. Clips with elliptical corners are flat in it. Reference filters in `TextureMapper` and repeating textures are FIXMEs.
 - Layers are composited on the main thread, with no compositor thread or async scrolling. That's worth doing only once something can keep the main thread busy.
 - The colour space passed to a host image buffer is ignored, and the view's target and pixel readback are sRGB, 8 bits a channel (FIXME in `View.cpp`).
 - Host-reported system values are constants: the double-click time (500 ms) and distance (2 px) and the touch thresholds on `View` (FIXMEs); the caret blink, reduced-motion and contrast settings; dead keys (`"Dead"`), which Krystal.PAL doesn't report.

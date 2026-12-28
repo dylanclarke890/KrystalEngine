@@ -201,6 +201,10 @@ namespace krys::web::painting
 
       /// @brief The innermost of what clips it.
       Maybe<size_t> Clip {};
+
+      /// @brief What it's in, but for anonymous boxes, and that's border box in its space.
+      const layout::BoxFragment *Parent {nullptr};
+      LayoutRect ParentBorderBox {};
     };
 
     FragmentPlacement &Placement;
@@ -395,6 +399,11 @@ namespace krys::web::painting
     void PlaceContent(const layout::BoxFragment &fragment, Content content,
                       LayoutPoint borderBoxLocation) noexcept
     {
+      if (!content.Parent || !fragment.GeneratingBox->IsAnonymous())
+      {
+        content.Parent = &fragment;
+        content.ParentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
+      }
       for (const auto &line : fragment.Lines)
       {
         for (const auto &item : line.Items)
@@ -468,9 +477,14 @@ namespace krys::web::painting
                                      .LayoutOffset = layoutOffset,
                                      .Sticky = content.Sticky + stuckBy,
                                      .Space = content.Space,
-                                     .Clip = ClipOf(box, content.Clip)};
-        auto parentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
-        if (auto space = SpaceOf(child, borderBox, fragment, parentBorderBox, content.Space))
+                                     .Clip = ClipOf(box, content.Clip),
+                                     .Parent = content.Parent,
+                                     .ParentBorderBox = content.ParentBorderBox};
+        // One that's only between others is in the space of what it's in.
+        const auto isBetween = box.IsAnonymous() && !css::computed::AffectsTransform(box.Style());
+        if (auto space =
+              isBetween ? Maybe<size_t> {}
+                        : SpaceOf(child, borderBox, *content.Parent, content.ParentBorderBox, content.Space))
         {
           childContent.Space = *space;
           childContent.Offset = {};

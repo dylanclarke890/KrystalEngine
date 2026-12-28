@@ -259,6 +259,8 @@ namespace krys::gfx
       /// @brief Maps target pixels into the shape's coordinates.
       PlaneTransform Inverse {};
       bool Out {false};
+      /// @brief Whether it's all where y is above 0 in its coordinates, by whole pixels, whatever its shape.
+      bool IsHalfPlane {false};
     };
 
     /// @brief A clip to a path, or out of one, under the transform it was made under.
@@ -295,7 +297,7 @@ namespace krys::gfx
       Array<float, 4> Radii;
       /// @brief The inverse transform's A, B, C and D.
       Array<float, 4> InverseLinear;
-      /// @brief The inverse transform's E and F, then 1 for a clip-out.
+      /// @brief The inverse transform's E and F, then 1 for a clip-out, then 1 for a half plane.
       Array<float, 4> InverseTranslation;
       /// @brief How deep the inverse transform has target pixels, then padding.
       Array<float, 4> InversePerspective;
@@ -679,6 +681,11 @@ namespace krys::gfx
     /// @brief Intersects the clip with a rounded rect in the current coordinates, its radii constrained as
     /// `FillRoundedRect`'s are.
     void ClipRoundedRect(const RoundedRect &rect) noexcept;
+
+    /// @brief Intersects the clip with one side of the line through @p through along @p along, in the current
+    /// coordinates without their perspective: its right, looking along it with y down, or its left. It isn't
+    /// antialiased: each pixel is on one side of a line or the other.
+    void ClipToSide(Vec2f through, Vec2f along, bool isLeft) noexcept;
 
     /// @brief Clips out a rect in the current coordinates: later draws skip it.
     void ClipOutRect(const RectF &rect) noexcept;

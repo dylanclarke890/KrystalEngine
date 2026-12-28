@@ -279,6 +279,15 @@ namespace krys::boo
     _clipBounds.push_back(bounds);
   }
 
+  void TextureMapper::BeginCut(const web::PlaneCut &cut) noexcept
+  {
+    _renderer->Save();
+    _renderer->SetTransform(_baseTransform);
+    _renderer->ClipToSide({cut.Through.X(), cut.Through.Y()}, {cut.Along.Width(), cut.Along.Height()},
+                          cut.IsLeft);
+    _clipBounds.push_back(ClipBounds());
+  }
+
   void TextureMapper::EndClip() noexcept
   {
     krys_debug_assert(_clipBounds.size() > 1u);

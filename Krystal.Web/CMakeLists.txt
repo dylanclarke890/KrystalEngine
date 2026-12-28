@@ -2985,6 +2985,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
   include/Krystal.Web/Graphics/Images/NativeImage.hpp
   include/Krystal.Web/Graphics/Images/SourceImage.hpp
+  include/Krystal.Web/Graphics/Layers/DepthOrder.hpp
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp
@@ -3094,6 +3095,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/ImageNaturalDimensions.cpp
   src/Graphics/Images/NativeImage.cpp
   src/Graphics/Images/SourceImage.cpp
+  src/Graphics/Layers/DepthOrder.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp

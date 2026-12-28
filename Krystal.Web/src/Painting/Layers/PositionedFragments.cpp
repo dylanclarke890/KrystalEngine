@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -394,7 +395,7 @@ namespace krys::web::painting
         box.Style(), RectF(LayoutRect(offset, fragment.BorderBoxRect.Size())));
       for (auto &layer : positioned)
       {
-        if (!layer.InlineBox && &layer.Fragment->GeneratingBox->Parent() == &box)
+        if (!layer.InlineBox && &layout::NamedParentOf(*layer.Fragment->GeneratingBox) == &box)
         {
           layer.PerspectiveOrigin = origin;
         }

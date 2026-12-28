@@ -1338,9 +1338,13 @@ namespace krys::boo::tests
       const auto &front = fresh.Pixels[70u * fresh.Width + 80u];
       CHECK(front[0] > 200u);
       CHECK(front[2] < 50u);
-      // Turned back by as much, it's as wide as it was.
-      const auto &edge = fresh.Pixels[70u * fresh.Width + 32u];
-      CHECK((edge[2] < 50u) == (name == "preserved"));
+      if (name == "preserved")
+      {
+        // Turned back by as much, it's as wide as it was, and goes through what it's in, whose left is
+        // nearer.
+        CHECK(fresh.Pixels[70u * fresh.Width + 32u][2] > 150u);
+        CHECK(fresh.Pixels[70u * fresh.Width + 127u][2] < 50u);
+      }
       return;
     }
     if (name == "perspective")
@@ -1394,6 +1398,125 @@ namespace krys::boo::tests
     CHECK(std::abs(static_cast<float>(drawn->Y()) - expected->Y()) < 1.5f);
     CHECK(std::abs(static_cast<float>(drawn->MaxX()) - expected->MaxX()) < 1.5f);
     CHECK(std::abs(static_cast<float>(drawn->MaxY()) - expected->MaxY()) < 1.5f);
+  }
+
+  TEST_CASE("View: boxes that share a 3D space are drawn by how near they are", "[UI][GPU]")
+  {
+    // Each box is of the colour it's called.
+    const auto [name, page] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"behind what's before it",
+       u8"<div class=space><i id=red style='transform: translateZ(30px)'></i><i id=blue style='transform: "
+       u8"translate(30px, 20px)'></i></div>"},
+      {"crossed",
+       u8"<div class=space><i id=red style='transform: rotateY(40deg)'></i><i id=blue style='transform: "
+       u8"rotateY(-40deg)'></i></div>"},
+      {"crossed three ways",
+       u8"<div class=space><i id=red style='transform: rotateY(50deg)'></i><i id=blue style='transform: "
+       u8"rotateX(50deg)'></i><i id=lime style='transform: rotate3d(1, 1, 0, 30deg)'></i></div>"},
+      {"through what holds them",
+       u8"<div class=space id=yellow style='background: yellow; transform: rotateX(20deg)'><i id=red "
+       u8"style='transform: rotateY(60deg)'></i></div>"},
+      {"in another space", u8"<div class=space><i id=blue style='transform: rotateX(-30deg)'></i><div "
+                           u8"class=space style='margin: 0; "
+                           u8"perspective: none; transform: rotateY(30deg)'><i id=red></i></div></div>"},
+      {"with something in it", u8"<div class=space><i id=red style='transform: rotateY(40deg)'><b id=lime "
+                               u8"style='will-change: transform; "
+                               u8"position: absolute; left: 70px; top: 10px; width: 60px; height: "
+                               u8"30px'></b></i><i id=blue style='transform: "
+                               u8"rotateY(-40deg)'></i></div>"},
+      {"a cube",
+       u8"<div class=space style='transform: rotateX(-25deg) rotateY(35deg)'><i id=red style='transform: "
+       u8"translateZ(40px)'></i><i id=blue style='transform: rotateY(90deg) translateZ(40px)'></i><i id=lime "
+       u8"style='transform: rotateX(90deg) translateZ(40px)'></i><i id=yellow style='transform: "
+       u8"rotateY(180deg) "
+       u8"translateZ(40px)'></i></div>"},
+      {"not in a 3D space", u8"<div class=space style='transform-style: flat'><i id=red style='transform: "
+                            u8"translateZ(30px)'></i><i id=blue "
+                            u8"style='transform: translate(30px, 20px)'></i></div>"},
+      {"in perspective, beside a block",
+       u8"<div style='perspective: 200px; margin: 40px 100px; width: 80px; height: 80px'><p style='margin: "
+       u8"0'></p><b id=red style='display: inline-block; vertical-align: top; width: 80px; height: 80px; "
+       u8"transform: "
+       u8"rotateY(50deg)'></b></div>"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>.space { pointer-events: none } [id] { pointer-events: auto } body { margin: "
+      u8"0; perspective: 400px; width: 300px; height: 200px; "
+      u8"overflow: hidden } .space { transform-style: preserve-3d; margin: 60px 100px; width: 80px; "
+      u8"height: 80px } i { position: absolute; width: 80px; height: 80px } #red { background: rgb(255 0 "
+      u8"0) } #blue { background: rgb(0 0 255) } #lime { background: rgb(0 255 0) } #yellow { "
+      u8"background: rgb(255 255 0) }</style>"
+      + page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    const auto image = fixture.Painted(view);
+    const auto drawnAt = [&](uint32 x, uint32 y) -> std::string
+    {
+      const auto &pixel = image.Pixels[y * image.Width + x];
+      const auto is = [&](int32 red, int32 green, int32 blue)
+      {
+        return pixel[0] == red && pixel[1] == green && pixel[2] == blue;
+      };
+      return is(255, 0, 0)       ? "red"
+             : is(0, 0, 255)     ? "blue"
+             : is(0, 255, 0)     ? "lime"
+             : is(255, 255, 0)   ? "yellow"
+             : is(255, 255, 255) ? "none"
+                                 : "mixed";
+    };
+    auto shown = HashMap<std::string, int32> {};
+    auto different = 0;
+    auto mixedInside = 0;
+    for (auto y = 1u; y < 199u; ++y)
+    {
+      for (auto x = 1u; x < 299u; ++x)
+      {
+        const auto drawn = drawnAt(x, y);
+        const auto around = drawnAt(x - 1, y);
+        const auto isInside =
+          drawnAt(x + 1, y) == around && drawnAt(x, y - 1) == around && drawnAt(x, y + 1) == around;
+        // A cut that showed what's behind would be mixed in what's otherwise the same.
+        mixedInside += isInside && around != "mixed" && drawn != around ? 1 : 0;
+        // Edges may be on either side of a pixel's middle.
+        if (x % 3 || y % 3 || !isInside || drawn != around)
+        {
+          continue;
+        }
+        const auto at = view.Document().ElementFromPoint(x + .5, y + .5);
+        const auto id = at ? at->GetAttribute(u8"id") : Maybe<web::DOMString> {};
+        const auto idText = id ? utf8_string(*id) : utf8_string(u8"none");
+        ++shown[drawn];
+        different += drawn == std::string(idText.begin(), idText.end()) ? 0 : 1;
+      }
+    }
+    if (different || mixedInside)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("in-3d." + name.substr(0, 12) + ".new.png"), image);
+    }
+    CHECK(different == 0);
+    CHECK(mixedInside == 0);
+    CHECK(shown["red"] > 40);
+    if (name == "in perspective, beside a block")
+    {
+      // Its nearer edge is higher than it is.
+      CHECK(view.Document().GetElementById(u8"red")->GetBoundingClientRect()->Height() > 90);
+      auto height = 0;
+      for (auto y = 0u; y < image.Height; ++y)
+      {
+        height += drawnAt(111, y) == "red" ? 1 : 0;
+      }
+      CHECK(height > 85);
+    }
+    if (name.starts_with("crossed"))
+    {
+      CHECK(shown["blue"] > 40);
+    }
   }
 
   TEST_CASE("View: what changes in 3D is painted again", "[UI][GPU]")

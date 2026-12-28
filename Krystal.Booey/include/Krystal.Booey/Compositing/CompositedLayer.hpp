@@ -27,6 +27,7 @@ namespace krys::boo
   public:
     /// @brief Where a draw is, as it goes down the tree.
     struct DrawState;
+    struct LayerPlane;
 
   private:
     UniquePtr<LayerBackingStore> _backingStore;
@@ -250,6 +251,20 @@ namespace krys::boo
     void DrawGroup(DrawState &state) noexcept;
 
     void DrawSelfAndChildren(DrawState &state) noexcept;
+
+    /// @brief Draws the 3D rendering context that this layer, which preserves 3D, establishes: itself and
+    /// what's in it by how near they are.
+    void DrawInDepthOrder(DrawState &state) noexcept;
+
+    /// @brief Adds what's in this layer's 3D rendering context to @p planes: it, and each of its children
+    /// that doesn't preserve 3D with all that's in that. @p opacity is what it's drawn at.
+    void CollectPlanes(List<LayerPlane> &planes, float opacity) noexcept;
+
+    /// @brief The bounds of what's drawn of this layer and what's in it, in its coordinates.
+    KRYS_NODISCARD RectF DrawnBounds() const noexcept;
+
+    /// @brief Adds where this layer and what's in it are in the view to @p bounds.
+    void AddDrawnQuads(List<QuadF> &quads) const noexcept;
 
     void DrawSelf(DrawState &state) noexcept;
 
