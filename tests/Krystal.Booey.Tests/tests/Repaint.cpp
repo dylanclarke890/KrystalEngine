@@ -1183,7 +1183,7 @@ namespace krys::boo::tests
 
   TEST_CASE("View: an animated image asks for a rendering update for each frame", "[UI][GPU]")
   {
-    const auto directory = std::filesystem::temp_directory_path() / "krystal-ui-animation-test";
+    const auto directory = std::filesystem::temp_directory_path() / "krystal-ui-animated-image-test";
     std::filesystem::create_directories(directory);
     {
       WriteAnimatedGif(directory / "spin.gif");
