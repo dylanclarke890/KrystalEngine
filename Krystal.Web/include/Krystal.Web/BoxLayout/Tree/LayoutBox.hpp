@@ -48,6 +48,21 @@ namespace krys::web
 
 namespace krys::web::layout
 {
+  /// @brief What besides its containing block's width decides how a box, with what's in it, is laid out.
+  enum class HeightDependence : uint8
+  {
+    None,
+    /// @brief Only its height, or its containing block's: a fixed height of its own settles it.
+    OnHeight,
+    /// @brief What else is around it, as what's positioned in it may be placed by.
+    OnSurroundings,
+  };
+
+  consteval HeightDependence MaxEnumValue(HeightDependence) noexcept
+  {
+    return HeightDependence::OnSurroundings;
+  }
+
   class BoxGeometry;
   class ElementBox;
   class LayoutState;
@@ -134,9 +149,9 @@ namespace krys::web::layout
     bool _isReusable : 1 {false};
     /// @brief Whether it's from the last box tree, with all that's in it, until this one has noted it.
     bool _isTaken : 1 {false};
-    /// @brief What `BoxLayout::MayDependOnHeight` found of what's in it, once it has.
+    /// @brief What `BoxLayout::ContentHeightDependence` found of what's in it, once it has.
     mutable bool _knowsHeightDependence : 1 {false};
-    mutable bool _dependsOnHeight : 1 {false};
+    mutable uint8 _heightDependence : 2 {0};
     /// @brief Whether its style groups what's in it, whatever it's in, once that's been asked.
     mutable bool _knowsStyleGroups : 1 {false};
     mutable bool _styleGroups : 1 {false};
@@ -309,14 +324,14 @@ namespace krys::web::layout
       _isReusable = isReusable;
     }
 
-    /// @brief Whether it may be laid out by its height, or by what else is around it, if that's been found.
-    KRYS_NODISCARD Maybe<bool> KnownHeightDependence() const noexcept
+    /// @brief What `BoxLayout::ContentHeightDependence` found of it, if it's been asked.
+    KRYS_NODISCARD Maybe<HeightDependence> KnownHeightDependence() const noexcept
     {
       if (!_knowsHeightDependence)
       {
         return null;
       }
-      return static_cast<bool>(_dependsOnHeight);
+      return static_cast<HeightDependence>(_heightDependence);
     }
 
     /// @brief What painting found of whether its style alone has it establish a stacking context, if it has
@@ -337,16 +352,17 @@ namespace krys::web::layout
     }
 
     /// @brief Whether neither this box nor anything in it is known to be positioned, as what doesn't depend
-    /// on heights isn't. It's false where that hasn't been asked.
+    /// on its surroundings isn't. It's false where that hasn't been asked.
     KRYS_NODISCARD bool IsKnownToHoldNoPositionedBox() const noexcept
     {
-      return _knowsHeightDependence && !_dependsOnHeight;
+      return _knowsHeightDependence
+             && static_cast<HeightDependence>(_heightDependence) != HeightDependence::OnSurroundings;
     }
 
-    void SetKnownHeightDependence(bool dependsOnHeight) const noexcept
+    void SetKnownHeightDependence(HeightDependence dependence) const noexcept
     {
       _knowsHeightDependence = true;
-      _dependsOnHeight = dependsOnHeight;
+      _heightDependence = static_cast<uint8>(dependence);
     }
 
     /// @brief Forgets what laying it out left on it and on what's in it, to be laid out afresh, but for their

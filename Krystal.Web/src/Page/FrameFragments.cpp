@@ -607,6 +607,7 @@ namespace krys::web
       _scrollTree = nullptr;
       auto area = Maybe<LayoutRect> {};
       const auto overflowBefore = _root.ScrollableOverflow;
+      const auto shownScrolls = ShownScrolls();
       switch (layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &area))
       {
         case layout::InPlaceUpdate::NotDone:     continue;
@@ -614,6 +615,7 @@ namespace krys::web
         case layout::InPlaceUpdate::Done:        break;
       }
       painting::RecordPaintedBounds(_root);
+      SetShownScrolls(shownScrolls);
       // They may be others now.
       _layeredScrollers.clear();
       _scrollers = null;
@@ -641,6 +643,45 @@ namespace krys::web
       return true;
     }
     return false;
+  }
+
+  List<Pair<const Element *, painting::FragmentScrollState>> FrameFragments::ShownScrolls() const noexcept
+  {
+    List<Pair<const Element *, painting::FragmentScrollState>> scrolls;
+    if (_shownState)
+    {
+      for (const auto &[box, state] : _shownState->ScrollStates)
+      {
+        if (const auto *element = _tree.GeneratingElement(*box))
+        {
+          scrolls.push_back({element, state});
+        }
+      }
+    }
+    return scrolls;
+  }
+
+  void FrameFragments::SetShownScrolls(
+    const List<Pair<const Element *, painting::FragmentScrollState>> &scrolls) noexcept
+  {
+    if (!_shownState)
+    {
+      return;
+    }
+    auto states = painting::FragmentScrollStates {};
+    if (const auto page = _shownState->ScrollStates.find(&_tree.Root());
+        page != _shownState->ScrollStates.end())
+    {
+      states.insert(*page);
+    }
+    for (const auto &[element, state] : scrolls)
+    {
+      if (const auto *box = _tree.BoxOf(*element))
+      {
+        states.insert_or_assign(box, state);
+      }
+    }
+    _shownState->ScrollStates = krys::move(states);
   }
 
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept

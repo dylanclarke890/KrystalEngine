@@ -147,10 +147,14 @@ namespace krys::web::layout
     {
       return MeasureContentIntrinsicWidths(box);
     }
-    if (!box.EnsureKeptLayout().ContentWidths)
+    // A height of its own settles what's in it, but its container may give it another.
+    const auto height =
+      ContentHeightDependence(box) == HeightDependence::None ? null : DefiniteContentHeight(box);
+    if (const auto &kept = box.EnsureKeptLayout(); !kept.ContentWidths || kept.ContentWidthsHeight != height)
     {
       const auto widths = MeasureContentIntrinsicWidths(box);
       box.EnsureKeptLayout().ContentWidths = widths;
+      box.EnsureKeptLayout().ContentWidthsHeight = height;
     }
     return *box.EnsureKeptLayout().ContentWidths;
   }

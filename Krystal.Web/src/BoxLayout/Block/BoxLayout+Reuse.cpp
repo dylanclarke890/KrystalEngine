@@ -4,6 +4,7 @@
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridTrackSizer.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -24,22 +25,47 @@ namespace krys::web::layout
              && (maximum.IsNone() || maximum.TryFixed());
     }
 
-    /// @brief Whether @p box itself, whatever's in it, is laid out by its height or by what else there is
-    /// around it.
-    KRYS_NODISCARD bool IsLaidOutByHeight(const ElementBox &box) noexcept
+    /// @brief What decides how @p box itself is laid out, whatever's in it.
+    KRYS_NODISCARD HeightDependence OwnHeightDependence(const ElementBox &box) noexcept
     {
       const auto &style = box.Style();
-      if (!HasPlainHeight(style) || BlockLayoutIsOrthogonal(box) || box.IsScrollContainer()
-          || style.AspectRatio().HasRatio() || box.IsMathBox() || box.IsFieldset() || box.IsTableBox()
+      // Columns and rows of tables share their sizes, and a subgrid its tracks.
+      if (BlockLayoutIsOrthogonal(box) || box.IsFieldset() || box.IsTableBox()
           || (box.IsInternalTableBox() && !box.IsTableCell()) || box.IsPositioned()
           || box.IsSizeContainmentBox() || css::computed::SpecifiesColumns(style)
-          || box.IsGridFormattingContext() || !style.MarginTrim().IsNone())
+          || !style.MarginTrim().IsNone()
+          || (box.IsGridFormattingContext()
+              && (IsGridSubgrid(box, css::GridTrackSizingDirection::Columns)
+                  || IsGridSubgrid(box, css::GridTrackSizingDirection::Rows))))
       {
-        return true;
+        return HeightDependence::OnSurroundings;
       }
-      return box.IsFlexBox()
-             && (style.FlexWrap() != css::computed::FlexWrap::NoWrap
-                 || FlexGap(style.RowGap(), 0_lu, style) != FlexGap(style.RowGap(), 1'000_lu, style));
+      if (!HasPlainHeight(style) || box.IsScrollContainer() || style.AspectRatio().HasRatio()
+          || box.IsGridFormattingContext())
+      {
+        return HeightDependence::OnHeight;
+      }
+      const auto isUpToHeight =
+        box.IsFlexBox()
+        && (style.FlexWrap() != css::computed::FlexWrap::NoWrap
+            || FlexGap(style.RowGap(), 0_lu, style) != FlexGap(style.RowGap(), 1'000_lu, style));
+      return isUpToHeight ? HeightDependence::OnHeight : HeightDependence::None;
+    }
+
+    /// @brief Whether @p box is laid out along a column by a flex container.
+    KRYS_NODISCARD bool IsColumnFlexItem(const ElementBox &box) noexcept
+    {
+      return box.IsFlexItem() && css::computed::IsColumnDirection(box.Parent().Style().FlexDirection());
+    }
+
+    /// @brief Whether @p box's height is its style's alone, so that nothing outside it changes what
+    /// percentages of heights in it are of. A column's items are flexed, and their heights may be
+    /// indefinite.
+    KRYS_NODISCARD bool HasSettledHeight(const ElementBox &box) noexcept
+    {
+      const auto &style = box.Style();
+      return style.LogicalHeight().TryFixed() && HasPlainHeight(style) && !box.IsTableCell()
+             && !box.IsInternalTableBox() && !IsColumnFlexItem(box);
     }
 
     /// @brief @p laidOut's sizes and baselines, without copying what's in its fragment.
@@ -91,38 +117,63 @@ namespace krys::web::layout
     }
   }
 
-  bool BoxLayout::MayDependOnHeight(const ElementBox &box) const noexcept
+  HeightDependence BoxLayout::ContentHeightDependence(const ElementBox &box) const noexcept
   {
-    if (box.IsFlexItem())
-    {
-      const auto &basis = box.Style().FlexBasis();
-      auto preferred = basis.TryPreferredSize();
-      if (!basis.IsAuto() && !(preferred && preferred->TryFixed()))
-      {
-        return true;
-      }
-    }
-    // The rest is the same whatever it's in.
     if (auto known = box.KnownHeightDependence())
     {
       return *known;
     }
+    auto dependence = OwnHeightDependence(box);
     const auto *control = TextControlOf(_tree.GeneratingElement(box));
     if (control && IsSingleLineTextControl(*control))
     {
       // It lays its parts out by its own height, and they never have scrollbars.
-      const auto depends = IsLaidOutByHeight(box) || HasPositionedBox(box);
-      box.SetKnownHeightDependence(depends);
-      return depends;
+      if (HasPositionedBox(box))
+      {
+        dependence = HeightDependence::OnSurroundings;
+      }
+      box.SetKnownHeightDependence(dependence);
+      return dependence;
     }
-    auto depends = IsLaidOutByHeight(box) || control;
-    for (const auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
+    if (control)
     {
-      const auto *element = DynamicDowncast<ElementBox>(*child);
-      depends = element && MayDependOnHeight(*element);
+      dependence = std::max(dependence, HeightDependence::OnHeight);
     }
-    box.SetKnownHeightDependence(depends);
-    return depends;
+    for (const auto *child = box.FirstChild(); child && dependence != HeightDependence::OnSurroundings;
+         child = child->NextSibling())
+    {
+      if (const auto *element = DynamicDowncast<ElementBox>(*child))
+      {
+        dependence = std::max(dependence, HeightDependenceOf(*element));
+      }
+    }
+    box.SetKnownHeightDependence(dependence);
+    return dependence;
+  }
+
+  HeightDependence BoxLayout::HeightDependenceOf(const ElementBox &box) const noexcept
+  {
+    auto dependence = ContentHeightDependence(box);
+    if (dependence == HeightDependence::OnHeight && HasSettledHeight(box))
+    {
+      dependence = HeightDependence::None;
+    }
+    if (dependence == HeightDependence::None && IsColumnFlexItem(box))
+    {
+      // Along a row, it's of a width.
+      const auto &basis = box.Style().FlexBasis();
+      const auto preferred = basis.TryPreferredSize();
+      if (!basis.IsAuto() && !(preferred && preferred->TryFixed()))
+      {
+        return HeightDependence::OnHeight;
+      }
+    }
+    return dependence;
+  }
+
+  bool BoxLayout::MayDependOnHeight(const ElementBox &box) const noexcept
+  {
+    return HeightDependenceOf(box) != HeightDependence::None;
   }
 
   bool BoxLayout::KeepsBlockLayout(const ElementBox &box, const PlacedFloats &placedFloats) const noexcept
@@ -130,10 +181,10 @@ namespace krys::web::layout
     const auto writingMode = box.Style().GetWritingMode();
     if (!box.IsBlockLevelBox() || !box.IsInFlow() || box.IsFlexItem() || box.IsGridItem() || _columns
         || _measuredMulticol || _lineClamp || _textBoxTrim || !placedFloats.IsEmpty() || box.IsReplacedBox()
-        || !box.Parent().IsBlockContainer() || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
-        || !box.Style().BlockStepSize().IsNone() || _trimmedTopMargins.contains(&box)
-        || _textControlPartHeights.contains(&box) || _alignedContentOffsets.contains(&box)
-        || MayDependOnHeight(box))
+        || box.IsMathBox() || !box.Parent().IsBlockContainer() || !writingMode.IsHorizontal()
+        || writingMode.IsBlockFlipped() || !box.Style().BlockStepSize().IsNone()
+        || _trimmedTopMargins.contains(&box) || _textControlPartHeights.contains(&box)
+        || _alignedContentOffsets.contains(&box) || MayDependOnHeight(box))
     {
       return false;
     }
@@ -228,7 +279,8 @@ namespace krys::web::layout
   bool BoxLayout::KeepsItsLayout(const ElementBox &box) const noexcept
   {
     return IsKeptAsItem(box) && !_columns && !_measuredMulticol && !_lineClamp && !_textBoxTrim
-           && !box.IsReplacedBox() && !_textControlPartHeights.contains(&box) && !MayDependOnHeight(box);
+           && !box.IsReplacedBox() && !box.IsMathBox() && !_textControlPartHeights.contains(&box)
+           && !MayDependOnHeight(box);
   }
 
   LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
@@ -294,9 +346,13 @@ namespace krys::web::layout
     };
     // Items' floats are their own, and their containers place them.
     const auto &style = box.Style();
+    // With a height of its own, it's only kept as it comes out with that.
+    const auto hasOwnHeight = !style.LogicalHeight().IsAuto() || !style.LogicalMinHeight().IsAuto()
+                              || !style.LogicalMaxHeight().IsNone();
+    const auto isItsOwnHeight =
+      !insetContentHeight && HasSettledHeight(box) && !_autoHeightBoxes.contains(&box);
     if ((borders && !box.IsTableCell()) || borderBoxWidthBesideFloats || contentLeft || top
-        || !style.LogicalHeight().IsAuto() || !style.LogicalMinHeight().IsAuto()
-        || !style.LogicalMaxHeight().IsNone() || _trimmedTopMargins.contains(&box)
+        || (hasOwnHeight && !isItsOwnHeight) || _trimmedTopMargins.contains(&box)
         || _trimmedGridItemMargins.contains(&box) || !KeepsItsLayout(box))
     {
       forgetLast();
@@ -384,7 +440,7 @@ namespace krys::web::layout
       kept.StretchedHeight = *insetContentHeight;
       setPlaced(laidOut, true);
     }
-    else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
+    else if (hasOwnHeight || laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
       // The next layout is likely to take the cell's row as it is, so its text isn't worth a copy; but boxes
       // in it are, as laying them out again for each layout of a table around it would add up.

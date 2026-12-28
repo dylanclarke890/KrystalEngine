@@ -30,6 +30,8 @@ target_include_directories(Krystal.Booey.Tests
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/tests/Krystal.Gfx.Tests/include
+    # The editor's page is benchmarked with what the editor adds to it (header-only).
+    ${CMAKE_SOURCE_DIR}/Krystal.Editor/include
 )
 
 target_compile_definitions(Krystal.Booey.Tests
@@ -56,6 +58,7 @@ target_sources(Krystal.Booey.Tests
     tests/ColorSpaces.cpp
     tests/Compositing.cpp
     tests/DragAndDrop.cpp
+    tests/EditorPageBenchmark.cpp
     tests/FragmentPainting/BoxLayoutInViews.cpp
     tests/FragmentPainting/Boxes.cpp
     tests/FragmentPainting/Columns.cpp

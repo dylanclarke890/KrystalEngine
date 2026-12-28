@@ -534,6 +534,13 @@ namespace krys::web::layout
       Maybe<LayoutUnit> borderBoxWidthBesideFloats, Maybe<LayoutUnit> insetContentWidth,
       Maybe<LayoutUnit> insetContentHeight, Maybe<BlockLayoutEdges> borders) noexcept;
 
+    /// @brief What decides how what's in @p box comes out, and @p box itself, besides the width it's given,
+    /// before the height its style gives it settles any of that.
+    KRYS_NODISCARD HeightDependence ContentHeightDependence(const ElementBox &box) const noexcept;
+
+    /// @brief The same, but for what @p box's own height settles.
+    KRYS_NODISCARD HeightDependence HeightDependenceOf(const ElementBox &box) const noexcept;
+
     /// @brief Whether how @p box or what's in it comes out may depend on more than the width it's given, or
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;

@@ -140,6 +140,13 @@ namespace krys::web
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
+    /// @brief How far each scroll container was scrolled when that was last asked for, by its element: its
+    /// box may be replaced.
+    KRYS_NODISCARD List<Pair<const Element *, painting::FragmentScrollState>> ShownScrolls() const noexcept;
+
+    /// @brief Notes @p scrolls, from before boxes were replaced, for the boxes there are now.
+    void SetShownScrolls(const List<Pair<const Element *, painting::FragmentScrollState>> &scrolls) noexcept;
+
     /// @brief That scroller's fragment.
     KRYS_NODISCARD const layout::BoxFragment *LayeredScroller(const Node &scroller) const noexcept;
 

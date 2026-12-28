@@ -381,6 +381,17 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Whether @p box is an outermost `<svg>`'s, whose fragment is only given its content once the
+    /// page is laid out.
+    KRYS_NODISCARD bool HasSVGContent(const layout::Box &box) noexcept
+    {
+      const auto *element = DynamicDowncast<layout::ElementBox>(box);
+      return element && element->ReplacedContent();
+    }
+  }
+
   void RecordPaintedBounds(layout::BoxFragment &fragment,
                            const HashSet<const layout::Box *> &restyled) noexcept
   {
@@ -464,7 +475,7 @@ namespace krys::web::painting
       const auto isLayer = IsLayerFragment(child);
       const auto isLayerOrInOne =
         isLayer || !isInFlow(childBox) || MotionPath::NeedsContainingBlock(childBox.Style().OffsetPath());
-      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !child.SVG && !isLayerOrInOne;
+      holdsOnlyFlow = holdsOnlyFlow && child.HoldsOnlyFlow && !HasSVGContent(childBox) && !isLayerOrInOne;
       holdsLayers = holdsLayers || child.HoldsLayers || isLayerOrInOne;
       if (!isLayer && !SkipsFlowChild(fragment, child, nullptr))
       {
@@ -482,7 +493,7 @@ namespace krys::web::painting
     // What mathematics draws, and an `<svg>` that doesn't clip, can go anywhere.
     auto clipsSVG = css::computed::IsNonVisibleOverflow(style.OverflowX())
                     && css::computed::IsNonVisibleOverflow(style.OverflowY());
-    if (!isKnown || fragment.Math || (fragment.SVG && !clipsSVG))
+    if (!isKnown || fragment.Math || (HasSVGContent(box) && !clipsSVG))
     {
       fragment.PaintedBounds = null;
       return;

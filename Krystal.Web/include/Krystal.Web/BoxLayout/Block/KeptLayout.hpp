@@ -78,8 +78,10 @@ namespace krys::web::layout
     UniquePtr<Item> StretchedItem;
     LayoutUnit StretchedHeight;
 
-    /// @brief How narrow and how wide the item's content can be.
+    /// @brief How narrow and how wide the item's content can be, and with what height, if that may change
+    /// them.
     Maybe<IntrinsicWidths> ContentWidths;
+    Maybe<LayoutUnit> ContentWidthsHeight;
 
     /// @brief How narrow and how wide a table's cell asks its column to be, within the limits it's given, and
     /// the width it's given.

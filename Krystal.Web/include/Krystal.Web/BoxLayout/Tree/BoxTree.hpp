@@ -64,6 +64,8 @@ namespace krys::web::layout
     bool _hasBackdropFilters {false};
     /// @brief Whether any box may be placed or painted by the view rather than the page.
     bool _hasViewportBoxes {false};
+    /// @brief Whether the viewport had both scrollbars when it was last laid out, or the last tree was.
+    bool _hadBothScrollbars {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -131,6 +133,12 @@ namespace krys::web::layout
     KRYS_NODISCARD bool HasViewportBoxes() const noexcept
     {
       return _hasViewportBoxes;
+    }
+
+    /// @brief Whether the viewport had both scrollbars after the last layout.
+    KRYS_NODISCARD bool HadBothScrollbars() const noexcept
+    {
+      return _hadBothScrollbars;
     }
 
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.

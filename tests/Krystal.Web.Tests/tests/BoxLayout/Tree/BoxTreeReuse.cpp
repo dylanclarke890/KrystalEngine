@@ -178,6 +178,8 @@ namespace krys::web::layout::tests
         auto freshlyLaidOut = LayoutBoxTree(fresh, LayoutSize(800, 600));
         CHECK(DumpFragmentTree(laidOut, *Tree) == DumpFragmentTree(freshlyLaidOut, fresh));
         CheckSameMargins(laidOut, freshlyLaidOut);
+        CHECK(laidOut.HasVerticalScrollbar == freshlyLaidOut.HasVerticalScrollbar);
+        CHECK(laidOut.HasHorizontalScrollbar == freshlyLaidOut.HasHorizontalScrollbar);
         painting::RecordPaintedBounds(laidOut);
         // Some are found while it's laid out, so these are found again from how it came out.
         ForgetPaintedBounds(freshlyLaidOut);
@@ -501,6 +503,92 @@ namespace krys::web::layout::tests
       (void)page.ElementOf(u8"container").SetAttribute(u8"style", u8"font-size: 25px; text-align: right");
       page.Rebuild();
       (void)page.ElementOf(u8"container").SetAttribute(u8"style", u8"direction: rtl");
+      page.Rebuild();
+    }
+  }
+
+  TEST_CASE("BoxTree: items with heights of their own stay laid out", "[Layout][BoxTree]")
+  {
+    // What a card's height settles, and what it doesn't.
+    struct Content
+    {
+      utf8_stringview Markup;
+      bool IsKept;
+    };
+
+    for (const auto &[markup, isKept] : std::initializer_list<Content> {
+           {u8"plain text", true},
+           {u8"<div style='height: 50%'>half</div>", true},
+           {u8"<div style='height: 100%; display: grid; grid-template-columns: 1fr "
+            u8"1fr'><i>one</i><i>two</i><i>three</i></div>",
+            true},
+           {u8"<div style='height: 100%; overflow: auto'><p>one</p><p>two</p><p>three</p><p>four</p></div>",
+            true},
+           {u8"<div style='aspect-ratio: 2; height: 50%; background: red'></div>", true},
+           {u8"<div style='display: flex; flex-direction: column; height: 100%'><div style='flex: "
+            u8"1'>one</div><div style='height: 20px; flex: 1'><p style='height: 50%'>two</p></div></div>",
+            true},
+           {u8"<div style='display: flex; flex-wrap: wrap; height: 90%'><i>one</i><i>two</i></div>", true},
+           {u8"<p>x <math><mfrac><mi>a</mi><msqrt><mi>b</mi></msqrt></mfrac><mo>(</mo></math></p>", true},
+           {u8"<textarea style='height: 50%'>text</textarea>", true},
+           {u8"<div style='position: relative; top: 10%'>moved</div>", false},
+           {u8"<div style='position: absolute; bottom: 0'>placed</div>", false},
+           {u8"<div style='columns: 2'>one two three four</div>", false},
+           {u8"<table><tr><td>cell</table>", false},
+         })
+    {
+      for (const auto *container :
+           {u8"display: flex", u8"display: flex; align-items: center; height: 200px",
+            u8"display: grid; grid-template-columns: 1fr 1fr", u8"display: flex; flex-wrap: wrap",
+            u8"display: flex; flex-direction: column",
+            u8"display: flex; flex-direction: column; height: 90px"})
+      {
+        const auto style = utf8_string(container);
+        INFO(std::string(markup.begin(), markup.end()) << " in " << std::string(style.begin(), style.end()));
+        ReuseFixture page {u8"<!DOCTYPE html><style>body { margin: 0 } p { margin: 3px }"
+                           u8".card { flex: 1; height: 80px; padding: 5px; box-sizing: border-box }</style>"
+                           u8"<body><div id=container style='"
+                           + style + u8"'><div class=card id=card>" + utf8_string(markup)
+                           + u8"</div><div class=card id=other>other</div></div><p id=after>after</p>"};
+        page.Rebuild();
+        page.Rebuild();
+        if (!style.contains(u8"column;") && !style.ends_with(u8"column"))
+        {
+          CHECK((Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureKeptLayout().LaidOutItem != nullptr)
+                == isKept);
+        }
+        for (const auto *change : {u8"height: 120px", u8"height: 50%", u8"min-height: 90px", u8"height: auto",
+                                   u8"width: 200px", u8"flex: none", u8"max-height: 40px", u8""})
+        {
+          (void)page.ElementOf(u8"card").SetAttribute(u8"style", change);
+          page.Rebuild();
+          (void)page.ElementOf(u8"other").SetAttribute(u8"style", change);
+          page.Rebuild();
+        }
+        for (const auto *change : {u8"height: 300px", u8"width: 250px", u8"align-items: stretch"})
+        {
+          (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8";" + change);
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
+  TEST_CASE("BoxTree: the viewport's scrollbars come out the same after another layout", "[Layout][BoxTree]")
+  {
+    ReuseFixture page {u8"<!DOCTYPE html><style>body { margin: 0 }</style><body><div id=wide "
+                       u8"style='width: 900px; height: 900px'></div><p id=text>text</p>"};
+    // Around where each starts to be needed, the viewport being 800 by 600.
+    for (const auto *size :
+         {u8"width: 900px; height: 900px", u8"width: 790px; height: 900px", u8"width: 800px; height: 900px",
+          u8"width: 900px; height: 900px", u8"width: 900px; height: 100px", u8"width: 900px; height: 900px",
+          u8"width: 900px; height: 545px", u8"width: 900px; height: 900px", u8"width: 790px; height: 545px",
+          u8"width: 900px; height: 900px", u8"width: 800px; height: 540px", u8"width: 900px; height: 900px",
+          u8"width: 100%; height: 100vh", u8"width: 900px; height: 900px", u8"width: 100vw; height: 100%"})
+    {
+      INFO(reinterpret_cast<const char *>(size));
+      (void)page.ElementOf(u8"wide").SetAttribute(u8"style", size);
+      page.Rebuild();
       page.Rebuild();
     }
   }
