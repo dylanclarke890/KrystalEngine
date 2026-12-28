@@ -163,7 +163,7 @@ namespace krys::web::layout
       return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top, placedFloats,
                             borderBoxWidthBesideFloats, insetContentWidth, insetContentHeight, borders);
     };
-    if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
+    if (box.IsTableBox())
     {
       // A flex or grid item's sizes are its border box's, less its borders and padding.
       auto itemEdges = ItemBoxEdges(box, containingBlockWidth);
@@ -308,7 +308,7 @@ namespace krys::web::layout
     auto restoreSizedByContent = MakeScopeExit([&] { _sizedByContent = outerSizedByContent; });
     auto keywordWidth = [&](const auto &size)
     {
-      if (box.IsReplacedBox() || box.IsTableBox())
+      if (box.IsReplacedBox())
       {
         return Maybe<LayoutUnit> {};
       }
@@ -1013,7 +1013,7 @@ namespace krys::web::layout
     // text control as many as it shows.
     auto explicitHeight = Maybe<LayoutUnit> {};
     if (auto [sizeContained, inlineSizeContained] = SizeContainment(box);
-        sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox() && !box.IsTableBox())
+        sizeContained && !box.IsGridFormattingContext() && !box.IsReplacedBox())
     {
       scrolledContentHeight = contentHeight;
       explicitHeight = ExplicitIntrinsicInnerSize(box, false);

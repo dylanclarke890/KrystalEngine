@@ -80,8 +80,8 @@ namespace krys::web::layout
   {
     const auto &style = box.Style();
     if (style.AlignContent().IsNormal() || !box.IsBlockContainer() || box.IsFlexBox()
-        || box.IsGridFormattingContext() || box.IsTableCell() || box.IsTableBox() || box.IsMathBox()
-        || box.IsReplacedBox() || TextControlOf(_tree.GeneratingElement(box)))
+        || box.IsGridFormattingContext() || box.IsTableCell() || box.IsMathBox() || box.IsReplacedBox()
+        || TextControlOf(_tree.GeneratingElement(box)))
     {
       return 0_lu;
     }

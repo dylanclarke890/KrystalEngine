@@ -194,7 +194,7 @@ namespace krys::web::layout
     {
       return ScrollableOverflowRect(box, fragment, {}, 0_lu);
     }
-    if (box.Style().Display() == css::computed::Display::Table || box.IsInternalTableBox())
+    if (box.IsTableBox() || box.IsInternalTableBox())
     {
       return TablePartOverflow(fragment);
     }

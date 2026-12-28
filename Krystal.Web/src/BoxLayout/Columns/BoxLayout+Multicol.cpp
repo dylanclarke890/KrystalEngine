@@ -44,8 +44,8 @@ namespace krys::web::layout
 
   bool BoxLayout::IsBlockLayoutMulticol(const ElementBox &box) const noexcept
   {
-    return box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext() && !box.IsTableBox()
-           && !box.IsMathBox() && box.FirstChild() && !Is<PseudoElement>(_tree.GeneratingElement(box))
+    return box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext() && !box.IsMathBox()
+           && box.FirstChild() && !Is<PseudoElement>(_tree.GeneratingElement(box))
            && css::computed::SpecifiesColumns(box.Style());
   }
 

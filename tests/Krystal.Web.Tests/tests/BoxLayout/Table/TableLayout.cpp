@@ -1075,4 +1075,32 @@ namespace krys::web::layout::tests
        u8R"html(><span></span></td></tr><tr><td><span></span><br><span></span></td></tr><caption)html"
        u8R"html( rect="10 20 20 20" style='caption-side: bottom'></caption></table></div>)html"});
   }
+
+  TEST_CASE(
+    "BlockLayout: containment, columns and shares of heights do as much to tables as in the render tree",
+    "[Layout][BlockLayout][css-tables-3]")
+  {
+    const auto *display = GENERATE(u8"table", u8"inline-table");
+    // Containment, columns, alignment and keyword sizes, which tables have none or their own of.
+    CheckBlockLayoutScenes(
+      utf8_string(u8".t { border: 3px solid; padding: 5px; display: ") + display
+        + u8" } div { width: 200px }",
+      {u8"<div><table class=t style='contain: size'><tr><td>abc</table></div>",
+       u8"<div><table class=t style='contain: inline-size'><tr><td>abc</table></div>",
+       u8"<div><table class=t style='columns: 2'><tr><td>abc def ghi</table></div>",
+       u8"<div><table class=t style='height: 90px; align-content: end'><tr><td>abc</table></div>",
+       u8"<div><table class=t style='width: min-content'><tr><td>abc def</table></div>",
+       u8"<div><table class=t style='width: max-content'><tr><td>abc def</table></div>",
+       u8"<div><table class=t style='width: fit-content'><tr><td>abc def</table></div>",
+       u8"<div style='float: left; width: auto'><table class=t style='contain: size; columns: "
+       u8"3'><tr><td>abc</table></div>"});
+    // As high as a share of what they're in, with and without rows.
+    CheckBlockLayoutScenes(
+      utf8_string(u8".f { display: flex; width: 200px; height: 80px } .f > div { width: 90px } .t { height: "
+                  u8"50%; display: ")
+        + display + u8" }",
+      {u8"<div class=f><div><table class=t><tr><td>abc</table></div></div>",
+       u8"<div class=f><div><table class=t></table></div></div>",
+       u8"<div class=f><div style='height: 60px'><table class=t><caption>abc</caption></table></div></div>"});
+  }
 }

@@ -410,10 +410,8 @@ namespace krys::web::layout
       return _nodeType == NodeType::TableWrapperBox;
     }
 
-    KRYS_NODISCARD bool IsTableBox() const noexcept
-    {
-      return _nodeType == NodeType::TableBox;
-    }
+    /// @brief Whether it's a table, block-level or inline.
+    KRYS_NODISCARD bool IsTableBox() const noexcept;
 
     KRYS_NODISCARD bool IsBodyBox() const noexcept
     {
@@ -572,8 +570,6 @@ namespace krys::web::layout
     {
       return BaseTypeFlags().contains(InlineTextBoxFlag);
     }
-
-    KRYS_NODISCARD bool IsPaddingApplicable() const noexcept;
 
     KRYS_NODISCARD bool IsOverflowVisible() const noexcept;
 

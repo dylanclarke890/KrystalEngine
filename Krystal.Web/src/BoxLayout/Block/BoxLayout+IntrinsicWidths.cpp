@@ -186,8 +186,8 @@ namespace krys::web::layout
     // widths they have whatever they hold.)
     // @see https://drafts.csswg.org/css-contain-2/#containment-size
     auto [sizeContained, inlineSizeContained] = SizeContainment(box);
-    auto contained = (sizeContained || inlineSizeContained) && !box.IsReplacedBox() && !box.IsTableBox()
-                     && !box.IsGridFormattingContext();
+    auto contained =
+      (sizeContained || inlineSizeContained) && !box.IsReplacedBox() && !box.IsGridFormattingContext();
     auto explicitWidth = contained ? ExplicitIntrinsicInnerSize(box, true) : null;
     if (explicitWidth)
     {
@@ -238,7 +238,7 @@ namespace krys::web::layout
     auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
     _measuredMulticol = outerMulticol;
     if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
-        || box.IsTableBox() || box.IsMathBox() || !css::computed::SpecifiesColumns(style)
+        || box.IsMathBox() || !css::computed::SpecifiesColumns(style)
         || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box)))
     {
       return widths;
@@ -358,7 +358,7 @@ namespace krys::web::layout
               .ContentWidth(GivenContentHeight(box));
       return {width, width};
     }
-    if (box.Style().Display() == css::computed::Display::Table || box.IsInlineTableBox())
+    if (box.IsTableBox())
     {
       auto grid = BuildTableGrid(_tree, box);
       auto borderAndPadding = UsedTableBoxEdges(box, grid, 0_lu, ResolveTableCollapsedBorders(box, grid))
@@ -475,7 +475,7 @@ namespace krys::web::layout
     auto aspectRatio = BlockLayoutAspectRatioOf(box, edges);
     const auto &style = box.Style();
     if (!aspectRatio || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
-        || style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
+        || box.IsTableBox())
     {
       return ContentIntrinsicWidths(box);
     }
@@ -534,7 +534,7 @@ namespace krys::web::layout
       return {width, width};
     }
     const auto &style = box.Style();
-    if (style.Display() == css::computed::Display::Table || box.IsInlineTableBox())
+    if (box.IsTableBox())
     {
       return TableBorderBoxIntrinsicWidths(box);
     }

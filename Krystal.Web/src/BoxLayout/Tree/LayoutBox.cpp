@@ -377,6 +377,11 @@ namespace krys::web::layout
     return _style.Display() == css::computed::Display::InlineTable;
   }
 
+  bool Box::IsTableBox() const noexcept
+  {
+    return (_style.Display() == css::computed::Display::Table || IsInlineTableBox()) && !IsReplacedBox();
+  }
+
   bool Box::IsBlockLevelBox() const noexcept
   {
     // Block level elements generate block level boxes.
@@ -773,26 +778,6 @@ namespace krys::web::layout
     auto overflow = _style.OverflowX();
     return ClipsOverflow() && overflow != css::computed::Overflow::Visible
            && overflow != css::computed::Overflow::Clip;
-  }
-
-  bool Box::IsPaddingApplicable() const noexcept
-  {
-    if (IsAnonymous())
-    {
-      return false;
-    }
-
-    if (IsTableBox() && Style().BorderCollapse() == css::computed::BorderCollapse::Collapse)
-    {
-      // When the table collapses its borders with inner table elements, there's no room for padding.
-      return false;
-    }
-
-    // 8.4 Padding properties:
-    // Applies to: all elements except table-row-group, table-header-group, table-footer-group, table-row,
-    // table-column-group and table-column
-    return !IsTableHeader() && !IsTableBody() && !IsTableFooter() && !IsTableRow() && !IsTableColumnGroup()
-           && !IsTableColumn();
   }
 
   void Box::SetRowSpan(size_t rowSpan) noexcept

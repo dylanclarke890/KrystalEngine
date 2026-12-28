@@ -82,7 +82,6 @@ namespace krys::web::tests
       CHECK(rootBox.IsBlockBox());
       CHECK_FALSE(rootBox.IsAnonymous());
       CHECK_FALSE(rootBox.IsAnonymousTextIndentCandidateForIntegration());
-      CHECK(rootBox.IsPaddingApplicable());
       CHECK(rootBox.IsOverflowVisible());
 
       CHECK(initialContainingBlock.IsInitialContainingBlock());
@@ -296,7 +295,6 @@ namespace krys::web::tests
 
       auto &box = layout::tests::BuildBoxTree(anonymousBlock);
       CHECK(box.IsAnonymous());
-      CHECK_FALSE(box.IsPaddingApplicable());
       CHECK(box.IsAnonymousTextIndentCandidateForIntegration());
       CHECK(box.Style().OverflowX() == css::computed::Overflow::Hidden);
       CHECK(box.Style().OverflowY() == css::computed::Overflow::Hidden);
