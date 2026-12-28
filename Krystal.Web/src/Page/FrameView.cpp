@@ -12,6 +12,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -955,10 +956,10 @@ namespace krys::web
     if (const auto unanimated = _fragmentLayers->TakeUnanimated(); !unanimated.empty())
     {
       // The page runs those from here on, starting with this frame.
-      for (const auto &node : unanimated)
+      for (const auto &target : unanimated)
       {
-        const auto *element = DynamicDowncast<Element>(node.get());
-        if (const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr)
+        const auto styleable = target.GetStyleable();
+        if (const auto *effects = styleable ? styleable->GetKeyframeEffectStack() : nullptr)
         {
           effects->LayerWasRemoved();
         }

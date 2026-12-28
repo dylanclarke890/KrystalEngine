@@ -3623,16 +3623,25 @@ namespace krys::web::layout
         {
           continue;
         }
-        auto backdropStyle = element->StyleResolver().StyleForPseudoElement(
-          *element,
-          css::PseudoElementRequest(css::PseudoElementIdentifier {css::PseudoElementType::Backdrop}),
-          {element->ExistingComputedStyle()});
-        if (backdropStyle && backdropStyle->Style->Display() != css::computed::Display::None)
+        const auto identifier = css::PseudoElementIdentifier {css::PseudoElementType::Backdrop};
+        // The one that's been resolved has its animations.
+        const auto *elementStyle = element->ExistingComputedStyle();
+        const auto *resolved = elementStyle ? elementStyle->GetCachedPseudoStyle(identifier) : nullptr;
+        auto backdropStyle = resolved ? css::ComputedStyle::ClonePtr(*resolved) : nullptr;
+        if (!backdropStyle)
         {
-          css::LoadPendingResources(*backdropStyle->Style, document);
+          if (auto fresh = element->StyleResolver().StyleForPseudoElement(
+                *element, css::PseudoElementRequest(identifier), {elementStyle}))
+          {
+            backdropStyle = krys::move(fresh->Style);
+          }
+        }
+        if (backdropStyle && backdropStyle->Display() != css::computed::Display::None)
+        {
+          css::LoadPendingResources(*backdropStyle, document);
           auto backdrop = CreateUnique<ElementBox>(
             Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
-            krys::move(*backdropStyle->Style));
+            krys::move(*backdropStyle));
           tree._backdropElements.insert_or_assign(backdrop.get(), element);
           tree._root->AppendChild(krys::move(backdrop));
         }

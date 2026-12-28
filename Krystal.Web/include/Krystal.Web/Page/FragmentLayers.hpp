@@ -10,6 +10,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/DOM/Nodes/Node.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerClient.hpp"
@@ -36,7 +37,7 @@ namespace krys::web
       /// @brief The node whose box has the piece, if it's one's, which it's kept for.
       WeakPtr<Node> Box;
       bool HasBox {false};
-      /// @brief Whether there's such a node: a `::backdrop` or `::before` has none.
+      /// @brief Whether there's such a node: a `::backdrop` has none.
       bool HasNode {false};
       /// @brief Whether it shows its canvas's pixels.
       bool HasCanvas {false};
@@ -70,6 +71,8 @@ namespace krys::web
       /// without.
       Maybe<painting::AnimatedPieceTransform> Animated;
       HashMap<AnimatedProperty, TransformationMatrix> Transforms;
+      /// @brief What the box is for, if the layer shows its effects, whose animations it may run.
+      Maybe<css::WeakStyleable> Target;
       /// @brief Whether it's had animations to run by itself.
       bool RunsAnimations {false};
       /// @brief What clips that, from the outermost in: each holds only the next.
@@ -119,7 +122,7 @@ namespace krys::web
     List<Recording> _otherRecordings;
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
-    List<WeakPtr<Node>> _unanimated;
+    List<css::WeakStyleable> _unanimated;
     bool _paintsBackdrops {false};
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
@@ -142,22 +145,22 @@ namespace krys::web
 
     /// @brief Takes the elements whose layers ran animations and have gone since the last time: the page has
     /// their styles from when those took over.
-    KRYS_NODISCARD List<WeakPtr<Node>> TakeUnanimated() noexcept;
+    KRYS_NODISCARD List<css::WeakStyleable> TakeUnanimated() noexcept;
 
-    /// @brief Whether there's a layer that can run animations of the box of @p element, and of its transform
+    /// @brief Whether there's a layer that can run animations of the box of @p target, and of its transform
     /// if
     /// @p isTransform.
-    KRYS_NODISCARD bool CanAnimate(const Element &element, bool isTransform) const noexcept;
+    KRYS_NODISCARD bool CanAnimate(const css::Styleable &target, bool isTransform) const noexcept;
 
-    /// @brief Has the layer of the box of @p element run @p animation of @p keyframes, @p timeOffset seconds
+    /// @brief Has the layer of the box of @p target run @p animation of @p keyframes, @p timeOffset seconds
     /// into it.
     /// @return Whether it does.
-    bool StartAnimation(const Element &element, double timeOffset, const GraphicsLayerAnimation &animation,
-                        const BlendingKeyframes &keyframes) noexcept;
+    bool StartAnimation(const css::Styleable &target, double timeOffset,
+                        const GraphicsLayerAnimation &animation, const BlendingKeyframes &keyframes) noexcept;
 
-    void PauseAnimation(const Element &element, double timeOffset, const utf8_string &name) noexcept;
+    void PauseAnimation(const css::Styleable &target, double timeOffset, const utf8_string &name) noexcept;
 
-    void RemoveAnimation(const Element &element, const utf8_string &name) noexcept;
+    void RemoveAnimation(const css::Styleable &target, const utf8_string &name) noexcept;
 
 #pragma region The client of the graphics layers
 
@@ -174,8 +177,8 @@ namespace krys::web
 #pragma endregion
 
   private:
-    /// @brief The layer of the box of @p element itself, or null.
-    KRYS_NODISCARD PieceLayer *OwnLayerOf(const Element &element) noexcept;
+    /// @brief The layer of the box of @p target itself, or null.
+    KRYS_NODISCARD PieceLayer *OwnLayerOf(const css::Styleable &target) noexcept;
 
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;

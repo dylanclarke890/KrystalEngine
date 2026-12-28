@@ -2955,10 +2955,10 @@ namespace krys::web
     if (const auto *document = Document(); document && document->GetSettings().UsesBoxLayout)
     {
       const auto *layers = LayersOfBoxLayout();
-      // FIXME: Those of pseudo-elements, which no node generates the boxes of.
-      return layers && _target && !_pseudoElementIdentifier
-             && layers->CanAnimate(*_target, AnimatablePropertiesContainTransformRelatedProperty(
-                                               _blendingKeyframes.Properties()));
+      const auto target = TargetStyleable();
+      return layers && target
+             && layers->CanAnimate(
+               *target, AnimatablePropertiesContainTransformRelatedProperty(_blendingKeyframes.Properties()));
     }
     const auto *renderer = Renderer();
     return renderer && renderer->IsComposited();
@@ -2969,7 +2969,7 @@ namespace krys::web
     const auto animation = BackingAnimationForCompositedRenderer();
     if (auto *layers = LayersOfBoxLayout())
     {
-      return layers->StartAnimation(*_target, timeOffset, animation, keyframes);
+      return layers->StartAnimation(*TargetStyleable(), timeOffset, animation, keyframes);
     }
     auto *renderer = Renderer();
     return renderer && renderer->StartAnimation(timeOffset, animation, keyframes);
@@ -2979,7 +2979,7 @@ namespace krys::web
   {
     if (auto *layers = LayersOfBoxLayout())
     {
-      layers->PauseAnimation(*_target, timeOffset, _blendingKeyframes.AcceleratedAnimationName());
+      layers->PauseAnimation(*TargetStyleable(), timeOffset, _blendingKeyframes.AcceleratedAnimationName());
     }
     else if (auto *renderer = Renderer())
     {
@@ -2991,7 +2991,7 @@ namespace krys::web
   {
     if (auto *layers = LayersOfBoxLayout())
     {
-      layers->RemoveAnimation(*_target, _blendingKeyframes.AcceleratedAnimationName());
+      layers->RemoveAnimation(*TargetStyleable(), _blendingKeyframes.AcceleratedAnimationName());
     }
     else if (auto *renderer = Renderer())
     {

@@ -1,8 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 
 namespace krys::web::painting
 {
@@ -59,4 +61,8 @@ namespace krys::web::painting
   /// @brief Whether @p fragment is painted on its own, rather than with the block flow it's in: a float, a
   /// positioned box, an atomic inline-level box, or a fieldset's rendered legend.
   KRYS_NODISCARD bool IsPaintedSeparately(const layout::BoxFragment &fragment) noexcept;
+
+  /// @brief The element that @p box is for, or the pseudo-element of one, whose animations change it; or null
+  /// if it's no one's.
+  KRYS_NODISCARD Maybe<css::Styleable> StyleableOf(const layout::Box &box) noexcept;
 }

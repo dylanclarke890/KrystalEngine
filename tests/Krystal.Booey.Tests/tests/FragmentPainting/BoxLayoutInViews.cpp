@@ -916,6 +916,99 @@ namespace krys::boo::tests
     run("back from the render tree", 10);
   }
 
+  TEST_CASE("View: layers run animations of pseudo-elements", "[UI][GPU]")
+  {
+    const auto [name, style] = GENERATE(values<std::tuple<std::string, utf8_string>>({
+      {"before",
+       u8"#host::before { content: ''; display: block; width: 60px; height: 30px; background: teal"},
+      {"after",
+       u8"#host::after { content: 'after'; position: absolute; left: 40px; top: 60px; background: lime"},
+      {"backdrop", u8"#top::backdrop { background: rgb(255 0 0 / .5)"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    View reference({300, 200});
+    auto restore = MakeScopeExit(
+      [&, was = view.Document().GetSettings().UsesBoxLayout]
+      {
+        view.SetUsesBoxLayout(was);
+        reference.SetUsesBoxLayout(was);
+      });
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    for (auto *shown : {&view, &reference})
+    {
+      shown->SetUsesBoxLayout(true);
+      shown->LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/20px 'Liberation Sans' } @keyframes run { "
+                      u8"from { opacity: 1; "
+                      u8"translate: 0 } to { opacity: .2; translate: 50px 20px } } "
+                      + style + u8"; animation: run 1s infinite; animation-timing-function: "
+                      + utf8_string(shown == &reference ? u8"linear(0, .5, 1)" : u8"linear")
+                      + u8" }</style><div id=host>host</div><dialog id=top>a dialog</dialog>");
+      WaitForLoad(*shown);
+      const auto dialog = DynamicDowncast<web::HTMLDialogElement>(shown->Document().GetElementById(u8"top"));
+      if (name == "backdrop")
+      {
+        CHECK(!dialog->ShowModal().HasException());
+      }
+    }
+    const auto frame = [&]
+    {
+      time += 16ms;
+      const auto updated = view.Update(time);
+      (void)reference.Update(time);
+      return updated;
+    };
+    (void)frame();
+    for (auto *shown : {&view, &reference})
+    {
+      const auto animations = shown->Document().GetAnimations();
+      REQUIRE(animations.size() == 1u);
+      CHECK(!animations.front()->SetCurrentTime(web::WebAnimationTime(web::Seconds {0})).HasException());
+    }
+    for (auto index = 0; index < 30; ++index)
+    {
+      INFO("frame " << index);
+      const auto updated = frame();
+      if (index > 4)
+      {
+        CHECK_FALSE(updated);
+        CHECK(view.NeedsPaint());
+      }
+      const auto comparison = CompareImages(fixture.Painted(view), fixture.Painted(reference), 3u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+    }
+  }
+
+  TEST_CASE("View: a backdrop shows animations that the page runs", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>@keyframes run { from { background: rgb(255 0 0) } to { background: rgb(0 0 "
+      u8"255) } } #top::backdrop { animation: run 10s linear }</style><dialog id=top>a dialog</dialog>");
+    WaitForLoad(view);
+    const auto dialog = DynamicDowncast<web::HTMLDialogElement>(view.Document().GetElementById(u8"top"));
+    REQUIRE(dialog);
+    CHECK(!dialog->ShowModal().HasException());
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    auto last = 256;
+    for (auto frame = 0; frame < 8; ++frame)
+    {
+      INFO("frame " << frame);
+      time += 480ms;
+      (void)view.Update(time);
+      const auto image = fixture.Painted(view);
+      const auto red = static_cast<int32>(image.Pixels[10 * image.Width + 10][0]);
+      CHECK(red < last);
+      last = red;
+    }
+  }
+
   TEST_CASE("View: boxes without a node keep their layers", "[UI][GPU]")
   {
     View view({300, 200});

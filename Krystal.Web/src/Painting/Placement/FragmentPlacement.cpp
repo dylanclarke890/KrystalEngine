@@ -21,6 +21,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
@@ -134,14 +135,11 @@ namespace krys::web::painting
     /// that took over.
     KRYS_NODISCARD Maybe<css::Styleable> TransformedByLayer(const layout::Box &box) noexcept
     {
-      auto *element = DynamicDowncast<Element>(box.GeneratingNode());
-      if (!element || !element->GetKeyframeEffectStack(null))
-      {
-        return null;
-      }
-      const auto styleable = css::Styleable(*element, null);
-      return styleable.IsRunningAcceleratedTransformRelatedAnimation() ? Maybe<css::Styleable>(styleable)
-                                                                       : null;
+      const auto styleable = StyleableOf(box);
+      return styleable && styleable->GetKeyframeEffectStack()
+                 && styleable->IsRunningAcceleratedTransformRelatedAnimation()
+               ? styleable
+               : null;
     }
   }
 

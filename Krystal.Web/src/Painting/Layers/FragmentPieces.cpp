@@ -36,8 +36,8 @@ namespace krys::web::painting
     /// @brief Whether an animation of @p box changes any of @p properties.
     KRYS_NODISCARD bool Animates(const layout::Box &box, Span<const css::PropertyId> properties) noexcept
     {
-      const auto *element = DynamicDowncast<Element>(box.GeneratingNode());
-      const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr;
+      const auto styleable = StyleableOf(box);
+      const auto *effects = styleable ? styleable->GetKeyframeEffectStack() : nullptr;
       return effects
              && std::ranges::any_of(properties, [&](css::PropertyId property)
                                     { return effects->IsCurrentlyAffectingProperty(property); });

@@ -8,6 +8,8 @@
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
@@ -124,5 +126,27 @@ namespace krys::web::painting
   {
     return IsFloatFragment(fragment) || IsLayerFragment(fragment) || IsAtomicFragment(fragment)
            || fragment.GeneratingBox->IsRenderedLegend();
+  }
+
+  Maybe<css::Styleable> StyleableOf(const layout::Box &box) noexcept
+  {
+    if (const auto *pseudoElement = DynamicDowncast<PseudoElement>(box.GeneratingNode()))
+    {
+      auto *host = pseudoElement->HostElement();
+      return host ? Maybe<css::Styleable>(css::Styleable(
+                      *host, css::PseudoElementIdentifier {pseudoElement->GetPseudoElementType()}))
+                  : null;
+    }
+    if (auto *element = DynamicDowncast<Element>(box.GeneratingNode()))
+    {
+      return css::Styleable(*element, null);
+    }
+    // A backdrop comes right before the box that it's behind.
+    const auto *behind =
+      box.Style().GetPseudoElementType() == css::PseudoElementType::Backdrop ? box.NextSibling() : nullptr;
+    auto *element = behind ? DynamicDowncast<Element>(behind->GeneratingNode()) : nullptr;
+    return element ? Maybe<css::Styleable>(css::Styleable(
+                       *element, css::PseudoElementIdentifier {css::PseudoElementType::Backdrop}))
+                   : null;
   }
 }

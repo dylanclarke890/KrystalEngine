@@ -20,6 +20,7 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -255,9 +256,9 @@ namespace krys::web
       RemoveLayers(child);
     }
     piece.Children.clear();
-    if (piece.RunsAnimations && piece.Box)
+    if (piece.RunsAnimations && piece.Target)
     {
-      _unanimated.push_back(piece.Box);
+      _unanimated.push_back(*piece.Target);
     }
     GraphicsLayer::UnparentAndClear(piece.Layer);
     while (!piece.Clips.empty())
@@ -466,6 +467,10 @@ namespace krys::web
         layer.Layer->SetSize(SizeF(rect.Size()));
         layer.Layer->SetNeedsDisplay();
       }
+      const auto target = isOwners && effects && !piece.IsScroller && !piece.IsScrollbars
+                            ? painting::StyleableOf(*piece.Box)
+                            : Maybe<css::Styleable> {};
+      layer.Target = target ? Maybe<css::WeakStyleable>(css::WeakStyleable(*target)) : null;
       layer.Animated = effects ? effects->Animated : null;
       if (layer.Animated)
       {
@@ -737,19 +742,19 @@ namespace krys::web
     return isShown && !_paintsBackdrops;
   }
 
-  List<WeakPtr<Node>> FragmentLayers::TakeUnanimated() noexcept
+  List<css::WeakStyleable> FragmentLayers::TakeUnanimated() noexcept
   {
     return std::exchange(_unanimated, {});
   }
 
-  FragmentLayers::PieceLayer *FragmentLayers::OwnLayerOf(const Element &element) noexcept
+  FragmentLayers::PieceLayer *FragmentLayers::OwnLayerOf(const css::Styleable &target) noexcept
   {
     PieceLayer *own = nullptr;
     VisitLayers(_layers,
                 [&](PieceLayer &layer)
                 {
-                  if (layer.Box.get() == &element && layer.Owner.get() == &element && layer.ToContainer
-                      && !layer.IsScroller && !layer.IsScrollbars)
+                  const auto styleable = layer.Target ? layer.Target->GetStyleable() : null;
+                  if (styleable && *styleable == target)
                   {
                     own = &layer;
                   }
@@ -757,17 +762,17 @@ namespace krys::web
     return own;
   }
 
-  bool FragmentLayers::CanAnimate(const Element &element, bool isTransform) const noexcept
+  bool FragmentLayers::CanAnimate(const css::Styleable &target, bool isTransform) const noexcept
   {
-    const auto *layer = const_cast<FragmentLayers &>(*this).OwnLayerOf(element);
+    const auto *layer = const_cast<FragmentLayers &>(*this).OwnLayerOf(target);
     return layer && (!isTransform || (layer->Animated && !layer->Rect.IsEmpty()));
   }
 
-  bool FragmentLayers::StartAnimation(const Element &element, double timeOffset,
+  bool FragmentLayers::StartAnimation(const css::Styleable &target, double timeOffset,
                                       const GraphicsLayerAnimation &animation,
                                       const BlendingKeyframes &keyframes) noexcept
   {
-    auto *layer = OwnLayerOf(element);
+    auto *layer = OwnLayerOf(target);
     if (!layer)
     {
       return false;
@@ -783,18 +788,18 @@ namespace krys::web
     return starts;
   }
 
-  void FragmentLayers::PauseAnimation(const Element &element, double timeOffset,
+  void FragmentLayers::PauseAnimation(const css::Styleable &target, double timeOffset,
                                       const utf8_string &name) noexcept
   {
-    if (auto *layer = OwnLayerOf(element))
+    if (auto *layer = OwnLayerOf(target))
     {
       layer->Layer->PauseAnimation(name, timeOffset);
     }
   }
 
-  void FragmentLayers::RemoveAnimation(const Element &element, const utf8_string &name) noexcept
+  void FragmentLayers::RemoveAnimation(const css::Styleable &target, const utf8_string &name) noexcept
   {
-    if (auto *layer = OwnLayerOf(element))
+    if (auto *layer = OwnLayerOf(target))
     {
       layer->Layer->RemoveAnimation(name, null);
     }
