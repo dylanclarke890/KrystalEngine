@@ -365,19 +365,46 @@ namespace krys::web::layout
       }
 
       /// @brief Adds what @p fragment, in one that's at @p offset, paints, or painted if it was @p growth
-      /// higher up.
+      /// higher up, with the layers in it.
       void Add(const BoxFragment &fragment, LayoutPoint offset, LayoutUnit growth = 0_lu) noexcept
       {
-        if (!fragment.PaintedBounds || fragment.HoldsLayers || painting::IsLayerFragment(fragment))
+        const auto &box = *fragment.GeneratingBox;
+        const auto isLayer = painting::IsLayerFragment(fragment);
+        if (isLayer && painting::IsFixedToViewport(box))
+        {
+          // It stays where it is, as does what's in it.
+          return;
+        }
+        // One with a layer of its own is painted again there wherever it moves to.
+        if (!fragment.PaintedBounds || (isLayer && painting::EstablishesStackingContextByStyle(box))
+            || (fragment.HoldsLayers
+                && (box.ClipsOverflow() || fragment.SVG
+                    || std::ranges::any_of(fragment.Lines, &LineFragment::HoldsLayers))))
         {
           _area = null;
           return;
         }
+        const auto location = offset + ToLayoutSize(fragment.BorderBoxRect.Location());
         auto bounds = *fragment.PaintedBounds;
-        bounds.MoveBy(offset);
-        bounds.MoveBy(fragment.BorderBoxRect.Location());
+        bounds.MoveBy(location);
         bounds.Move(0_lu, -growth);
         Add(bounds);
+        if (fragment.HoldsLayers)
+        {
+          AddLayersIn(fragment, location, growth);
+        }
+      }
+
+      /// @brief Adds the layers in @p fragment, which is at @p location.
+      void AddLayersIn(const BoxFragment &fragment, LayoutPoint location, LayoutUnit growth) noexcept
+      {
+        for (const auto &child : fragment.Children)
+        {
+          if (_area && (child.HoldsLayers || painting::IsLayerFragment(child)))
+          {
+            Add(child, location, growth);
+          }
+        }
       }
 
       /// @brief Adds what's different of @p fragment, whose border box is at @p location, now that it has

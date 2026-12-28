@@ -585,6 +585,42 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: boxes without a node keep their layers", "[UI][GPU]")
+  {
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>#own::before, #own::after { content: 'its'; display: block; will-change: "
+      u8"transform }</style><p id=changed>text</p><div id=own>own</div><dialog id=top>a dialog</dialog>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto dialog = DynamicDowncast<web::HTMLDialogElement>(document.GetElementById(u8"top"));
+    REQUIRE(dialog);
+    CHECK(!dialog->ShowModal().HasException());
+    view.UpdateRendering();
+    const auto layers = [&]
+    {
+      List<const web::GraphicsLayer *> found;
+      const auto list = [&](this const auto &self, const web::GraphicsLayer &layer) -> void
+      {
+        found.push_back(&layer);
+        for (const auto &child : layer.Children())
+        {
+          self(*child);
+        }
+      };
+      list(*document.View()->UpdateFragmentLayers());
+      return found;
+    };
+    const auto before = layers();
+    CHECK(before.size() > 5u);
+    document.GetElementById(u8"changed")->SetAttribute(u8"style", u8"color: green");
+    view.UpdateRendering();
+    CHECK(layers() == before);
+  }
+
   TEST_CASE("View: a change is in the layer of the box that it's in", "[UI][GPU]")
   {
     View view({300, 200});
@@ -1397,6 +1433,14 @@ namespace krys::boo::tests
        u8"green'></div></div>"},
       {"sticky", true,
        u8"<div style='position: sticky; top: 0; width: 80px; height: 30px; background: red'></div>"},
+      {"layers that move", true,
+       u8"<style>p:nth-of-type(3n) { position: relative; left: 9px; background: rgb(0 128 0 / .3) } "
+       u8"p:nth-of-type(4n)::after { "
+       u8"content: 'out'; position: absolute; left: 150px; top: -30px; background: pink } "
+       u8"p:nth-of-type(5n)::before { content: "
+       u8"'own'; will-change: transform; display: inline-block; background: aqua } p:nth-of-type(7n) { "
+       u8"position: sticky; "
+       u8"bottom: 4px; background: gold }</style>"},
       {"sticky headers", true,
        u8"<style>h4 { position: sticky; top: 5px; margin: 0; height: 20px; width: 120px; background: rgb(0 0 "
        u8"255 / .6) } "

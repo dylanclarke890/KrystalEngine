@@ -34,6 +34,8 @@ namespace krys::web
       /// @brief The node whose box has the piece, if it's one's, which it's kept for.
       WeakPtr<Node> Box;
       bool HasBox {false};
+      /// @brief Whether there's such a node: a `::backdrop` or `::before` has none.
+      bool HasNode {false};
       /// @brief Whether it shows its canvas's pixels.
       bool HasCanvas {false};
       /// @brief Whether it's in the page that a layer scrolls, or that itself.

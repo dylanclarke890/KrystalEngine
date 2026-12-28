@@ -348,7 +348,10 @@ namespace krys::web
                                                     && layer.IsScroller == piece.IsScroller
                                                     && layer.IsScrollbars == piece.IsScrollbars
                                                     && layer.HasCanvas == (piece.Canvas != nullptr)
-                                                    && (!piece.Box || (node && layer.Box.get() == node));
+                                                    && layer.HasNode == (node != nullptr)
+                                                    // Those without a node keep their order, or all of it
+                                                    // is painted again.
+                                                    && (!node || layer.Box.get() == node);
                                            });
       auto &layer = layers.emplace_back();
       if (it != last.end())
@@ -369,6 +372,7 @@ namespace krys::web
         if (node)
         {
           layer.Box = CreateWeakPtr<Node>(node);
+          layer.HasNode = true;
         }
       }
       const auto isOwners = piece.Box && painting::IsOwnFragmentPiece(*piece.Box);
