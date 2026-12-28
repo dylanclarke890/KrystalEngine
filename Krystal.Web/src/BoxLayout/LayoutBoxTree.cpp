@@ -135,6 +135,7 @@ namespace krys::web::layout
       // It would have had another layout, which has room for the scrollbars that this found in it.
       auto changed = newHorizontal != horizontal || newVertical != vertical
                      || (startsWithBoth && !pass && layout->HasAutoScrollbars());
+      const auto hadVertical = vertical;
       horizontal = newHorizontal;
       vertical = newVertical;
       if (!changed || !takesRoom || pass == 3)
@@ -145,6 +146,11 @@ namespace krys::web::layout
         fragment.ScrollbarSpace = {0_lu, onLeft && !onBothEdges ? 0_lu : side, room.Height(),
                                    onLeft || onBothEdges ? side : 0_lu};
         break;
+      }
+      // As wide, most of it comes out the same. Otherwise the last frame's may be what fits.
+      if (vertical == hadVertical)
+      {
+        tree.TakeForNextPass(fragment);
       }
     }
     LayOutSVGContents(fragment, tree);

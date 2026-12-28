@@ -248,10 +248,10 @@ namespace krys::web::painting
     }
 
     /// @brief Places the fragments of @p node by themselves.
-    /// @return Whether it could: what's in an `<svg>` has trees of its own.
+    /// @return Whether it could: what's in an outermost `<svg>` has trees of its own.
     KRYS_NODISCARD bool PlaceAlone(const Node &node) noexcept
     {
-      if (Is<SVGElement>(node))
+      if (const auto *svg = DynamicDowncast<SVGElement>(node); svg && !svg->IsOutermostSVGSVGElement())
       {
         return false;
       }

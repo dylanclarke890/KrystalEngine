@@ -54,7 +54,10 @@ namespace krys::web::layout
     None,
     /// @brief Only its height, or its containing block's: a fixed height of its own settles it.
     OnHeight,
-    /// @brief What else is around it, as what's positioned in it may be placed by.
+    /// @brief The box around it that an absolutely positioned box in it is placed in: that's settled once
+    /// it holds both.
+    OnContainingBlock,
+    /// @brief What else is around it.
     OnSurroundings,
   };
 
@@ -351,12 +354,12 @@ namespace krys::web::layout
       _styleGroups = establishes;
     }
 
-    /// @brief Whether neither this box nor anything in it is known to be positioned, as what doesn't depend
-    /// on its surroundings isn't. It's false where that hasn't been asked.
-    KRYS_NODISCARD bool IsKnownToHoldNoPositionedBox() const noexcept
+    /// @brief Whether nothing in this box is known to be positioned in one around it, as what doesn't depend
+    /// on those isn't. It's false where that hasn't been asked.
+    KRYS_NODISCARD bool IsKnownToHoldWhatsPositionedInIt() const noexcept
     {
       return _knowsHeightDependence
-             && static_cast<HeightDependence>(_heightDependence) != HeightDependence::OnSurroundings;
+             && static_cast<HeightDependence>(_heightDependence) < HeightDependence::OnContainingBlock;
     }
 
     void SetKnownHeightDependence(HeightDependence dependence) const noexcept

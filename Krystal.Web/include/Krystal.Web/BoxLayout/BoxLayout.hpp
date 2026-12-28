@@ -286,6 +286,10 @@ namespace krys::web::layout
     /// indefinite.
     KRYS_NODISCARD static bool HasSettledHeight(const ElementBox &box) noexcept;
 
+    /// @brief Whether @p box's height is always its content's: nothing around it stretches it, or gives
+    /// what's in it a height to take a percentage of.
+    KRYS_NODISCARD bool HasHeightOfContent(const ElementBox &box) const noexcept;
+
     /// @brief Whether @p item is aligned by its baseline with others in @p container, a grid or flex
     /// container.
     KRYS_NODISCARD static bool SharesBaseline(const ElementBox &container, const ElementBox &item) noexcept;

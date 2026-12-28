@@ -135,7 +135,7 @@ namespace krys::web::layout
     for (auto &child : parent.Children)
     {
       const auto &childBox = Downcast<ElementBox>(*child.GeneratingBox);
-      if (childBox.IsKnownToHoldNoPositionedBox())
+      if (!childBox.IsOutOfFlowPositioned() && childBox.IsKnownToHoldWhatsPositionedInIt())
       {
         continue;
       }

@@ -3422,10 +3422,26 @@ namespace krys::web::layout
     }
   }
 
+  namespace
+  {
+    KRYS_NODISCARD uint64 NextFragmentsId() noexcept
+    {
+      static uint64 lastId = 0;
+      return ++lastId;
+    }
+  }
+
+  void BoxTree::TakeForNextPass(BoxFragment &root) const noexcept
+  {
+    const auto id = NextFragmentsId();
+    KeepFragmentsUnder(root, id, false);
+    DropOwnedFragments(*_root);
+    _root->TakeFragments(id);
+  }
+
   void BoxTree::KeepFragments(BoxFragment &root) noexcept
   {
-    static uint64 lastId = 0;
-    _fragmentsId = ++lastId;
+    _fragmentsId = NextFragmentsId();
     _hadBothScrollbars = root.HasVerticalScrollbar && root.HasHorizontalScrollbar;
     KeepFragmentsUnder(root, _fragmentsId, false);
     DropOwnedFragments(*_root);

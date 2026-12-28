@@ -421,6 +421,32 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BlockUpdate: an item beside one with layers is updated if its row stays as high",
+            "[Layout][BlockUpdate]")
+  {
+    for (const auto *container : {u8"display: flex", u8"display: flex; flex-wrap: wrap",
+                                  u8"display: grid; grid-template-columns: 1fr 1fr"})
+    {
+      for (const auto *beside : {u8"filter: blur(2px)", u8"opacity: .5", u8"transform: rotate(4deg)",
+                                 u8"position: relative; z-index: 1"})
+      {
+        INFO(reinterpret_cast<const char *>(container) << " " << reinterpret_cast<const char *>(beside));
+        UpdateFixture page {
+          u8"<!DOCTYPE html><body><div style='" + utf8_string(container)
+          + u8"'><div id=changed style='flex: 1'>one</div><div style='flex: 1; height: 90px'>"
+            u8"<p style='"
+          + beside + u8"'>two</p></div></div><p>after</p>"};
+        for (const auto *style :
+             {u8"flex: 1; padding-top: 9px", u8"flex: 1; padding-bottom: 30px", u8"flex: 1"})
+        {
+          CHECK(page.Style(u8"changed", style));
+        }
+        CHECK_FALSE(page.Style(u8"changed", u8"flex: 1; padding-top: 120px"));
+        CHECK_FALSE(page.Style(u8"changed", u8"flex: 1"));
+      }
+    }
+  }
+
   TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")
   {
     UpdateFixture page {u8"<!DOCTYPE html><body><p id=changed><img alt='some text'> <input type=image "

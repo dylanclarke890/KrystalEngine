@@ -154,10 +154,9 @@ namespace krys::web::layout
       }
       if (kept->PlaceInRow->Row == place.Row)
       {
-        if (!child.HoldsOnlyFlow || child.SVG || painting::IsLayerFragment(child))
-        {
-          return null;
-        }
+        // Another that holds more than its flow is left alone, so the row must stay as high.
+        mayChangeHeight =
+          mayChangeHeight && child.HoldsOnlyFlow && !child.SVG && !painting::IsLayerFragment(child);
         items.push_back({&box, &child, kept->PlaceInRow->Area});
       }
     }

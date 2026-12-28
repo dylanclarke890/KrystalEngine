@@ -98,6 +98,10 @@ namespace krys::web::layout
     /// the next layout may use again. It mustn't change until SetLastFragments is given it.
     void KeepFragments(BoxFragment &root) noexcept;
 
+    /// @brief Has another layout of these boxes for the same frame take what it can of @p root, which the
+    /// last one gave, and isn't whole after.
+    void TakeForNextPass(BoxFragment &root) const noexcept;
+
     /// @brief Has the next box tree take what it can of @p root, which KeepFragments was given.
     void SetLastFragments(BoxFragment root) noexcept;
 

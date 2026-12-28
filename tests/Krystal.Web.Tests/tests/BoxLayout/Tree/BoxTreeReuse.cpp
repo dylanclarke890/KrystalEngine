@@ -534,7 +534,13 @@ namespace krys::web::layout::tests
            {u8"<div style='position: relative; top: 10%'>moved</div>", false},
            {u8"<div style='position: absolute; bottom: 0'>placed</div>", false},
            {u8"<div style='columns: 2'>one two three four</div>", false},
-           {u8"<table><tr><td>cell</table>", false},
+           {u8"<table><tr><td>cell</table>", true},
+           {u8"<div style='position: relative; height: 50%'><i style='position: absolute; top: 5px; "
+            u8"bottom: 0'>placed</i></div>",
+            true},
+           {u8"<div>text <span style='position: relative'>in <i style='position: absolute; bottom: 0'>"
+            u8"placed</i></span></div>",
+            false},
          })
     {
       for (const auto *container :
@@ -568,6 +574,103 @@ namespace krys::web::layout::tests
         for (const auto *change : {u8"height: 300px", u8"width: 250px", u8"align-items: stretch"})
         {
           (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8";" + change);
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
+  TEST_CASE("BoxTree: items that hold what's positioned in them stay laid out", "[Layout][BoxTree]")
+  {
+    struct Content
+    {
+      utf8_stringview Markup;
+      bool IsKept;
+    };
+
+    for (
+      const auto &[markup, isKept] : std::initializer_list<Content> {
+        {u8"<div class=in style='position: relative'>text<i style='position: absolute; right: 0; bottom: "
+         u8"0'>placed</i></div>",
+         true},
+        {u8"<div class=in style='position: relative'>text<i style='position: absolute; inset: 0'></i><b "
+         u8"style='position: absolute; height: 50%'>half</b></div>",
+         true},
+        {u8"<div class=in style='position: relative'><div>text<i style='position: absolute; width: 50%'>"
+         u8"where it would be</i></div></div>",
+         true},
+        {u8"<div class=in style='position: relative'><div style='position: absolute'>one<i "
+         u8"style='position: absolute; bottom: 0'>two</i></div></div>",
+         true},
+        {u8"<div class=in style='position: relative; display: flex; align-items: end'>one<i "
+         u8"style='position: absolute'>two</i></div>",
+         true},
+        {u8"<div class=in style='position: relative; display: grid; grid-template-columns: 1fr 1fr'><b>one"
+         u8"</b><i style='position: absolute; grid-column: 2; inset: 2px'>two</i></div>",
+         true},
+        {u8"<div class=in style='position: relative; max-height: 30px; overflow: auto'><i "
+         u8"style='position: absolute; top: 90px'>placed</i></div>",
+         true},
+        {u8"<p class=in style='position: relative; top: 4px'>moved</p>", true},
+        {u8"<table class=in><tr><td style='height: 50%'>one<td>two<br>three</table>", true},
+        {u8"<table class=in style='position: relative'><tr><td>one<td style='position: relative'>two<i "
+         u8"style='position: absolute; bottom: 0'>placed</i></table>",
+         true},
+        {u8"<div class=in style='display: grid; grid-template-columns: 1fr 1fr'><i>one</i><i>two</i></div>",
+         true},
+        {u8"<p>text <span class=in style='display: inline-block; position: relative'>in<i "
+         u8"style='position: absolute; bottom: 0'>placed</i></span></p>",
+         true},
+        {u8"<i class=in style='position: absolute; bottom: 0'>placed</i>text", false},
+        {u8"<div style='position: relative'><i class=in style='position: fixed; bottom: 0'>fixed</i></div>",
+         false},
+        {u8"<div class=in style='position: relative; top: 10%'>moved</div>", false},
+        {u8"<div class=in style='position: sticky; top: 0'>sticks</div>", true},
+        {u8"<div style='height: 50%'><i class=in>half</i></div>", false},
+      })
+    {
+      for (const auto *container :
+           {u8"display: flex", u8"display: flex; align-items: center; height: 200px",
+            u8"display: grid; grid-template-columns: 1fr 1fr", u8"display: flex; flex-direction: column",
+            u8"display: flex; position: relative; width: 300px"})
+      {
+        const auto style = utf8_string(container);
+        INFO(std::string(markup.begin(), markup.end()) << " in " << std::string(style.begin(), style.end()));
+        ReuseFixture page {
+          u8"<!DOCTYPE html><style>body { margin: 0 } p { margin: 3px } .card { flex: 1 1 0; padding: 5px }"
+          u8"</style><body><div id=container style='"
+          + style + u8"'><div class=card id=card>" + utf8_string(markup)
+          + u8"</div><div class=card id=other>other<br>text</div></div><p id=after>after</p>"};
+        page.Rebuild();
+        page.Rebuild();
+        if (!style.ends_with(u8"column"))
+        {
+          const auto &kept = Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureKeptLayout();
+          CHECK((kept.LaidOutItem || kept.StretchedItem) == isKept);
+        }
+        for (const auto *change : {u8"font-size: 24px", u8"height: 120px", u8"position: relative",
+                                   u8"width: 200px", u8"flex: none", u8"max-height: 40px", u8""})
+        {
+          for (const auto *id : {u8"other", u8"card", u8"after"})
+          {
+            (void)page.ElementOf(id).SetAttribute(u8"style", change);
+            page.Rebuild();
+          }
+        }
+        for (const auto *change : {u8"height: 300px", u8"width: 250px", u8"position: relative; top: 9px",
+                                   u8"align-items: stretch"})
+        {
+          (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8";" + change);
+          page.Rebuild();
+        }
+        auto in = page.Page.Document->QuerySelector(u8".in");
+        REQUIRE(!in.HasException());
+        auto element = in.ReleaseValue();
+        REQUIRE(element);
+        const auto was = element->GetAttribute(u8"style").value_or(DOMString {});
+        for (const auto *change : {u8"position: static", u8"height: 70px", u8"margin: 9px", u8""})
+        {
+          (void)element->SetAttribute(u8"style", was + u8";" + change);
           page.Rebuild();
         }
       }
