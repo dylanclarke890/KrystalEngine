@@ -37,15 +37,26 @@ namespace krys::web::css
       }
       auto difference = GetDifference(before, after);
       const auto changesTransform = before.Transform().IsNone() != after.Transform().IsNone();
+      const auto changesOutside =
+        before.BoxShadow() != after.BoxShadow() || before.OutlineWidth() != after.OutlineWidth()
+        || before.OutlineStyle() != after.OutlineStyle() || before.OutlineOffset() != after.OutlineOffset();
       if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
-          && (changesTransform || before.Opacity().IsOpaque() != after.Opacity().IsOpaque()
+          && (changesTransform || changesOutside || before.Opacity().IsOpaque() != after.Opacity().IsOpaque()
               || before.UsedZIndex().IsAuto() != after.UsedZIndex().IsAuto()))
       {
         // Only the render tree lays out what starts or stops being a stacking context, or having a transform,
-        // which the boxes know whether they hold anything that's placed by it.
+        // which the boxes know whether they hold anything that's placed by it; or what's painted further out
+        // of its box.
         auto asStacked = ComputedStyle::Clone(after);
         asStacked.SetOpacity(before.Opacity());
         asStacked.SetUsedZIndex(before.UsedZIndex());
+        if (changesOutside)
+        {
+          asStacked.SetBoxShadow(before.BoxShadow());
+          asStacked.SetOutlineWidth(before.OutlineWidth());
+          asStacked.SetOutlineStyle(before.OutlineStyle());
+          asStacked.SetOutlineOffset(before.OutlineOffset());
+        }
         if (changesTransform)
         {
           asStacked.SetTransform(before.Transform());

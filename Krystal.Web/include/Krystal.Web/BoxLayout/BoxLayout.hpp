@@ -290,6 +290,13 @@ namespace krys::web::layout
     /// what's in it a height to take a percentage of.
     KRYS_NODISCARD bool HasHeightOfContent(const ElementBox &box) const noexcept;
 
+    /// @brief Whether how narrow and how wide @p box's content can be is kept on it, as only what's in it
+    /// changes that.
+    KRYS_NODISCARD bool KeepsContentWidths(const ElementBox &box) const noexcept;
+
+    /// @brief Whether what's in @p container, a `<math>`, comes out the same in any width that it fits in.
+    KRYS_NODISCARD bool KeepsFormula(const ElementBox &container) const noexcept;
+
     /// @brief Whether @p item is aligned by its baseline with others in @p container, a grid or flex
     /// container.
     KRYS_NODISCARD static bool SharesBaseline(const ElementBox &container, const ElementBox &item) noexcept;

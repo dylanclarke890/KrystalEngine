@@ -677,6 +677,68 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: formulas and inline blocks are kept at any width that they fit in", "[Layout][BoxTree]")
+  {
+    struct Content
+    {
+      utf8_stringview Markup;
+      bool IsKept;
+    };
+
+    for (
+      const auto &[markup, isKept] : std::initializer_list<Content> {
+        {u8"<math display=block id=math><mi id=in>x</mi><mo>=</mo><mfrac><mi>a</mi><msqrt><mi>b</mi></msqrt>"
+         u8"</mfrac></math>",
+         true},
+        {u8"<p>text <math id=math><mo>(</mo><mfrac id=in><mi>a</mi><mi>b</mi></mfrac><mo>)</mo></math> "
+         u8"text</p>",
+         true},
+        {u8"<math display=block id=math style='padding: 0 5%'><mrow><mo>[</mo><mtable id=in><mtr><mtd><mn>1"
+         u8"</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>",
+         true},
+        {u8"<math display=block id=math><mi id=in style='padding-left: 10%'>x</mi><mo>=</mo></math>", false},
+        {u8"<math display=block id=math><mi id=in style='position: relative; top: 2px'>x</mi></math>", false},
+        {u8"<math id=math display=block dir=rtl><mi id=in>x</mi><mo>+</mo><mtext>words to wrap</mtext>"
+         u8"</math>",
+         true},
+      })
+    {
+      INFO(std::string(markup.begin(), markup.end()));
+      ReuseFixture page {u8"<!DOCTYPE html><style>body { margin: 0 }</style><body><div id=around>"
+                         + utf8_string(markup)
+                         + u8"<p><span id=inline style='display: inline-block'>one two <b>three</b></span> "
+                           u8"<button>four <i>five</i></button><input value=six></p></div><p>after</p>"};
+      page.Rebuild();
+      const auto formula = [&]
+      {
+        const auto *kept = Downcast<ElementBox>(*page.BoxOf(u8"math")).ExistingKeptLayout();
+        return kept ? kept->LaidOutFormula.get() : nullptr;
+      };
+      CHECK((formula() != nullptr) == isKept);
+      const auto *before = formula();
+      // Down to where they don't fit, and back.
+      for (const auto *width : {u8"width: 500px", u8"width: 333.3px", u8"width: 90px", u8"width: 20px",
+                                u8"width: 600px; text-align: right", u8"width: 401px; direction: rtl", u8""})
+      {
+        (void)page.ElementOf(u8"around").SetAttribute(u8"style", width);
+        page.Rebuild();
+        if (width == utf8_stringview(u8"width: 500px"))
+        {
+          CHECK(formula() == before);
+        }
+      }
+      for (const auto *id : {u8"in", u8"math", u8"inline"})
+      {
+        for (const auto *style : {u8"font-size: 30px", u8"padding: 4px", u8"margin: 0 3px", u8"width: 50%",
+                                  u8"max-width: 30px", u8"display: none", u8""})
+        {
+          (void)page.ElementOf(id).SetAttribute(u8"style", style);
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: the viewport's scrollbars come out the same after another layout", "[Layout][BoxTree]")
   {
     ReuseFixture page {u8"<!DOCTYPE html><style>body { margin: 0 }</style><body><div id=wide "

@@ -47,6 +47,54 @@ namespace krys::web::layout
                               stretch == _mathStretches.end() ? nullptr : &stretch->second);
   }
 
+  namespace
+  {
+    /// @brief Whether anything in @p box goes by how wide or high what it's in is, or is positioned.
+    KRYS_NODISCARD bool HoldsRelativeSizes(const ElementBox &box) noexcept
+    {
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        const auto *element = DynamicDowncast<ElementBox>(*child);
+        if (!element)
+        {
+          continue;
+        }
+        const auto &style = element->Style();
+        const auto isRelative = [](const auto &...lengths)
+        {
+          return (lengths.IsPercentOrCalculated() || ...);
+        };
+        if (!element->IsInFlow() || element->IsPositioned()
+            || isRelative(style.Width(), style.MinWidth(), style.MaxWidth(), style.Height(),
+                          style.MinHeight(), style.MaxHeight(), style.MarginTop(), style.MarginRight(),
+                          style.MarginBottom(), style.MarginLeft(), style.PaddingTop(), style.PaddingRight(),
+                          style.PaddingBottom(), style.PaddingLeft())
+            || HoldsRelativeSizes(*element))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  bool BoxLayout::KeepsFormula(const ElementBox &container) const noexcept
+  {
+    const auto writingMode = container.Style().GetWritingMode();
+    if (MathTypeOf(container) != MathLayoutType::Math || _columns || _measuredMulticol || _lineClamp
+        || _textBoxTrim || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
+        || !KeepsContentWidths(container))
+    {
+      return false;
+    }
+    auto &isOfAnySize = container.EnsureKeptLayout().IsFormulaOfAnySize;
+    if (!isOfAnySize)
+    {
+      isOfAnySize = !HoldsRelativeSizes(container);
+    }
+    return *isOfAnySize;
+  }
+
   IntrinsicWidths BoxLayout::MathIntrinsicWidths(const ElementBox &box) noexcept
   {
     auto width = 0_lu;
@@ -83,6 +131,33 @@ namespace krys::web::layout
     const auto &style = container.Style();
     auto leftToRight = style.GetWritingMode().IsBidiLTR();
     auto type = MathTypeOf(container);
+    // A `<math>` displayed as a block is centred in its width, or grows to hold what's wider.
+    const auto isBlock = type == MathLayoutType::Math && container.IsBlockLevelBox();
+    const auto usedWidthFor = [&](LayoutUnit contentWidth)
+    {
+      return fitsContent ? BlockLayoutClamp(contentWidth, minWidth, maxWidth)
+             : isBlock   ? std::max(width, contentWidth)
+                         : width;
+    };
+    const auto originIn = [&](LayoutUnit usedWidth, LayoutUnit contentWidth, bool isCentred)
+    {
+      const auto shift = isCentred || isBlock ? (usedWidth - contentWidth) / 2
+                         : leftToRight        ? 0_lu
+                                              : usedWidth - contentWidth;
+      return contentOrigin + LayoutSize(shift, 0_lu);
+    };
+    const auto isKept = KeepsFormula(container) && ContentIntrinsicWidths(container).Maximum <= width;
+    if (const auto *formula = isKept ? container.EnsureKeptLayout().LaidOutFormula.get() : nullptr)
+    {
+      const auto usedWidth = usedWidthFor(formula->Width);
+      const auto offset = originIn(usedWidth, formula->Width, false) - formula->Origin;
+      for (const auto &child : formula->Children)
+      {
+        fragment.Children.emplace_back(child).BorderBoxRect.Move(offset);
+      }
+      return {usedWidth, formula->Height,
+              formula->Baseline ? Maybe<LayoutUnit>(contentOrigin.Y() + *formula->Baseline) : null};
+    }
     auto children = MathChildren(container);
     auto isValid = HasValidMathChildren(_tree, container, children);
 
@@ -194,15 +269,8 @@ namespace krys::web::layout
     auto content = LayOutMathContent(
       _tree, container, items, coreStretch == _mathStretches.end() ? nullptr : &coreStretch->second, false);
 
-    // A `<math>` displayed as a block is centred in its width, or grows to hold what's wider.
-    auto isBlock = type == MathLayoutType::Math && container.IsBlockLevelBox();
-    auto usedWidth = fitsContent ? BlockLayoutClamp(content.Width, minWidth, maxWidth)
-                     : isBlock   ? std::max(width, content.Width)
-                                 : width;
-    auto shift = content.IsCentred || isBlock ? (usedWidth - content.Width) / 2
-                 : leftToRight                ? 0_lu
-                                              : usedWidth - content.Width;
-    auto origin = contentOrigin + LayoutSize(shift, 0_lu);
+    auto usedWidth = usedWidthFor(content.Width);
+    auto origin = originIn(usedWidth, content.Width, content.IsCentred);
 
     auto next = size_t {0};
     for (auto *child = container.FirstChild(); child; child = child->NextSibling())
@@ -243,6 +311,16 @@ namespace krys::web::layout
         drawing.EnclosedRect->MoveBy(origin);
       }
       fragment.Math = CreateRefPtr<const MathFragment>(krys::move(drawing));
+    }
+    if (isKept && !fragment.Math && !content.IsCentred)
+    {
+      // What's in it has no geometry to record them from in the next layout.
+      for (auto &child : fragment.Children)
+      {
+        RecordMargins(child);
+      }
+      container.EnsureKeptLayout().LaidOutFormula = CreateUnique<KeptLayout::Formula>(
+        KeptLayout::Formula {content.Width, content.Height, origin, content.Baseline, fragment.Children});
     }
     return {usedWidth, content.Height,
             content.Baseline ? Maybe<LayoutUnit>(contentOrigin.Y() + *content.Baseline) : null};

@@ -25,6 +25,7 @@ namespace krys::web
 
   private:
     bool _isAll {true};
+    bool _isRestyled {false};
     Region _region;
     /// @brief What anything painted in may have changed.
     krys::Region _anywhere;
@@ -46,6 +47,17 @@ namespace krys::web
     KRYS_NODISCARD bool IsAll() const noexcept
     {
       return _isAll;
+    }
+
+    /// @brief Whether boxes have other styles, which may give them layers of their own or take those away.
+    KRYS_NODISCARD bool IsRestyled() const noexcept
+    {
+      return _isRestyled;
+    }
+
+    void SetIsRestyled() noexcept
+    {
+      _isRestyled = true;
     }
 
     /// @brief What may be different, in the view's coordinates, if that isn't all of it.

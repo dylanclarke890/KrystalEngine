@@ -134,6 +134,8 @@ namespace krys::web
     bool _paintsWhatStays {false};
     /// @brief Whether something in the page is blended that layers in it can't, so that it has none.
     bool _keepsBlendedWhole {false};
+    /// @brief Whether what's changed out of the view hasn't been recorded, which may be in other layers.
+    bool _hasChangedOutOfView {false};
     /// @brief Where in the view a layer scrolls the page, if one does.
     Maybe<RectF> _pageInView;
 

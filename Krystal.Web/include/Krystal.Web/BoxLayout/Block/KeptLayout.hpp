@@ -121,6 +121,22 @@ namespace krys::web::layout
     /// @brief The last two that were asked for: containers ask in no width and in their own.
     SmallList<ItemEdges, 2> Edges;
 
+    /// @brief What's in a `<math>` as it's laid out in any width that has room for it.
+    struct Formula
+    {
+      LayoutUnit Width;
+      LayoutUnit Height;
+      /// @brief Where it was, and its baseline from there.
+      LayoutPoint Origin;
+      Maybe<LayoutUnit> Baseline;
+      List<BoxFragment> Children;
+    };
+
+    UniquePtr<Formula> LaidOutFormula;
+
+    /// @brief Whether nothing in a `<math>` goes by how wide or high that is, once it's been asked.
+    Maybe<bool> IsFormulaOfAnySize;
+
     /// @brief What `BoxLayout::WidthsMayDependOnHeight` found of what's in the item.
     Maybe<bool> ContentWidthsMayDependOnHeight;
 

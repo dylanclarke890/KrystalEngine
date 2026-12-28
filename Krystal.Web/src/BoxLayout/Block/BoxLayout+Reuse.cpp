@@ -317,6 +317,17 @@ namespace krys::web::layout
            && !_textControlPartHeights.contains(&box) && !MayDependOnHeight(box);
   }
 
+  bool BoxLayout::KeepsContentWidths(const ElementBox &box) const noexcept
+  {
+    // The scrollbars that a control or scroll container has take room from its widths.
+    return KeepsItsLayout(box)
+           || ((box.IsAtomicInlineBox() || box.IsFloatingPositioned()
+                || MathTypeOf(box) == MathLayoutType::Math)
+               && !box.IsReplacedBox() && !box.IsScrollContainer()
+               && !TextControlOf(_tree.GeneratingElement(box)) && !_columns && !_measuredMulticol
+               && !_lineClamp && !_textBoxTrim && !MayDependOnHeight(box));
+  }
+
   LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
                                             Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft,
                                             LayoutUnit top, PlacedFloats &placedFloats,

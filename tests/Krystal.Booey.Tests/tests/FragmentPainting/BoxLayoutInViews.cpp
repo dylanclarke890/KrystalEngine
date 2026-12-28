@@ -278,6 +278,21 @@ namespace krys::boo::tests
     CHECK(knownAreas == (looksAtAreas ? knownBefore + 2 : 0u));
     (void)element(u8"edit").TextContent(u8"edited");
     set(u8"text", u8"style", u8"color: red", "several-with-a-colour");
+    // What's painted outside a box doesn't move anything.
+    const auto knownBeforeOutside = knownAreas;
+    for (const auto &[outside, step] : {std::pair {u8"box-shadow: 0 0 0 3px gold", "shadow"},
+                                        {u8"box-shadow: 2px 5px 4px gold", "larger-shadow"},
+                                        {u8"outline: 2px solid gold", "outline"},
+                                        {u8"outline: 2px dotted gold; outline-offset: 3px", "outline-offset"},
+                                        {u8"", "nothing-outside"}})
+    {
+      const auto style = utf8_string(u8"width: 90px; height: 24px; background: teal; ") + outside;
+      (void)element(u8"box").SetAttribute(u8"style", style);
+      document.UpdateStyleIfNeeded();
+      CHECK_FALSE(element(u8"box").LayoutMarks().contains(web::dom::LayoutMark::NeedsLayout));
+      check(step);
+    }
+    CHECK(knownAreas == (looksAtAreas ? knownBeforeOutside + 5 : 0u));
     set(u8"progress", u8"value", u8"7", "progress");
     set(u8"details", u8"open", u8"", "details");
     set(u8"list", u8"start", u8"5", "list-numbers");

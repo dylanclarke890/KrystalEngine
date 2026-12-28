@@ -664,7 +664,7 @@ namespace krys::web
     const auto aroundView = painting::FragmentPieceRecorder::AroundView(size);
     auto changedAroundView = changed.Region();
     changedAroundView.Intersect(Region(EnclosingRectI(aroundView)));
-    auto changedRect = RectF(changedAroundView.Bounds());
+    const auto changedRect = RectF(changedAroundView.Bounds());
     // The view's scrollbars show how far the page is scrolled, and are beside it.
     const auto *documentElement =
       _view.Frame().Document() ? _view.Frame().Document()->DocumentElement().get() : nullptr;
@@ -673,18 +673,23 @@ namespace krys::web
       && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                              { return documentElement && owner.get() == documentElement; });
     isAll = isAll || (_paintsWhatStays && (hasPageMoved || !changed.Scrolled().empty()));
+    auto beside = Region {};
     if (hasPageMoved)
     {
-      auto beside = Region(RectI({}, _view.FrameRect().Size()));
+      beside = Region(RectI({}, _view.FrameRect().Size()));
       beside.Subtract(PixelsWithin(*_pageInView));
-      changedRect.Unite(RectF(beside.Bounds()));
     }
     _recording = null;
     _otherRecordings.clear();
     HashMap<const GraphicsLayer *, TransformationMatrix> lastPlaces;
     VisitLayers(_layers, [&](const PieceLayer &piece)
                 { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
-    const auto onlyScrolls = !isAll && hasPageMoved && !_paintsBackdrops
+    // Nothing that shows has changed, nor has what has a layer. What has is painted once it's in the view.
+    const auto isOutOfView = !isAll && !_paintsBackdrops && !changed.IsRestyled()
+                             && changed.ChangedLayers().empty() && changed.Scrolled().empty()
+                             && changed.Scrollbars().IsEmpty() && !changed.Region().IsEmpty()
+                             && changedAroundView.IsEmpty();
+    const auto onlyScrolls = !isAll && !_hasChangedOutOfView && hasPageMoved && !_paintsBackdrops
                              && changed.ChangedLayers().size() == 1 && changed.Anywhere().IsEmpty()
                              && changed.Parts().empty() && changed.Scrolled().empty();
     const auto onlyScrollersMove = !isAll && !_paintsBackdrops && !changed.Scrolled().empty()
@@ -694,15 +699,20 @@ namespace krys::web
     {
       MoveSticky();
     }
+    else if (isOutOfView)
+    {
+      _hasChangedOutOfView = true;
+    }
     else if (onlyScrolls)
     {
-      Record(changedRect, true);
+      Record(RectF(beside.Bounds()), true);
       MovePage();
       MoveSticky();
     }
     else if (isAll || !changed.Region().IsEmpty() || !changed.ChangedLayers().empty()
              || !changed.Scrolled().empty())
     {
+      _hasChangedOutOfView = false;
       if (changed.IsAll())
       {
         _keepsBlendedWhole = false;
@@ -745,6 +755,14 @@ namespace krys::web
       _pageInView = null;
       (void)_root->SetChildren(
         MatchLayers(_recording->Pieces, _layers, {.Rect = RectI({}, _view.FrameRect().Size())}));
+      if (!isAll && !beside.IsEmpty())
+      {
+        // What's beside the page is all around it, so it's recorded without that.
+        auto page = krys::move(_recording);
+        Record(RectF(beside.Bounds()), true);
+        _otherRecordings.push_back(krys::move(*_recording));
+        _recording = krys::move(page);
+      }
     }
     // A box that could have a layer may not, in a filter, say.
     HashSet<const Node *> owners;

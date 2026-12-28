@@ -143,7 +143,7 @@ namespace krys::web::layout
 
   IntrinsicWidths BoxLayout::ContentIntrinsicWidths(const ElementBox &box) noexcept
   {
-    if (!KeepsItsLayout(box))
+    if (!KeepsContentWidths(box))
     {
       return MeasureContentIntrinsicWidths(box);
     }

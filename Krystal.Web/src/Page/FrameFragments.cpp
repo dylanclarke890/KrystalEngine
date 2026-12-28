@@ -529,6 +529,10 @@ namespace krys::web
       return false;
     }
     const auto *view = document.View();
+    if (!elements.empty())
+    {
+      changedArea.SetIsRestyled();
+    }
     List<Element *> onlyLayers;
     auto isTransformed = false;
     for (auto *element : elements)
