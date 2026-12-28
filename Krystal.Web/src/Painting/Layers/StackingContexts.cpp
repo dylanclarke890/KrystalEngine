@@ -178,7 +178,7 @@ namespace krys::web::painting
 
     /// @brief Whether @p positioned does something to all of what's painted in it, which has a box with a
     /// piece of its own, that its layer can do to theirs.
-    // FIXME: Filters, masks, clip paths and blending.
+    // FIXME: Filters and blending.
     KRYS_NODISCARD bool AffectsOwnPieces(const PositionedFragment &positioned,
                                          const FragmentPaintScope &scope) noexcept
     {
@@ -186,9 +186,10 @@ namespace krys::web::painting
       const auto &style = box.Style();
       return !positioned.InlineBox && !box.IsDocumentBox() && EstablishesStackingContext(box)
              && (!style.Opacity().IsOpaque() || css::computed::AffectsTransform(style)
-                 || css::used::Preserves3D(style) || !positioned.Clips.empty())
-             && style.Filter().IsNone() && !css::computed::HasMask(style) && style.ClipPath().IsNone()
-             && style.MixBlendMode() == css::computed::MixBlendMode::Normal && !IsolatesBlending(box, scope)
+                 || css::used::Preserves3D(style) || !positioned.Clips.empty()
+                 || css::computed::HasMask(style) || !style.ClipPath().IsNone())
+             && style.Filter().IsNone() && style.MixBlendMode() == css::computed::MixBlendMode::Normal
+             && !IsolatesBlending(box, scope)
              && HoldsOwnPieces(*positioned.Fragment, positioned.BorderBox.Location(), scope);
     }
 
@@ -526,9 +527,41 @@ namespace krys::web::painting
           case layout::FilterEffect::Hides:   return;
         }
       }
-      const auto *clipPath = ApplyFragmentClipPath(context, box, clipReference, scope, deviceScaleFactor);
       auto blendMode = style.MixBlendMode();
       auto masks = IsFragmentMasked(style, FragmentEffects(box, scope), clipReference.BorderBox);
+      const auto cutToClipPath = [&](GraphicsContext &cut, const layout::SVGFragment &clipPath)
+      {
+        GraphicsContextStateSaver clipStateSaver(cut);
+        auto [transform, userBox] = UserSpaceOf(style, clipReference.BorderBox, deviceScaleFactor);
+        cut.ConcatTransform(transform);
+        CutToSVGClipPath(cut, clipPath, userBox);
+      };
+      // The layers in it are masked with it, by one that its own has.
+      const auto isMaskedAsLayer = isInOwnLayer && scope.Pieces && (masks || !style.ClipPath().IsNone())
+                                   && blendMode == css::computed::MixBlendMode::Normal
+                                   && !IsolatesBlending(box, scope)
+                                   && HoldsOwnPieces(fragment, borderBox.Location(), scope);
+      if (isMaskedAsLayer)
+      {
+        scope.Pieces->Mask(
+          [&](GraphicsContext &mask, const RectF &contents)
+          {
+            const auto *clipPath = ApplyFragmentClipPath(mask, box, clipReference, scope, deviceScaleFactor);
+            mask.FillRect(contents, Colour(SRGBA<uint8> {0, 0, 0, 255}));
+            if (masks)
+            {
+              PaintFragmentMask(mask, positioned, borderBox, scope, deviceScaleFactor);
+            }
+            if (clipPath)
+            {
+              cutToClipPath(mask, *clipPath);
+            }
+          });
+        masks = false;
+      }
+      const auto *clipPath = isMaskedAsLayer
+                               ? nullptr
+                               : ApplyFragmentClipPath(context, box, clipReference, scope, deviceScaleFactor);
       const auto fades = !isInOwnLayer && !style.Opacity().IsOpaque();
       auto groups = fades || blendMode != css::computed::MixBlendMode::Normal || masks || clipPath
                     || IsolatesBlending(box, scope);
@@ -536,7 +569,7 @@ namespace krys::web::painting
       const auto isClippedAsLayer = !isRoot && !isInOwnLayer && !positioned.Clips.empty();
       const auto isClippedOrTransformedOtherwise =
         (scope.IsClippedOrTransformed && !scope.LayerClips) || (!isInOwnLayer && fromParent)
-        || (!positioned.InlineBox && HasClipProperty(box)) || !style.ClipPath().IsNone()
+        || (!positioned.InlineBox && HasClipProperty(box)) || (!isMaskedAsLayer && !style.ClipPath().IsNone())
         || (isClippedAsLayer && keepsLayersOutside);
       auto layerClips = scope.LayerClips ? *scope.LayerClips : List<FragmentOverflowClip> {};
       if (isClippedAsLayer)
@@ -653,10 +686,7 @@ namespace krys::web::painting
       }
       if (clipPath)
       {
-        GraphicsContextStateSaver clipStateSaver(context);
-        auto [transform, userBox] = UserSpaceOf(style, clipReference.BorderBox, deviceScaleFactor);
-        context.ConcatTransform(transform);
-        CutToSVGClipPath(context, *clipPath, userBox);
+        cutToClipPath(context, *clipPath);
       }
       if (groups)
       {

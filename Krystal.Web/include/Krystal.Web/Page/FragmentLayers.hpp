@@ -67,6 +67,8 @@ namespace krys::web
       /// @brief From that to what its container's painted in, if it has effects.
       Maybe<TransformationMatrix> ToContainer;
       RefPtr<GraphicsLayer> Layer;
+      /// @brief What masks that, if anything does.
+      RefPtr<GraphicsLayer> Mask;
       /// @brief How the box's own transform can be animated, if it is, and what each of its properties is
       /// without.
       Maybe<painting::AnimatedPieceTransform> Animated;
@@ -204,6 +206,9 @@ namespace krys::web
     KRYS_NODISCARD List<Ref<GraphicsLayer>> MatchLayers(Span<const painting::FragmentPiece> pieces,
                                                         List<PieceLayer> &layers,
                                                         const Container &container) noexcept;
+
+    /// @brief Gives @p piece a layer that masks it, or takes it away.
+    void MaskLayer(PieceLayer &piece, bool isMasked) noexcept;
 
     /// @brief Puts the layer of @p piece in one that has it in @p perspective, which is at @p position; or in
     /// none without.

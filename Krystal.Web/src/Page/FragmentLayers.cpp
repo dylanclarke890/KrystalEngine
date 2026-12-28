@@ -43,6 +43,19 @@ namespace krys::web
       }
     }
 
+    /// @brief Has all of the layer of @p piece painted again, or only @p rect of it, with what masks it.
+    template <typename TLayer>
+    void SetNeedsDisplay(const TLayer &piece, const Maybe<RectF> &rect = null) noexcept
+    {
+      for (auto *layer : {piece.Layer.get(), piece.Mask.get()})
+      {
+        if (layer)
+        {
+          rect ? layer->SetNeedsDisplayInRect(*rect) : layer->SetNeedsDisplay();
+        }
+      }
+    }
+
     /// @brief What a layer for the box of @p node is called.
     KRYS_NODISCARD utf8_string NameFor(const Node *node) noexcept
     {
@@ -90,7 +103,7 @@ namespace krys::web
       for (size_t index = 0; index < layers.size(); ++index)
       {
         const auto *piece = index < pieces.size() ? &pieces[index] : nullptr;
-        if (layers[index].Layer.get() == &layer)
+        if (layers[index].Layer.get() == &layer || layers[index].Mask.get() == &layer)
         {
           return {&layers[index], piece};
         }
@@ -260,6 +273,11 @@ namespace krys::web
     {
       _unanimated.push_back(*piece.Target);
     }
+    if (piece.Mask)
+    {
+      piece.Layer->SetMaskLayer(nullptr);
+      GraphicsLayer::Clear(piece.Mask);
+    }
     GraphicsLayer::UnparentAndClear(piece.Layer);
     PutInPerspective(piece, null, {});
     while (!piece.Clips.empty())
@@ -267,6 +285,28 @@ namespace krys::web
       GraphicsLayer::UnparentAndClear(piece.Clips.back());
       piece.Clips.pop_back();
     }
+  }
+
+  void FragmentLayers::MaskLayer(PieceLayer &piece, bool isMasked) noexcept
+  {
+    if (isMasked == (piece.Mask != nullptr))
+    {
+      return;
+    }
+    if (isMasked)
+    {
+      piece.Mask = GraphicsLayer::Create(_view.Frame().GetWebClient().GetGraphicsLayerFactory(), *this);
+      piece.Mask->SetName(u8"a mask");
+      piece.Mask->SetDrawsContent(true);
+      piece.Layer->SetMaskLayer(piece.Mask);
+    }
+    else
+    {
+      piece.Layer->SetMaskLayer(nullptr);
+      GraphicsLayer::Clear(piece.Mask);
+    }
+    // What's painted into it was masked itself, or is now.
+    SetNeedsDisplay(piece);
   }
 
   void FragmentLayers::PutInPerspective(PieceLayer &piece, const Maybe<TransformationMatrix> &perspective,
@@ -490,8 +530,9 @@ namespace krys::web
       {
         layer.Rect = rect;
         layer.Layer->SetSize(SizeF(rect.Size()));
-        layer.Layer->SetNeedsDisplay();
+        SetNeedsDisplay(layer);
       }
+      MaskLayer(layer, effects && effects->Mask);
       const auto target = isOwners && effects && !piece.IsScroller && !piece.IsScrollbars
                             ? painting::StyleableOf(*piece.Box)
                             : Maybe<css::Styleable> {};
@@ -600,7 +641,7 @@ namespace krys::web
       if (auto inLayer = Intersection(rect, piece.Rect); !inLayer.IsEmpty())
       {
         inLayer.MoveBy(-piece.Rect.Location());
-        piece.Layer->SetNeedsDisplayInRect(RectF(inLayer));
+        SetNeedsDisplay(piece, RectF(inLayer));
       }
     }
   }
@@ -706,7 +747,7 @@ namespace krys::web
                   // Where one in 3D, or that an animation moves, shows what's changed isn't known.
                   if (isAll || (!piece.IsFlat && !changed.Region().IsEmpty()))
                   {
-                    piece.Layer->SetNeedsDisplay();
+                    SetNeedsDisplay(piece);
                     return;
                   }
                   const auto repaint = [&](Region region)
@@ -728,7 +769,7 @@ namespace krys::web
                       && std::ranges::any_of(changed.Scrolled(), [&](const WeakPtr<Node> &scroller)
                                              { return scroller.get() == piece.Box.get(); }))
                   {
-                    piece.Layer->SetNeedsDisplay();
+                    SetNeedsDisplay(piece);
                     return;
                   }
                   isOverPage = isOverPage || piece.IsInPage;
@@ -750,7 +791,7 @@ namespace krys::web
                     if (piece.HasBox && !piece.ToContainer)
                     {
                       // It may be filtered as it's painted, and so further than where it is.
-                      piece.Layer->SetNeedsDisplay();
+                      SetNeedsDisplay(piece);
                       return;
                     }
                     repaint(part.Region);
@@ -928,6 +969,14 @@ namespace krys::web
     context.Clip(clip);
     context.Translate(-static_cast<float>(painted->Rect.X()), -static_cast<float>(painted->Rect.Y()));
     context.Scale(1 / _recording->DeviceScaleFactor);
+    if (painted->Mask.get() == &layer)
+    {
+      if (piece->Effects && piece->Effects->Mask)
+      {
+        context.DrawDisplayList(*piece->Effects->Mask);
+      }
+      return;
+    }
     for (const auto &contents : piece->Contents)
     {
       GraphicsContextStateSaver contentsStateSaver(context);

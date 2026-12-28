@@ -164,6 +164,7 @@ namespace krys::web::painting
     _ownRecorder->Clip(part);
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _ownPieces->_isOutermost = false;
+    _ownPieces->_contents = effects.Contents;
     _pieces.back().Effects = krys::move(effects);
     return *_ownRecorder;
   }
@@ -280,6 +281,7 @@ namespace krys::web::painting
       auto inIt = _ownPieces->Take();
       auto &piece = _pieces[_current];
       piece.Contents = krys::move(inIt.front().Contents);
+      piece.Effects->Mask = krys::move(_ownPieces->_mask);
       std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
       std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
@@ -296,6 +298,16 @@ namespace krys::web::painting
       Flush();
     }
     _isAfterOwn = true;
+  }
+
+  void FragmentPieceRecorder::Mask(const Func<void(GraphicsContext &, const RectF &)> &paint) noexcept
+  {
+    auto clip = _contents;
+    clip.Scale(_deviceScaleFactor);
+    DisplayListRecorder recorder(GraphicsContextState {}, clip, AffineTransform {});
+    recorder.Scale(_deviceScaleFactor);
+    paint(recorder, _contents);
+    _mask = recorder.TakeDisplayList();
   }
 
   void FragmentPieceRecorder::EnterShared(const Maybe<LayoutRect> &bounds, const layout::Box *box) noexcept

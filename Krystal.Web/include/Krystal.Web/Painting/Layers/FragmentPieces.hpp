@@ -5,6 +5,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Point3.hpp"
@@ -88,6 +89,9 @@ namespace krys::web::painting
 
     /// @brief If its transform is animated, what that is but for the animation.
     Maybe<AnimatedPieceTransform> Animated {};
+
+    /// @brief What of it and of what's in it shows, by how opaque this is there, or null if all does.
+    RefPtr<const DisplayList> Mask {};
   };
 
   /// @brief Part of what a fragment tree paints, which goes over the pieces before it: a box that may move or
@@ -180,6 +184,9 @@ namespace krys::web::painting
     /// @brief Whether it cuts what's painted into the view, rather than a box's own.
     bool _isOutermost {true};
     bool _isOwnOutside {false};
+    /// @brief A rectangle around the box's own that it cuts, and what of that shows.
+    RectF _contents;
+    RefPtr<const DisplayList> _mask;
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
@@ -309,6 +316,10 @@ namespace krys::web::painting
     }
 
     void LeaveOwn() noexcept;
+
+    /// @brief Has only what @p paint paints over, given a rectangle around it, show of the box's own that it
+    /// cuts, with all that's in that.
+    void Mask(const Func<void(GraphicsContext &, const RectF &)> &paint) noexcept;
 
     /// @brief Puts the pixels of @p canvas, in @p rect clipped to @p clip, in a piece of their own for @p
     /// box: over what's been painted, and the rest of the flow that they're in, which goes on under them.

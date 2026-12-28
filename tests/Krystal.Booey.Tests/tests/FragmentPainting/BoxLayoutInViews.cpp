@@ -449,8 +449,11 @@ namespace krys::boo::tests
     const auto split = paint(u8"transform");
     CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == layerCount);
     // The edges of a turned layer are as smooth as what's in it, drawn at an angle.
-    const auto comparison = CompareImages(split, whole, name == "clipped-and-turned" ? 96u : 1u);
-    INFO(comparison.PixelsOver << " pixels differ");
+    // Those of a clip path cut what's in a layer together, rather than each thing in it by itself.
+    const auto isCutTogether = name == "in-a-clip-path" || name == "in-its-own-clip-path";
+    const auto comparison =
+      CompareImages(split, whole, name == "clipped-and-turned" ? 96u : (isCutTogether ? 64u : 1u));
+    INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
     if (comparison.PixelsOver)
     {
       (void)SavePng(GoldenOutputDirectory() / ("own-layers." + name + ".split.png"), split);
@@ -1603,8 +1606,8 @@ namespace krys::boo::tests
       view.UpdateRendering();
       return fixture.Painted(view);
     };
-    // What's in a mask has no layers.
-    const auto painted = paint(u8"mask-image: linear-gradient(black, black); width: 300px; height: 200px");
+    // What's in something that's blended has no layers, and over white that changes nothing.
+    const auto painted = paint(u8"mix-blend-mode: multiply; width: 300px; height: 200px");
     CHECK(view.Document().View()->UpdateFragmentLayers()->Children().size() == 1);
     const auto layered = paint(u8"");
     const auto &layers = view.Document().View()->UpdateFragmentLayers()->Children();
@@ -1618,6 +1621,47 @@ namespace krys::boo::tests
       (void)SavePng(GoldenOutputDirectory() / ("filters." + name + ".painted.png"), painted);
     }
     CHECK(comparison.PixelsOver == 0u);
+  }
+
+  TEST_CASE("View: what changes in what's masked, or about its mask, is painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } #m { position: absolute; left: 20px; top: 10px; "
+      u8"width: 160px; height: 120px; background: gold } #w { width: 90px; height: 60px; "
+      u8"background: teal; will-change: transform }</style><div id=m><p id=p>text</p><div "
+      u8"id=w></div></div>");
+    WaitForLoad(view);
+    const auto set = [&](const char8_t *id, const char8_t *style, bool isMasked)
+    {
+      INFO(std::string(reinterpret_cast<const char *>(id))
+           << " is " << reinterpret_cast<const char *>(style));
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fixture.PaintedWithoutLayers(view), 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+      const auto &layers = view.Document().View()->UpdateFragmentLayers()->Children();
+      CHECK(std::ranges::any_of(layers, [](const auto &layer) { return layer->MaskLayer() != nullptr; })
+            == isMasked);
+    };
+    set(u8"m", u8"mask: linear-gradient(90deg, black, transparent)", true);
+    set(u8"p", u8"color: red; background: lime", true);
+    set(u8"w", u8"background: navy", true);
+    set(u8"w", u8"background: navy; transform: translate(30px, 20px)", true);
+    set(u8"m", u8"mask: linear-gradient(transparent, black)", true);
+    set(u8"m", u8"clip-path: inset(10px 20px)", true);
+    set(u8"m", u8"clip-path: inset(10px 20px); mask: linear-gradient(transparent, black); height: 90px",
+        true);
+    set(u8"m", u8"", false);
+    set(u8"m", u8"mask: linear-gradient(transparent, black)", true);
+    // Nothing in it has a layer.
+    set(u8"w", u8"will-change: auto", false);
   }
 
   TEST_CASE("View: what changes in what's filtered is painted again", "[UI][GPU]")
@@ -2282,7 +2326,24 @@ namespace krys::boo::tests
        u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
       {"in what clips", true, u8"", u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>",
        u8"</div>"},
-      {"masked", false, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
+      {"in a masked box", true, u8"",
+       u8"<div style='mask: linear-gradient(black, transparent); background: pink; padding: "
+       u8"5px'><p>before</p>",
+       u8"<p>after</p></div>"},
+      {"in a masked box that's faded and moved", true, u8"",
+       u8"<style>#lb { position: relative; background: lime }</style><div style='mask: "
+       u8"linear-gradient(90deg, "
+       u8"black, transparent); opacity: .7; transform: translate(8px, 4px); background: pink'>",
+       u8"<p>after</p></div>"},
+      {"in a clip path", true, u8"",
+       u8"<div style='clip-path: inset(6px 20px 10px 4px); background: pink; padding: 5px'><p>before</p>",
+       u8"<p>after</p></div>"},
+      {"in an SVG clip path", true, u8"",
+       u8"<svg width=0 height=0 style='position: absolute'><clipPath id=path "
+       u8"clipPathUnits=objectBoundingBox><rect width=.5 height=.6 /><text x=.5 y=.5 "
+       u8"font-size=.3>o</text></clipPath></svg><div style='clip-path: url(#path); background: pink'>",
+       u8"</div>"},
+      {"masked", true, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
       {"faded", true, u8"opacity: .5", u8"<p>before</p>", u8"<p>after</p>"},
       {"in a faded box", true, u8"",
        u8"<div style='opacity: .5; background: pink; padding: 5px'><p>before</p>", u8"<p>after</p></div>"},
