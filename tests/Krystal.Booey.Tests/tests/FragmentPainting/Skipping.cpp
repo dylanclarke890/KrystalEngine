@@ -77,6 +77,43 @@ namespace krys::boo::tests
     CHECK(painted > 50);
   }
 
+  TEST_CASE("FragmentPainting: strips of a table have the backgrounds that all of it does",
+            "[UI][GPU][FragmentPainting]")
+  {
+    RepaintFixture fixture(Width, Height);
+    View view({static_cast<int32>(Width), static_cast<int32>(Height)});
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>table { border-spacing: 3px } td { width: 60px; height: 44px } thead { "
+      u8"background: linear-gradient(red, blue) } .r { background: rgb(0 128 0 / .5) }</style><table><col "
+      u8"style='background: gold'><colgroup style='background: linear-gradient(aqua, pink)'><col><col "
+      u8"style='background: rgb(0 0 0 / .3)'></colgroup><thead><tr><td rowspan=2><td><td><tr "
+      u8"class=r><td><td></thead><tr class=r><td><td rowspan=3><td><tr><td><td><tr class=r><td><td><tr><td "
+      u8"style='position: relative; top: 9px'><td><td></table>");
+    (void)view.Document().UpdateLayout();
+    auto tree = web::layout::BoxTree::Build(view.Document());
+    auto root = web::layout::LayoutBoxTree(
+      tree, web::LayoutSize(static_cast<int32>(Width), static_cast<int32>(Height)));
+    web::painting::RecordPaintedBounds(root);
+    const auto strip = [&](RectF rect, bool paintsAll)
+    {
+      const auto page = RectF(0, 0, static_cast<float>(Width), static_cast<float>(Height));
+      web::DisplayListRecorder recorder(page.Size());
+      recorder.Clip(paintsAll ? page : rect);
+      web::painting::PaintFragmentTree(tree, root, recorder);
+      web::DisplayListRecorder clipped(page.Size());
+      clipped.Clip(rect);
+      clipped.DrawDisplayList(*recorder.TakeDisplayList());
+      return fixture.Replayed(view, *clipped.TakeDisplayList());
+    };
+    for (auto top = 0; top < 400; top += 25)
+    {
+      const auto rect = RectF(0, static_cast<float>(top), static_cast<float>(Width), 25);
+      const auto comparison = CompareImages(strip(rect, false), strip(rect, true), 0u);
+      INFO("from " << top << ": " << comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    }
+  }
+
   TEST_CASE("FragmentPainting: a selection's shadows show where its text is left out",
             "[UI][GPU][FragmentPainting]")
   {

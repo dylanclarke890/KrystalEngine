@@ -84,10 +84,22 @@ namespace krys::web::painting
                                  const LayoutRect &borderBox, const FragmentPaintScope &scope,
                                  float deviceScaleFactor) noexcept
     {
+      const auto hasOwn =
+        fragment.CellsBackgroundRect && HasFragmentBackground(fragment.GeneratingBox->Style());
+      const auto hasColumns =
+        std::ranges::any_of(fragment.TableColumns, [](const layout::TableColumnFragment &column)
+                            { return HasFragmentBackground(column.GeneratingBox->Style()); });
+      if (!hasOwn && !hasColumns)
+      {
+        return;
+      }
+      // They snap to pixels.
+      auto visible = LayoutRect(context.ClipBounds());
+      visible.Inflate(1_lu);
       auto paint = [&](const layout::Box &box, LayoutRect imagesBox, const layout::BoxFragment &cell,
                        const LayoutRect &cellRect)
       {
-        if (!HasFragmentBackground(box.Style()))
+        if (!cellRect.Intersects(visible) || !HasFragmentBackground(box.Style()))
         {
           return;
         }
@@ -103,14 +115,13 @@ namespace krys::web::painting
         area.TextOffset = cellRect.Location();
         PaintFragmentBackground(context, area, scope, deviceScaleFactor);
       };
-      if (fragment.CellsBackgroundRect)
+      if (hasOwn)
       {
         ForEachTableCell(fragment, borderBox.Location(),
                          [&](const layout::BoxFragment &cell, const LayoutRect &cellRect)
                          { paint(*fragment.GeneratingBox, *fragment.CellsBackgroundRect, cell, cellRect); });
       }
-      if (std::ranges::none_of(fragment.TableColumns, [](const layout::TableColumnFragment &column)
-                               { return HasFragmentBackground(column.GeneratingBox->Style()); }))
+      if (!hasColumns)
       {
         return;
       }

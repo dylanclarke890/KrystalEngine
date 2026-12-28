@@ -2139,150 +2139,171 @@ namespace krys::boo::tests
     static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
     (void)fonts;
     // The scroller is in what's between, or is given what's before it as its style.
-    const auto [name, isLayered, style, before, after] =
-      GENERATE(values<std::tuple<std::string, bool, utf8_string, utf8_string, utf8_string>>({
-        {"in the flow", true, u8"", u8"<p>before it</p>", u8"<p>after it</p>"},
-        {"rounded", true, u8"border-radius: 12px; border: 3px solid", u8"", u8""},
-        {"floated", true, u8"float: left", u8"<p>before it</p>", u8"<p>beside it</p>"},
-        {"a flex item", true, u8"flex: none", u8"<div style='display: flex'><p>first</p>",
-         u8"<p>last</p></div>"},
-        {"in a flex item", true, u8"", u8"<div style='display: flex'><p>first</p><div>", u8"</div></div>"},
-        {"positioned", true, u8"position: absolute; left: 41px; top: 31px; z-index: 1",
-         u8"<p>under it, with a line that goes on to the end</p>", u8"<p>more under it</p>"},
-        {"with a layer", true, u8"will-change: transform; transform: translate(4px, 6px)", u8"<p>before</p>",
-         u8""},
-        {"beside a layer", true, u8"",
-         u8"<div style='width: 40px; height: 20px; background: red; will-change: transform'></div>",
-         u8"<p>after</p>"},
-        {"under a layer", true, u8"", u8"",
-         u8"<div style='position: relative; top: -30px; left: 20px; width: 50px; height: 40px; background: "
-         u8"rgb(0 128 0 / .5)'></div>"},
-        {"on a page that scrolls", true, u8"", u8"<p>before</p>", u8"<p style='height: 600px'>after</p>"},
-        {"in one", true, u8"",
-         u8"<div id=outer style='width: 200px; height: 130px; overflow: auto'><p>before</p>",
-         u8"<p style='height: 200px'>after</p></div>"},
-        {"right to left", true, u8"direction: rtl", u8"<p>before</p>", u8"<p>after</p>"},
-        {"at a fraction", true, u8"margin: 3.3px 5.7px", u8"<p>before</p>", u8"<p>after</p>"},
-        {"with layers in it", true, u8"",
-         u8"<style>#lb, #ld, #lf { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { "
-         u8"z-index: 2 }</style><p>before</p>",
-         u8"<p>after</p>"},
-        {"with layers under it", true, u8"",
-         u8"<style>#lb, #ld { position: relative; z-index: -1; background: lime } #lc { will-change: "
-         u8"transform; background: aqua }</style>",
-         u8"<p style='position: relative; top: -30px; width: 90px; background: rgb(0 0 255 / .4)'>over</p>"},
-        {"with one that stays", true, u8"",
-         u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
-         u8"relative; background: gold }</style>",
-         u8""},
-        {"a stacking context with layers", true, u8"position: relative; z-index: 0",
-         u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
-         u8"relative; z-index: -1; background: gold }</style>",
-         u8""},
-        {"in one with layers", true, u8"",
-         u8"<style>#lb, #lt { position: relative; background: pink }</style><div id=outer style='width: "
-         u8"200px; height: 130px; overflow: auto'><p id=lt>before</p>",
-         u8"<p style='height: 200px'>after</p></div>"},
-        {"with a group that reaches out", false, u8"",
-         u8"<style>#lb { opacity: .5; background: lime } #lb::after { content: 'out'; position: absolute; "
-         u8"left: 140px; top: 60px; width: 60px; height: 50px; background: green }</style>",
-         u8""},
-        {"with sticky boxes", true, u8"",
-         u8"<style>#lb, #lf { position: sticky; top: 4px; background: rgb(0 0 255 / .5) } #lg { position: "
-         u8"sticky; left: 9px; width: 40px; background: lime }</style>",
-         u8""},
-        {"in one with sticky boxes", true, u8"position: relative",
-         u8"<style>#lb, #lt { position: sticky; top: 6px; background: pink }</style><div id=outer "
-         u8"style='width: 200px; height: 130px; overflow: auto'><p id=lt>before</p>",
-         u8"<p style='height: 200px'>after</p></div>"},
-        {"on a line", true, u8"display: inline-block", u8"<p>before</p><span style='background: pink'>on it ",
-         u8" and</span> more that wraps on to another line<p>after</p>"},
-        {"on a line with layers", true, u8"display: inline-block; border: 2px solid",
-         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { position: "
-         u8"sticky; "
-         u8"top: 3px; background: lime }</style>on it ",
-         u8" and more"},
-        {"in a box on a line", true, u8"",
-         u8"on it <div style='display: inline-block; border: 2px solid; padding: 3px'><p>before</p>",
-         u8"<p>after</p></div> and more"},
-        {"on a line in what clips", true, u8"display: inline-block",
-         u8"<div id=clip style='width: 150px; height: 80px; overflow: hidden'>on <br>",
-         u8" and more<p style='height: 60px'>after</p></div>"},
-        {"on a line in a positioned one", false, u8"display: inline-block",
-         u8"<span style='position: relative; left: 5px; background: pink'>on it ", u8" and</span> more"},
-        {"on a line under text", false, u8"display: inline-block", u8"on it ",
-         u8"<span style='margin-left: -50px'>over it</span>"},
-        {"on a line in an outline", false, u8"display: inline-block",
-         u8"<span style='outline: 4px solid red'>on it ", u8" and</span> more"},
-        {"in columns", true, u8"width: auto",
-         u8"<div style='columns: 2; column-gap: 10px; column-rule: 2px solid red'><p style='height: "
-         u8"70px'>before</p>",
-         u8"<p style='height: 40px'>after</p></div>"},
-        {"in columns with layers", true, u8"width: auto; position: relative",
-         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) }</style><div "
-         u8"style='columns: 2; column-gap: 10px'><p style='height: 90px'>before</p>",
-         u8"<p style='height: 40px'>after</p></div>"},
-        {"overlapped by a box", false, u8"", u8"",
-         u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
-        {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},
-        {"overlapped by a float", false, u8"", u8"",
-         u8"<div style='float: left; margin-top: -20px; width: 60px; height: 30px; background: pink'></div>"},
-        {"in what clips and has layers", true, u8"",
-         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
-         u8"will-change: transform; background: aqua }</style><div id=clip style='width: 130px; height: "
-         u8"80px; overflow: hidden; border: 4px solid'>",
-         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
-        {"in what clips to round corners", true, u8"",
-         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
-         u8"will-change: "
-         u8"transform; background: aqua }</style><div id=clip style='width: 130px; height: 80px; overflow: "
-         u8"hidden; "
-         u8"border: 4px solid; border-radius: 16px'>",
-         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
-        {"in what clips in what clips", true, u8"",
-         u8"<div style='width: 140px; height: 85px; overflow: hidden; background: silver'><div id=clip "
-         u8"style='margin: 5px; width: 300px; height: 100px; overflow: hidden'><p>before</p>",
-         u8"<p style='height: 60px'>more</p></div></div>"},
-        {"in a layer that clips", true, u8"",
-         u8"<div id=clip style='position: absolute; left: 30px; top: 20px; width: 130px; height: 80px; "
-         u8"overflow: "
-         u8"hidden; border: 3px solid'><p>before</p>",
-         u8"<p style='height: 60px'>more</p></div>"},
-        {"a scroller in an overlapped one", true, u8"",
-         u8"<div id=clip style='width: 150px; height: 90px; overflow: auto'><p>before</p>",
-         u8"<p style='height: 90px'>more</p></div><div style='margin-top: -12px; height: 30px; width: 60px; "
-         u8"background: blue'></div>"},
-        {"positioned in what clips", true, u8"position: relative",
-         u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>", u8"</div>"},
-        {"positioned in what clips and has layers", true, u8"position: relative; left: 6px",
-         u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
-         u8"will-change: "
-         u8"transform; background: aqua } #lf { position: sticky; top: 3px; background: pink }</style><div "
-         u8"id=clip "
-         u8"style='width: 130px; height: 80px; overflow: hidden; border: 4px solid'><p>before</p>",
-         u8"<p style='height: 60px'>more</p></div><p>after</p>"},
-        {"below a positioned box in what clips", true, u8"",
-         u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 130px; "
-         u8"height: "
-         u8"80px; overflow: hidden'><div style='position: relative; z-index: 1; left: 9px'><div "
-         u8"style='width: 100px; "
-         u8"height: 60px; overflow: hidden; position: relative'>",
-         u8"</div></div><p style='height: 60px'>more</p></div>"},
-        {"below a faded box in what clips", false, u8"",
-         u8"<div id=clip style='width: 130px; height: 80px; overflow: hidden'><div style='opacity: .5'>",
-         u8"</div><p style='height: 60px'>more</p></div>"},
-        {"positioned out of what clips", true, u8"position: absolute; left: 60px; top: 30px",
-         u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 90px; "
-         u8"height: 50px; "
-         u8"overflow: hidden; background: silver'><p>before</p>",
-         u8"<p style='height: 90px'>more</p></div>"},
-        {"in what clips under a box", false, u8"",
-         u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
-         u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
-        {"in what clips", true, u8"", u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>",
-         u8"</div>"},
-        {"faded", false, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
-      }));
+    const auto [name, isLayered, style, before,
+                after] = GENERATE(values<std::tuple<std::string, bool, utf8_string, utf8_string,
+                                                    utf8_string>>({
+      {"in the flow", true, u8"", u8"<p>before it</p>", u8"<p>after it</p>"},
+      {"rounded", true, u8"border-radius: 12px; border: 3px solid", u8"", u8""},
+      {"floated", true, u8"float: left", u8"<p>before it</p>", u8"<p>beside it</p>"},
+      {"a flex item", true, u8"flex: none", u8"<div style='display: flex'><p>first</p>",
+       u8"<p>last</p></div>"},
+      {"in a flex item", true, u8"", u8"<div style='display: flex'><p>first</p><div>", u8"</div></div>"},
+      {"positioned", true, u8"position: absolute; left: 41px; top: 31px; z-index: 1",
+       u8"<p>under it, with a line that goes on to the end</p>", u8"<p>more under it</p>"},
+      {"with a layer", true, u8"will-change: transform; transform: translate(4px, 6px)", u8"<p>before</p>",
+       u8""},
+      {"beside a layer", true, u8"",
+       u8"<div style='width: 40px; height: 20px; background: red; will-change: transform'></div>",
+       u8"<p>after</p>"},
+      {"under a layer", true, u8"", u8"",
+       u8"<div style='position: relative; top: -30px; left: 20px; width: 50px; height: 40px; background: "
+       u8"rgb(0 128 0 / .5)'></div>"},
+      {"on a page that scrolls", true, u8"", u8"<p>before</p>", u8"<p style='height: 600px'>after</p>"},
+      {"in one", true, u8"",
+       u8"<div id=outer style='width: 200px; height: 130px; overflow: auto'><p>before</p>",
+       u8"<p style='height: 200px'>after</p></div>"},
+      {"right to left", true, u8"direction: rtl", u8"<p>before</p>", u8"<p>after</p>"},
+      {"at a fraction", true, u8"margin: 3.3px 5.7px", u8"<p>before</p>", u8"<p>after</p>"},
+      {"with layers in it", true, u8"",
+       u8"<style>#lb, #ld, #lf { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { "
+       u8"z-index: 2 }</style><p>before</p>",
+       u8"<p>after</p>"},
+      {"with layers under it", true, u8"",
+       u8"<style>#lb, #ld { position: relative; z-index: -1; background: lime } #lc { will-change: "
+       u8"transform; background: aqua }</style>",
+       u8"<p style='position: relative; top: -30px; width: 90px; background: rgb(0 0 255 / .4)'>over</p>"},
+      {"with one that stays", true, u8"",
+       u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
+       u8"relative; background: gold }</style>",
+       u8""},
+      {"a stacking context with layers", true, u8"position: relative; z-index: 0",
+       u8"<style>#lb { position: absolute; left: 90px; top: 40px; background: pink } #ld { position: "
+       u8"relative; z-index: -1; background: gold }</style>",
+       u8""},
+      {"in one with layers", true, u8"",
+       u8"<style>#lb, #lt { position: relative; background: pink }</style><div id=outer style='width: "
+       u8"200px; height: 130px; overflow: auto'><p id=lt>before</p>",
+       u8"<p style='height: 200px'>after</p></div>"},
+      {"with a group that reaches out", false, u8"",
+       u8"<style>#lb { opacity: .5; background: lime } #lb::after { content: 'out'; position: absolute; "
+       u8"left: 140px; top: 60px; width: 60px; height: 50px; background: green }</style>",
+       u8""},
+      {"with sticky boxes", true, u8"",
+       u8"<style>#lb, #lf { position: sticky; top: 4px; background: rgb(0 0 255 / .5) } #lg { position: "
+       u8"sticky; left: 9px; width: 40px; background: lime }</style>",
+       u8""},
+      {"in one with sticky boxes", true, u8"position: relative",
+       u8"<style>#lb, #lt { position: sticky; top: 6px; background: pink }</style><div id=outer "
+       u8"style='width: 200px; height: 130px; overflow: auto'><p id=lt>before</p>",
+       u8"<p style='height: 200px'>after</p></div>"},
+      {"on a line", true, u8"display: inline-block", u8"<p>before</p><span style='background: pink'>on it ",
+       u8" and</span> more that wraps on to another line<p>after</p>"},
+      {"on a line with layers", true, u8"display: inline-block; border: 2px solid",
+       u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lf { position: "
+       u8"sticky; "
+       u8"top: 3px; background: lime }</style>on it ",
+       u8" and more"},
+      {"in a box on a line", true, u8"",
+       u8"on it <div style='display: inline-block; border: 2px solid; padding: 3px'><p>before</p>",
+       u8"<p>after</p></div> and more"},
+      {"on a line in what clips", true, u8"display: inline-block",
+       u8"<div id=clip style='width: 150px; height: 80px; overflow: hidden'>on <br>",
+       u8" and more<p style='height: 60px'>after</p></div>"},
+      {"on a line in a positioned one", false, u8"display: inline-block",
+       u8"<span style='position: relative; left: 5px; background: pink'>on it ", u8" and</span> more"},
+      {"on a line under text", false, u8"display: inline-block", u8"on it ",
+       u8"<span style='margin-left: -50px'>over it</span>"},
+      {"on a line in an outline", false, u8"display: inline-block",
+       u8"<span style='outline: 4px solid red'>on it ", u8" and</span> more"},
+      {"in columns", true, u8"width: auto",
+       u8"<div style='columns: 2; column-gap: 10px; column-rule: 2px solid red'><p style='height: "
+       u8"70px'>before</p>",
+       u8"<p style='height: 40px'>after</p></div>"},
+      {"in columns with layers", true, u8"width: auto; position: relative",
+       u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) }</style><div "
+       u8"style='columns: 2; column-gap: 10px'><p style='height: 90px'>before</p>",
+       u8"<p style='height: 40px'>after</p></div>"},
+      {"overlapped by a box", false, u8"", u8"",
+       u8"<div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
+      {"overlapped by text", false, u8"", u8"", u8"<p style='margin-top: -20px'>over it</p>"},
+      {"overlapped by a float", false, u8"", u8"",
+       u8"<div style='float: left; margin-top: -20px; width: 60px; height: 30px; background: pink'></div>"},
+      {"in what clips and has layers", true, u8"",
+       u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+       u8"will-change: transform; background: aqua }</style><div id=clip style='width: 130px; height: "
+       u8"80px; overflow: hidden; border: 4px solid'>",
+       u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+      {"in what clips to round corners", true, u8"",
+       u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+       u8"will-change: "
+       u8"transform; background: aqua }</style><div id=clip style='width: 130px; height: 80px; overflow: "
+       u8"hidden; "
+       u8"border: 4px solid; border-radius: 16px'>",
+       u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+      {"in what clips in what clips", true, u8"",
+       u8"<div style='width: 140px; height: 85px; overflow: hidden; background: silver'><div id=clip "
+       u8"style='margin: 5px; width: 300px; height: 100px; overflow: hidden'><p>before</p>",
+       u8"<p style='height: 60px'>more</p></div></div>"},
+      {"in a layer that clips", true, u8"",
+       u8"<div id=clip style='position: absolute; left: 30px; top: 20px; width: 130px; height: 80px; "
+       u8"overflow: "
+       u8"hidden; border: 3px solid'><p>before</p>",
+       u8"<p style='height: 60px'>more</p></div>"},
+      {"a scroller in an overlapped one", true, u8"",
+       u8"<div id=clip style='width: 150px; height: 90px; overflow: auto'><p>before</p>",
+       u8"<p style='height: 90px'>more</p></div><div style='margin-top: -12px; height: 30px; width: 60px; "
+       u8"background: blue'></div>"},
+      {"positioned in what clips", true, u8"position: relative",
+       u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>", u8"</div>"},
+      {"positioned in what clips and has layers", true, u8"position: relative; left: 6px",
+       u8"<style>#lb, #ld { position: relative; left: 8px; background: rgb(255 0 0 / .3) } #lc { "
+       u8"will-change: "
+       u8"transform; background: aqua } #lf { position: sticky; top: 3px; background: pink }</style><div "
+       u8"id=clip "
+       u8"style='width: 130px; height: 80px; overflow: hidden; border: 4px solid'><p>before</p>",
+       u8"<p style='height: 60px'>more</p></div><p>after</p>"},
+      {"below a positioned box in what clips", true, u8"",
+       u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 130px; "
+       u8"height: "
+       u8"80px; overflow: hidden'><div style='position: relative; z-index: 1; left: 9px'><div "
+       u8"style='width: 100px; "
+       u8"height: 60px; overflow: hidden; position: relative'>",
+       u8"</div></div><p style='height: 60px'>more</p></div>"},
+      {"below a faded box in what clips", true, u8"",
+       u8"<div id=clip style='width: 130px; height: 80px; overflow: hidden'><div style='opacity: .5'>",
+       u8"</div><p style='height: 60px'>more</p></div>"},
+      {"positioned out of what clips", true, u8"position: absolute; left: 60px; top: 30px",
+       u8"<style>#lb { position: relative; background: lime }</style><div id=clip style='width: 90px; "
+       u8"height: 50px; "
+       u8"overflow: hidden; background: silver'><p>before</p>",
+       u8"<p style='height: 90px'>more</p></div>"},
+      {"in what clips under a box", false, u8"",
+       u8"<div style='width: 120px; height: 70px; overflow: hidden'>",
+       u8"</div><div style='margin-top: -20px; height: 30px; width: 60px; background: blue'></div>"},
+      {"in what clips", true, u8"", u8"<div id=clip style='width: 120px; height: 70px; overflow: hidden'>",
+       u8"</div>"},
+      {"masked", false, u8"opacity: .99; mask: linear-gradient(black, black)", u8"", u8""},
+      {"faded", true, u8"opacity: .5", u8"<p>before</p>", u8"<p>after</p>"},
+      {"in a faded box", true, u8"",
+       u8"<div style='opacity: .5; background: pink; padding: 5px'><p>before</p>", u8"<p>after</p></div>"},
+      {"in a moved box", true, u8"",
+       u8"<div style='transform: translate(9px, 4px); background: pink; padding: 5px'><p>before</p>",
+       u8"<p>after</p></div>"},
+      {"in a dialog that's faded and moved", true, u8"",
+       u8"<style>#lb { position: relative; background: lime }</style><p>under it</p><div style='position: "
+       u8"fixed; left: 20px; top: 15px; opacity: .8; transform: translateY(6px); background: white; border: "
+       u8"2px solid; border-radius: 8px'><p>before</p>",
+       u8"<p>after</p></div>"},
+      {"in a positioned box in a faded one", true, u8"",
+       u8"<div style='opacity: .5'><div style='position: relative; left: 7px; background: pink'>",
+       u8"</div><p>after</p></div>"},
+      {"in a faded box that's in one", true, u8"",
+       u8"<div style='opacity: .8; background: pink'><div style='opacity: .5'><p>before</p>",
+       u8"</div><p>after</p></div>"},
+      {"in a faded box under a box", true, u8"", u8"<div style='opacity: .5'>",
+       u8"</div><div style='position: relative; margin-top: -20px; height: 30px; width: 60px; background: "
+       u8"blue'></div>"},
+    }));
     // The larger one is a pixel's matter, not one of what's where.
     const auto scale = name == "rounded" || name == "in one" || name == "at a fraction"
                            || name == "in what clips and has layers"
