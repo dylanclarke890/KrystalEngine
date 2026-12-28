@@ -98,7 +98,7 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/AXListBoxOption.cpp
   tests/Accessibility/AXLiveRegions.cpp
   tests/Accessibility/AXLogger.cpp
-  tests/Accessibility/AXMathMLElement.cpp
+  tests/Accessibility/AXMathMLObject.cpp
   tests/Accessibility/AXMenuList.cpp
   tests/Accessibility/AXModal.cpp
   tests/Accessibility/AXNodeObject.cpp

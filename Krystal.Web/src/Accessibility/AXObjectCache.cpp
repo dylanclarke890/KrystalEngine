@@ -28,7 +28,7 @@
 
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Accessibility/AXMathMLElement.hpp"
+#include "Krystal.Web/Accessibility/AXMathMLObject.hpp"
 #include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "Krystal.Web/Accessibility/AXScrollbar.hpp"
@@ -354,7 +354,7 @@ namespace krys::web
     }
     if (auto *element = DynamicDowncast<web::Element>(node); element && Is<MathMLElement>(*element))
     {
-      return AXMathMLElement::Create(GenerateID(), renderer, *this);
+      return AXMathMLObject::Create(GenerateID(), renderer, *this);
     }
     return AXRenderObject::Create(GenerateID(), renderer, *this);
   }

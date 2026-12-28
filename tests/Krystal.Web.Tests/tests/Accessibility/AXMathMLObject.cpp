@@ -1,10 +1,10 @@
-﻿#include "Krystal.Web/Accessibility/AXMathMLElement.hpp"
+﻿#include "Krystal.Web/Accessibility/AXMathMLObject.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 
 namespace krys::web::ax::tests
 {
-  TEST_CASE("AXMathMLElement: roles and parts", "[Accessibility][AXMathMLElement]")
+  TEST_CASE("AXMathMLObject: roles and parts", "[Accessibility][AXMathMLObject]")
   {
     AXFixture page(u8"<math id=math alttext='x squared over two'>"
                    u8"<mfrac id=fraction><msup id=power><mi id=x>x</mi><mn id=two>2</mn></msup>"
@@ -17,7 +17,7 @@ namespace krys::web::ax::tests
                    u8"</math>");
 
     auto &math = page.Object(u8"math");
-    REQUIRE(Is<AXMathMLElement>(math));
+    REQUIRE(Is<AXMathMLObject>(math));
     CHECK(math.Role() == AXRole::DocumentMath);
     CHECK(math.AccessibleName() == u8"x squared over two");
 
@@ -60,7 +60,7 @@ namespace krys::web::ax::tests
     CHECK_FALSE(page.Object(u8"x").IsIgnored());
   }
 
-  TEST_CASE("AXMathMLElement: multiscripts", "[Accessibility][AXMathMLElement]")
+  TEST_CASE("AXMathMLObject: multiscripts", "[Accessibility][AXMathMLObject]")
   {
     AXFixture page(u8"<math><mmultiscripts id=scripts><mi id=base>X</mi>"
                    u8"<mi id=postSub>a</mi><mi id=postSup>b</mi>"

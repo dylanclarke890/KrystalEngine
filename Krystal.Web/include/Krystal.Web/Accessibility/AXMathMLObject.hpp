@@ -35,13 +35,13 @@ namespace krys::web
   /// with the parts of fractions, roots and scripts exposed for the platform to describe.
   /// @note MathML Core's elements only: `mfenced` and the anonymous operators WebKit makes for it are
   /// dropped.
-  class AXMathMLElement : public AXRenderObject
+  class AXMathMLObject : public AXRenderObject
   {
   public:
-    KRYS_NODISCARD static Ref<AXMathMLElement> Create(AXId id, RenderObject &renderer,
+    KRYS_NODISCARD static Ref<AXMathMLObject> Create(AXId id, RenderObject &renderer,
                                                       AXObjectCache &cache) noexcept;
 
-    ~AXMathMLElement() noexcept override;
+    ~AXMathMLObject() noexcept override;
 
     KRYS_NODISCARD bool IsMathElement() const noexcept final
     {
@@ -107,7 +107,7 @@ namespace krys::web
     KRYS_NODISCARD AXMathMultiscriptPairs MathPostscripts() noexcept final;
 
   protected:
-    AXMathMLElement(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept;
+    AXMathMLObject(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept;
 
     KRYS_NODISCARD AXRole DetermineAccessibilityRole() noexcept override;
 
@@ -116,7 +116,7 @@ namespace krys::web
   };
 }
 
-KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::AXMathMLElement)
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::AXMathMLObject)
   KRYS_NODISCARD static bool IsType(const krys::web::AXObject &object) noexcept
   {
     return object.IsMathElement();

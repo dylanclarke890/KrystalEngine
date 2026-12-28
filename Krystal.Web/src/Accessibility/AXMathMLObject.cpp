@@ -25,7 +25,7 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Krystal.Web/Accessibility/AXMathMLElement.hpp"
+#include "Krystal.Web/Accessibility/AXMathMLObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
@@ -35,25 +35,25 @@
 
 namespace krys::web
 {
-  AXMathMLElement::AXMathMLElement(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
+  AXMathMLObject::AXMathMLObject(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
       : AXRenderObject(id, &renderer, renderer.GetNode(), cache)
   {
   }
 
-  AXMathMLElement::~AXMathMLElement() noexcept = default;
+  AXMathMLObject::~AXMathMLObject() noexcept = default;
 
-  Ref<AXMathMLElement> AXMathMLElement::Create(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
+  Ref<AXMathMLObject> AXMathMLObject::Create(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
   {
-    return AdoptRef(*new AXMathMLElement(id, renderer, cache));
+    return AdoptRef(*new AXMathMLObject(id, renderer, cache));
   }
 
-  bool AXMathMLElement::HasLocalName(DOMStringView localName) const noexcept
+  bool AXMathMLObject::HasLocalName(DOMStringView localName) const noexcept
   {
     auto *element = GetElement();
     return element && Is<MathMLElement>(*element) && element->LocalName() == localName;
   }
 
-  AXRole AXMathMLElement::DetermineAccessibilityRole() noexcept
+  AXRole AXMathMLObject::DetermineAccessibilityRole() noexcept
   {
     if (!IsRendered())
     {
@@ -71,7 +71,7 @@ namespace krys::web
     return AXRole::MathElement;
   }
 
-  bool AXMathMLElement::IsIgnoredElementWithinMathTree() const noexcept
+  bool AXMathMLObject::IsIgnoredElementWithinMathTree() const noexcept
   {
     // Only the elements recognised here are in the tree: not mstyle and the like.
     return !(IsMathFraction() || IsMathSubscriptSuperscript() || IsMathRow() || IsMathUnderOver()
@@ -80,98 +80,98 @@ namespace krys::web
              || IsMathTableCell() || IsMathMultiscript());
   }
 
-  bool AXMathMLElement::IsMathFraction() const noexcept
+  bool AXMathMLObject::IsMathFraction() const noexcept
   {
     return IsRendered() && HasLocalName(u8"mfrac");
   }
 
-  bool AXMathMLElement::IsMathSubscriptSuperscript() const noexcept
+  bool AXMathMLObject::IsMathSubscriptSuperscript() const noexcept
   {
     return IsRendered()
            && (HasLocalName(u8"msub") || HasLocalName(u8"msup") || HasLocalName(u8"msubsup")
                || IsMathUnderOver());
   }
 
-  bool AXMathMLElement::IsMathRow() const noexcept
+  bool AXMathMLObject::IsMathRow() const noexcept
   {
     return IsRendered() && Is<MathMLRowElement>(GetNode()) && !IsMathRoot() && !IsMathSubscriptSuperscript()
            && !IsMathMultiscript() && !IsMathFraction();
   }
 
-  bool AXMathMLElement::IsMathUnderOver() const noexcept
+  bool AXMathMLObject::IsMathUnderOver() const noexcept
   {
     return IsRendered()
            && (HasLocalName(u8"munder") || HasLocalName(u8"mover") || HasLocalName(u8"munderover"));
   }
 
-  bool AXMathMLElement::IsMathRoot() const noexcept
+  bool AXMathMLObject::IsMathRoot() const noexcept
   {
     return IsRendered() && (HasLocalName(u8"msqrt") || HasLocalName(u8"mroot"));
   }
 
-  bool AXMathMLElement::IsMathSquareRoot() const noexcept
+  bool AXMathMLObject::IsMathSquareRoot() const noexcept
   {
     return IsMathRoot() && HasLocalName(u8"msqrt");
   }
 
-  bool AXMathMLElement::IsMathToken() const noexcept
+  bool AXMathMLObject::IsMathToken() const noexcept
   {
     return IsRendered() && Is<MathMLTokenElement>(GetNode());
   }
 
-  bool AXMathMLElement::IsMathOperator() const noexcept
+  bool AXMathMLObject::IsMathOperator() const noexcept
   {
     return IsRendered() && Is<MathMLOperatorElement>(GetNode());
   }
 
-  bool AXMathMLElement::IsMathFenceOperator() const noexcept
+  bool AXMathMLObject::IsMathFenceOperator() const noexcept
   {
     auto *mathOperator = IsMathOperator() ? DynamicDowncast<MathMLOperatorElement>(GetNode()) : nullptr;
     return mathOperator && mathOperator->HasProperty(MathMLOperatorDictionary::Fence);
   }
 
-  bool AXMathMLElement::IsMathSeparatorOperator() const noexcept
+  bool AXMathMLObject::IsMathSeparatorOperator() const noexcept
   {
     auto *mathOperator = IsMathOperator() ? DynamicDowncast<MathMLOperatorElement>(GetNode()) : nullptr;
     return mathOperator && mathOperator->HasProperty(MathMLOperatorDictionary::Separator);
   }
 
-  bool AXMathMLElement::IsMathText() const noexcept
+  bool AXMathMLObject::IsMathText() const noexcept
   {
     return HasLocalName(u8"mtext") || HasLocalName(u8"ms");
   }
 
-  bool AXMathMLElement::IsMathNumber() const noexcept
+  bool AXMathMLObject::IsMathNumber() const noexcept
   {
     return HasLocalName(u8"mn");
   }
 
-  bool AXMathMLElement::IsMathIdentifier() const noexcept
+  bool AXMathMLObject::IsMathIdentifier() const noexcept
   {
     return HasLocalName(u8"mi");
   }
 
-  bool AXMathMLElement::IsMathMultiscript() const noexcept
+  bool AXMathMLObject::IsMathMultiscript() const noexcept
   {
     return HasLocalName(u8"mmultiscripts");
   }
 
-  bool AXMathMLElement::IsMathTable() const noexcept
+  bool AXMathMLObject::IsMathTable() const noexcept
   {
     return HasLocalName(u8"mtable");
   }
 
-  bool AXMathMLElement::IsMathTableRow() const noexcept
+  bool AXMathMLObject::IsMathTableRow() const noexcept
   {
     return HasLocalName(u8"mtr");
   }
 
-  bool AXMathMLElement::IsMathTableCell() const noexcept
+  bool AXMathMLObject::IsMathTableCell() const noexcept
   {
     return HasLocalName(u8"mtd");
   }
 
-  Maybe<AXObject::AXChildrenVector> AXMathMLElement::MathRadicand() noexcept
+  Maybe<AXObject::AXChildrenVector> AXMathMLObject::MathRadicand() noexcept
   {
     if (!IsMathRoot())
     {
@@ -190,7 +190,7 @@ namespace krys::web
     return AXChildrenVector {children[0]};
   }
 
-  AXObject *AXMathMLElement::MathRootIndexObject() noexcept
+  AXObject *AXMathMLObject::MathRootIndexObject() noexcept
   {
     if (!IsMathRoot() || IsMathSquareRoot())
     {
@@ -200,7 +200,7 @@ namespace krys::web
     return children.size() < 2 ? nullptr : children[1].get();
   }
 
-  AXObject *AXMathMLElement::MathNumeratorObject() noexcept
+  AXObject *AXMathMLObject::MathNumeratorObject() noexcept
   {
     if (!IsMathFraction())
     {
@@ -210,7 +210,7 @@ namespace krys::web
     return children.size() != 2 ? nullptr : children[0].get();
   }
 
-  AXObject *AXMathMLElement::MathDenominatorObject() noexcept
+  AXObject *AXMathMLObject::MathDenominatorObject() noexcept
   {
     if (!IsMathFraction())
     {
@@ -220,7 +220,7 @@ namespace krys::web
     return children.size() != 2 ? nullptr : children[1].get();
   }
 
-  AXObject *AXMathMLElement::MathUnderObject() noexcept
+  AXObject *AXMathMLObject::MathUnderObject() noexcept
   {
     if (!IsMathUnderOver())
     {
@@ -234,7 +234,7 @@ namespace krys::web
     return nullptr;
   }
 
-  AXObject *AXMathMLElement::MathOverObject() noexcept
+  AXObject *AXMathMLObject::MathOverObject() noexcept
   {
     if (!IsMathUnderOver())
     {
@@ -252,7 +252,7 @@ namespace krys::web
     return nullptr;
   }
 
-  AXObject *AXMathMLElement::MathBaseObject() noexcept
+  AXObject *AXMathMLObject::MathBaseObject() noexcept
   {
     if (!IsMathSubscriptSuperscript() && !IsMathUnderOver() && !IsMathMultiscript())
     {
@@ -263,7 +263,7 @@ namespace krys::web
     return children.empty() ? nullptr : children[0].get();
   }
 
-  AXObject *AXMathMLElement::MathSubscriptObject() noexcept
+  AXObject *AXMathMLObject::MathSubscriptObject() noexcept
   {
     if (!IsMathSubscriptSuperscript())
     {
@@ -277,7 +277,7 @@ namespace krys::web
     return nullptr;
   }
 
-  AXObject *AXMathMLElement::MathSuperscriptObject() noexcept
+  AXObject *AXMathMLObject::MathSuperscriptObject() noexcept
   {
     if (!IsMathSubscriptSuperscript())
     {
@@ -295,7 +295,7 @@ namespace krys::web
     return nullptr;
   }
 
-  AXMathMultiscriptPairs AXMathMLElement::MathPrescripts() noexcept
+  AXMathMultiscriptPairs AXMathMLObject::MathPrescripts() noexcept
   {
     AXMathMultiscriptPairs prescripts;
     auto *node = GetNode();
@@ -339,7 +339,7 @@ namespace krys::web
     return prescripts;
   }
 
-  AXMathMultiscriptPairs AXMathMLElement::MathPostscripts() noexcept
+  AXMathMultiscriptPairs AXMathMLObject::MathPostscripts() noexcept
   {
     AXMathMultiscriptPairs postscripts;
     auto *node = GetNode();

@@ -195,7 +195,7 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXObjectCache.hpp
   include/Krystal.Web/Accessibility/AXObjectRareData.hpp
   include/Krystal.Web/Accessibility/AXTableHelpers.hpp
-  include/Krystal.Web/Accessibility/AXMathMLElement.hpp
+  include/Krystal.Web/Accessibility/AXMathMLObject.hpp
   include/Krystal.Web/Accessibility/AXNodeObject.hpp
   include/Krystal.Web/Accessibility/AXObject.hpp
   include/Krystal.Web/Accessibility/AXObjectTypes.hpp
@@ -212,7 +212,7 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
   src/Accessibility/AXLogger.cpp
   src/Accessibility/AXObjectCache.cpp
   src/Accessibility/AXTableHelpers.cpp
-  src/Accessibility/AXMathMLElement.cpp
+  src/Accessibility/AXMathMLObject.cpp
   src/Accessibility/AXNodeObject.cpp
   src/Accessibility/AXNodeObject+FormControls.cpp
   src/Accessibility/AXObject.cpp
