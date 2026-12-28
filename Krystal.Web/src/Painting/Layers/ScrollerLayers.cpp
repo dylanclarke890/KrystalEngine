@@ -7,6 +7,8 @@
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
@@ -140,23 +142,16 @@ namespace krys::web::painting
           }
           auto borderBox = child.BorderBoxRect;
           borderBox.MoveBy(offset);
+          if (isScroller && IsShownByLayer(box))
+          {
+            _found.Canvases.insert(&child);
+            AddAround(child, borderBox.Location());
+          }
           const auto isOnLayer = isScroller && CanScrollOnLayer(_tree, child) && !IsOverlapped(borderBox);
           if (isOnLayer)
           {
             _found.Fragments.insert(&child);
-            for (const auto &step : _steps)
-            {
-              _found.Around.insert(step.Child);
-              _found.Parents.insert(step.Fragment);
-            }
-            if (!_clips.empty())
-            {
-              auto &clips = _found.Clips[&child];
-              for (const auto &[clipping, location] : _clips)
-              {
-                clips.push_back({clipping, location - borderBox.Location()});
-              }
-            }
+            AddAround(child, borderBox.Location());
             // What's in it is in a flow of its own.
             _steps.clear();
             const auto clips = std::exchange(_clips, {});
@@ -175,6 +170,32 @@ namespace krys::web::painting
           }
           _steps = IsLayerFragment(child) ? krys::move(steps) : lastSteps;
           _clips = krys::move(lastClips);
+        }
+      }
+
+      /// @brief Whether @p box is that of a canvas that the GPU draws.
+      KRYS_NODISCARD bool IsShownByLayer(const layout::Box &box) const noexcept
+      {
+        const auto *canvas = DynamicDowncast<HTMLCanvasElement>(_tree.GeneratingElement(box));
+        return canvas && canvas->RenderingContext() && canvas->RenderingContext()->DelegatesDisplay();
+      }
+
+      /// @brief Adds what @p fragment, found at @p location, is in, and what clips it.
+      void AddAround(const layout::BoxFragment &fragment, LayoutPoint location) noexcept
+      {
+        for (const auto &step : _steps)
+        {
+          _found.Around.insert(step.Child);
+          _found.Parents.insert(step.Fragment);
+        }
+        if (_clips.empty())
+        {
+          return;
+        }
+        auto &clips = _found.Clips[&fragment];
+        for (const auto &[clipping, clippingLocation] : _clips)
+        {
+          clips.push_back({clipping, clippingLocation - location});
         }
       }
 
@@ -326,32 +347,27 @@ namespace krys::web::painting
     return shapes;
   }
 
-  namespace
+  List<FragmentOverflowClip> FlowClipsOf(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                         const FragmentPaintScope &scope) noexcept
   {
-    /// @brief What clips the scroll container @p fragment, at @p offset, with the flow it's in.
-    KRYS_NODISCARD List<FragmentOverflowClip> FlowClipsOf(const layout::BoxFragment &fragment,
-                                                          LayoutPoint offset,
-                                                          const FragmentPaintScope &scope) noexcept
+    List<FragmentOverflowClip> clips;
+    const auto it = scope.Scrollers->Clips.find(&fragment);
+    if (it == scope.Scrollers->Clips.end())
     {
-      List<FragmentOverflowClip> clips;
-      const auto it = scope.Scrollers->Clips.find(&fragment);
-      if (it == scope.Scrollers->Clips.end())
-      {
-        return clips;
-      }
-      // Each has scrolled what's in it, the others too.
-      auto scrolled = LayoutSize {};
-      for (const auto &clip : it->second)
-      {
-        scrolled += FragmentScrollOffset(*clip.Fragment->GeneratingBox, scope);
-      }
-      for (const auto &clip : it->second)
-      {
-        clips.push_back(FragmentOverflowClipOf(*clip.Fragment, offset + clip.Distance + scrolled));
-        scrolled -= FragmentScrollOffset(*clip.Fragment->GeneratingBox, scope);
-      }
       return clips;
     }
+    // Each has scrolled what's in it, the others too.
+    auto scrolled = LayoutSize {};
+    for (const auto &clip : it->second)
+    {
+      scrolled += FragmentScrollOffset(*clip.Fragment->GeneratingBox, scope);
+    }
+    for (const auto &clip : it->second)
+    {
+      clips.push_back(FragmentOverflowClipOf(*clip.Fragment, offset + clip.Distance + scrolled));
+      scrolled -= FragmentScrollOffset(*clip.Fragment->GeneratingBox, scope);
+    }
+    return clips;
   }
 
   LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,

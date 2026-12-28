@@ -110,6 +110,24 @@ namespace krys::web
     CHECK(fixture.Get(u8"b").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
   }
 
+  TEST_CASE("Node: what fades or is stacked elsewhere isn't laid out", "[DOM][Node]")
+  {
+    MarksFixture fixture(u8"<p id=a>Text</p>");
+    fixture.Style(u8"a", u8"opacity: .5");
+    CHECK(fixture.Get(u8"a").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
+    fixture.LayOut();
+    fixture.Style(u8"a", u8"");
+    CHECK(fixture.Get(u8"a").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
+    fixture.LayOut();
+    fixture.Style(u8"a", u8"opacity: .5; padding: 3px");
+    CHECK(fixture.Get(u8"a").LayoutMarks().contains(NeedsLayout));
+
+    fixture.Style(u8"a", u8"position: relative");
+    fixture.LayOut();
+    fixture.Style(u8"a", u8"position: relative; z-index: 1");
+    CHECK(fixture.Get(u8"a").LayoutMarks() == dom::LayoutMarks {NeedsRepaint});
+  }
+
   TEST_CASE("Node: a select is only marked with what changes in it", "[DOM][Node]")
   {
     MarksFixture fixture(u8"<div id=around><select id=menu style='color: inherit'><option>One</select>"

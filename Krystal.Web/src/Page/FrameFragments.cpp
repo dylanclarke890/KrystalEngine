@@ -19,6 +19,7 @@
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
 #include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -108,8 +109,9 @@ namespace krys::web
 
   namespace
   {
-    /// @brief Gathers the boxes under @p fragment that show scrollbars, or could.
-    void CollectScrollers(const layout::BoxFragment &fragment, List<const layout::Box *> &scrollers) noexcept
+    /// @brief Gathers the boxes under @p fragment that show scrollbars or canvases, or could.
+    void CollectScrollers(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
+                          List<const layout::Box *> &scrollers) noexcept
     {
       using css::computed::Overflow;
       const auto scrolls = [](Overflow overflow)
@@ -119,11 +121,12 @@ namespace krys::web
       for (const auto &child : fragment.Children)
       {
         if (const auto &style = child.GeneratingBox->Style();
-            scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
+            scrolls(style.OverflowX()) || scrolls(style.OverflowY())
+            || DynamicDowncast<HTMLCanvasElement>(tree.GeneratingElement(*child.GeneratingBox)))
         {
           scrollers.push_back(child.GeneratingBox.get());
         }
-        CollectScrollers(child, scrollers);
+        CollectScrollers(child, tree, scrollers);
       }
     }
   }
@@ -794,7 +797,7 @@ namespace krys::web
     {
       if (!_scrollers)
       {
-        CollectScrollers(_root, _scrollers.emplace());
+        CollectScrollers(_root, _tree, _scrollers.emplace());
       }
       layered = painting::FindLayeredScrollers(_tree, _root, *_scrollers);
     }

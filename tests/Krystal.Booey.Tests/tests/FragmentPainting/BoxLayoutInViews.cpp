@@ -1623,6 +1623,49 @@ namespace krys::boo::tests
     CHECK(comparison.PixelsOver == 0u);
   }
 
+  TEST_CASE("View: what starts or stops being faint is painted again", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    // What's in the first has a z-index over what's after it, unless it's faint.
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; font: 16px/20px 'Liberation Sans' } p { margin: 0 } div { "
+      u8"width: 200px; height: 40px; background: gold }</style><div id=a><p style='position: relative; "
+      u8"z-index: 2; top: 30px; width: 90px; background: teal'>over</p></div><div id=b style='position: "
+      u8"relative; z-index: 1; width: 60px; background: pink'></div><p id=c style='margin-top: -10px'>some "
+      u8"<b id=d>text</b> in a line</p><div id=e style='overflow: auto'><p style='height: 90px'>scrolled</p>"
+      u8"</div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto check = [&](const char8_t *id, const utf8_string &style)
+    {
+      INFO(reinterpret_cast<const char *>(id) << " has " << reinterpret_cast<const char *>(style.c_str()));
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fixture.PaintedWithoutLayers(view), 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    for (const auto *opacity : {u8"; opacity: .4", u8"; opacity: 1"})
+    {
+      check(u8"a", utf8_string(u8"color: red") + opacity);
+      check(u8"c", utf8_string(u8"margin-top: -10px") + opacity);
+      check(u8"d", utf8_string(u8"color: red") + opacity);
+      check(u8"e", utf8_string(u8"overflow: auto") + opacity);
+    }
+    for (const auto *index : {u8"3", u8"auto", u8"-1", u8"auto"})
+    {
+      check(u8"b", utf8_string(u8"position: relative; width: 60px; background: pink; z-index: ") + index);
+    }
+  }
+
   TEST_CASE("View: what changes in what's masked, or about its mask, is painted again", "[UI][GPU]")
   {
     RepaintFixture fixture(300u, 200u);
@@ -1846,12 +1889,21 @@ namespace krys::boo::tests
        u8"background: rgb(255 255 255 / .5)'>over it</b>"},
       {"faint", true,
        u8"<canvas id=c width=100 height=60 style='opacity: .5; will-change: transform'></canvas>"},
-      {"in a clip", false,
+      {"in a clip", true,
        u8"<div style='overflow: hidden; width: 70px; height: 40px'><canvas id=c width=100 "
        u8"height=60></canvas></div>"},
-      {"in a mask", false,
+      {"in a mask", true,
        u8"<div style='mask-image: linear-gradient(black, transparent)'><canvas id=c width=100 "
        u8"height=60></canvas></div>"},
+      {"in a round clip in a faded box", true,
+       u8"<div style='opacity: .5'><p>before</p><div style='overflow: hidden; border: 3px solid; "
+       u8"border-radius: 9px; width: 70px; height: 40px'><canvas id=c width=100 height=60></canvas></div> "
+       u8"after</div>"},
+      {"in a scroller", true,
+       u8"<div style='overflow: auto; width: 90px; height: 70px'><canvas id=c width=100 "
+       u8"height=60></canvas><p style='height: 90px'>after</p></div>"},
+      {"in a blended box", false,
+       u8"<div style='mix-blend-mode: multiply'><canvas id=c width=100 height=60></canvas></div>"},
       {"hidden", false, u8"<canvas id=c width=100 height=60 style='visibility: hidden'></canvas>"},
     }));
     INFO(name);

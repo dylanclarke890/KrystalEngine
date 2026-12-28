@@ -177,13 +177,20 @@ namespace krys::web::painting
   }
 
   void FragmentPieceRecorder::AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
-                                        const RoundedRect &clip, bool isPixelated) noexcept
+                                        const RoundedRect &clip, bool isPixelated,
+                                        List<RoundedRect> around) noexcept
   {
     Flush();
     auto &piece = _pieces.emplace_back();
     piece.Box = &box;
     piece.Bounds = ToRecorder(EnclosingLayoutRect(rect));
-    piece.Effects = FragmentPieceEffects {.ToContainer = ToPieces(), .Contents = rect};
+    const auto toPieces = ToPieces();
+    for (auto &shape : around)
+    {
+      shape.Move(SizeF(static_cast<float>(toPieces.M41()), static_cast<float>(toPieces.M42())));
+    }
+    piece.Effects =
+      FragmentPieceEffects {.ToContainer = toPieces, .Contents = rect, .Clips = krys::move(around)};
     piece.Canvas = &canvas;
     piece.CanvasClip = clip;
     piece.IsPixelated = isPixelated;

@@ -36,6 +36,16 @@ namespace krys::web::css
         return dom::LayoutMark::NeedsBoxes;
       }
       auto difference = GetDifference(before, after);
+      if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
+          && (before.Opacity().IsOpaque() != after.Opacity().IsOpaque()
+              || before.UsedZIndex().IsAuto() != after.UsedZIndex().IsAuto()))
+      {
+        // Only the render tree lays out what starts or stops being a stacking context.
+        auto asStacked = ComputedStyle::Clone(after);
+        asStacked.SetOpacity(before.Opacity());
+        asStacked.SetUsedZIndex(before.UsedZIndex());
+        difference = GetDifference(before, asStacked);
+      }
       // A box contains what's positioned in it while it has a transform.
       // FIXME: How far what it's in scrolls should depend on where it's transformed to, which layout doesn't
       // take in yet.

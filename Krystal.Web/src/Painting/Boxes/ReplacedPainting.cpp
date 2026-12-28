@@ -44,6 +44,7 @@
 #include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
@@ -232,7 +233,6 @@ namespace krys::web::painting
 
     /// @brief Shows the pixels of @p fragment 's canvas, if it's one that the GPU draws, in a layer.
     /// @return Whether it could, or else they're to be painted.
-    // FIXME: Canvases in what clips its overflow.
     KRYS_NODISCARD bool ShowCanvas(GraphicsContext &context, const layout::BoxFragment &fragment,
                                    const LayoutRect &borderBox, const LayoutRect &contentBox,
                                    const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
@@ -243,11 +243,21 @@ namespace krys::web::painting
       auto *element = pieces ? scope.Tree->GeneratingElement(box) : nullptr;
       auto *canvas = element ? DynamicDowncast<HTMLCanvasElement>(*element) : nullptr;
       if (!canvas || !canvas->RenderingContext() || !canvas->RenderingContext()->DelegatesDisplay()
-          || !IsFragmentVisible(style) || scope.IsClippedOrTransformed || !pieces->IsOnlyMoved()
-          || IsInClip(box) || HasClipProperty(box))
+          || !IsFragmentVisible(style) || (scope.IsClippedOrTransformed && !scope.LayerClips)
+          || !pieces->IsOnlyMoved() || HasClipProperty(box))
       {
         return false;
       }
+      const auto isFound = scope.Scrollers && scope.Scrollers->Canvases.contains(&fragment);
+      if (!isFound && IsInClip(box))
+      {
+        return false;
+      }
+      const auto flowClips =
+        isFound ? FlowClipsOf(fragment, borderBox.Location(), scope) : List<FragmentOverflowClip> {};
+      auto around = flowClips.empty() && !scope.LayerClips
+                      ? List<RoundedRect> {}
+                      : ClipsAroundLayer(flowClips, scope, deviceScaleFactor);
       const auto image =
         SnappedRectI(LayoutRect(css::used::ObjectFitRect(style, RectF(contentBox), box.ObjectDimensions())));
       auto clip = RoundedRect(RectF(SnappedRectI(contentBox)));
@@ -259,7 +269,7 @@ namespace krys::web::painting
       }
       const auto isPixelated = style.ImageRendering() == css::computed::ImageRendering::Pixelated
                                || style.ImageRendering() == css::computed::ImageRendering::CrispEdges;
-      pieces->AddCanvas(box, *canvas, RectF(image), clip, isPixelated);
+      pieces->AddCanvas(box, *canvas, RectF(image), clip, isPixelated, krys::move(around));
       return true;
     }
   }

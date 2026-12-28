@@ -23,10 +23,13 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
-  /// @brief The scroll containers whose content layers can scroll.
+  /// @brief The scroll containers whose content layers can scroll, and the canvases that layers can show.
   struct LayeredScrollers
   {
     HashSet<const layout::BoxFragment *> Fragments;
+
+    /// @brief The canvases, which the GPU draws.
+    HashSet<const layout::BoxFragment *> Canvases;
 
     /// @brief What's painted with the flow that those are in, and has them in it: it's painted, if there's
     /// nothing else of it to, so that which layers there are doesn't depend on how much is.
@@ -74,6 +77,11 @@ namespace krys::web::painting
     GraphicsContext &Context;
     FragmentPaintScope Scope;
   };
+
+  /// @brief What clips the scroll container or canvas @p fragment, at @p offset, with the flow it's in.
+  KRYS_NODISCARD List<FragmentOverflowClip> FlowClipsOf(const layout::BoxFragment &fragment,
+                                                        LayoutPoint offset,
+                                                        const FragmentPaintScope &scope) noexcept;
 
   /// @brief What clips a layer of a scroll container in @p scope, but for that: the view, what clips the
   /// layers around it, and @p clips.

@@ -141,14 +141,15 @@ namespace krys::web::painting
 
   namespace
   {
-    /// @brief Whether @p fragment is a scroll container whose content a layer scrolls, or has one in its
-    /// flow.
-    KRYS_NODISCARD bool HasLayeredScroller(const layout::BoxFragment &fragment,
-                                           const FragmentPaintScope &scope) noexcept
+    /// @brief Whether @p fragment is a scroll container whose content a layer scrolls or a canvas that one
+    /// shows, or has one in its flow.
+    KRYS_NODISCARD bool HoldsLayeredContent(const layout::BoxFragment &fragment,
+                                            const FragmentPaintScope &scope) noexcept
     {
       const auto *scrollers = scope.Scrollers;
-      return scrollers && !scrollers->Fragments.empty()
-             && (scrollers->Fragments.contains(&fragment) || scrollers->Parents.contains(&fragment));
+      return scrollers
+             && (scrollers->Fragments.contains(&fragment) || scrollers->Canvases.contains(&fragment)
+                 || scrollers->Parents.contains(&fragment));
     }
 
     /// @brief Whether a box in @p fragment, a stacking context at @p offset, or the content of a scroll
@@ -156,7 +157,7 @@ namespace krys::web::painting
     KRYS_NODISCARD bool HoldsOwnPieces(const layout::BoxFragment &fragment, LayoutPoint offset,
                                        const FragmentPaintScope &scope) noexcept
     {
-      if (HasLayeredScroller(fragment, scope))
+      if (HoldsLayeredContent(fragment, scope))
       {
         return true;
       }
@@ -170,7 +171,7 @@ namespace krys::web::painting
                    return false;
                  }
                  const auto &box = *layer.Fragment->GeneratingBox;
-                 return IsOwnFragmentPiece(box) || HasLayeredScroller(*layer.Fragment, scope)
+                 return IsOwnFragmentPiece(box) || HoldsLayeredContent(*layer.Fragment, scope)
                         || (EstablishesStackingContext(box)
                             && HoldsOwnPieces(*layer.Fragment, layer.BorderBox.Location(), scope));
                });
@@ -294,7 +295,7 @@ namespace krys::web::painting
       auto scope = outerScope;
       scope.Pieces = &pieces->OwnPieces();
       // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
-      if (!pieces->IsOwnOutside() || fragment.HoldsLayers || HasLayeredScroller(fragment, outerScope))
+      if (!pieces->IsOwnOutside() || fragment.HoldsLayers || HoldsLayeredContent(fragment, outerScope))
       {
         PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
       }

@@ -323,8 +323,9 @@ namespace krys::web::painting
 
     /// @brief Puts the pixels of @p canvas, in @p rect clipped to @p clip, in a piece of their own for @p
     /// box: over what's been painted, and the rest of the flow that they're in, which goes on under them.
+    /// @p around clips it from around it.
     void AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
-                   const RoundedRect &clip, bool isPixelated) noexcept;
+                   const RoundedRect &clip, bool isPixelated, List<RoundedRect> around) noexcept;
 
     /// @brief Whether what's painted at the context's current coordinates is only moved in the view, by whole
     /// device pixels.
