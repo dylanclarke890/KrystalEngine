@@ -2,6 +2,7 @@
 #include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/SVG/SVGLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -45,6 +46,7 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 
 namespace krys::web
 {
@@ -591,11 +593,148 @@ namespace krys::web
     }
   }
 
-  bool FrameFragments::UpdateInPlace(Document &document, ChangedArea &changedArea) noexcept
+  namespace
+  {
+    /// @brief What's marked for more than its style.
+    struct ChangedPlaces
+    {
+      /// @brief The outermost `<svg>`s with changes in them but none of their own.
+      List<Element *> SVGs;
+
+      /// @brief The outermost of the other nodes that need boxes or laying out.
+      List<Node *> Nodes;
+    };
+
+    void ListChangedPlaces(Node &node, ChangedPlaces &places) noexcept
+    {
+      const auto marks = node.LayoutMarks();
+      if (marks.contains(dom::LayoutMark::NeedsLayout) || marks.contains(dom::LayoutMark::NeedsBoxes))
+      {
+        places.Nodes.push_back(&node);
+        return;
+      }
+      if (!marks.contains(dom::LayoutMark::DescendantChanged))
+      {
+        return;
+      }
+      auto *element = DynamicDowncast<Element>(node);
+      if (const auto *svg = element ? DynamicDowncast<SVGElement>(*element) : nullptr;
+          svg && svg->IsOutermostSVGSVGElement())
+      {
+        if (marks.contains(dom::LayoutMark::NeedsRepaint))
+        {
+          places.Nodes.push_back(&node);
+        }
+        else
+        {
+          places.SVGs.push_back(element);
+        }
+        return;
+      }
+      const auto listChildren = [&](ContainerNode &container)
+      {
+        for (auto *child = container.FirstChild(); child; child = child->NextSibling())
+        {
+          ListChangedPlaces(*child, places);
+        }
+      };
+      if (auto *shadowRoot = element ? dom::TreeTraversal::GetShadowRoot(*element) : nullptr)
+      {
+        listChildren(*shadowRoot);
+      }
+      if (auto *container = DynamicDowncast<ContainerNode>(node))
+      {
+        listChildren(*container);
+      }
+    }
+  }
+
+  bool FrameFragments::Update(Document &document, ChangedArea &changedArea) noexcept
+  {
+    // Each is looked for on the page, and moves what's after it: past a few, one layout of it all is less.
+    constexpr size_t MostPlaces = 8;
+    auto places = ChangedPlaces {};
+    ListChangedPlaces(document, places);
+    if (!places.SVGs.empty() && !UpdateSVGs(places.SVGs, document, changedArea))
+    {
+      return false;
+    }
+    if (places.Nodes.size() > MostPlaces)
+    {
+      if (!UpdateInPlace(MarkedNodeUnder(document), document, changedArea))
+      {
+        return false;
+      }
+    }
+    else
+    {
+      for (auto *node : places.Nodes)
+      {
+        // It may have been in the block of one before.
+        if (!node->LayoutMarks().empty() && !UpdateInPlace(*node, document, changedArea))
+        {
+          return false;
+        }
+      }
+    }
+    return Restyle(document, changedArea);
+  }
+
+  bool FrameFragments::UpdateSVGs(Span<Element *const> svgs, const Document &document,
+                                  ChangedArea &changedArea) noexcept
+  {
+    const auto *view = document.View();
+    const auto addAreas = [&]
+    {
+      if (!view || HasScrolled(*view) || layout::IsUsedOutsideSVGs(_root, _tree, svgs))
+      {
+        changedArea.AddAll();
+      }
+      for (const auto *svg : svgs)
+      {
+        if (!changedArea.IsAll())
+        {
+          AddFragmentsOf(*svg, *view, changedArea);
+        }
+      }
+    };
+    addAreas();
+    auto isDone = true;
+    List<UniquePtr<layout::ElementBox>> replaced;
+    for (auto *svg : svgs)
+    {
+      if (!_tree.BoxOf(*svg))
+      {
+        // It isn't rendered, or what it's in isn't.
+        svg->ClearLayoutMarks();
+        continue;
+      }
+      auto old = _tree.ReplaceSVGContent(Downcast<SVGSvgElement>(Downcast<SVGElement>(*svg)));
+      if (!old)
+      {
+        isDone = false;
+        break;
+      }
+      replaced.push_back(krys::move(old));
+      svg->ClearLayoutMarks();
+    }
+    if (replaced.empty())
+    {
+      return isDone;
+    }
+    _placement = nullptr;
+    _scrollTree = nullptr;
+    layout::LayOutChangedSVGs(_root, _tree, svgs);
+    addAreas();
+    return isDone;
+  }
+
+  bool FrameFragments::UpdateInPlace(Node &marked, const Document &document,
+                                     ChangedArea &changedArea) noexcept
   {
     // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
     // and what it's in not.
-    for (auto *node = &MarkedNodeUnder(document); node; node = node->ParentInComposedTree())
+    for (auto *node = &marked; node; node = node->ParentInComposedTree())
     {
       auto *element = DynamicDowncast<Element>(*node);
       const auto *box = element ? DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element)) : nullptr;
@@ -616,6 +755,7 @@ namespace krys::web
       }
       painting::RecordPaintedBounds(_root);
       SetShownScrolls(shownScrolls);
+      element->ClearLayoutMarks();
       // They may be others now.
       _layeredScrollers.clear();
       _scrollers = null;

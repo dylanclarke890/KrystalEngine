@@ -423,6 +423,8 @@ namespace krys::web
     if (name == SVGNames::IdAttr())
     {
       svg::DocumentExtensions::RebuildReferencesTo(*this);
+      // What's drawn with it is found by its id.
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
     else if (name == SVGNames::ClassAttr())
     {

@@ -593,6 +593,24 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: scroll containers are as wide after another layout with both scrollbars",
+            "[Layout][BoxTree]")
+  {
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>body { margin: 0 } .row { display: flex } .list { height: 50px; overflow: "
+      u8"auto "
+      u8"}</style><body><div style='width: 900px; height: 900px'></div><div class=row><div><div class=list>"
+      u8"<h4 style='position: sticky; top: 0'>Head</h4><p>item one</p><p>item two</p></div></div>"
+      u8"<div style='flex: 1 0 780px'>wide</div></div><p id=text>text</p>"};
+    for (const auto *style : {u8"color: red", u8"height: 90px", u8"display: none", u8""})
+    {
+      INFO(reinterpret_cast<const char *>(style));
+      (void)page.ElementOf(u8"text").SetAttribute(u8"style", style);
+      page.Rebuild();
+      page.Rebuild();
+    }
+  }
+
   TEST_CASE("BoxTree: blocks that haven't changed stay laid out", "[Layout][BoxTree]")
   {
     ReuseFixture page {

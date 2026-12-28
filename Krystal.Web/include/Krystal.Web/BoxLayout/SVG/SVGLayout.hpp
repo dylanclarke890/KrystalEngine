@@ -1,10 +1,12 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 
 namespace krys::web
 {
+  class Element;
   class GraphicsContext;
   class SVGElement;
 }
@@ -21,6 +23,7 @@ namespace krys::web::svg
 
 namespace krys::web::layout
 {
+  class BoxTree;
   struct BoxFragment;
 
   /// @brief The fragment an SVG @p element inside another generates with @p display, or null if it generates
@@ -31,6 +34,15 @@ namespace krys::web::layout
   /// @brief Lays out the content of the outermost `<svg>`s in @p fragment, the root of @p tree's document, in
   /// the boxes they were given, and finds what it refers to: nothing around them depends on it.
   void LayOutSVGContents(BoxFragment &fragment, const BoxTree &tree) noexcept;
+
+  /// @brief Lays out what's in the outermost @p svgs in @p fragment again, which was laid out before, as were
+  /// the others. What those refer to is found again too.
+  void LayOutChangedSVGs(BoxFragment &fragment, const BoxTree &tree, Span<Element *const> svgs) noexcept;
+
+  /// @brief Whether anything in @p root, the root of @p tree's document, but what's in the outermost @p svgs
+  /// is drawn with something in those: a gradient or filter, for example.
+  KRYS_NODISCARD bool IsUsedOutsideSVGs(const BoxFragment &root, const BoxTree &tree,
+                                        Span<Element *const> svgs) noexcept;
 
   /// @brief The stroke @p style gives SVG content, whose lengths and percentages @p lengths resolves.
   /// @see https://svgwg.org/svg2-draft/painting.html#StrokeProperties

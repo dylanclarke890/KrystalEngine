@@ -88,16 +88,11 @@ namespace krys::web
       return _viewportSize == viewportSize && _pageScale == pageScale;
     }
 
-    /// @brief Gives what's marked in @p document its new style, if none of it needs laying out.
-    /// @return Whether it could; if not, nothing is different, and it must be laid out again.
-    /// @param changedArea Given what's painted differently.
-    KRYS_NODISCARD bool Restyle(Document &document, ChangedArea &changedArea) noexcept;
-
-    /// @brief Lays out what's marked in @p document again where it is, if that's all in a block that only
-    /// moves what comes after it.
+    /// @brief Updates what's marked in @p document where it is: what's in `<svg>`s, blocks that only move
+    /// what comes after them, and then what only needs its new style.
     /// @return Whether it could; if not, they're to be laid out again, from the boxes there are.
     /// @param changedArea Given what's painted differently.
-    KRYS_NODISCARD bool UpdateInPlace(Document &document, ChangedArea &changedArea) noexcept;
+    KRYS_NODISCARD bool Update(Document &document, ChangedArea &changedArea) noexcept;
 
     /// @brief Gives @p changedArea what's painted differently in @p view for something else than what's in
     /// the document since this was last asked: scrolling, the carets, the selection or highlights.
@@ -140,6 +135,21 @@ namespace krys::web
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
+    /// @brief Makes and lays out what's in the outermost @p svgs again, and takes their marks off.
+    /// @return Whether it could.
+    KRYS_NODISCARD bool UpdateSVGs(Span<Element *const> svgs, const Document &document,
+                                   ChangedArea &changedArea) noexcept;
+
+    /// @brief Lays out @p marked again where it is, with the block that's in, which must only move what
+    /// comes after it, and takes that one's marks off.
+    /// @return Whether it could.
+    KRYS_NODISCARD bool UpdateInPlace(Node &marked, const Document &document,
+                                      ChangedArea &changedArea) noexcept;
+
+    /// @brief Gives what's still marked in @p document its new style, if none of it needs laying out.
+    /// @return Whether it could; if not, it's all as it was.
+    KRYS_NODISCARD bool Restyle(Document &document, ChangedArea &changedArea) noexcept;
+
     /// @brief How far each scroll container was scrolled when that was last asked for, by its element: its
     /// box may be replaced.
     KRYS_NODISCARD List<Pair<const Element *, painting::FragmentScrollState>> ShownScrolls() const noexcept;

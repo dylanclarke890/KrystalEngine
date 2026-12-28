@@ -90,9 +90,9 @@ namespace krys::web::layout
     auto onBothEdges = keepsGutter && root->Style().ScrollbarGutter().IsStableBothEdges();
     auto vertical = verticalMode != ViewportScrollbarMode::Off;
     // If it needed both last time, it starts with them: unlike with one or none, it comes out the same.
-    auto horizontal =
-      horizontalMode == ViewportScrollbarMode::On
-      || (horizontalMode == ViewportScrollbarMode::Auto && vertical && tree.HadBothScrollbars());
+    const auto startsWithBoth =
+      horizontalMode == ViewportScrollbarMode::Auto && vertical && takesRoom && tree.HadBothScrollbars();
+    auto horizontal = horizontalMode == ViewportScrollbarMode::On || startsWithBoth;
     // One layout for every pass: boxes keep the layout state they're laid out in, and scroll containers the
     // scrollbars they had, as the render tree's do.
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root());
@@ -132,7 +132,9 @@ namespace krys::web::layout
           newHorizontal = false;
         }
       }
-      auto changed = newHorizontal != horizontal || newVertical != vertical;
+      // It would have had another layout, which has room for the scrollbars that this found in it.
+      auto changed = newHorizontal != horizontal || newVertical != vertical
+                     || (startsWithBoth && !pass && layout->HasAutoScrollbars());
       horizontal = newHorizontal;
       vertical = newVertical;
       if (!changed || !takesRoom || pass == 3)

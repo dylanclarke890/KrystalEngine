@@ -259,6 +259,12 @@ namespace krys::web::layout
     }
   }
 
+  UniquePtr<KeptLayout> ElementBox::ReplaceKeptLayout(UniquePtr<KeptLayout> kept) const noexcept
+  {
+    _knowsHeightDependence = false;
+    return std::exchange(_keptLayout, krys::move(kept));
+  }
+
   void ElementBox::TakeFragments(uint64 fragmentsId) noexcept
   {
     if (_keptLayout && _keptLayout->LastBlock)
@@ -317,11 +323,11 @@ namespace krys::web::layout
     }
   }
 
-  void ElementBox::SetReplacedContent(UniquePtr<ElementBox> content) noexcept
+  UniquePtr<ElementBox> ElementBox::SetReplacedContent(UniquePtr<ElementBox> content) noexcept
   {
     krys_debug_assert(IsReplacedBox());
     content->_parent = ShareCheckedPtr(this);
-    _replacedData->Content = krys::move(content);
+    return std::exchange(_replacedData->Content, krys::move(content));
   }
 
   bool ElementBox::HasIntrinsicWidth() const noexcept

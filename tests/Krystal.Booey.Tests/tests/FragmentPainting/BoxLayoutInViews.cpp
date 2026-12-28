@@ -266,6 +266,18 @@ namespace krys::boo::tests
     set(u8"rect", u8"width", u8"12", "svg-size");
     (void)element(u8"label").TextContent(u8"SVG");
     check("svg-text");
+    // Several in a frame are each updated where they are.
+    const auto knownBefore = knownAreas;
+    (void)element(u8"rect").SetAttribute(u8"fill", u8"green");
+    (void)element(u8"text").TextContent(u8"Text again");
+    set(u8"box", u8"style", u8"width: 90px; height: 16px; background: blue", "several");
+    (void)element(u8"rect").SetAttribute(u8"width", u8"16");
+    (void)element(u8"text").TextContent(u8"Some text that takes more than one line of the page");
+    (void)element(u8"edit").TextContent(u8"longer, edited text that takes two lines too");
+    set(u8"box", u8"style", u8"width: 90px; height: 24px; background: teal", "several-heights");
+    CHECK(knownAreas == (looksAtAreas ? knownBefore + 2 : 0u));
+    (void)element(u8"edit").TextContent(u8"edited");
+    set(u8"text", u8"style", u8"color: red", "several-with-a-colour");
     set(u8"progress", u8"value", u8"7", "progress");
     set(u8"details", u8"open", u8"", "details");
     set(u8"list", u8"start", u8"5", "list-numbers");
@@ -275,6 +287,11 @@ namespace krys::boo::tests
     check("field");
     (void)Downcast<web::HTMLInputElement>(element(u8"range")).SetValue(u8"90");
     check("range");
+    // One that's a block places its thumb all the same.
+    set(u8"range", u8"style", u8"display: block; width: 90px", "block-range");
+    (void)Downcast<web::HTMLInputElement>(element(u8"range")).SetValue(u8"30");
+    check("block-range-moves");
+    set(u8"range", u8"style", u8"width: 60px", "range-again");
     const auto box = element(u8"check").GetBoundingClientRect();
     const PointI inside(static_cast<int32>(box->X()) + 4, static_cast<int32>(box->Y()) + 4);
     view.MousePressed(inside, pal::MouseButton::Left);
@@ -361,6 +378,72 @@ namespace krys::boo::tests
     check("device-scale");
     INFO(knownAreas << " changes had a known area");
     CHECK((!looksAtAreas || knownAreas >= 20u));
+  }
+
+  TEST_CASE("View: what changes in an SVG shows wherever it's used", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 4px; font: 14px/18px "Liberation Sans" } p { margin: 2px }</style><p id=text>text</p><svg id=defs width=60 height=30><defs><linearGradient id=paint><stop id=stop stop-color=gold></stop><stop offset=1 stop-color=teal></stop></linearGradient><clipPath id=clip clipPathUnits=objectBoundingBox><circle id=circle cx=.5 cy=.5 r=.5></circle></clipPath><pattern id=tiles width=8 height=8 patternUnits=userSpaceOnUse><rect id=tile width=4 height=4 fill=red></rect></pattern><rect id=shape width=20 height=10 fill="url(#paint)"></rect></defs><use id=use href="#shape" x=5 y=5></use></svg><svg width=60 height=30><rect width=50 height=25 fill="url(#paint)"></rect></svg><svg width=60 height=30><text x=2 y=20 font-size=20 fill="url(#tiles)">Text</text></svg><div id=clipped style="width: 60px; height: 40px; background: pink; clip-path: url(#clip)">in a clip</div><svg id=alone width=60 height=30><defs><radialGradient id=own><stop id=own-stop stop-color=pink></stop><stop offset=1 stop-color=navy></stop></radialGradient></defs><rect id=own-shape width=40 height=20 fill="url(#own)"></rect><foreignObject x=40 width=20 height=20><i id=foreign>f</i></foreignObject></svg><svg id=open width=20 height=20 style="overflow: visible"><circle id=out cx=10 cy=10 r=8></circle></svg>)html");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    auto last = fixture.Painted(view);
+    const auto set = [&](const char8_t *id, const char8_t *name, const char8_t *value, bool alsoText = false)
+    {
+      const auto step = std::string(reinterpret_cast<const char *>(id)) + " "
+                        + reinterpret_cast<const char *>(name) + " " + reinterpret_cast<const char *>(value);
+      INFO(step);
+      auto element = document.GetElementById(utf8_string(id));
+      REQUIRE(element);
+      (void)element->SetAttribute(name, value);
+      if (alsoText)
+      {
+        document.GetElementById(u8"text")->TextContent(utf8_string(value));
+      }
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->DropFragments();
+      view.UpdateRendering();
+      const auto fresh = fixture.Painted(view);
+      const auto comparison = CompareImages(kept, fresh, 2u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+      CHECK(CompareImages(fresh, last, 0u).PixelsOver > 0u);
+      last = fresh;
+    };
+    for (const auto alsoText : {false, true})
+    {
+      INFO(alsoText);
+      set(u8"stop", u8"stop-color", alsoText ? u8"orange" : u8"red", alsoText);
+      set(u8"circle", u8"r", alsoText ? u8".4" : u8".3", alsoText);
+      set(u8"tile", u8"fill", alsoText ? u8"purple" : u8"green", alsoText);
+      set(u8"use", u8"x", alsoText ? u8"20" : u8"12", alsoText);
+      set(u8"shape", u8"width", alsoText ? u8"30" : u8"25", alsoText);
+      set(u8"own-stop", u8"stop-color", alsoText ? u8"gold" : u8"white", alsoText);
+      set(u8"own-shape", u8"height", alsoText ? u8"28" : u8"12", alsoText);
+      set(u8"foreign", u8"style", alsoText ? u8"color: red" : u8"color: blue", alsoText);
+      set(u8"out", u8"r", alsoText ? u8"17" : u8"14", alsoText);
+      set(u8"clipped", u8"style",
+          alsoText ? u8"width: 50px; height: 40px; background: gold; clip-path: url(#clip)"
+                   : u8"width: 60px; height: 40px; background: red; clip-path: url(#clip)",
+          alsoText);
+      // References that start and stop leading somewhere.
+      set(u8"paint", u8"id", u8"other", alsoText);
+      set(u8"other", u8"id", u8"paint", alsoText);
+      set(u8"alone", u8"width", alsoText ? u8"45" : u8"30", alsoText);
+    }
+    document.GetElementById(u8"defs")->Remove();
+    view.UpdateRendering();
+    const auto kept = fixture.Painted(view);
+    document.View()->DropFragments();
+    view.UpdateRendering();
+    CHECK(CompareImages(kept, fixture.Painted(view), 0u).PixelsOver == 0u);
   }
 
   TEST_CASE("View: boxes with layers of their own paint as if they had none", "[UI][GPU]")

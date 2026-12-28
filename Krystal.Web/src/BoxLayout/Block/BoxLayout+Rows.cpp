@@ -28,6 +28,16 @@ namespace krys::web::layout
     return {BorderBoxIntrinsicWidths(item), sides(0_lu), sides(areaWidth)};
   }
 
+  bool BoxLayout::SharesBaseline(const ElementBox &container, const ElementBox &item) noexcept
+  {
+    if (!container.IsFlexBox())
+    {
+      return IsAlignedByBaseline(container, item);
+    }
+    const auto position = FlexItemAlignment(container.Style(), item.Style()).Position();
+    return position == css::used::SelfPosition::Baseline || position == css::used::SelfPosition::LastBaseline;
+  }
+
   bool BoxLayout::IsSizedAsFlexRow(const ElementBox &container, const ElementBox &item) noexcept
   {
     const auto &style = item.Style();
@@ -41,8 +51,7 @@ namespace krys::web::layout
       return style.LogicalHeight().IsAuto() && style.LogicalMinHeight().IsAuto()
              && style.LogicalMaxHeight().IsNone() && style.FlexBasis().IsAuto();
     }
-    const auto position = FlexItemAlignment(container.Style(), style).Position();
-    return position != css::used::SelfPosition::Baseline && position != css::used::SelfPosition::LastBaseline;
+    return !SharesBaseline(container, item);
   }
 
   LayoutUnit BoxLayout::FlexRowHeightFor(const ElementBox &container, const ElementBox &item,
@@ -114,8 +123,8 @@ namespace krys::web::layout
   Maybe<BoxLayout::RowLayout> BoxLayout::LayOutRowAlone(const ElementBox &item,
                                                         const KeptLayout::RowPlace &place,
                                                         BoxFragment &containerFragment,
-                                                        BoxFragment &itemFragment,
-                                                        LayoutSize viewportSize) noexcept
+                                                        BoxFragment &itemFragment, LayoutSize viewportSize,
+                                                        bool mayChangeHeight) noexcept
   {
     const auto &container = item.Parent();
     const auto contentWidth = containerFragment.ContentBoxRect.Width();
@@ -170,6 +179,10 @@ namespace krys::web::layout
       const auto margin = GridItemEdges(*box, area.Width()).Margin;
       result.Height =
         std::max(result.Height, laidOut.Fragment.BorderBoxRect.Height() + margin.Top + margin.Bottom);
+    }
+    if (!mayChangeHeight && result.Height != place.Area.Height())
+    {
+      return null;
     }
     for (const auto &[box, fragment, lastArea] : items)
     {

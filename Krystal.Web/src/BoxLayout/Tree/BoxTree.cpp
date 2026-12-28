@@ -1041,6 +1041,14 @@ namespace krys::web::layout
         }
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
+        box->SetReplacedContent(CreateSVGContent(svg, style));
+        return box;
+      }
+
+      /// @brief A box with those of what's in the outermost @p svg.
+      KRYS_NODISCARD UniquePtr<ElementBox> CreateSVGContent(SVGSvgElement &svg,
+                                                            const css::ComputedStyle &style) noexcept
+      {
         auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
         // Its line decorations are its own box's, which this one is in.
         contentStyle.SetVectorEffect(style.VectorEffect());
@@ -1048,8 +1056,7 @@ namespace krys::web::layout
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
           krys::move(contentStyle));
         AppendSVGContentBoxes(*content, svg);
-        box->SetReplacedContent(krys::move(content));
-        return box;
+        return content;
       }
 
       /// @brief The box @p element, which is in an outermost `<svg>`, generates for its layout, with those of
@@ -3566,6 +3573,41 @@ namespace krys::web::layout
       return null;
     }
     return replacement;
+  }
+
+  UniquePtr<ElementBox> BoxTree::ReplaceSVGContent(SVGSvgElement &svg) noexcept
+  {
+    const auto *box = DynamicDowncast<ElementBox>(BoxOf(svg));
+    const auto *style = svg.ExistingComputedStyle();
+    if (!box || !box->ReplacedContent() || !style || _hasFirstLetters || _hasFirstLines || _hasVerticalText)
+    {
+      return nullptr;
+    }
+    HashMap<const Box *, utf8_string> markerTexts;
+    HashMap<const Box *, MissingImageContent> missingImages;
+    HashMap<const Box *, const StyleImage *> generatedImages;
+    HashMap<const Box *, size_t> textOffsets;
+    HashMap<const Box *, utf8_string> lastCharacters;
+    auto builder =
+      BoxTreeBuilder {*_document, markerTexts, missingImages, generatedImages, textOffsets, lastCharacters};
+    auto content = builder.CreateSVGContent(svg, *style);
+    if (!builder.ForeignRoots.empty() || builder.HasFirstLetters || builder.HasFirstLines
+        || builder.HasVerticalText || !markerTexts.empty() || !missingImages.empty()
+        || !generatedImages.empty() || !textOffsets.empty())
+    {
+      return nullptr;
+    }
+    auto previousCharacter = utf8_string(u8" ");
+    for (auto *root : builder.SVGTextRoots)
+    {
+      AssignBoxTreeFirstLineStyles(*this, *root, nullptr, previousCharacter);
+      AdjustSVGTextBoxes(const_cast<ElementBox &>(Downcast<ElementBox>(*root->FirstChild())));
+    }
+    UnlistBoxes(*box->ReplacedContent());
+    auto &added = *content;
+    auto old = const_cast<ElementBox &>(*box).SetReplacedContent(krys::move(content));
+    ListBoxes(added);
+    return old;
   }
 
   UniquePtr<Box> BoxTree::Replace(const Box &box, Replacement &replacement) noexcept

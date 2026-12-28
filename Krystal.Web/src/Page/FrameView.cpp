@@ -1128,8 +1128,7 @@ namespace krys::web
     {
       _fragmentsNeedStyles = false;
       if (_fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor())
-          && (_fragments->Restyle(document, _changedArea)
-              || _fragments->UpdateInPlace(document, _changedArea)))
+          && _fragments->Update(document, _changedArea))
       {
         document.ClearLayoutMarks();
         return;

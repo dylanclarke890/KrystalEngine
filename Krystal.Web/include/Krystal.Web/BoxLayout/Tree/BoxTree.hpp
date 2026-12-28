@@ -12,6 +12,7 @@ namespace krys::web
   class Document;
   class Element;
   class Node;
+  class SVGSvgElement;
 }
 
 namespace krys::web::layout
@@ -19,6 +20,7 @@ namespace krys::web::layout
   struct BoxFragment;
 
   class Box;
+  class ElementBox;
   class InitialContainingBlock;
   struct KeptLayout;
 
@@ -140,6 +142,11 @@ namespace krys::web::layout
     {
       return _hadBothScrollbars;
     }
+
+    /// @brief Makes the boxes of what's in @p svg, an outermost `<svg>` whose own box is the same, again.
+    /// @return The ones it had, which are to outlast the fragments they were laid out in, or null if they're
+    /// still there: they can't be made by themselves.
+    KRYS_NODISCARD UniquePtr<ElementBox> ReplaceSVGContent(SVGSvgElement &svg) noexcept;
 
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
     void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;

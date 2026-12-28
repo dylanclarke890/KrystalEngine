@@ -58,16 +58,6 @@ namespace krys::web::layout
       return box.IsFlexItem() && css::computed::IsColumnDirection(box.Parent().Style().FlexDirection());
     }
 
-    /// @brief Whether @p box's height is its style's alone, so that nothing outside it changes what
-    /// percentages of heights in it are of. A column's items are flexed, and their heights may be
-    /// indefinite.
-    KRYS_NODISCARD bool HasSettledHeight(const ElementBox &box) noexcept
-    {
-      const auto &style = box.Style();
-      return style.LogicalHeight().TryFixed() && HasPlainHeight(style) && !box.IsTableCell()
-             && !box.IsInternalTableBox() && !IsColumnFlexItem(box);
-    }
-
     /// @brief @p laidOut's sizes and baselines, without copying what's in its fragment.
     KRYS_NODISCARD LaidOutBlockBox WithoutContent(const LaidOutBlockBox &laidOut) noexcept
     {
@@ -115,6 +105,13 @@ namespace krys::web::layout
       }
       return false;
     }
+  }
+
+  bool BoxLayout::HasSettledHeight(const ElementBox &box) noexcept
+  {
+    const auto &style = box.Style();
+    return style.LogicalHeight().TryFixed() && HasPlainHeight(style) && !box.IsTableCell()
+           && !box.IsInternalTableBox() && !IsColumnFlexItem(box);
   }
 
   HeightDependence BoxLayout::ContentHeightDependence(const ElementBox &box) const noexcept

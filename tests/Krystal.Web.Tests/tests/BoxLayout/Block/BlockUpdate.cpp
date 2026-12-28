@@ -175,10 +175,9 @@ namespace krys::web::layout::tests
     CHECK_FALSE(page.Style(u8"after", u8"padding-top: 900px"));
     CHECK(page.Style(u8"after", u8"padding-top: 800px"));
     CHECK_FALSE(page.Style(u8"after", u8""));
-    for (const auto *style :
-         {u8"height: 90px", u8"min-height: 90px", u8"max-height: 20px", u8"columns: 2", u8"overflow: auto",
-          u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block", u8"position: absolute",
-          u8"margin-trim: block", u8"display: table-cell"})
+    for (const auto *style : {u8"min-height: 90px", u8"max-height: 20px", u8"columns: 2", u8"overflow: auto",
+                              u8"aspect-ratio: 1", u8"float: left", u8"display: inline-block",
+                              u8"position: absolute", u8"margin-trim: block", u8"display: table-cell"})
     {
       (void)page.Style(u8"around", style);
       CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
@@ -351,6 +350,74 @@ namespace krys::web::layout::tests
         CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 7px"));
         (void)page.Style(u8"changed", u8"");
       }
+    }
+  }
+
+  TEST_CASE("BlockUpdate: what's in cards is updated without what's around them", "[Layout][BlockUpdate]")
+  {
+    for (const auto *row : {u8"display: flex; gap: 10px", u8"display: grid; grid-template-columns: 1fr 1fr"})
+    {
+      INFO(reinterpret_cast<const char *>(row));
+      const auto style = utf8_string(row);
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>.card { flex: 1; height: 100px; padding: 5px } p { margin: 4px 0 }</style>"
+        u8"<body><div style='width: 700px; height: 10px'></div><div style='position: absolute'>static</div>"
+        u8"<div id=row style='"
+        + style
+        + u8"'><div class=card id=card><p>one</p><p id=changed>two</p><p id=next>three</p></div>"
+          u8"<div class=card>four</div></div><p>after</p><div style='height: 400px'></div>"};
+      // As high as before, in a page with boxes placed by where they are in it.
+      CHECK(page.Style(u8"changed", u8"padding-left: 9px"));
+      CHECK(page.Style(u8"changed", u8"text-align: right"));
+      CHECK(page.Style(u8"next", u8"padding-left: 9px") == style.contains(u8"flex"));
+      CHECK(page.Style(u8"changed", u8"color: red"));
+      // Higher, which the card takes up unless something's placed by it.
+      CHECK_FALSE(page.Style(u8"changed", u8"padding-top: 30px"));
+      (void)page.Style(u8"changed", u8"");
+    }
+    UpdateFixture page {
+      u8"<!DOCTYPE html><style>.card { flex: 1; height: 100px; padding: 5px } p { margin: 4px 0 }</style>"
+      u8"<body><div id=row style='display: flex'><div class=card id=card><div id=within><p>one</p><p "
+      u8"id=changed>two</p></div><p>three</p></div><div class=card id=other>four</div></div><p>after</p>"
+      u8"<div style='height: 400px'></div>"};
+    CHECK(page.Style(u8"changed", u8"padding-top: 30px"));
+    CHECK(page.Style(u8"changed", u8"padding-top: 90px"));
+    CHECK(page.Style(u8"changed", u8""));
+    // Wider than its card can be, which the row is laid out by.
+    CHECK_FALSE(page.Style(u8"changed", u8"width: 390px"));
+    CHECK_FALSE(page.Style(u8"changed", u8""));
+    for (const auto *card : {u8"height: auto", u8"height: auto; min-height: 100px", u8"align-self: baseline",
+                             u8"align-content: center", u8"overflow: auto", u8"columns: 2", u8"height: 50%",
+                             u8"float: left", u8"flex: none", u8"display: flex; flex-direction: column",
+                             u8"box-sizing: border-box", u8"position: relative", u8"padding: 5%"})
+    {
+      INFO(reinterpret_cast<const char *>(card));
+      (void)page.Style(u8"card", card);
+      // Each is checked against a layout from scratch, however it's updated.
+      (void)page.Style(u8"changed", u8"padding-top: 30px");
+      (void)page.Style(u8"changed", u8"padding-left: 90px");
+      (void)page.Style(u8"within", u8"padding-bottom: 7px");
+      (void)page.Style(u8"changed", u8"font-size: 40px");
+      (void)page.Style(u8"changed", u8"");
+      (void)page.Style(u8"within", u8"");
+    }
+    (void)page.Style(u8"card", u8"");
+    for (const auto *row :
+         {u8"display: flex; align-items: baseline", u8"display: flex; flex-direction: column",
+          u8"display: flex; flex-direction: column; height: 150px", u8"display: inline-flex",
+          u8"display: flex; flex-wrap: wrap", u8"display: flex; height: 80px", u8"display: grid",
+          u8"display: grid; grid-template-columns: auto auto; justify-content: start", u8"display: block"})
+    {
+      INFO(reinterpret_cast<const char *>(row));
+      (void)page.Style(u8"row", row);
+      (void)page.Style(u8"changed", u8"padding-top: 30px");
+      (void)page.Style(u8"changed", u8"padding-left: 90px");
+      (void)page.Style(u8"changed", u8"display: inline-block");
+      (void)page.Style(u8"changed", u8"");
+      (void)page.Style(u8"other", u8"padding-left: 40px");
+      (void)page.Style(u8"changed", u8"padding-top: 10px");
+      (void)page.Style(u8"other", u8"");
+      (void)page.Style(u8"changed", u8"");
     }
   }
 

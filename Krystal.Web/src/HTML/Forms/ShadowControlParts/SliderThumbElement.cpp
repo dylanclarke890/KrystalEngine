@@ -322,6 +322,8 @@ namespace krys::web::html
     }
 
     // FIXME: This is no longer being set from renderer. Consider updating the method name.
+    // The events that sends may have the page laid out.
+    MarkForLayout(dom::LayoutMark::NeedsLayout);
     input->SetValueFromRenderer(valueString);
     if (auto *renderer = Renderer())
     {
@@ -333,7 +335,6 @@ namespace krys::web::html
       {
         input->Renderer()->Repaint();
       }
-      MarkForLayout(dom::LayoutMark::NeedsLayout);
       renderer->SetNeedsLayout();
     }
   }

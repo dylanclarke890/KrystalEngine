@@ -208,6 +208,10 @@ namespace krys::web::layout
     /// different.
     void ForgetKeptLayouts() noexcept;
 
+    /// @brief Gives the box alone @p kept, and has what's in it looked at again.
+    /// @return What it had.
+    UniquePtr<KeptLayout> ReplaceKeptLayout(UniquePtr<KeptLayout> kept) const noexcept;
+
     void SetBaselineForIntegration(LayoutUnit baseline) noexcept
     {
       _baselineForIntegration = baseline;
@@ -271,7 +275,8 @@ namespace krys::web::layout
       return _replacedData ? _replacedData->Content.get() : nullptr;
     }
 
-    void SetReplacedContent(UniquePtr<ElementBox> content) noexcept;
+    /// @return What it had before.
+    UniquePtr<ElementBox> SetReplacedContent(UniquePtr<ElementBox> content) noexcept;
 
     void SetListMarkerAttributes(EnumSet<ListMarkerAttribute> listMarkerAttributes) noexcept
     {

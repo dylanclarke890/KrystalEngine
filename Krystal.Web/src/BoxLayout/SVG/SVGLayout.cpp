@@ -140,11 +140,15 @@ namespace krys::web::layout
       const BoxTree &_tree;
       LayoutSize _viewportSize;
       List<Ref<SVGRootFragment>> _roots;
+      /// @brief The outermost `<svg>`s to lay out, the others being as they were, or null if it's all.
+      Maybe<Span<Element *const>> _changed;
 
     public:
       /// @param viewportSize The size of the document's initial containing block.
-      SVGLayout(const BoxTree &tree, LayoutSize viewportSize) noexcept
-          : _tree(tree), _viewportSize(viewportSize)
+      /// @param changed The outermost `<svg>`s to lay out, if the others already are.
+      SVGLayout(const BoxTree &tree, LayoutSize viewportSize,
+                Maybe<Span<Element *const>> changed = null) noexcept
+          : _tree(tree), _viewportSize(viewportSize), _changed(changed)
       {
       }
 
@@ -163,6 +167,14 @@ namespace krys::web::layout
         {
           if (const auto *element = _tree.GeneratingElement(box); element && Is<SVGElement>(*element))
           {
+            if (_changed && fragment.SVG && !std::ranges::contains(*_changed, element))
+            {
+              // What it refers to may be new.
+              auto kept = ShareRef(const_cast<SVGRootFragment &>(*fragment.SVG));
+              LayOutRootsIn(kept->Content);
+              _roots.push_back(krys::move(kept));
+              return;
+            }
             auto root =
               CreateRef<SVGRootFragment>(LayOutRoot(Downcast<ElementBox>(box), fragment.ContentBoxRect));
             _roots.push_back(root);
@@ -177,6 +189,19 @@ namespace krys::web::layout
       }
 
     private:
+      /// @brief Does the same with those in the `<foreignObject>`s in @p svg.
+      void LayOutRootsIn(SVGFragment &svg) noexcept
+      {
+        if (svg.ForeignContent)
+        {
+          LayOutRoots(*svg.ForeignContent);
+        }
+        for (auto &child : svg.Children)
+        {
+          LayOutRootsIn(child);
+        }
+      }
+
       KRYS_NODISCARD SVGFragment LayOutRoot(const ElementBox &box, const LayoutRect &contentBox) noexcept
       {
         auto &svg = Downcast<SVGSvgElement>(ElementOf(box));
@@ -964,10 +989,8 @@ namespace krys::web::layout
             references.MarkerEnd = Find<SVGMarker>(style.MarkerEnd().TryUrl(), treeScope);
           }
         }
-        if (references != SVGReferences {})
-        {
-          fragment.References = CreateUnique<SVGReferences>(krys::move(references));
-        }
+        fragment.References =
+          references != SVGReferences {} ? CreateUnique<SVGReferences>(krys::move(references)) : nullptr;
         if (fragment.Text)
         {
           for (auto &box : fragment.Text->Boxes)
@@ -1005,6 +1028,7 @@ namespace krys::web::layout
 
       void FindPatternContent(SVGPattern &pattern, const SVGPatternElement &element) const noexcept
       {
+        pattern.Content = nullptr;
         for (const auto &source : element.TemplateChain())
         {
           if (source->HasContent())
@@ -1043,6 +1067,7 @@ namespace krys::web::layout
             {
               continue;
             }
+            image->Element = nullptr;
             if (auto drawn = imageElement->ReferencedElement())
             {
               for (const auto &root : _roots)
@@ -1276,6 +1301,121 @@ namespace krys::web::layout
     auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size());
     layout.LayOutRoots(fragment);
     fragment.BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
+  }
+
+  void LayOutChangedSVGs(BoxFragment &fragment, const BoxTree &tree, Span<Element *const> svgs) noexcept
+  {
+    auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size(), svgs);
+    layout.LayOutRoots(fragment);
+    fragment.BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
+  }
+
+  namespace
+  {
+    /// @brief Gathers @p fragment, which holds none of what's in other `<svg>`s, and all that's in it.
+    void ListSVGFragments(const SVGFragment &fragment, HashSet<const SVGFragment *> &fragments) noexcept
+    {
+      fragments.insert(&fragment);
+      for (const auto &child : fragment.Children)
+      {
+        ListSVGFragments(child, fragments);
+      }
+    }
+
+    KRYS_NODISCARD bool RefersInto(const SVGEffects &effects,
+                                   const HashSet<const SVGFragment *> &targets) noexcept
+    {
+      const auto isTarget = [&](const SVGFragment *reference)
+      {
+        return reference && targets.contains(reference);
+      };
+      return isTarget(effects.ClipPath) || std::ranges::any_of(effects.Masks, isTarget)
+             || std::ranges::any_of(effects.Filters, isTarget);
+    }
+
+    KRYS_NODISCARD bool RefersInto(const SVGFragment &fragment,
+                                   const HashSet<const SVGFragment *> &targets) noexcept
+    {
+      const auto isTarget = [&](const SVGFragment *reference)
+      {
+        return reference && targets.contains(reference);
+      };
+      if (const auto *references = fragment.References.get())
+      {
+        if (RefersInto(references->Effects, targets) || isTarget(references->Fill)
+            || isTarget(references->Stroke) || isTarget(references->MarkerStart)
+            || isTarget(references->MarkerMid) || isTarget(references->MarkerEnd))
+        {
+          return true;
+        }
+      }
+      if (fragment.Text
+          && std::ranges::any_of(fragment.Text->Boxes, [&](const auto &box)
+                                 { return isTarget(box.FillServer) || isTarget(box.StrokeServer); }))
+      {
+        return true;
+      }
+      if (fragment.Resource)
+      {
+        const auto *pattern = std::get_if<SVGPattern>(&fragment.Resource->Value);
+        const auto *filter = std::get_if<SVGFilter>(&fragment.Resource->Value);
+        if ((pattern && isTarget(pattern->Content))
+            || (filter && std::ranges::any_of(filter->Images, isTarget, &SVGFilterImage::Element)))
+        {
+          return true;
+        }
+      }
+      return std::ranges::any_of(fragment.Children,
+                                 [&](const SVGFragment &child) { return RefersInto(child, targets); });
+    }
+
+    /// @brief Gathers the outermost `<svg>`s' content in @p fragment, those in `<foreignObject>`s too.
+    void ListSVGRoots(const BoxFragment &fragment, List<const SVGFragment *> &roots) noexcept
+    {
+      if (fragment.SVG)
+      {
+        roots.push_back(&fragment.SVG->Content);
+        const auto listForeign = [&](this auto &&self, const SVGFragment &svg) -> void
+        {
+          if (svg.ForeignContent)
+          {
+            ListSVGRoots(*svg.ForeignContent, roots);
+          }
+          for (const auto &child : svg.Children)
+          {
+            self(child);
+          }
+        };
+        listForeign(fragment.SVG->Content);
+      }
+      for (const auto &child : fragment.Children)
+      {
+        ListSVGRoots(child, roots);
+      }
+    }
+  }
+
+  bool IsUsedOutsideSVGs(const BoxFragment &root, const BoxTree &tree, Span<Element *const> svgs) noexcept
+  {
+    List<const SVGFragment *> roots;
+    ListSVGRoots(root, roots);
+    const auto isOneOf = [&](const SVGFragment *content)
+    {
+      return std::ranges::contains(svgs, tree.GeneratingElement(*content->GeneratingBox));
+    };
+    HashSet<const SVGFragment *> fragments;
+    for (const auto *content : roots)
+    {
+      if (isOneOf(content))
+      {
+        ListSVGFragments(*content, fragments);
+      }
+    }
+    return (root.BoxEffects
+            && std::ranges::any_of(root.BoxEffects->ByBox, [&](const auto &effects)
+                                   { return RefersInto(effects.second, fragments); }))
+           || std::ranges::any_of(roots, [&](const SVGFragment *content)
+                                  { return !isOneOf(content) && RefersInto(*content, fragments); });
   }
 
   SVGPlacedImage PlaceSVGImage(Ref<Image> image, SizeF ratio, const RectF &area,

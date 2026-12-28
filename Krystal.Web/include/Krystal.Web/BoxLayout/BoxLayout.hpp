@@ -281,6 +281,15 @@ namespace krys::web::layout
     KRYS_NODISCARD ItemAsks AskedOfColumns(const ElementBox &item, LayoutUnit areaWidth,
                                            LayoutSize viewportSize) noexcept;
 
+    /// @brief Whether @p box's height is its style's alone, so that nothing outside it changes what
+    /// percentages of heights in it are of. A column's items are flexed, and their heights may be
+    /// indefinite.
+    KRYS_NODISCARD static bool HasSettledHeight(const ElementBox &box) noexcept;
+
+    /// @brief Whether @p item is aligned by its baseline with others in @p container, a grid or flex
+    /// container.
+    KRYS_NODISCARD static bool SharesBaseline(const ElementBox &container, const ElementBox &item) noexcept;
+
     /// @brief A row of a grid or flex container laid out again.
     struct RowLayout
     {
@@ -308,10 +317,11 @@ namespace krys::web::layout
 
     /// @brief Lays out the row that @p item is in again, by itself, now that it's in place of the one whose
     /// fragment is @p itemFragment, in @p containerFragment: it's where that was, at @p place, and must ask
-    /// the same of its columns. If the row can't be laid out so, nothing is taken from the fragments.
+    /// the same of its columns. If the row can't be laid out so, or has another height and @p mayChangeHeight
+    /// is false, nothing is taken from the fragments.
     KRYS_NODISCARD Maybe<RowLayout> LayOutRowAlone(const ElementBox &item, const KeptLayout::RowPlace &place,
                                                    BoxFragment &containerFragment, BoxFragment &itemFragment,
-                                                   LayoutSize viewportSize) noexcept;
+                                                   LayoutSize viewportSize, bool mayChangeHeight) noexcept;
 
     /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
     /// if its table's columns are as wide with it, and it was one that's kept (`KeptLayout::TableRow`).
@@ -333,6 +343,15 @@ namespace krys::web::layout
     /// @brief The auto scrollbars @p box was last laid out with.
     KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept;
 
+  public:
+    /// @brief Whether it has found any scroll container's auto scrollbars to show, which another layout goes
+    /// by: what they're in is laid out with room for them.
+    KRYS_NODISCARD bool HasAutoScrollbars() const noexcept
+    {
+      return !_autoScrollbars.empty();
+    }
+
+  private:
     /// @brief The room @p box's scrollbars take on each side, as the render tree makes it: a vertical
     /// scrollbar's at the end of its lines (on the left unless its lines run left to right), and a
     /// horizontal one's at the bottom; with `scrollbar-gutter: stable`, a vertical scrollbar's whether or
