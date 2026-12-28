@@ -355,7 +355,7 @@ namespace krys::web::layout
       setPlaced(laidOut, isStretched);
       return laidOut;
     };
-    if (isFor(kept.LaidOutItem)
+    if (isFor(kept.LaidOutItem) && (measures || kept.LaidOutItem->LaidOut.HasContent)
         && (!insetContentHeight || *insetContentHeight == kept.LaidOutItem->LaidOut.ContentHeight))
     {
       return take(kept.LaidOutItem->LaidOut, false);
@@ -386,8 +386,12 @@ namespace krys::web::layout
     }
     else if (laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
+      // The next layout is likely to take the cell's row as it is, so its text isn't worth a copy; but boxes
+      // in it are, as laying them out again for each layout of a table around it would add up.
+      const auto keepsSizes = measures && box.IsTableCell() && laidOut.Fragment.Children.empty();
       kept.LaidOutItem = CreateUnique<KeptLayout::Item>(
-        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders, laidOut});
+        KeptLayout::Item {containingBlockWidth, insetContentWidth, containerDisplay, borders,
+                          keepsSizes ? WithoutContent(laidOut) : laidOut});
       setPlaced(laidOut, false);
     }
     else

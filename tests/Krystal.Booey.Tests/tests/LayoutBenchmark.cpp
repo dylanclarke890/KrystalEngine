@@ -347,35 +347,61 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("Benchmark: a table's box layout costs", "[UI][.layout-table]")
+  {
+    ForEachBenchmarkPage(
+      [](const std::string &name, const utf8_string &body)
+      {
+        if (name.starts_with("table, 1000"))
+        {
+          ReportLayoutCosts(name, body);
+        }
+      });
+  }
+
   TEST_CASE("Benchmark: box layout costs", "[UI][.layout-benchmark]")
   {
     ForEachBenchmarkPage([](const std::string &name, const utf8_string &body)
                          { ReportLayoutCosts(name, body); });
   }
 
+  namespace
+  {
+    /// @brief Lays out the page whose name starts with @p page for the first time over and over.
+    void LayOutFirst(std::string_view page)
+    {
+      ForEachBenchmarkPage(
+        [&](const std::string &name, const utf8_string &body)
+        {
+          if (!name.starts_with(page))
+          {
+            return;
+          }
+          View view({1'280, 800});
+          view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
+          WaitForCommit(view);
+          WaitForLoad(view);
+          auto &document = view.Document();
+          document.GetSettings().UsesBoxLayout = false;
+          (void)document.UpdateLayout();
+          for (auto pass = 0; pass < 60; ++pass)
+          {
+            auto tree = web::layout::BoxTree::Build(document);
+            auto root = web::layout::LayoutBoxTree(tree, web::LayoutSize(1'280, 800));
+            web::painting::RecordPaintedBounds(root);
+          }
+        });
+    }
+  }
+
   TEST_CASE("Benchmark: a page's first box layout, over and over to profile", "[UI][.layout-first]")
   {
-    ForEachBenchmarkPage(
-      [](const std::string &name, const utf8_string &body)
-      {
-        if (!name.starts_with("article, 1000"))
-        {
-          return;
-        }
-        View view({1'280, 800});
-        view.LoadHTML(u8"<!DOCTYPE html><style>body { font: 16px/1.4 'Liberation Sans' }</style>" + body);
-        WaitForCommit(view);
-        WaitForLoad(view);
-        auto &document = view.Document();
-        document.GetSettings().UsesBoxLayout = false;
-        (void)document.UpdateLayout();
-        for (auto pass = 0; pass < 60; ++pass)
-        {
-          auto tree = web::layout::BoxTree::Build(document);
-          auto root = web::layout::LayoutBoxTree(tree, web::LayoutSize(1'280, 800));
-          web::painting::RecordPaintedBounds(root);
-        }
-      });
+    LayOutFirst("article, 1000");
+  }
+
+  TEST_CASE("Benchmark: a table's first box layout, over and over to profile", "[UI][.layout-first-table]")
+  {
+    LayOutFirst("table, 1000");
   }
 
   namespace

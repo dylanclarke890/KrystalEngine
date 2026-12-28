@@ -893,7 +893,8 @@ namespace krys::web::layout
     }
 
     // What can be edited is at least a line high, for its caret.
-    if (!skipsContent && HasLineIfEmpty(box))
+    if (!skipsContent && (flow.IsAtTop || box.IsFlexBox() || box.IsGridFormattingContext())
+        && HasLineIfEmpty(box))
     {
       auto lineHeight = LayoutUnit::FromFloatCeil(box.FirstLineStyle().ComputedLineHeight());
       if (box.IsFlexBox() || box.IsGridFormattingContext())

@@ -533,7 +533,7 @@ namespace krys::web
       }
       for (auto *item : {kept->LaidOutItem.get(), kept->StretchedItem.get()})
       {
-        if (!item)
+        if (!item || !item->LaidOut.HasContent)
         {
           continue;
         }

@@ -197,7 +197,8 @@ namespace krys::web::layout
     auto &known = element->EnsureKeptLayout().Edges;
     for (const auto &item : known)
     {
-      if (item.ContainingBlockWidth == containingBlockWidth && item.FlowWritingMode == flowWritingMode)
+      if (item.ContainingBlockWidth.value_or(containingBlockWidth) == containingBlockWidth
+          && item.FlowWritingMode == flowWritingMode)
       {
         return item.Edges;
       }
@@ -206,8 +207,16 @@ namespace krys::web::layout
     {
       known.erase(known.begin());
     }
+    const auto &style = box.Style();
+    const auto dependOnWidth = [](const auto &...edges)
+    {
+      return (edges.IsPercentOrCalculated() || ...);
+    };
+    const auto dependsOnWidth =
+      dependOnWidth(style.MarginTop(), style.MarginRight(), style.MarginBottom(), style.MarginLeft(),
+                    style.PaddingTop(), style.PaddingRight(), style.PaddingBottom(), style.PaddingLeft());
     return known
-      .emplace_back(containingBlockWidth, flowWritingMode,
+      .emplace_back(dependsOnWidth ? Maybe<LayoutUnit>(containingBlockWidth) : null, flowWritingMode,
                     ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode))
       .Edges;
   }

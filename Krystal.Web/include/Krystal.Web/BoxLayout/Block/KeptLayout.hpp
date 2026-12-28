@@ -69,7 +69,8 @@ namespace krys::web::layout
       bool IsStretchedItem {false};
     };
 
-    /// @brief How the item last came out with its height left to its content.
+    /// @brief How the item last came out with its height left to its content. A cell that was only measured
+    /// may not have what's in it.
     UniquePtr<Item> LaidOutItem;
 
     /// @brief How it last came out with a height it was given other than that, as when it's stretched, and
@@ -106,10 +107,11 @@ namespace krys::web::layout
 
     Maybe<RowPlace> PlaceInRow;
 
-    /// @brief The item's edges in a containing block so wide, in a flow with that writing mode.
+    /// @brief The item's edges in a containing block so wide, or however wide it is if none depend on that,
+    /// in a flow with that writing mode.
     struct ItemEdges
     {
-      LayoutUnit ContainingBlockWidth;
+      Maybe<LayoutUnit> ContainingBlockWidth;
       WritingMode FlowWritingMode;
       BlockLayoutBoxEdges Edges;
     };
