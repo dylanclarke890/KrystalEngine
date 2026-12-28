@@ -25,6 +25,22 @@ namespace krys::web::dom
 {
   namespace
   {
+    /// @brief Runs assign slottables for a tree with the root of @p node, which has been put in it.
+    /// @note Only slots in shadow trees are assigned anything, and only another slot in one changes which of
+    /// them are, so there's nothing to do for most nodes: going through all of the tree for each would take
+    /// time that grows with the square of the page's size.
+    void AssignSlottablesAfterInsertion(Node &node) noexcept
+    {
+      auto &root = TreeQueries::Root(node);
+      if (Is<ShadowRoot>(root) && HasNodeOfType<HTMLSlotElement>(ConstInclusiveDescendantRange(node)))
+      {
+        SlotAlgorithms::AssignSlottablesForTree(root);
+      }
+    }
+  }
+
+  namespace
+  {
     KRYS_NODISCARD bool HasElementChild(ContainerNode &node) noexcept
     {
       return HasNodeOfType<Element>(ChildNodeRange(node));
@@ -416,7 +432,7 @@ namespace krys::web::dom
       }
 
       // 7f. Run assign slottables for a tree with node's root.
-      SlotAlgorithms::AssignSlottablesForTree(Downcast<ContainerNode>(TreeQueries::Root(*target)));
+      AssignSlottablesAfterInsertion(*target);
 
       ExtensibilityHooks::SubtreeInserted(*target, parent);
 
@@ -732,7 +748,7 @@ namespace krys::web::dom
       }
 
       // 24. Run assign slottables for a tree with node's root.
-      SlotAlgorithms::AssignSlottablesForTree(TreeQueries::Root(node));
+      AssignSlottablesAfterInsertion(node);
 
       ExtensibilityHooks::SubtreeMoved(node, oldParent, newParent);
 
