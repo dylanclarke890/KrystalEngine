@@ -35,47 +35,79 @@ layout(location = 5) in vec4 a_Colour;      // sRGB, straight alpha
 layout(location = 6) in uint a_Flags;
 layout(location = 7) in vec4 a_HoleRect;    // x, y, width, height in local coordinates
 layout(location = 8) in vec4 a_HoleRadii;   // top-left, top-right, bottom-right, bottom-left
+layout(location = 9) in vec3 a_Perspective; // a point's depth: x, y and 1 times these
 
 layout(location = 0) out vec2 v_Position; // relative to the rect's centre, in local coordinates
 layout(location = 1) flat out vec2 v_HalfSize;
 layout(location = 2) flat out vec4 v_Radii;
-layout(location = 3) flat out mat2 v_InverseTranspose; // takes locations 3 and 4
+// The transform's inverse, transposed; in perspective, the transform itself. Takes locations 3 and 4.
+layout(location = 3) flat out mat2 v_InverseTranspose;
 layout(location = 5) flat out vec4 v_Colour;           // sRGB, premultiplied
 layout(location = 6) out vec2 v_UV;
 layout(location = 7) flat out vec4 v_UVRect;
 layout(location = 8) flat out uint v_Flags;
 layout(location = 9) flat out vec4 v_Hole; // the hole's centre relative to the rect's, and its half size
 layout(location = 10) flat out vec4 v_HoleRadii;
-layout(location = 11) out vec2 v_Pixel; // in target pixels
+layout(location = 11) out vec3 v_Pixel; // in target pixels, times the depth, and the depth
+layout(location = 12) flat out vec2 v_Perspective;
+
+const uint InPerspective = 131072u;
+
+// How far one target pixel reaches along each local axis, by the inverse of the local-to-target scale.
+vec2 PixelInLocal(mat2 inverseLinear)
+{
+  return vec2(length(vec2(inverseLinear[0][0], inverseLinear[1][0])),
+              length(vec2(inverseLinear[0][1], inverseLinear[1][1])));
+}
 
 void main()
 {
   mat2 linear = mat2(a_Linear.xy, a_Linear.zw);
-  mat2 inverseLinear = inverse(linear);
-  // How far one target pixel reaches along each local axis.
-  vec2 pixelInLocal = vec2(length(vec2(inverseLinear[0][0], inverseLinear[1][0])),
-                           length(vec2(inverseLinear[0][1], inverseLinear[1][1])));
-
-  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  bool inPerspective = (a_Flags & InPerspective) != 0u;
+  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
   vec2 halfSize = a_Rect.zw * 0.5;
+  vec2 pixelInLocal = vec2(0.0);
+  if (!inPerspective)
+  {
+    mat2 inverseLinear = inverse(linear);
+    pixelInLocal = PixelInLocal(inverseLinear);
+    v_InverseTranspose = transpose(inverseLinear);
+  }
+  else
+  {
+    // The scale is each corner's own. A corner that's behind the viewer is cut off, and one that isn't stays
+    // in front.
+    vec2 at = a_Rect.xy + halfSize + corner * halfSize;
+    float depth = dot(a_Perspective, vec3(at, 1.0));
+    if (depth > 0.0)
+    {
+      vec2 seen = (linear * at + a_Translation) / depth;
+      pixelInLocal = PixelInLocal(inverse((linear - outerProduct(seen, a_Perspective.xy)) / depth));
+      float change = dot(abs(a_Perspective.xy), pixelInLocal);
+      pixelInLocal *= min(1.0, 0.5 * depth / max(change, 1e-6));
+    }
+    v_InverseTranspose = linear;
+  }
+
   // A shadow's quad reaches three standard deviations further, where its blur fades out.
   vec2 blurReach = (a_Flags & 64u) != 0u ? 3.0 * a_UV.xy : vec2(0.0);
-  vec2 position = (corner * 2.0 - 1.0) * (halfSize + pixelInLocal + blurReach);
+  vec2 position = corner * (halfSize + pixelInLocal + blurReach);
   vec2 local = a_Rect.xy + halfSize + position;
   vec2 pixel = linear * local + a_Translation;
-  vec2 ndc = (pixel - u_Origin) / u_ViewportSize * 2.0 - 1.0;
-  gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+  float depth = inPerspective ? dot(a_Perspective, vec3(local, 1.0)) : 1.0;
+  vec2 ndc = (pixel - u_Origin * depth) / u_ViewportSize * 2.0 - depth;
+  gl_Position = vec4(ndc.x, -ndc.y, 0.0, depth);
 
   v_Position = position;
   v_HalfSize = halfSize;
   v_Radii = a_Radii;
-  v_InverseTranspose = transpose(inverseLinear);
   v_UV = mix(a_UV.xy, a_UV.zw, (local - a_Rect.xy) / a_Rect.zw);
   v_UVRect = a_UV;
   v_Flags = a_Flags;
   v_Hole = vec4(a_HoleRect.xy + a_HoleRect.zw * 0.5 - (a_Rect.xy + halfSize), a_HoleRect.zw * 0.5);
   v_HoleRadii = a_HoleRadii;
-  v_Pixel = pixel;
+  v_Pixel = vec3(pixel, depth);
+  v_Perspective = a_Perspective.xy;
   v_Colour = vec4(a_Colour.rgb * a_Colour.a, a_Colour.a);
 }
 )";
@@ -100,7 +132,8 @@ layout(location = 7) flat in vec4 v_UVRect;
 layout(location = 8) flat in uint v_Flags;
 layout(location = 9) flat in vec4 v_Hole;
 layout(location = 10) flat in vec4 v_HoleRadii;
-layout(location = 11) in vec2 v_Pixel;
+layout(location = 11) in vec3 v_Pixel;
+layout(location = 12) flat in vec2 v_Perspective;
 
 struct Clip
 {
@@ -108,6 +141,7 @@ struct Clip
   vec4 Radii;              // top-left, top-right, bottom-right, bottom-left
   vec4 InverseLinear;      // the inverse transform's a, b, c, d: from target pixels to the clip
   vec4 InverseTranslation; // the inverse transform's e, f; then 1 for a clip-out
+  vec4 InversePerspective; // the depth it has a target pixel at: x, y and 1 times these
 };
 
 layout(binding = 1, std140) uniform Clips
@@ -170,6 +204,7 @@ const uint PatternPaint = 8192u;
 const uint ColourMatrixFilter = 16384u;
 const uint PremultipliedMatrix = 32768u;
 const uint LinearMatrix = 65536u;
+const uint InPerspective = 131072u;
 const uint BlendModeShift = 8u;
 
 const uint LinearShape = 1u;
@@ -194,6 +229,22 @@ const uint BlendHue = 13u;
 const uint BlendSaturation = 14u;
 const uint BlendColor = 15u;
 const uint BlendLuminosity = 16u;
+
+// Where the fragment is, in target pixels.
+vec2 TargetPixel()
+{
+  return (v_Flags & InPerspective) != 0u ? v_Pixel.xy / v_Pixel.z : v_Pixel.xy;
+}
+
+// The inverse of the scale from local units to target pixels where the fragment is, transposed.
+mat2 InverseTranspose()
+{
+  if ((v_Flags & InPerspective) == 0u)
+  {
+    return v_InverseTranspose;
+  }
+  return transpose(inverse((v_InverseTranspose - outerProduct(TargetPixel(), v_Perspective)) / v_Pixel.z));
+}
 
 vec3 LinearToSrgb(vec3 c)
 {
@@ -243,16 +294,24 @@ float ClipCoverage()
   {
     Clip clip = u_Clips[i];
     mat2 inverseLinear = mat2(clip.InverseLinear.xy, clip.InverseLinear.zw);
-    vec2 local = inverseLinear * v_Pixel + clip.InverseTranslation.xy;
-    vec2 halfSize = clip.Rect.zw * 0.5;
-    float inside = Coverage(local - (clip.Rect.xy + halfSize), halfSize, clip.Radii, transpose(inverseLinear));
+    vec2 pixel = TargetPixel();
+    float depth = dot(clip.InversePerspective.xyz, vec3(pixel, 1.0));
+    float inside = 0.0;
+    // What isn't above 0 is past the clip's horizon: only what's behind the viewer is seen there.
+    if (depth > 0.0)
+    {
+      vec2 local = (inverseLinear * pixel + clip.InverseTranslation.xy) / depth;
+      mat2 scale = (inverseLinear - outerProduct(local, clip.InversePerspective.xy)) / depth;
+      vec2 halfSize = clip.Rect.zw * 0.5;
+      inside = Coverage(local - (clip.Rect.xy + halfSize), halfSize, clip.Radii, transpose(scale));
+    }
     coverage *= clip.InverseTranslation.z != 0.0 ? 1.0 - inside : inside;
   }
 
   if (u_ClipMaskMode != 0u)
   {
     // Outside its bounds, the mask covers nothing.
-    ivec2 texel = ivec2(floor(v_Pixel)) - u_ClipMaskBounds.xy;
+    ivec2 texel = ivec2(floor(TargetPixel())) - u_ClipMaskBounds.xy;
     bool inside = all(greaterThanEqual(texel, ivec2(0))) && all(lessThan(texel, u_ClipMaskBounds.zw));
     float mask = inside ? texelFetch(u_ClipMask, texel + u_ClipMaskOrigin.xy, 0).r : 0.0;
     coverage *= u_ClipMaskMode == 1u ? mask : 1.0 - mask;
@@ -304,7 +363,7 @@ float GradientOffset(uint i)
 vec4 PatternColour()
 {
   mat2 inverseLinear = mat2(u_PatternInverseLinear.xy, u_PatternInverseLinear.zw);
-  vec2 p = inverseLinear * v_Pixel + u_PatternInverseTranslation.xy;
+  vec2 p = inverseLinear * TargetPixel() + u_PatternInverseTranslation.xy;
   vec2 tile = u_PatternTileAndSpacing.xy;
   vec2 spacing = u_PatternTileAndSpacing.zw;
   vec2 cellSize = tile + spacing;
@@ -340,7 +399,7 @@ vec4 PatternColour()
 vec4 GradientColour()
 {
   mat2 inverseLinear = mat2(u_GradientInverseLinear.xy, u_GradientInverseLinear.zw);
-  vec2 p = inverseLinear * v_Pixel + u_GradientInverseTranslation.xy;
+  vec2 p = inverseLinear * TargetPixel() + u_GradientInverseTranslation.xy;
 
   // A linear gradient's stops are found 1/256 of a pixel further on, more than t's rounding: pixels exactly on a hard
   // stop, as along a 45 degree gradient's, then all take its later colour.
@@ -496,7 +555,7 @@ float BlurredBox(vec2 p, vec2 halfSize, vec4 radii, vec2 sigma)
 // reversed.
 float Bayer()
 {
-  uvec2 p = uvec2(ivec2(floor(v_Pixel))) & 7u;
+  uvec2 p = uvec2(ivec2(floor(TargetPixel()))) & 7u;
   uint v = p.x ^ p.y;
   uint bits = ((v & 1u) << 5u) | ((p.x & 1u) << 4u) | ((v & 2u) << 2u) | ((p.x & 2u) << 1u)
               | ((v & 4u) >> 1u) | ((p.x & 4u) >> 2u);
@@ -613,10 +672,11 @@ void main()
   }
   else
   {
-    coverage = Coverage(v_Position, v_HalfSize, v_Radii, v_InverseTranspose);
+    mat2 inverseTranspose = InverseTranspose();
+    coverage = Coverage(v_Position, v_HalfSize, v_Radii, inverseTranspose);
     if ((v_Flags & Hole) != 0u)
     {
-      coverage *= 1.0 - Coverage(v_Position - v_Hole.xy, v_Hole.zw, v_HoleRadii, v_InverseTranspose);
+      coverage *= 1.0 - Coverage(v_Position - v_Hole.xy, v_Hole.zw, v_HoleRadii, inverseTranspose);
     }
   }
   coverage *= ClipCoverage();
@@ -668,7 +728,7 @@ void main()
   uint blend = (v_Flags >> BlendModeShift) & 31u;
   if (blend >= BlendMultiply && blend <= BlendLuminosity && source.a > 0.0)
   {
-    vec4 backdrop = texelFetch(u_Backdrop, ivec2(floor(v_Pixel - u_Origin)), 0);
+    vec4 backdrop = texelFetch(u_Backdrop, ivec2(floor(TargetPixel() - u_Origin)), 0);
     vec3 b = backdrop.a > 0.0 ? clamp(backdrop.rgb / backdrop.a, 0.0, 1.0) : vec3(0.0);
     vec3 s = clamp(colour.rgb / colour.a, 0.0, 1.0);
     vec3 mixed = mix(s, clamp(Blend(blend, b, s), 0.0, 1.0), backdrop.a);
@@ -1230,7 +1290,9 @@ void main()
 
   void Renderer2D::ConcatTransform(const AffineTransform &transform) noexcept
   {
-    _state.Transform = _state.Transform * transform;
+    const auto plane = CurrentPlane() * transform;
+    _state.Transform = plane.Affine;
+    _state.Perspective = plane.Perspective;
   }
 
   void Renderer2D::Translate(float x, float y) noexcept
@@ -1251,6 +1313,19 @@ void main()
   void Renderer2D::SetTransform(const AffineTransform &transform) noexcept
   {
     _state.Transform = transform;
+    _state.Perspective = PlaneTransform {}.Perspective;
+  }
+
+  void Renderer2D::SetTransform(const TransformationMatrix &transform) noexcept
+  {
+    const auto plane = PlaneTransform::Of(transform);
+    _state.Transform = plane.Affine;
+    _state.Perspective = plane.Perspective;
+  }
+
+  PlaneTransform Renderer2D::CurrentPlane() const noexcept
+  {
+    return {.Affine = _state.Transform, .Perspective = _state.Perspective};
   }
 
   const AffineTransform &Renderer2D::GetTransform() const noexcept
@@ -1262,7 +1337,7 @@ void main()
   {
     // On whole pixels and axis-aligned, the scissor alone is the clip.
     const auto &transform = _state.Transform;
-    if (transform.PreservesAxisAlignment())
+    if (transform.PreservesAxisAlignment() && !CurrentPlane().HasPerspective())
     {
       const auto a = MapPoint(transform, {rect.X(), rect.Y()});
       const auto b = MapPoint(transform, {rect.X() + rect.Width(), rect.Y() + rect.Height()});
@@ -1413,7 +1488,8 @@ void main()
   void Renderer2D::AddClip(CircularRoundedRect shape, bool out) noexcept
   {
     // Clipping to nothing leaves nothing; clipping nothing out changes nothing.
-    const auto inverse = _state.Transform.Inverse();
+    const auto plane = CurrentPlane();
+    const auto inverse = plane.Inverse();
     if (!inverse || shape.Rect.Width() <= 0.f || shape.Rect.Height() <= 0.f)
     {
       if (!out)
@@ -1427,28 +1503,11 @@ void main()
     if (!out)
     {
       // The scissor covers every pixel the shape's antialiased edge reaches.
-      const auto &transform = _state.Transform;
-      const auto &rect = shape.Rect;
-      const Array<Vec2f, 4> corners {
-        MapPoint(transform, {rect.X(), rect.Y()}), MapPoint(transform, {rect.X() + rect.Width(), rect.Y()}),
-        MapPoint(transform, {rect.X(), rect.Y() + rect.Height()}),
-        MapPoint(transform, {rect.X() + rect.Width(), rect.Y() + rect.Height()})};
-      float left = corners[0].x;
-      float top = corners[0].y;
-      float right = corners[0].x;
-      float bottom = corners[0].y;
-      for (const auto &corner : corners)
-      {
-        left = std::min(left, corner.x);
-        top = std::min(top, corner.y);
-        right = std::max(right, corner.x);
-        bottom = std::max(bottom, corner.y);
-      }
-      const auto x0 = static_cast<int32>(std::floor(left));
-      const auto y0 = static_cast<int32>(std::floor(top));
-      const auto x1 = static_cast<int32>(std::ceil(right));
-      const auto y1 = static_cast<int32>(std::ceil(bottom));
-      _state.Clip = Intersection(_state.Clip, {x0, y0, std::max(x1 - x0, 0), std::max(y1 - y0, 0)});
+      const auto seen = plane.SeenBounds(shape.Rect);
+      _state.Clip =
+        seen ? Intersection(_state.Clip, ToPixelRect(std::floor(seen->X()), std::floor(seen->Y()),
+                                                     std::ceil(seen->MaxX()), std::ceil(seen->MaxY())))
+             : RectI {};
     }
 
     ClipChain chain = _state.Chain != NoChain ? _chains[_state.Chain] : ClipChain {};
@@ -1516,6 +1575,7 @@ void main()
       cast.Flags = shadow->IsBlurred() ? Shadow : 0u;
       AddInstance(cast, shadow->Transform, {}, {});
     }
+    instance.Perspective = CurrentPlane().PerspectiveF();
     AddInstance(instance, transform, {}, {}, paint.Gradient, paint.Pattern);
   }
 
@@ -1692,7 +1752,8 @@ void main()
                  .HoleRect = {},
                  .HoleRadii = {},
                  .Colour = {255u, 255u, 255u, alpha},
-                 .Flags = flags},
+                 .Flags = flags,
+                 .Perspective = CurrentPlane().PerspectiveF()},
                 _state.Transform, texture,
                 options.Interpolation == InterpolationQuality::DoNotInterpolate ? _nearestSampler
                                                                                 : _linearSampler);
@@ -1941,9 +2002,16 @@ void main()
                                SamplerHandle sampler, uint32 gradient, uint32 pattern) noexcept
   {
     // Nothing shows through an empty clip or a transform that flattens everything.
-    if (_state.Clip.IsEmpty() || transform.Determinant() == 0.f)
+    const auto plane = PlaneTransform {
+      .Affine = transform,
+      .Perspective = {instance.Perspective[0], instance.Perspective[1], instance.Perspective[2]}};
+    if (_state.Clip.IsEmpty() || plane.Determinant() == 0.)
     {
       return;
+    }
+    if (plane.HasPerspective())
+    {
+      instance.Flags |= InPerspective;
     }
     instance.Linear = LinearPartF(transform);
     instance.Translation = TranslationF(transform);
@@ -2283,22 +2351,16 @@ void main()
       const float reach = 3.f * instance.UV[0];
       rect = {rect[0] - reach, rect[1] - reach, rect[2] + 2.f * reach, rect[3] + 2.f * reach};
     }
-    const Array<Vec2f, 4> corners {MapPoint(transform, {rect[0], rect[1]}),
-                                   MapPoint(transform, {rect[0] + rect[2], rect[1]}),
-                                   MapPoint(transform, {rect[0], rect[1] + rect[3]}),
-                                   MapPoint(transform, {rect[0] + rect[2], rect[1] + rect[3]})};
-    float left = corners[0].x;
-    float top = corners[0].y;
-    float right = corners[0].x;
-    float bottom = corners[0].y;
-    for (const auto &corner : corners)
-    {
-      left = std::min(left, corner.x);
-      top = std::min(top, corner.y);
-      right = std::max(right, corner.x);
-      bottom = std::max(bottom, corner.y);
-    }
-    if (!std::isfinite(left) || !std::isfinite(top) || !std::isfinite(right) || !std::isfinite(bottom))
+    const auto plane = PlaneTransform {
+      .Affine = transform,
+      .Perspective = {instance.Perspective[0], instance.Perspective[1], instance.Perspective[2]}};
+    const auto seen = plane.SeenBounds(RectF(rect[0], rect[1], rect[2], rect[3]));
+    const auto left = seen ? seen->X() : 0.f;
+    const auto top = seen ? seen->Y() : 0.f;
+    const auto right = seen ? seen->MaxX() : 0.f;
+    const auto bottom = seen ? seen->MaxY() : 0.f;
+    if (!seen || !std::isfinite(left) || !std::isfinite(top) || !std::isfinite(right)
+        || !std::isfinite(bottom))
     {
       return {};
     }
@@ -2915,12 +2977,14 @@ void main()
             const auto &rect = clip.Shape.Rect;
             const auto &radii = clip.Shape.Radii;
             const auto &inverse = clip.Inverse;
+            const auto perspective = inverse.PerspectiveF();
             data.Clips[i] = {.Rect = {rect.X(), rect.Y(), rect.Width(), rect.Height()},
                              .Radii = {radii.TopLeft, radii.TopRight, radii.BottomRight, radii.BottomLeft},
-                             .InverseLinear = LinearPartF(inverse),
-                             .InverseTranslation = {static_cast<float>(inverse.E()),
-                                                    static_cast<float>(inverse.F()), clip.Out ? 1.f : 0.f,
-                                                    0.f}};
+                             .InverseLinear = LinearPartF(inverse.Affine),
+                             .InverseTranslation = {static_cast<float>(inverse.Affine.E()),
+                                                    static_cast<float>(inverse.Affine.F()),
+                                                    clip.Out ? 1.f : 0.f, 0.f},
+                             .InversePerspective = {perspective[0], perspective[1], perspective[2], 0.f}};
           }
         }
         std::memcpy(clips.Data.data(), &data, sizeof(data));
@@ -3072,7 +3136,8 @@ void main()
                      {5u, VertexFormat::UByte4Norm, offsetof(RectInstance, Colour)},
                      {6u, VertexFormat::UInt, offsetof(RectInstance, Flags)},
                      {7u, VertexFormat::Float4, offsetof(RectInstance, HoleRect)},
-                     {8u, VertexFormat::Float4, offsetof(RectInstance, HoleRadii)}},
+                     {8u, VertexFormat::Float4, offsetof(RectInstance, HoleRadii)},
+                     {9u, VertexFormat::Float3, offsetof(RectInstance, Perspective)}},
     });
 
     auto pipeline = _device->CreatePipeline(desc);

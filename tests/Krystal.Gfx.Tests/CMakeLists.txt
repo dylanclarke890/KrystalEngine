@@ -72,6 +72,7 @@ target_sources(Krystal.Gfx.Tests
     tests/Render2D/Paint2D.cpp
     tests/Render2D/PathRasteriser.cpp
     tests/Render2D/PathStroker.cpp
+    tests/Render2D/PlaneTransform.cpp
     tests/Render2D/Renderer2D.cpp
     tests/Render2D/Text.cpp
 )

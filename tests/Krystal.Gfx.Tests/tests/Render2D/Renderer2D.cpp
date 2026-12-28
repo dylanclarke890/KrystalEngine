@@ -1111,7 +1111,7 @@ namespace krys::gfx::tests
           renderer.Translate(4.f, 4.f);
           renderer.Rotate(std::numbers::pi_v<float> / 4.f);
           renderer.ClipRect({-2.f, -2.f, 4.f, 4.f});
-          renderer.SetTransform({});
+          renderer.SetTransform(AffineTransform());
           renderer.FillRect({0.f, 0.f, 8.f, 8.f}, red);
         });
       auto clipped = Read();
@@ -3251,5 +3251,164 @@ namespace krys::gfx::tests
     CHECK(At(pixels, 1u, 3u) == Red);
     CHECK(At(pixels, 2u, 0u) == Blue);
     CHECK(At(pixels, 3u, 3u) == Blue);
+  }
+
+  namespace
+  {
+    /// @brief A turn about the y axis by @p degrees at the middle of a 200x120 target, seen from 150 pixels.
+    KRYS_NODISCARD TransformationMatrix TurnedInTarget(double degrees)
+    {
+      TransformationMatrix matrix;
+      matrix.Translate(100, 60);
+      matrix.ApplyPerspective(150);
+      matrix.Rotate3d(0, degrees, 0);
+      return matrix;
+    }
+
+    constexpr RectF TurnedRect {-50.f, -40.f, 100.f, 80.f};
+
+    /// @brief How many pixels of the column @p x of a 200x120 picture are at least half covered.
+    KRYS_NODISCARD int32 CoveredInColumn(const List<Pixel> &pixels, uint32 x)
+    {
+      auto count = 0;
+      for (auto y = 0u; y < 120u; ++y)
+      {
+        count += pixels[y * 200u + x][3] >= 128 ? 1 : 0;
+      }
+      return count;
+    }
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: rects in perspective are as high as they're near",
+                   "[Gfx][Render2D]")
+  {
+    UseTarget(200u, 120u);
+    const auto matrix = TurnedInTarget(50);
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        renderer.SetTransform(matrix);
+        renderer.FillRect(TurnedRect, SRGBA<uint8> {255, 0, 0, 255});
+      });
+    const auto pixels = Read();
+    const auto near = matrix.MapPoint(PointF(-50, -40));
+    const auto far = matrix.MapPoint(PointF(50, -40));
+    const auto heightAt = [&](float x)
+    {
+      const auto along = (x - near.X()) / (far.X() - near.X());
+      return 2 * (60 - (near.Y() + (far.Y() - near.Y()) * along));
+    };
+    const auto left = static_cast<uint32>(std::ceil(std::min(near.X(), far.X()))) + 1u;
+    const auto right = static_cast<uint32>(std::floor(std::max(near.X(), far.X()))) - 2u;
+    REQUIRE(right > left + 20u);
+    for (const auto x : {left, (left + right) / 2u, right})
+    {
+      INFO("column " << x);
+      CHECK(std::abs(static_cast<float>(CoveredInColumn(pixels, x)) - heightAt(static_cast<float>(x) + .5f))
+            <= 2.f);
+    }
+    CHECK(CoveredInColumn(pixels, left - 4u) == 0);
+    CHECK(CoveredInColumn(pixels, right + 5u) == 0);
+    CHECK(std::abs(heightAt(static_cast<float>(left)) - heightAt(static_cast<float>(right))) > 30.f);
+    // Its slanted edges are antialiased: some pixels are partly covered.
+    CHECK(std::ranges::count_if(pixels, [](const Pixel &pixel) { return pixel[3] > 20 && pixel[3] < 235; })
+          > 40);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: images in perspective are squeezed further away",
+                   "[Gfx][Render2D]")
+  {
+    UseTarget(200u, 120u);
+    const auto image = Image(2u, 1u, Array<Pixel, 2> {Red, Blue});
+    const auto matrix = TurnedInTarget(50);
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        renderer.SetTransform(matrix);
+        renderer.DrawImage(image, TurnedRect, {.Interpolation = InterpolationQuality::DoNotInterpolate});
+      });
+    const auto pixels = Read();
+    // Its middle is where the plane's is seen, not halfway between its edges.
+    CHECK(At(pixels, 97u, 60u) == Red);
+    CHECK(At(pixels, 102u, 60u) == Blue);
+    const auto left = matrix.MapPoint(PointF(-50, 0)).X();
+    const auto right = matrix.MapPoint(PointF(50, 0)).X();
+    CHECK(std::abs((left + right) / 2 - 100) > 5);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: clips in perspective cut as rects there are drawn",
+                   "[Gfx][Render2D]")
+  {
+    UseTarget(200u, 120u);
+    const auto matrix = TurnedInTarget(50);
+    const auto isRounded = GENERATE(false, true);
+    const auto shape = RoundedRect(TurnedRect, isRounded ? RoundedRect::Radii(20.f) : RoundedRect::Radii());
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        renderer.SetTransform(matrix);
+        renderer.FillRoundedRect(shape, SRGBA<uint8> {255, 0, 0, 255});
+      });
+    const auto filled = Read();
+    Draw(
+      [&](Renderer2D &renderer)
+      {
+        renderer.SetTransform(matrix);
+        renderer.ClipRoundedRect(shape);
+        renderer.SetTransform(AffineTransform());
+        renderer.FillRect({0.f, 0.f, 200.f, 120.f}, SRGBA<uint8> {255, 0, 0, 255});
+      });
+    const auto clipped = Read();
+    auto different = 0;
+    for (size_t index = 0u; index < filled.size(); ++index)
+    {
+      different += std::abs(int(filled[index][3]) - int(clipped[index][3])) > 3 ? 1 : 0;
+    }
+    CHECK(different == 0);
+    CHECK(filled[60u * 200u + 100u] == Red);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: what's behind the viewer isn't drawn", "[Gfx][Render2D]")
+  {
+    UseTarget(200u, 120u);
+    // It comes out of the screen on the right, past the viewer.
+    const auto matrix = TurnedInTarget(-80);
+    const auto draw = [&](const RectF &rect)
+    {
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.SetTransform(matrix);
+          renderer.FillRect(rect, SRGBA<uint8> {255, 0, 0, 255});
+        });
+      return Read();
+    };
+    const auto isDrawn = [](const Pixel &pixel)
+    {
+      return pixel[3] > 0;
+    };
+    CHECK(std::ranges::none_of(draw({200.f, -40.f, 100.f, 80.f}), isDrawn));
+    const auto through = draw({-50.f, -10.f, 400.f, 20.f});
+    CHECK(At(through, 199u, 60u) == Red);
+    CHECK(At(through, 40u, 60u) == Clear);
+  }
+
+  TEST_CASE_METHOD(Renderer2DFixture, "Renderer2D: a 3D transform without perspective draws as the 2D one",
+                   "[Gfx][Render2D]")
+  {
+    UseTarget(60u, 60u);
+    const auto affine =
+      AffineTransform::CreateTranslation(SizeF(30.f, 20.f)) * AffineTransform().RotateRadians(.4);
+    const auto draw = [&](const auto &transform)
+    {
+      Draw(
+        [&](Renderer2D &renderer)
+        {
+          renderer.SetTransform(transform);
+          renderer.FillRect({-10.f, -5.f, 30.f, 20.f}, SRGBA<uint8> {255, 0, 0, 255});
+        });
+      return Read();
+    };
+    CHECK(draw(affine) == draw(TransformationMatrix(affine)));
   }
 }

@@ -78,6 +78,7 @@ target_sources(Krystal.Gfx
       include/Krystal.Gfx/Render2D/MaskAtlas.hpp
       include/Krystal.Gfx/Render2D/Paint2D.hpp
       include/Krystal.Gfx/Render2D/PathRasteriser.hpp
+      include/Krystal.Gfx/Render2D/PlaneTransform.hpp
       include/Krystal.Gfx/Render2D/Renderer2D.hpp
 
   PRIVATE
@@ -97,6 +98,7 @@ target_sources(Krystal.Gfx
     src/Render2D/GradientFlattening.cpp
     src/Render2D/MaskAtlas.cpp
     src/Render2D/PathRasteriser.cpp
+    src/Render2D/PlaneTransform.cpp
     src/Render2D/Renderer2D.cpp
 )
 

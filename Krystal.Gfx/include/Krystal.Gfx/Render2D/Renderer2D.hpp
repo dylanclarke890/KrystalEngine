@@ -20,6 +20,7 @@
 #include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Gfx/Render2D/MaskAtlas.hpp"
 #include "Krystal.Gfx/Render2D/Paint2D.hpp"
+#include "Krystal.Gfx/Render2D/PlaneTransform.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
@@ -182,6 +183,8 @@ namespace krys::gfx
       Array<uint8, 4> Colour;
       /// @brief `InstanceFlags`.
       uint32 Flags;
+      /// @brief How deep its points are, with `Perspective` set (see `PlaneTransform`).
+      Array<float, 3> Perspective {0.f, 0.f, 1.f};
     };
 
     enum InstanceFlags : uint32
@@ -211,6 +214,8 @@ namespace krys::gfx
       PremultipliedMatrix = 1u << 15u,
       /// @brief The texel's colour is converted from sRGB to linear light before the colour matrix.
       LinearMatrix = 1u << 16u,
+      /// @brief It's seen in perspective.
+      InPerspective = 1u << 17u,
     };
 
     /// @brief The instance's `BlendMode` is in the flags from this bit, for five bits.
@@ -234,6 +239,8 @@ namespace krys::gfx
     struct DrawState
     {
       AffineTransform Transform {};
+      /// @brief How deep what's drawn is, if it's in perspective (see `PlaneTransform`).
+      Array<double, 3> Perspective {0., 0., 1.};
       /// @brief The clip's bounds, in target pixels; draws outside them are discarded by the scissor.
       RectI Clip {};
       /// @brief The shape clips in effect, an index into the frame's chains, or `NoChain`.
@@ -250,7 +257,7 @@ namespace krys::gfx
     {
       CircularRoundedRect Shape {};
       /// @brief Maps target pixels into the shape's coordinates.
-      AffineTransform Inverse {};
+      PlaneTransform Inverse {};
       bool Out {false};
     };
 
@@ -290,6 +297,8 @@ namespace krys::gfx
       Array<float, 4> InverseLinear;
       /// @brief The inverse transform's E and F, then 1 for a clip-out.
       Array<float, 4> InverseTranslation;
+      /// @brief How deep the inverse transform has target pixels, then padding.
+      Array<float, 4> InversePerspective;
     };
 
     struct ClipUniforms
@@ -305,8 +314,8 @@ namespace krys::gfx
       Array<ClipData, MaxClips> Clips;
     };
 
-    static_assert(sizeof(ClipData) == 64u, "ClipData mirrors the shader's std140 Clip.");
-    static_assert(sizeof(ClipUniforms) == 48u + 64u * MaxClips,
+    static_assert(sizeof(ClipData) == 80u, "ClipData mirrors the shader's std140 Clip.");
+    static_assert(sizeof(ClipUniforms) == 48u + 80u * MaxClips,
                   "ClipUniforms mirrors the shader's std140 block.");
 
     enum GradientShape : uint32
@@ -653,6 +662,13 @@ namespace krys::gfx
     /// @brief Replaces the current transform, relative to the target's pixels.
     void SetTransform(const AffineTransform &transform) noexcept;
 
+    /// @brief Replaces the current transform with where @p transform has the plane z = 0, in perspective if
+    /// it does that. What's behind the viewer isn't drawn. `FillRect`, `FillRoundedRect`, `DrawImage` and the
+    /// clips to and out of rects and rounded rects are in perspective, unless their corners are elliptical;
+    /// anything else, and gradients, patterns and shadows, are as `GetTransform` has them.
+    void SetTransform(const TransformationMatrix &transform) noexcept;
+
+    /// @brief The current transform, without its perspective.
     KRYS_NODISCARD const AffineTransform &GetTransform() const noexcept;
 
     /// @brief Intersects the clip with a rect in the current coordinates. A rect whose edges land on whole
@@ -879,6 +895,9 @@ namespace krys::gfx
     /// @brief The target pixels an instance's quad reaches under `transform` (grown by a pixel for its
     /// antialiased edge), within the clip.
     KRYS_NODISCARD RectI Reach(const RectInstance &instance, const AffineTransform &transform) const noexcept;
+
+    /// @brief The current transform, with its perspective.
+    KRYS_NODISCARD PlaneTransform CurrentPlane() const noexcept;
 
     /// @brief Whether a blend mode reads what's beneath the draw, so it's copied first.
     KRYS_NODISCARD static bool CopiesBackdrop(BlendMode mode) noexcept;
