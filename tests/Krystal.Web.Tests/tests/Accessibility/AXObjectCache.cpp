@@ -57,7 +57,7 @@ namespace krys::web::ax::tests
     CHECK(page.Cache().GetOrCreate(page.ById(u8"x")) == &object);
     CHECK(page.Cache().ObjectForID(object.ObjectID()) == &object);
     CHECK(object.GetNode() == &page.ById(u8"x"));
-    CHECK(object.Renderer() == page.ById(u8"x").Renderer());
+    CHECK(object.IsRendered());
   }
 
   TEST_CASE("AXObjectCache: unrendered nodes get objects only when needed", "[Accessibility][AXObjectCache]")
@@ -81,7 +81,7 @@ namespace krys::web::ax::tests
     {
       auto *object = page.Cache().GetOrCreate(page.ById(u8"contents"));
       REQUIRE(object);
-      CHECK_FALSE(object->Renderer());
+      CHECK_FALSE(object->IsRendered());
       CHECK(object->Role() == AXRole::LandmarkNavigation);
       CHECK_FALSE(object->IsIgnored());
     }

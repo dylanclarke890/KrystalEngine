@@ -35,16 +35,16 @@
 
 namespace krys::web
 {
-  AXMathMLObject::AXMathMLObject(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
-      : AXRenderObject(id, &renderer, renderer.GetNode(), cache)
+  AXMathMLObject::AXMathMLObject(AXId id, MathMLElement &element, AXObjectCache &cache) noexcept
+      : AXNodeObject(id, &element, cache)
   {
   }
 
   AXMathMLObject::~AXMathMLObject() noexcept = default;
 
-  Ref<AXMathMLObject> AXMathMLObject::Create(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept
+  Ref<AXMathMLObject> AXMathMLObject::Create(AXId id, MathMLElement &element, AXObjectCache &cache) noexcept
   {
-    return AdoptRef(*new AXMathMLObject(id, renderer, cache));
+    return AdoptRef(*new AXMathMLObject(id, element, cache));
   }
 
   bool AXMathMLObject::HasLocalName(DOMStringView localName) const noexcept

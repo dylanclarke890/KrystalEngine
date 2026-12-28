@@ -36,6 +36,8 @@
 
 namespace krys::web
 {
+  class PseudoElement;
+  class AXSVGObject;
   class AXObjectRareData;
   class AXPart;
   class HTMLInputElement;
@@ -43,9 +45,8 @@ namespace krys::web
   enum class AXPartType : uint8;
 
   /// @brief An accessibility object for a DOM node: its role, states and name come from the node, and its
-  /// children from the node's children in the composed tree. Nodes with no renderer that accessibility
-  /// still needs (`display: contents`, canvas fallback content) get one of these; rendered ones get an
-  /// `AXRenderObject`.
+  /// children from the node's children in the composed tree. A node that isn't rendered only has one if
+  /// accessibility needs it (`display: contents`, canvas fallback content, the targets of relations).
   class AXNodeObject : public AXObject
   {
   private:
@@ -174,6 +175,24 @@ namespace krys::web
     KRYS_NODISCARD DOMString StringValue() const noexcept override;
 
     KRYS_NODISCARD LayoutRect ElementRect() const noexcept override;
+
+    /// @brief Whether its node has a box, or is drawn in an `<svg>`. An option never does: its select shows
+    /// it.
+    KRYS_NODISCARD bool IsRendered() const noexcept override;
+
+    KRYS_NODISCARD bool IsOffScreen() const noexcept override;
+
+    KRYS_NODISCARD AXObject *AccessibilityHitTest(const PointI &point) const noexcept override;
+
+    KRYS_NODISCARD AXObject *ElementAccessibilityHitTest(const PointI &point) const noexcept override;
+
+    /// @brief The object of the root of the SVG document this image shows, in that document's cache (made if
+    /// @p create and it doesn't exist yet); null if it isn't showing an SVG image.
+    KRYS_NODISCARD AXSVGObject *RemoteSVGRoot(bool create = true) const noexcept;
+
+    using AXObject::SetValue;
+
+    bool SetValue(DOMStringView value) noexcept override;
 
     /// @brief A box for an object with none of its own: at its nearest rendered ancestor's position, as wide
     /// as it and at most 10 high.
@@ -324,7 +343,7 @@ namespace krys::web
 
     void DetachRemoteParts(AXDetachmentType detachmentType) noexcept override;
 
-    /// @brief Whether `pre`, `kbd` and the like map to `Inline` (inside an inline renderer) or `TextGroup`.
+    /// @brief Whether `pre`, `kbd` and the like map to `Inline` (in an inline box) or `TextGroup`.
     enum class TreatStyleFormatGroupAsInline : bool
     {
       No,
@@ -356,13 +375,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsStyleFormatGroup() const noexcept;
 
-    /// @brief Whether the element is hidden by `display: none` or `visibility: hidden`.
-    /// @brief Whether its node has a box, or is drawn some other way.
-    KRYS_NODISCARD bool IsRendered() const noexcept
-    {
-      return Renderer() != nullptr;
-    }
+    /// @brief The rectangle around what its node is rendered as, from the top left of the document.
+    KRYS_NODISCARD virtual RectF RenderedBounds() const noexcept;
 
+    /// @brief Whether the element is hidden by `display: none` or `visibility: hidden`.
     KRYS_NODISCARD bool IsRenderHidden() const noexcept;
 
     KRYS_NODISCARD AXObjectRareData &EnsureRareData() noexcept;
@@ -394,6 +410,42 @@ namespace krys::web
     }
 
   private:
+    /// @brief Whether a `treeitem` is in a tree (one that isn't loses its role).
+    bool _isValidTreeItem {false};
+
+    KRYS_NODISCARD AXRole RoleOfRenderedNode() const noexcept;
+
+    KRYS_NODISCARD AXRole RoleOfUnrenderedNode() const noexcept;
+
+    KRYS_NODISCARD bool IsRenderedNodeIgnored() const noexcept;
+
+    KRYS_NODISCARD bool IsUnrenderedNodeIgnored() const noexcept;
+
+    /// @brief The control of the label the object is in (not the control itself), if any.
+    KRYS_NODISCARD AXObject *ControlForLabelElement() const noexcept;
+
+    /// @brief The tree the object is in, if any.
+    KRYS_NODISCARD AXObject *ContainingTree() const noexcept;
+
+    /// @brief Whether the object can be in the tree it's in: tree items, their descendants and static text.
+    KRYS_NODISCARD bool IsAllowedChildOfTree() const noexcept;
+
+    /// @brief Whether an exposed row is above the object, with no cell or table between: what's between a
+    /// row and its cells is ignored.
+    KRYS_NODISCARD bool IgnoredByRowAncestor() const noexcept;
+
+    /// @brief An image's map's areas that are links.
+    void AddImageMapChildren() noexcept;
+
+    /// @brief The root of the SVG document an image shows.
+    void AddRemoteSVGChildren() noexcept;
+
+    /// @brief Updates the roles that depend on the children (a menu with no items, a list).
+    void UpdateRoleAfterChildrenCreation() noexcept;
+
+    /// @brief Adds what a `::before` or `::after` generates.
+    void AddPseudoElement(PseudoElement &pseudoElement) noexcept;
+
     /// @brief The largest `rowspan` (https://html.spec.whatwg.org/multipage/tables.html#attr-tdth-rowspan).
     constexpr static uint32 MaxRowSpan = 65'534;
 

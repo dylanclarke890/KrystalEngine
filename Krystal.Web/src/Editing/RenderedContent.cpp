@@ -106,6 +106,11 @@ namespace krys::web
     return node.Renderer() ? &node.Renderer()->Style() : nullptr;
   }
 
+  bool IsRendered(const Node &node) noexcept
+  {
+    return RenderedStyleOf(node) != nullptr;
+  }
+
   bool IsRenderedInline(const Node &node) noexcept
   {
     if (const auto *placement = painting::PlacementOf(node))
@@ -267,6 +272,69 @@ namespace krys::web
     return IsRenderedAs(
       node, [](const layout::Box &box) { return box.IsTableRow(); },
       [](const RenderObject &renderer) { return renderer.IsRenderTableRow(); });
+  }
+
+  bool IsRenderedAsTableSection(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node,
+      [](const layout::Box &box) { return box.IsTableHeader() || box.IsTableBody() || box.IsTableFooter(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderTableSection(); });
+  }
+
+  bool IsRenderedAsInlineBox(const Node &node) noexcept
+  {
+    return IsRenderedAs(
+      node, [](const layout::Box &box)
+      { return box.IsInlineBox() && !box.IsInlineTextBox() && !box.IsLineBreakBox(); },
+      [](const RenderObject &renderer) { return renderer.IsRenderInline(); });
+  }
+
+  Maybe<bool> HasContentOnLines(const Node &node) noexcept
+  {
+    if (!IsRenderedAsBlockContainer(node))
+    {
+      return null;
+    }
+    if (const auto *placement = painting::PlacementOf(node))
+    {
+      const auto *box = DynamicDowncast<layout::ElementBox>(BoxOf(*placement, node));
+      for (const auto *child = box ? box->FirstChild() : nullptr; child; child = child->NextSibling())
+      {
+        if (child->IsInFlow() && child->IsBlockLevelBox())
+        {
+          return null;
+        }
+      }
+      auto hasContent = false;
+      for (const auto &placed : placement->FragmentsOf(node))
+      {
+        if (!placed.IsBox())
+        {
+          continue;
+        }
+        for (const auto &line : placed.Fragment->Lines)
+        {
+          if (line.HeldBlock)
+          {
+            return null;
+          }
+          hasContent = hasContent
+                       || std::ranges::any_of(line.Items,
+                                              [](const layout::InlineFragment &item)
+                                              {
+                                                return !item.GeneratingBox->IsInlineBox()
+                                                       || item.GeneratingBox->IsInlineTextBox()
+                                                       || item.GeneratingBox->IsLineBreakBox();
+                                              });
+        }
+      }
+      return hasContent;
+    }
+    const auto &block = Downcast<RenderBlockFlow>(*node.Renderer());
+    return block.ChildrenInline() && !block.HasBlocksInInlineLayout()
+             ? Maybe<bool>(block.HasContentfulInlineLine())
+             : null;
   }
 
   bool IsRenderedAsBlockTableRow(const Node &node) noexcept

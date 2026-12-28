@@ -58,7 +58,6 @@ namespace krys::web
   class AXNodeObject;
   class AXObject;
   class AXPart;
-  class AXRenderObject;
   enum class AXPartType : uint8;
 
   /// @brief A document's accessibility tree: creates the accessibility object for each node or renderer
@@ -84,7 +83,6 @@ namespace krys::web
     HashMap<AXId, Ref<AXObject>> _objects;
     HashMap<const web::Node *, AXId> _nodeIdMapping;
     // Renderers with no node (anonymous ones, such as list markers) are looked up by renderer.
-    HashMap<const RenderObject *, AXId> _renderObjectIdMapping;
     uint64 _nextID {1};
     // The document's view's object.
     Maybe<AXId> _scrollViewID;
@@ -433,12 +431,9 @@ namespace krys::web
       return static_cast<AXId>(_nextID++);
     }
 
-    KRYS_NODISCARD Ref<AXRenderObject> CreateObjectFromRenderer(RenderObject &renderer) noexcept;
-
     KRYS_NODISCARD Ref<AXNodeObject> CreateFromNode(web::Node &node) noexcept;
 
-    void CacheAndInitializeWrapper(AXObject &object, const web::Node *node,
-                                   const RenderObject *renderer) noexcept;
+    void CacheAndInitializeWrapper(AXObject &object, const web::Node *node) noexcept;
 
     AXObject *GetOrCreateSlow(web::Node &node, IsPartOfRelation isPartOfRelation) noexcept;
 

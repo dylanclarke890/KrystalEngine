@@ -84,12 +84,11 @@ namespace krys::web
   class Frame;
   class FrameView;
   class Node;
-  class RenderObject;
 
   /// @brief An <mmultiscripts> element's scripts, as subscript and superscript pairs.
   using AXMathMultiscriptPairs = List<Pair<AXObject *, AXObject *>>;
 
-  /// @brief An object in the accessibility tree: what assistive technology sees of a node or renderer.
+  /// @brief An object in the accessibility tree: what assistive technology sees of a node, or of part of one.
   /// Objects are created and owned by an `AXObjectCache`; an object's children are the unignored objects
   /// below it, with each ignored object replaced by its own children.
   /// @note WebKit's `AXCoreObject` and `AccessibilityObject` are one class here (`AXObject`): there's no
@@ -143,18 +142,13 @@ namespace krys::web
       return _axObjectCache;
     }
 
-    /// @brief Removes the object from the tree: clears its children, lets go of its node and renderer and
+    /// @brief Removes the object from the tree: clears its children, lets go of its node and
     /// tells the platform its wrapper is gone.
     void Detach(AXDetachmentType detachmentType) noexcept;
 
     KRYS_NODISCARD virtual bool IsDetached() const noexcept = 0;
 
     KRYS_NODISCARD virtual bool IsAccessibilityNodeObject() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool IsAccessibilityRenderObject() const noexcept
     {
       return false;
     }
@@ -193,7 +187,7 @@ namespace krys::web
       return false;
     }
 
-    /// @brief A description for debugging: the role, ID, and the renderer or node.
+    /// @brief A description for debugging: the role, ID and node.
     KRYS_NODISCARD utf8_string DebugDescription() const noexcept;
 
     // The DOM and the render tree.
@@ -205,9 +199,10 @@ namespace krys::web
 
     KRYS_NODISCARD Element *GetElement() const noexcept;
 
-    KRYS_NODISCARD virtual RenderObject *Renderer() const noexcept
+    /// @brief Whether it stands for something that's rendered.
+    KRYS_NODISCARD virtual bool IsRendered() const noexcept
     {
-      return nullptr;
+      return false;
     }
 
     KRYS_NODISCARD virtual Document *GetDocument() const noexcept;
@@ -216,7 +211,7 @@ namespace krys::web
 
     KRYS_NODISCARD FrameView *DocumentFrameView() const noexcept;
 
-    /// @brief The style of the object's renderer, or else its element's computed style.
+    /// @brief The style its node is rendered with, or would be.
     KRYS_NODISCARD const css::ComputedStyle *Style() const noexcept;
 
     // The tree.
@@ -915,8 +910,8 @@ namespace krys::web
 
     // Tables, rows and cells.
 
-    /// @brief Whether the object is a table (a `table` element, a table renderer or a table role), whether
-    /// or not it's exposed as one.
+    /// @brief Whether the object is a table (a `table` element, something displayed as one or a table role),
+    /// whether or not it's exposed as one.
     KRYS_NODISCARD virtual bool IsTable() const noexcept
     {
       return false;
@@ -1356,7 +1351,7 @@ namespace krys::web
       return true;
     }
 
-    /// @brief Lets go of the node and renderer, and of the children.
+    /// @brief Lets go of the node and the children.
     virtual void DetachRemoteParts(AXDetachmentType detachmentType) noexcept;
 
     /// @brief The role a `button` (or a button-like input) takes: toggle button if `aria-pressed` is set,

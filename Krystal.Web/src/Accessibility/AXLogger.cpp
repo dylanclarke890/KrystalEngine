@@ -30,7 +30,6 @@
 #include "Krystal.Web/Accessibility/AXObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/RenderObject.hpp"
 #include <format>
 
 namespace krys::web
@@ -129,13 +128,9 @@ namespace krys::web
     }
     if (options.contains(AXStreamOption::RendererOrNode))
     {
-      if (auto *renderer = object.Renderer())
+      if (auto *node = object.GetNode())
       {
-        append(u8"renderer=" + utf8_string(renderer->RenderName()));
-      }
-      else if (auto *node = object.GetNode())
-      {
-        append(u8"node=" + node->NodeName());
+        append((object.IsRendered() ? u8"rendered=" : u8"node=") + node->NodeName());
       }
     }
     if (options.contains(AXStreamOption::DisplayContents))

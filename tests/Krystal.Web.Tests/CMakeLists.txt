@@ -102,12 +102,12 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/AXMenuList.cpp
   tests/Accessibility/AXModal.cpp
   tests/Accessibility/AXNodeObject.cpp
+  tests/Accessibility/AXNodeObject+Roles.cpp
   tests/Accessibility/AXObject.cpp
   tests/Accessibility/AXObjectCache.cpp
   tests/Accessibility/AXObjectCacheChanges.cpp
   tests/Accessibility/AXProgressIndicator.cpp
   tests/Accessibility/AXRelations.cpp
-  tests/Accessibility/AXRenderObject.cpp
   tests/Accessibility/AXScrollView.cpp
   tests/Accessibility/AXSlider.cpp
   tests/Accessibility/AXSpinButton.cpp

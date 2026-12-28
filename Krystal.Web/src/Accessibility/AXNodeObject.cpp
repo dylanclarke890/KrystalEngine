@@ -33,6 +33,7 @@
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Accessibility/AXObjectRareData.hpp"
 #include "Krystal.Web/Accessibility/AXPart.hpp"
+#include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -42,11 +43,15 @@
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
+#include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
@@ -58,6 +63,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLHeadingElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLLabelElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLMapElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMeterElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
@@ -68,6 +75,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLTableSectionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
+#include "Krystal.Web/HTML/Forms/ShadowControlParts/SpinButtonElement.hpp"
+#include "Krystal.Web/HTML/Images/HTMLImageLoader.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/HTML/Interaction/PopoverData.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
@@ -75,16 +84,14 @@
 #include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
-#include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
-#include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/RenderTextFragment.hpp"
-#include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
+#include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/UrlReferences.hpp"
 #include <algorithm>
 #include <charconv>
@@ -270,7 +277,8 @@ namespace krys::web
             ComputeFromReferences(*element, u8"aria-describedby"));
           if (description.empty() && Is<SVGElement>(*element))
           {
-            description = StringAlgorithms::StripAndCollapseASCIIWhitespace(SVGDescription(*element));
+            description =
+              StringAlgorithms::StripAndCollapseASCIIWhitespace(AXSVGObject::DescriptionOf(*element));
           }
           return description;
         }
@@ -303,12 +311,11 @@ namespace krys::web
           auto image = area->ImageElement();
           return !image || IsHidden(*image);
         }
-        if (!node.Renderer() && !element->HasDisplayContents())
+        if (!web::IsRendered(node) && !element->HasDisplayContents())
         {
-          return !DynamicDowncast<web::Text>(node) || !element->Renderer();
+          return !DynamicDowncast<web::Text>(node) || !web::IsRendered(*element);
         }
-        if (const auto *style =
-              element->Renderer() ? &element->Renderer()->Style() : element->ExistingComputedStyle();
+        if (const auto *style = element->ExistingComputedStyle();
             style && css::used::Visibility(*style) != css::computed::Visibility::Visible)
         {
           return true;
@@ -529,114 +536,6 @@ namespace krys::web
         return object.StringValue();
       }
 
-      /// @brief @p element's `title` or `desc` child (@p localName) whose language best matches the
-      /// element's; if none matches, the first with no language.
-      /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
-      KRYS_NODISCARD static const Element *SVGChildWithMatchingLanguage(const Element &element,
-                                                                        DOMStringView localName) noexcept
-      {
-        auto language = css::EffectiveLang(element);
-        if (language.empty())
-        {
-          language = DOMString(i18n::DefaultLanguage());
-        }
-        auto primary = [](DOMStringView tag)
-        {
-          return tag.substr(0, tag.find(u8'-'));
-        };
-        const Element *fallback = nullptr;
-        const Element *primaryMatch = nullptr;
-        for (auto *child = element.FirstElementChild().get(); child;
-             child = child->NextElementSibling().get())
-        {
-          if (!Is<SVGElement>(*child) || child->LocalName() != localName)
-          {
-            continue;
-          }
-          auto lang = child->GetAttribute(u8"lang").value_or(DOMString {});
-          if (lang.empty())
-          {
-            // The first equally good match is used.
-            fallback = fallback ? fallback : child;
-          }
-          else if (EqualsIgnoringCase(lang, language))
-          {
-            return child;
-          }
-          else if (!primaryMatch && EqualsIgnoringCase(primary(lang), primary(language)))
-          {
-            primaryMatch = child;
-          }
-        }
-        return primaryMatch ? primaryMatch : fallback;
-      }
-
-      /// @brief The element a `use` element refers to.
-      KRYS_NODISCARD static const Element *SVGUseTarget(const Element &element) noexcept
-      {
-        auto *use = DynamicDowncast<SVGElement>(element);
-        if (!use || use->LocalName() != u8"use")
-        {
-          return nullptr;
-        }
-        auto href = element.GetAttributeNS(infra::namespaces::XLink, u8"href");
-        if (!href || href->empty())
-        {
-          href = element.GetAttribute(u8"href");
-        }
-        if (!href)
-        {
-          return nullptr;
-        }
-        return svg::TargetElement(*href, element.TreeScopeForSVGReferences()).Element.get();
-      }
-
-      /// @brief SVG-AAM's text alternative for @p element, after aria-labelledby and aria-label: its title
-      /// child, an a's xlink:title, or the text alternative of what a use element refers to.
-      /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
-      KRYS_NODISCARD static DOMString SVGTextAlternative(const Element &element) noexcept
-      {
-        if (auto *title = SVGChildWithMatchingLanguage(element, u8"title"))
-        {
-          return title->TextContent().value_or(DOMString {});
-        }
-        if (element.LocalName() == u8"a")
-        {
-          if (auto title = element.GetAttributeNS(infra::namespaces::XLink, u8"title");
-              title && !title->empty())
-          {
-            return *title;
-          }
-        }
-        if (auto *target = SVGUseTarget(element))
-        {
-          return SVGTextAlternative(*target);
-        }
-        return {};
-      }
-
-      /// @brief SVG-AAM's description for @p element, after aria-describedby: its desc child, the description
-      /// of what a use element refers to, or its title child if that isn't its name.
-      /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
-      KRYS_NODISCARD static DOMString SVGDescription(const Element &element) noexcept
-      {
-        if (auto *desc = SVGChildWithMatchingLanguage(element, u8"desc"))
-        {
-          return desc->TextContent().value_or(DOMString {});
-        }
-        if (auto *target = SVGUseTarget(element))
-        {
-          return SVGDescription(*target);
-        }
-        // The title is the name unless aria-labelledby or aria-label gave one.
-        if (auto *title = SVGChildWithMatchingLanguage(element, u8"title");
-            title && (element.HasAttribute(u8"aria-labelledby") || element.HasAttribute(u8"aria-label")))
-        {
-          return title->TextContent().value_or(DOMString {});
-        }
-        return {};
-      }
-
       /// @brief The text alternative HTML-AAM gives @p element from its markup.
       /// @see https://w3c.github.io/html-aam/#accessible-name-computations-by-html-element
       KRYS_NODISCARD DOMString HostLanguageLabel(const Element &element, const AXObject &object, bool hidden,
@@ -647,7 +546,7 @@ namespace krys::web
         {
           if (Is<SVGElement>(element))
           {
-            return SVGTextAlternative(element);
+            return AXSVGObject::TextAlternativeOf(element);
           }
           // A math element's text alternative is its alttext.
           if (Is<MathMLElement>(element))
@@ -872,6 +771,11 @@ namespace krys::web
 
   void AXNodeObject::DetachRemoteParts(AXDetachmentType detachmentType) noexcept
   {
+    // An SVG image's root stops being this image's child.
+    if (auto *root = RemoteSVGRoot(false); root && root->RemoteParent() == this)
+    {
+      root->SetRemoteParent(nullptr);
+    }
     // AXObject clears the children.
     AXObject::DetachRemoteParts(detachmentType);
     _node = nullptr;
@@ -889,6 +793,19 @@ namespace krys::web
     if (auto *select = SelectOfOption())
     {
       return ParentOfOption(*select);
+    }
+
+    // The web area's parent is the view it's in.
+    if (Is<Document>(*node))
+    {
+      auto *view = IsRendered() ? DocumentFrameView() : nullptr;
+      return view ? cache->GetOrCreate(*view) : nullptr;
+    }
+    // ::before and ::after are the first and last children of the element that generates them (see
+    // AddChildren).
+    if (auto *pseudoElement = DynamicDowncast<PseudoElement>(*node))
+    {
+      return cache->GetOrCreate(pseudoElement->HostElement());
     }
 
     // The composed tree's parent, skipping document fragments (shadow roots).
@@ -945,43 +862,6 @@ namespace krys::web
     {
       ResetChildrenIndexInParent();
     }
-  }
-
-  AXRole AXNodeObject::DetermineAccessibilityRole() noexcept
-  {
-    if (const auto role = NativeControlRole())
-    {
-      return *role;
-    }
-    if (_ariaRole != AXRole::Unknown)
-    {
-      return _ariaRole;
-    }
-    if (IsExposableTable())
-    {
-      return AXRole::Table;
-    }
-    if (IsExposedTableRow())
-    {
-      return AXRole::Row;
-    }
-    if (auto *area = DynamicDowncast<HTMLAreaElement>(GetNode()))
-    {
-      // (The cache works the role out again when the href changes.)
-      return !area->Href().empty() ? AXRole::Link : AXRole::Generic;
-    }
-
-    auto roleFromNode = DetermineAccessibilityRoleFromNode();
-    if (IsTableCell() && roleFromNode != AXRole::ColumnHeader && roleFromNode != AXRole::RowHeader
-        && roleFromNode != AXRole::Cell && roleFromNode != AXRole::GridCell)
-    {
-      auto *parentTable = ParentTable();
-      if (parentTable && parentTable->IsExposableTable())
-      {
-        return parentTable->HasGridRole() ? AXRole::GridCell : AXRole::Cell;
-      }
-    }
-    return roleFromNode;
   }
 
   AXRole AXNodeObject::DetermineAccessibilityRoleFromNode(
@@ -1351,49 +1231,15 @@ namespace krys::web
     }
   }
 
-  void AXNodeObject::AddChildren() noexcept
-  {
-    // If the need to add more children in addition to existing children arises, childrenChanged should have
-    // been called, leaving the object with no children.
-    krys_debug_assert(!_childrenInitialized);
-    _childrenInitialized = true;
-
-    if (AddNativeControlChildren())
-    {
-      _subtreeDirty = false;
-      return;
-    }
-
-    auto *node = GetNode();
-    auto *cache = AxObjectCache();
-    if (node && cache && IsExposableTable())
-    {
-      // An exposed table's children are its caption and rows.
-      AddTableChildrenAndCellSlots();
-    }
-    else if (node && cache)
-    {
-      if (auto *container = DynamicDowncast<ContainerNode>(*node))
-      {
-        for (auto &child : dom::ComposedTreeChildren(*container))
-        {
-          AddChild(cache->GetOrCreate(child));
-        }
-      }
-      UpdateOwnedChildrenIfNecessary();
-    }
-    _subtreeDirty = false;
-  }
-
   bool AXNodeObject::CanHaveChildren() const noexcept
   {
     if (IsMenuList())
     {
       return true;
     }
-    // When <noscript> is not being used (it has no renderer), ignore its children.
+    // When <noscript> is not being used (it isn't rendered), ignore its children.
     auto *node = GetNode();
-    if (node && !Renderer() && HTMLTagNameOf(node) == TagName::noscript)
+    if (node && !IsRendered() && HTMLTagNameOf(node) == TagName::noscript)
     {
       return false;
     }
@@ -1467,75 +1313,6 @@ namespace krys::web
       }
     }
     return true;
-  }
-
-  bool AXNodeObject::ComputeIsIgnored() const noexcept
-  {
-    if (const auto *select = SelectOfOption())
-    {
-      return IsOptionIgnored(*select);
-    }
-    if (NativeControlRole() == AXRole::ProgressIndicator || NativeControlRole() == AXRole::Meter)
-    {
-      return IsIgnoredByDefault();
-    }
-    if (IsTree())
-    {
-      return IsIgnoredByDefault();
-    }
-    auto *node = GetNode();
-    if (!node)
-    {
-      return true;
-    }
-
-    if (auto *text = DynamicDowncast<web::Text>(*node); text && !Renderer())
-    {
-      // Whitespace only text elements should be ignored when they have no renderer.
-      if (StringAlgorithms::StripLeadingAndTrailingWhitespace(text->Data()).empty())
-      {
-        return true;
-      }
-    }
-
-    auto decision = DefaultObjectInclusion();
-    if (decision == AXObjectInclusion::IncludeObject)
-    {
-      return false;
-    }
-    if (decision == AXObjectInclusion::IgnoreObject)
-    {
-      return true;
-    }
-
-    if (auto *area = DynamicDowncast<HTMLAreaElement>(*node); area && !area->Href().empty())
-    {
-      return false;
-    }
-
-    auto role = Role();
-    if (role == AXRole::Ignored || role == AXRole::Unknown)
-    {
-      return true;
-    }
-
-    if (IsRenderHidden())
-    {
-      // Only canvas fallback content is in the tree while display: none or visibility: hidden.
-      for (auto *ancestor = node->ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-      {
-        if (HTMLTagNameOf(ancestor) == TagName::canvas)
-        {
-          return false;
-        }
-      }
-      return true;
-    }
-    if (IsTableCell())
-    {
-      return !IsExposedTableCell();
-    }
-    return false;
   }
 
   float AXNodeObject::ValueForRange() const noexcept
@@ -2537,7 +2314,12 @@ namespace krys::web
     }
     if (auto *text = DynamicDowncast<web::Text>(*node))
     {
-      return DOMString(text->Data());
+      // As it shows: transformed, say.
+      return IsRendered() ? ShownTextOf(*text) : DOMString(text->Data());
+    }
+    if (auto *pseudoElement = DynamicDowncast<PseudoElement>(*node))
+    {
+      return GeneratedTextOf(*pseudoElement);
     }
     if (auto *input = DynamicDowncast<HTMLInputElement>(*node))
     {
@@ -2692,7 +2474,7 @@ namespace krys::web
                                            static_cast<uint32>(std::max(end, 0)));
       return;
     }
-    if (!Renderer())
+    if (!IsRendered())
     {
       return;
     }
@@ -3400,7 +3182,7 @@ namespace krys::web
     };
     auto processRowDescendingIfNeeded = [&](this const auto &self, AXObject &object) -> void
     {
-      // Descend past anonymous renderers and things that aren't rows.
+      // Descend past things that aren't rows.
       if (needsToDescend(object))
       {
         auto children = object.Children();
@@ -3814,6 +3596,20 @@ namespace krys::web
     {
       return BoundsOfOption(*select);
     }
+    if (IsRendered())
+    {
+      auto rect = LayoutRect(EnclosingRectI(RenderedBounds()));
+      if (rect.IsEmpty() && !IsWebArea())
+      {
+        return NonEmptyAncestorBoundingBox();
+      }
+      // An SVG image's objects are where the image showing it is.
+      if (auto *image = AXSVGObject::ImageShowing(*this))
+      {
+        rect.MoveBy(image->ElementRect().Location());
+      }
+      return rect;
+    }
     // An area's rect is its shape's, in its image.
     if (auto *area = DynamicDowncast<HTMLAreaElement>(GetNode()))
     {
@@ -3835,13 +3631,24 @@ namespace krys::web
     return NonEmptyAncestorBoundingBox();
   }
 
+  RectF AXNodeObject::RenderedBounds() const noexcept
+  {
+    return RenderedBoundsInDocument(*GetNode());
+  }
+
+  bool AXNodeObject::IsRendered() const noexcept
+  {
+    auto *node = GetNode();
+    return node && !SelectOfOption() && web::IsRendered(*node);
+  }
+
   LayoutRect AXNodeObject::NonEmptyAncestorBoundingBox() const noexcept
   {
     // An object with no box of its own gets one at its nearest rendered ancestor's position, as wide as it
     // and about a line of text high, so it's clearly inside that ancestor.
     for (auto *ancestor = ParentObject(); ancestor; ancestor = ancestor->ParentObject())
     {
-      if (!ancestor->Renderer())
+      if (!ancestor->IsRendered())
       {
         continue;
       }
@@ -3855,5 +3662,358 @@ namespace krys::web
     }
     // A non-empty rect at the origin, failing that.
     return {0, 0, 1, 1};
+  }
+
+  void AXNodeObject::AddChildren() noexcept
+  {
+    // If the need to add more children in addition to existing children arises, childrenChanged should have
+    // been called, leaving the object with no children.
+    krys_debug_assert(!_childrenInitialized);
+    _childrenInitialized = true;
+
+    auto *cache = AxObjectCache();
+    if (!cache)
+    {
+      return;
+    }
+
+    // An exposed table's children are its caption and rows.
+    if (IsExposableTable())
+    {
+      AddTableChildrenAndCellSlots();
+      return;
+    }
+
+    if (AddNativeControlChildren())
+    {
+      _subtreeDirty = false;
+      return;
+    }
+
+    auto *node = DynamicDowncast<ContainerNode>(GetNode());
+    auto *element = DynamicDowncast<Element>(GetNode());
+
+    // ::before and ::after are the first and last children of the element that generates them.
+    if (auto *before = element ? element->BeforePseudoElement() : nullptr)
+    {
+      AddPseudoElement(*before);
+    }
+
+    // A list item's marker is its first child (or second, after ::before).
+    if (element && IsListItem() && !IsIgnored() && HasListMarker(*element))
+    {
+      AddPart(AXPartType::ListMarker);
+    }
+
+    if (node && !Is<PseudoElement>(*node))
+    {
+      auto *select = DynamicDowncast<HTMLSelectElement>(*node);
+      if (select && Role() == AXRole::ListBox && IsRendered())
+      {
+        // A list box's children are its options (and option groups), wherever they are.
+        for (const auto &item : select->ListItems())
+        {
+          if (item)
+          {
+            AddChild(cache->GetOrCreate(*item), DescendIfIgnored::No);
+          }
+        }
+      }
+      else
+      {
+        // The tree comes from the DOM: the node's children in the composed tree.
+        for (auto &child : dom::ComposedTreeChildren(*node))
+        {
+          AddChild(cache->GetOrCreate(child));
+        }
+      }
+    }
+
+    if (auto *after = element ? element->AfterPseudoElement() : nullptr)
+    {
+      AddPseudoElement(*after);
+    }
+
+    if (IsRendered())
+    {
+      AddImageMapChildren();
+      AddRemoteSVGChildren();
+    }
+
+    UpdateOwnedChildrenIfNecessary();
+    _subtreeDirty = false;
+
+    // A row's aria-colindex gives its cells theirs, counting on from it (whether or not they're owned).
+    if (IsExposedTableRow())
+    {
+      if (auto columnIndex = AxColumnIndex())
+      {
+        int32 index = 0;
+        for (const auto &child : _children)
+        {
+          if (auto *cell = DynamicDowncast<AXNodeObject>(child.get()); cell && cell->IsTableCell())
+          {
+            cell->SetAXColIndexFromRow(static_cast<int32>(*columnIndex) + index);
+          }
+          ++index;
+        }
+      }
+    }
+
+    if (IsRendered())
+    {
+      UpdateRoleAfterChildrenCreation();
+    }
+  }
+
+  void AXNodeObject::AddPseudoElement(PseudoElement &pseudoElement) noexcept
+  {
+    auto *cache = AxObjectCache();
+    if (auto *object = cache ? cache->GetOrCreate(pseudoElement) : nullptr)
+    {
+      // It goes by the content, which may be another than when it was made.
+      object->UpdateRole();
+      AddChild(object);
+    }
+  }
+
+  void AXNodeObject::UpdateRoleAfterChildrenCreation() noexcept
+  {
+    auto role = _role;
+    // A menu needs a menu item (or a group of them) to be exposed as a menu
+    // (https://w3c.github.io/aria/#menu).
+    if (role == AXRole::Menu)
+    {
+      bool hasMenuItemDescendant = false;
+      for (const auto &child : _children)
+      {
+        if (child->IsMenuItem())
+        {
+          hasMenuItemDescendant = true;
+          break;
+        }
+        if (child->IsGroup())
+        {
+          for (const auto &grandchild : child->Children())
+          {
+            if (grandchild->IsMenuItem())
+            {
+              hasMenuItemDescendant = true;
+              break;
+            }
+          }
+        }
+      }
+      if (!hasMenuItemDescendant)
+      {
+        _role = AXRole::Generic;
+      }
+    }
+    // An SVG root with no children is an image.
+    if (role == AXRole::SVGRoot && _children.empty())
+    {
+      _role = AXRole::Image;
+    }
+
+    if (IsAccessibilityList())
+    {
+      UpdateRole();
+      return;
+    }
+    if (role != _role)
+    {
+      if (auto *cache = AxObjectCache())
+      {
+        cache->HandleRoleChanged(*this, role);
+      }
+    }
+  }
+
+  void AXNodeObject::AddImageMapChildren() noexcept
+  {
+    auto *image = DynamicDowncast<HTMLImageElement>(GetNode());
+    auto *map = image ? image->AssociatedMapElement() : nullptr;
+    auto *cache = AxObjectCache();
+    if (!map || !cache)
+    {
+      return;
+    }
+    // The map's areas that are links.
+    for (auto &node : dom::DescendantRange(*map))
+    {
+      if (auto *area = DynamicDowncast<HTMLAreaElement>(node); area && css::IsLink(*area))
+      {
+        AddChild(cache->GetOrCreate(*area));
+      }
+    }
+  }
+
+  AXSVGObject *AXNodeObject::RemoteSVGRoot(bool create) const noexcept
+  {
+    auto *node = GetNode();
+    CachedImage *cachedImage = nullptr;
+    if (auto *image = DynamicDowncast<HTMLImageElement>(node))
+    {
+      cachedImage = image->GetCachedImage();
+    }
+    else if (auto *input = DynamicDowncast<HTMLInputElement>(node))
+    {
+      auto *loader = input->ImageLoaderIfExists();
+      cachedImage = loader ? loader->Image() : nullptr;
+    }
+    if (!cachedImage || !cachedImage->HasImage())
+    {
+      return nullptr;
+    }
+    auto *svgImage = DynamicDowncast<SVGImage>(cachedImage->GetImage());
+    auto root = svgImage ? svgImage->RootElement() : nullptr;
+    if (!root || !web::IsRendered(*root))
+    {
+      return nullptr;
+    }
+    // The SVG document's objects are in its own cache, as each document's are.
+    auto &document = root->NodeDocument();
+    auto *cache = create ? document.AxObjectCache() : document.ExistingAXObjectCache();
+    if (!cache)
+    {
+      return nullptr;
+    }
+    return DynamicDowncast<AXSVGObject>(create ? cache->GetOrCreate(*root) : cache->Get(*root));
+  }
+
+  void AXNodeObject::AddRemoteSVGChildren() noexcept
+  {
+    auto *root = RemoteSVGRoot();
+    if (!root)
+    {
+      return;
+    }
+    // An SVG image shown by more than one image is the first one's child (WebKit's rule too).
+    if (auto *parent = root->RemoteParent(); parent && parent != this)
+    {
+      return;
+    }
+    root->SetRemoteParent(this);
+    AddChild(root);
+  }
+
+  bool AXNodeObject::IsOffScreen() const noexcept
+  {
+    // An option is wherever its select has it.
+    if (SelectOfOption())
+    {
+      return false;
+    }
+    auto *node = GetNode();
+    auto *view = node && IsRendered() ? node->NodeDocument().View() : nullptr;
+    return !view || !IsRenderedIn(*node, LayoutRect(view->VisibleContentRect()));
+  }
+
+  AXObject *AXNodeObject::AccessibilityHitTest(const PointI &point) const noexcept
+  {
+    // Only the page is hit tested, for what's in it.
+    auto *document = IsWebArea() ? GetDocument() : nullptr;
+    if (!document)
+    {
+      return nullptr;
+    }
+    Ref protectedDocument = ShareRef(*document);
+    HitTestResult hitTestResult {LayoutPoint(point)};
+    (void)document->HitTest(HitTestRequest({HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active,
+                                            HitTestRequest::Type::AccessibilityHitTest}),
+                            hitTestResult);
+    Node *node = hitTestResult.InnerNode();
+    if (!node)
+    {
+      return nullptr;
+    }
+    // An option is part of its list box.
+    if (auto *option = DynamicDowncast<HTMLOptionElement>(*node))
+    {
+      node = option->OwnerSelectElement();
+    }
+    auto *cache = node ? node->NodeDocument().AxObjectCache() : nullptr;
+    RefPtr<AXObject> result = ShareRefPtr(cache ? cache->GetOrCreate(*node) : nullptr);
+    if (!result)
+    {
+      return nullptr;
+    }
+    result->UpdateChildrenIfNecessary();
+
+    // A list box's options have no boxes of their own: the hit one is found from their rows.
+    if (result->IsListBox() && layout::ListBoxOf(result->GetElement()))
+    {
+      for (const auto &child : result->Children())
+      {
+        if (child->ElementRect().Contains(LayoutPoint(point)))
+        {
+          return child.get();
+        }
+      }
+      return result.get();
+    }
+
+    auto *hit = result->ElementAccessibilityHitTest(point);
+    return hit && hit->IsIgnored() ? hit->ParentObjectUnignored() : hit;
+  }
+
+  AXObject *AXNodeObject::ElementAccessibilityHitTest(const PointI &point) const noexcept
+  {
+    // An SVG image's document has no view of its own to hit test (it's drawn at each image's size), so its
+    // objects are found by their bounds, which are where the image is: the last child containing the point,
+    // as it's drawn on top, then its children.
+    if (auto *root = RemoteSVGRoot(); root && root->RemoteParent() == this)
+    {
+      AXObject *found = root;
+      for (bool descended = true; descended;)
+      {
+        descended = false;
+        const auto &children = found->Children();
+        for (auto child = children.rbegin(); child != children.rend(); ++child)
+        {
+          if ((*child)->ElementRect().Contains(LayoutPoint(point)))
+          {
+            found = child->get();
+            descended = true;
+            break;
+          }
+        }
+      }
+      return found;
+    }
+    return AXObject::ElementAccessibilityHitTest(point);
+  }
+
+  bool AXNodeObject::SetValue(DOMStringView value) noexcept
+  {
+    RefPtr<Element> element = ShareRefPtr(GetElement());
+    if (!element)
+    {
+      return false;
+    }
+    // A focused editable element is typed into, replacing what's there.
+    auto &document = element->NodeDocument();
+    if (document.Frame() && document.FocusedElement() == element && element->ShouldUseInputMethod())
+    {
+      document.Selection().SelectAll();
+      (void)document.GetEditor().InsertText(value, nullptr);
+      return true;
+    }
+    if (auto *input = DynamicDowncast<HTMLInputElement>(*element);
+        input && (input->IsTextField() || IsNativeSlider()))
+    {
+      if (IsNativeSlider() && input->Value() == value)
+      {
+        return true;
+      }
+      (void)input->SetValue(value, html::TextFieldEventBehavior::DispatchInputAndChangeEvent);
+      return true;
+    }
+    if (auto *textArea = DynamicDowncast<HTMLTextAreaElement>(*element))
+    {
+      (void)textArea->SetValue(value, html::TextFieldEventBehavior::DispatchInputAndChangeEvent);
+      return true;
+    }
+    return false;
   }
 }

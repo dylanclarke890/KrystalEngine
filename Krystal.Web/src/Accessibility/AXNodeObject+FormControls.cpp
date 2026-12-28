@@ -42,9 +42,6 @@
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderObject.hpp"
 
 #include <algorithm>
 
@@ -104,7 +101,7 @@ namespace krys::web
   bool AXNodeObject::IsNativeSlider() const noexcept
   {
     auto *input = DynamicDowncast<HTMLInputElement>(GetNode());
-    return input && input->IsRangeControl() && Renderer();
+    return input && input->IsRangeControl() && IsRendered();
   }
 
   Maybe<AXOrientation> AXNodeObject::ExplicitOrientation() const noexcept
@@ -168,7 +165,7 @@ namespace krys::web
   bool AXNodeObject::IsMenuList() const noexcept
   {
     auto *select = DynamicDowncast<HTMLSelectElement>(GetNode());
-    return select && select->UsesMenuList() && Renderer();
+    return select && select->UsesMenuList() && IsRendered();
   }
 
   AXPart *AXNodeObject::MenuListPopup() const noexcept

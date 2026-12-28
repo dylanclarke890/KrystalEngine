@@ -27,15 +27,21 @@
 
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Infra/Namespaces.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
+#include "Krystal.Web/SVG/UrlReferences.hpp"
 
 namespace krys::web
 {
@@ -84,23 +90,157 @@ namespace krys::web
     return true;
   }
 
-  AXSVGObject::AXSVGObject(AXId id, RenderObject *renderer, Node *node, AXObjectCache &cache,
-                           bool isSVGRoot) noexcept
-      : AXRenderObject(id, renderer, node, cache), _isSVGRoot(isSVGRoot)
+  AXSVGObject::AXSVGObject(AXId id, Node &node, AXObjectCache &cache, bool isSVGRoot) noexcept
+      : AXNodeObject(id, &node, cache), _isSVGRoot(isSVGRoot)
   {
   }
 
   AXSVGObject::~AXSVGObject() noexcept = default;
 
-  Ref<AXSVGObject> AXSVGObject::Create(AXId id, RenderObject &renderer, AXObjectCache &cache,
-                                       bool isSVGRoot) noexcept
+  Ref<AXSVGObject> AXSVGObject::Create(AXId id, Node &node, AXObjectCache &cache) noexcept
   {
-    return AdoptRef(*new AXSVGObject(id, &renderer, renderer.GetNode(), cache, isSVGRoot));
+    auto *element = DynamicDowncast<SVGElement>(node);
+    auto *svg = element ? DynamicDowncast<SVGSvgElement>(*element) : nullptr;
+    return AdoptRef(*new AXSVGObject(id, node, cache, svg && svg->IsOutermostSVGSVGElement()));
   }
 
-  Ref<AXSVGObject> AXSVGObject::Create(AXId id, Element &element, AXObjectCache &cache) noexcept
+  AXObject *AXSVGObject::ImageShowing(const AXObject &object) noexcept
   {
-    return AdoptRef(*new AXSVGObject(id, nullptr, &element, cache, false));
+    auto *document = object.GetDocument();
+    auto documentElement = document ? document->DocumentElement() : nullptr;
+    auto *root = DynamicDowncast<SVGElement>(documentElement.get());
+    if (!root || !Is<SVGSvgElement>(*root))
+    {
+      return nullptr;
+    }
+    for (const auto *ancestor = &object; ancestor; ancestor = ancestor->ParentObject())
+    {
+      auto *svgObject = DynamicDowncast<AXSVGObject>(*ancestor);
+      if (auto *image = svgObject ? svgObject->RemoteParent() : nullptr)
+      {
+        return image;
+      }
+    }
+    return nullptr;
+  }
+
+  RectF AXSVGObject::RenderedBounds() const noexcept
+  {
+    auto *element = DynamicDowncast<SVGElement>(GetNode());
+    // Without the box layout, an SVG element's box still has to be made its bounding box, as for
+    // getBoundingClientRect (an SVG text renderer's quads leave out where its text is).
+    if (element && element->Renderer() && !painting::PlacementOf(*element)
+        && element->HasAssociatedSVGLayoutBox())
+    {
+      if (auto box = element->GetBoundingBox())
+      {
+        return element->Renderer()->LocalToAbsoluteQuad(*box).BoundingBox();
+      }
+    }
+    return AXNodeObject::RenderedBounds();
+  }
+
+  namespace
+  {
+    /// @brief @p element's `title` or `desc` child (@p localName) whose language best matches the
+    /// element's; if none matches, the first with no language.
+    /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
+    KRYS_NODISCARD const Element *SVGChildWithMatchingLanguage(const Element &element,
+                                                               DOMStringView localName) noexcept
+    {
+      auto language = css::EffectiveLang(element);
+      if (language.empty())
+      {
+        language = DOMString(i18n::DefaultLanguage());
+      }
+      auto primary = [](DOMStringView tag)
+      {
+        return tag.substr(0, tag.find(u8'-'));
+      };
+      const Element *fallback = nullptr;
+      const Element *primaryMatch = nullptr;
+      for (auto *child = element.FirstElementChild().get(); child; child = child->NextElementSibling().get())
+      {
+        if (!Is<SVGElement>(*child) || child->LocalName() != localName)
+        {
+          continue;
+        }
+        auto lang = child->GetAttribute(u8"lang").value_or(DOMString {});
+        if (lang.empty())
+        {
+          // The first equally good match is used.
+          fallback = fallback ? fallback : child;
+        }
+        else if (EqualsIgnoringCase(lang, language))
+        {
+          return child;
+        }
+        else if (!primaryMatch && EqualsIgnoringCase(primary(lang), primary(language)))
+        {
+          primaryMatch = child;
+        }
+      }
+      return primaryMatch ? primaryMatch : fallback;
+    }
+
+    /// @brief The element a `use` element refers to.
+    KRYS_NODISCARD const Element *SVGUseTarget(const Element &element) noexcept
+    {
+      auto *use = DynamicDowncast<SVGElement>(element);
+      if (!use || use->LocalName() != u8"use")
+      {
+        return nullptr;
+      }
+      auto href = element.GetAttributeNS(infra::namespaces::XLink, u8"href");
+      if (!href || href->empty())
+      {
+        href = element.GetAttribute(u8"href");
+      }
+      if (!href)
+      {
+        return nullptr;
+      }
+      return svg::TargetElement(*href, element.TreeScopeForSVGReferences()).Element.get();
+    }
+  }
+
+  DOMString AXSVGObject::TextAlternativeOf(const Element &element) noexcept
+  {
+    if (auto *title = SVGChildWithMatchingLanguage(element, u8"title"))
+    {
+      return title->TextContent().value_or(DOMString {});
+    }
+    if (element.LocalName() == u8"a")
+    {
+      if (auto title = element.GetAttributeNS(infra::namespaces::XLink, u8"title"); title && !title->empty())
+      {
+        return *title;
+      }
+    }
+    if (auto *target = SVGUseTarget(element))
+    {
+      return TextAlternativeOf(*target);
+    }
+    return {};
+  }
+
+  DOMString AXSVGObject::DescriptionOf(const Element &element) noexcept
+  {
+    if (auto *desc = SVGChildWithMatchingLanguage(element, u8"desc"))
+    {
+      return desc->TextContent().value_or(DOMString {});
+    }
+    if (auto *target = SVGUseTarget(element))
+    {
+      return DescriptionOf(*target);
+    }
+    // The title is the name unless aria-labelledby or aria-label gave one.
+    if (auto *title = SVGChildWithMatchingLanguage(element, u8"title");
+        title && (element.HasAttribute(u8"aria-labelledby") || element.HasAttribute(u8"aria-label")))
+    {
+      return title->TextContent().value_or(DOMString {});
+    }
+    return {};
   }
 
   AXObject *AXSVGObject::ParentObject() const noexcept
@@ -110,7 +250,7 @@ namespace krys::web
     {
       return parent;
     }
-    return AXRenderObject::ParentObject();
+    return AXNodeObject::ParentObject();
   }
 
   bool AXSVGObject::IsRootWithAccessibleContent() const noexcept
@@ -230,12 +370,12 @@ namespace krys::web
       }
       return true;
     }
-    return AXRenderObject::ComputeIsIgnored();
+    return AXNodeObject::ComputeIsIgnored();
   }
 
   AXRole AXSVGObject::DetermineAriaRoleAttribute() const noexcept
   {
-    auto role = AXRenderObject::DetermineAriaRoleAttribute();
+    auto role = AXNodeObject::DetermineAriaRoleAttribute();
     if (role != AXRole::Presentational)
     {
       return role;
@@ -298,6 +438,6 @@ namespace krys::web
     {
       return AXRole::Link;
     }
-    return AXRenderObject::DetermineAccessibilityRole();
+    return AXNodeObject::DetermineAccessibilityRole();
   }
 }

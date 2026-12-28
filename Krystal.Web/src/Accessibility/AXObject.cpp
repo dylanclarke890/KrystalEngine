@@ -81,10 +81,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include <algorithm>
 #include <format>
@@ -363,10 +360,6 @@ namespace krys::web
     {
       description += u8", " + utf8_string(node->NodeName());
     }
-    else if (Renderer())
-    {
-      description += u8", anonymous renderer";
-    }
     description += u8"}";
     return description;
   }
@@ -396,27 +389,24 @@ namespace krys::web
 
   const css::ComputedStyle *AXObject::Style() const noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      // A text renderer's style is its parent's, so it has none while it has no parent (before it's inserted,
-      // or while a render tree update is destroying it).
-      if (Is<RenderText>(*renderer))
-      {
-        return renderer->Parent() ? &renderer->Style() : nullptr;
-      }
-      return &renderer->Style();
-    }
-    auto *element = GetElement();
-    if (!element)
+    auto *node = GetNode();
+    if (!node)
     {
       return nullptr;
     }
-    // Style can't be resolved in the middle of a render tree update.
-    if (RenderTreeBuilder::Current())
+    auto *element = DynamicDowncast<Element>(*node);
+    if (!element || Is<PseudoElement>(*element))
     {
-      return element->ExistingComputedStyle();
+      return RenderedStyleOf(*node);
     }
-    return static_cast<Node &>(*element).ComputedStyle();
+    const auto *existing = element->ExistingComputedStyle();
+    if (existing && existing->Display() != css::computed::Display::None)
+    {
+      return existing;
+    }
+    // Style can't be resolved in the middle of a render tree update.
+    return node->NodeDocument().InRenderTreeUpdate() ? existing
+                                                     : static_cast<Node &>(*element).ComputedStyle();
   }
 
   AXObject *AXObject::ParentObjectUnignored() const noexcept
@@ -1649,7 +1639,7 @@ namespace krys::web
 
   AXObject *AXObject::ElementAccessibilityHitTest(const PointI &point) const noexcept
   {
-    // The objects an object makes itself have no renderer for a hit test to find.
+    // The objects an object makes itself have no node for a hit test to find.
     for (const auto &child : const_cast<AXObject *>(this)->Children(false))
     {
       if (child->IsPart() && child->ElementRect().Contains(LayoutPoint(point)))
@@ -1749,7 +1739,8 @@ namespace krys::web
         parent->ScrollToMakeVisible();
       }
     }
-    if (auto *renderer = Renderer())
+    auto *node = GetNode();
+    if (auto *renderer = node && IsRendered() ? node->Renderer() : nullptr)
     {
       (void)FrameView::ScrollRectToVisible(ElementRect(), *renderer, false, {});
     }

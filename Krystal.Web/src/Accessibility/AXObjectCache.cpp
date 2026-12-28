@@ -30,7 +30,6 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Accessibility/AXMathMLObject.hpp"
 #include "Krystal.Web/Accessibility/AXPart.hpp"
-#include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "Krystal.Web/Accessibility/AXScrollbar.hpp"
 #include "Krystal.Web/Accessibility/AXScrollView.hpp"
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
@@ -41,6 +40,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
@@ -70,6 +70,7 @@
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include <utility>
 
 namespace krys::web
@@ -247,7 +248,7 @@ namespace krys::web
       Remove(*_scrollViewID);
     }
     auto object = AXScrollView::Create(GenerateID(), view, *this);
-    CacheAndInitializeWrapper(*object, nullptr, nullptr);
+    CacheAndInitializeWrapper(*object, nullptr);
     _scrollViewID = object->ObjectID();
     return object.get();
   }
@@ -255,7 +256,7 @@ namespace krys::web
   AXObject *AXObjectCache::Create(Scrollbar &scrollbar) noexcept
   {
     auto object = AXScrollbar::Create(GenerateID(), scrollbar, *this);
-    CacheAndInitializeWrapper(*object, nullptr, nullptr);
+    CacheAndInitializeWrapper(*object, nullptr);
     return object.get();
   }
 
@@ -332,13 +333,9 @@ namespace krys::web
 
   AXObject *AXObjectCache::Get(const RenderObject &renderer) const noexcept
   {
-    if (auto *node = NodeOf(renderer))
-    {
-      auto found = _nodeIdMapping.find(node);
-      return found == _nodeIdMapping.end() ? nullptr : ObjectForID(found->second);
-    }
-    auto found = _renderObjectIdMapping.find(&renderer);
-    return found == _renderObjectIdMapping.end() ? nullptr : ObjectForID(found->second);
+    const auto *node = NodeOf(renderer);
+    auto found = node ? _nodeIdMapping.find(node) : _nodeIdMapping.end();
+    return found == _nodeIdMapping.end() ? nullptr : ObjectForID(found->second);
   }
 
   AXObject *AXObjectCache::ObjectForID(AXId id) const noexcept
@@ -347,51 +344,36 @@ namespace krys::web
     return found == _objects.end() ? nullptr : found->second.get();
   }
 
-  Ref<AXRenderObject> AXObjectCache::CreateObjectFromRenderer(RenderObject &renderer) noexcept
-  {
-    auto *node = renderer.GetNode();
-    if (renderer.IsLegacyRenderSVGRoot())
-    {
-      return AXSVGObject::Create(GenerateID(), renderer, *this, true);
-    }
-    if (Is<SVGElement>(node) || renderer.IsRenderSVGInlineText())
-    {
-      return AXSVGObject::Create(GenerateID(), renderer, *this);
-    }
-    if (auto *element = DynamicDowncast<web::Element>(node); element && Is<MathMLElement>(*element))
-    {
-      return AXMathMLObject::Create(GenerateID(), renderer, *this);
-    }
-    return AXRenderObject::Create(GenerateID(), renderer, *this);
-  }
-
   Ref<AXNodeObject> AXObjectCache::CreateFromNode(web::Node &node) noexcept
   {
-    if (auto *element = DynamicDowncast<web::Element>(node); element && Is<SVGElement>(*element))
+    // Text in SVG is SVG's too, but for what's in a foreignObject.
+    auto *parent = Is<web::Text>(node) ? node.ParentElementInComposedTree() : nullptr;
+    auto *svgParent = parent ? DynamicDowncast<SVGElement>(*parent) : nullptr;
+    if (Is<SVGElement>(node) || (svgParent && !Is<SVGForeignObjectElement>(*svgParent)))
     {
-      return AXSVGObject::Create(GenerateID(), *element, *this);
+      return AXSVGObject::Create(GenerateID(), node, *this);
     }
-    return AXRenderObject::Create(GenerateID(), node, *this);
+    auto *element = DynamicDowncast<web::Element>(node);
+    if (auto *math = element ? DynamicDowncast<MathMLElement>(*element) : nullptr)
+    {
+      return AXMathMLObject::Create(GenerateID(), *math, *this);
+    }
+    return AXNodeObject::Create(GenerateID(), node, *this);
   }
 
   AXPart *AXObjectCache::CreatePart(AXPartType type, AXObject &parent) noexcept
   {
     auto part = AXPart::Create(GenerateID(), type, parent, *this);
-    CacheAndInitializeWrapper(*part, nullptr, nullptr);
+    CacheAndInitializeWrapper(*part, nullptr);
     return part.get();
   }
 
-  void AXObjectCache::CacheAndInitializeWrapper(AXObject &object, const web::Node *node,
-                                                const RenderObject *renderer) noexcept
+  void AXObjectCache::CacheAndInitializeWrapper(AXObject &object, const web::Node *node) noexcept
   {
     auto id = object.ObjectID();
     if (node)
     {
       _nodeIdMapping.insert_or_assign(node, id);
-    }
-    else if (renderer)
-    {
-      _renderObjectIdMapping.insert_or_assign(renderer, id);
     }
 
     _objects.insert_or_assign(id, ShareRef(object));
@@ -435,7 +417,7 @@ namespace krys::web
       {
         object = AXNodeObject::Create(GenerateID(), node, *this);
       }
-      CacheAndInitializeWrapper(*object, &node, nullptr);
+      CacheAndInitializeWrapper(*object, &node);
       return object.get();
     }
 
@@ -481,7 +463,7 @@ namespace krys::web
 
     auto object = CreateFromNode(node);
     krys_debug_assert(!Get(node));
-    CacheAndInitializeWrapper(*object, &node, nullptr);
+    CacheAndInitializeWrapper(*object, &node);
     // Compute the object's initial ignored state.
     object->RecomputeIsIgnored();
     // Asking whether it's ignored can detach it.
@@ -505,9 +487,15 @@ namespace krys::web
       return nullptr;
     }
 
-    auto object = CreateObjectFromRenderer(renderer);
+    // Nothing stands for an anonymous renderer.
+    auto *node = NodeOf(renderer);
+    if (!node)
+    {
+      return nullptr;
+    }
+    auto object = CreateFromNode(*node);
     krys_debug_assert(!Get(renderer));
-    CacheAndInitializeWrapper(*object, NodeOf(renderer), &renderer);
+    CacheAndInitializeWrapper(*object, node);
     // Compute the object's initial ignored state.
     object->RecomputeIsIgnored();
     // Asking whether it's ignored can detach it.
@@ -544,28 +532,11 @@ namespace krys::web
 
   void AXObjectCache::Remove(RenderObject &renderer) noexcept
   {
-    if (auto *node = NodeOf(renderer))
+    // Objects are removed when their node is, but what they say depends on whether it's rendered.
+    if (auto *object = Get(renderer))
     {
-      // Objects with nodes are removed when their node is, not their renderer.
-      if (auto *object = DynamicDowncast<AXRenderObject>(Get(*node)))
-      {
-        if (object->SetRendererIfNeeded(nullptr))
-        {
-          // The object still needs updating for the renderer it lost.
-          _deferredRendererChangedList.insert(object->ObjectID());
-        }
-      }
-      return;
+      _deferredRendererChangedList.insert(object->ObjectID());
     }
-
-    auto found = _renderObjectIdMapping.find(&renderer);
-    if (found == _renderObjectIdMapping.end())
-    {
-      return;
-    }
-    auto id = found->second;
-    _renderObjectIdMapping.erase(found);
-    Remove(id);
   }
 
   void AXObjectCache::Remove(web::Node &node) noexcept
@@ -965,7 +936,7 @@ namespace krys::web
     {
       DeferRecomputeTableCellSlots(*parentTable);
     }
-    if (!object.GetNode() && !object.Renderer())
+    if (!object.GetNode())
     {
       return;
     }
@@ -1852,10 +1823,6 @@ namespace krys::web
       {
         ChildrenChanged(Get(*parentNode));
       }
-      else if (auto *renderer = object->Renderer())
-      {
-        ChildrenChanged(renderer->Parent() ? Get(*renderer->Parent()) : nullptr);
-      }
       for (auto targetID : targetIDs)
       {
         if (auto *target = ObjectForID(targetID))
@@ -2624,13 +2591,10 @@ namespace krys::web
 
   void AXObjectCache::OnRendererCreated(web::Node &node) noexcept
   {
-    if (auto *object = DynamicDowncast<AXRenderObject>(Get(node)))
+    if (auto *object = Get(node))
     {
-      if (object->SetRendererIfNeeded(node.Renderer()))
-      {
-        _deferredRendererChangedList.insert(object->ObjectID());
-        StartPerformCacheUpdateTimer();
-      }
+      _deferredRendererChangedList.insert(object->ObjectID());
+      StartPerformCacheUpdateTimer();
     }
   }
 

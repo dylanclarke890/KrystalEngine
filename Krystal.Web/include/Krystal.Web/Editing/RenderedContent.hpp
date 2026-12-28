@@ -58,6 +58,9 @@ namespace krys::web
 
   KRYS_NODISCARD bool IsRenderedAsTableRow(const Node &node) noexcept;
 
+  /// @brief Whether @p node is a table's row group, header or footer.
+  KRYS_NODISCARD bool IsRenderedAsTableSection(const Node &node) noexcept;
+
   KRYS_NODISCARD bool IsRenderedAsTablePart(const Node &node) noexcept;
 
   /// @brief Whether @p node is rendered as a row of a block-level table.
@@ -128,6 +131,16 @@ namespace krys::web
 
   /// @brief The rectangle around @p node, from the top left of its document.
   KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
+
+  /// @brief Whether @p node is rendered at all: it has a box, or one in an `<svg>`.
+  KRYS_NODISCARD bool IsRendered(const Node &node) noexcept;
+
+  /// @brief Whether @p node is an inline box, such as a `<span>`'s.
+  KRYS_NODISCARD bool IsRenderedAsInlineBox(const Node &node) noexcept;
+
+  /// @brief Whether there's anything on the lines of @p node, a block container; null if it isn't one, or
+  /// has blocks in it rather than lines.
+  KRYS_NODISCARD Maybe<bool> HasContentOnLines(const Node &node) noexcept;
 
   /// @brief Whether any of @p node is in @p rect, from the top left of the document, and not clipped by what
   /// it's in.

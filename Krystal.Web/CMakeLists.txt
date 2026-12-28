@@ -200,7 +200,6 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXObject.hpp
   include/Krystal.Web/Accessibility/AXObjectTypes.hpp
   include/Krystal.Web/Accessibility/AXPart.hpp
-  include/Krystal.Web/Accessibility/AXRenderObject.hpp
   include/Krystal.Web/Accessibility/AXRole.hpp
   include/Krystal.Web/Accessibility/AXSVGObject.hpp
   include/Krystal.Web/Accessibility/AXScrollView.hpp
@@ -215,9 +214,9 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
   src/Accessibility/AXMathMLObject.cpp
   src/Accessibility/AXNodeObject.cpp
   src/Accessibility/AXNodeObject+FormControls.cpp
+  src/Accessibility/AXNodeObject+Roles.cpp
   src/Accessibility/AXObject.cpp
   src/Accessibility/AXPart.cpp
-  src/Accessibility/AXRenderObject.cpp
   src/Accessibility/AXSVGObject.cpp
   src/Accessibility/AXScrollView.cpp
   src/Accessibility/AXScrollbar.cpp

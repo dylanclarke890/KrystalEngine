@@ -1,12 +1,12 @@
-﻿#include "Krystal.Web/Accessibility/AXRenderObject.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
+#include "Krystal.Web/Accessibility/AXNodeObject.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web::ax::tests
 {
-  TEST_CASE("AXRenderObject: what's left out of the tree", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: what's left out of the tree", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<div id=empty></div>"
                    u8"<span id=span>Text</span>"
@@ -35,7 +35,7 @@ namespace krys::web::ax::tests
     CHECK(page.Object(u8"button").Children().empty());
   }
 
-  TEST_CASE("AXRenderObject: an ignored object's children take its place", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: an ignored object's children take its place", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<div id=outer role=group><span><span><a id=link href='#'>Link</a></span></span></div>");
     auto &outer = page.Object(u8"outer");
@@ -44,7 +44,7 @@ namespace krys::web::ax::tests
     CHECK(page.Object(u8"link").ParentObjectUnignored() == &outer);
   }
 
-  TEST_CASE("AXRenderObject: text", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: text", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(
       u8"<p id=p>Some <em id=em>very</em> text</p><p id=transformed style='text-transform: uppercase'>"
@@ -63,7 +63,7 @@ namespace krys::web::ax::tests
     CHECK(transformed.Children()[0]->StringValue() == u8"LOUD");
   }
 
-  TEST_CASE("AXRenderObject: list items' markers", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: list items' markers", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<ol><li id=item>One</li></ol>");
     auto &item = page.Object(u8"item");
@@ -74,7 +74,7 @@ namespace krys::web::ax::tests
     CHECK(item.Children()[1]->Role() == AXRole::StaticText);
   }
 
-  TEST_CASE("AXRenderObject: what's scrolled out of view", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: what's scrolled out of view", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(
       u8"<div id=scroller style='height:50px;width:100px;overflow:scroll'>"
@@ -95,7 +95,7 @@ namespace krys::web::ax::tests
     CHECK((hit == &out || hit->ParentObjectUnignored() == &out));
   }
 
-  TEST_CASE("AXRenderObject: which lists are lists", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: which lists are lists", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<ul id=marked><li>A</li><li>B</li></ul>"
                    u8"<ul id=unmarked style='list-style:none'><li>A</li><li>B</li></ul>"
@@ -117,7 +117,7 @@ namespace krys::web::ax::tests
     CHECK(roleOf(u8"dl") == AXRole::DescriptionList);
   }
 
-  TEST_CASE("AXRenderObject: generated content", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: generated content", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<style>#quote::before { content: 'Before' } #quote::after { content: 'After' }</style>"
                    u8"<blockquote id=quote>Middle</blockquote>");
@@ -129,8 +129,8 @@ namespace krys::web::ax::tests
     CHECK(quote.AccessibleName().empty());
   }
 
-  TEST_CASE("AXRenderObject: generated content and list markers follow changes",
-            "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: generated content and list markers follow changes",
+            "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<style>.a::before { content: 'A' counter(c) } .b::before { content: 'B' }"
                    u8".none::before { content: '' } #item { counter-increment: c }</style>"
@@ -170,7 +170,7 @@ namespace krys::web::ax::tests
     CHECK(values(page.Object(u8"letter")) == u8"LETTER|");
   }
 
-  TEST_CASE("AXRenderObject: bounds", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: bounds", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<style>body { margin: 0 }</style>"
                    u8"<button id=button style='position: absolute; left: 10px; top: 20px; width: 30px;"
@@ -178,19 +178,18 @@ namespace krys::web::ax::tests
     CHECK(page.Object(u8"button").ElementRect() == LayoutRect(10, 20, 30, 40));
   }
 
-  TEST_CASE("AXRenderObject: an object that loses its renderer keeps its node",
-            "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: an object that loses its renderer keeps its node", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<p id=p>Text</p>");
     auto object = ShareRef(page.Object(u8"p"));
     REQUIRE_FALSE(page.ById(u8"p").SetAttribute(u8"style", u8"display: none").HasException());
     (void)page.Document->UpdateLayout();
     CHECK_FALSE(object->IsDetached());
-    CHECK_FALSE(object->Renderer());
+    CHECK_FALSE(object->IsRendered());
     CHECK(object->GetNode() == &page.ById(u8"p"));
   }
 
-  TEST_CASE("AXRenderObject: trees", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: trees", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<div id=tree role=tree aria-owns=stray>"
                    u8"<div id=item role=treeitem><span>Fruit</span>"
@@ -213,7 +212,7 @@ namespace krys::web::ax::tests
     CHECK(page.Object(u8"orphan").Role() != AXRole::TreeItem);
   }
 
-  TEST_CASE("AXRenderObject: an ancestor with a click handler", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: an ancestor with a click handler", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<div id=clickable><p><span id=text>Click me</span></p><div id=empty></div></div>");
     CHECK(page.Object(u8"text").ActionElement() == nullptr);
@@ -227,7 +226,7 @@ namespace krys::web::ax::tests
     CHECK_FALSE(page.Object(u8"empty").IsIgnored());
   }
 
-  TEST_CASE("AXRenderObject: CSS alt text on generated content", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: CSS alt text on generated content", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(u8"<style>#alt::before { content: '*' / 'Starred' }"
                    u8"#decorative::before { content: '*' / '' }</style>"
@@ -241,7 +240,7 @@ namespace krys::web::ax::tests
                                [](const auto &child) { return child->StringValue() == u8"*"; }));
   }
 
-  TEST_CASE("AXRenderObject: bounds of objects without boxes", "[Accessibility][AXRenderObject]")
+  TEST_CASE("AXNodeObject: bounds of objects without boxes", "[Accessibility][AXNodeObject]")
   {
     AXFixture page(
       u8"<style>body { margin: 0 }</style>"

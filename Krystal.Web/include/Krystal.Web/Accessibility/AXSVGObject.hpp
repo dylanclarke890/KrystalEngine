@@ -27,13 +27,13 @@
 
 #pragma once
 
-#include "Krystal.Web/Accessibility/AXRenderObject.hpp"
+#include "Krystal.Web/Accessibility/AXNodeObject.hpp"
 
 namespace krys::web
 {
-  /// @brief An object for an SVG element (or an SVG text renderer), with SVG-AAM's roles and inclusion rules.
+  /// @brief An object for an SVG element (or text in one), with SVG-AAM's roles and inclusion rules.
   /// @see https://w3c.github.io/svg-aam/
-  class AXSVGObject : public AXRenderObject
+  class AXSVGObject : public AXNodeObject
   {
   private:
     bool _isSVGRoot {false};
@@ -41,10 +41,7 @@ namespace krys::web
     WeakPtr<AXObject> _remoteParent;
 
   public:
-    KRYS_NODISCARD static Ref<AXSVGObject> Create(AXId id, RenderObject &renderer, AXObjectCache &cache,
-                                                  bool isSVGRoot = false) noexcept;
-
-    KRYS_NODISCARD static Ref<AXSVGObject> Create(AXId id, Element &element, AXObjectCache &cache) noexcept;
+    KRYS_NODISCARD static Ref<AXSVGObject> Create(AXId id, Node &node, AXObjectCache &cache) noexcept;
 
     ~AXSVGObject() noexcept override;
 
@@ -78,8 +75,23 @@ namespace krys::web
     /// it.
     KRYS_NODISCARD bool IsRootWithAccessibleContent() const noexcept;
 
+    /// @brief The object of the image showing the SVG document that @p object is in, if one is.
+    KRYS_NODISCARD static AXObject *ImageShowing(const AXObject &object) noexcept;
+
+    /// @brief SVG-AAM's text alternative for @p element, after aria-labelledby and aria-label: its title
+    /// child, an a's xlink:title, or the text alternative of what a use element refers to.
+    /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
+    KRYS_NODISCARD static DOMString TextAlternativeOf(const Element &element) noexcept;
+
+    /// @brief SVG-AAM's description for @p element, after aria-describedby: its desc child, the description
+    /// of what a use element refers to, or its title child if that isn't its name.
+    /// @see https://w3c.github.io/svg-aam/#mapping_additional_nd
+    KRYS_NODISCARD static DOMString DescriptionOf(const Element &element) noexcept;
+
   protected:
-    AXSVGObject(AXId id, RenderObject *renderer, Node *node, AXObjectCache &cache, bool isSVGRoot) noexcept;
+    AXSVGObject(AXId id, Node &node, AXObjectCache &cache, bool isSVGRoot) noexcept;
+
+    KRYS_NODISCARD RectF RenderedBounds() const noexcept final;
 
     KRYS_NODISCARD AXRole DetermineAriaRoleAttribute() const noexcept final;
 
@@ -88,11 +100,11 @@ namespace krys::web
     KRYS_NODISCARD bool ComputeIsIgnored() const noexcept final;
 
   private:
-    /// @brief Whether the element has a `title` or `desc` child, which SVG-AAM says includes it.
     /// @brief Whether it's drawn where it is, rather than kept for something else to use, as what's in a
     /// `<defs>` is.
     KRYS_NODISCARD bool IsDrawn() const noexcept;
 
+    /// @brief Whether the element has a `title` or `desc` child, which SVG-AAM says includes it.
     KRYS_NODISCARD bool HasTitleOrDescriptionChild() const noexcept;
   };
 }

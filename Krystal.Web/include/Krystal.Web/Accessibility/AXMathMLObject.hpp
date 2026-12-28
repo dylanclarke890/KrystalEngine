@@ -27,18 +27,20 @@
 
 #pragma once
 
-#include "Krystal.Web/Accessibility/AXRenderObject.hpp"
+#include "Krystal.Web/Accessibility/AXNodeObject.hpp"
 
 namespace krys::web
 {
+  class MathMLElement;
+
   /// @brief An object for a MathML element: `math` is a math document and every other element a math element,
   /// with the parts of fractions, roots and scripts exposed for the platform to describe.
   /// @note MathML Core's elements only: `mfenced` and the anonymous operators WebKit makes for it are
   /// dropped.
-  class AXMathMLObject : public AXRenderObject
+  class AXMathMLObject : public AXNodeObject
   {
   public:
-    KRYS_NODISCARD static Ref<AXMathMLObject> Create(AXId id, RenderObject &renderer,
+    KRYS_NODISCARD static Ref<AXMathMLObject> Create(AXId id, MathMLElement &element,
                                                      AXObjectCache &cache) noexcept;
 
     ~AXMathMLObject() noexcept override;
@@ -107,7 +109,7 @@ namespace krys::web
     KRYS_NODISCARD AXMathMultiscriptPairs MathPostscripts() noexcept final;
 
   protected:
-    AXMathMLObject(AXId id, RenderObject &renderer, AXObjectCache &cache) noexcept;
+    AXMathMLObject(AXId id, MathMLElement &element, AXObjectCache &cache) noexcept;
 
     KRYS_NODISCARD AXRole DetermineAccessibilityRole() noexcept override;
 
