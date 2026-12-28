@@ -421,7 +421,17 @@ namespace krys::web::painting
         {
           continue;
         }
+        auto stuckBy = child.StickyOffset;
         auto borderBox = child.BorderBoxRect;
+        if (Placement._stickyOffsets && box.IsStickyPositioned())
+        {
+          if (const auto it = Placement._stickyOffsets->find(&child); it != Placement._stickyOffsets->end())
+          {
+            stuckBy = it->second;
+            borderBox.Move(stuckBy);
+          }
+        }
+        const auto layoutOffset = content.LayoutOffset + ToLayoutSize(borderBox.Location());
         borderBox.MoveBy(content.Offset);
         // Those it's positioned outside of don't scroll it.
         borderBox.Move(UnscrolledOffsetFor(Scrollers, box));
@@ -434,12 +444,11 @@ namespace krys::web::painting
           borderBox.Move(ViewportScroll);
           ViewportScroll = {};
         }
-        auto childContent =
-          Content {.Offset = borderBox.Location(),
-                   .LayoutOffset = content.LayoutOffset + ToLayoutSize(child.BorderBoxRect.Location()),
-                   .Sticky = content.Sticky + child.StickyOffset,
-                   .Space = content.Space,
-                   .Clip = ClipOf(box, content.Clip)};
+        auto childContent = Content {.Offset = borderBox.Location(),
+                                     .LayoutOffset = layoutOffset,
+                                     .Sticky = content.Sticky + stuckBy,
+                                     .Space = content.Space,
+                                     .Clip = ClipOf(box, content.Clip)};
         auto parentBorderBox = LayoutRect(borderBoxLocation, fragment.BorderBoxRect.Size());
         if (auto space = SpaceOf(child, borderBox, fragment, parentBorderBox, content.Space))
         {
@@ -484,7 +493,9 @@ namespace krys::web::painting
       : _tree(tree), _root(&laidOut), _scrollStates(krys::move(scrollStates))
   {
     const auto *root = &laidOut;
-    if (auto stuck = WithStuckFragments(laidOut, _scrollStates))
+    _stickyOffsets = StickyOffsetsIn(laidOut, _scrollStates);
+    if (auto stuck =
+          _stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, _scrollStates))
     {
       _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
       root = _stuck.back().get();

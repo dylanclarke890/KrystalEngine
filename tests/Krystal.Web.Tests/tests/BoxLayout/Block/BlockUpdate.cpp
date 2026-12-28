@@ -65,6 +65,12 @@ namespace krys::web::layout::tests
         CHECK(fragment.ScrollableOverflow == fresh.ScrollableOverflow);
         CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
         CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
+        REQUIRE(fragment.OutOfFlow.has_value() == fresh.OutOfFlow.has_value());
+        if (fragment.OutOfFlow)
+        {
+          CHECK(fragment.OutOfFlow->AreaSize == fresh.OutOfFlow->AreaSize);
+          CHECK(fragment.OutOfFlow->Distances == fresh.OutOfFlow->Distances);
+        }
         CHECK(fragment.HasVerticalScrollbar == fresh.HasVerticalScrollbar);
         CHECK(fragment.Lines.size() == fresh.Lines.size());
         REQUIRE(fragment.Children.size() == fresh.Children.size());
@@ -372,6 +378,54 @@ namespace krys::web::layout::tests
     CHECK_FALSE(page.Style(u8"inside", u8"padding: 6px"));
     // The last one's containing block is the initial one.
     CHECK_FALSE(page.Style(u8"outside", u8"padding: 6px"));
+  }
+
+  TEST_CASE("BlockUpdate: positioned boxes that don't go by a height stay where they are",
+            "[Layout][BlockUpdate]")
+  {
+    const auto page = [](const utf8_string &placed)
+    {
+      return u8"<!DOCTYPE html><style>p { margin: 5px 0 } #around, #after { position: relative; border: 2px "
+             u8"solid } "
+             u8"i { width: 40px; height: 20px }</style><body>"
+             + placed + u8"<div id=around><p>before</p>" + placed + u8"<p id=changed>one</p>" + placed
+             + u8"<p>two</p></div><div>" + placed + u8"<p>three</p></div><div id=after>" + placed
+             + u8"<b>four</b></div>" + placed;
+    };
+    for (const auto *style :
+         {u8"position: fixed; top: 0; left: 0", u8"position: fixed; bottom: 4px",
+          u8"position: fixed; inset: 0; margin: auto", u8"position: fixed; top: 10%; height: 50%",
+          u8"position: absolute; top: 3px; left: 9px", u8"position: absolute; top: -9px; height: auto",
+          u8"position: sticky; top: 2px"})
+    {
+      INFO(reinterpret_cast<const char *>(style));
+      UpdateFixture updated {page(u8"<i style='" + utf8_string(style)
+                                  + u8"'>placed<b style='position: absolute; top: 2px'>in it</b></i>")};
+      CHECK(updated.Style(u8"changed", u8"padding-top: 9px"));
+      CHECK(updated.Style(u8"changed", u8"padding-top: 2px"));
+      CHECK(updated.Style(u8"changed", u8"color: red"));
+      CHECK(updated.Style(u8"changed", u8""));
+    }
+    for (const auto *style :
+         {u8"position: fixed", u8"position: fixed; left: 3px", u8"position: absolute",
+          u8"position: absolute; bottom: 0", u8"position: absolute; top: 10%",
+          u8"position: absolute; top: 0; height: 50%", u8"position: absolute; top: 0; max-height: 50%",
+          u8"position: absolute; top: 0; bottom: 0; height: auto"})
+    {
+      INFO(reinterpret_cast<const char *>(style));
+      UpdateFixture updated {page(u8"<i style='" + utf8_string(style) + u8"'>placed</i>")};
+      CHECK_FALSE(updated.Style(u8"changed", u8"padding-top: 9px"));
+      CHECK_FALSE(updated.Style(u8"changed", u8"padding-top: 2px"));
+    }
+    // An item's row moves those after it otherwise.
+    UpdateFixture grid {
+      u8"<!DOCTYPE html><body><i style='position: fixed; top: 0'>fixed</i><div style='display: grid'><p "
+      u8"id=changed>one</p><p>two</p></div>"};
+    CHECK(grid.Style(u8"changed", u8"padding-top: 9px"));
+    UpdateFixture inGrid {u8"<!DOCTYPE html><body><div style='display: grid'><p id=changed>one</p><p>two<i "
+                          u8"style='position: fixed; top: "
+                          u8"0'>fixed</i></p></div>"};
+    CHECK_FALSE(inGrid.Style(u8"changed", u8"padding-top: 9px"));
   }
 
   TEST_CASE("BlockUpdate: a table row that gets higher moves what's after it", "[Layout][BlockUpdate]")

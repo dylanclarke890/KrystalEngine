@@ -158,6 +158,9 @@ namespace krys::web::painting
     /// @brief The fragment trees with stuck boxes moved, which the placed fragments are of in place of
     /// those laid out.
     List<UniquePtr<layout::BoxFragment>> _stuck;
+
+    /// @brief How far the sticky boxes are moved, unless there are copies of them that are.
+    Maybe<layout::StickyOffsets> _stickyOffsets;
     /// @brief What takes each space to the view.
     List<TransformationMatrix> _spaces;
     List<PlacedClip> _clips;
@@ -175,7 +178,7 @@ namespace krys::web::painting
 
     ~FragmentPlacement() noexcept;
 
-    /// @brief The root of the fragment tree, with its stuck boxes moved.
+    /// @brief The root of the fragment tree, with its stuck boxes moved if they had to be copied for it.
     KRYS_NODISCARD const layout::BoxFragment &Root() const noexcept
     {
       return *_root;

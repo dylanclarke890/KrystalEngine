@@ -11,6 +11,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
@@ -143,7 +144,7 @@ namespace krys::web::layout
     }
 
     /// @brief The fragments from @p root to that of the box around @p box, each in the last, if all of them
-    /// but @p root are blocks as high as what's in them, and nothing is placed in them by their height.
+    /// but @p root are blocks as high as what's in them.
     KRYS_NODISCARD List<BoxFragment *> FragmentsAround(const BoxTree &tree, BoxFragment &root,
                                                        const ElementBox &box) noexcept
     {
@@ -178,9 +179,8 @@ namespace krys::web::layout
         }
         boxes.push_back(ancestor);
       }
-      // What's in a `<foreignObject>` has an initial containing block of its own, and the boxes of the top
-      // layer are the root element's siblings.
-      if (ancestor != &tree.Root() || root.Children.size() != 1 || root.ContainsOutOfFlow)
+      // What's in a `<foreignObject>` has an initial containing block of its own.
+      if (ancestor != &tree.Root())
       {
         return {};
       }
@@ -190,8 +190,7 @@ namespace krys::web::layout
         auto &children = fragments.back()->Children;
         auto found = std::ranges::find(children, around,
                                        [](const BoxFragment &child) { return child.GeneratingBox.get(); });
-        if (found == children.end() || !found->Lines.empty() || found->ContainsOutOfFlow
-            || !found->IsFirstForBox || !found->IsLastForBox)
+        if (found == children.end() || !found->Lines.empty() || !found->IsFirstForBox || !found->IsLastForBox)
         {
           return {};
         }
@@ -199,6 +198,125 @@ namespace krys::web::layout
       }
       return fragments;
     }
+
+    /// @brief Whether @p box, which is absolutely positioned in @p containingBlock, is as large and as far
+    /// from the top of that however high it is, or if it's the viewport's, which doesn't change, wherever
+    /// what
+    /// @p box is in is.
+    KRYS_NODISCARD bool IsPlacedFromTop(const Box &box, const Box &containingBlock) noexcept
+    {
+      const auto &style = box.Style();
+      if (css::IsAnchorPositioned(style))
+      {
+        return false;
+      }
+      if (Is<InitialContainingBlock>(containingBlock))
+      {
+        return !style.Top().IsAuto() || !style.Bottom().IsAuto();
+      }
+      const auto isGivenOrAuto = [](const auto &size)
+      {
+        return size.IsAuto() || size.TryFixed();
+      };
+      return !containingBlock.IsGridFormattingContext() && style.Top().TryFixed() && style.Bottom().IsAuto()
+             && isGivenOrAuto(style.Height()) && isGivenOrAuto(style.MinHeight())
+             && (style.MaxHeight().IsNone() || style.MaxHeight().TryFixed());
+    }
+
+    /// @brief The absolutely positioned boxes that fragments that grow, or the viewport, contain, which stay
+    /// where they are in those though what they're in moves.
+    class PlacedBoxes
+    {
+    private:
+      /// @brief Where each is in the root.
+      HashMap<const BoxFragment *, LayoutPoint> _locations;
+      SmallList<const Box *, 16> _containingBlocks;
+      const BoxFragment *_rows {nullptr};
+
+      KRYS_NODISCARD bool IsPlaced(const BoxFragment &fragment) const noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        return box.IsOutOfFlowPositioned()
+               && std::ranges::contains(_containingBlocks,
+                                        &static_cast<const Box &>(box.OutOfFlowContainingBlock()));
+      }
+
+      KRYS_NODISCARD bool ListIn(const BoxFragment &fragment, LayoutPoint location, bool isInRows) noexcept
+      {
+        if (fragment.HoldsOnlyFlow)
+        {
+          return true;
+        }
+        isInRows = isInRows || &fragment == _rows;
+        for (const auto &child : fragment.Children)
+        {
+          const auto childLocation = location + ToLayoutSize(child.BorderBoxRect.Location());
+          if (IsPlaced(child))
+          {
+            const auto &box = *child.GeneratingBox;
+            if (isInRows || !IsPlacedFromTop(box, box.OutOfFlowContainingBlock()))
+            {
+              return false;
+            }
+            _locations.insert_or_assign(&child, childLocation);
+          }
+          if (!ListIn(child, childLocation, isInRows))
+          {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      void RestoreIn(BoxFragment &fragment, LayoutPoint location, LayoutUnit growth) const noexcept
+      {
+        if (fragment.HoldsOnlyFlow)
+        {
+          return;
+        }
+        for (auto &child : fragment.Children)
+        {
+          auto childLocation = location + ToLayoutSize(child.BorderBoxRect.Location());
+          if (const auto it = _locations.find(&child); it != _locations.end())
+          {
+            child.BorderBoxRect.Move(it->second - childLocation);
+            childLocation = it->second;
+            if (child.OutOfFlow
+                && !Is<InitialContainingBlock>(child.GeneratingBox->OutOfFlowContainingBlock()))
+            {
+              child.OutOfFlow->AreaSize.Expand(0_lu, growth);
+              child.OutOfFlow->Distances.Bottom() += growth;
+            }
+          }
+          RestoreIn(child, childLocation, growth);
+        }
+      }
+
+    public:
+      /// @brief Finds those in @p around, the fragments that grow from the root in, the last of which may
+      /// have
+      /// @p hasRows of items.
+      /// @return Whether all of them can stay where they are.
+      KRYS_NODISCARD bool Find(Span<BoxFragment *const> around, bool hasRows) noexcept
+      {
+        for (const auto *fragment : around)
+        {
+          _containingBlocks.push_back(fragment->GeneratingBox.get());
+        }
+        _rows = hasRows ? around.back() : nullptr;
+        return ListIn(*around.front(), {}, false);
+      }
+
+      /// @brief Puts them back in @p root now that what they're in has moved, and what contains them, unless
+      /// it's the viewport, has grown by @p growth.
+      void Restore(BoxFragment &root, LayoutUnit growth) const noexcept
+      {
+        if (!_locations.empty())
+        {
+          RestoreIn(root, {}, growth);
+        }
+      }
+    };
 
     /// @brief Whether the viewport, @p viewportSize in size, has the same scrollbars for a document that
     /// overflows it by @p after as for @p before, which @p root has.
@@ -309,6 +427,11 @@ namespace krys::web::layout
     auto around = FragmentsAround(tree, root, *box);
     // What SVG's effects are drawn on is listed apart, and layers may be anywhere.
     if (around.empty() || !fragment.HoldsOnlyFlow || fragment.SVG || painting::IsLayerFragment(fragment))
+    {
+      return InPlaceUpdate::NotDone;
+    }
+    auto placedBoxes = PlacedBoxes {};
+    if (!placedBoxes.Find(around, box->IsGridItem() || box->IsFlexItem()))
     {
       return InPlaceUpdate::NotDone;
     }
@@ -465,6 +588,11 @@ namespace krys::web::layout
         auto *end = grown.Children.data() + grown.Children.size();
         for (auto *after = isMoved ? end : const_cast<BoxFragment *>(changed) + 1; after != end; ++after)
         {
+          if (after->GeneratingBox->IsOutOfFlowPositioned())
+          {
+            // They stay where they are.
+            continue;
+          }
           after->BorderBoxRect.Move(0_lu, growth);
           moved.Add(*after, locations[index]);
           moved.Add(*after, locations[index], growth);
@@ -491,6 +619,16 @@ namespace krys::web::layout
       {
         moved.AddGrown(grown, locations[index], changedTop, growth);
       }
+      changed = &grown;
+    }
+    if (growth)
+    {
+      placedBoxes.Restore(root, growth);
+    }
+    for (size_t index = around.size(); index--;)
+    {
+      auto &grown = *around[index];
+      const auto &grownBox = Downcast<ElementBox>(*grown.GeneratingBox);
       const auto containingBlockWidth = index ? around[index - 1]->ContentBoxRect.Width() : 0_lu;
       grown.ScrollableOverflow = layout->ScrollableOverflowAfterMove(grownBox, grown, containingBlockWidth);
       grown.HasPaintedBounds = false;
@@ -499,7 +637,6 @@ namespace krys::web::layout
         // It's as it was but for what's in it, which the next layout finds how it comes out with.
         keptAround->LastBlock = null;
       }
-      changed = &grown;
     }
     if (changedArea)
     {
