@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -144,6 +145,32 @@ namespace krys::web::tests
       CHECK(overflow.Left == 0);
       CHECK(overflow.Right == 0);
     }
+  }
+
+  TEST_CASE("FontCascade: text is as wide with kerning or without it whichever is measured first",
+            "[Graphics][FontCascade][css-fonts-4:font-kerning-prop]")
+  {
+    const auto isKernedFirst = GENERATE(false, true);
+    const auto widthWith = [&](Kerning kerning)
+    {
+      auto description = FontCascadeDescription {};
+      description.Families = {StringAtom {u8"Liberation Sans"}};
+      // A size for each order, as widths are kept.
+      description.SetComputedSize(isKernedFirst ? 161.f : 163.f);
+      description.FontKerning = kerning;
+      auto cascade = FontCascade(krys::move(description));
+      cascade.Update();
+      // Not every width is kept, nor any of the first ones.
+      auto width = 0.f;
+      for (auto count = 0; count < 100; ++count)
+      {
+        width = cascade.Width(u8"Two");
+      }
+      return width;
+    };
+    const auto first = widthWith(isKernedFirst ? Kerning::Normal : Kerning::NoShift);
+    const auto second = widthWith(isKernedFirst ? Kerning::NoShift : Kerning::Normal);
+    CHECK((isKernedFirst ? first < second : second < first));
   }
 
   TEST_CASE("FontCascade: positions and selection", "[Graphics][FontCascade]")

@@ -90,6 +90,9 @@ namespace krys::web
     // Shared with the lower level FontCache (caching Font objects)
     FontDescriptionKey DescriptionKey;
     SmallList<FontFamilyName, 3> Families;
+
+    /// @brief The `font-kerning`. The fonts are the same with any, but not the widths of text kept with them.
+    Kerning FontKerning {Kerning::Auto};
     uint32 FontSelectorId {0};
     uint32 FontSelectorVersion {0};
     bool HasComplexFontSelector {true};
