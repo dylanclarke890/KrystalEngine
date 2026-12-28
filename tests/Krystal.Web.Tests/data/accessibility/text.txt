@@ -1,0 +1,87 @@
+0: ScrollArea at 0,0 400x600
+  1: WebArea at 0,0 400x600
+    2: LandmarkMain at 0,13 400x261
+      3: Heading name="Title" level=1 at 0,13 400x21
+        4: StaticText name="Title" value="Title" at 0,13 100x21
+      5: Paragraph at 0,46 400x11
+        6: StaticText name="Some" value="Some " at 0,46 50x11
+        7: Link name="link" focusable at 50,46 40x11
+          8: StaticText name="link" value="link" at 50,46 40x11
+        9: StaticText name="and" value=" and " at 90,46 50x11
+        10: StaticText name="stress" value="stress" at 140,46 60x11
+        11: StaticText name="," value=", " at 200,46 20x11
+        12: Code at 220,46 40x11
+          13: StaticText name="code" value="code" at 220,46 40x11
+        14: StaticText name="," value=", " at 260,46 20x11
+        15: StaticText name="bold" value="bold" at 280,46 40x11
+        16: StaticText name="." value="." at 320,46 10x11
+      17: Paragraph at 0,66 400x21
+        18: StaticText name="First" value="First" at 0,66 50x11
+        19: StaticText name="second" value="second" at 0,76 60x11
+      20: Blockquote at 40,96 320x11
+        21: StaticText name="Quoted" value="Quoted" at 40,96 60x11
+      22: TextGroup at 0,116 400x21
+        23: StaticText name="one two" value="one|two" at 0,116 30x21
+      24: HorizontalRule disabled at 0,146 400x3
+      25: Paragraph at 0,158 400x11
+        26: StaticText name="upper" value="UPPER" at 0,158 50x11
+      27: Paragraph at 0,178 400x11
+        28: StaticText name=" " value="  " at 0,178 10x11
+      29: StaticText name="Loose" value="Loose " at 0,198 60x11
+      30: StaticText name="text" value="text" at 60,198 40x11
+      31: Generic at 0,208 400x11
+        32: StaticText name="in a block" value="in a block" at 0,208 100x11
+      33: StaticText name="after" value=" after" at 0,218 50x11
+      34: Paragraph at 0,238 400x11
+        35: Deletion at 0,238 30x11
+          36: StaticText name="old" value="old" at 0,238 30x11
+        37: Insertion at 40,238 30x11
+          38: StaticText name="new" value="new" at 40,238 30x11
+        39: StaticText name="marked" value="marked" at 80,238 60x11
+        40: Time at 150,238 40x11
+          41: StaticText name="then" value="then" at 150,238 40x11
+      42: Paragraph at 0,258 400x16
+        43: RubyInline at 0,263 40x11
+          44: StaticText name="base" value="base" at 0,263 40x11
+          45: RubyText at 0,258 40x6
+            46: StaticText name="top" value="top" at 12,258 16x6
+        47: Inline name="Long" at 50,263 10x11
+          48: StaticText name="L" value="L" at 50,263 10x11
+        49: Term at 70,263 40x11
+          50: StaticText name="term" value="term" at 70,263 40x11
+    51: LandmarkNavigation at 0,283 400x11
+      52: StaticText name="Nav" value="Nav" at 0,283 30x11
+    53: LandmarkComplementary at 0,293 400x11
+      54: StaticText name="Aside" value="Aside" at 0,293 50x11
+    55: LandmarkContentInfo at 0,303 400x11
+      56: StaticText name="Foot" value="Foot" at 0,303 40x11
+y=5: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=25: 4 4 4 4 4 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+y=45: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=65: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=85: 19 19 19 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17
+y=105: 2 2 21 21 21 20 20 20 20 20 20 20 20 20 20 20 20 20 2 2
+y=125: 23 23 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22 22
+y=145: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=165: 26 26 26 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25
+y=185: 28 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27 27
+y=205: 29 29 29 30 30 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=225: 33 33 33 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=245: 36 36 38 38 39 39 39 34 41 41 34 34 34 34 34 34 34 34 34 34
+y=265: 44 44 42 42 50 50 42 42 42 42 42 42 42 42 42 42 42 42 42 42
+y=285: 52 52 51 51 51 51 51 51 51 51 51 51 51 51 51 51 51 51 51 51
+y=305: 56 56 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55
+y=325: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=345: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=365: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=385: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=405: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=425: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=445: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=465: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=485: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=505: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=525: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=545: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=565: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=585: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

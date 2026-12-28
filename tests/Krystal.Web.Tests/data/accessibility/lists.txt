@@ -1,0 +1,90 @@
+0: ScrollArea at 0,0 400x600
+  1: WebArea at 0,0 400x600
+    2: List at 0,10 400x30
+      3: ListItem at 40,10 360x10
+        4: ListMarker value="• " at 27,10 5x10
+        5: StaticText name="One" value="One" at 40,10 30x10
+      6: ListItem at 40,20 360x20
+        7: ListMarker value="• " at 27,20 5x10
+        8: StaticText name="Two" value="Two" at 40,20 30x10
+        9: List at 40,30 360x10
+          10: ListItem at 80,30 320x10
+            11: ListMarker value="◦ " at 67,30 5x10
+            12: StaticText name="Nested" value="Nested" at 80,30 60x10
+    13: List at 0,50 400x20
+      14: ListItem at 40,50 360x10
+        15: ListMarker value="3. " at 8,50 30x10
+        16: StaticText name="Three" value="Three" at 40,50 50x10
+      17: ListItem at 40,60 360x10
+        18: ListMarker value="9. " at 8,60 30x10
+        19: StaticText name="Nine" value="Nine" at 40,60 40x10
+    20: List at 0,80 400x10
+      21: ListItem at 40,80 360x10
+        22: ListMarker value="1. " at 40,80 30x10
+        23: StaticText name="Inside" value="Inside" at 70,80 60x10
+    24: List at 0,100 400x10
+      25: ListItem at 40,100 360x10
+        26: StaticText name="Plain" value="Plain" at 40,100 50x10
+    27: List at 0,120 400x10
+      28: ListItem at 40,120 360x10
+        29: ListMarker value="- " at 20,120 20x10
+        30: StaticText name="Dash" value="Dash" at 40,120 40x10
+    31: DescriptionList at 0,140 400x20
+      32: DescriptionListTerm at 0,140 400x10
+        33: StaticText name="Term" value="Term" at 0,140 40x10
+      34: DescriptionListDetail at 40,150 360x10
+        35: StaticText name="Detail" value="Detail" at 40,150 60x10
+    36: List at 0,170 400x10
+      37: ListItem at 40,170 360x10
+        38: ListMarker value="• " at 27,170 5x10
+        39: StaticText name="Item" value="Item" at 40,170 40x10
+    40: ListItem at 40,190 360x10
+      41: ListMarker value="• " at 27,190 5x10
+      42: StaticText name="Styled item" value="Styled item" at 40,190 110x10
+    43: ListBox at 0,210 400x20
+      44: ListBoxOption name="Chosen" selected at 40,210 360x10
+      45: ListBoxOption name="Other" at 40,220 360x10
+    46: Tree at 0,240 400x20
+      47: TreeItem name="Root Leaf" expanded at 40,240 360x20
+        48: StaticText name="Root" value="Root" at 40,240 40x10
+        49: Group at 40,250 360x10
+          50: TreeItem name="Leaf" at 80,250 320x10
+            51: StaticText name="Leaf" value="Leaf" at 80,250 40x10
+    52: Details expanded at 0,270 400x20
+      53: Summary name="More" focusable expanded at 0,270 400x10
+        54: StaticText name="More" value="More" at 16,270 41x10
+      55: Generic at 0,280 400x10
+        56: StaticText name="Inside" value="Inside" at 0,280 60x10
+    57: Details collapsed at 0,290 400x10
+      58: Summary name="Closed" focusable collapsed at 0,290 400x10
+        59: StaticText name="Closed" value="Closed" at 16,290 61x10
+y=5: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=25: 2 2 8 8 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
+y=45: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=65: 13 17 19 19 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17 17
+y=85: 20 20 21 21 23 23 23 21 21 21 21 21 21 21 21 21 21 21 21 21
+y=105: 24 24 26 26 26 25 25 25 25 25 25 25 25 25 25 25 25 25 25 25
+y=125: 27 28 30 30 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28 28
+y=145: 33 33 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32 32
+y=165: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=185: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=205: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=225: 43 43 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45 45
+y=245: 46 46 48 48 47 47 47 47 47 47 47 47 47 47 47 47 47 47 47 47
+y=265: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=285: 56 56 56 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55
+y=305: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=325: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=345: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=365: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=385: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=405: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=425: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=445: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=465: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=485: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=505: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=525: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=545: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=565: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=585: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

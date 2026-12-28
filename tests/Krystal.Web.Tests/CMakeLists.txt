@@ -115,6 +115,7 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/AXTable.cpp
   tests/Accessibility/AXTextRanges.cpp
   tests/Accessibility/AXTextStateChanges.cpp
+  tests/Accessibility/AXTrees.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_ANIMATION_HEADERS
