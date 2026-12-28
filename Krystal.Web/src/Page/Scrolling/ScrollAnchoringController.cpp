@@ -27,6 +27,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
@@ -296,6 +297,23 @@ namespace krys::web
     return false;
   }
 
+  bool ScrollAnchoringController::IsAnchorMovedByLayer() const noexcept
+  {
+    for (auto element = ShareRefPtr(_anchorElement.get()); element;
+         element = ShareRefPtr(element->ParentElementInComposedTree()))
+    {
+      if (css::Styleable(*element, null).IsRunningAcceleratedTransformRelatedAnimation())
+      {
+        return true;
+      }
+      if (ElementIsScrollableArea(*element, _owningScrollableArea))
+      {
+        break;
+      }
+    }
+    return false;
+  }
+
   bool ScrollAnchoringController::DidFindPriorityCandidate(Document &document) noexcept
   {
     auto *scrollerElement = ElementForScrollableArea(_owningScrollableArea);
@@ -495,7 +513,7 @@ namespace krys::web
       return;
     }
     auto *renderer = _anchorElement->Renderer();
-    if (!renderer || suppressed)
+    if (!renderer || suppressed || IsAnchorMovedByLayer())
     {
       InvalidateAnchorElement();
       UpdateAnchorElement();

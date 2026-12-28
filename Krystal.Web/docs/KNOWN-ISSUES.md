@@ -67,7 +67,6 @@ What's out of scope by choice (scripting, the network, frames, workers and the r
 
 ### Missing
 
-- Scroll anchoring follows a box that an animation or a style change transforms, so the page scrolls by itself while it's the anchor. Changing `transform` (or an inset, a margin or `position`) on the way from the anchor to what scrolls should suppress it (https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers).
 - Scroll and view timelines have no accelerated representation (no threaded animations), and a change in view timeline metrics doesn't update the timeline (FIXME in `KeyframeEffect.cpp`).
 - Image animations pause out of view and resume (`RenderView::AddRendererWithPausedImageAnimations`), and there is no per-element animation control (`RenderElement::AllowsAnimation` follows only the page's `SetImageAnimationEnabled`; FIXME).
 

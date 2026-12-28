@@ -9,6 +9,7 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
+#include <utility>
 
 namespace krys::web::tests
 {
@@ -181,6 +182,28 @@ namespace krys::web::tests
       fixture.Frame();
       CHECK(ViewY(fixture) == 300);
     }
+  }
+
+  TEST_CASE("ScrollAnchoringController: transforming the anchor differently doesn't scroll",
+            "[Page][Scrolling][ScrollAnchoringController][css-scroll-anchoring:suppression-triggers]")
+  {
+    const auto [before, after] = GENERATE(values<std::pair<const char8_t *, const char8_t *>>({
+      {u8"transform:translateY(5px)", u8"transform:translateY(25px)"},
+      {u8"translate:0 5px", u8"translate:0 25px"},
+      {u8"rotate:10deg", u8"rotate:60deg"},
+      {u8"scale:1.1", u8"scale:2"},
+    }));
+    const auto *id = GENERATE(u8"d6", u8"w");
+    AnimationPageFixture fixture {AnchoringPage()};
+    fixture.SetStyle(id, before);
+    fixture.Frame();
+    ScrollViewTo(fixture, 300);
+    REQUIRE(View(fixture).GetScrollAnchoringController()->AnchorElement());
+    fixture.SetStyle(id, after);
+    // Something else has the page laid out.
+    fixture.SetStyle(u8"d15", u8"height:200px");
+    fixture.Frame();
+    CHECK(ViewY(fixture) == 300);
   }
 
   TEST_CASE("ScrollAnchoringController: a focused text control is a priority candidate",

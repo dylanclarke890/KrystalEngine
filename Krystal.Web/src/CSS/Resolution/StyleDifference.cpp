@@ -1125,7 +1125,8 @@ namespace krys::web::css
       return true;
     }
     return computed::HasTransformRelatedProperty(after) != computed::HasTransformRelatedProperty(*before)
-           || after.Transform() != before->Transform();
+           || after.Transform() != before->Transform() || after.Translate() != before->Translate()
+           || after.Rotate() != before->Rotate() || after.Scale() != before->Scale();
   }
 
   bool OutOfFlowPositionStyleDidChange(const ComputedStyle &after, const ComputedStyle *before) noexcept

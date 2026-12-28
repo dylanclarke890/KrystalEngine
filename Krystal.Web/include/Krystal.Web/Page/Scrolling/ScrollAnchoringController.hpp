@@ -112,5 +112,9 @@ namespace krys::web
     KRYS_NODISCARD PointF ComputeOffsetFromOwningScroller(const RenderObject &candidate) const noexcept;
 
     KRYS_NODISCARD web::FrameView &FrameView() const noexcept;
+
+    /// @brief Whether a layer is moving the anchor node or one of its ancestors within this scroller, which
+    /// the page's styles don't show.
+    KRYS_NODISCARD bool IsAnchorMovedByLayer() const noexcept;
   };
 }

@@ -664,7 +664,7 @@ namespace krys::boo::tests
     /// if @p isOnPage, with an easing that those can't have, which is the same.
     utf8_string AnimatedPage(const utf8_string &keyframes, const utf8_string &style, bool isOnPage)
     {
-      return u8"<!DOCTYPE html><style>html { overflow-anchor: none } body { margin: 0; font: 16px/20px "
+      return u8"<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "
              u8"'Liberation Sans' } p { margin: 0 } "
              u8"@keyframes run { "
              + keyframes + u8" } #box { width: 80px; height: 50px; background: linear-gradient(teal, lime); "
@@ -1006,6 +1006,46 @@ namespace krys::boo::tests
       const auto red = static_cast<int32>(image.Pixels[10 * image.Width + 10][0]);
       CHECK(red < last);
       last = red;
+    }
+  }
+
+  TEST_CASE("View: scroll anchoring doesn't follow what a layer moves", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(GENERATE(false, true));
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } @keyframes run { from { translate: 0 } to { translate: "
+      u8"0 90px } } #box { width: 80px; height: 60px; background: teal; animation: run 1s linear infinite "
+      u8"}</style><div style='height: 20px'></div><div id=box></div><div id=below style='height: "
+      u8"900px'></div>");
+    WaitForLoad(view);
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    const auto frame = [&]
+    {
+      time += 16ms;
+      const auto updated = view.Update(time);
+      (void)fixture.Painted(view);
+      return updated;
+    };
+    (void)frame();
+    view.Document().View()->SetScrollPosition({0, 30});
+    for (auto index = 0; index < 8; ++index)
+    {
+      (void)frame();
+    }
+    // Its layer moves it.
+    CHECK_FALSE(frame());
+    for (auto index = 0; index < 10; ++index)
+    {
+      INFO("layout " << index);
+      const auto height = std::to_string(901 + index);
+      const auto style = u8"height: " + utf8_string(height.begin(), height.end()) + u8"px";
+      view.Document().GetElementById(u8"below")->SetAttribute(u8"style", style);
+      (void)frame();
+      CHECK(view.Document().View()->GetScrollPosition().Y() == 30);
     }
   }
 
