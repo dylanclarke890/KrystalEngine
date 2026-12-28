@@ -464,7 +464,7 @@ namespace krys::web
         {
           controller = scroller->GetScrollAnchoringController();
         }
-        if (controller && controller->AnchorElement())
+        if (controller && controller->ChosenAnchorElement())
         {
           return controller;
         }

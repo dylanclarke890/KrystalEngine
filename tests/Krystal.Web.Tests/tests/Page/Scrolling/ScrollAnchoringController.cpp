@@ -206,6 +206,52 @@ namespace krys::web::tests
     CHECK(ViewY(fixture) == 300);
   }
 
+  TEST_CASE("ScrollAnchoringController: an anchor is only chosen once something may move",
+            "[Page][Scrolling][ScrollAnchoringController][css-scroll-anchoring:anchor-node-selection]")
+  {
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = GENERATE(false, true);
+    AnimationPageFixture fixture {AnchoringPage()};
+    auto *controller = View(fixture).GetScrollAnchoringController();
+    // Brought up to date with this before it's scrolled.
+    fixture.SetStyle(u8"top", u8"height:100px");
+    (void)fixture.Document->UpdateLayout();
+    ScrollViewTo(fixture, 200);
+    ScrollViewTo(fixture, 300);
+    fixture.Frame();
+    CHECK_FALSE(controller->ChosenAnchorElement());
+
+    SECTION("by where it was before what moves it")
+    {
+      fixture.SetStyle(u8"top", u8"height:180px");
+      (void)fixture.Document->UpdateLayout();
+      CHECK(controller->ChosenAnchorElement() == &fixture.ById(u8"d4"));
+      CHECK(ViewY(fixture) == 380);
+    }
+
+    SECTION("before one's removed")
+    {
+      const auto removed = ShareRef(fixture.ById(u8"d4"));
+      removed->Remove();
+      CHECK(controller->ChosenAnchorElement() == &*removed);
+      fixture.Frame();
+      CHECK(ViewY(fixture) == 300);
+      CHECK(controller->AnchorElement() == &fixture.ById(u8"d5"));
+    }
+
+    SECTION("as what's put in before it moves it")
+    {
+      auto added = fixture.Document->CreateElement(u8"div");
+      REQUIRE_FALSE(added.HasException());
+      auto &first = fixture.ById(u8"d0");
+      REQUIRE_FALSE(first.ParentNode()->InsertBefore(*added.ReleaseValue(), &first).HasException());
+      fixture.Frame();
+      CHECK(ViewY(fixture) == 350);
+    }
+  }
+
   TEST_CASE("ScrollAnchoringController: a focused text control is a priority candidate",
             "[Page][Scrolling][ScrollAnchoringController][css-scroll-anchoring:priority-candidates]")
   {

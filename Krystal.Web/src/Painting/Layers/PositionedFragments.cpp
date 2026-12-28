@@ -372,6 +372,10 @@ namespace krys::web::painting
                                                  const FragmentPaintScope &scope,
                                                  const layout::Box *inlineBox) noexcept
   {
+    if (!fragment.HoldsLayers)
+    {
+      return {};
+    }
     List<PositionedFragment> positioned;
     auto clips = scope.OuterClips ? *scope.OuterClips : List<FragmentOverflowClip> {};
     if (inlineBox)

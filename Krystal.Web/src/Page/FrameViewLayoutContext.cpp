@@ -220,6 +220,7 @@ namespace krys::web
     {
       return;
     }
+    _frameView.ChooseScrollAnchors();
     // What changed is marked: the render tree also lays out what hasn't.
     _frameView.OutdateFragmentStyles();
 

@@ -277,7 +277,14 @@ namespace krys::web::painting
       }
       auto scope = outerScope;
       scope.Pieces = &pieces->OwnPieces();
-      PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
+      // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
+      const auto *scrollers = outerScope.Scrollers;
+      const auto holdsScroller =
+        scrollers && (scrollers->Fragments.contains(&fragment) || scrollers->Parents.contains(&fragment));
+      if (!pieces->IsOwnOutside() || fragment.HoldsLayers || holdsScroller)
+      {
+        PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
+      }
       pieces->LeaveOwn();
     }
 

@@ -179,6 +179,8 @@ namespace krys::web
     HashSet<ScrollableArea *> _scrollableAreas;
     /// @brief The scrollable areas whose scroll anchors are adjusted for after the next layout.
     HashSet<ScrollableArea *> _scrollableAreasNeedingScrollAnchoringUpdate;
+    /// @brief The scrollable areas whose scroll anchors are still to be chosen.
+    HashSet<ScrollableArea *> _scrollableAreasNeedingAnchorChoice;
     UniquePtr<ScrollAnchoringController> _scrollAnchoringController;
     RefPtr<Scrollbar> _horizontalScrollbar;
     RefPtr<Scrollbar> _verticalScrollbar;
@@ -686,8 +688,14 @@ namespace krys::web
       return _scrollAnchoringController.get();
     }
 
-    /// @brief Adds (or with Dequeue removes) @p scrollableArea to those whose scroll anchors are adjusted
-    /// after the next layout.
+    /// @brief Adds @p scrollableArea to those whose scroll anchors `ChooseScrollAnchors` chooses.
+    void QueueScrollableAreaForAnchorChoice(ScrollableArea &scrollableArea) noexcept;
+
+    /// @brief Chooses the scroll anchors that have been asked for: something may be about to move.
+    void ChooseScrollAnchors() noexcept;
+
+    /// @brief Adds (or with Dequeue removes, from those whose anchors are to be chosen too) @p scrollableArea
+    /// to those whose scroll anchors are adjusted after the next layout.
     void QueueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept;
 
     void DequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept;
@@ -781,6 +789,14 @@ namespace krys::web
     /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
     /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.
     KRYS_NODISCARD const painting::FragmentPlacement *Placement() noexcept;
+
+    /// @brief Where the box layout's fragments are as they were last laid out, whatever has changed since, or
+    /// null if it isn't in use or hasn't been.
+    KRYS_NODISCARD const painting::FragmentPlacement *LastPlacement() noexcept;
+
+    /// @brief Has the box layout take in what's changed, and gives whether it's in use and could: it can't as
+    /// styles or layout are updated.
+    KRYS_NODISCARD bool UpdateFragmentsIfPossible() noexcept;
 
     /// @brief `Placement`, or for a node whose rendering is skipped but which is being measured
     /// (`MeasureSkippedContent`), where it would be.

@@ -50,11 +50,12 @@ namespace krys::web
   namespace
   {
     /// @brief The box layout's bounding box of @p element in the document, or its renderer's if that isn't in
-    /// use.
-    KRYS_NODISCARD RectI AbsoluteBoundsOf(const Element &element) noexcept
+    /// use. With @p goesByLastLayout, it's that of the last layout.
+    KRYS_NODISCARD RectI AbsoluteBoundsOf(const Element &element, bool goesByLastLayout) noexcept
     {
-      const auto *view = element.NodeDocument().View();
-      const auto *placement = painting::PlacementOf(element);
+      auto *view = element.NodeDocument().View();
+      const auto *placement =
+        goesByLastLayout && view ? view->LastPlacement() : painting::PlacementOf(element);
       if (!placement)
       {
         const auto *renderer = element.Renderer();
@@ -110,11 +111,11 @@ namespace krys::web
     }
 
     /// @brief The scroller's rect in absolute coordinates: the layout viewport for the frame view.
-    KRYS_NODISCARD RectI BoundingRectForScrollableArea(ScrollableArea &scrollableArea)
+    KRYS_NODISCARD RectI BoundingRectForScrollableArea(ScrollableArea &scrollableArea, bool goesByLastLayout)
     {
       if (auto *scroller = DynamicDowncast<ElementScroller>(scrollableArea))
       {
-        return AbsoluteBoundsOf(scroller->ScrolledElement());
+        return AbsoluteBoundsOf(scroller->ScrolledElement(), goesByLastLayout);
       }
       if (auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(scrollableArea))
       {
@@ -258,6 +259,7 @@ namespace krys::web
     _anchorElement = nullptr;
     _lastOffsetForAnchorElement = {};
     _isQueuedForScrollPositionUpdate = false;
+    _isChoicePending = false;
     if (auto *scroller = DynamicDowncast<ElementScroller>(_owningScrollableArea);
         scroller && !scroller->ScrolledElement().NodeDocument().View())
     {
@@ -270,8 +272,10 @@ namespace krys::web
     ScrollAnchoringController::ComputeOffsetFromOwningScroller(const RenderObject &candidate) const noexcept
   {
     const auto *element = DynamicDowncast<Element>(candidate.GetNode());
-    auto bounds = element ? AbsoluteBoundsOf(*element) : candidate.AbsoluteBoundingBoxRect();
-    return PointF(bounds.Location() - BoundingRectForScrollableArea(_owningScrollableArea).Location());
+    auto bounds =
+      element ? AbsoluteBoundsOf(*element, _goesByLastLayout) : candidate.AbsoluteBoundingBoxRect();
+    return PointF(bounds.Location()
+                  - BoundingRectForScrollableArea(_owningScrollableArea, _goesByLastLayout).Location());
   }
 
   void ScrollAnchoringController::NotifyChildHadSuppressingStyleChange() noexcept
@@ -367,7 +371,7 @@ namespace krys::web
     }
 
     // The scrollport, less its scroll padding.
-    auto containingRect = BoundingRectForScrollableArea(_owningScrollableArea);
+    auto containingRect = BoundingRectForScrollableArea(_owningScrollableArea, _goesByLastLayout);
     if (auto *box = scrollerElement ? scrollerElement->GetRenderBox() : nullptr)
     {
       LayoutRect paddedLayerBounds(containingRect);
@@ -381,7 +385,7 @@ namespace krys::web
       return CandidateExaminationResult::Skip;
     }
 
-    auto boxRect = AbsoluteBoundsOf(element);
+    auto boxRect = AbsoluteBoundsOf(element, _goesByLastLayout);
     bool intersects = containingRect.Intersects(boxRect);
 
     // The excluded subtrees.
@@ -481,24 +485,42 @@ namespace krys::web
   void ScrollAnchoringController::UpdateAnchorElement() noexcept
   {
     if (_owningScrollableArea.GetScrollPosition().IsZero() || _isQueuedForScrollPositionUpdate
+        || _isChoicePending
         || FrameView().LayoutContext().GetLayoutPhase() != FrameViewLayoutContext::LayoutPhase::OutsideLayout)
     {
       return;
     }
+    auto &view = FrameView();
+    if (!_anchorElement)
+    {
+      // Where elements are now is what's gone by later.
+      (void)view.UpdateFragmentsIfPossible();
+      _isChoicePending = true;
+      view.QueueScrollableAreaForAnchorChoice(_owningScrollableArea);
+      return;
+    }
+    _isQueuedForScrollPositionUpdate = true;
+    view.QueueScrollableAreaForScrollAnchoringUpdate(_owningScrollableArea);
+  }
 
-    RefPtr<web::Document> document = ShareRefPtr(FrameView().Frame().Document());
-    if (!document)
+  void ScrollAnchoringController::ChoosePendingAnchorElement() noexcept
+  {
+    if (!std::exchange(_isChoicePending, false))
     {
       return;
     }
-
+    RefPtr<web::Document> document = ShareRefPtr(FrameView().Frame().Document());
+    if (!document || _owningScrollableArea.GetScrollPosition().IsZero())
+    {
+      return;
+    }
+    {
+      SetForScope goesByLastLayout(_goesByLastLayout, true);
+      ChooseAnchorElement(*document);
+    }
     if (!_anchorElement)
     {
-      ChooseAnchorElement(*document);
-      if (!_anchorElement)
-      {
-        return;
-      }
+      return;
     }
     _isQueuedForScrollPositionUpdate = true;
     FrameView().QueueScrollableAreaForScrollAnchoringUpdate(_owningScrollableArea);

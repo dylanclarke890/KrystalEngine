@@ -2110,6 +2110,12 @@ namespace krys::web
 
   void Document::NodeWillBeRemoved(Node &node) noexcept
   {
+    if (auto *view = View())
+    {
+      // While it can be one.
+      view->ChooseScrollAnchors();
+    }
+
     // If the focused area of the document is removed, the viewport becomes the focused area. This doesn't run
     // the focusing or focus update steps, so no events are fired.
     // https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-removing-steps

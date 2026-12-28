@@ -416,6 +416,7 @@ namespace krys::web::painting
       {
         // It was found before its block was sized or moved.
         holdsOnlyFlow = holdsOnlyFlow && !line.HoldsLayers;
+        holdsLayers = holdsLayers || line.HoldsLayers;
         flow.Unite(*line.PaintedBounds);
         continue;
       }

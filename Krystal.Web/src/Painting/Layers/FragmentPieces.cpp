@@ -156,6 +156,7 @@ namespace krys::web::painting
       ownPart = fromContainer->MapRect(*_part);
       part.Intersect(*ownPart);
     }
+    _isOwnOutside = ownPart && part.IsEmpty();
     auto clip = effects.Contents;
     clip.Scale(_deviceScaleFactor);
     _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});

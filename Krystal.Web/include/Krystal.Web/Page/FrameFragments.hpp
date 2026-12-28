@@ -68,6 +68,8 @@ namespace krys::web
     Maybe<ShownState> _shownState;
     /// @brief The boxes that may have something to scroll, if they've been looked for since it was laid out.
     Maybe<List<const layout::Box *>> _scrollers;
+    /// @brief The boxes that may be scrolled, if they've been asked for since what's laid out last changed.
+    mutable Maybe<List<const layout::Box *>> _scrolledBoxes;
     /// @brief The scroll containers whose content layers scroll since it was last painted.
     HashMap<const layout::Box *, const layout::BoxFragment *> _layeredScrollers;
 

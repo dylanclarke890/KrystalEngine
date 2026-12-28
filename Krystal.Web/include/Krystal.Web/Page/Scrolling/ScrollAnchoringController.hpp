@@ -50,8 +50,9 @@ namespace krys::web
 
   /// @brief A scroller's scroll anchoring: it keeps an element in its scrollport (the anchor node) where it
   /// is as layout moves it, by scrolling as far as it moved.
-  /// @note The anchor is chosen when the scroller scrolls, and after each layout if it has none; the
-  /// adjustments are made after layout.
+  /// @note Scrolling, and each layout that leaves it without an anchor, asks for one. It's only chosen once
+  /// something may move: before styles or layout are updated, or an element is removed. The adjustments are
+  /// made after layout.
   /// @see https://drafts.csswg.org/css-scroll-anchoring/
   class ScrollAnchoringController
   {
@@ -64,6 +65,10 @@ namespace krys::web
     bool _midUpdatingScrollPositionForAnchorElement {false};
     bool _isQueuedForScrollPositionUpdate {false};
     bool _shouldSuppressScrollPositionUpdate {false};
+    /// @brief Whether an anchor node is still to be chosen.
+    bool _isChoicePending {false};
+    /// @brief Whether elements are where the last layout has them, whatever has changed since.
+    bool _goesByLastLayout {false};
 
   public:
     explicit ScrollAnchoringController(ScrollableArea &owningScrollableArea) noexcept;
@@ -87,9 +92,13 @@ namespace krys::web
     /// @see https://drafts.csswg.org/css-scroll-anchoring/#candidate-examination
     KRYS_NODISCARD CandidateExaminationResult ExamineAnchorCandidate(Element &element) noexcept;
 
-    /// @brief Chooses an anchor node if there's none and the scroller is scrolled, and queues the scroller
+    /// @brief Asks for an anchor node if there's none and the scroller is scrolled, and queues the scroller
     /// for an adjustment after the next layout.
     void UpdateAnchorElement() noexcept;
+
+    /// @brief Chooses the anchor node that was asked for, if it wasn't yet, as elements are in the last
+    /// layout.
+    void ChoosePendingAnchorElement() noexcept;
 
     /// @brief Notes a suppression trigger: the next adjustment chooses a new anchor node instead.
     /// @see https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
@@ -98,7 +107,15 @@ namespace krys::web
     /// @brief Whether @p object renders the anchor node or one of its ancestors within this scroller.
     KRYS_NODISCARD bool IsInScrollAnchoringAncestorChain(const RenderObject &object) const noexcept;
 
-    KRYS_NODISCARD Element *AnchorElement() const noexcept
+    /// @brief The anchor node, which is chosen now if that was still to be done.
+    KRYS_NODISCARD Element *AnchorElement() noexcept
+    {
+      ChoosePendingAnchorElement();
+      return _anchorElement.get();
+    }
+
+    /// @brief The anchor node, if it's been chosen.
+    KRYS_NODISCARD Element *ChosenAnchorElement() const noexcept
     {
       return _anchorElement.get();
     }

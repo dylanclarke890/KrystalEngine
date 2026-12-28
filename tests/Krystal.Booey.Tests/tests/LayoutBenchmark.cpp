@@ -499,15 +499,21 @@ namespace krys::boo::tests
           view.Document().View()->SetScrollPosition({});
           (void)fixture.FrameCost(view);
           std::vector<double> costs;
+          std::vector<double> moves;
           for (auto frame = 1; frame <= 60; ++frame)
           {
+            const auto start = std::chrono::steady_clock::now();
             view.Document().View()->SetScrollPosition({0, frame * 40});
+            const auto moving =
+              std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start);
+            moves.push_back(moving.count());
             costs.push_back(fixture.FrameCost(view));
           }
           std::ranges::sort(costs);
-          report +=
-            std::format("\n  {}: median {:.2f}, slowest {:.2f}", usesBoxLayout ? "box layout" : "layers",
-                        costs[costs.size() / 2], costs.back());
+          std::ranges::sort(moves);
+          report += std::format("\n  {}: moving {:.2f}, then median {:.2f}, slowest {:.2f}",
+                                usesBoxLayout ? "box layout" : "layers", moves[moves.size() / 2],
+                                costs[costs.size() / 2], costs.back());
         }
         view.SetUsesBoxLayout(false);
         WARN(report);

@@ -426,6 +426,7 @@ namespace krys::web
 
   void FrameView::WillRecalcStyle() noexcept
   {
+    ChooseScrollAnchors();
     auto *renderView = GetRenderViewForUpdate();
     if (!renderView)
     {
@@ -992,22 +993,35 @@ namespace krys::web
     return std::exchange(_changedArea, ChangedArea::None());
   }
 
-  const painting::FragmentPlacement *FrameView::Placement() noexcept
+  bool FrameView::UpdateFragmentsIfPossible() noexcept
   {
     auto *document = Frame().Document();
     if (!document || !document->GetSettings().UsesBoxLayout || !document->HasLivingRenderTree())
     {
-      return nullptr;
+      return false;
     }
     // Styles, and layout itself, ask too.
     if (_isBuildingFragments || _layoutContext.IsInLayout() || document->InStyleRecalc()
         || document->InRenderTreeUpdate()
         || ((!_fragments || _fragmentsNeedStyles) && document->NeedsStyleRecalc()))
     {
-      return nullptr;
+      return false;
     }
     UpdateFragments(*document);
-    return &_fragments->PlacementIn(*this);
+    return true;
+  }
+
+  const painting::FragmentPlacement *FrameView::Placement() noexcept
+  {
+    return UpdateFragmentsIfPossible() ? &_fragments->PlacementIn(*this) : nullptr;
+  }
+
+  const painting::FragmentPlacement *FrameView::LastPlacement() noexcept
+  {
+    const auto *document = Frame().Document();
+    return document && document->GetSettings().UsesBoxLayout && _fragments && !_isBuildingFragments
+             ? &_fragments->PlacementIn(*this)
+             : nullptr;
   }
 
   const painting::FragmentPlacement *FrameView::PlacementFor(const Node &node) noexcept
@@ -1690,6 +1704,23 @@ namespace krys::web
   void FrameView::DequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept
   {
     _scrollableAreasNeedingScrollAnchoringUpdate.erase(&scrollableArea);
+    _scrollableAreasNeedingAnchorChoice.erase(&scrollableArea);
+  }
+
+  void FrameView::QueueScrollableAreaForAnchorChoice(ScrollableArea &scrollableArea) noexcept
+  {
+    _scrollableAreasNeedingAnchorChoice.insert(&scrollableArea);
+  }
+
+  void FrameView::ChooseScrollAnchors() noexcept
+  {
+    for (auto *area : std::exchange(_scrollableAreasNeedingAnchorChoice, {}))
+    {
+      if (auto *controller = area->GetScrollAnchoringController())
+      {
+        controller->ChoosePendingAnchorElement();
+      }
+    }
   }
 
   void FrameView::UpdateScrollAnchoringElementsForScrollableAreas() noexcept

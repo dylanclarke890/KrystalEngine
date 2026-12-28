@@ -65,6 +65,7 @@ namespace krys::web::layout::tests
         CHECK(fragment.ScrollableOverflow == fresh.ScrollableOverflow);
         CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
         CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
+        CHECK(fragment.HoldsLayers == fresh.HoldsLayers);
         REQUIRE(fragment.OutOfFlow.has_value() == fresh.OutOfFlow.has_value());
         if (fragment.OutOfFlow)
         {
@@ -135,6 +136,20 @@ namespace krys::web::layout::tests
     // Its children too.
     CHECK(page.Style(u8"changed", u8"display: flex; gap: 4px"));
     CHECK(page.Style(u8"changed", u8"display: flow-root; overflow: clip"));
+  }
+
+  TEST_CASE("BlockUpdate: a block whose lines are kept still holds the layers on them",
+            "[Layout][BlockUpdate]")
+  {
+    UpdateFixture page {u8"<!DOCTYPE html><body><p id=p>one <b style='position: relative'>two</b></p>"};
+    auto &block = page.Root.Children.front().Children.front().Children.front();
+    REQUIRE(block.GeneratingBox->GeneratingNode() == &page.Page.ById(u8"p"));
+    REQUIRE(block.HoldsLayers);
+    // As when it's been sized or moved since.
+    block.HasPaintedBounds = false;
+    painting::RecordPaintedBounds(block);
+    CHECK(block.HoldsLayers);
+    CHECK_FALSE(block.HoldsOnlyFlow);
   }
 
   TEST_CASE("BlockUpdate: what does more than move what's after it is laid out again",

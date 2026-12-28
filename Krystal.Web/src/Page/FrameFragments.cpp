@@ -53,57 +53,55 @@ namespace krys::web
       return scrollbar && scrollbar->IsOverlayScrollbar() ? scrollbar->Opacity() : 1.f;
     }
 
-    void CollectScrollStatesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
-                                  painting::FragmentScrollStates &states) noexcept;
+    /// @brief What keeps how far @p box is scrolled, if it's that of an element that's scrolled.
+    KRYS_NODISCARD const ScrollableArea *ScrollableAreaOf(const layout::Box &box,
+                                                          const layout::BoxTree &tree) noexcept
+    {
+      const auto *element = tree.GeneratingElement(box);
+      const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr;
+      const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
+      const ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
+      if (const auto *listBox = renderer ? DynamicDowncast<RenderListBox>(*renderer) : nullptr)
+      {
+        area = listBox;
+      }
+      const auto *scroller = area ? element->ExistingScroller() : nullptr;
+      return scroller ? scroller : area;
+    }
 
-    /// @brief Gathers how far the scroll containers under @p fragment are scrolled.
-    void CollectScrollStates(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
-                             painting::FragmentScrollStates &states) noexcept
+    void CollectScrolledBoxesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
+                                   List<const layout::Box *> &boxes) noexcept;
+
+    /// @brief Gathers the boxes under @p fragment that may be scrolled.
+    void CollectScrolledBoxes(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
+                              List<const layout::Box *> &boxes) noexcept
     {
       for (const auto &child : fragment.Children)
       {
-        const auto *element = tree.GeneratingElement(*child.GeneratingBox);
-        const auto *renderer = element ? DynamicDowncast<RenderBox>(element->Renderer()) : nullptr;
-        const auto *layer = renderer && renderer->HasLayer() ? renderer->Layer() : nullptr;
-        const ScrollableArea *area = layer ? layer->GetScrollableArea() : nullptr;
-        if (const auto *listBox = renderer ? DynamicDowncast<RenderListBox>(*renderer) : nullptr)
+        const auto &box = *child.GeneratingBox;
+        if (box.IsScrollContainer() || ScrollableAreaOf(box, tree))
         {
-          area = listBox;
-        }
-        if (const auto *scroller = area ? element->ExistingScroller() : nullptr)
-        {
-          area = scroller;
-        }
-        if (area)
-        {
-          auto opacity = OverlayOpacityOf(area->VerticalScrollbar() ? area->VerticalScrollbar()
-                                                                    : area->HorizontalScrollbar());
-          auto position = area->GetScrollPosition();
-          if (position != ScrollPosition {} || opacity != 1.f)
-          {
-            states.insert_or_assign(child.GeneratingBox.get(),
-                                    painting::FragmentScrollState {position, opacity});
-          }
+          boxes.push_back(&box);
         }
         if (child.SVG)
         {
-          CollectScrollStatesInSVG(child.SVG->Content, tree, states);
+          CollectScrolledBoxesInSVG(child.SVG->Content, tree, boxes);
         }
-        CollectScrollStates(child, tree, states);
+        CollectScrolledBoxes(child, tree, boxes);
       }
     }
 
-    /// @brief Does the same with the scroll containers in the `<foreignObject>`s in @p svg.
-    void CollectScrollStatesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
-                                  painting::FragmentScrollStates &states) noexcept
+    /// @brief Does the same with the boxes in the `<foreignObject>`s in @p svg.
+    void CollectScrolledBoxesInSVG(const layout::SVGFragment &svg, const layout::BoxTree &tree,
+                                   List<const layout::Box *> &boxes) noexcept
     {
       if (svg.ForeignContent)
       {
-        CollectScrollStates(*svg.ForeignContent, tree, states);
+        CollectScrolledBoxes(*svg.ForeignContent, tree, boxes);
       }
       for (const auto &child : svg.Children)
       {
-        CollectScrollStatesInSVG(child, tree, states);
+        CollectScrolledBoxesInSVG(child, tree, boxes);
       }
     }
   }
@@ -369,10 +367,9 @@ namespace krys::web
                              .Selection = document.Selection().PaintedRange(),
                              .IsSelectionActive = document.Selection().IsFocusedAndActive(),
                              .ViewScroll = view.GetScrollPosition()};
-    const auto &placement = PlacementIn(view);
     for (const auto &[caret, colour] : PlacedCaretsIn(view))
     {
-      auto area = EnclosingRectI(placement.ToView(*caret.Placed, caret.Rect).BoundingBox());
+      auto area = EnclosingRectI(PlacementIn(view).ToView(*caret.Placed, caret.Rect).BoundingBox());
       area.Inflate(1);
       state.CaretAreas.push_back(area);
     }
@@ -380,8 +377,8 @@ namespace krys::web
     {
       // What fills the gaps in it goes to the edges of its blocks, and its style may have shadows.
       constexpr auto Reach = 64.f;
-      auto area =
-        painting::SelectionBoundsIn(placement, state.Selection->first, state.Selection->second, false);
+      auto area = painting::SelectionBoundsIn(PlacementIn(view), state.Selection->first,
+                                              state.Selection->second, false);
       area.SetX(0);
       area.SetWidth(static_cast<float>(view.FrameRect().Width()));
       area.InflateY(Reach);
@@ -615,6 +612,7 @@ namespace krys::web
       // They may be others now.
       _layeredScrollers.clear();
       _scrollers = null;
+      _scrolledBoxes = null;
       const auto *view = document.View();
       if (!view || !area || HasScrolled(*view))
       {
@@ -682,8 +680,26 @@ namespace krys::web
 
   painting::FragmentScrollStates FrameFragments::ScrollStatesIn(const FrameView &view) const noexcept
   {
+    if (!_scrolledBoxes)
+    {
+      CollectScrolledBoxes(_root, _tree, _scrolledBoxes.emplace());
+    }
     painting::FragmentScrollStates scrollStates;
-    CollectScrollStates(_root, _tree, scrollStates);
+    for (const auto *box : *_scrolledBoxes)
+    {
+      const auto *area = ScrollableAreaOf(*box, _tree);
+      if (!area)
+      {
+        continue;
+      }
+      const auto position = area->GetScrollPosition();
+      const auto opacity =
+        OverlayOpacityOf(area->VerticalScrollbar() ? area->VerticalScrollbar() : area->HorizontalScrollbar());
+      if (position != ScrollPosition {} || opacity != 1.f)
+      {
+        scrollStates.insert_or_assign(box, painting::FragmentScrollState {position, opacity});
+      }
+    }
     const auto *scrollbar = view.VerticalScrollbar() ? view.VerticalScrollbar() : view.HorizontalScrollbar();
     scrollStates.insert_or_assign(
       _root.GeneratingBox.get(),

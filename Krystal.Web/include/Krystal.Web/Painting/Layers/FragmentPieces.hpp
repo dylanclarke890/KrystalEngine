@@ -179,6 +179,7 @@ namespace krys::web::painting
     List<const layout::Box *> _scrollers;
     /// @brief Whether it cuts what's painted into the view, rather than a box's own.
     bool _isOutermost {true};
+    bool _isOwnOutside {false};
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
@@ -299,6 +300,12 @@ namespace krys::web::painting
     KRYS_NODISCARD FragmentPieceRecorder &OwnPieces() const noexcept
     {
       return *_ownPieces;
+    }
+
+    /// @brief Whether none of the piece that was entered is in the part that's recorded.
+    KRYS_NODISCARD bool IsOwnOutside() const noexcept
+    {
+      return _isOwnOutside;
     }
 
     void LeaveOwn() noexcept;
