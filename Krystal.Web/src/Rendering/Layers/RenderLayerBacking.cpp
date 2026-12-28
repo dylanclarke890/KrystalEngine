@@ -3665,7 +3665,8 @@ namespace krys::web
   }
 
   TransformationMatrix
-    RenderLayerBacking::TransformMatrixForProperty(AnimatedProperty property) const noexcept
+    RenderLayerBacking::TransformMatrixForProperty(const GraphicsLayer &,
+                                                   AnimatedProperty property) const noexcept
   {
     TransformationMatrix matrix;
     auto size = SizeF(SnappedRectI(_owningLayer.RendererBorderBoxRect()).Size());

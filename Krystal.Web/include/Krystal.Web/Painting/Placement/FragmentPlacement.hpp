@@ -159,6 +159,8 @@ namespace krys::web::painting
     /// those laid out.
     List<UniquePtr<layout::BoxFragment>> _stuck;
 
+    mutable bool _isForNow {false};
+
     /// @brief How far the sticky boxes are moved, unless there are copies of them that are.
     Maybe<layout::StickyOffsets> _stickyOffsets;
     /// @brief What takes each space to the view.
@@ -182,6 +184,12 @@ namespace krys::web::painting
     KRYS_NODISCARD const layout::BoxFragment &Root() const noexcept
     {
       return *_root;
+    }
+
+    /// @brief Whether some are where their layers have moved them to, which is only so for now.
+    KRYS_NODISCARD bool IsForNow() const noexcept
+    {
+      return _isForNow;
     }
 
     /// @brief Whether some fragments are copies, moved to where they've stuck.

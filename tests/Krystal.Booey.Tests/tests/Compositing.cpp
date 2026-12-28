@@ -78,8 +78,8 @@ namespace krys::boo::tests
         }
       }
 
-      KRYS_NODISCARD TransformationMatrix
-        TransformMatrixForProperty(web::AnimatedProperty property) const noexcept override
+      KRYS_NODISCARD TransformationMatrix TransformMatrixForProperty(
+        const web::GraphicsLayer &, web::AnimatedProperty property) const noexcept override
       {
         return property == web::AnimatedProperty::Translate ? Translate : TransformationMatrix {};
       }

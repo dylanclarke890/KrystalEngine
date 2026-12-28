@@ -70,8 +70,10 @@
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
 #include "Krystal.Web/Graphics/Transforms/TransformOperationsSharedPrimitivesPrefix.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Page/FragmentLayers.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -81,6 +83,7 @@
 #include <charconv>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 namespace krys::web
 {
@@ -2465,8 +2468,7 @@ namespace krys::web
 
   void KeyframeEffect::UpdateAcceleratedActions() noexcept
   {
-    auto *renderer = Renderer();
-    if (!renderer || !renderer->IsComposited())
+    if (!HasLayer())
     {
       return;
     }
@@ -2777,7 +2779,7 @@ namespace krys::web
   {
     if (_pendingAcceleratedActions.empty())
     {
-      if (!CanBeAccelerated()
+      if (!CanBeAccelerated() || !HasLayer()
           || GetComputedTimingIgnoringPendingStyle().Phase != AnimationEffectPhase::Active)
       {
         return;
@@ -2807,8 +2809,7 @@ namespace krys::web
       return;
     }
 
-    auto *renderer = Renderer();
-    if (!renderer || !renderer->IsComposited())
+    if (!HasLayer())
     {
       // The renderer may no longer be composited because the accelerated animation ended before we had a
       // chance to update it, in which case if we asked for the animation to stop, we can discard the current
@@ -2816,7 +2817,12 @@ namespace krys::web
       if (_lastRecordedAcceleratedAction == AcceleratedAction::Stop)
       {
         _pendingAcceleratedActions.clear();
-        _runningAccelerated = RunningAccelerated::NotStarted;
+        if (std::exchange(_runningAccelerated, RunningAccelerated::NotStarted) == RunningAccelerated::Yes
+            && _target && LayersOfBoxLayout())
+        {
+          // The page's style is from when the layer took over.
+          _target->InvalidateStyleAndLayerComposition();
+        }
       }
       return;
     }
@@ -2839,7 +2845,7 @@ namespace krys::web
     {
       if (IsRunningAccelerated())
       {
-        renderer->AnimationFinished(_blendingKeyframes);
+        FinishOnLayer();
       }
 
       krys_debug_assert(_target);
@@ -2861,10 +2867,8 @@ namespace krys::web
 
       if (!_hasImplicitKeyframeForAcceleratedProperty)
       {
-        return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
-                                        _blendingKeyframes)
-                 ? RunningAccelerated::Yes
-                 : RunningAccelerated::Failed;
+        return StartOnLayer(timeOffset(), _blendingKeyframes) ? RunningAccelerated::Yes
+                                                              : RunningAccelerated::Failed;
       }
 
       // We need to resolve all animations up to this point to ensure any forward-filling
@@ -2876,7 +2880,7 @@ namespace krys::web
         {
           return css::ComputedStyle::ClonePtr(*lastStyleChangeEventStyle);
         }
-        return css::ComputedStyle::ClonePtr(renderer->Style());
+        return css::ComputedStyle::ClonePtr(CurrentStyle());
       }();
 
       for (const auto &effect : effectStack->SortedEffects())
@@ -2895,10 +2899,8 @@ namespace krys::web
       BlendingKeyframes explicitKeyframes(_blendingKeyframes.Identifier());
       explicitKeyframes.CopyKeyframes(_blendingKeyframes);
       explicitKeyframes.FillImplicitKeyframes(*this, *underlyingStyle);
-      return renderer->StartAnimation(timeOffset(), BackingAnimationForCompositedRenderer(),
-                                      explicitKeyframes)
-               ? RunningAccelerated::Yes
-               : RunningAccelerated::Failed;
+      return StartOnLayer(timeOffset(), explicitKeyframes) ? RunningAccelerated::Yes
+                                                           : RunningAccelerated::Failed;
     };
 
     for (const auto &action : pendingAcceleratedActions)
@@ -2913,17 +2915,17 @@ namespace krys::web
             return;
           }
           break;
-        case AcceleratedAction::Pause: renderer->AnimationPaused(timeOffset(), _blendingKeyframes); break;
+        case AcceleratedAction::Pause: PauseOnLayer(timeOffset()); break;
         case AcceleratedAction::UpdateProperties:
           _runningAccelerated = startAnimation();
           if (Animation()->PlayStateIgnoringPendingStyle() == WebAnimation::PlayState::Paused)
           {
-            renderer->AnimationPaused(timeOffset(), _blendingKeyframes);
+            PauseOnLayer(timeOffset());
           }
           break;
         case AcceleratedAction::Stop:
           krys_debug_assert(Document());
-          renderer->AnimationFinished(_blendingKeyframes);
+          FinishOnLayer();
           if (!Document()->RenderTreeBeingDestroyed())
           {
             _target->InvalidateStyleAndLayerComposition();
@@ -2931,7 +2933,81 @@ namespace krys::web
           _runningAccelerated =
             CanBeAccelerated() ? RunningAccelerated::NotStarted : RunningAccelerated::Prevented;
           break;
-        case AcceleratedAction::TransformChange: renderer->TransformRelatedPropertyDidChange(); break;
+        case AcceleratedAction::TransformChange:
+          if (auto *renderer = LayersOfBoxLayout() ? nullptr : Renderer())
+          {
+            renderer->TransformRelatedPropertyDidChange();
+          }
+          break;
+      }
+    }
+  }
+
+  FragmentLayers *KeyframeEffect::LayersOfBoxLayout() const noexcept
+  {
+    auto *document = Document();
+    auto *view = document && document->GetSettings().UsesBoxLayout ? document->View() : nullptr;
+    return view ? view->ExistingFragmentLayers() : nullptr;
+  }
+
+  bool KeyframeEffect::HasLayer() const noexcept
+  {
+    if (const auto *document = Document(); document && document->GetSettings().UsesBoxLayout)
+    {
+      const auto *layers = LayersOfBoxLayout();
+      // FIXME: Those of pseudo-elements, which no node generates the boxes of.
+      return layers && _target && !_pseudoElementIdentifier
+             && layers->CanAnimate(*_target, AnimatablePropertiesContainTransformRelatedProperty(
+                                               _blendingKeyframes.Properties()));
+    }
+    const auto *renderer = Renderer();
+    return renderer && renderer->IsComposited();
+  }
+
+  bool KeyframeEffect::StartOnLayer(double timeOffset, const BlendingKeyframes &keyframes) noexcept
+  {
+    const auto animation = BackingAnimationForCompositedRenderer();
+    if (auto *layers = LayersOfBoxLayout())
+    {
+      return layers->StartAnimation(*_target, timeOffset, animation, keyframes);
+    }
+    auto *renderer = Renderer();
+    return renderer && renderer->StartAnimation(timeOffset, animation, keyframes);
+  }
+
+  void KeyframeEffect::PauseOnLayer(double timeOffset) noexcept
+  {
+    if (auto *layers = LayersOfBoxLayout())
+    {
+      layers->PauseAnimation(*_target, timeOffset, _blendingKeyframes.AcceleratedAnimationName());
+    }
+    else if (auto *renderer = Renderer())
+    {
+      renderer->AnimationPaused(timeOffset, _blendingKeyframes);
+    }
+  }
+
+  void KeyframeEffect::FinishOnLayer() noexcept
+  {
+    if (auto *layers = LayersOfBoxLayout())
+    {
+      layers->RemoveAnimation(*_target, _blendingKeyframes.AcceleratedAnimationName());
+    }
+    else if (auto *renderer = Renderer())
+    {
+      renderer->AnimationFinished(_blendingKeyframes);
+    }
+  }
+
+  void KeyframeEffect::StopRunningOnLayer() noexcept
+  {
+    if (IsRunningAccelerated() || IsAboutToRunAccelerated())
+    {
+      EffectStackNoLongerAllowsAccelerationDuringAcceleratedActionApplication();
+      if (auto *animation = Animation())
+      {
+        // Its timeline may have been asleep, with nothing for the page to do.
+        animation->AcceleratedStateDidChange();
       }
     }
   }

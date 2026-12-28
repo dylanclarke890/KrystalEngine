@@ -175,7 +175,9 @@ namespace krys::web
     {
     }
 
-    KRYS_NODISCARD virtual TransformationMatrix TransformMatrixForProperty(AnimatedProperty) const noexcept
+    /// @brief What the box of @p layer has for one of its transform properties, if that isn't animated.
+    KRYS_NODISCARD virtual TransformationMatrix TransformMatrixForProperty(const GraphicsLayer & /*layer*/,
+                                                                           AnimatedProperty) const noexcept
     {
       return {};
     }

@@ -652,8 +652,14 @@ namespace krys::web
 
   const painting::FragmentPlacement &FrameFragments::PlacementIn(const FrameView &view) noexcept
   {
+    const auto now = html::EventLoop::Current().Now();
+    if (_placement && _placement->IsForNow() && _placedAt != now)
+    {
+      _placement = nullptr;
+    }
     if (!_placement)
     {
+      _placedAt = now;
       _placement =
         CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view), ToView(view));
     }

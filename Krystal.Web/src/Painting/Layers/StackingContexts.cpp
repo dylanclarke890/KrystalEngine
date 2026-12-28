@@ -205,6 +205,26 @@ namespace krys::web::painting
         std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
                           std::back_inserter(clips));
       }
+      const auto isAnimated = IsTransformAnimated(box);
+      auto animated = Maybe<AnimatedPieceTransform> {};
+      if (isAnimated)
+      {
+        const auto reference =
+          SnapRectToDevicePixels(TransformReferenceBoxOf(fragment, style.TransformBox()), deviceScaleFactor);
+        const auto origin = css::TransformResolver::ComputeTransformOrigin(style, RectF(reference));
+        auto location = placed ? placed->Location : PointF();
+        location.Move(static_cast<float>(stayed.M41()), static_cast<float>(stayed.M42()));
+        const auto at =
+          placed ? PointF() : PointF(RoundPointToDevicePixels(borderBox.Location(), deviceScaleFactor));
+        auto data = TransformOperationData(reference);
+        data.Zoom = style.UsedZoomForLength();
+        animated =
+          AnimatedPieceTransform {.Location = location,
+                                  .Origin = {at.X() + origin.X(), at.Y() + origin.Y(), origin.Z()},
+                                  .Matrix = css::TransformResolver::ComputeTransform(
+                                    style, data, css::TransformResolver::IndividualTransformOperations),
+                                  .ReferenceSize = RectF(reference).Size()};
+      }
       auto &own = pieces->EnterOwn(
         box, bounds,
         {.ToContainer = stayed * transform.value_or(TransformationMatrix {}),
@@ -215,9 +235,15 @@ namespace krys::web::painting
          .BackdropFilters = krys::move(*backdropFilters),
          .BackdropRect = FragmentBackdropRect(fragment, ownBorderBox, deviceScaleFactor),
          .IsBackdropRoot = IsBackdropRoot(box),
-         .IsInPerspective = isInPerspective,
+         // What's animated may be anywhere too, so it's painted whole.
+         .IsInPerspective = isInPerspective || isAnimated,
          .Contents = RectF(EnclosingRectI(contents)),
-         .Clips = krys::move(clips)});
+         .Clips = krys::move(clips),
+         .Animated = krys::move(animated)});
+      if (isAnimated)
+      {
+        pieces->MoveAnywhere();
+      }
       if (staysBy)
       {
         box.IsStickyPositioned() ? pieces->Stick(*staysBy) : pieces->StayInView();

@@ -8,11 +8,13 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/Perspective.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
@@ -126,12 +128,31 @@ namespace krys::web::painting
     return view ? view->PlacementFor(node) : nullptr;
   }
 
+  namespace
+  {
+    /// @brief The effects of @p box, if its layer runs any that transform it, so that its style is from when
+    /// that took over.
+    KRYS_NODISCARD Maybe<css::Styleable> TransformedByLayer(const layout::Box &box) noexcept
+    {
+      auto *element = DynamicDowncast<Element>(box.GeneratingNode());
+      if (!element || !element->GetKeyframeEffectStack(null))
+      {
+        return null;
+      }
+      const auto styleable = css::Styleable(*element, null);
+      return styleable.IsRunningAcceleratedTransformRelatedAnimation() ? Maybe<css::Styleable>(styleable)
+                                                                       : null;
+    }
+  }
+
   Maybe<TransformationMatrix> FragmentTransformOf(const layout::BoxFragment &fragment,
                                                   const LayoutRect &borderBox, const layout::Box *parent,
                                                   const LayoutRect &parentBorderBox,
                                                   const MotionPathData *motionPath) noexcept
   {
-    const auto &style = fragment.GeneratingBox->Style();
+    const auto moving = TransformedByLayer(*fragment.GeneratingBox);
+    const auto animated = moving ? moving->ComputeAnimatedStyle() : nullptr;
+    const auto &style = animated ? *animated : fragment.GeneratingBox->Style();
     auto isTransformed = css::computed::AffectsTransform(style);
     auto hasPerspective = parent && !parent->Style().Perspective().IsNone();
     if (!isTransformed && !hasPerspective)
@@ -297,6 +318,7 @@ namespace krys::web::painting
       {
         return known->second;
       }
+      Placement._isForNow = Placement._isForNow || TransformedByLayer(*child.GeneratingBox);
       auto motionPath = MotionPaths.find(&child);
       auto transform = FragmentTransformOf(child, borderBox, parent.GeneratingBox.get(), parentBorderBox,
                                            motionPath == MotionPaths.end() ? nullptr : &motionPath->second);

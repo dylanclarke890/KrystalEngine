@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
@@ -16,6 +17,7 @@
 
 namespace krys::web
 {
+  class BlendingKeyframes;
   class FrameView;
   class GraphicsContext;
   class GraphicsLayerFactory;
@@ -64,6 +66,12 @@ namespace krys::web
       /// @brief From that to what its container's painted in, if it has effects.
       Maybe<TransformationMatrix> ToContainer;
       RefPtr<GraphicsLayer> Layer;
+      /// @brief How the box's own transform can be animated, if it is, and what each of its properties is
+      /// without.
+      Maybe<painting::AnimatedPieceTransform> Animated;
+      HashMap<AnimatedProperty, TransformationMatrix> Transforms;
+      /// @brief Whether it's had animations to run by itself.
+      bool RunsAnimations {false};
       /// @brief What clips that, from the outermost in: each holds only the next.
       List<RefPtr<GraphicsLayer>> Clips;
       /// @brief Those in it, over what's painted into it.
@@ -111,6 +119,7 @@ namespace krys::web
     List<Recording> _otherRecordings;
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
+    List<WeakPtr<Node>> _unanimated;
     bool _paintsBackdrops {false};
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
@@ -131,6 +140,25 @@ namespace krys::web
     /// @return Whether one does, so that nothing's to be painted for it.
     KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;
 
+    /// @brief Takes the elements whose layers ran animations and have gone since the last time: the page has
+    /// their styles from when those took over.
+    KRYS_NODISCARD List<WeakPtr<Node>> TakeUnanimated() noexcept;
+
+    /// @brief Whether there's a layer that can run animations of the box of @p element, and of its transform
+    /// if
+    /// @p isTransform.
+    KRYS_NODISCARD bool CanAnimate(const Element &element, bool isTransform) const noexcept;
+
+    /// @brief Has the layer of the box of @p element run @p animation of @p keyframes, @p timeOffset seconds
+    /// into it.
+    /// @return Whether it does.
+    bool StartAnimation(const Element &element, double timeOffset, const GraphicsLayerAnimation &animation,
+                        const BlendingKeyframes &keyframes) noexcept;
+
+    void PauseAnimation(const Element &element, double timeOffset, const utf8_string &name) noexcept;
+
+    void RemoveAnimation(const Element &element, const utf8_string &name) noexcept;
+
 #pragma region The client of the graphics layers
 
     void PaintContents(const GraphicsLayer &layer, GraphicsContext &context, const RectF &clip,
@@ -140,9 +168,15 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsTrackingRepaints() const noexcept override;
 
+    KRYS_NODISCARD TransformationMatrix TransformMatrixForProperty(
+      const GraphicsLayer &layer, AnimatedProperty property) const noexcept override;
+
 #pragma endregion
 
   private:
+    /// @brief The layer of the box of @p element itself, or null.
+    KRYS_NODISCARD PieceLayer *OwnLayerOf(const Element &element) noexcept;
+
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;
 
@@ -173,7 +207,7 @@ namespace krys::web
                                                 const RectI &container) noexcept;
 
     /// @brief Takes the layers of @p piece away, and those in it.
-    static void RemoveLayers(PieceLayer &piece) noexcept;
+    void RemoveLayers(PieceLayer &piece) noexcept;
 
     /// @brief Has what shows @p region of the view in @p piece painted again, where that's shown by @p
     /// toView.

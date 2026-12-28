@@ -263,6 +263,7 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/Keyframes/CompositeOperationOrAuto.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInput.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp
+  include/Krystal.Web/Animation/Keyframes/LayerKeyframes.hpp
   include/Krystal.Web/CSS/Animations/StyleOriginatedAnimation.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimeline.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp
@@ -308,6 +309,7 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/KeyframeEffectStack.cpp
   src/Animation/Keyframes/BlendingKeyframes.cpp
   src/Animation/Keyframes/KeyframeInterpolation.cpp
+  src/Animation/Keyframes/LayerKeyframes.cpp
   src/CSS/Animations/StyleOriginatedAnimation.cpp
   src/Animation/Timelines/AnimationTimeline.cpp
   src/Animation/Timelines/AnimationTimelinesController.cpp

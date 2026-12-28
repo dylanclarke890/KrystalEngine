@@ -335,8 +335,8 @@ namespace krys::web
     bool GetCurrentTransform(const GraphicsLayer *graphicsLayer,
                              TransformationMatrix &transform) const noexcept override;
 
-    KRYS_NODISCARD TransformationMatrix
-      TransformMatrixForProperty(AnimatedProperty property) const noexcept override;
+    KRYS_NODISCARD TransformationMatrix TransformMatrixForProperty(
+      const GraphicsLayer &layer, AnimatedProperty property) const noexcept override;
 
     KRYS_NODISCARD bool IsFlushingLayers() const noexcept override;
 

@@ -41,6 +41,9 @@ namespace krys::web
     layout::BoxFragment _root;
     /// @brief Where the fragments are, if nothing has scrolled since.
     UniquePtr<painting::FragmentPlacement> _placement;
+
+    /// @brief When that was made, which it's only right for if layers move what's in it.
+    MonotonicTime::duration _placedAt {};
     UniquePtr<ScrollTree> _scrollTree;
     LayoutSize _viewportSize;
     float _pageScale {1};

@@ -757,6 +757,9 @@ namespace krys::web
     /// @return The root one, in the view's coordinates, or null if the host has no layers.
     KRYS_NODISCARD GraphicsLayer *UpdateFragmentLayers() noexcept;
 
+    /// @brief The layers of its box layout, or null if none have been made.
+    KRYS_NODISCARD FragmentLayers *ExistingFragmentLayers() const noexcept;
+
     /// @brief How far a layer scrolls what @p scroller has in it, or null if none does.
     KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller) const noexcept;
 

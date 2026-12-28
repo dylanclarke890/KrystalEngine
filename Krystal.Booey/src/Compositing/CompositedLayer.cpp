@@ -644,10 +644,10 @@ namespace krys::boo
     {
       auto &client = Client();
       _animations.SetStaticTransforms({
-        .Translate = client.TransformMatrixForProperty(web::AnimatedProperty::Translate),
-        .Rotate = client.TransformMatrixForProperty(web::AnimatedProperty::Rotate),
-        .Scale = client.TransformMatrixForProperty(web::AnimatedProperty::Scale),
-        .Transform = client.TransformMatrixForProperty(web::AnimatedProperty::Transform),
+        .Translate = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Translate),
+        .Rotate = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Rotate),
+        .Scale = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Scale),
+        .Transform = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Transform),
       });
     }
     SampleOwnAnimations(CompositingNow());

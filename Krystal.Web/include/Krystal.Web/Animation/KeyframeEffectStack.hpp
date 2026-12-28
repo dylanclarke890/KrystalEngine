@@ -130,6 +130,9 @@ namespace krys::web
       return _acceleratedPropertiesOverriddenByCascade;
     }
 
+    /// @brief Has the page run the effects that the target's layer ran, now that it's gone.
+    void LayerWasRemoved() const noexcept;
+
     void ApplyPendingAcceleratedActions() const noexcept;
 
     KRYS_NODISCARD bool HasAcceleratedEffects(const Settings &settings) const noexcept;

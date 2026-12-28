@@ -6,6 +6,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -950,7 +951,27 @@ namespace krys::web
       _changedArea.AddAll();
       _fragmentLayers = CreateUnique<FragmentLayers>(*this, *factory);
     }
-    return &_fragmentLayers->Update();
+    auto *root = &_fragmentLayers->Update();
+    if (const auto unanimated = _fragmentLayers->TakeUnanimated(); !unanimated.empty())
+    {
+      // The page runs those from here on, starting with this frame.
+      for (const auto &node : unanimated)
+      {
+        const auto *element = DynamicDowncast<Element>(node.get());
+        if (const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr)
+        {
+          effects->LayerWasRemoved();
+        }
+      }
+      (void)Frame().Document()->UpdateLayout();
+      root = &_fragmentLayers->Update();
+    }
+    return root;
+  }
+
+  FragmentLayers *FrameView::ExistingFragmentLayers() const noexcept
+  {
+    return _fragmentLayers.get();
   }
 
   bool FrameView::ShowDrawn(const HTMLCanvasElement &canvas) noexcept

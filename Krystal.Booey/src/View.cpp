@@ -982,10 +982,20 @@ namespace krys::boo
 
   void View::SetUsesBoxLayout(bool usesBoxLayout) noexcept
   {
-    if (std::exchange(Document().GetSettings().UsesBoxLayout, usesBoxLayout) == usesBoxLayout)
+    if (Document().GetSettings().UsesBoxLayout == usesBoxLayout)
     {
       return;
     }
+    // The other's layers run them from here on.
+    for (const auto &animation :
+         List<Ref<web::WebAnimation>>(std::from_range, Document().Timeline().RelevantAnimations()))
+    {
+      if (auto *effect = animation->GetKeyframeEffect())
+      {
+        effect->StopRunningOnLayer();
+      }
+    }
+    Document().GetSettings().UsesBoxLayout = usesBoxLayout;
     // The render tree has layers only without.
     if (auto *view = _frame->View())
     {

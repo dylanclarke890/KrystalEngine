@@ -2,6 +2,7 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
@@ -32,17 +33,29 @@ namespace krys::web::painting
 
   namespace
   {
+    /// @brief Whether an animation of @p box changes any of @p properties.
+    KRYS_NODISCARD bool Animates(const layout::Box &box, Span<const css::PropertyId> properties) noexcept
+    {
+      const auto *element = DynamicDowncast<Element>(box.GeneratingNode());
+      const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr;
+      return effects
+             && std::ranges::any_of(properties, [&](css::PropertyId property)
+                                    { return effects->IsCurrentlyAffectingProperty(property); });
+    }
+
     /// @brief Whether an animation of @p box changes what a layer of its own does from frame to frame.
     KRYS_NODISCARD bool AnimatesOwnPiece(const layout::Box &box) noexcept
     {
       using enum css::PropertyId;
-      const auto *element = DynamicDowncast<Element>(box.GeneratingNode());
-      const auto *effects = element ? element->GetKeyframeEffectStack(null) : nullptr;
-      return effects && EstablishesStackingContext(box)
-             && std::ranges::any_of(
-               std::array {Opacity, Transform, Translate, Rotate, Scale, Filter, BackdropFilter},
-               [&](css::PropertyId property) { return effects->IsCurrentlyAffectingProperty(property); });
+      return EstablishesStackingContext(box)
+             && (Animates(box, std::array {Opacity, Filter, BackdropFilter}) || IsTransformAnimated(box));
     }
+  }
+
+  bool IsTransformAnimated(const layout::Box &box) noexcept
+  {
+    using enum css::PropertyId;
+    return Animates(box, std::array {Transform, Translate, Rotate, Scale});
   }
 
   bool IsOwnFragmentPiece(const layout::Box &box) noexcept

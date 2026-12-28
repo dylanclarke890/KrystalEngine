@@ -7,6 +7,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Maths/Geometry/Point3.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
@@ -33,6 +34,22 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
+  /// @brief A box's own transform, for a layer that animates it.
+  struct AnimatedPieceTransform
+  {
+    /// @brief Where the space that it's painted in is in its container's if it isn't transformed.
+    PointF Location;
+
+    /// @brief What it's transformed about, in the space it's painted in.
+    Point3F Origin;
+
+    /// @brief What it's transformed by about that when nothing's animated.
+    TransformationMatrix Matrix;
+
+    /// @brief The size of its transform reference box.
+    SizeF ReferenceSize;
+  };
+
   /// @brief How the layer of a box's own shows what's painted in it, which is painted without: changing these
   /// paints nothing.
   struct FragmentPieceEffects
@@ -65,6 +82,9 @@ namespace krys::web::painting
 
     /// @brief What clips it from around it, in the latter.
     List<RoundedRect> Clips;
+
+    /// @brief If its transform is animated, what that is but for the animation.
+    Maybe<AnimatedPieceTransform> Animated {};
   };
 
   /// @brief Part of what a fragment tree paints, which goes over the pieces before it: a box that may move or
@@ -115,8 +135,10 @@ namespace krys::web::painting
   };
 
   /// @brief Whether @p box, painted as a layer, is a piece of its own.
-  // FIXME: Animations.
   KRYS_NODISCARD bool IsOwnFragmentPiece(const layout::Box &box) noexcept;
+
+  /// @brief Whether an animation changes any of @p box 's transform properties.
+  KRYS_NODISCARD bool IsTransformAnimated(const layout::Box &box) noexcept;
 
   /// @brief What a layer filters what's painted of a box with @p style by, or null if that's painted: a
   /// filter that refers to a `<filter>`, or is in a mask or clip path.
@@ -203,6 +225,12 @@ namespace krys::web::painting
     void StayInView() noexcept
     {
       _pieces.back().StaysInView = true;
+      _pieces.back().Bounds = null;
+    }
+
+    /// @brief The same if a layer animates where it is.
+    void MoveAnywhere() noexcept
+    {
       _pieces.back().Bounds = null;
     }
 

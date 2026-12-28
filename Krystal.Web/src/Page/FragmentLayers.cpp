@@ -1,8 +1,15 @@
 ﻿#include "Krystal.Web/Page/FragmentLayers.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
+#include "Krystal.Web/Animation/Keyframes/LayerKeyframes.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Rotate.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Scale.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Transform.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/Translate.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
@@ -248,6 +255,10 @@ namespace krys::web
       RemoveLayers(child);
     }
     piece.Children.clear();
+    if (piece.RunsAnimations && piece.Box)
+    {
+      _unanimated.push_back(piece.Box);
+    }
     GraphicsLayer::UnparentAndClear(piece.Layer);
     while (!piece.Clips.empty())
     {
@@ -328,6 +339,38 @@ namespace krys::web
         return RectI(x, y, -before(-rect.MaxX()) - x, -before(-rect.MaxY()) - y);
       }
       return rect;
+    }
+  }
+
+  namespace
+  {
+    /// @brief What each of the transform properties of @p style does by itself, for a box whose reference box
+    /// is @p size large.
+    KRYS_NODISCARD HashMap<AnimatedProperty, TransformationMatrix>
+      OwnTransformsOf(const css::ComputedStyle &style, const SizeF &size) noexcept
+    {
+      const auto matrixOf = [](const Maybe<TransformOperation> &operation)
+      {
+        auto matrix = TransformationMatrix {};
+        if (operation)
+        {
+          operation->Apply(matrix);
+        }
+        return matrix;
+      };
+      const auto zoom = style.UsedZoomForLength();
+      auto transform = TransformationMatrix {};
+      css::ToPlatform<css::computed::Transform> {}(style.Transform(), size, zoom).Apply(transform);
+      HashMap<AnimatedProperty, TransformationMatrix> transforms;
+      transforms.insert_or_assign(AnimatedProperty::Transform, transform);
+      transforms.insert_or_assign(
+        AnimatedProperty::Translate,
+        matrixOf(css::ToPlatform<css::computed::Translate> {}(style.Translate(), size, zoom)));
+      transforms.insert_or_assign(AnimatedProperty::Rotate,
+                                  matrixOf(css::ToPlatform<css::computed::Rotate> {}(style.Rotate(), size)));
+      transforms.insert_or_assign(AnimatedProperty::Scale,
+                                  matrixOf(css::ToPlatform<css::computed::Scale> {}(style.Scale(), size)));
+      return transforms;
     }
   }
 
@@ -423,14 +466,31 @@ namespace krys::web
         layer.Layer->SetSize(SizeF(rect.Size()));
         layer.Layer->SetNeedsDisplay();
       }
+      layer.Animated = effects ? effects->Animated : null;
+      if (layer.Animated)
+      {
+        layer.Transforms = OwnTransformsOf(piece.Box->Style(), layer.Animated->ReferenceSize);
+      }
       // What clips it has its container's origin.
       const auto isClipped = effects && !effects->Clips.empty();
       auto position = isClipped ? PointF() : PointF(-container.Rect.Location());
       auto transform = TransformationMatrix {};
+      auto anchor = Point3F {};
       const auto flat = effects && effects->ToContainer.IsAffine()
                           ? Maybe<AffineTransform>(effects->ToContainer.ToAffineTransform())
                           : null;
-      if (effects && (!flat || !flat->IsIdentityOrTranslation()))
+      if (layer.Animated && !rect.IsEmpty())
+      {
+        // About its origin, which the animation's transforms are too.
+        const auto &origin = layer.Animated->Origin;
+        anchor = {(origin.X() - static_cast<float>(rect.X())) / static_cast<float>(rect.Width()),
+                  (origin.Y() - static_cast<float>(rect.Y())) / static_cast<float>(rect.Height()),
+                  origin.Z()};
+        transform = layer.Animated->Matrix;
+        position.MoveBy(PointF(rect.Location()));
+        position.MoveBy(layer.Animated->Location);
+      }
+      else if (effects && (!flat || !flat->IsIdentityOrTranslation()))
       {
         transform = effects->ToContainer;
         transform.Translate(static_cast<double>(rect.X()), static_cast<double>(rect.Y()));
@@ -452,6 +512,7 @@ namespace krys::web
       layer.Layer->SetBackdropFiltersRect(backdropRect);
       layer.Layer->SetIsBackdropRoot(effects && effects->IsBackdropRoot);
       layer.Layer->SetBackfaceVisibility(!effects || !effects->HidesBackface);
+      layer.Layer->SetAnchorPoint(anchor);
       layer.Layer->SetPosition(position);
       layer.Layer->SetTransform(transform);
       layer.Layer->SetOpacity(effects ? effects->Opacity : 1.f);
@@ -603,7 +664,8 @@ namespace krys::web
                 {
                   const auto lastPlace = lastPlaces.find(piece.Layer.get());
                   const auto hasMoved = lastPlace != lastPlaces.end() && lastPlace->second != piece.ToView;
-                  if (isAll || (hasMoved && !piece.IsFlat && !changed.Region().IsEmpty()))
+                  // Where one in 3D, or that an animation moves, shows what's changed isn't known.
+                  if (isAll || (!piece.IsFlat && !changed.Region().IsEmpty()))
                   {
                     piece.Layer->SetNeedsDisplay();
                     return;
@@ -673,6 +735,78 @@ namespace krys::web
                 });
     // Its pixels are in the backdrops that are painted.
     return isShown && !_paintsBackdrops;
+  }
+
+  List<WeakPtr<Node>> FragmentLayers::TakeUnanimated() noexcept
+  {
+    return std::exchange(_unanimated, {});
+  }
+
+  FragmentLayers::PieceLayer *FragmentLayers::OwnLayerOf(const Element &element) noexcept
+  {
+    PieceLayer *own = nullptr;
+    VisitLayers(_layers,
+                [&](PieceLayer &layer)
+                {
+                  if (layer.Box.get() == &element && layer.Owner.get() == &element && layer.ToContainer
+                      && !layer.IsScroller && !layer.IsScrollbars)
+                  {
+                    own = &layer;
+                  }
+                });
+    return own;
+  }
+
+  bool FragmentLayers::CanAnimate(const Element &element, bool isTransform) const noexcept
+  {
+    const auto *layer = const_cast<FragmentLayers &>(*this).OwnLayerOf(element);
+    return layer && (!isTransform || (layer->Animated && !layer->Rect.IsEmpty()));
+  }
+
+  bool FragmentLayers::StartAnimation(const Element &element, double timeOffset,
+                                      const GraphicsLayerAnimation &animation,
+                                      const BlendingKeyframes &keyframes) noexcept
+  {
+    auto *layer = OwnLayerOf(element);
+    if (!layer)
+    {
+      return false;
+    }
+    auto starts = false;
+    const auto size = layer->Animated ? layer->Animated->ReferenceSize : SizeF();
+    for (const auto &list : LayerKeyframesOf(keyframes, size))
+    {
+      starts = layer->Layer->AddAnimation(list, animation, keyframes.AcceleratedAnimationName(), timeOffset)
+               || starts;
+    }
+    layer->RunsAnimations = layer->RunsAnimations || starts;
+    return starts;
+  }
+
+  void FragmentLayers::PauseAnimation(const Element &element, double timeOffset,
+                                      const utf8_string &name) noexcept
+  {
+    if (auto *layer = OwnLayerOf(element))
+    {
+      layer->Layer->PauseAnimation(name, timeOffset);
+    }
+  }
+
+  void FragmentLayers::RemoveAnimation(const Element &element, const utf8_string &name) noexcept
+  {
+    if (auto *layer = OwnLayerOf(element))
+    {
+      layer->Layer->RemoveAnimation(name, null);
+    }
+  }
+
+  TransformationMatrix FragmentLayers::TransformMatrixForProperty(const GraphicsLayer &layer,
+                                                                  AnimatedProperty property) const noexcept
+  {
+    const auto *piece = FindLayer(_layers, Span<const painting::FragmentPiece> {}, layer).first;
+    const auto it = piece ? piece->Transforms.find(property)
+                          : HashMap<AnimatedProperty, TransformationMatrix>::const_iterator {};
+    return piece && it != piece->Transforms.end() ? it->second : TransformationMatrix {};
   }
 
   void FragmentLayers::PaintContents(const GraphicsLayer &layer, GraphicsContext &context, const RectF &clip,

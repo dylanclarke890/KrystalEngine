@@ -22,6 +22,7 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <string>
 #include <tuple>
@@ -604,7 +605,8 @@ namespace krys::boo::tests
     view.SetUsesBoxLayout(true);
     view.LoadHTML(
       u8"<!DOCTYPE html><style>body { margin: 0 } @keyframes run { " + keyframes
-      + u8" } #box { width: 80px; height: 50px; background: teal; animation: run 1s linear infinite } #after "
+      + u8" } #box { width: 80px; height: 50px; background: teal; animation: run 1s linear(0, .5, 1) "
+        u8"infinite } #after "
         u8"{ "
         u8"position: relative; left: 60px; width: 120px; height: 60px; background: rgb(255 165 0 / .7) "
         u8"}</style><p>before</p><div id=box>"
@@ -654,6 +656,264 @@ namespace krys::boo::tests
       CHECK(comparison.PixelsOver <= differsBy);
       CHECK(layers() == before);
     }
+  }
+
+  namespace
+  {
+    /// @brief A page with a box that's animated by @p keyframes once it has the class `run`: by its layer, or
+    /// if @p isOnPage, with an easing that those can't have, which is the same.
+    utf8_string AnimatedPage(const utf8_string &keyframes, const utf8_string &style, bool isOnPage)
+    {
+      return u8"<!DOCTYPE html><style>html { overflow-anchor: none } body { margin: 0; font: 16px/20px "
+             u8"'Liberation Sans' } p { margin: 0 } "
+             u8"@keyframes run { "
+             + keyframes + u8" } #box { width: 80px; height: 50px; background: linear-gradient(teal, lime); "
+             + style + u8" } .run #box { animation: run 1s infinite; animation-timing-function: "
+             + utf8_string(isOnPage ? u8"linear(0, .5, 1)" : u8"linear")
+             + u8" } #after { position: relative; left: 60px; width: 120px; height: 60px; background: "
+               u8"rgb(255 165 0 / .7) "
+               u8"}</style><p id=text>before</p><div id=around><div id=box><b id=inner style='display: "
+               u8"block; width: 20px; "
+               u8"height: 20px; background: red'></b></div></div><div id=after></div>";
+    }
+  }
+
+  TEST_CASE("View: layers run animations by themselves", "[UI][GPU]")
+  {
+    const auto [name, keyframes, style] = GENERATE(values<std::tuple<std::string, utf8_string, utf8_string>>({
+      {"fading", u8"from { opacity: 1 } to { opacity: 0 }", u8""},
+      {"turning", u8"from { transform: none } to { transform: rotate(180deg) }", u8""},
+      {"turning about a corner", u8"from { transform: none } to { transform: rotate(90deg) }",
+       u8"transform-origin: 0 0"},
+      {"transformed already", u8"from { translate: 0 } to { translate: 50% 40px }",
+       u8"scale: .5; transform: skewX(10deg)"},
+      {"moving over", u8"from { translate: 0 } to { translate: 90px 40px }", u8""},
+      {"from outside", u8"from { transform: translateX(-200px) } to { transform: translateX(200px) }", u8""},
+      {"growing", u8"from { scale: 1 } to { scale: 2 }", u8""},
+      {"filtered", u8"from { filter: grayscale(0) } to { filter: grayscale(1) }", u8""},
+      {"backdrop", u8"from { backdrop-filter: invert(0) } to { backdrop-filter: invert(1) }",
+       u8"background: none; position: absolute; top: 5px"},
+      {"both", u8"from { opacity: 1; rotate: 0deg } 50% { opacity: .3 } to { opacity: 1; rotate: 90deg }",
+       u8""},
+      {"fixed", u8"from { transform: none } to { transform: translateY(90px) }",
+       u8"position: fixed; left: 150px; top: 20px"},
+      {"with a layer", u8"to { transform: translate(60px, 60px) }", u8"will-change: transform; margin: 7px"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    View reference({300, 200});
+    auto restore = MakeScopeExit(
+      [&, was = view.Document().GetSettings().UsesBoxLayout]
+      {
+        view.SetUsesBoxLayout(was);
+        reference.SetUsesBoxLayout(was);
+      });
+    for (auto *shown : {&view, &reference})
+    {
+      shown->SetUsesBoxLayout(true);
+      shown->LoadHTML(AnimatedPage(keyframes, style, shown == &reference));
+      WaitForLoad(*shown);
+      shown->UpdateRendering();
+      (void)fixture.Painted(*shown);
+    }
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    for (auto *shown : {&view, &reference})
+    {
+      (void)shown->Update(time);
+      shown->Document().DocumentElement()->SetAttribute(u8"class", u8"run");
+    }
+    HashMap<utf8_string, RectF> lastAt;
+    const auto check = [&](const std::string &step, bool isByLayer)
+    {
+      INFO(step);
+      time += 16ms;
+      const auto updated = view.Update(time);
+      if (isByLayer)
+      {
+        // The page has nothing to do.
+        CHECK_FALSE(updated);
+        CHECK(view.NeedsPaint());
+      }
+      (void)reference.Update(time);
+      for (const auto *id : {u8"box", u8"inner"})
+      {
+        const auto isAt = view.Document().GetElementById(id)->GetBoundingClientRect();
+        const auto shouldBeAt = reference.Document().GetElementById(id)->GetBoundingClientRect();
+        const auto isSame = [&](const RectF &rect)
+        {
+          return std::abs(isAt->X() - rect.X()) < .1 && std::abs(isAt->Y() - rect.Y()) < .1
+                 && std::abs(isAt->Width() - rect.Width()) < .1;
+        };
+        const auto now =
+          RectF(static_cast<float>(shouldBeAt->X()), static_cast<float>(shouldBeAt->Y()),
+                static_cast<float>(shouldBeAt->Width()), static_cast<float>(shouldBeAt->Height()));
+        // The timeline's time holds for up to a frame once it's been asked for.
+        auto &last = lastAt[id];
+        CHECK((isSame(now) || isSame(last)));
+        last = now;
+        const auto x = shouldBeAt->X() + shouldBeAt->Width() / 2;
+        const auto y = shouldBeAt->Y() + shouldBeAt->Height() / 2;
+        const auto idAt = [&](View &in)
+        {
+          const auto at = in.Document().ElementFromPoint(x, y);
+          return at ? utf8_string(at->GetAttribute(u8"id").value_or(u8"none")) : utf8_string(u8"nothing");
+        };
+        CHECK((idAt(view) == idAt(reference)));
+      }
+      const auto shown = fixture.Painted(view);
+      const auto expected = fixture.Painted(reference);
+      const auto comparison = CompareImages(shown, expected, 3u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      if (comparison.PixelsOver > 0u)
+      {
+        (void)SavePng(GoldenOutputDirectory() / ("animated." + name + ".png"), shown);
+        (void)SavePng(GoldenOutputDirectory() / ("animated." + name + ".page.png"), expected);
+      }
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    // They share an event loop, which may start one a frame after the other.
+    time += 16ms;
+    for (auto *shown : {&view, &reference})
+    {
+      (void)shown->Update(time);
+    }
+    for (auto *shown : {&view, &reference})
+    {
+      const auto animations = shown->Document().GetElementById(u8"box")->GetAnimations({});
+      REQUIRE(animations.size() == 1u);
+      CHECK(!animations.front()->SetCurrentTime(web::WebAnimationTime(web::Seconds {0})).HasException());
+    }
+    for (auto frame = 0; frame < 40; ++frame)
+    {
+      check("frame " + std::to_string(frame), frame > 3);
+    }
+    const auto change = [&](utf8_stringview id, const char8_t *value)
+    {
+      for (auto *shown : {&view, &reference})
+      {
+        shown->Document().GetElementById(id)->SetAttribute(u8"style", value);
+      }
+    };
+    change(u8"text", u8"color: red; padding-bottom: 7px");
+    check("a change elsewhere", false);
+    change(u8"inner", u8"display: block; width: 20px; height: 20px; background: blue");
+    check("a change in it", false);
+    change(u8"around", u8"opacity: .9; mask: linear-gradient(black, black)");
+    for (auto frame = 0; frame < 4; ++frame)
+    {
+      check("in what has no layers " + std::to_string(frame), false);
+    }
+    change(u8"around", u8"");
+    for (auto frame = 0; frame < 8; ++frame)
+    {
+      check("out of that " + std::to_string(frame), false);
+    }
+    check("by its layer again", true);
+    for (auto *shown : {&view, &reference})
+    {
+      shown->Document().DocumentElement()->RemoveAttribute(u8"class");
+    }
+    check("without", false);
+    check("still without", false);
+    CHECK_FALSE(view.NeedsPaint());
+  }
+
+  TEST_CASE("View: animations that layers run pause, scroll and go from one engine to the other", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    View reference({300, 200});
+    auto restore = MakeScopeExit(
+      [&, was = view.Document().GetSettings().UsesBoxLayout]
+      {
+        view.SetUsesBoxLayout(was);
+        reference.SetUsesBoxLayout(was);
+      });
+    const auto forBoth = [&](const auto &act)
+    {
+      act(view);
+      act(reference);
+    };
+    forBoth(
+      [&](View &shown)
+      {
+        shown.SetUsesBoxLayout(true);
+        shown.LoadHTML(
+          AnimatedPage(u8"from { translate: 0; opacity: 1 } to { translate: 90px 40px; opacity: .2 }",
+                       u8"margin-bottom: 900px", &shown == &reference));
+        WaitForLoad(shown);
+        shown.UpdateRendering();
+        (void)fixture.Painted(shown);
+      });
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    const auto frame = [&]
+    {
+      time += 16ms;
+      const auto updated = view.Update(time);
+      (void)reference.Update(time);
+      return updated;
+    };
+    const auto check = [&](const std::string &step)
+    {
+      INFO(step);
+      const auto comparison = CompareImages(fixture.Painted(view), fixture.Painted(reference), 3u);
+      INFO(comparison.PixelsOver << " pixels differ, by up to " << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    (void)frame();
+    forBoth([](View &shown) { shown.Document().DocumentElement()->SetAttribute(u8"class", u8"run"); });
+    (void)frame();
+    const auto animationOf = [](View &shown)
+    {
+      const auto animations = shown.Document().GetElementById(u8"box")->GetAnimations({});
+      REQUIRE(animations.size() == 1u);
+      return animations.front();
+    };
+    forBoth(
+      [&](View &shown)
+      {
+        CHECK(!animationOf(shown)->SetCurrentTime(web::WebAnimationTime(web::Seconds {0})).HasException());
+      });
+    const auto run = [&](const std::string &step, int32 frames)
+    {
+      auto updates = 0;
+      for (auto index = 0; index < frames; ++index)
+      {
+        updates = frame() ? updates + 1 : 0;
+        check(step + " " + std::to_string(index));
+      }
+      INFO(step);
+      // It's settled by the end, with nothing for the page to do.
+      CHECK(updates == 0);
+    };
+    run("at first", 10);
+    forBoth([&](View &shown) { CHECK(!animationOf(shown)->Pause().HasException()); });
+    run("paused", 8);
+    CHECK_FALSE(view.NeedsPaint());
+    forBoth([&](View &shown) { CHECK(!animationOf(shown)->Play().HasException()); });
+    run("resumed", 8);
+    for (const auto y : {10, 60, 0})
+    {
+      forBoth([&](View &shown) { shown.Document().View()->SetScrollPosition({0, y}); });
+      (void)frame();
+      check("scrolled to " + std::to_string(y));
+    }
+    run("scrolled back", 6);
+    view.SetUsesBoxLayout(false);
+    const auto shownAt = [&]
+    {
+      (void)frame();
+      return fixture.Painted(view);
+    };
+    for (auto index = 0; index < 5; ++index)
+    {
+      (void)shownAt();
+    }
+    // The render tree's moves as well.
+    CHECK(CompareImages(shownAt(), shownAt(), 3u).PixelsOver > 100u);
+    view.SetUsesBoxLayout(true);
+    run("back from the render tree", 10);
   }
 
   TEST_CASE("View: boxes without a node keep their layers", "[UI][GPU]")
