@@ -175,8 +175,17 @@ namespace krys::web::layout
               _roots.push_back(krys::move(kept));
               return;
             }
-            auto root =
-              CreateRef<SVGRootFragment>(LayOutRoot(Downcast<ElementBox>(box), fragment.ContentBoxRect));
+            const auto &svgBox = Downcast<ElementBox>(box);
+            if (const auto kept =
+                  _changed ? nullptr : svgBox.LaidOutSVGIn(fragment.ContentBoxRect, _viewportSize))
+            {
+              LayOutRootsIn(kept->Content);
+              _roots.push_back(ShareRef(*kept));
+              fragment.SVG = kept;
+              return;
+            }
+            auto root = CreateRef<SVGRootFragment>(LayOutRoot(svgBox, fragment.ContentBoxRect));
+            svgBox.KeepLaidOutSVG(*root, fragment.ContentBoxRect, _viewportSize);
             _roots.push_back(root);
             fragment.SVG = root;
           }
@@ -892,6 +901,10 @@ namespace krys::web::layout
         }
         for (const auto &box : DescendantsOfType<Box>(root))
         {
+          if (!MayReferToEffects(box.Style()))
+          {
+            continue;
+          }
           const auto *element = _tree.GeneratingElement(box);
           auto effects =
             FindEffects(box.Style(), element ? element->TreeScopeForSVGReferences() : _tree.GetDocument());
@@ -933,6 +946,14 @@ namespace krys::web::layout
         return it != _resources.end() && (HoldsAlternative<TResource>(it->second->Resource->Value) || ...)
                  ? it->second
                  : nullptr;
+      }
+
+      /// @brief Whether @p style has any that could, which few do.
+      KRYS_NODISCARD static bool MayReferToEffects(const css::ComputedStyle &style) noexcept
+      {
+        return style.ClipPath().TryReference() || !style.Filter().IsNone()
+               || std::ranges::any_of(style.MaskLayers().UsedValues(), [](const auto &layer)
+                                      { return layer.GetImage().TryStyleImage() != nullptr; });
       }
 
       /// @brief What the effects of a box with @p style refer to in @p treeScope.

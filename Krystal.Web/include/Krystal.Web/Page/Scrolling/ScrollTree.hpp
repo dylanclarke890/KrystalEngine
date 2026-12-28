@@ -99,6 +99,10 @@ namespace krys::web
     /// the viewport or nothing.
     KRYS_NODISCARD Maybe<size_t> IndexAround(const layout::Box &box) const noexcept;
 
+    /// @brief Whether @p element is neither in a scroll container nor holds one, or anything with a snap
+    /// area.
+    KRYS_NODISCARD bool IsApartFrom(const Element &element) const noexcept;
+
     /// @brief The elements of the scroll container at @p index and those it moves with, innermost first.
     KRYS_NODISCARD List<Element *> ElementsFrom(Maybe<size_t> index) const noexcept;
 

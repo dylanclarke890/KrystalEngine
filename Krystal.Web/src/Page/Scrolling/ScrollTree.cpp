@@ -185,6 +185,25 @@ namespace krys::web
     return ElementsFrom(index == _indices.end() ? null : Maybe<size_t>(index->second));
   }
 
+  bool ScrollTree::IsApartFrom(const Element &element) const noexcept
+  {
+    const auto isIn = [](const Node *node, const Element &around)
+    {
+      while (node && node != &around)
+      {
+        node = node->ParentInComposedTree();
+      }
+      return node != nullptr;
+    };
+    const auto areApart = [&](const Element *other)
+    {
+      return !isIn(other, element) && !isIn(&element, *other);
+    };
+    return std::ranges::all_of(_viewportSnapElements, areApart)
+           && std::ranges::all_of(_nodes,
+                                  [&](const ScrollNode &node) { return areApart(node.ScrolledElement); });
+  }
+
   const ScrollNode *ScrollTree::NodeOf(const Element &element) const noexcept
   {
     auto index = _indices.find(&element);

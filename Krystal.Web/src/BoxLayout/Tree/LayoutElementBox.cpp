@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -323,10 +324,31 @@ namespace krys::web::layout
     }
   }
 
+  RefPtr<SVGRootFragment> ElementBox::LaidOutSVGIn(const LayoutRect &contentBox,
+                                                   LayoutSize viewport) const noexcept
+  {
+    return _replacedData && _replacedData->SVGContentBox == contentBox
+               && _replacedData->SVGPageViewport == viewport
+             ? _replacedData->LaidOutSVG
+             : nullptr;
+  }
+
+  void ElementBox::KeepLaidOutSVG(SVGRootFragment &svg, const LayoutRect &contentBox,
+                                  LayoutSize viewport) const noexcept
+  {
+    if (_replacedData)
+    {
+      _replacedData->LaidOutSVG = ShareRefPtr(&svg);
+      _replacedData->SVGContentBox = contentBox;
+      _replacedData->SVGPageViewport = viewport;
+    }
+  }
+
   UniquePtr<ElementBox> ElementBox::SetReplacedContent(UniquePtr<ElementBox> content) noexcept
   {
     krys_debug_assert(IsReplacedBox());
     content->_parent = ShareCheckedPtr(this);
+    _replacedData->LaidOutSVG = nullptr;
     return std::exchange(_replacedData->Content, krys::move(content));
   }
 

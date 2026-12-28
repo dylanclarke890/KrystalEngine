@@ -46,10 +46,18 @@ namespace krys::web::layout
       : _nodeType(elementAttributes.NodeType), _isAnonymous(static_cast<bool>(elementAttributes.IsAnonymous)),
         _baseTypeFlags(static_cast<uint8>(baseTypeFlags.ToRaw())), _style(krys::move(style))
   {
+    NoteStyle();
     if (firstLineStyle)
     {
       EnsureRareData().FirstLineStyle = krys::move(firstLineStyle);
     }
+  }
+
+  void Box::NoteStyle() noexcept
+  {
+    _display = _style.Display();
+    _position = _style.Position();
+    _usedFloat = _style.UsedFloat();
   }
 
   Box::~Box() noexcept
@@ -147,6 +155,7 @@ namespace krys::web::layout
                         UniquePtr<css::ComputedStyle> &&newFirstLineStyle) noexcept
   {
     _style = krys::move(newStyle);
+    NoteStyle();
     _knowsStyleGroups = false;
     if (newFirstLineStyle)
     {
@@ -198,7 +207,7 @@ namespace krys::web::layout
     // The root element and `display: flow-root` establish one.
     // @see https://www.w3.org/TR/CSS2/visuren.html#block-formatting
     // @see https://drafts.csswg.org/css-display-3/#valdef-display-flow-root
-    if (IsDocumentBox() || _style.Display() == css::computed::Display::FlowRoot)
+    if (IsDocumentBox() || _display == css::computed::Display::FlowRoot)
     {
       return true;
     }
@@ -321,36 +330,6 @@ namespace krys::web::layout
            || IsAbsolutelyPositioned() || IsFlexItem() || IsGridItem() || IsFieldset() || IsRenderedLegend();
   }
 
-  bool Box::IsRelativelyPositioned() const noexcept
-  {
-    return _style.Position() == css::computed::PositionType::Relative;
-  }
-
-  bool Box::IsStickyPositioned() const noexcept
-  {
-    return _style.Position() == css::computed::PositionType::Sticky;
-  }
-
-  bool Box::IsAbsolutelyPositioned() const noexcept
-  {
-    return _style.Position() == css::computed::PositionType::Absolute || IsFixedPositioned();
-  }
-
-  bool Box::IsFixedPositioned() const noexcept
-  {
-    return _style.Position() == css::computed::PositionType::Fixed;
-  }
-
-  bool Box::IsFloatingPositioned() const noexcept
-  {
-    // FIXME: Rendering code caches values like this. (style="position: absolute; float: left")
-    if (IsOutOfFlowPositioned())
-    {
-      return false;
-    }
-    return _style.UsedFloat() != css::computed::Float::None;
-  }
-
   bool Box::HasFloatClear() const noexcept
   {
     return _style.Clear() != css::computed::Clear::None && (IsBlockLevelBox() || IsLineBreakBox());
@@ -369,23 +348,23 @@ namespace krys::web::layout
 
   bool Box::IsInlineBlockBox() const noexcept
   {
-    return _style.Display() == css::computed::Display::InlineBlock;
+    return _display == css::computed::Display::InlineBlock;
   }
 
   bool Box::IsInlineTableBox() const noexcept
   {
-    return _style.Display() == css::computed::Display::InlineTable;
+    return _display == css::computed::Display::InlineTable;
   }
 
   bool Box::IsTableBox() const noexcept
   {
-    return (_style.Display() == css::computed::Display::Table || IsInlineTableBox()) && !IsReplacedBox();
+    return (_display == css::computed::Display::Table || IsInlineTableBox()) && !IsReplacedBox();
   }
 
   bool Box::IsBlockLevelBox() const noexcept
   {
     // Block level elements generate block level boxes.
-    auto display = _style.Display();
+    auto display = _display;
     return display == css::computed::Display::Block || display == css::computed::Display::ListItem
            || display == css::computed::Display::Table || display == css::computed::Display::Flex
            || display == css::computed::Display::Grid || display == css::computed::Display::GridLanes
@@ -401,7 +380,7 @@ namespace krys::web::layout
   bool Box::IsInlineLevelBox() const noexcept
   {
     // Inline level elements generate inline level boxes.
-    auto display = _style.Display();
+    auto display = _display;
     return display == css::computed::Display::Inline || display == css::computed::Display::InlineFlex
            || display == css::computed::Display::InlineGrid
            || display == css::computed::Display::InlineGridLanes || display == css::computed::Display::Ruby
@@ -413,7 +392,7 @@ namespace krys::web::layout
   {
     // An inline box is one that is both inline-level and whose contents participate in its containing inline
     // formatting context. A non-replaced element with a 'display' value of 'inline' generates an inline box.
-    auto display = _style.Display();
+    auto display = _display;
     return (display == css::computed::Display::Inline || display == css::computed::Display::Ruby
             || display == css::computed::Display::RubyBase)
            && !IsReplacedBox();
@@ -441,7 +420,7 @@ namespace krys::web::layout
 
   bool Box::IsBlockContainer() const noexcept
   {
-    auto display = _style.Display();
+    auto display = _display;
     return display == css::computed::Display::Block || display == css::computed::Display::FlowRoot
            || display == css::computed::Display::ListItem || display == css::computed::Display::RubyBlock
            || display == css::computed::Display::RubyAnnotation || IsInlineBlockBox() || IsTableCell()
@@ -559,7 +538,7 @@ namespace krys::web::layout
 
   bool Box::IsRubyAnnotationBox() const noexcept
   {
-    return _style.Display() == css::computed::Display::RubyAnnotation;
+    return _display == css::computed::Display::RubyAnnotation;
   }
 
   bool Box::IsInterlinearRubyAnnotationBox() const noexcept
@@ -569,8 +548,7 @@ namespace krys::web::layout
 
   bool Box::IsInternalRubyBox() const noexcept
   {
-    return _style.Display() == css::computed::Display::RubyBase
-           || _style.Display() == css::computed::Display::RubyAnnotation;
+    return _display == css::computed::Display::RubyBase || _display == css::computed::Display::RubyAnnotation;
   }
 
   bool Box::IsSizeContainmentBox() const noexcept

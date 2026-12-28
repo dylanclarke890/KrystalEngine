@@ -38,6 +38,9 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/LayoutUnits.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/CSS2/Computed/Float.hpp"
+#include "Krystal.Web/CSS/Display/Computed/Display.hpp"
+#include "Krystal.Web/CSS/Position/Computed/PositionType.hpp"
 #include "Krystal.Web/Text/WritingMode.hpp"
 
 namespace krys::web
@@ -160,6 +163,10 @@ namespace krys::web::layout
     mutable bool _styleGroups : 1 {false};
 
     css::ComputedStyle _style;
+    /// @brief What's asked of the style most, for every box around one too.
+    css::computed::Display _display {};
+    css::computed::PositionType _position {};
+    css::computed::Float _usedFloat {};
 
     CheckedPtr<ElementBox> _parent;
 
@@ -214,15 +221,31 @@ namespace krys::web::layout
       return IsAbsolutelyPositioned();
     }
 
-    KRYS_NODISCARD bool IsRelativelyPositioned() const noexcept;
+    KRYS_NODISCARD bool IsRelativelyPositioned() const noexcept
+    {
+      return _position == css::computed::PositionType::Relative;
+    }
 
-    KRYS_NODISCARD bool IsStickyPositioned() const noexcept;
+    KRYS_NODISCARD bool IsStickyPositioned() const noexcept
+    {
+      return _position == css::computed::PositionType::Sticky;
+    }
 
-    KRYS_NODISCARD bool IsAbsolutelyPositioned() const noexcept;
+    KRYS_NODISCARD bool IsAbsolutelyPositioned() const noexcept
+    {
+      return _position == css::computed::PositionType::Absolute || IsFixedPositioned();
+    }
 
-    KRYS_NODISCARD bool IsFixedPositioned() const noexcept;
+    KRYS_NODISCARD bool IsFixedPositioned() const noexcept
+    {
+      return _position == css::computed::PositionType::Fixed;
+    }
 
-    KRYS_NODISCARD bool IsFloatingPositioned() const noexcept;
+    KRYS_NODISCARD bool IsFloatingPositioned() const noexcept
+    {
+      // FIXME: Rendering code caches values like this. (style="position: absolute; float: left")
+      return !IsOutOfFlowPositioned() && _usedFloat != css::computed::Float::None;
+    }
 
     KRYS_NODISCARD bool HasFloatClear() const noexcept;
 
@@ -670,6 +693,9 @@ namespace krys::web::layout
         UniquePtr<css::ComputedStyle> &&firstLineStyle, EnumSet<BaseTypeFlag> baseTypeFlags) noexcept;
 
   private:
+    /// @brief Notes what's asked of the style most, whenever it's set.
+    void NoteStyle() noexcept;
+
     KRYS_NODISCARD bool HasRareData() const noexcept
     {
       return _hasRareData;

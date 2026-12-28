@@ -528,11 +528,12 @@ namespace krys::web
     {
       return false;
     }
-    const auto *view = document.View();
-    if (!elements.empty())
+    if (elements.empty())
     {
-      changedArea.SetIsRestyled();
+      return true;
     }
+    changedArea.SetIsRestyled();
+    const auto *view = document.View();
     List<Element *> onlyLayers;
     auto isTransformed = false;
     for (auto *element : elements)
@@ -767,7 +768,11 @@ namespace krys::web
       return isDone;
     }
     _placement = nullptr;
-    _scrollTree = nullptr;
+    if (_scrollTree
+        && !std::ranges::all_of(svgs, [&](const Element *svg) { return _scrollTree->IsApartFrom(*svg); }))
+    {
+      _scrollTree = nullptr;
+    }
     layout::LayOutChangedSVGs(_root, _tree, svgs);
     addAreas();
     return isDone;
@@ -787,7 +792,16 @@ namespace krys::web
         continue;
       }
       _placement = nullptr;
-      _scrollTree = nullptr;
+      auto scrollTree = krys::move(_scrollTree);
+      const auto sizeOf = [&]
+      {
+        const auto *changedBox = DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element));
+        const auto *kept = changedBox ? _tree.KeptBlockOf(*changedBox) : nullptr;
+        return kept && kept->LastBlock && kept->LastBlock->Fragment
+                 ? Maybe<LayoutSize>(kept->LastBlock->Fragment->BorderBoxRect.Size())
+                 : null;
+      };
+      const auto sizeBefore = sizeOf();
       auto area = Maybe<LayoutRect> {};
       const auto overflowBefore = _root.ScrollableOverflow;
       const auto shownScrolls = ShownScrolls();
@@ -796,6 +810,11 @@ namespace krys::web
         case layout::InPlaceUpdate::NotDone:     continue;
         case layout::InPlaceUpdate::NeedsLayout: return false;
         case layout::InPlaceUpdate::Done:        break;
+      }
+      if (scrollTree && sizeBefore && sizeBefore == sizeOf() && scrollTree->IsApartFrom(*element))
+      {
+        // Nothing that scrolls is of another size or in another place.
+        _scrollTree = krys::move(scrollTree);
       }
       painting::RecordPaintedBounds(_root);
       SetShownScrolls(shownScrolls);
