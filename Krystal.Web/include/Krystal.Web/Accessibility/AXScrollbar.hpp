@@ -28,7 +28,7 @@
 
 #pragma once
 
-#include "Krystal.Web/Accessibility/AXMockObject.hpp"
+#include "Krystal.Web/Accessibility/AXPart.hpp"
 
 namespace krys::web
 {
@@ -36,7 +36,7 @@ namespace krys::web
 
   /// @brief One of a view's scroll bars, its value the scroll position as a fraction of the most it can
   /// scroll.
-  class AXScrollbar final : public AXMockObject
+  class AXScrollbar final : public AXPart
   {
   private:
     Ref<Scrollbar> _scrollbar;
@@ -73,7 +73,7 @@ namespace krys::web
       return true;
     }
 
-    using AXMockObject::SetValue;
+    using AXPart::SetValue;
 
     bool SetValue(float value) noexcept override;
 
@@ -90,6 +90,6 @@ namespace krys::web
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::AXScrollbar)
   KRYS_NODISCARD static bool IsType(const krys::web::AXObject &object) noexcept
   {
-    return object.IsMockObject() && object.Role() == krys::web::AXRole::ScrollBar;
+    return object.IsPart() && object.Role() == krys::web::AXRole::ScrollBar;
   }
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END()

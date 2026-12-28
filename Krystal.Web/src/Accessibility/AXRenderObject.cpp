@@ -28,7 +28,6 @@
 
 #include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
-#include "Krystal.Web/Accessibility/AXSpinButton.hpp"
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
@@ -311,17 +310,15 @@ namespace krys::web
       return;
     }
 
-    // An exposed table's children are its caption and rows (and its columns and header container).
+    // An exposed table's children are its caption and rows.
     if (IsExposableTable())
     {
       AddTableChildrenAndCellSlots();
       return;
     }
 
-    // A native text control's only child is its spin button, if it has one.
-    if (IsNativeTextControl())
+    if (AddNativeControlChildren())
     {
-      AddTextFieldChildren();
       _subtreeDirty = false;
       return;
     }
@@ -462,6 +459,10 @@ namespace krys::web
 
   AXRole AXRenderObject::DetermineAccessibilityRole() noexcept
   {
+    if (const auto role = NativeControlRole())
+    {
+      return *role;
+    }
     // A list's role is worked out the same way rendered or not.
     if (IsAccessibilityList())
     {
@@ -624,6 +625,11 @@ namespace krys::web
     if (!renderer)
     {
       return AXNodeObject::ComputeIsIgnored();
+    }
+
+    if (NativeControlRole() == AXRole::ProgressIndicator || NativeControlRole() == AXRole::Meter)
+    {
+      return IsIgnoredByDefault();
     }
 
     if (IsTree())
@@ -892,12 +898,6 @@ namespace krys::web
       return false;
     }
 
-    // A meter's render tree is a block (the meter) holding the meter renderer: the latter is exposed.
-    if (RenderObjectTagName(node) == TagName::meter)
-    {
-      return true;
-    }
-
     // Having an accessible name is a weaker reason than the ones above, so it comes late.
     if (HasAttributesRequiredForInclusion())
     {
@@ -975,26 +975,6 @@ namespace krys::web
         AddChild(cache->GetOrCreate(*area));
       }
     }
-  }
-
-  void AXRenderObject::AddTextFieldChildren() noexcept
-  {
-    auto *input = DynamicDowncast<HTMLInputElement>(GetNode());
-    auto *spinButtonElement =
-      input ? DynamicDowncast<html::SpinButtonElement>(input->InnerSpinButtonElement()) : nullptr;
-    auto *cache = AxObjectCache();
-    if (!spinButtonElement || !cache)
-    {
-      return;
-    }
-    auto *spinButton = DynamicDowncast<AXSpinButton>(cache->Create(AXRole::SpinButton));
-    if (!spinButton)
-    {
-      return;
-    }
-    spinButton->SetSpinButtonElement(spinButtonElement);
-    spinButton->SetParent(this);
-    AddChild(spinButton);
   }
 
   AXObject *AXRenderObject::ControlForLabelElement() const noexcept
@@ -1188,8 +1168,13 @@ namespace krys::web
       (void)document.GetEditor().InsertText(value, nullptr);
       return true;
     }
-    if (auto *input = DynamicDowncast<HTMLInputElement>(*element); input && input->IsTextField())
+    if (auto *input = DynamicDowncast<HTMLInputElement>(*element);
+        input && (input->IsTextField() || IsNativeSlider()))
     {
+      if (IsNativeSlider() && input->Value() == value)
+      {
+        return true;
+      }
       (void)input->SetValue(value, html::TextFieldEventBehavior::DispatchInputAndChangeEvent);
       return true;
     }

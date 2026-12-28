@@ -37,7 +37,10 @@
 namespace krys::web
 {
   class AXObjectRareData;
+  class AXPart;
   class HTMLInputElement;
+  class HTMLSelectElement;
+  enum class AXPartType : uint8;
 
   /// @brief An accessibility object for a DOM node: its role, states and name come from the node, and its
   /// children from the node's children in the composed tree. Nodes with no renderer that accessibility
@@ -133,6 +136,22 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanSetValueAttribute() const noexcept override;
 
+    KRYS_NODISCARD bool CanSetSelectedAttribute() const noexcept override;
+
+    void SetSelected(bool selected) noexcept override;
+
+    KRYS_NODISCARD bool IsMenuList() const noexcept override;
+
+    KRYS_NODISCARD bool IsCollapsed() const noexcept override;
+
+    bool Press() noexcept override;
+
+    /// @brief What a menu list's options are in, or null if it isn't one.
+    KRYS_NODISCARD AXPart *MenuListPopup() const noexcept;
+
+    /// @brief Posts that the option at @p optionIndex is a menu list's active one.
+    void DidUpdateActiveOption(int32 optionIndex) noexcept;
+
     KRYS_NODISCARD Element *ActionElement() const noexcept override;
 
     void SetFocused(bool focused) noexcept override;
@@ -201,10 +220,7 @@ namespace krys::web
 
     KRYS_NODISCARD DOMString ValueDescription() const noexcept override;
 
-    KRYS_NODISCARD Maybe<AXOrientation> ExplicitOrientation() const noexcept override
-    {
-      return OrientationFromARIA();
-    }
+    KRYS_NODISCARD Maybe<AXOrientation> ExplicitOrientation() const noexcept override;
 
     /// @brief Whether the element is a list: `role=list` or `directory`, or a `ul`, `ol`, `dl` or `menu` with
     /// no role.
@@ -244,8 +260,6 @@ namespace krys::web
 
     KRYS_NODISCARD AXChildrenVector Rows() noexcept override;
 
-    KRYS_NODISCARD AXChildrenVector Columns() noexcept override;
-
     KRYS_NODISCARD AXChildrenVector Cells() noexcept override;
 
     KRYS_NODISCARD uint32 RowCount() noexcept override;
@@ -253,8 +267,6 @@ namespace krys::web
     KRYS_NODISCARD uint32 ColumnCount() noexcept override;
 
     KRYS_NODISCARD AXObject *CellForColumnAndRow(uint32 column, uint32 row) noexcept override;
-
-    KRYS_NODISCARD AXObject *TableHeaderContainer() noexcept override;
 
     KRYS_NODISCARD AXChildrenVector RowHeaders() noexcept override;
 
@@ -349,6 +361,19 @@ namespace krys::web
 
     KRYS_NODISCARD AXObjectRareData &EnsureRareData() noexcept;
 
+    /// @brief The role of a form control that no `role` changes, or of an option.
+    KRYS_NODISCARD Maybe<AXRole> NativeControlRole() const noexcept;
+
+    /// @brief Whether it's a rendered `<input type=range>`.
+    KRYS_NODISCARD bool IsNativeSlider() const noexcept;
+
+    /// @brief Adds the parts of a form control whose user agent shadow tree isn't exposed.
+    /// @return Whether it's one, and so has no other children.
+    bool AddNativeControlChildren() noexcept;
+
+    /// @brief The `<select>` whose option or option group it is.
+    KRYS_NODISCARD HTMLSelectElement *SelectOfOption() const noexcept;
+
     /// @brief An exposed table's rows, then its columns and header container (which are ignored), working
     /// out its cell slots.
     void AddTableChildrenAndCellSlots() noexcept;
@@ -362,6 +387,32 @@ namespace krys::web
   private:
     /// @brief The largest `rowspan` (https://html.spec.whatwg.org/multipage/tables.html#attr-tdth-rowspan).
     constexpr static uint32 MaxRowSpan = 65'534;
+
+    struct NativeRange
+    {
+      float Value {0};
+      float Minimum {0};
+      float Maximum {0};
+    };
+
+    /// @brief The value and limits of a range input, `<progress>` or `<meter>`.
+    KRYS_NODISCARD Maybe<NativeRange> RangeOfNativeControl() const noexcept;
+
+    /// @brief Adds a part of that type, unless it's ignored.
+    void AddControlPart(AXPartType type) noexcept;
+
+    /// @brief A menu list's pop-up, or null if it hasn't been made yet.
+    KRYS_NODISCARD AXPart *ExistingMenuListPopup() const noexcept;
+
+    KRYS_NODISCARD AXObject *ParentOfOption(HTMLSelectElement &select) const noexcept;
+
+    KRYS_NODISCARD bool IsOptionIgnored(const HTMLSelectElement &select) const noexcept;
+
+    KRYS_NODISCARD bool IsOptionEnabled(const HTMLSelectElement &select) const noexcept;
+
+    KRYS_NODISCARD DOMString StringValueOfOption(const HTMLSelectElement &select) const noexcept;
+
+    KRYS_NODISCARD LayoutRect BoundsOfOption(HTMLSelectElement &select) const noexcept;
 
     /// @brief WebKit's heuristic for whether a table is for data (exposed) or for layout.
     KRYS_NODISCARD bool IsDataTable() const noexcept;

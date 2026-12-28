@@ -28,21 +28,12 @@
 
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
-#include "Krystal.Web/Accessibility/AXListBoxOption.hpp"
 #include "Krystal.Web/Accessibility/AXMathMLElement.hpp"
-#include "Krystal.Web/Accessibility/AXMenuList.hpp"
-#include "Krystal.Web/Accessibility/AXMenuListOption.hpp"
-#include "Krystal.Web/Accessibility/AXMenuListPopup.hpp"
-#include "Krystal.Web/Accessibility/AXProgressIndicator.hpp"
+#include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXRenderObject.hpp"
 #include "Krystal.Web/Accessibility/AXScrollbar.hpp"
 #include "Krystal.Web/Accessibility/AXScrollView.hpp"
-#include "Krystal.Web/Accessibility/AXSlider.hpp"
-#include "Krystal.Web/Accessibility/AXSpinButton.hpp"
-#include "Krystal.Web/Accessibility/AXSpinButtonPart.hpp"
 #include "Krystal.Web/Accessibility/AXSVGObject.hpp"
-#include "Krystal.Web/Accessibility/AXTableColumn.hpp"
-#include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/CSS/Color/Computed/Opacity.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
@@ -74,10 +65,6 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderMeter.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
@@ -369,29 +356,11 @@ namespace krys::web
     {
       return AXMathMLElement::Create(GenerateID(), renderer, *this);
     }
-    if (auto *menuList = DynamicDowncast<RenderMenuList>(renderer))
-    {
-      return AXMenuList::Create(GenerateID(), *menuList, *this);
-    }
-    if (Is<RenderProgress>(renderer) || Is<RenderMeter>(renderer) || Is<HTMLProgressElement>(node)
-        || Is<HTMLMeterElement>(node))
-    {
-      return AXProgressIndicator::Create(GenerateID(), renderer, *this);
-    }
-    if (Is<RenderSlider>(renderer))
-    {
-      return AXSlider::Create(GenerateID(), renderer, *this);
-    }
     return AXRenderObject::Create(GenerateID(), renderer, *this);
   }
 
   Ref<AXNodeObject> AXObjectCache::CreateFromNode(web::Node &node) noexcept
   {
-    if (auto *element = DynamicDowncast<web::Element>(node);
-        element && (Is<HTMLProgressElement>(*element) || Is<HTMLMeterElement>(*element)))
-    {
-      return AXProgressIndicator::Create(GenerateID(), *element, *this);
-    }
     if (auto *element = DynamicDowncast<web::Element>(node); element && Is<SVGElement>(*element))
     {
       return AXSVGObject::Create(GenerateID(), *element, *this);
@@ -399,25 +368,11 @@ namespace krys::web
     return AXRenderObject::Create(GenerateID(), node, *this);
   }
 
-  AXObject *AXObjectCache::Create(AXRole role) noexcept
+  AXPart *AXObjectCache::CreatePart(AXPartType type, AXObject &parent) noexcept
   {
-    RefPtr<AXObject> object;
-    switch (role)
-    {
-      case AXRole::SliderThumb:          object = AXSliderThumb::Create(GenerateID(), *this); break;
-      case AXRole::MenuListPopup:        object = AXMenuListPopup::Create(GenerateID(), *this); break;
-      case AXRole::Column:               object = AXTableColumn::Create(GenerateID(), *this); break;
-      case AXRole::TableHeaderContainer: object = AXTableHeaderContainer::Create(GenerateID(), *this); break;
-      case AXRole::SpinButton:           object = AXSpinButton::Create(GenerateID(), *this); break;
-      case AXRole::SpinButtonPart:       object = AXSpinButtonPart::Create(GenerateID(), *this); break;
-      default:                           break;
-    }
-    if (!object)
-    {
-      return nullptr;
-    }
-    CacheAndInitializeWrapper(*object, nullptr, nullptr);
-    return object.get();
+    auto part = AXPart::Create(GenerateID(), type, parent, *this);
+    CacheAndInitializeWrapper(*part, nullptr, nullptr);
+    return part.get();
   }
 
   void AXObjectCache::CacheAndInitializeWrapper(AXObject &object, const web::Node *node,
@@ -468,11 +423,11 @@ namespace krys::web
         {
           return nullptr;
         }
-        object = AXMenuListOption::Create(GenerateID(), *option, *this);
+        object = AXNodeObject::Create(GenerateID(), node, *this);
       }
       else
       {
-        object = AXListBoxOption::Create(GenerateID(), Downcast<HTMLElement>(node), *this);
+        object = AXNodeObject::Create(GenerateID(), node, *this);
       }
       CacheAndInitializeWrapper(*object, &node, nullptr);
       return object.get();
@@ -984,17 +939,18 @@ namespace krys::web
 
   void AXObjectCache::HandleChildrenChanged(AXObject &object) noexcept
   {
-    // A menu list's children are its pop-up's.
-    if (auto *menuList = DynamicDowncast<AXMenuList>(object))
+    if (auto *part = DynamicDowncast<AXPart>(object))
     {
-      HandleChildrenChanged(menuList->Popup());
-    }
-    else if (auto *popup = DynamicDowncast<AXMenuListPopup>(object))
-    {
-      popup->HandleChildrenChanged();
+      part->UpdateOptions();
       return;
     }
-    else if (auto *nodeObject = DynamicDowncast<AXNodeObject>(object); nodeObject && nodeObject->IsTable())
+    // A menu list's children are its pop-up's.
+    auto *nodeObject = DynamicDowncast<AXNodeObject>(object);
+    if (auto *popup = nodeObject ? nodeObject->MenuListPopup() : nullptr)
+    {
+      popup->UpdateOptions();
+    }
+    else if (nodeObject && nodeObject->IsTable())
     {
       DeferRecomputeTableCellSlots(*nodeObject);
     }
@@ -1053,8 +1009,7 @@ namespace krys::web
     }
 
     // A list's role depends on its children.
-    if (auto *nodeObject = DynamicDowncast<AXNodeObject>(object);
-        nodeObject && nodeObject->IsAccessibilityList())
+    if (nodeObject && nodeObject->IsAccessibilityList())
     {
       object.UpdateRole();
     }
@@ -2379,7 +2334,7 @@ namespace krys::web
 
   void AXObjectCache::OnSelectedOptionChanged(RenderObject &menuList, int32 optionIndex) noexcept
   {
-    if (auto menuListObject = ShareRefPtr(DynamicDowncast<AXMenuList>(Get(menuList))))
+    if (auto menuListObject = ShareRefPtr(DynamicDowncast<AXNodeObject>(Get(menuList))))
     {
       menuListObject->DidUpdateActiveOption(optionIndex);
     }

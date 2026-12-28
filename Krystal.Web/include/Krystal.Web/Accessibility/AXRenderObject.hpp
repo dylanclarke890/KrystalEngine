@@ -124,9 +124,6 @@ namespace krys::web
     /// @brief An image's map's areas that are links.
     void AddImageMapChildren() noexcept;
 
-    /// @brief A number input's spin button.
-    void AddTextFieldChildren() noexcept;
-
     /// @brief The root of the SVG document an image shows.
     void AddRemoteSVGChildren() noexcept;
 

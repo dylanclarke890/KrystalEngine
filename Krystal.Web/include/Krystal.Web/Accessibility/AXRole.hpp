@@ -49,7 +49,6 @@
   macro(Checkbox) \
   macro(Code) \
   macro(ColorWell) \
-  macro(Column) \
   macro(ColumnHeader) \
   macro(ComboBox) \
   macro(DateTime) \
@@ -148,7 +147,6 @@
   macro(TabPanel) \
   macro(Tab) \
   macro(Table) \
-  macro(TableHeaderContainer) \
   macro(Term) \
   macro(TextArea) \
   macro(TextField) \

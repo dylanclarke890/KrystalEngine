@@ -1,5 +1,4 @@
-﻿#include "Krystal.Web/Accessibility/AXSlider.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 
 namespace krys::web::ax::tests
@@ -22,7 +21,7 @@ namespace krys::web::ax::tests
       REQUIRE(slider.Children().size() == 1);
       auto &thumb = *slider.Children()[0];
       CHECK(thumb.Role() == AXRole::SliderThumb);
-      CHECK(thumb.IsMockObject());
+      CHECK(thumb.IsPart());
       CHECK(thumb.ParentObject() == &slider);
       CHECK_FALSE(thumb.ElementRect().IsEmpty());
       CHECK(slider.ElementRect().Contains(thumb.ElementRect()));

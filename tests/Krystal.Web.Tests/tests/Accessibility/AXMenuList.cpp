@@ -1,7 +1,5 @@
-﻿#include "Krystal.Web/Accessibility/AXMenuList.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
-#include "Krystal.Web/Accessibility/AXMenuListPopup.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web::ax::tests
@@ -21,7 +19,6 @@ namespace krys::web::ax::tests
     // The menu list's one child is its pop-up, whose children are the options.
     REQUIRE(select.Children().size() == 1);
     auto &popup = *select.Children()[0];
-    CHECK(popup.IsMenuListPopup());
     CHECK(popup.Role() == AXRole::MenuListPopup);
     CHECK(popup.ParentObject() == &select);
     CHECK(popup.IsEnabled());
@@ -29,7 +26,6 @@ namespace krys::web::ax::tests
     const auto &options = popup.Children();
     REQUIRE(options.size() == 3);
     CHECK(options[0].get() == &page.Object(u8"a"));
-    CHECK(options[1]->IsMenuListOption());
     CHECK(options[1]->Role() == AXRole::MenuListOption);
     CHECK(options[1]->ParentObject() == &popup);
     CHECK(options[1]->IsSelected());

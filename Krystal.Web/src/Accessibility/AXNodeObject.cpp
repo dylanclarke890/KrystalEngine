@@ -32,8 +32,7 @@
 #include "Krystal.I18n/Locale.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Accessibility/AXObjectRareData.hpp"
-#include "Krystal.Web/Accessibility/AXTableColumn.hpp"
-#include "Krystal.Web/Accessibility/AXTableHeaderContainer.hpp"
+#include "Krystal.Web/Accessibility/AXPart.hpp"
 #include "Krystal.Web/Accessibility/AXTableHelpers.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
@@ -57,7 +56,9 @@
 #include "Krystal.Web/HTML/Elements/HTMLHeadingElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLMeterElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLProgressElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSummaryElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
@@ -906,6 +907,11 @@ namespace krys::web
       return nullptr;
     }
 
+    if (auto *select = SelectOfOption())
+    {
+      return ParentOfOption(*select);
+    }
+
     // The composed tree's parent, skipping document fragments (shadow roots).
     Node *parent = node->ParentInComposedTree();
     if (parent && !Is<Element>(*parent) && !Is<Document>(*parent))
@@ -964,6 +970,10 @@ namespace krys::web
 
   AXRole AXNodeObject::DetermineAccessibilityRole() noexcept
   {
+    if (const auto role = NativeControlRole())
+    {
+      return *role;
+    }
     if (_ariaRole != AXRole::Unknown)
     {
       return _ariaRole;
@@ -1316,6 +1326,17 @@ namespace krys::web
 
   void AXNodeObject::UpdateChildrenIfNecessary() noexcept
   {
+    if (auto *popup = ExistingMenuListPopup())
+    {
+      // It stays the menu list's only child: what changes is what's in it.
+      if (_childrenDirty || _subtreeDirty)
+      {
+        popup->SetNeedsToUpdateSubtree();
+      }
+      _childrenDirty = false;
+      _subtreeDirty = false;
+      return;
+    }
     if (NeedsToUpdateChildren())
     {
       ClearChildren();
@@ -1325,25 +1346,14 @@ namespace krys::web
 
   void AXNodeObject::ClearChildren() noexcept
   {
-    // The objects with no node this object made for its children (a slider's thumb, a table's columns and
-    // header container) are made again with them.
+    // The objects with no node this object made for its children, such as a slider's thumb, are made again
+    // with them.
     List<AXId> mockObjects;
     for (const auto &child : _children)
     {
-      if (child->IsMockObject() && child->ParentObject() == this)
+      if (child->IsPart() && child->ParentObject() == this)
       {
         mockObjects.push_back(child->ObjectID());
-      }
-    }
-    if (_rareData)
-    {
-      for (const auto &column : _rareData->TableColumns())
-      {
-        mockObjects.push_back(column->ObjectID());
-      }
-      if (auto *headerContainer = _rareData->TableHeaderContainer())
-      {
-        mockObjects.push_back(headerContainer->ObjectID());
       }
     }
 
@@ -1369,11 +1379,17 @@ namespace krys::web
     krys_debug_assert(!_childrenInitialized);
     _childrenInitialized = true;
 
+    if (AddNativeControlChildren())
+    {
+      _subtreeDirty = false;
+      return;
+    }
+
     auto *node = GetNode();
     auto *cache = AxObjectCache();
     if (node && cache && IsExposableTable())
     {
-      // An exposed table's children are its caption and rows (and its columns and header container).
+      // An exposed table's children are its caption and rows.
       AddTableChildrenAndCellSlots();
     }
     else if (node && cache)
@@ -1392,6 +1408,10 @@ namespace krys::web
 
   bool AXNodeObject::CanHaveChildren() const noexcept
   {
+    if (IsMenuList())
+    {
+      return true;
+    }
     // When <noscript> is not being used (it has no renderer), ignore its children.
     auto *node = GetNode();
     if (node && !Renderer() && HTMLTagNameOf(node) == TagName::noscript)
@@ -1400,7 +1420,7 @@ namespace krys::web
     }
 
     // A native text control's text is its value: what's in its user agent shadow tree isn't in the tree,
-    // except a spin button (which a mock object stands for).
+    // except a spin button (which a part stands for).
     if (IsNativeTextControl())
     {
       auto *input = DynamicDowncast<HTMLInputElement>(node);
@@ -1418,6 +1438,7 @@ namespace krys::web
       case AXRole::ToggleButton:
       case AXRole::StaticText:
       case AXRole::ListBoxOption:
+      case AXRole::MenuListOption:
       case AXRole::ScrollBar:
       case AXRole::ProgressIndicator:
       case AXRole::Switch:
@@ -1471,6 +1492,14 @@ namespace krys::web
 
   bool AXNodeObject::ComputeIsIgnored() const noexcept
   {
+    if (const auto *select = SelectOfOption())
+    {
+      return IsOptionIgnored(*select);
+    }
+    if (NativeControlRole() == AXRole::ProgressIndicator || NativeControlRole() == AXRole::Meter)
+    {
+      return IsIgnoredByDefault();
+    }
     if (IsTree())
     {
       return IsIgnoredByDefault();
@@ -1532,9 +1561,9 @@ namespace krys::web
 
   float AXNodeObject::ValueForRange() const noexcept
   {
-    if (auto *input = DynamicDowncast<HTMLInputElement>(GetNode()); input && input->IsRangeControl())
+    if (const auto range = RangeOfNativeControl())
     {
-      return static_cast<float>(input->ValueAsNumber());
+      return range->Value;
     }
     if (!IsRangeControl())
     {
@@ -1551,9 +1580,9 @@ namespace krys::web
 
   float AXNodeObject::MaxValueForRange() const noexcept
   {
-    if (auto *input = DynamicDowncast<HTMLInputElement>(GetNode()); input && input->IsRangeControl())
+    if (const auto range = RangeOfNativeControl())
     {
-      return static_cast<float>(input->Maximum());
+      return range->Maximum;
     }
     if (!IsRangeControl())
     {
@@ -1569,9 +1598,9 @@ namespace krys::web
 
   float AXNodeObject::MinValueForRange() const noexcept
   {
-    if (auto *input = DynamicDowncast<HTMLInputElement>(GetNode()); input && input->IsRangeControl())
+    if (const auto range = RangeOfNativeControl())
     {
-      return static_cast<float>(input->Minimum());
+      return range->Minimum;
     }
     if (!IsRangeControl())
     {
@@ -1587,7 +1616,9 @@ namespace krys::web
 
   DOMString AXNodeObject::ValueDescription() const noexcept
   {
-    return IsRangeControl() ? GetAttribute(u8"aria-valuetext") : DOMString {};
+    auto description = IsRangeControl() ? GetAttribute(u8"aria-valuetext") : DOMString {};
+    auto *meter = description.empty() ? DynamicDowncast<HTMLMeterElement>(GetNode()) : nullptr;
+    return meter ? meter->TextContent().value_or(DOMString {}) : description;
   }
 
   Maybe<AXOrientation> AXNodeObject::OrientationFromARIA() const noexcept
@@ -1855,6 +1886,10 @@ namespace krys::web
 
   bool AXNodeObject::IsEnabled() const noexcept
   {
+    if (const auto *select = SelectOfOption())
+    {
+      return IsOptionEnabled(*select);
+    }
     if (IsImageMapLink())
     {
       return true;
@@ -1882,6 +1917,12 @@ namespace krys::web
 
   bool AXNodeObject::IsIndeterminate() const noexcept
   {
+    // A progress bar with no value is.
+    // @see https://html.spec.whatwg.org/multipage/form-elements.html#the-progress-element
+    if (auto *progress = DynamicDowncast<HTMLProgressElement>(GetNode()))
+    {
+      return !progress->HasAttribute(u8"value");
+    }
     if (auto *input = DynamicDowncast<HTMLInputElement>(GetNode()))
     {
       return (input->IsCheckbox() && input->Indeterminate()) || false;
@@ -2104,6 +2145,10 @@ namespace krys::web
       return true;
     }
     auto *element = DynamicDowncast<Element>(*node);
+    if (IsMenuList())
+    {
+      return !element->IsDisabledFormControl();
+    }
     return element && !element->IsDisabledFormControl() && html::FocusAlgorithms::IsFocusableArea(*element);
   }
 
@@ -2503,6 +2548,10 @@ namespace krys::web
 
   DOMString AXNodeObject::StringValue() const noexcept
   {
+    if (const auto *select = SelectOfOption())
+    {
+      return StringValueOfOption(*select);
+    }
     auto *node = GetNode();
     if (!node)
     {
@@ -3093,12 +3142,6 @@ namespace krys::web
     return rareData ? rareData->RowCount() : 0;
   }
 
-  AXObject::AXChildrenVector AXNodeObject::Columns() noexcept
-  {
-    auto *rareData = RareDataWithCleanTableChildren();
-    return rareData ? rareData->TableColumns() : AXChildrenVector {};
-  }
-
   AXObject::AXChildrenVector AXNodeObject::Rows() noexcept
   {
     auto *rareData = RareDataWithCleanTableChildren();
@@ -3168,29 +3211,6 @@ namespace krys::web
     ClearChildren();
   }
 
-  AXObject *AXNodeObject::TableHeaderContainer() noexcept
-  {
-    auto *rareData = RareDataWithCleanTableChildren();
-    if (!rareData)
-    {
-      return nullptr;
-    }
-    if (auto *headerContainer = rareData->TableHeaderContainer())
-    {
-      return headerContainer;
-    }
-    auto *cache = AxObjectCache();
-    auto *tableHeader =
-      cache ? DynamicDowncast<AXTableHeaderContainer>(cache->Create(AXRole::TableHeaderContainer)) : nullptr;
-    if (!tableHeader)
-    {
-      return nullptr;
-    }
-    tableHeader->SetParent(this);
-    rareData->SetTableHeaderContainer(*tableHeader);
-    return tableHeader;
-  }
-
   AXObject::AXChildrenVector AXNodeObject::RowHeaders() noexcept
   {
     AXChildrenVector headers;
@@ -3240,22 +3260,8 @@ namespace krys::web
     {
       return;
     }
-    auto desiredColumnCount = ComputeCellSlots();
-
-    auto &rareData = EnsureRareData();
-    for (uint32 i = 0; i < desiredColumnCount; ++i)
-    {
-      auto *column = DynamicDowncast<AXTableColumn>(cache->Create(AXRole::Column));
-      if (!column)
-      {
-        continue;
-      }
-      column->SetColumnIndex(i);
-      column->SetParent(this);
-      rareData.AppendColumn(*column);
-      AddChild(column, DescendIfIgnored::No);
-    }
-    AddChild(TableHeaderContainer(), DescendIfIgnored::No);
+    const auto columnCount = ComputeCellSlots();
+    EnsureRareData().SetColumnCount(columnCount);
 
     _subtreeDirty = false;
     // A cell can get the wrong role at first, made before its table works out whether it's exposed: update
@@ -3865,6 +3871,10 @@ namespace krys::web
 
   LayoutRect AXNodeObject::ElementRect() const noexcept
   {
+    if (auto *select = SelectOfOption())
+    {
+      return BoundsOfOption(*select);
+    }
     // An area's rect is its shape's, in its image.
     if (auto *area = DynamicDowncast<HTMLAreaElement>(GetNode()))
     {

@@ -195,26 +195,16 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXObjectCache.hpp
   include/Krystal.Web/Accessibility/AXObjectRareData.hpp
   include/Krystal.Web/Accessibility/AXTableHelpers.hpp
-  include/Krystal.Web/Accessibility/AXListBoxOption.hpp
   include/Krystal.Web/Accessibility/AXMathMLElement.hpp
-  include/Krystal.Web/Accessibility/AXMenuList.hpp
-  include/Krystal.Web/Accessibility/AXMenuListOption.hpp
-  include/Krystal.Web/Accessibility/AXMenuListPopup.hpp
-  include/Krystal.Web/Accessibility/AXMockObject.hpp
   include/Krystal.Web/Accessibility/AXNodeObject.hpp
   include/Krystal.Web/Accessibility/AXObject.hpp
   include/Krystal.Web/Accessibility/AXObjectTypes.hpp
-  include/Krystal.Web/Accessibility/AXProgressIndicator.hpp
+  include/Krystal.Web/Accessibility/AXPart.hpp
   include/Krystal.Web/Accessibility/AXRenderObject.hpp
   include/Krystal.Web/Accessibility/AXRole.hpp
   include/Krystal.Web/Accessibility/AXSVGObject.hpp
   include/Krystal.Web/Accessibility/AXScrollView.hpp
   include/Krystal.Web/Accessibility/AXScrollbar.hpp
-  include/Krystal.Web/Accessibility/AXSlider.hpp
-  include/Krystal.Web/Accessibility/AXSpinButton.hpp
-  include/Krystal.Web/Accessibility/AXSpinButtonPart.hpp
-  include/Krystal.Web/Accessibility/AXTableColumn.hpp
-  include/Krystal.Web/Accessibility/AXTableHeaderContainer.hpp
 )
 
 set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
@@ -222,24 +212,15 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
   src/Accessibility/AXLogger.cpp
   src/Accessibility/AXObjectCache.cpp
   src/Accessibility/AXTableHelpers.cpp
-  src/Accessibility/AXListBoxOption.cpp
   src/Accessibility/AXMathMLElement.cpp
-  src/Accessibility/AXMenuList.cpp
-  src/Accessibility/AXMenuListOption.cpp
-  src/Accessibility/AXMenuListPopup.cpp
-  src/Accessibility/AXMockObject.cpp
   src/Accessibility/AXNodeObject.cpp
+  src/Accessibility/AXNodeObject+FormControls.cpp
   src/Accessibility/AXObject.cpp
-  src/Accessibility/AXProgressIndicator.cpp
+  src/Accessibility/AXPart.cpp
   src/Accessibility/AXRenderObject.cpp
   src/Accessibility/AXSVGObject.cpp
   src/Accessibility/AXScrollView.cpp
   src/Accessibility/AXScrollbar.cpp
-  src/Accessibility/AXSlider.cpp
-  src/Accessibility/AXSpinButton.cpp
-  src/Accessibility/AXSpinButtonPart.cpp
-  src/Accessibility/AXTableColumn.cpp
-  src/Accessibility/AXTableHeaderContainer.cpp
 )
 
 set(KRYSTAL_WEB_ANIMATION_HEADERS

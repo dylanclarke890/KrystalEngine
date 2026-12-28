@@ -33,7 +33,7 @@
 namespace krys::web
 {
   AXScrollbar::AXScrollbar(AXId id, Scrollbar &scrollbar, AXObjectCache &cache) noexcept
-      : AXMockObject(id, cache), _scrollbar(ShareRef(scrollbar))
+      : AXPart(id, AXPartType::Scrollbar, nullptr, cache), _scrollbar(ShareRef(scrollbar))
   {
   }
 

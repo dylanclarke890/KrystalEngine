@@ -57,7 +57,9 @@ namespace krys::web
 
   class AXNodeObject;
   class AXObject;
+  class AXPart;
   class AXRenderObject;
+  enum class AXPartType : uint8;
 
   /// @brief A document's accessibility tree: creates the accessibility object for each node or renderer
   /// that needs one, keeps them up to date as the DOM and render tree change, and posts notifications of
@@ -246,9 +248,8 @@ namespace krys::web
     /// @brief A new object for one of the view's scroll bars; its maker sets its parent.
     AXObject *Create(Scrollbar &scrollbar) noexcept;
 
-    /// @brief A new object with no node or renderer of its own, for one of the roles that has one (a slider's
-    /// thumb, a menu list's pop-up); null for the others. Its maker sets its parent.
-    AXObject *Create(AXRole role) noexcept;
+    /// @brief An object for the part of that type of @p parent, which has no node.
+    AXPart *CreatePart(AXPartType type, AXObject &parent) noexcept;
 
     /// @brief Removes and detaches @p node's object.
     void Remove(web::Node &node) noexcept;

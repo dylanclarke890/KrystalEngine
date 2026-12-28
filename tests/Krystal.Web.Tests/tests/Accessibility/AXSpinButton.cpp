@@ -1,7 +1,5 @@
-﻿#include "Krystal.Web/Accessibility/AXSpinButton.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
-#include "Krystal.Web/Accessibility/AXSpinButtonPart.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 
 namespace krys::web::ax::tests
@@ -15,20 +13,15 @@ namespace krys::web::ax::tests
     auto &input = page.Object(u8"number");
     REQUIRE(input.Children().size() == 1);
     auto &spinButton = *input.Children()[0];
-    REQUIRE(Is<AXSpinButton>(spinButton));
     CHECK(spinButton.Role() == AXRole::SpinButton);
     CHECK(spinButton.ParentObject() == &input);
     CHECK_FALSE(spinButton.ElementRect().IsEmpty());
 
-    auto &spin = Downcast<AXSpinButton>(spinButton);
-    auto *increment = spin.IncrementButton();
-    auto *decrement = spin.DecrementButton();
-    REQUIRE(increment);
-    REQUIRE(decrement);
+    REQUIRE(spinButton.Children().size() == 2);
+    auto *increment = spinButton.Children()[0].get();
+    auto *decrement = spinButton.Children()[1].get();
     CHECK(increment->Role() == AXRole::SpinButtonPart);
-    CHECK(increment->IsIncrementor());
-    CHECK_FALSE(decrement->IsIncrementor());
-    CHECK(spinButton.Children().size() == 2);
+    CHECK(decrement->Role() == AXRole::SpinButtonPart);
     // The increment button is the top half, the decrement button the bottom.
     CHECK(increment->ElementRect().Y() < decrement->ElementRect().Y());
 

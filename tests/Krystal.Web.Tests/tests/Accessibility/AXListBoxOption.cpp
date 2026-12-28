@@ -1,5 +1,4 @@
-﻿#include "Krystal.Web/Accessibility/AXListBoxOption.hpp"
-#include "catch2/catch_test_macros.hpp"
+﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 
 namespace krys::web::ax::tests
@@ -25,7 +24,6 @@ namespace krys::web::ax::tests
     CHECK(children[3].get() == &page.Object(u8"c"));
 
     auto &b = page.Object(u8"b");
-    CHECK(b.IsListBoxOption());
     CHECK(b.Role() == AXRole::ListBoxOption);
     CHECK(b.ParentObject() == &list);
     CHECK(b.IsSelected());

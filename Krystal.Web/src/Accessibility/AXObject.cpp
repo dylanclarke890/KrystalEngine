@@ -495,10 +495,7 @@ namespace krys::web
 
     auto insert = [this](Ref<AXObject> object, uint32 at)
     {
-      if (ShouldSetChildIndexInParent())
-      {
-        object->_indexInParent = at;
-      }
+      object->_indexInParent = at;
       _children.insert(_children.begin() + at, krys::move(object));
     };
 
@@ -528,10 +525,6 @@ namespace krys::web
 
   void AXObject::ResetChildrenIndexInParent() noexcept
   {
-    if (!ShouldSetChildIndexInParent())
-    {
-      return;
-    }
     uint32 index = 0;
     for (const auto &child : _children)
     {
@@ -1014,27 +1007,6 @@ namespace krys::web
     return nullptr;
   }
 
-  AXObject *AXObject::ColumnHeader() noexcept
-  {
-    if (!IsTableColumn())
-    {
-      return nullptr;
-    }
-    auto *parent = ParentObject();
-    if (!parent || !parent->IsExposableTable())
-    {
-      return nullptr;
-    }
-    for (const auto &cell : Children())
-    {
-      if (cell->IsColumnHeader())
-      {
-        return cell.get();
-      }
-    }
-    return nullptr;
-  }
-
   AXObject *AXObject::RowHeader() noexcept
   {
     const auto &rowChildren = Children();
@@ -1109,11 +1081,18 @@ namespace krys::web
     }
     else if (IsTable())
     {
-      for (const auto &column : Columns())
+      // Each column's is the first in it.
+      const auto rows = RowCount();
+      const auto columns = ColumnCount();
+      for (uint32 column = 0; column < columns; ++column)
       {
-        if (auto *header = column->ColumnHeader())
+        for (uint32 row = 0; row < rows; ++row)
         {
-          headers.emplace_back(ShareRef(*header));
+          if (auto *cell = CellForColumnAndRow(column, row); cell && cell->IsColumnHeader())
+          {
+            headers.emplace_back(ShareRef(*cell));
+            break;
+          }
         }
       }
     }
@@ -1683,7 +1662,7 @@ namespace krys::web
     // The objects an object makes itself have no renderer for a hit test to find.
     for (const auto &child : const_cast<AXObject *>(this)->Children(false))
     {
-      if (child->IsMockObject() && child->ElementRect().Contains(LayoutPoint(point)))
+      if (child->IsPart() && child->ElementRect().Contains(LayoutPoint(point)))
       {
         return child->ElementAccessibilityHitTest(point);
       }
