@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
@@ -22,7 +23,6 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContextStateSaver.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
-#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -908,7 +908,11 @@ namespace krys::web
 
   const painting::FragmentPlacement &FrameFragments::PlacementIn(const FrameView &view) noexcept
   {
-    const auto now = html::EventLoop::Current().Now();
+    // Animations' time stands still for what's done in a frame, or in answer to an event, which may go on
+    // using what it was given.
+    const auto *document = view.Frame().Document();
+    auto *timelines = document ? document->TimelinesController() : nullptr;
+    const auto now = timelines ? timelines->CurrentTime() : null;
     if (_placement && _placement->IsForNow() && _placedAt != now)
     {
       _placement = nullptr;

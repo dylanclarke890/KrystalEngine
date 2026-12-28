@@ -420,9 +420,11 @@ namespace krys::web
     {
       return nullptr;
     }
+    // What's placed may be placed again for the scroll containers, as layers have moved on by then.
+    const auto &box = fragments.front().GeneratingBox();
     auto &document = element->NodeDocument();
     const auto *tree = document.View()->ScrollContainers();
-    auto index = tree->IndexAround(fragments.front().GeneratingBox());
+    auto index = tree->IndexAround(box);
     return index ? tree->Nodes()[*index].ScrolledElement : document.DocumentElement().get();
   }
 

@@ -7,6 +7,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
@@ -43,7 +44,7 @@ namespace krys::web
     UniquePtr<painting::FragmentPlacement> _placement;
 
     /// @brief When that was made, which it's only right for if layers move what's in it.
-    MonotonicTime::duration _placedAt {};
+    Maybe<Seconds> _placedAt;
     UniquePtr<ScrollTree> _scrollTree;
     LayoutSize _viewportSize;
     float _pageScale {1};

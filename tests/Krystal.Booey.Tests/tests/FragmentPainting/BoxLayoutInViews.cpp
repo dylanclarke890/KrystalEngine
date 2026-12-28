@@ -2,6 +2,7 @@
 #include "Krystal.Booey.Tests/RepaintFixture.hpp"
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -21,11 +22,14 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <string>
+#include <thread>
 #include <tuple>
 
 namespace krys::boo::tests
@@ -867,6 +871,50 @@ namespace krys::boo::tests
                u8"block; width: 20px; "
                u8"height: 20px; background: red'></b></div></div><div id=after></div>";
     }
+  }
+
+  TEST_CASE("View: what's placed stays as it is until animations move on", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>@keyframes turn { to { transform: translate(90px, 90px) } } #moving { width: 40px; height: 40px; background: gold; animation: turn 1s linear infinite } #timed { animation: turn linear both; animation-timeline: view() }</style><div id=moving></div><p id=timed>text</p><div style="height: 900px"></div>)html");
+    WaitForLoad(view);
+    // Its layer takes the animation over once it's been shown.
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    const auto showFrame = [&]
+    {
+      time += 16ms;
+      (void)view.Update(time);
+      (void)fixture.Painted(view);
+    };
+    for (auto frame = 0; frame < 4; ++frame)
+    {
+      showFrame();
+    }
+    auto &document = view.Document();
+    auto moving = document.GetElementById(u8"moving");
+    REQUIRE(moving);
+    const auto *placement = document.View()->Placement();
+    REQUIRE(placement);
+    const auto placed = placement->FragmentsOf(*moving);
+    REQUIRE(placed.size() == 1u);
+    // A layer moves it.
+    REQUIRE(placement->IsForNow());
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    // Time goes on, but what was given out may still be in use.
+    CHECK(document.View()->Placement() == placement);
+    CHECK(document.View()->ScrollContainers());
+    CHECK(&placed.front().GeneratingBox() == placement->Tree().BoxOf(*moving));
+    // It's elsewhere in the next frame.
+    const auto before = moving->GetBoundingClientRect()->X();
+    time += 200ms;
+    showFrame();
+    showFrame();
+    CHECK(moving->GetBoundingClientRect()->X() != before);
   }
 
   TEST_CASE("View: layers run animations by themselves", "[UI][GPU]")
