@@ -322,15 +322,19 @@ namespace krys::web::layout::tests
 
   TEST_CASE("BoxTree: boxes that only need repainting take their new styles", "[Layout][BoxTree]")
   {
-    ReuseFixture page {u8"<!DOCTYPE html><style>td { border: 1px solid }"
-                       u8"#plain::before { content: 'x' }</style><body>"
-                       u8"<div id=plain>one <b>two</b><p>three</p><i style='display: contents'>four</i></div>"
-                       u8"<div id=flex style='display: flex'>five<p>six</p></div><button id=button>B</button>"
-                       u8"<table id=separate><tr><td id=cell>seven</table>"
-                       u8"<table style='border-collapse: collapse'><tr><td id=collapsed>eight</table>"
-                       u8"<div id=row><label>Name <input value=text></label> <select><option>One<option>Two"
-                       u8"</select> <input type=checkbox> <button>Save</button></div>"
-                       u8"<ul><li id=item>nine</ul><i id=contents style='display: contents'>ten</i>"};
+    ReuseFixture page {
+      u8"<!DOCTYPE html><style>td { border: 1px solid }"
+      u8"#plain::before { content: 'x' }</style><body>"
+      u8"<div id=plain>one <b>two</b><p>three</p><i style='display: contents'>four</i></div>"
+      u8"<div id=flex style='display: flex'>five<p>six</p></div><button id=button>B</button>"
+      u8"<table id=separate><tr><td id=cell>seven</table>"
+      u8"<table style='border-collapse: collapse'><tr><td id=collapsed>eight</table>"
+      u8"<div id=row><label>Name <input value=text></label> <select><option>One<option>Two"
+      u8"</select> <input type=checkbox> <button>Save</button></div>"
+      u8"<ul><li id=item>nine</ul><i id=contents style='display: contents'>ten</i>"
+      u8"<div id=holds-fixed style='position: relative'><p style='position: fixed'>a</p></div>"
+      u8"<div id=holds-absolute style='position: relative'>"
+      u8"<p style='position: absolute'>b</p></div>"};
     auto restyle = [&](utf8_stringview id, utf8_stringview style)
     {
       auto &element = page.ElementOf(id);
@@ -371,7 +375,26 @@ namespace krys::web::layout::tests
 
     // The layout has these.
     CHECK_FALSE(restyle(u8"collapsed", u8"border-color: red"));
-    CHECK_FALSE(restyle(u8"plain", u8"filter: blur(2px)"));
+    CHECK_FALSE(restyle(u8"plain", u8"filter: url(#none)"));
+    page.Rebuild();
+    CHECK_FALSE(restyle(u8"plain", u8""));
+    page.Rebuild();
+    // What's fixed is placed by a box while that has a filter or a transform, and what's absolutely
+    // positioned while it's positioned too.
+    for (const auto &[style, placesFixed] : {Pair {u8"filter: blur(2px)", true}, Pair {u8"", false},
+                                             Pair {u8"rotate: 5deg", true}, Pair {u8"z-index: 1", false}})
+    {
+      INFO(std::string(reinterpret_cast<const char *>(style)));
+      CHECK(restyle(u8"plain", style));
+      checkFresh();
+      const auto positioned = utf8_string(u8"position: relative; ") + style;
+      CHECK(restyle(u8"holds-absolute", positioned));
+      checkFresh();
+      const auto *fixed = page.BoxOf(u8"holds-fixed");
+      const auto placedFixed = fixed->IsContainingBlockForFixedPosition();
+      CHECK(restyle(u8"holds-fixed", positioned) == (placedFixed == placesFixed));
+      page.Rebuild();
+    }
     // This it can't yet.
     CHECK_FALSE(restyle(u8"contents", u8"display: contents; text-decoration: underline"));
   }

@@ -3188,6 +3188,24 @@ namespace krys::web::layout
       css::ComputedStyle Style;
     };
 
+    /// @brief Whether anything in @p box may be placed elsewhere if it becomes a containing block, or no
+    /// longer is one, for fixed boxes, or if @p isOnlyFixed isn't set for absolutely positioned ones too.
+    KRYS_NODISCARD bool HoldsContainedBoxes(const Box &box, bool isOnlyFixed) noexcept
+    {
+      const auto *element = DynamicDowncast<ElementBox>(box);
+      for (const auto *child = element ? element->FirstChild() : nullptr; child; child = child->NextSibling())
+      {
+        // What spans columns only does if nothing between is one.
+        if (child->IsFixedPositioned() || (!isOnlyFixed && child->IsOutOfFlowPositioned())
+            || child->Style().ColumnSpan() == css::computed::ColumnSpan::All
+            || HoldsContainedBoxes(*child, isOnlyFixed))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     /// @brief Whether the layout of @p box, which only needs repainting, holds for @p restyled, the same box
     /// in its new style: the layout has what these are made into, or what's in it may be placed from
     /// elsewhere.
@@ -3201,10 +3219,15 @@ namespace krys::web::layout
         return !css::ToFilterFunctions(style.Filter(), style);
       };
       if ((before.Filter() != after.Filter() && (hasFilterElement(before) || hasFilterElement(after)))
-          || before.UsedZIndex().IsAuto() != after.UsedZIndex().IsAuto()
-          || before.ClipPath() != after.ClipPath() || before.MaskLayers() != after.MaskLayers()
-          || box.IsContainingBlockForFixedPosition() != restyled.IsContainingBlockForFixedPosition()
-          || box.IsContainingBlockForOutOfFlowPosition() != restyled.IsContainingBlockForOutOfFlowPosition())
+          || before.ClipPath() != after.ClipPath() || before.MaskLayers() != after.MaskLayers())
+      {
+        return false;
+      }
+      const auto containsOthers =
+        box.IsContainingBlockForOutOfFlowPosition() != restyled.IsContainingBlockForOutOfFlowPosition();
+      if ((containsOthers
+           || box.IsContainingBlockForFixedPosition() != restyled.IsContainingBlockForFixedPosition())
+          && HoldsContainedBoxes(box, !containsOthers))
       {
         return false;
       }

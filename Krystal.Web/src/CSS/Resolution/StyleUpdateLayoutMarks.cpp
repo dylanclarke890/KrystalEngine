@@ -36,21 +36,25 @@ namespace krys::web::css
         return dom::LayoutMark::NeedsBoxes;
       }
       auto difference = GetDifference(before, after);
+      const auto changesTransform = before.Transform().IsNone() != after.Transform().IsNone();
       if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
-          && (before.Opacity().IsOpaque() != after.Opacity().IsOpaque()
+          && (changesTransform || before.Opacity().IsOpaque() != after.Opacity().IsOpaque()
               || before.UsedZIndex().IsAuto() != after.UsedZIndex().IsAuto()))
       {
-        // Only the render tree lays out what starts or stops being a stacking context.
+        // Only the render tree lays out what starts or stops being a stacking context, or having a transform,
+        // which the boxes know whether they hold anything that's placed by it.
         auto asStacked = ComputedStyle::Clone(after);
         asStacked.SetOpacity(before.Opacity());
         asStacked.SetUsedZIndex(before.UsedZIndex());
+        if (changesTransform)
+        {
+          asStacked.SetTransform(before.Transform());
+        }
         difference = GetDifference(before, asStacked);
       }
-      // A box contains what's positioned in it while it has a transform.
       // FIXME: How far what it's in scrolls should depend on where it's transformed to, which layout doesn't
       // take in yet.
       if (difference >= StyleDifferenceResult::LayoutOutOfFlowMovementOnly
-          || computed::AffectsTransform(before) != computed::AffectsTransform(after)
           || used::Preserves3D(before) != used::Preserves3D(after))
       {
         return dom::LayoutMark::NeedsLayout;
