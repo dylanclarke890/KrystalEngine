@@ -287,12 +287,12 @@ namespace krys::web::layout
   {
     EnterAlone(box, containingBlockWidth, viewportSize);
     auto placedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-    if (!KeepsBlockLayout(box, *placedFloats))
+    if (!KeepsBlockLayout(box, placedFloats))
     {
       return null;
     }
-    auto laidOut = LayoutBlockBox(box, containingBlockWidth, null, 0_lu, 0_lu, *placedFloats);
-    if (!placedFloats->IsEmpty())
+    auto laidOut = LayoutBlockBox(box, containingBlockWidth, null, 0_lu, 0_lu, placedFloats);
+    if (!placedFloats.IsEmpty())
     {
       return null;
     }

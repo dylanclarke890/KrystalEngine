@@ -786,7 +786,7 @@ namespace krys::web::layout
     auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
     auto layOut = [&](Maybe<LayoutUnit> usedHeight)
     {
-      return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu, *unusedFloats, null,
+      return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu, unusedFloats, null,
                             horizontal.Width, usedHeight);
     };
     // A limit that's its content's height applies once that's known, to what it fills too.
@@ -831,7 +831,7 @@ namespace krys::web::layout
                                               {
                                                 return LayoutBlockBox(
                                                   box, containingBlockWidth, containingBlockHeight, 0_lu,
-                                                  flowTop, *unusedFloats, null, horizontal.Width,
+                                                  flowTop, unusedFloats, null, horizontal.Width,
                                                   isLimitedByContent && !fillsHeight ? null : contentHeight);
                                               });
     if (broken)

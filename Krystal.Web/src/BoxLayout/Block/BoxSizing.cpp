@@ -190,11 +190,16 @@ namespace krys::web::layout
   {
     const auto flowWritingMode = BlockLayoutFlowWritingMode(box);
     const auto *element = DynamicDowncast<ElementBox>(box);
-    if (!element || (!box.IsFlexItem() && !box.IsGridItem() && !box.IsTableCell()))
+    auto *kept = element ? element->ExistingKeptLayout() : nullptr;
+    if (element && !kept && (box.IsFlexItem() || box.IsGridItem() || box.IsTableCell()))
+    {
+      kept = &element->EnsureKeptLayout();
+    }
+    if (!kept)
     {
       return ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode);
     }
-    auto &known = element->EnsureKeptLayout().Edges;
+    auto &known = kept->Edges;
     for (const auto &item : known)
     {
       if (item.ContainingBlockWidth.value_or(containingBlockWidth) == containingBlockWidth

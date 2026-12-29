@@ -29,6 +29,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
@@ -69,9 +71,8 @@ namespace krys::web::layout
       });
   }
 
-  void BoxLayout::FreezeFlexItems(const List<FlexItemLayout *> &items, LayoutUnit &freeSpace,
-                                  double &totalGrow, double &totalShrink,
-                                  double &totalWeightedShrink) noexcept
+  void BoxLayout::FreezeFlexItems(Span<FlexItemLayout *const> items, LayoutUnit &freeSpace, double &totalGrow,
+                                  double &totalShrink, double &totalWeightedShrink) noexcept
   {
     for (auto *item : items)
     {
@@ -114,7 +115,7 @@ namespace krys::web::layout
     }
     auto grows = sumHypothetical < mainSize;
     auto freeSpace = mainSize - sumBase;
-    List<FlexItemLayout *> inflexible;
+    SmallList<FlexItemLayout *, 8> inflexible;
     for (auto &item : line.Items)
     {
       const auto &style = item.Box->Style();
@@ -142,8 +143,8 @@ namespace krys::web::layout
       }
       auto totalViolation = 0_lu;
       auto usedFreeSpace = 0_lu;
-      List<FlexItemLayout *> minViolations;
-      List<FlexItemLayout *> maxViolations;
+      SmallList<FlexItemLayout *, 8> minViolations;
+      SmallList<FlexItemLayout *, 8> maxViolations;
       for (auto &item : line.Items)
       {
         if (item.Frozen)
@@ -347,7 +348,7 @@ namespace krys::web::layout
     auto lineGap = isColumn ? columnGap : rowGap;
 
     // The items in their order; absolutely positioned children aren't items.
-    List<const ElementBox *> children;
+    SmallList<const ElementBox *, 16> children;
     for (auto *child = container.FirstChild(); child; child = child->NextSibling())
     {
       const auto &childBox = Downcast<ElementBox>(*child);
@@ -728,7 +729,7 @@ namespace krys::web::layout
     // trimmed end margin was all that didn't, and the cross axis margins at the start of the first line
     // and the end of the last, as the render tree has it.
     // @see https://drafts.csswg.org/css-box-4/#margin-trim-flex
-    List<FlexLineLayout> lines;
+    SmallList<FlexLineLayout, 1> lines;
     const auto &marginTrim = style.MarginTrim();
     auto leftToRight = style.GetWritingMode().IsBidiLTR();
     auto trimsMainStart = marginTrim.Contains(isColumn ? css::computed::MarginTrimSide::BlockStart
@@ -766,11 +767,21 @@ namespace krys::web::layout
         mainEndMarginOf(lines.back().Items.back()) = 0_lu;
       }
     };
+    if (!items.empty() && (!wraps || !lineBreakLength))
+    {
+      auto &line = lines.emplace_back();
+      line.Items = krys::move(items);
+      items.clear();
+      if (trimsMainStart)
+      {
+        mainStartMarginOf(line.Items.front()) = 0_lu;
+      }
+    }
     for (auto &item : items)
     {
       auto outer = item.HypotheticalSize + item.MainBorderAndPadding + item.MainMargins();
       auto startsLine = lines.empty();
-      if (!startsLine && wraps && lineBreakLength)
+      if (!startsLine)
       {
         // Each item counts the gap after it, as the render tree has it.
         auto used = 0_lu;
@@ -785,10 +796,6 @@ namespace krys::web::layout
       {
         endLine();
         lines.emplace_back();
-        if (!wraps)
-        {
-          lines.back().Items.reserve(items.size());
-        }
         if (trimsMainStart)
         {
           mainStartMarginOf(item) = 0_lu;

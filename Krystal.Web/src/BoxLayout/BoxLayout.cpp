@@ -81,7 +81,7 @@ namespace krys::web::layout
       }
       // The root element's margins don't collapse.
       auto top = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Top;
-      auto laidOut = LayoutBlockBox(childBox, size.Width(), size.Height(), 0_lu, top, *placedFloats);
+      auto laidOut = LayoutBlockBox(childBox, size.Width(), size.Height(), 0_lu, top, placedFloats);
       if (childBox.Style().UsedFloat() == css::computed::Float::Right)
       {
         auto margin = ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin;

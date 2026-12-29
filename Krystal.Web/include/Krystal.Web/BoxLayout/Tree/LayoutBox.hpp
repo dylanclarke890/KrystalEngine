@@ -178,6 +178,8 @@ namespace krys::web::layout
     mutable WeakPtr<LayoutState> _primaryLayoutState;
 #endif
     mutable UniquePtr<BoxGeometry> _cachedGeometryForPrimaryLayoutState;
+    /// @brief Whether that has been set since it was last cleared: it is kept for the next layout to use.
+    mutable bool _hasGeometryForPrimaryLayoutState {false};
 
     CheckedPtr<RenderObject> _renderer;
 

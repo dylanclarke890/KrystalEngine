@@ -1311,7 +1311,7 @@ namespace krys::web::layout
 
     /// @brief Freezes @p items, whose flexed sizes are settled, taking them out of the free space and the
     /// flex factors the rest share.
-    static void FreezeFlexItems(const List<FlexItemLayout *> &items, LayoutUnit &freeSpace, double &totalGrow,
+    static void FreezeFlexItems(Span<FlexItemLayout *const> items, LayoutUnit &freeSpace, double &totalGrow,
                                 double &totalShrink, double &totalWeightedShrink) noexcept;
 
     /// @brief Whether the items of @p line, with @p gap between them, are larger than @p mainSize together.

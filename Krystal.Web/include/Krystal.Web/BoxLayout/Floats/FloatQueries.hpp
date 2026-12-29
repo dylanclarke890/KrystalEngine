@@ -9,7 +9,7 @@ namespace krys::web::layout
 {
   /// @brief The floats of the block formatting context @p root establishes, placed from the line-left edge
   /// as everything in it is.
-  KRYS_NODISCARD UniquePtr<PlacedFloats> CreateBlockLayoutFloats(const ElementBox &root) noexcept;
+  KRYS_NODISCARD PlacedFloats CreateBlockLayoutFloats(const ElementBox &root) noexcept;
 
   /// @brief Whether @p box floats to the line-left side of its containing block, rather than the line-right
   /// one.

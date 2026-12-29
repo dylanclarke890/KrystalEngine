@@ -209,7 +209,7 @@ namespace krys::web::layout
   {
     if (_type == Type::Primary) KRYS_LIKELY
     {
-      return layoutBox._cachedGeometryForPrimaryLayoutState != nullptr;
+      return layoutBox._hasGeometryForPrimaryLayoutState;
     }
     return _layoutBoxToBoxGeometry.contains(&layoutBox);
   }
@@ -218,10 +218,10 @@ namespace krys::web::layout
   {
     if (_type == Type::Primary) KRYS_LIKELY
     {
-      if (auto *boxGeometry = layoutBox._cachedGeometryForPrimaryLayoutState.get())
+      if (layoutBox._hasGeometryForPrimaryLayoutState)
       {
         krys_debug_assert(layoutBox._primaryLayoutState.get() == this);
-        return *boxGeometry;
+        return *layoutBox._cachedGeometryForPrimaryLayoutState;
       }
     }
     return EnsureGeometryForBoxSlow(layoutBox);
@@ -232,6 +232,7 @@ namespace krys::web::layout
     if (_type == Type::Primary) KRYS_LIKELY
     {
       krys_debug_assert(layoutBox._primaryLayoutState.get() == this);
+      krys_debug_assert(layoutBox._hasGeometryForPrimaryLayoutState);
       return *layoutBox._cachedGeometryForPrimaryLayoutState;
     }
     krys_debug_assert(layoutBox._primaryLayoutState.get() != this);

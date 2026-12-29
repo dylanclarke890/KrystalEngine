@@ -79,11 +79,19 @@ namespace krys::web::layout
     if (_type == Type::Primary) KRYS_LIKELY
     {
 #if KRYS_DEBUG
-      krys_debug_assert(!layoutBox._cachedGeometryForPrimaryLayoutState);
+      krys_debug_assert(!layoutBox._hasGeometryForPrimaryLayoutState);
       krys_debug_assert(!layoutBox._primaryLayoutState);
       layoutBox._primaryLayoutState = CreateWeakPtr(this);
 #endif
-      layoutBox._cachedGeometryForPrimaryLayoutState = CreateUnique<BoxGeometry>();
+      if (layoutBox._cachedGeometryForPrimaryLayoutState)
+      {
+        *layoutBox._cachedGeometryForPrimaryLayoutState = BoxGeometry {};
+      }
+      else
+      {
+        layoutBox._cachedGeometryForPrimaryLayoutState = CreateUnique<BoxGeometry>();
+      }
+      layoutBox._hasGeometryForPrimaryLayoutState = true;
       return *layoutBox._cachedGeometryForPrimaryLayoutState;
     }
 

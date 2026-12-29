@@ -310,7 +310,7 @@ namespace krys::web::layout
     if (box.IsGridFormattingContext())
     {
       auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-      GridMeasurer measurer(*this, *unusedFloats);
+      GridMeasurer measurer(*this, unusedFloats);
       const auto &gridStyle = box.Style();
       // Percentages count where it's the grid itself that's sized by its content.
       auto containingWidth = _sizedByContent.first == &box ? Maybe<LayoutUnit>(_sizedByContent.second) : null;
@@ -402,7 +402,7 @@ namespace krys::web::layout
         geometry.SetContentBoxWidth(width == &IntrinsicWidths::Maximum ? LayoutUnit(MaxInlineLayoutUnit())
                                                                        : 0_lu);
         auto placedFloats = CreateBlockLayoutFloats(box);
-        auto parentBlockLayoutState = BlockLayoutState {*placedFloats, {}};
+        auto parentBlockLayoutState = BlockLayoutState {placedFloats, {}};
         auto inlineFormattingContext = InlineFormattingContext {box, *_layoutState, parentBlockLayoutState};
         return (inlineFormattingContext.*measurement)(nullptr);
       };
@@ -532,7 +532,7 @@ namespace krys::web::layout
         *innerHeight += scrollbars.Top + scrollbars.Bottom;
       }
       auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-      auto width = LayoutOrthogonalBlockBox(box, null, ContainingBlockHeight(box), 0_lu, 0_lu, *unusedFloats,
+      auto width = LayoutOrthogonalBlockBox(box, null, ContainingBlockHeight(box), 0_lu, 0_lu, unusedFloats,
                                             null, innerHeight)
                      .Fragment.BorderBoxRect.Width();
       return {width, width};

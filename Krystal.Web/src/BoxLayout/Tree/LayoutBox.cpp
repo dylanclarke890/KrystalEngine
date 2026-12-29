@@ -119,7 +119,7 @@ namespace krys::web::layout
 #if KRYS_DEBUG
     _primaryLayoutState = nullptr;
 #endif
-    _cachedGeometryForPrimaryLayoutState = nullptr;
+    _hasGeometryForPrimaryLayoutState = false;
     if (HasRareData())
     {
       RareData().Shape = nullptr;

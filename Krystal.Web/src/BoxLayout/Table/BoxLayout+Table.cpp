@@ -187,7 +187,7 @@ namespace krys::web::layout
         auto layOut = [&](LayoutUnit captionTop)
         {
           auto captionFloats = CreateBlockLayoutFloats(*caption);
-          return LayoutBlockBox(*caption, width, null, 0_lu, captionTop, *captionFloats);
+          return LayoutBlockBox(*caption, width, null, 0_lu, captionTop, captionFloats);
         };
         auto relativeOffset = RelativePositionOffset(*caption, width, null);
         auto laidOut = LaidOutBlockBox {};
@@ -268,7 +268,7 @@ namespace krys::web::layout
         const auto &newCellEdges =
           cellEdges.emplace_back(TableCellBoxEdges(*cell.Box, contentWidth, collapsed, group, index));
         auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
-        cells.push_back(LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+        cells.push_back(LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
                                        std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding()),
                                        null, newCellEdges.Border, keepsRows));
         if (!BlockLayoutIsOrthogonal(*cell.Box))
@@ -462,7 +462,7 @@ namespace krys::web::layout
         if (caption->Style().CaptionSide() == css::computed::CaptionSide::Bottom)
         {
           auto captionFloats = CreateBlockLayoutFloats(*caption);
-          auto laidOut = LayoutBlockBox(*caption, width, null, 0_lu, 0_lu, *captionFloats);
+          auto laidOut = LayoutBlockBox(*caption, width, null, 0_lu, 0_lu, captionFloats);
           captionsBelow +=
             laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
         }
@@ -736,7 +736,7 @@ namespace krys::web::layout
             auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
             const auto cellWidth = laidOut.Fragment.BorderBoxRect.Width();
             laidOut =
-              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
                              std::max(0_lu, cellWidth - cellEdges[index].HorizontalBorderAndPadding()), null,
                              cellEdges[index].Border);
             laidOut.Fragment.BorderBoxRect.SetWidth(cellWidth);
@@ -756,7 +756,7 @@ namespace krys::web::layout
             // another are of its row's: it's laid out again that high, and may move the row's baseline.
             auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
             laidOut =
-              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, *unusedFloats, null,
+              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
                              std::max(0_lu, spannedWidth - cellEdges[index].HorizontalBorderAndPadding()),
                              std::max(0_lu, cellHeight - cellEdges[index].VerticalBorderAndPadding()),
                              cellEdges[index].Border);
@@ -1188,7 +1188,7 @@ namespace krys::web::layout
       const auto width = lastPlace->BorderBoxRect.Width();
       const auto &cellEdges = edges.emplace_back(TableCellBoxEdges(*cell, contentWidth, null, 0, 0));
       auto floats = CreateBlockLayoutFloats(*cell);
-      cells.push_back(LayoutBlockBox(*cell, contentWidth, null, 0_lu, 0_lu, *floats, null,
+      cells.push_back(LayoutBlockBox(*cell, contentWidth, null, 0_lu, 0_lu, floats, null,
                                      std::max(0_lu, width - cellEdges.HorizontalBorderAndPadding()), null,
                                      cellEdges.Border));
       cells.back().Fragment.BorderBoxRect.SetWidth(width);

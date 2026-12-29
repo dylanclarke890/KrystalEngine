@@ -46,7 +46,7 @@ namespace krys::web::layout
       insetContentWidth =
         std::max(0_lu, *borderBoxWidth - ResolveBlockLayoutBoxEdges(box, width).HorizontalBorderAndPadding());
     }
-    auto laidOut = LayoutBlockBox(box, width, ContainingBlockHeight(box), 0_lu, 0_lu, *unusedFloats, null,
+    auto laidOut = LayoutBlockBox(box, width, ContainingBlockHeight(box), 0_lu, 0_lu, unusedFloats, null,
                                   insetContentWidth);
     SetFloatShape(box, laidOut, width);
     if (ListBoxOf(_tree.GeneratingElement(box)))

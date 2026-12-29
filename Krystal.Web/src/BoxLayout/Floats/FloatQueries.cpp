@@ -3,9 +3,9 @@
 
 namespace krys::web::layout
 {
-  UniquePtr<PlacedFloats> CreateBlockLayoutFloats(const ElementBox &root) noexcept
+  PlacedFloats CreateBlockLayoutFloats(const ElementBox &root) noexcept
   {
-    return CreateUnique<PlacedFloats>(root, true);
+    return PlacedFloats(root, true);
   }
 
   bool FloatsToLineLeft(const Box &box) noexcept

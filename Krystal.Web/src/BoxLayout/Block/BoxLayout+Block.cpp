@@ -610,11 +610,11 @@ namespace krys::web::layout
     // A block formatting context root contains its floats, and its children's margins don't collapse with
     // its own. Otherwise margins collapse with the children's unless border or padding separates them.
     auto establishesBlockFormattingContext = IsBlockFormattingContextRoot(box);
-    UniquePtr<PlacedFloats> ownFloats;
+    Maybe<PlacedFloats> ownFloats;
     // A flex container's items hold their own floats.
     if (establishesBlockFormattingContext && !box.IsFlexBox() && !box.IsGridFormattingContext())
     {
-      ownFloats = CreateBlockLayoutFloats(box);
+      ownFloats.emplace(CreateBlockLayoutFloats(box));
     }
     auto &childFloats = ownFloats ? *ownFloats : placedFloats;
     auto topAdjoinsChildren = !establishesBlockFormattingContext && border.Top == 0 && padding.Top == 0;

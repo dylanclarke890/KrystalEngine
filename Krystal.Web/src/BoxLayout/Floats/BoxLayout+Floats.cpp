@@ -304,7 +304,7 @@ namespace krys::web::layout
     };
     auto layOut = [&](LayoutUnit top)
     {
-      return LayoutBlockBox(floatBox, containingBlockWidth, containingBlockHeight, 0_lu, top, *unusedFloats);
+      return LayoutBlockBox(floatBox, containingBlockWidth, containingBlockHeight, 0_lu, top, unusedFloats);
     };
     // It may have been placed already, on a line that it didn't stay on.
     (void)placedFloats.Remove(floatBox);

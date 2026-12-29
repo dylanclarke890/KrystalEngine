@@ -171,10 +171,10 @@ namespace krys::web::layout
       if (isFlex)
       {
         result.Height =
-          std::max(result.Height, FlexRowHeightFor(container, *box, contentWidth, area.Width(), *floats));
+          std::max(result.Height, FlexRowHeightFor(container, *box, contentWidth, area.Width(), floats));
         continue;
       }
-      const auto laidOut = LayOutGridItem(container, *box, area.Width(), null, *floats, true);
+      const auto laidOut = LayOutGridItem(container, *box, area.Width(), null, floats, true);
       const auto margin = GridItemEdges(*box, area.Width()).Margin;
       result.Height =
         std::max(result.Height, laidOut.Fragment.BorderBoxRect.Height() + margin.Top + margin.Bottom);
@@ -188,8 +188,8 @@ namespace krys::web::layout
       auto area = lastArea;
       area.SetHeight(result.Height);
       auto laidOut =
-        isFlex ? LayOutInFlexRow(container, *box, *fragment, area, containerFragment.ContentBoxRect, *floats)
-               : LayOutGridItem(container, *box, area.Width(), area.Height(), *floats);
+        isFlex ? LayOutInFlexRow(container, *box, *fragment, area, containerFragment.ContentBoxRect, floats)
+               : LayOutGridItem(container, *box, area.Width(), area.Height(), floats);
       if (!isFlex)
       {
         (void)PlaceGridItem(container, *box, laidOut, GridItemEdges(*box, area.Width()).Margin, area,
