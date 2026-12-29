@@ -1,4 +1,5 @@
-﻿#include "Krystal.Core/Strings/StringBuilder.hpp"
+﻿#include "Krystal.Core/Containers/SmallHashMap.hpp"
+#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -484,6 +485,7 @@ namespace krys::web::layout
     List<std::pair<Maybe<LayoutUnit>, Maybe<LayoutUnit>>> lineBaselines;
     List<ColumnPlacements::Line> linePlacements;
     auto placedLineCount = size_t {0};
+    fragment.Lines.reserve(fragment.Lines.size() + displayContent.LineList.size());
     for (const auto &line : displayContent.LineList)
     {
       LineFragment lineFragment;
@@ -506,6 +508,7 @@ namespace krys::web::layout
         lineFragment.EllipsisRect = logicalRect(ellipsis->VisualRect);
         lineFragment.EllipsisText = utf8_string(ellipsis->Text.View());
       }
+      lineFragment.Items.reserve(line.BoxCount());
       fragment.Lines.push_back(krys::move(lineFragment));
       auto &baselines = lineBaselines.emplace_back();
       if (line.HasContentfulInFlowBox())
@@ -526,14 +529,18 @@ namespace krys::web::layout
     laidOut.LineCount = displayContent.LineList.size();
     auto firstLine = fragment.Lines.size() - displayContent.LineList.size();
     // Relatively positioned inline boxes move with what's in them.
-    HashMap<const Box *, LayoutSize> relativeOffsets;
-    HashMap<const Box *, LayoutSize> firstLineRelativeOffsets;
+    SmallHashMap<const Box *, LayoutSize> relativeOffsets;
+    SmallHashMap<const Box *, LayoutSize> firstLineRelativeOffsets;
     auto relativeOffset = [&](const Box &box, bool isOnFirstLine = false)
     {
       auto offset = LayoutSize {};
       auto &offsets = isOnFirstLine ? firstLineRelativeOffsets : relativeOffsets;
       for (const auto *ancestor = &box; ancestor != &container; ancestor = &ancestor->Parent())
       {
+        if (!isOnFirstLine && !ancestor->IsRelativelyPositioned())
+        {
+          continue;
+        }
         auto it = offsets.find(ancestor);
         if (it == offsets.end())
         {
@@ -545,9 +552,16 @@ namespace krys::web::layout
       }
       return offset;
     };
+
     // Each box's first and last display boxes, which the inline formatting context leaves unmarked on
     // lines with bidi content, as the render tree's integration marks them.
-    HashMap<const Box *, std::pair<size_t, size_t>> firstAndLastDisplayBoxes;
+    struct DisplayBoxRange
+    {
+      size_t First;
+      size_t Last;
+    };
+
+    SmallHashMap<const Box *, DisplayBoxRange> displayBoxRanges;
     for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
     {
       const auto &displayBox = displayContent.BoxList[index];
@@ -555,9 +569,9 @@ namespace krys::web::layout
       {
         continue;
       }
-      auto [entry, isNew] =
-        firstAndLastDisplayBoxes.try_emplace(&BoxInTree(displayBox.LayoutBox()), std::pair {index, index});
-      entry->second.second = index;
+      displayBoxRanges
+        .try_emplace(&BoxInTree(displayBox.LayoutBox()), DisplayBoxRange {.First = index, .Last = index})
+        .first->second.Last = index;
     }
     // The text fragments of the line that are shaped as one, from line-left, with where each starts.
     List<std::pair<size_t, float>> shapedItems;
@@ -619,10 +633,9 @@ namespace krys::web::layout
       item.TextTop = visualRect.Y() + itemOffset.Height().ToFloat();
       item.LineLeft = item.TextLeft;
       item.LineRight = item.TextLeft + visualRect.Width();
-      const auto &[firstDisplayBox, lastDisplayBox] =
-        firstAndLastDisplayBoxes.at(&BoxInTree(displayBox.LayoutBox()));
-      item.IsFirstForBox = index == firstDisplayBox;
-      item.IsLastForBox = index == lastDisplayBox;
+      const auto &range = displayBoxRanges.find(item.GeneratingBox.get())->second;
+      item.IsFirstForBox = index == range.First;
+      item.IsLastForBox = index == range.Last;
       item.IsFullyTruncated = displayBox.IsFullyTruncated();
       if (displayBox.IsText())
       {
@@ -656,8 +669,8 @@ namespace krys::web::layout
         markerFragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
         markerFragment.BorderBoxRect = LayoutRect(item.Rect.Location(), geometry.ContentBoxSize());
         markerFragment.ContentBoxRect = LayoutRect(LayoutPoint {}, geometry.ContentBoxSize());
-        markerFragment.MarkerText = utf8_string(_tree.MarkerText(box));
-        markerFragment.GeneratedImage = _tree.GeneratedImage(box);
+        markerFragment.EnsureRareData().MarkerText = utf8_string(_tree.MarkerText(box));
+        markerFragment.EnsureRareData().GeneratedImage = _tree.GeneratedImage(box);
         fragment.Children.push_back(krys::move(markerFragment));
       }
       else if (displayBox.IsAtomicInlineBox())

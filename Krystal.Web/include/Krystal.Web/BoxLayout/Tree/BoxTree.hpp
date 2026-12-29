@@ -184,6 +184,12 @@ namespace krys::web::layout
     /// the initial containing block.
     KRYS_NODISCARD Node *GeneratingNode(const Box &box) const noexcept;
 
+    /// @brief How many nodes generate boxes.
+    KRYS_NODISCARD size_t NodeCount() const noexcept
+    {
+      return _boxes.size();
+    }
+
     /// @brief The box @p node generates, the outermost if there are several (but not a list marker), or for a
     /// text node, one of its text boxes. It's null if it generates none.
     KRYS_NODISCARD const Box *BoxOf(const Node &node) const noexcept;

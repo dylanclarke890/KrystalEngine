@@ -184,7 +184,7 @@ namespace krys::web::painting
                                      .ScrollStates = &scrollStates,
                                      .Selection = &selection,
                                      .SelectionStates = selectionStates ? &*selectionStates : nullptr,
-                                     .Effects = root.BoxEffects.get(),
+                                     .Effects = root.RareData().BoxEffects.get(),
                                      .View = ViewRect(root),
                                      .IsolatedBoxes = &isolatedBoxes,
                                      .MotionPaths = &motionPaths,

@@ -81,7 +81,7 @@ namespace krys::web
         }
         auto isStack =
           box.IsBlockContainer() && !box.IsFlexBox() && !box.IsGridFormattingContext() && !isTable;
-        if (isStack && fragment.ColumnSets.empty())
+        if (isStack && fragment.RareData().ColumnSets.empty())
         {
           if (const auto *child = ChildAcross(fragment, point))
           {
@@ -143,14 +143,14 @@ namespace krys::web
           return isHorizontal ? line.LineBoxRect.X() : line.LineBoxRect.Y();
         };
         auto column = Maybe<LayoutUnit> {};
-        if (fragment.ColumnWidth > 0_lu)
+        if (fragment.RareData().ColumnWidth > 0_lu)
         {
           for (const auto &line : fragment.Lines)
           {
             auto distance = [&](LayoutUnit left)
             {
               return std::max(
-                {left - LayoutUnit(along), LayoutUnit(along) - left - fragment.ColumnWidth, 0_lu});
+                {left - LayoutUnit(along), LayoutUnit(along) - left - fragment.RareData().ColumnWidth, 0_lu});
             };
             if (!column || distance(columnOf(line)) < distance(*column))
             {

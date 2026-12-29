@@ -3,6 +3,8 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Text/TextDirection.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/GridFragment.hpp"
@@ -274,6 +276,84 @@ namespace krys::web::layout
     RectEdges<LayoutUnit> Distances;
   };
 
+  /// @brief What only some kinds of boxes need of their fragments, kept apart from the rest so that others
+  /// are small.
+  struct RareBoxFragmentData
+  {
+    /// @brief If its box has more than one fragment, that box as if it weren't broken, relative to this one's
+    /// border box: its borders and backgrounds are drawn there, and sliced.
+    Maybe<UnbrokenBox> Unbroken;
+
+    /// @brief For a multi-column container, its columns' width and the gap between them, and its column
+    /// sets. It holds the fragments that each of its columns has of the boxes in it, one column after
+    /// another, where they are in it.
+    LayoutUnit ColumnWidth;
+
+    LayoutUnit ColumnGap;
+
+    List<ColumnSetFragment> ColumnSets;
+
+    /// @brief In a multi-column container, where the row of columns this is in starts in it, or where it does
+    /// itself if it spans them: columns around the container have the whole row in one of them.
+    Maybe<LayoutUnit> ColumnRowTop {};
+
+    /// @brief Whether it's a spanner, which a multi-column container's fragment holds between its columns'
+    /// fragments, whatever block or inline box it's in.
+    bool IsColumnSpanner {false};
+
+    /// @brief The text a list marker shows, with its suffix (a bullet is drawn in its place).
+    utf8_string MarkerText;
+
+    /// @brief What an image shows while it's missing, if it is.
+    Maybe<MissingImageContent> MissingImage;
+
+    /// @brief The image with no natural size, such as a gradient, a generated image or a list marker shows,
+    /// drawn as large as its content box; its box's style keeps it alive.
+    const StyleImage *GeneratedImage {nullptr};
+
+    /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
+    List<CollapsedBorderLine> CollapsedBorders;
+
+    /// @brief Where its background and borders are painted, relative to its border box, if not there: a
+    /// table's leave out its captions, and a fieldset's start in the middle of a legend taller than its
+    /// border.
+    Maybe<LayoutRect> DecorationRect;
+
+    /// @brief For a fieldset with a rendered legend, the part of its border behind that, which isn't painted,
+    /// relative to its border box.
+    Maybe<LayoutRect> LegendGap;
+
+    /// @brief For a fieldset, how much further in than its border its padding box starts, on each side, for
+    /// its rendered legend: what's left of that past the border, at its block-start side.
+    RectEdges<LayoutUnit> LegendSpace;
+
+    /// @brief For a table or cell with collapsed borders, its halves of them, in place of its style's.
+    Maybe<RectEdges<LayoutUnit>> CollapsedBorder;
+
+    /// @brief For an absolutely positioned box, where it is in what it's positioned in.
+    Maybe<OutOfFlowPlacement> OutOfFlow;
+
+    /// @brief For a grid container, its tracks.
+    RefPtr<const GridFragment> Grid;
+
+    /// @brief What a MathML element's box draws besides its children, if anything.
+    RefPtr<const MathFragment> Math;
+
+    /// @brief For the initial containing block's, what the effects of boxes refer to in the document's SVG,
+    /// or null if that's nothing.
+    RefPtr<const SVGBoxEffects> BoxEffects;
+
+    /// @brief For a table, its columns and column groups, each group before its columns.
+    List<TableColumnFragment> TableColumns;
+
+    /// @brief For a table cell, the index of the column it starts in among its table's, if there's one.
+    Maybe<size_t> TableColumn;
+
+    /// @brief For a table's row group or row, whose background is painted in its cells, where that's images
+    /// are positioned, relative to its border box: less the border spacing at its ends.
+    Maybe<LayoutRect> CellsBackgroundRect;
+  };
+
   /// @brief A box fragment: what laying out a box produced, read-only once layout is done.
   /// @see https://drafts.csswg.org/css-break-4/#box-fragment
   struct BoxFragment
@@ -296,27 +376,6 @@ namespace krys::web::layout
 
     bool IsLastForBox {true};
 
-    /// @brief If its box has more than one fragment, that box as if it weren't broken, relative to this one's
-    /// border box: its borders and backgrounds are drawn there, and sliced.
-    Maybe<UnbrokenBox> Unbroken;
-
-    /// @brief For a multi-column container, its columns' width and the gap between them, and its column
-    /// sets. It holds the fragments that each of its columns has of the boxes in it, one column after
-    /// another, where they are in it.
-    LayoutUnit ColumnWidth;
-
-    LayoutUnit ColumnGap;
-
-    List<ColumnSetFragment> ColumnSets;
-
-    /// @brief In a multi-column container, where the row of columns this is in starts in it, or where it does
-    /// itself if it spans them: columns around the container have the whole row in one of them.
-    Maybe<LayoutUnit> ColumnRowTop {};
-
-    /// @brief Whether it's a spanner, which a multi-column container's fragment holds between its columns'
-    /// fragments, whatever block or inline box it's in.
-    bool IsColumnSpanner {false};
-
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;
 
@@ -329,19 +388,6 @@ namespace krys::web::layout
 
     /// @brief The lines of a block container with inline content.
     List<LineFragment> Lines;
-
-    /// @brief The text a list marker shows, with its suffix (a bullet is drawn in its place).
-    utf8_string MarkerText;
-
-    /// @brief What an image shows while it's missing, if it is.
-    Maybe<MissingImageContent> MissingImage;
-
-    /// @brief The image with no natural size, such as a gradient, a generated image or a list marker shows,
-    /// drawn as large as its content box; its box's style keeps it alive.
-    const StyleImage *GeneratedImage {nullptr};
-
-    /// @brief A table's collapsed borders, in the order they're painted, after its cells' backgrounds.
-    List<CollapsedBorderLine> CollapsedBorders;
 
     /// @brief For a block container, its scrollable overflow rectangle, relative to its border box: its
     /// padding box less its scrollbars, and as far past that as its content reaches (if it's a scroll
@@ -358,50 +404,11 @@ namespace krys::web::layout
 
     bool HasHorizontalScrollbar {false};
 
-    /// @brief Where its background and borders are painted, relative to its border box, if not there: a
-    /// table's leave out its captions, and a fieldset's start in the middle of a legend taller than its
-    /// border.
-    Maybe<LayoutRect> DecorationRect;
-
-    /// @brief For a fieldset with a rendered legend, the part of its border behind that, which isn't painted,
-    /// relative to its border box.
-    Maybe<LayoutRect> LegendGap;
-
-    /// @brief For a fieldset, how much further in than its border its padding box starts, on each side, for
-    /// its rendered legend: what's left of that past the border, at its block-start side.
-    RectEdges<LayoutUnit> LegendSpace;
-
-    /// @brief For a table or cell with collapsed borders, its halves of them, in place of its style's.
-    Maybe<RectEdges<LayoutUnit>> CollapsedBorder;
-
-    /// @brief For an absolutely positioned box, where it is in what it's positioned in.
-    Maybe<OutOfFlowPlacement> OutOfFlow;
-
     /// @brief Whether absolutely positioned boxes in it were placed in it, as their containing block.
     bool ContainsOutOfFlow {false};
 
-    /// @brief For a grid container, its tracks.
-    RefPtr<const GridFragment> Grid;
-
-    /// @brief What a MathML element's box draws besides its children, if anything.
-    RefPtr<const MathFragment> Math;
-
     /// @brief For an outermost `<svg>`, its content.
     RefPtr<const SVGRootFragment> SVG;
-
-    /// @brief For the initial containing block's, what the effects of boxes refer to in the document's SVG,
-    /// or null if that's nothing.
-    RefPtr<const SVGBoxEffects> BoxEffects;
-
-    /// @brief For a table, its columns and column groups, each group before its columns.
-    List<TableColumnFragment> TableColumns;
-
-    /// @brief For a table cell, the index of the column it starts in among its table's, if there's one.
-    Maybe<size_t> TableColumn;
-
-    /// @brief For a table's row group or row, whose background is painted in its cells, where that's images
-    /// are positioned, relative to its border box: less the border spacing at its ends.
-    Maybe<LayoutRect> CellsBackgroundRect;
 
     /// @brief Whether it paints its own background: not a table's row group or row, whose background is
     /// painted in its cells, nor an empty cell that `empty-cells` hides, which nothing's painted in.
@@ -433,6 +440,37 @@ namespace krys::web::layout
 
     /// @brief Whether those two have been found, for it and for everything in it.
     bool HasPaintedBounds {false};
+
+    /// @brief What only some kinds of boxes have, or what those that don't have it say.
+    KRYS_NODISCARD const RareBoxFragmentData &RareData() const noexcept KRYS_LIFETIME_BOUND
+    {
+      return _rareData ? _rareData->Value : NoRareData();
+    }
+
+    /// @brief The same, to change, apart from any copies of this.
+    KRYS_NODISCARD RareBoxFragmentData &EnsureRareData() noexcept KRYS_LIFETIME_BOUND;
+
+    KRYS_NODISCARD bool HasRareData() const noexcept
+    {
+      return _rareData != nullptr;
+    }
+
+  private:
+    struct SharedRareData final : RefCounted<SharedRareData>
+    {
+      RareBoxFragmentData Value;
+
+      SharedRareData() noexcept;
+
+      explicit SharedRareData(const RareBoxFragmentData &value) noexcept;
+
+      ~SharedRareData() noexcept;
+    };
+
+    KRYS_NODISCARD static const RareBoxFragmentData &NoRareData() noexcept;
+
+    /// @brief Copies share it until it's changed.
+    RefPtr<SharedRareData> _rareData;
   };
 
   /// @brief A text dump of @p fragment and its descendants, one line each: `div#id at (x,y) size wxh` for a

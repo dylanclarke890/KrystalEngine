@@ -24,9 +24,10 @@ namespace krys::web::painting
 
   RectEdges<LayoutUnit> UsedPaddingOf(const layout::BoxFragment &fragment) noexcept
   {
-    auto border = fragment.CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()));
+    auto border =
+      fragment.RareData().CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()));
     const auto &scrollbars = fragment.ScrollbarSpace;
-    const auto &legend = fragment.LegendSpace;
+    const auto &legend = fragment.RareData().LegendSpace;
     auto unbroken = UnbrokenBoxOf(fragment);
     auto size = unbroken.BorderBox.Size();
     auto content = unbroken.ContentBox;
@@ -60,7 +61,7 @@ namespace krys::web::painting
     }
     if (box.IsTableCell())
     {
-      auto border = fragment.CollapsedBorder.value_or(FragmentBorderWidths(box.Style()));
+      auto border = fragment.RareData().CollapsedBorder.value_or(FragmentBorderWidths(box.Style()));
       auto padding = UsedPaddingOf(fragment);
       size.Expand(-(border.Left() + border.Right() + padding.Left() + padding.Right()),
                   -(border.Top() + border.Bottom() + padding.Top() + padding.Bottom()));
@@ -126,12 +127,12 @@ namespace krys::web::painting
     };
     if (box.IsOutOfFlowPositioned())
     {
-      if (!fragment->OutOfFlow)
+      if (!fragment->RareData().OutOfFlow)
       {
         return null;
       }
-      return value.IsAuto() ? fragment->OutOfFlow->Distances[side] - fragment->Margin[side]
-                            : resolved(fragment->OutOfFlow->AreaSize);
+      return value.IsAuto() ? fragment->RareData().OutOfFlow->Distances[side] - fragment->Margin[side]
+                            : resolved(fragment->RareData().OutOfFlow->AreaSize);
     }
     if (box.IsStickyPositioned())
     {
@@ -192,7 +193,7 @@ namespace krys::web::painting
     }
     // Columns don't change what it's given relative to.
     auto box = TransformReferenceBoxOf(*first.Fragment, transformBox);
-    if (first.Fragment->Unbroken)
+    if (first.Fragment->RareData().Unbroken)
     {
       box.SetSize(UsedSizeOf(*first.Fragment, box.Size() == first.Fragment->ContentBoxRect.Size()));
     }

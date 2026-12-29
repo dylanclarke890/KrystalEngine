@@ -266,7 +266,7 @@ namespace krys::web
       const auto &fragmentBox = *fragment.GeneratingBox;
       // The canvas takes the root's background, and a table paints borders its cells share.
       if (placed.SVG || placed.Column || !fragment.PaintedBounds || fragment.HoldsLayers
-          || fragment.CollapsedBorder || fragmentBox.IsDocumentBox() || fragmentBox.IsBodyBox())
+          || fragment.RareData().CollapsedBorder || fragmentBox.IsDocumentBox() || fragmentBox.IsBodyBox())
       {
         changedArea.AddAll();
         return;

@@ -90,10 +90,12 @@ namespace krys::web::layout
     if (borderTop > 0)
     {
       const auto &fieldset = fragment.BorderBoxRect;
-      fragment.DecorationRect = LayoutRect(0_lu, borderTop, fieldset.Width(), fieldset.Height() - borderTop);
+      fragment.EnsureRareData().DecorationRect =
+        LayoutRect(0_lu, borderTop, fieldset.Width(), fieldset.Height() - borderTop);
     }
-    fragment.LegendGap = LayoutRect(legend.Position.X(), borderTop, size.Width(), legend.Border);
-    fragment.LegendSpace.SetTop(legend.Space);
+    fragment.EnsureRareData().LegendGap =
+      LayoutRect(legend.Position.X(), borderTop, size.Width(), legend.Border);
+    fragment.EnsureRareData().LegendSpace.SetTop(legend.Space);
 
     auto position = legend.Position;
     position.Move(RelativePositionOffset(legendBox, legend.ContainingBlockWidth, contentHeight));

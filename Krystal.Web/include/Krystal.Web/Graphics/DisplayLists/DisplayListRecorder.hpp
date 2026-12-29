@@ -53,6 +53,10 @@ namespace krys::web
 
   private:
     List<display_list::Item> _items;
+
+    /// @brief What SplitDisplayList gathers what goes on after it in, kept as it's done over and over.
+    List<display_list::Item> _openItems;
+
     SmallList<ContextState, 4> _stateStack;
     const RectF _initialClip;
 

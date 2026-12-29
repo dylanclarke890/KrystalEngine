@@ -651,7 +651,8 @@ namespace krys::web::painting
         // Nor in transformed boxes, spanners or multi-column containers, which the render tree leaves
         // whole (its flow threads are selection roots that fill none).
         if (css::computed::AffectsTransform(box.Style())
-            || box.Style().ColumnSpan() == css::computed::ColumnSpan::All || !fragment.ColumnSets.empty())
+            || box.Style().ColumnSpan() == css::computed::ColumnSpan::All
+            || !fragment.RareData().ColumnSets.empty())
         {
           _lastTop = block.OffsetFromRoot.Height() + height;
           _lastLeft = LeftOffset(block, height);

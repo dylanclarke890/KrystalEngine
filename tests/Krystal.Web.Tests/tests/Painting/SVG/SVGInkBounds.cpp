@@ -17,8 +17,9 @@ namespace krys::web::painting::tests
                                      SVGInnerOutlines outlines = SVGInnerOutlines::Include) noexcept
     {
       auto scrollStates = FragmentScrollStates {};
-      auto scope = FragmentPaintScope {
-        .Tree = &svg.Tree(), .ScrollStates = &scrollStates, .Effects = svg.Root().BoxEffects.get()};
+      auto scope = FragmentPaintScope {.Tree = &svg.Tree(),
+                                       .ScrollStates = &scrollStates,
+                                       .Effects = svg.Root().RareData().BoxEffects.get()};
       return SVGInkBounds(svg[id], scope, 1, outlines);
     }
 

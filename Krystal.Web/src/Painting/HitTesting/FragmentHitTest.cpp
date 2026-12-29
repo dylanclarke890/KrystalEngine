@@ -769,7 +769,7 @@ namespace krys::web::painting
       bool HitBox(const layout::BoxFragment &fragment, const LayoutRect &borderBox) noexcept
       {
         const auto &box = *fragment.GeneratingBox;
-        if (fragment.LegendGap)
+        if (fragment.RareData().LegendGap)
         {
           for (const auto &child : fragment.Children)
           {
@@ -1105,7 +1105,7 @@ namespace krys::web::painting
     auto scope = FragmentPaintScope {.Viewport = root.BorderBoxRect,
                                      .Tree = &tree,
                                      .ScrollStates = &scrollStates,
-                                     .Effects = root.BoxEffects.get(),
+                                     .Effects = root.RareData().BoxEffects.get(),
                                      .View = ViewRect(root),
                                      .MotionPaths = &motionPaths};
     // Where it's painted: in the view, which is scrolled.

@@ -125,42 +125,46 @@ namespace krys::web::layout
       return BlockLayoutPhysicalRect(rect, writingMode, size);
     };
     fragment.ContentBoxRect = physical(fragment.ContentBoxRect);
-    if (fragment.Unbroken)
-    {
-      fragment.Unbroken->BorderBox = physical(fragment.Unbroken->BorderBox);
-      fragment.Unbroken->ContentBox = physical(fragment.Unbroken->ContentBox);
-    }
     fragment.ScrollableOverflow = physical(fragment.ScrollableOverflow);
-    if (fragment.DecorationRect)
-    {
-      fragment.DecorationRect = physical(*fragment.DecorationRect);
-    }
-    if (fragment.LegendGap)
-    {
-      fragment.LegendGap = physical(*fragment.LegendGap);
-    }
-    fragment.LegendSpace = BlockLayoutPhysicalEdges(fragment.LegendSpace, writingMode);
-    if (fragment.CollapsedBorder)
-    {
-      fragment.CollapsedBorder = BlockLayoutPhysicalEdges(*fragment.CollapsedBorder, writingMode);
-    }
     fragment.ScrollbarSpace = BlockLayoutPhysicalEdges(fragment.ScrollbarSpace, writingMode);
-    if (fragment.CellsBackgroundRect)
+    if (fragment.HasRareData())
     {
-      fragment.CellsBackgroundRect = physical(*fragment.CellsBackgroundRect);
-    }
-    for (auto &column : fragment.TableColumns)
-    {
-      column.Rect = physical(column.Rect);
-    }
-    for (auto &line : fragment.CollapsedBorders)
-    {
-      line.Rect = physical(line.Rect);
-      auto logicalSide = line.Side == BoxSide::Top      ? LogicalBoxSide::BlockStart
-                         : line.Side == BoxSide::Right  ? LogicalBoxSide::LogicalRight
-                         : line.Side == BoxSide::Bottom ? LogicalBoxSide::BlockEnd
-                                                        : LogicalBoxSide::LogicalLeft;
-      line.Side = BlockLayoutPhysicalSide(writingMode, logicalSide);
+      auto &rare = fragment.EnsureRareData();
+      if (rare.Unbroken)
+      {
+        rare.Unbroken->BorderBox = physical(rare.Unbroken->BorderBox);
+        rare.Unbroken->ContentBox = physical(rare.Unbroken->ContentBox);
+      }
+      if (rare.DecorationRect)
+      {
+        rare.DecorationRect = physical(*rare.DecorationRect);
+      }
+      if (rare.LegendGap)
+      {
+        rare.LegendGap = physical(*rare.LegendGap);
+      }
+      rare.LegendSpace = BlockLayoutPhysicalEdges(rare.LegendSpace, writingMode);
+      if (rare.CollapsedBorder)
+      {
+        rare.CollapsedBorder = BlockLayoutPhysicalEdges(*rare.CollapsedBorder, writingMode);
+      }
+      if (rare.CellsBackgroundRect)
+      {
+        rare.CellsBackgroundRect = physical(*rare.CellsBackgroundRect);
+      }
+      for (auto &column : rare.TableColumns)
+      {
+        column.Rect = physical(column.Rect);
+      }
+      for (auto &line : rare.CollapsedBorders)
+      {
+        line.Rect = physical(line.Rect);
+        auto logicalSide = line.Side == BoxSide::Top      ? LogicalBoxSide::BlockStart
+                           : line.Side == BoxSide::Right  ? LogicalBoxSide::LogicalRight
+                           : line.Side == BoxSide::Bottom ? LogicalBoxSide::BlockEnd
+                                                          : LogicalBoxSide::LogicalLeft;
+        line.Side = BlockLayoutPhysicalSide(writingMode, logicalSide);
+      }
     }
     for (auto &line : fragment.Lines)
     {
@@ -205,9 +209,9 @@ namespace krys::web::layout
       child.BorderBoxRect = physical(child.BorderBoxRect);
       // Its margins are on the sides of the flow it's in.
       child.Margin = BlockLayoutPhysicalEdges(child.Margin, BlockLayoutFlowWritingMode(*child.GeneratingBox));
-      if (child.OutOfFlow)
+      if (child.RareData().OutOfFlow)
       {
-        auto &placement = *child.OutOfFlow;
+        auto &placement = *child.EnsureRareData().OutOfFlow;
         placement.Distances = BlockLayoutPhysicalEdges(placement.Distances, writingMode);
         if (writingMode.IsVertical())
         {

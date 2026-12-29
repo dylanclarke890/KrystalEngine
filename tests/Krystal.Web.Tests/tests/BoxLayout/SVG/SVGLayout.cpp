@@ -2122,9 +2122,9 @@ c [1.00 0.00 0.00 1.00 30.00 50.00]
                                   u8"<div style='clip-path:url(#c)'></div>")
                       .HasException());
       auto svg = SVGFixture(*fixture.Document);
-      REQUIRE(svg.Root().BoxEffects);
-      REQUIRE(svg.Root().BoxEffects->ByBox.size() == 1);
-      CHECK(svg.Root().BoxEffects->ByBox.begin()->second.ClipPath->Children.size() == 1);
+      REQUIRE(svg.Root().RareData().BoxEffects);
+      REQUIRE(svg.Root().RareData().BoxEffects->ByBox.size() == 1);
+      CHECK(svg.Root().RareData().BoxEffects->ByBox.begin()->second.ClipPath->Children.size() == 1);
     }
 
     SECTION("a pattern isn't in the text that it paints")

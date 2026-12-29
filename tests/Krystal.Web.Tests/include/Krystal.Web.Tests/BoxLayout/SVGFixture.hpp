@@ -92,7 +92,7 @@ namespace krys::web::layout::tests
     {
       auto element = _document->GetElementById(id);
       REQUIRE(element);
-      for (const auto &[box, effects] : _root.BoxEffects->ByBox)
+      for (const auto &[box, effects] : _root.RareData().BoxEffects->ByBox)
       {
         if (_tree.GeneratingElement(*box) == element.get())
         {

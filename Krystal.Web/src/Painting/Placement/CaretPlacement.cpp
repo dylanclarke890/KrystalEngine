@@ -103,7 +103,7 @@ namespace krys::web::painting
       }
       auto containerLeft = 0.f;
       auto containerRight = (isHorizontal ? size.Width() : size.Height()).ToFloat();
-      if (container.ColumnWidth > 0_lu)
+      if (container.RareData().ColumnWidth > 0_lu)
       {
         // It keeps to its column.
         const auto &column = line.LineBoxRect;

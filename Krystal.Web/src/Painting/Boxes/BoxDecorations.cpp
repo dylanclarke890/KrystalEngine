@@ -66,7 +66,7 @@ namespace krys::web::painting
       {
         auto borderBox = child.BorderBoxRect;
         borderBox.MoveBy(offset);
-        if (child.CellsBackgroundRect)
+        if (child.RareData().CellsBackgroundRect)
         {
           ForEachTableCell(child, borderBox.Location(), paint);
         }
@@ -85,9 +85,9 @@ namespace krys::web::painting
                                  float deviceScaleFactor) noexcept
     {
       const auto hasOwn =
-        fragment.CellsBackgroundRect && HasFragmentBackground(fragment.GeneratingBox->Style());
+        fragment.RareData().CellsBackgroundRect && HasFragmentBackground(fragment.GeneratingBox->Style());
       const auto hasColumns =
-        std::ranges::any_of(fragment.TableColumns, [](const layout::TableColumnFragment &column)
+        std::ranges::any_of(fragment.RareData().TableColumns, [](const layout::TableColumnFragment &column)
                             { return HasFragmentBackground(column.GeneratingBox->Style()); });
       if (!hasOwn && !hasColumns)
       {
@@ -117,9 +117,9 @@ namespace krys::web::painting
       };
       if (hasOwn)
       {
-        ForEachTableCell(fragment, borderBox.Location(),
-                         [&](const layout::BoxFragment &cell, const LayoutRect &cellRect)
-                         { paint(*fragment.GeneratingBox, *fragment.CellsBackgroundRect, cell, cellRect); });
+        ForEachTableCell(
+          fragment, borderBox.Location(), [&](const layout::BoxFragment &cell, const LayoutRect &cellRect)
+          { paint(*fragment.GeneratingBox, *fragment.RareData().CellsBackgroundRect, cell, cellRect); });
       }
       if (!hasColumns)
       {
@@ -127,21 +127,22 @@ namespace krys::web::painting
       }
       for (const auto &rowGroup : fragment.Children)
       {
-        if (!rowGroup.CellsBackgroundRect)
+        if (!rowGroup.RareData().CellsBackgroundRect)
         {
           continue;
         }
         ForEachTableCell(rowGroup, borderBox.Location() + ToLayoutSize(rowGroup.BorderBoxRect.Location()),
                          [&](const layout::BoxFragment &cell, const LayoutRect &cellRect)
                          {
-                           if (!cell.TableColumn)
+                           if (!cell.RareData().TableColumn)
                            {
                              return;
                            }
-                           const auto &column = fragment.TableColumns[*cell.TableColumn];
+                           const auto &column =
+                             fragment.RareData().TableColumns[*cell.RareData().TableColumn];
                            if (column.Group)
                            {
-                             const auto &group = fragment.TableColumns[*column.Group];
+                             const auto &group = fragment.RareData().TableColumns[*column.Group];
                              paint(*group.GeneratingBox, group.Rect, cell, cellRect);
                            }
                            paint(*column.GeneratingBox, column.Rect, cell, cellRect);
@@ -156,9 +157,9 @@ namespace krys::web::painting
   {
     // Those of a box that columns break are drawn as if they didn't, and cut there.
     auto decorationRect = UnbrokenBorderBox(fragment, borderBox.Location());
-    if (fragment.DecorationRect)
+    if (fragment.RareData().DecorationRect)
     {
-      decorationRect = *fragment.DecorationRect;
+      decorationRect = *fragment.RareData().DecorationRect;
       decorationRect.MoveBy(borderBox.Location());
     }
     const auto &style = fragment.GeneratingBox->Style();
@@ -169,10 +170,10 @@ namespace krys::web::painting
     }
     auto paintBorders = [&](BleedAvoidance bleed)
     {
-      GraphicsContextStateSaver stateSaver(context, fragment.LegendGap.has_value());
-      if (fragment.LegendGap)
+      GraphicsContextStateSaver stateSaver(context, fragment.RareData().LegendGap.has_value());
+      if (fragment.RareData().LegendGap)
       {
-        auto gap = *fragment.LegendGap;
+        auto gap = *fragment.RareData().LegendGap;
         gap.MoveBy(borderBox.Location());
         context.ClipOut(SnapRectToDevicePixels(gap, deviceScaleFactor));
       }
@@ -212,7 +213,7 @@ namespace krys::web::painting
     using ControlPaintPhase = RenderTheme::ControlPaintPhase;
     area.CarriesShadow = fragment.PaintsOwnBackground && !control
                          && FragmentShadowGoesWithBackground(style, bleed, box.IsTableCell(), false);
-    GraphicsContextStateSaver partStateSaver(context, fragment.Unbroken.has_value());
+    GraphicsContextStateSaver partStateSaver(context, fragment.RareData().Unbroken.has_value());
     ClipToFragmentPart(context, fragment, borderBox, deviceScaleFactor);
     if (!area.CarriesShadow)
     {
@@ -258,7 +259,7 @@ namespace krys::web::painting
       context.EndTransparencyLayer();
       bleedStateSaver.Restore();
     }
-    if (fragment.Unbroken)
+    if (fragment.RareData().Unbroken)
     {
       partStateSaver.Restore();
     }
@@ -285,7 +286,7 @@ namespace krys::web::painting
                                    LayoutPoint offset, float deviceScaleFactor) noexcept
     {
       auto antialias = BorderPainter::ShouldAntialiasLines(context);
-      for (const auto &line : fragment.CollapsedBorders)
+      for (const auto &line : fragment.RareData().CollapsedBorders)
       {
         if (!line.Colour.IsVisible())
         {
@@ -352,7 +353,7 @@ namespace krys::web::painting
                              LayoutPoint offset, const FragmentPaintScope &scope,
                              float deviceScaleFactor) noexcept
     {
-      if (!fragment.LegendGap)
+      if (!fragment.RareData().LegendGap)
       {
         return;
       }
@@ -372,7 +373,7 @@ namespace krys::web::painting
   {
     List<LayoutRect> rules;
     const auto &style = fragment.GeneratingBox->Style();
-    if (fragment.ColumnSets.empty()
+    if (fragment.RareData().ColumnSets.empty()
         || CollapsedBorderStyle(style.ColumnRuleStyle()) <= css::computed::BorderStyle::Hidden
         || css::computed::ColumnRuleIsTransparent(style))
     {
@@ -383,7 +384,7 @@ namespace krys::web::painting
     auto ltr = writingMode.IsLogicalLeftInlineStart();
     auto vertical = writingMode.IsVertical();
     auto contentWidth = vertical ? fragment.ContentBoxRect.Height() : fragment.ContentBoxRect.Width();
-    for (const auto &set : fragment.ColumnSets)
+    for (const auto &set : fragment.RareData().ColumnSets)
     {
       auto ruleLogicalLeft = ltr ? 0_lu : contentWidth;
       auto columnLogicalLeft = ruleLogicalLeft;
@@ -400,13 +401,13 @@ namespace krys::web::painting
       {
         if (ltr)
         {
-          ruleLogicalLeft += fragment.ColumnWidth + fragment.ColumnGap / 2;
-          columnLogicalLeft += fragment.ColumnWidth + fragment.ColumnGap;
+          ruleLogicalLeft += fragment.RareData().ColumnWidth + fragment.RareData().ColumnGap / 2;
+          columnLogicalLeft += fragment.RareData().ColumnWidth + fragment.RareData().ColumnGap;
         }
         else
         {
-          ruleLogicalLeft -= fragment.ColumnWidth + fragment.ColumnGap / 2;
-          columnLogicalLeft -= fragment.ColumnWidth + fragment.ColumnGap;
+          ruleLogicalLeft -= fragment.RareData().ColumnWidth + fragment.RareData().ColumnGap / 2;
+          columnLogicalLeft -= fragment.RareData().ColumnWidth + fragment.RareData().ColumnGap;
         }
         // Across the set's block extent, which starts at its block-start edge.
         if (!vertical)
@@ -437,7 +438,7 @@ namespace krys::web::painting
                           const LayoutRect &borderBox, const FragmentPaintScope &scope,
                           float deviceScaleFactor) noexcept
     {
-      if (fragment.ColumnSets.empty())
+      if (fragment.RareData().ColumnSets.empty())
       {
         return;
       }

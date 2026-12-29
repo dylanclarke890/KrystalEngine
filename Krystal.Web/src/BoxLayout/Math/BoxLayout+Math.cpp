@@ -310,9 +310,9 @@ namespace krys::web::layout
       {
         drawing.EnclosedRect->MoveBy(origin);
       }
-      fragment.Math = CreateRefPtr<const MathFragment>(krys::move(drawing));
+      fragment.EnsureRareData().Math = CreateRefPtr<const MathFragment>(krys::move(drawing));
     }
-    if (isKept && !fragment.Math && !content.IsCentred)
+    if (isKept && !fragment.RareData().Math && !content.IsCentred)
     {
       // What's in it has no geometry to record them from in the next layout.
       for (auto &child : fragment.Children)

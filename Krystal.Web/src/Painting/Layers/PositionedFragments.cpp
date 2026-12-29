@@ -76,6 +76,17 @@ namespace krys::web::painting
                                     const List<Pair<const layout::Box *, size_t>> &groups,
                                     List<PositionedFragment> &positioned) noexcept
     {
+      // Those of one box are in order already.
+      auto filledCount = size_t {0};
+      for (size_t index = 0; index < groups.size() && filledCount < 2; ++index)
+      {
+        const auto end = index + 1 < groups.size() ? groups[index + 1].second : positioned.size();
+        filledCount += end > groups[index].second ? 1 : 0;
+      }
+      if (filledCount < 2)
+      {
+        return;
+      }
       auto groupsOf = HashMap<const layout::Box *, List<size_t>> {};
       for (size_t index = 0; index < groups.size(); ++index)
       {
@@ -221,7 +232,7 @@ namespace krys::web::painting
       // One may have nothing on the lines but a float, say.
       for (const auto &child : fragment.Children)
       {
-        if (!child.IsColumnSpanner)
+        if (!child.RareData().IsColumnSpanner)
         {
           addInlineBoxesOf(*child.GeneratingBox);
         }
@@ -230,7 +241,7 @@ namespace krys::web::painting
       {
         const auto &box = *child.GeneratingBox;
         if ((within && !IsInInlineBox(box, *within))
-            || (!child.IsColumnSpanner
+            || (!child.RareData().IsColumnSpanner
                 && std::ranges::any_of(stackingInlineBoxes, [&](const layout::Box *inlineBox)
                                        { return IsInInlineBox(box, *inlineBox); })))
         {
@@ -302,6 +313,13 @@ namespace krys::web::painting
       {
         return layer.InlineBox ? layer.InlineBox : layer.Fragment->GeneratingBox.get();
       };
+      HashSet<const layout::Box *> boxes;
+      boxes.reserve(positioned.size());
+      if (std::ranges::all_of(positioned, [&](const PositionedFragment &layer)
+                              { return boxes.insert(boxOf(layer)).second; }))
+      {
+        return;
+      }
       HashMap<const layout::Box *, size_t> indexInParent;
       auto placeOf = [&](const layout::Box &box) -> Pair<int32, size_t>
       {
@@ -332,12 +350,9 @@ namespace krys::web::painting
         }
         std::ranges::reverse(place->second);
       }
-      if (places.size() < positioned.size())
-      {
-        std::ranges::stable_sort(
-          positioned, [&](const PositionedFragment &a, const PositionedFragment &b)
-          { return std::ranges::lexicographical_compare(places.at(boxOf(a)), places.at(boxOf(b))); });
-      }
+      std::ranges::stable_sort(
+        positioned, [&](const PositionedFragment &a, const PositionedFragment &b)
+        { return std::ranges::lexicographical_compare(places.at(boxOf(a)), places.at(boxOf(b))); });
     }
   }
 

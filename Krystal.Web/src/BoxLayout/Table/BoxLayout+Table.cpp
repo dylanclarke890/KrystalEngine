@@ -167,7 +167,8 @@ namespace krys::web::layout
     fragment.PaintsOwnBorders = !collapsed && !collapsesInQuirksMode;
     if (collapsed)
     {
-      fragment.CollapsedBorder = RectEdges<LayoutUnit> {border.Top, border.Right, border.Bottom, border.Left};
+      fragment.EnsureRareData().CollapsedBorder =
+        RectEdges<LayoutUnit> {border.Top, border.Right, border.Bottom, border.Left};
     }
     // The column flow it's in, if it's in one.
     auto *columns = PaginatingColumns(table);
@@ -656,8 +657,8 @@ namespace krys::web::layout
       // render tree has them.
       auto ends = spacing.Width();
       auto groupTop = group ? 0_lu : spacing.Height();
-      rowGroupFragment.CellsBackgroundRect = LayoutRect(ends, groupTop, contentWidth - ends - ends,
-                                                        rowPositions.back() - groupTop - spacing.Height());
+      rowGroupFragment.EnsureRareData().CellsBackgroundRect = LayoutRect(
+        ends, groupTop, contentWidth - ends - ends, rowPositions.back() - groupTop - spacing.Height());
       const auto rowStarts = TableRowStarts(rowGroup);
       List<bool> isSpanned(rowCount);
       for (const auto &cell : rowGroup.Cells)
@@ -802,7 +803,7 @@ namespace krys::web::layout
                          offsetsBasis, collapsed.has_value(), columns);
           if (auto column = TableColumnAt(grid, cell.RealColumn))
           {
-            laidOut.Fragment.TableColumn = column->Index;
+            laidOut.Fragment.EnsureRareData().TableColumn = column->Index;
           }
           if (auto contentHeight = laidOut.Fragment.ContentBoxRect.Height())
           {
@@ -883,11 +884,11 @@ namespace krys::web::layout
     auto columnGroup = Maybe<size_t> {};
     for (const auto &entry : grid.Columns)
     {
-      auto &column = fragment.TableColumns.emplace_back();
+      auto &column = fragment.EnsureRareData().TableColumns.emplace_back();
       column.GeneratingBox = ShareCheckedPtr<const Box>(entry.Box);
       if (entry.IsGroupWithColumns)
       {
-        columnGroup = fragment.TableColumns.size() - 1;
+        columnGroup = fragment.RareData().TableColumns.size() - 1;
         continue;
       }
       auto first = std::min(TableEffectiveColumnOf(grid, nextColumn), grid.ColumnCount);
@@ -905,7 +906,7 @@ namespace krys::web::layout
       if (entry.Group)
       {
         column.Group = columnGroup;
-        fragment.TableColumns[*columnGroup].Rect.Unite(column.Rect);
+        fragment.EnsureRareData().TableColumns[*columnGroup].Rect.Unite(column.Rect);
       }
     }
 
@@ -949,9 +950,9 @@ namespace krys::web::layout
               {
                 continue;
               }
-              AddCollapsedBorderLines(fragment.CollapsedBorders, collapsed->Cells[group][*index],
-                                      cellRects[group][*index], distinctBorder, style.GetWritingMode(),
-                                      style.DeviceScaleFactor());
+              AddCollapsedBorderLines(fragment.EnsureRareData().CollapsedBorders,
+                                      collapsed->Cells[group][*index], cellRects[group][*index],
+                                      distinctBorder, style.GetWritingMode(), style.DeviceScaleFactor());
             }
           }
         }
@@ -984,7 +985,7 @@ namespace krys::web::layout
     fragment.BorderBoxRect = LayoutRect(contentLeft + margin.Left, top, width, tableHeight);
     if (!grid.Captions.empty())
     {
-      fragment.DecorationRect = LayoutRect(0_lu, tableBoxTop, width, tableBoxHeight);
+      fragment.EnsureRareData().DecorationRect = LayoutRect(0_lu, tableBoxTop, width, tableBoxHeight);
       if (table.IsInlineTableBox())
       {
         // They take room on its line too.
@@ -1069,7 +1070,8 @@ namespace krys::web::layout
     fragment.PaintsOwnBorders = false;
     fragment.PaintsOwnBackground = false;
     fragment.BorderBoxRect = rect;
-    fragment.CellsBackgroundRect = LayoutRect(spacing, 0_lu, rect.Width() - spacing - spacing, rect.Height());
+    fragment.EnsureRareData().CellsBackgroundRect =
+      LayoutRect(spacing, 0_lu, rect.Width() - spacing - spacing, rect.Height());
     SetTablePartGeometry(row, rect);
     return fragment;
   }
@@ -1084,7 +1086,7 @@ namespace krys::web::layout
     MoveTableCellContent(fragment, contentOffset);
     if (collapsed && !isOrthogonal)
     {
-      fragment.CollapsedBorder =
+      fragment.EnsureRareData().CollapsedBorder =
         RectEdges<LayoutUnit> {edges.Border.Top, edges.Border.Right, edges.Border.Bottom, edges.Border.Left};
     }
     fragment.BorderBoxRect = rect;

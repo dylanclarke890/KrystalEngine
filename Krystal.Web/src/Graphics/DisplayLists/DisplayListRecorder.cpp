@@ -28,7 +28,9 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <numbers>
 
 namespace krys::web
@@ -78,14 +80,14 @@ namespace krys::web
       return (std::holds_alternative<TItems>(item) || ...);
     }
 
-    /// @brief The items of @p items that what's drawn after them is still drawn under: the saves that aren't
-    /// undone, and what changes the state in or outside those. @p openSaves is given how many there are, and
-    /// @p draws whether any draw anything.
-    KRYS_NODISCARD List<display_list::Item> OpenStateItems(Span<const display_list::Item> items,
-                                                           size_t &openSaves, bool &draws) noexcept
+    /// @brief Gives @p open the items of @p items that what's drawn after them is still drawn under: the
+    /// saves that aren't undone, and what changes the state in or outside those. @p openSaves is given how
+    /// many there are, and @p draws whether any draw anything.
+    void FindOpenStateItems(Span<const display_list::Item> items, List<display_list::Item> &open,
+                            size_t &openSaves, bool &draws) noexcept
     {
-      List<display_list::Item> open;
-      List<size_t> saves;
+      open.clear();
+      SmallList<size_t, 16> saves;
       size_t transparencyLayers = 0;
       for (const auto &item : items)
       {
@@ -134,7 +136,6 @@ namespace krys::web
       }
       krys_debug_assert(!transparencyLayers);
       openSaves = saves.size();
-      return open;
     }
   }
 
@@ -143,17 +144,21 @@ namespace krys::web
     AppendStateChangeItemIfNecessary();
     size_t openSaves = 0;
     auto draws = false;
-    auto open = OpenStateItems(_items, openSaves, draws);
+    FindOpenStateItems(_items, _openItems, openSaves, draws);
     if (!draws)
     {
-      _items = krys::move(open);
+      _items.swap(_openItems);
       return nullptr;
     }
+    List<display_list::Item> drawn;
+    drawn.reserve(_items.size() + openSaves);
+    std::ranges::move(_items, std::back_inserter(drawn));
     for (size_t index = 0; index < openSaves; ++index)
     {
-      _items.emplace_back(dl::Restore());
+      drawn.emplace_back(dl::Restore());
     }
-    return DisplayList::Create(std::exchange(_items, krys::move(open)));
+    _items.swap(_openItems);
+    return DisplayList::Create(krys::move(drawn));
   }
 
   List<display_list::Item> DisplayListRecorder::TakeItems() noexcept

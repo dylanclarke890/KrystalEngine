@@ -55,22 +55,22 @@ namespace krys::web::layout::tests
         CHECK(fragment.BorderBoxRect == fresh.BorderBoxRect);
         CHECK(fragment.ContentBoxRect == fresh.ContentBoxRect);
         CHECK(fragment.Margin == fresh.Margin);
-        CHECK(fragment.MissingImage == fresh.MissingImage);
-        REQUIRE(!fragment.Grid == !fresh.Grid);
-        if (fragment.Grid)
+        CHECK(fragment.RareData().MissingImage == fresh.RareData().MissingImage);
+        REQUIRE(!fragment.RareData().Grid == !fresh.RareData().Grid);
+        if (fragment.RareData().Grid)
         {
-          CHECK(fragment.Grid->Rows.TrackSizes == fresh.Grid->Rows.TrackSizes);
-          CHECK(fragment.Grid->Columns.TrackSizes == fresh.Grid->Columns.TrackSizes);
+          CHECK(fragment.RareData().Grid->Rows.TrackSizes == fresh.RareData().Grid->Rows.TrackSizes);
+          CHECK(fragment.RareData().Grid->Columns.TrackSizes == fresh.RareData().Grid->Columns.TrackSizes);
         }
         CHECK(fragment.ScrollableOverflow == fresh.ScrollableOverflow);
         CHECK(fragment.PaintedBounds == fresh.PaintedBounds);
         CHECK(fragment.HoldsOnlyFlow == fresh.HoldsOnlyFlow);
         CHECK(fragment.HoldsLayers == fresh.HoldsLayers);
-        REQUIRE(fragment.OutOfFlow.has_value() == fresh.OutOfFlow.has_value());
-        if (fragment.OutOfFlow)
+        REQUIRE(fragment.RareData().OutOfFlow.has_value() == fresh.RareData().OutOfFlow.has_value());
+        if (fragment.RareData().OutOfFlow)
         {
-          CHECK(fragment.OutOfFlow->AreaSize == fresh.OutOfFlow->AreaSize);
-          CHECK(fragment.OutOfFlow->Distances == fresh.OutOfFlow->Distances);
+          CHECK(fragment.RareData().OutOfFlow->AreaSize == fresh.RareData().OutOfFlow->AreaSize);
+          CHECK(fragment.RareData().OutOfFlow->Distances == fresh.RareData().OutOfFlow->Distances);
         }
         CHECK(fragment.HasVerticalScrollbar == fresh.HasVerticalScrollbar);
         CHECK(fragment.Lines.size() == fresh.Lines.size());

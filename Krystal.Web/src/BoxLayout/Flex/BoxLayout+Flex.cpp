@@ -441,6 +441,7 @@ namespace krys::web::layout
     // @see https://drafts.csswg.org/css-flexbox-1/#algo-main-item
     // @see https://drafts.csswg.org/css-flexbox-1/#min-size-auto
     List<FlexItemLayout> items;
+    items.reserve(children.size());
     for (const auto *child : children)
     {
       const auto &itemStyle = child->Style();
@@ -500,11 +501,12 @@ namespace krys::web::layout
             laidOut.Fragment.BorderBoxRect.Height() - laidOut.Fragment.ContentBoxRect.Height();
         }
         // A table's, or an orthogonal item's, is its height.
-        contentSize = isTable && BlockLayoutIsOrthogonal(*child)
-                        ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Maximum
-                      : isTable || BlockLayoutIsOrthogonal(*child)
-                        ? laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding
-                        : laidOut.ContentHeight + laidOut.Fragment.LegendSpace.Top() + verticalScrollbars;
+        contentSize =
+          isTable && BlockLayoutIsOrthogonal(*child)
+            ? InOwnAxes(*child, [&] { return ContentIntrinsicWidths(*child); }).Maximum
+          : isTable || BlockLayoutIsOrthogonal(*child)
+            ? laidOut.Fragment.BorderBoxRect.Height() - item.MainBorderAndPadding
+            : laidOut.ContentHeight + laidOut.Fragment.RareData().LegendSpace.Top() + verticalScrollbars;
       }
 
       // An orthogonal item's content is measured along its own blocks, whatever its size there says.
@@ -783,6 +785,10 @@ namespace krys::web::layout
       {
         endLine();
         lines.emplace_back();
+        if (!wraps)
+        {
+          lines.back().Items.reserve(items.size());
+        }
         if (trimsMainStart)
         {
           mainStartMarginOf(item) = 0_lu;

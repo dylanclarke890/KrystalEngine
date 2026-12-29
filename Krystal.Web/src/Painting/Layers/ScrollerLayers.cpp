@@ -64,8 +64,9 @@ namespace krys::web::painting
       };
       if (!box.ClipsOverflow() || !(scrolls(style.OverflowX()) || scrolls(style.OverflowY()))
           || !IsFragmentVisible(style) || box.IsReplacedBox() || !fragment.IsFirstForBox
-          || !fragment.IsLastForBox || !fragment.PaintedBounds || fragment.SVG || fragment.Math
-          || !FragmentColumnRules(fragment, {}).empty() || fragment.LegendGap || fragment.CollapsedBorder
+          || !fragment.IsLastForBox || !fragment.PaintedBounds || fragment.SVG || fragment.RareData().Math
+          || !FragmentColumnRules(fragment, {}).empty() || fragment.RareData().LegendGap
+          || fragment.RareData().CollapsedBorder
           || css::HasImageWithAttachment(style.BackgroundLayers(),
                                          css::computed::FillAttachment::LocalBackground)
           || (css::computed::HasOutline(style)
@@ -136,12 +137,11 @@ namespace krys::web::painting
             continue;
           }
           // Layers know what clips them.
-          auto lastClips = IsLayerFragment(child) ? std::exchange(_clips, {}) : _clips;
-          auto steps = IsLayerFragment(child) ? std::exchange(_steps, {}) : _steps;
-          const auto lastSteps = std::exchange(_steps, {});
-          if (!IsLayerFragment(child))
+          const auto isLayer = IsLayerFragment(child);
+          auto lastClips = isLayer ? std::exchange(_clips, {}) : decltype(_clips) {};
+          auto lastSteps = isLayer ? std::exchange(_steps, {}) : List<Step> {};
+          if (!isLayer)
           {
-            _steps = lastSteps;
             _steps.push_back({&fragment, offset, &child});
           }
           auto borderBox = child.BorderBoxRect;
@@ -157,10 +157,11 @@ namespace krys::web::painting
             _found.Fragments.insert(&child);
             AddAround(child, borderBox.Location());
             // What's in it is in a flow of its own.
-            _steps.clear();
-            const auto clips = std::exchange(_clips, {});
+            auto steps = std::exchange(_steps, {});
+            auto clips = std::exchange(_clips, {});
             Visit(child, borderBox.Location());
-            _clips = clips;
+            _steps = krys::move(steps);
+            _clips = krys::move(clips);
           }
           else if (!box.ClipsOverflow())
           {
@@ -172,8 +173,15 @@ namespace krys::web::painting
             Visit(child, borderBox.Location());
             _clips.pop_back();
           }
-          _steps = IsLayerFragment(child) ? krys::move(steps) : lastSteps;
-          _clips = krys::move(lastClips);
+          if (isLayer)
+          {
+            _steps = krys::move(lastSteps);
+            _clips = krys::move(lastClips);
+          }
+          else
+          {
+            _steps.pop_back();
+          }
         }
       }
 
@@ -209,8 +217,8 @@ namespace krys::web::painting
         const auto &box = *fragment.GeneratingBox;
         const auto *element = _tree.GeneratingElement(box);
         return element && !Is<HTMLFormControlElement>(*element) && fragment.IsFirstForBox
-               && fragment.IsLastForBox && !box.IsReplacedBox() && !fragment.LegendGap && !fragment.SVG
-               && !fragment.Math;
+               && fragment.IsLastForBox && !box.IsReplacedBox() && !fragment.RareData().LegendGap
+               && !fragment.SVG && !fragment.RareData().Math;
       }
 
       /// @brief Whether anything in the flow that a scroll container at @p rect is in may be over it, or be
@@ -228,7 +236,7 @@ namespace krys::web::painting
             rect = FragmentOverflowClipRect(FragmentOverflowClipOf(*clip->first, clip->second));
           }
           const auto *child = step.Child->GeneratingBox.get();
-          if (fragment.LegendGap || !fragment.CollapsedBorders.empty()
+          if (fragment.RareData().LegendGap || !fragment.RareData().CollapsedBorders.empty()
               || (!IsLayerFragment(fragment) && css::computed::HasOutline(fragment.GeneratingBox->Style())))
           {
             return true;

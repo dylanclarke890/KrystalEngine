@@ -49,6 +49,31 @@ namespace krys::web
 {
   namespace
   {
+    /// @brief Whether it's known that @p element's box and all that's in it are outside @p rect, in the
+    /// document.
+    KRYS_NODISCARD bool IsAllOutside(const Element &element, const RectI &rect,
+                                     bool goesByLastLayout) noexcept
+    {
+      auto *view = element.NodeDocument().View();
+      const auto *placement =
+        goesByLastLayout && view ? view->LastPlacement() : painting::PlacementOf(element);
+      const auto placed =
+        placement ? placement->FragmentsOf(element) : Span<const painting::PlacedFragment> {};
+      // Layers in it may be anywhere, and only block containers say how far what's in them reaches.
+      if (placed.size() != 1 || !placed.front().IsBox() || !placed.front().Fragment->HoldsOnlyFlow
+          || placed.front().Fragment->ScrollableOverflow.IsEmpty())
+      {
+        return false;
+      }
+      auto reach = placed.front().Fragment->ScrollableOverflow;
+      reach.Unite(LayoutRect({}, placed.front().Fragment->BorderBoxRect.Size()));
+      auto inSpace = RectF(reach);
+      inSpace.MoveBy(placed.front().Rect.Location());
+      auto bounds = placement->ToView(placed.front(), inSpace).BoundingBox();
+      bounds.MoveBy(PointF(view->GetScrollPosition()));
+      return !EnclosingRectI(bounds).Intersects(rect);
+    }
+
     /// @brief The box layout's bounding box of @p element in the document, or its renderer's if that isn't in
     /// use. With @p goesByLastLayout, it's that of the last layout.
     KRYS_NODISCARD RectI AbsoluteBoundsOf(const Element &element, bool goesByLastLayout) noexcept
@@ -420,7 +445,7 @@ namespace krys::web
       return !isScrollingNode || CanDescendIntoElement(element) ? CandidateExaminationResult::Descend
                                                                 : CandidateExaminationResult::Select;
     }
-    if (isScrollingNode)
+    if (isScrollingNode || IsAllOutside(element, containingRect, _goesByLastLayout))
     {
       return CandidateExaminationResult::Exclude;
     }

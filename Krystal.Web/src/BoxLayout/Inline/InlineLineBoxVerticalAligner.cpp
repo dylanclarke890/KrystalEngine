@@ -25,8 +25,8 @@
  */
 
 #include "Krystal.Web/BoxLayout/Inline/InlineLineBoxVerticalAligner.hpp"
-#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallHashMap.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
@@ -263,7 +263,7 @@ namespace krys::web::layout
       InlineLayoutUnit Bottom {0};
     };
 
-    HashMap<const InlineLevelBox *, AbsoluteTopAndBottom> inlineLevelBoxAbsoluteTopAndBottomMap;
+    SmallHashMap<const InlineLevelBox *, AbsoluteTopAndBottom> inlineLevelBoxAbsoluteTopAndBottomMap;
 
     auto minimumLogicalTop = Maybe<InlineLayoutUnit> {};
     auto maximumLogicalBottom = Maybe<InlineLayoutUnit> {};
@@ -271,12 +271,12 @@ namespace krys::web::layout
     {
       minimumLogicalTop = InlineLayoutUnit {};
       maximumLogicalBottom = rootInlineBox.LayoutBounds().Height();
-      inlineLevelBoxAbsoluteTopAndBottomMap.emplace(
+      inlineLevelBoxAbsoluteTopAndBottomMap.try_emplace(
         &rootInlineBox, AbsoluteTopAndBottom {*minimumLogicalTop, *maximumLogicalBottom});
     }
     else
     {
-      inlineLevelBoxAbsoluteTopAndBottomMap.emplace(&rootInlineBox, AbsoluteTopAndBottom {});
+      inlineLevelBoxAbsoluteTopAndBottomMap.try_emplace(&rootInlineBox, AbsoluteTopAndBottom {});
     }
 
     List<const InlineLevelBox *> lineBoxRelativeInlineLevelBoxes;
@@ -306,7 +306,7 @@ namespace krys::web::layout
       }
       auto absoluteLogicalTop = parentInlineBoxAbsoluteTopAndBottom.Top + inlineLevelBoxLogicalTop;
       auto absoluteLogicalBottom = absoluteLogicalTop + inlineLevelBox.LayoutBounds().Height();
-      inlineLevelBoxAbsoluteTopAndBottomMap.emplace(
+      inlineLevelBoxAbsoluteTopAndBottomMap.try_emplace(
         &inlineLevelBox, AbsoluteTopAndBottom {absoluteLogicalTop, absoluteLogicalBottom});
       // Stretch the min/max absolute values if applicable.
       if (formattingUtils.InlineLevelBoxAffectsLineBox(inlineLevelBox))
@@ -359,8 +359,8 @@ namespace krys::web::layout
     auto &formattingUtils = FormattingUtils();
     auto hasTopAlignedInlineLevelBox = false;
 
-    HashMap<const InlineLevelBox *, InlineLayoutUnit> inlineLevelBoxAbsoluteBaselineOffsetMap;
-    inlineLevelBoxAbsoluteBaselineOffsetMap.emplace(&rootInlineBox, InlineLayoutUnit {});
+    SmallHashMap<const InlineLevelBox *, InlineLayoutUnit> inlineLevelBoxAbsoluteBaselineOffsetMap;
+    inlineLevelBoxAbsoluteBaselineOffsetMap.try_emplace(&rootInlineBox, InlineLayoutUnit {});
 
     auto maximumTopOffsetFromRootInlineBoxBaseline = Maybe<InlineLayoutUnit> {};
     if (formattingUtils.InlineLevelBoxAffectsLineBox(rootInlineBox))
@@ -384,12 +384,12 @@ namespace krys::web::layout
         {
           hasTopAlignedInlineLevelBox =
             hasTopAlignedInlineLevelBox || affectsRootInlineBoxVerticalPosition(inlineLevelBox);
-          inlineLevelBoxAbsoluteBaselineOffsetMap.emplace(&inlineLevelBox, rootInlineBox.LayoutBounds().Ascent
-                                                                             - layoutBounds.Ascent);
+          inlineLevelBoxAbsoluteBaselineOffsetMap.try_emplace(
+            &inlineLevelBox, rootInlineBox.LayoutBounds().Ascent - layoutBounds.Ascent);
         }
         else if (HoldsAlternative<css::keywords::Bottom>(verticalAlign))
         {
-          inlineLevelBoxAbsoluteBaselineOffsetMap.emplace(
+          inlineLevelBoxAbsoluteBaselineOffsetMap.try_emplace(
             &inlineLevelBox, layoutBounds.Descent - rootInlineBox.LayoutBounds().Descent);
         }
         else
@@ -409,7 +409,7 @@ namespace krys::web::layout
         parentAbsoluteBaselineOffset = entry->second;
       }
       auto absoluteBaselineOffset = parentAbsoluteBaselineOffset + baselineOffsetFromParentBaseline;
-      inlineLevelBoxAbsoluteBaselineOffsetMap.emplace(&inlineLevelBox, absoluteBaselineOffset);
+      inlineLevelBoxAbsoluteBaselineOffsetMap.try_emplace(&inlineLevelBox, absoluteBaselineOffset);
 
       if (affectsRootInlineBoxVerticalPosition(inlineLevelBox))
       {

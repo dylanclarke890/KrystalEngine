@@ -346,7 +346,7 @@ namespace krys::web::layout
     };
     recordAxis(grid->Columns, tracks.Columns, css::GridTrackSizingDirection::Columns);
     recordAxis(grid->Rows, tracks.Rows, css::GridTrackSizingDirection::Rows);
-    fragment.Grid = krys::move(grid);
+    fragment.EnsureRareData().Grid = krys::move(grid);
     _alignmentStartOverflows.insert_or_assign(&container,
                                               LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
                                                          std::max(0_lu, -tracks.Rows.Positions.front())));

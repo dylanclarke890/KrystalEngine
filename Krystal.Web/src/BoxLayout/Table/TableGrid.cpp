@@ -431,14 +431,17 @@ namespace krys::web::layout
     for (auto &child : fragment.Children)
     {
       child.BorderBoxRect.Move(0_lu, offset);
-      if (child.ColumnRowTop)
+      if (child.RareData().ColumnRowTop)
       {
-        *child.ColumnRowTop += offset;
+        *child.EnsureRareData().ColumnRowTop += offset;
       }
     }
-    for (auto &columnSet : fragment.ColumnSets)
+    if (!fragment.RareData().ColumnSets.empty())
     {
-      columnSet.Top += offset;
+      for (auto &columnSet : fragment.EnsureRareData().ColumnSets)
+      {
+        columnSet.Top += offset;
+      }
     }
     for (auto &line : fragment.Lines)
     {

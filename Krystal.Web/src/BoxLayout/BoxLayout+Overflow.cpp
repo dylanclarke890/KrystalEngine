@@ -200,13 +200,15 @@ namespace krys::web::layout
     }
 
     // A multi-column container's columns, as far as each set's last.
-    for (const auto &set : fragment.ColumnSets)
+    for (const auto &set : fragment.RareData().ColumnSets)
     {
-      auto step = (fragment.ColumnWidth + fragment.ColumnGap) * static_cast<int32>(set.ColumnCount - 1);
+      auto step = (fragment.RareData().ColumnWidth + fragment.RareData().ColumnGap)
+                  * static_cast<int32>(set.ColumnCount - 1);
       auto left = style.GetWritingMode().IsLogicalLeftInlineStart()
                     ? step
-                    : fragment.ContentBoxRect.Width() - fragment.ColumnWidth - step;
-      add(LayoutRect(fragment.ContentBoxRect.X() + left, set.Top, fragment.ColumnWidth, set.ColumnHeight));
+                    : fragment.ContentBoxRect.Width() - fragment.RareData().ColumnWidth - step;
+      add(LayoutRect(fragment.ContentBoxRect.X() + left, set.Top, fragment.RareData().ColumnWidth,
+                     set.ColumnHeight));
     }
     // In-flow children, and atomic inline-level boxes on its lines.
     auto containsFloats = IsBlockFormattingContextRoot(box);

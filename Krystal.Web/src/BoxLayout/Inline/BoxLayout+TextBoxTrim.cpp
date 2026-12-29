@@ -70,7 +70,8 @@ namespace krys::web::layout
   {
     const auto &box = *fragment.GeneratingBox;
     return box.IsBlockContainer() && !box.IsListMarkerBox()
-           && (!box.EstablishesBlockFormattingContext() || IsLaidOutAsBlock(box) || fragment.IsColumnSpanner)
+           && (!box.EstablishesBlockFormattingContext() || IsLaidOutAsBlock(box)
+               || fragment.RareData().IsColumnSpanner)
            && !box.Parent().IsInlineBox()
            && box.Style().GetPseudoElementType() != css::PseudoElementType::FirstLetter;
   }

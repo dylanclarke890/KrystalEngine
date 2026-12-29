@@ -178,8 +178,9 @@ namespace krys::web::painting
         rect.MoveBy(offset);
         return rect;
       };
-      auto bounds = FragmentDecorationBounds(
-        style, fragment.DecorationRect ? fromBorderBox(*fragment.DecorationRect) : borderBox);
+      auto bounds = FragmentDecorationBounds(style, fragment.RareData().DecorationRect
+                                                      ? fromBorderBox(*fragment.RareData().DecorationRect)
+                                                      : borderBox);
       auto flow = FragmentFlowBounds(fragment, offset, scope, deviceScaleFactor);
       if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
       {
@@ -187,7 +188,7 @@ namespace krys::web::painting
         flow = FragmentDecorationBounds(style, flow);
       }
       bounds.Unite(flow);
-      for (const auto &line : fragment.CollapsedBorders)
+      for (const auto &line : fragment.RareData().CollapsedBorders)
       {
         bounds.Unite(fromBorderBox(line.Rect));
       }
@@ -485,7 +486,7 @@ namespace krys::web::painting
     fragment.HoldsOnlyFlow = holdsOnlyFlow;
     fragment.HoldsLayers = holdsLayers;
     // However it's scrolled, nothing shows past its clip; a fieldset's legend isn't in that.
-    if (box.ClipsOverflow() && !fragment.LegendGap)
+    if (box.ClipsOverflow() && !fragment.RareData().LegendGap)
     {
       flow = FragmentOverflowClipRect(FragmentOverflowClipOf(fragment, {}));
       isKnown = true;
@@ -493,20 +494,20 @@ namespace krys::web::painting
     // What mathematics draws, and an `<svg>` that doesn't clip, can go anywhere.
     auto clipsSVG = css::computed::IsNonVisibleOverflow(style.OverflowX())
                     && css::computed::IsNonVisibleOverflow(style.OverflowY());
-    if (!isKnown || fragment.Math || (HasSVGContent(box) && !clipsSVG))
+    if (!isKnown || fragment.RareData().Math || (HasSVGContent(box) && !clipsSVG))
     {
       fragment.PaintedBounds = null;
       return;
     }
     auto borderBox = LayoutRect({}, fragment.BorderBoxRect.Size());
-    auto bounds = FragmentDecorationBounds(style, fragment.DecorationRect.value_or(borderBox));
+    auto bounds = FragmentDecorationBounds(style, fragment.RareData().DecorationRect.value_or(borderBox));
     if (style.OutlineStyle() == css::computed::OutlineStyle::Auto)
     {
       flow = FragmentDecorationBounds(style, flow);
     }
     bounds.Unite(borderBox);
     bounds.Unite(flow);
-    for (const auto &line : fragment.CollapsedBorders)
+    for (const auto &line : fragment.RareData().CollapsedBorders)
     {
       bounds.Unite(line.Rect);
     }
@@ -585,11 +586,13 @@ namespace krys::web::painting
     }
     const auto &box = *fragment.GeneratingBox;
     const auto &style = box.Style();
-    if (fragment.Math || fragment.SVG || box.IsListMarkerBox() || !fragment.CollapsedBorders.empty())
+    if (fragment.RareData().Math || fragment.SVG || box.IsListMarkerBox()
+        || !fragment.RareData().CollapsedBorders.empty())
     {
       return true;
     }
-    auto decorations = fragment.DecorationRect.value_or(LayoutRect({}, fragment.BorderBoxRect.Size()));
+    auto decorations =
+      fragment.RareData().DecorationRect.value_or(LayoutRect({}, fragment.BorderBoxRect.Size()));
     decorations.MoveBy(location);
     if (css::computed::IsNativeAppearance(style.UsedAppearance()))
     {
@@ -599,7 +602,7 @@ namespace krys::web::painting
     const auto isShown = box.IsReplacedBox() || css::computed::IsNativeAppearance(style.UsedAppearance())
                          || HasFragmentBackground(style) || css::computed::HasVisibleBorder(style)
                          || !style.BoxShadow().IsNone() || css::computed::HasOutline(style)
-                         || box.ClipsOverflow() || !fragment.ColumnSets.empty();
+                         || box.ClipsOverflow() || !fragment.RareData().ColumnSets.empty();
     if (isShown && FragmentDecorationBounds(style, decorations).Intersects(rect))
     {
       return true;

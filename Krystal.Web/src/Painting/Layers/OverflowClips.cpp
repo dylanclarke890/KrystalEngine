@@ -26,8 +26,9 @@ namespace krys::web::painting
   {
     return {.Box = fragment.GeneratingBox.get(),
             .BorderBox = UnbrokenBorderBox(fragment, offset),
-            .Part =
-              fragment.Unbroken ? Maybe<LayoutRect>(LayoutRect(offset, fragment.BorderBoxRect.Size())) : null,
+            .Part = fragment.RareData().Unbroken
+                      ? Maybe<LayoutRect>(LayoutRect(offset, fragment.BorderBoxRect.Size()))
+                      : null,
             .ScrollbarSpace = FragmentSpaceInBorders(fragment),
             .ScrollOffset = scrollOffset};
   }

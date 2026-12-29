@@ -64,9 +64,10 @@ namespace krys::web::painting
                                                const layout::BoxFragment &fragment,
                                                const RectF &rect) noexcept
     {
-      if (fragment.GeneratedImage)
+      if (fragment.RareData().GeneratedImage)
       {
-        return fragment.GeneratedImage->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size(), context);
+        return fragment.RareData().GeneratedImage->ImageForStyle(fragment.GeneratingBox->Style(), rect.Size(),
+                                                                 context);
       }
       const auto &box = Downcast<layout::ElementBox>(*fragment.GeneratingBox);
       auto image = ShareRefPtr(box.GetImage());
@@ -138,14 +139,14 @@ namespace krys::web::painting
       }
       return;
     }
-    if (fragment.MarkerText.empty())
+    if (fragment.RareData().MarkerText.empty())
     {
       return;
     }
     auto origin = PointF(borderBox.X().ToFloat(), borderBox.Y().ToFloat() + std::round(metrics.Ascent));
     origin = RoundPointToDevicePixels(LayoutPoint(origin), deviceScaleFactor, true);
     context.SetFillColor(colour);
-    (void)style.GetFontCascade().DrawText(context, TextRun {.Text = fragment.MarkerText}, origin);
+    (void)style.GetFontCascade().DrawText(context, TextRun {.Text = fragment.RareData().MarkerText}, origin);
   }
 
   namespace
@@ -157,7 +158,7 @@ namespace krys::web::painting
                            const LayoutRect &borderBox, float deviceScaleFactor) noexcept
     {
       // FIXME: Vertical writing modes.
-      const auto &missingImage = *fragment.MissingImage;
+      const auto &missingImage = *fragment.RareData().MissingImage;
       const auto &style = fragment.GeneratingBox->Style();
       auto contentBox = fragment.ContentBoxRect;
       contentBox.MoveBy(borderBox.Location());
@@ -279,7 +280,7 @@ namespace krys::web::painting
                             const LayoutRect &borderBox, const FragmentPaintScope &scope,
                             float deviceScaleFactor) noexcept
   {
-    if (fragment.MissingImage)
+    if (fragment.RareData().MissingImage)
     {
       if (IsFragmentVisible(fragment.GeneratingBox->Style()))
       {
@@ -311,7 +312,8 @@ namespace krys::web::painting
       return;
     }
     // An image with no natural size, such as a gradient, fills its content box.
-    auto isSizeless = fragment.GeneratedImage && !fragment.GeneratedImage->ImageHasNaturalDimensions();
+    auto isSizeless =
+      fragment.RareData().GeneratedImage && !fragment.RareData().GeneratedImage->ImageHasNaturalDimensions();
     auto imageRect = LayoutRect(css::used::ObjectFitRect(
       style, RectF(contentBox), isSizeless ? ImageNaturalDimensions {} : box.ObjectDimensions()));
     auto clips = !contentBox.Contains(imageRect);

@@ -202,7 +202,7 @@ namespace krys::web::layout
                                           areaRect.Height(), 0_lu, areaRect.Height()));
           }
           child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
-          child.OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
+          child.EnsureRareData().OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
           auto childPath = path;
           childPath.push_back(&child);
           PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);
@@ -257,7 +257,7 @@ namespace krys::web::layout
         _outOfFlowContainingBlockFlowTop = paddingBoxFlowTop;
         child = krys::move(laidOut);
         child.BorderBoxRect.Move(areaRect.X(), areaRect.Y());
-        child.OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
+        child.EnsureRareData().OutOfFlow = OutOfFlowPlacementIn(areaRect, child.BorderBoxRect);
         auto childPath = path;
         childPath.push_back(&child);
         PlaceOutOfFlowBoxesUnder(containingBlock, root, child, paddingBox, childPath);

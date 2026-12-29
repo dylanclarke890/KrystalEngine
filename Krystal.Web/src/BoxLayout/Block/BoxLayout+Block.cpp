@@ -641,10 +641,22 @@ namespace krys::web::layout
 
     BoxFragment fragment;
     fragment.GeneratingBox = ShareCheckedPtr<const Box>(&box);
-    fragment.GeneratedImage = _tree.GeneratedImage(box);
+    if (const auto *first = box.FirstChild(); first && !first->IsInlineLevelBox())
+    {
+      auto childCount = size_t {0};
+      for (const auto *child = first; child; child = child->NextSibling())
+      {
+        ++childCount;
+      }
+      fragment.Children.reserve(childCount);
+    }
+    if (const auto *image = _tree.GeneratedImage(box))
+    {
+      fragment.EnsureRareData().GeneratedImage = image;
+    }
     if (const auto *missingImage = _tree.MissingImage(box))
     {
-      fragment.MissingImage = *missingImage;
+      fragment.EnsureRareData().MissingImage = *missingImage;
     }
     auto contentBoxLeft = border.Left + scrollbar.Left + padding.Left;
     // A multi-column container's flow is laid out in its first column, at its inline start.
@@ -971,7 +983,7 @@ namespace krys::web::layout
         drawing.Operator = *glyphs;
         drawing.OperatorOffset = LayoutPoint(contentBoxLeft + operatorSpaceLeft, contentTop);
       }
-      fragment.Math = CreateRefPtr<const MathFragment>(krys::move(drawing));
+      fragment.EnsureRareData().Math = CreateRefPtr<const MathFragment>(krys::move(drawing));
     }
 
     // A multi-column container is as high as its columns, whatever its flow's height, once that's been

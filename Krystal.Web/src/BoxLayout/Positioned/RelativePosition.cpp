@@ -82,7 +82,7 @@ namespace krys::web::layout
     {
       // A cell's content box is as high as its content, which goes anywhere in it: its row is higher.
       // FIXME: Its percentage padding.
-      border = fragment.CollapsedBorder.value_or(border);
+      border = fragment.RareData().CollapsedBorder.value_or(border);
       auto padding = BlockLayoutPhysicalEdges(
         {edges.Padding.Top, edges.Padding.Right, edges.Padding.Bottom, edges.Padding.Left}, flowWritingMode);
       auto cell = LayoutRect({}, fragment.BorderBoxRect.Size());

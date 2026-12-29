@@ -130,9 +130,9 @@ namespace krys::web::layout
   {
     auto &columns = *_columns;
     columns.Flow.EndFlow(flowHeight);
-    fragment.ColumnWidth = columns.ColumnWidth;
-    fragment.ColumnGap = columns.ColumnGap;
-    fragment.ColumnSets.clear();
+    fragment.EnsureRareData().ColumnWidth = columns.ColumnWidth;
+    fragment.EnsureRareData().ColumnGap = columns.ColumnGap;
+    fragment.EnsureRareData().ColumnSets.clear();
     // A spanner is laid out where the multi-column container's floats aren't, in its own block formatting
     // context.
     PlacedFloats spannerFloats(box);
@@ -228,7 +228,7 @@ namespace krys::web::layout
         auto position = LayoutPoint(spannerLeft, spannerTop);
         position.Move(RelativePositionOffset(*spanner, usedWidth, null));
         laidOut.Fragment.BorderBoxRect = LayoutRect(position, rect.Size());
-        laidOut.Fragment.IsColumnSpanner = true;
+        laidOut.Fragment.EnsureRareData().IsColumnSpanner = true;
         auto fromContainer = [&](Maybe<LayoutUnit> baseline)
         {
           return baseline ? Maybe<LayoutUnit>(spannerTop + *baseline) : null;
@@ -264,12 +264,13 @@ namespace krys::web::layout
       }
       for (const auto &row : set.FullRows)
       {
-        fragment.ColumnSets.push_back(
+        fragment.EnsureRareData().ColumnSets.push_back(
           {contentTop + row.Top, row.ColumnHeight, set.ColumnsPerRow, set.ColumnsPerRow});
       }
       auto columnsInLastRow = set.ColumnCount() - set.ColumnsBeforeLastRow();
-      fragment.ColumnSets.push_back({contentTop + set.Top, lastRowHeight, columnsInLastRow, columnsInLastRow,
-                                     index + 1 == columns.Spanners.size()});
+      fragment.EnsureRareData().ColumnSets.push_back({contentTop + set.Top, lastRowHeight, columnsInLastRow,
+                                                      columnsInLastRow,
+                                                      index + 1 == columns.Spanners.size()});
     }
     // There's a limit in case balancing never ends.
     constexpr auto MaximumPassCount = 100u;

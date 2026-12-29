@@ -27,8 +27,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
-#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallHashMap.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLevelBox.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLine.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineRect.hpp"
@@ -77,7 +77,7 @@ namespace krys::web::layout
     InlineLevelBox _rootInlineBox;
     InlineLevelBoxList _nonRootInlineLevelBoxList;
 
-    HashMap<const Box *, size_t> _nonRootInlineLevelBoxMap;
+    SmallHashMap<const Box *, size_t> _nonRootInlineLevelBoxMap;
 
   public:
     LineBox(const Box &rootLayoutBox, InlineLayoutUnit contentLogicalLeft,

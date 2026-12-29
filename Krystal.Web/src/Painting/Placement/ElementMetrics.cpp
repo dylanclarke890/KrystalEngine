@@ -29,7 +29,8 @@ namespace krys::web::painting
     /// @brief The borders of @p fragment, without what a fieldset's legend adds.
     KRYS_NODISCARD RectEdges<LayoutUnit> BordersOf(const layout::BoxFragment &fragment) noexcept
     {
-      return fragment.CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()));
+      return fragment.RareData().CollapsedBorder.value_or(
+        FragmentBorderWidths(fragment.GeneratingBox->Style()));
     }
 
     /// @brief Whether boxes in @p placed are positioned from it: absolutely, or if @p isFixed, fixed ones.
@@ -45,7 +46,8 @@ namespace krys::web::painting
 
     KRYS_NODISCARD LayoutSize BorderBoxSizeOf(const layout::BoxFragment &fragment) noexcept
     {
-      return fragment.Unbroken ? fragment.Unbroken->BorderBox.Size() : fragment.BorderBoxRect.Size();
+      return fragment.RareData().Unbroken ? fragment.RareData().Unbroken->BorderBox.Size()
+                                          : fragment.BorderBoxRect.Size();
     }
   }
 
@@ -146,10 +148,10 @@ namespace krys::web::painting
     const auto *inside = &around;
     for (const auto &piece : placement.FragmentsOf(*parent))
     {
-      if (piece.IsBox() && piece.Fragment->Unbroken
+      if (piece.IsBox() && piece.Fragment->RareData().Unbroken
           && IsInFragment(*fragments.front().Fragment, *piece.Fragment))
       {
-        location.MoveBy(-piece.Fragment->Unbroken->BorderBox.Location());
+        location.MoveBy(-piece.Fragment->RareData().Unbroken->BorderBox.Location());
         inside = &piece;
         break;
       }
@@ -244,7 +246,7 @@ namespace krys::web::painting
     }
     auto area = *ScrollAreaOf(placement, element);
     // A fieldset's legend is outside what it scrolls.
-    const auto &legend = fragment.LegendSpace;
+    const auto &legend = fragment.RareData().LegendSpace;
     area.Contract({legend.Left() + legend.Right(), legend.Top() + legend.Bottom()});
     return area.Size();
   }
@@ -270,10 +272,11 @@ namespace krys::web::painting
       }
       // Where it would be if columns didn't break the box.
       auto overflow = part.ScrollableOverflow;
-      if (part.Unbroken)
+      if (part.RareData().Unbroken)
       {
         // What's past its end goes on from what's in the column before.
-        partOffset = placed.IsPastBoxEnd() ? partEnd : -ToLayoutSize(part.Unbroken->BorderBox.Location());
+        partOffset =
+          placed.IsPastBoxEnd() ? partEnd : -ToLayoutSize(part.RareData().Unbroken->BorderBox.Location());
       }
       overflow.Move(partOffset);
       partEnd =

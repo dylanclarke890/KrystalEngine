@@ -335,9 +335,9 @@ namespace krys::web::layout::tests
   {
     const auto *flow = Downcast<RenderBlockFlow>(multicol).MultiColumnFlow();
     REQUIRE(flow);
-    CHECK(fragment.ColumnWidth == flow->ColumnWidth());
+    CHECK(fragment.RareData().ColumnWidth == flow->ColumnWidth());
     const auto *set = flow->FirstMultiColumnSet();
-    for (const auto &columnSet : fragment.ColumnSets)
+    for (const auto &columnSet : fragment.RareData().ColumnSets)
     {
       REQUIRE(set);
       CHECK(columnSet.Top.ToFloat() == set->LogicalTop().ToFloat());
@@ -467,7 +467,7 @@ namespace krys::web::layout::tests
                   == BlockLayoutEnclosingRectText(overflow));
           }
         }
-        if (!child.ColumnSets.empty())
+        if (!child.RareData().ColumnSets.empty())
         {
           CheckMulticolMatchesRenderTree(child, *renderer, tree);
           continue;
@@ -481,7 +481,7 @@ namespace krys::web::layout::tests
           tree);
       }
       // An operator's glyphs take its text's place, so where that is doesn't show.
-      if (child.Math && child.Math->Drawing.HidesContent)
+      if (child.RareData().Math && child.RareData().Math->Drawing.HidesContent)
       {
         continue;
       }

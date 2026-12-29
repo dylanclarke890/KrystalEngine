@@ -688,9 +688,9 @@ namespace krys::web::layout::tests
     CHECK(div.BorderBoxRect.Width() == 20_lu);
     const auto &math = div.Children.front();
     REQUIRE(math.Children.size() == 3);
-    CHECK_FALSE(math.Children[0].Math);
-    REQUIRE(math.Children[1].Math);
-    CHECK(math.Children[1].Math->Drawing.HidesContent);
-    CHECK_FALSE(math.Children[1].Math->Drawing.Operator);
+    CHECK_FALSE(math.Children[0].RareData().Math);
+    REQUIRE(math.Children[1].RareData().Math);
+    CHECK(math.Children[1].RareData().Math->Drawing.HidesContent);
+    CHECK_FALSE(math.Children[1].RareData().Math->Drawing.Operator);
   }
 }

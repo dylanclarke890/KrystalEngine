@@ -9,6 +9,8 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
+#include <utility>
+
 namespace krys::web::layout
 {
   namespace
@@ -92,6 +94,33 @@ namespace krys::web::layout
         AppendFragmentDump(builder, child, tree, depth + 1);
       }
     }
+  }
+
+  BoxFragment::SharedRareData::SharedRareData() noexcept = default;
+
+  BoxFragment::SharedRareData::SharedRareData(const RareBoxFragmentData &value) noexcept : Value(value)
+  {
+  }
+
+  BoxFragment::SharedRareData::~SharedRareData() noexcept = default;
+
+  const RareBoxFragmentData &BoxFragment::NoRareData() noexcept
+  {
+    static const RareBoxFragmentData none;
+    return none;
+  }
+
+  RareBoxFragmentData &BoxFragment::EnsureRareData() noexcept
+  {
+    if (!_rareData)
+    {
+      _rareData = CreateRefPtr<SharedRareData>();
+    }
+    else if (!_rareData->HasOneRef())
+    {
+      _rareData = CreateRefPtr<SharedRareData>(std::as_const(_rareData->Value));
+    }
+    return _rareData->Value;
   }
 
   void LineFragment::MoveBy(LayoutSize offset) noexcept

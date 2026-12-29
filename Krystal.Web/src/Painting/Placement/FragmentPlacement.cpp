@@ -227,6 +227,24 @@ namespace krys::web::painting
     /// @brief The nodes that have been placed by themselves.
     HashSet<const Node *> PlacedAlone {};
 
+    /// @brief How many fragments have been passed by or gone into for those.
+    size_t PassedAlone {0};
+
+    /// @brief How many of those take as long as placing one.
+    constexpr static size_t PassedPerPlaced = 8;
+
+    /// @brief Whether placing nodes by themselves has taken as long as placing all of them would.
+    KRYS_NODISCARD bool HasPlacedEnoughAlone() const noexcept
+    {
+      return PassedAlone > Placement._tree.NodeCount() * PassedPerPlaced;
+    }
+
+    /// @brief Whether what's in @p box is to be placed.
+    KRYS_NODISCARD bool IsPlaced(const layout::Box &box) const noexcept
+    {
+      return !Target || std::ranges::contains(PathToTarget, &box);
+    }
+
     void Place(const layout::Box &box, PlacedFragment placed) noexcept
     {
       // A list marker's node is its list item, which has a box of its own, and a first letter's the text it's
@@ -406,9 +424,14 @@ namespace krys::web::painting
       }
       for (const auto &line : fragment.Lines)
       {
+        PassedAlone += Target ? line.Items.size() : 0;
         for (const auto &item : line.Items)
         {
           const auto &box = *item.GeneratingBox;
+          if (!IsPlaced(box))
+          {
+            continue;
+          }
           // An atomic inline-level box has a fragment of its own.
           if (!box.IsInlineBox() && !box.IsInlineTextBox() && !box.IsLineBreakBox())
           {
@@ -430,7 +453,7 @@ namespace krys::web::painting
                       .Clip = content.Clip});
         }
       }
-      for (const auto &column : fragment.TableColumns)
+      for (const auto &column : fragment.RareData().TableColumns)
       {
         auto rect = column.Rect;
         rect.MoveBy(content.Offset);
@@ -443,10 +466,11 @@ namespace krys::web::painting
                .Space = content.Space,
                .Clip = content.Clip});
       }
+      PassedAlone += Target ? fragment.Children.size() : 0;
       for (const auto &child : fragment.Children)
       {
         const auto &box = *child.GeneratingBox;
-        if (Target && !std::ranges::contains(PathToTarget, &box))
+        if (!IsPlaced(box))
         {
           continue;
         }
@@ -465,8 +489,17 @@ namespace krys::web::painting
         // Those it's positioned outside of don't scroll it.
         borderBox.Move(UnscrolledOffsetFor(Scrollers, box));
         // Nor what's in it, which goes by where it is.
-        auto scrollersAround = Scrollers;
-        std::erase_if(Scrollers, [&](const auto &scroller) { return !OverflowClipApplies(scroller, box); });
+        const auto scrollerCount = Scrollers.size();
+        auto scrollersAround = Maybe<List<FragmentOverflowClip>> {};
+        const auto isLeft = [&](const auto &scroller)
+        {
+          return !OverflowClipApplies(scroller, box);
+        };
+        if (std::ranges::any_of(Scrollers, isLeft))
+        {
+          scrollersAround = Scrollers;
+          std::erase_if(Scrollers, isLeft);
+        }
         auto viewportScroll = ViewportScroll;
         if (box.IsFixedPositioned() && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock()))
         {
@@ -515,7 +548,14 @@ namespace krys::web::painting
           PlaceSVG(child.SVG->Content, child, toBox, childContent);
         }
         PlaceContent(child, childContent, borderBox.Location());
-        Scrollers = krys::move(scrollersAround);
+        if (scrollersAround)
+        {
+          Scrollers = krys::move(*scrollersAround);
+        }
+        else if (Scrollers.size() > scrollerCount)
+        {
+          Scrollers.pop_back();
+        }
         ViewportScroll = viewportScroll;
       }
     }
@@ -549,7 +589,7 @@ namespace krys::web::painting
     auto it = _placed.find(&node);
     if (it == _placed.end() && _walk && !_walk->PlacedAlone.contains(&node))
     {
-      if (_walk->PlacedAlone.size() >= MaxPlacedAlone || !_walk->PlaceAlone(node))
+      if (_walk->HasPlacedEnoughAlone() || !_walk->PlaceAlone(node))
       {
         _walk->PlaceAll();
         _walk = nullptr;

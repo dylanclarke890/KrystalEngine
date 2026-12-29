@@ -1321,14 +1321,14 @@ namespace krys::web::layout
   {
     auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size());
     layout.LayOutRoots(fragment);
-    fragment.BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
+    fragment.EnsureRareData().BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
   }
 
   void LayOutChangedSVGs(BoxFragment &fragment, const BoxTree &tree, Span<Element *const> svgs) noexcept
   {
     auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size(), svgs);
     layout.LayOutRoots(fragment);
-    fragment.BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
+    fragment.EnsureRareData().BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
   }
 
   namespace
@@ -1432,8 +1432,8 @@ namespace krys::web::layout
         ListSVGFragments(*content, fragments);
       }
     }
-    return (root.BoxEffects
-            && std::ranges::any_of(root.BoxEffects->ByBox, [&](const auto &effects)
+    return (root.RareData().BoxEffects
+            && std::ranges::any_of(root.RareData().BoxEffects->ByBox, [&](const auto &effects)
                                    { return RefersInto(effects.second, fragments); }))
            || std::ranges::any_of(roots, [&](const SVGFragment *content)
                                   { return !isOneOf(content) && RefersInto(*content, fragments); });

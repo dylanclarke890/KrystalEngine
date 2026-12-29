@@ -275,14 +275,14 @@ namespace krys::web::painting
     auto paintMath = [&]
     {
       const auto &mathStyle = fragment.GeneratingBox->Style();
-      if (layer || !fragment.Math || !IsFragmentVisible(mathStyle))
+      if (layer || !fragment.RareData().Math || !IsFragmentVisible(mathStyle))
       {
         return;
       }
-      PaintMathDrawing(context, mathStyle, fragment.Math->Drawing, offset, deviceScaleFactor);
-      if (fragment.Math->Drawing.EnclosedRect)
+      PaintMathDrawing(context, mathStyle, fragment.RareData().Math->Drawing, offset, deviceScaleFactor);
+      if (fragment.RareData().Math->Drawing.EnclosedRect)
       {
-        auto enclosed = *fragment.Math->Drawing.EnclosedRect;
+        auto enclosed = *fragment.RareData().Math->Drawing.EnclosedRect;
         enclosed.MoveBy(offset);
         PaintMencloseNotations(context,
                                const_cast<MathMLMencloseElement &>(Downcast<MathMLMencloseElement>(
@@ -291,7 +291,7 @@ namespace krys::web::painting
       }
     };
     // An operator's own glyphs take its text's place.
-    if (fragment.Math && fragment.Math->Drawing.HidesContent)
+    if (fragment.RareData().Math && fragment.RareData().Math->Drawing.HidesContent)
     {
       paintMath();
       return;

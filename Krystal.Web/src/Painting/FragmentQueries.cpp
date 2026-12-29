@@ -58,13 +58,13 @@ namespace krys::web::painting
 
   RectEdges<LayoutUnit> FragmentBorderWidths(const layout::BoxFragment &fragment) noexcept
   {
-    return fragment.CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()))
-           + fragment.LegendSpace;
+    return fragment.RareData().CollapsedBorder.value_or(FragmentBorderWidths(fragment.GeneratingBox->Style()))
+           + fragment.RareData().LegendSpace;
   }
 
   RectEdges<LayoutUnit> FragmentSpaceInBorders(const layout::BoxFragment &fragment) noexcept
   {
-    return fragment.ScrollbarSpace + fragment.LegendSpace;
+    return fragment.ScrollbarSpace + fragment.RareData().LegendSpace;
   }
 
   LayoutRect TransformReferenceBoxOf(const layout::BoxFragment &fragment,
@@ -79,7 +79,7 @@ namespace krys::web::painting
 
   layout::UnbrokenBox UnbrokenBoxOf(const layout::BoxFragment &fragment) noexcept
   {
-    return fragment.Unbroken.value_or(layout::UnbrokenBox {
+    return fragment.RareData().Unbroken.value_or(layout::UnbrokenBox {
       LayoutRect(LayoutPoint {}, fragment.BorderBoxRect.Size()), fragment.ContentBoxRect});
   }
 
@@ -108,7 +108,7 @@ namespace krys::web::painting
   void ClipToFragmentPart(GraphicsContext &context, const layout::BoxFragment &fragment,
                           const LayoutRect &borderBox, float deviceScaleFactor) noexcept
   {
-    if (!fragment.Unbroken)
+    if (!fragment.RareData().Unbroken)
     {
       return;
     }

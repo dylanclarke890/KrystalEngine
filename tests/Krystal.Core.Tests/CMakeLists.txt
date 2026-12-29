@@ -80,6 +80,7 @@ target_sources(Krystal.Core.Tests
 	PRIVATE tests/Containers/FixedList.cpp
 	PRIVATE tests/Containers/IntervalTree.cpp
 	PRIVATE tests/Containers/ListHashSet.cpp
+	PRIVATE tests/Containers/SmallHashMap.cpp
 	PRIVATE tests/Types/SharedBuffer.cpp
 	PRIVATE tests/Types/TypeList.cpp
 

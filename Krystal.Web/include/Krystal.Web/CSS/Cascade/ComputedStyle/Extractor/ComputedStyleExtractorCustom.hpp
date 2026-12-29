@@ -1220,9 +1220,9 @@ namespace krys::web::css
     auto used = Maybe<layout::GridAxisFragment> {};
     constexpr bool isColumns = direction == GridTrackSizingDirection::Columns;
     const auto *fragment = UsedBoxOf(state);
-    if (fragment && fragment->Grid)
+    if (fragment && fragment->RareData().Grid)
     {
-      used = isColumns ? fragment->Grid->Columns : fragment->Grid->Rows;
+      used = isColumns ? fragment->RareData().Grid->Columns : fragment->RareData().Grid->Rows;
     }
     else if (const auto *renderGrid = DynamicDowncast<RenderGrid>(state.Renderer))
     {

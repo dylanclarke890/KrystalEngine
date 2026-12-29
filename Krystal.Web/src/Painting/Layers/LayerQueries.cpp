@@ -97,7 +97,8 @@ namespace krys::web::painting
   {
     const auto &box = *child.GeneratingBox;
     return (layer && !IsInInlineBox(box, *layer))
-           || (!child.IsColumnSpanner && OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer));
+           || (!child.RareData().IsColumnSpanner
+               && OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer));
   }
 
   bool IsFixedToViewport(const layout::Box &box) noexcept

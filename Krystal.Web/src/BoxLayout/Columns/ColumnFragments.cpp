@@ -79,8 +79,12 @@ namespace krys::web::layout
     /// borders that's in it.
     void CutCollapsedBorders(BoxFragment &fragment, LayoutUnit before) noexcept
     {
+      if (fragment.RareData().CollapsedBorders.empty())
+      {
+        return;
+      }
       auto height = fragment.BorderBoxRect.Height();
-      std::erase_if(fragment.CollapsedBorders,
+      std::erase_if(fragment.EnsureRareData().CollapsedBorders,
                     [&](CollapsedBorderLine &line)
                     {
                       line.Rect.Move(0_lu, -before);
@@ -144,8 +148,12 @@ namespace krys::web::layout
     /// container's column sets that's in it.
     void CutColumnSets(BoxFragment &fragment, LayoutUnit before) noexcept
     {
+      if (fragment.RareData().ColumnSets.empty())
+      {
+        return;
+      }
       auto height = fragment.BorderBoxRect.Height();
-      std::erase_if(fragment.ColumnSets,
+      std::erase_if(fragment.EnsureRareData().ColumnSets,
                     [&](ColumnSetFragment &set)
                     {
                       auto top = std::max(set.Top - before, 0_lu);
@@ -212,7 +220,7 @@ namespace krys::web::layout
       for (auto &child : contents[column].Children)
       {
         child.BorderBoxRect.Move(_columns[column].Offset);
-        child.ColumnRowTop = _columns[column].Offset.Height();
+        child.EnsureRareData().ColumnRowTop = _columns[column].Offset.Height();
         multicol.Children.push_back(krys::move(child));
       }
       for (auto &line : contents[column].Lines)
@@ -231,7 +239,7 @@ namespace krys::web::layout
       auto end = set + 1 < _firstColumns.size()
                    ? _firstColumns[set + 1]
                    : std::max(_firstColumns[set] + rows.ColumnCount(), contents.size());
-      auto &lastRow = multicol.ColumnSets[row++];
+      auto &lastRow = multicol.EnsureRareData().ColumnSets[row++];
       lastRow.ColumnCount = static_cast<uint32>(end - _firstColumns[set]) - rows.ColumnsBeforeLastRow();
       lastRow.RuledColumnCount = static_cast<uint32>(ruledColumns[set]) - rows.ColumnsBeforeLastRow();
       if (ruledColumns[set] > rows.ColumnCount())
@@ -429,8 +437,9 @@ namespace krys::web::layout
     }
     auto within = aroundIt;
     // A table's captions below its box aren't cloned.
-    auto captionsBelow =
-      fragment.DecorationRect ? std::max(rect.Height() - fragment.DecorationRect->MaxY(), 0_lu) : 0_lu;
+    auto captionsBelow = fragment.RareData().DecorationRect
+                           ? std::max(rect.Height() - fragment.RareData().DecorationRect->MaxY(), 0_lu)
+                           : 0_lu;
     auto clonedBelow = isCloned ? rect.Height() - fragment.ContentBoxRect.MaxY() - captionsBelow : 0_lu;
     if (isCloned)
     {
@@ -546,43 +555,56 @@ namespace krys::web::layout
         // Each is decorated like a box of its own, but for a fieldset's legend.
         if (!isFirst)
         {
-          part.LegendGap = null;
-          part.DecorationRect = null;
+          if (part.HasRareData())
+          {
+            part.EnsureRareData().LegendGap = null;
+            part.EnsureRareData().DecorationRect = null;
+          }
           if (isLast && captionsBelow > 0)
           {
-            part.DecorationRect = LayoutRect(fragment.DecorationRect->X(), 0_lu,
-                                             fragment.DecorationRect->Width(), height - captionsBelow);
+            part.EnsureRareData().DecorationRect =
+              LayoutRect(fragment.RareData().DecorationRect->X(), 0_lu,
+                         fragment.RareData().DecorationRect->Width(), height - captionsBelow);
           }
         }
-        else if (part.DecorationRect)
+        else if (part.RareData().DecorationRect)
         {
-          part.DecorationRect->SetHeight(height - part.DecorationRect->Y() - (isLast ? captionsBelow : 0_lu));
+          part.EnsureRareData().DecorationRect->SetHeight(height - part.RareData().DecorationRect->Y()
+                                                          - (isLast ? captionsBelow : 0_lu));
         }
-        MoveToFragment(part.CellsBackgroundRect, before);
-        for (auto &tableColumn : part.TableColumns)
+        if (part.HasRareData())
         {
-          tableColumn.Rect.Move(0_lu, -before);
+          auto &rare = part.EnsureRareData();
+          MoveToFragment(rare.CellsBackgroundRect, before);
+          for (auto &tableColumn : rare.TableColumns)
+          {
+            tableColumn.Rect.Move(0_lu, -before);
+          }
         }
         CutCollapsedBorders(part, before);
         CutColumnSets(part, before);
       }
       else if (pieces.size() > 1)
       {
-        if (!part.Unbroken)
+        if (!part.RareData().Unbroken)
         {
-          part.Unbroken =
+          part.EnsureRareData().Unbroken =
             UnbrokenBox {LayoutRect(0_lu, 0_lu, rect.Width(), unbrokenHeight),
                          LayoutRect(contentBox.X(), contentBox.Y(), contentBox.Width(),
                                     std::max(0_lu, unbrokenHeight - spaceBelow - contentBox.Y()))};
         }
-        part.Unbroken->BorderBox.Move(0_lu, -before);
-        part.Unbroken->ContentBox.Move(0_lu, -before);
-        MoveToFragment(part.DecorationRect, before);
-        MoveToFragment(part.LegendGap, before);
-        MoveToFragment(part.CellsBackgroundRect, before);
-        for (auto &tableColumn : part.TableColumns)
+        part.EnsureRareData().Unbroken->BorderBox.Move(0_lu, -before);
+        part.EnsureRareData().Unbroken->ContentBox.Move(0_lu, -before);
+        if (part.HasRareData())
         {
-          tableColumn.Rect.Move(0_lu, -before);
+          auto &rare = part.EnsureRareData();
+          MoveToFragment(rare.DecorationRect, before);
+          MoveToFragment(rare.LegendGap, before);
+          MoveToFragment(rare.CellsBackgroundRect, before);
+          for (auto &tableColumn : rare.TableColumns)
+          {
+            tableColumn.Rect.Move(0_lu, -before);
+          }
         }
         CutCollapsedBorders(part, before);
         CutColumnSets(part, before);
@@ -591,9 +613,9 @@ namespace krys::web::layout
       for (auto &child : part.Children)
       {
         child.BorderBoxRect.Move(0_lu, -piece.Top);
-        if (child.ColumnRowTop)
+        if (child.RareData().ColumnRowTop)
         {
-          *child.ColumnRowTop -= piece.Top;
+          *child.EnsureRareData().ColumnRowTop -= piece.Top;
         }
       }
       part.Lines = krys::move(contents[index].Lines);
@@ -711,7 +733,7 @@ namespace krys::web::layout
       auto onLine = columnsOnLines.find(&childBox);
       auto onlyColumn = onLine == columnsOnLines.end() ? Maybe<size_t> {} : onLine->second;
       // What a multi-column container in the flow has in a row of its columns stays with that.
-      auto rowTop = child.ColumnRowTop;
+      auto rowTop = child.RareData().ColumnRowTop;
       if (rowTop)
       {
         onlyColumn = std::max(first, ColumnAt(top + *rowTop));
@@ -732,7 +754,7 @@ namespace krys::web::layout
       {
         if (rowTop)
         {
-          piece.Fragment.ColumnRowTop = top + *rowTop - _columns[piece.Column].FlowTop;
+          piece.Fragment.EnsureRareData().ColumnRowTop = top + *rowTop - _columns[piece.Column].FlowTop;
         }
         auto &content = contentIn(piece.Column);
         if (isInFlow)

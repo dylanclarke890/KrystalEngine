@@ -140,15 +140,15 @@ namespace krys::web::layout
           place->Area.Move(0_lu, growth);
         }
       }
-      if (!container.Grid)
+      if (!container.RareData().Grid)
       {
         return;
       }
       auto tracks = AdoptRef(*new GridFragment);
-      tracks->Columns = container.Grid->Columns;
-      tracks->Rows = container.Grid->Rows;
+      tracks->Columns = container.RareData().Grid->Columns;
+      tracks->Rows = container.RareData().Grid->Rows;
       tracks->Rows.TrackSizes[row] += growth;
-      container.Grid = krys::move(tracks);
+      container.EnsureRareData().Grid = krys::move(tracks);
     }
 
     /// @brief The fragments from the root's to that of the box around one, each in the last, or none if
@@ -320,11 +320,11 @@ namespace krys::web::layout
           {
             child.BorderBoxRect.Move(it->second - childLocation);
             childLocation = it->second;
-            if (child.OutOfFlow
+            if (child.RareData().OutOfFlow
                 && !Is<InitialContainingBlock>(child.GeneratingBox->OutOfFlowContainingBlock()))
             {
-              child.OutOfFlow->AreaSize.Expand(0_lu, growth);
-              child.OutOfFlow->Distances.Bottom() += growth;
+              child.EnsureRareData().OutOfFlow->AreaSize.Expand(0_lu, growth);
+              child.EnsureRareData().OutOfFlow->Distances.Bottom() += growth;
             }
           }
           RestoreIn(child, childLocation, growth);
@@ -772,11 +772,15 @@ namespace krys::web::layout
             grown.ContentBoxRect.SetHeight(grown.ContentBoxRect.Height() + growth);
           }
           // A table with captions, and a row group.
-          for (auto *rect : {&grown.DecorationRect, &grown.CellsBackgroundRect})
+          if (grown.HasRareData())
           {
-            if (*rect)
+            auto &rare = grown.EnsureRareData();
+            for (auto *rect : {&rare.DecorationRect, &rare.CellsBackgroundRect})
             {
-              (*rect)->SetHeight((*rect)->Height() + growth);
+              if (*rect)
+              {
+                (*rect)->SetHeight((*rect)->Height() + growth);
+              }
             }
           }
         }
