@@ -238,7 +238,7 @@ namespace krys::web::painting
         pageScope.Page = &page;
       }
       pageScope.PaintsWhatStays = pieces ? &pieces->PaintsWhatStays() : nullptr;
-      pageScope.PaintsBackdrops = pieces ? &pieces->PaintsBackdrops() : nullptr;
+      pageScope.PiecesAround = pieces;
       pageScope.BlendsAcross = pieces ? &pieces->BlendsAcross() : nullptr;
       pageScope.KeepsBlendedWhole = pieces && pieces->KeepsBlendedWhole();
       PaintStackingContext(context, root, {}, pageScope, deviceScaleFactor);

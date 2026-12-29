@@ -2462,6 +2462,70 @@ namespace krys::boo::tests
     CHECK((!countsAreas || knownAreas >= 5u));
   }
 
+  TEST_CASE("View: only the backdrops that a change is under are painted again, and all of those are",
+            "[UI][GPU]")
+  {
+    const auto [name, around] = GENERATE(values<Pair<std::string, utf8_string>>({
+      {"on the page", u8""},
+      {"in a group", u8"opacity: .8"},
+      {"in a masked group", u8"clip-path: inset(0)"},
+      {"in a layer", u8"will-change: transform"},
+      {"in a scroller", u8"overflow: auto; scrollbar-width: none"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; height: 900px } div { position: absolute } #around { left: "
+      u8"0; top: 0; width: 280px; height: 190px } .glass { clip-path: circle(60px); backdrop-filter: "
+      u8"blur(4px); width: 90px; height: 80px } #first { left: 20px; top: 20px } #second { left: 70px; top: "
+      u8"40px } #third { left: 180px; top: 90px; backdrop-filter: invert(1) } .under { width: 30px; height: "
+      u8"20px; background: orange }</style><div id=layer style='left: 200px; top: 10px; width: 20px; height: "
+      u8"20px; background: navy; will-change: transform'></div><div class=under id=a style='left: 30px; "
+      u8"top: 40px'></div><div id=around style='"
+      + around
+      + u8"'><div class=under id=b style='left: 200px; top: 110px'></div><div class=glass "
+        u8"id=first></div><div "
+        u8"class=glass id=second></div><div class=glass id=third></div></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    for (const auto &[id, style] : std::to_array<Pair<utf8_string, utf8_string>>({
+           {u8"a", u8"left: 30px; top: 40px; background: red"},
+           {u8"b", u8"left: 200px; top: 110px; background: blue"},
+           {u8"a", u8"left: 120px; top: 60px; background: red"},
+           {u8"b", u8"left: 90px; top: 50px; background: lime"},
+           {u8"first", u8"backdrop-filter: invert(1)"},
+           {u8"third", u8"left: 100px; top: 70px"},
+           {u8"layer", u8"left: 200px; top: 10px; width: 20px; height: 20px; background: navy; will-change: "
+                       u8"transform; transform: translate(-80px, 60px)"},
+           {u8"second", u8"display: none"},
+           {u8"a", u8"left: 230px; top: 5px; background: red"},
+           {u8"second", u8""},
+           {u8"third", u8"backdrop-filter: none"},
+           {u8"around", around + u8"; background: rgb(0 90 0 / .3)"},
+         }))
+    {
+      INFO(reinterpret_cast<const char *>(id.c_str())
+           << ": " << reinterpret_cast<const char *>(style.c_str()));
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      view.Document().GetElementById(u8"b")->SetAttribute(u8"class", u8"under " + id);
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    }
+  }
+
   TEST_CASE("View: a canvas that the GPU draws is shown by a layer", "[UI][GPU][Canvas]")
   {
     const auto [name, isLayer, page] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({

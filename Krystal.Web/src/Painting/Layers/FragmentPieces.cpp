@@ -183,10 +183,8 @@ namespace krys::web::painting
       ownPart = fromContainer->MapRect(*_part);
       part.Intersect(*ownPart);
     }
-    const auto isLeftOut = !holdsPieces && LeavesOut(box);
-    if (isLeftOut || (!holdsPieces && ownPart && part.IsEmpty()))
+    if (!holdsPieces && ownPart && part.IsEmpty())
     {
-      _pieces.back().IsLeftOut = isLeftOut;
       _pieces.back().Effects = krys::move(effects);
       return nullptr;
     }
@@ -198,17 +196,23 @@ namespace krys::web::painting
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _ownPieces->_isOutermost = false;
     _ownPieces->_container = box.GeneratingNode();
-    _ownPieces->_unchanged = _unchanged;
     _ownPieces->_kept = _kept;
     _ownPieces->_contents = effects.Contents;
     _pieces.back().Effects = krys::move(effects);
     return _ownRecorder.get();
   }
 
-  bool FragmentPieceRecorder::LeavesOut(const layout::Box &box) const noexcept
+  void FragmentPieceRecorder::AddBackdrop(const layout::Box &box, const Maybe<LayoutRect> &bounds) noexcept
   {
-    const auto *node = box.GeneratingNode();
-    return node && std::ranges::contains(_unchanged, node);
+    if (!bounds && std::ranges::contains(_backdrops, box.GeneratingNode(), &PlacedInPiece::Node))
+    {
+      // It's what's drawn as a whole itself, and where that is has been said.
+      return;
+    }
+    _backdrops.push_back({.Node = box.GeneratingNode(),
+                          .Container = _container,
+                          .IsInScroller = _isInScroller,
+                          .Bounds = bounds ? Maybe<RectF>(ToRecorder(*bounds)) : null});
   }
 
   bool FragmentPieceRecorder::SkipKept(const layout::Box &box) noexcept
@@ -221,7 +225,7 @@ namespace krys::web::painting
     }
     Flush();
     _current = _pieces.size();
-    _pieces.push_back({.Box = &box, .Bounds = kept->Bounds, .IsLeftOut = true});
+    _pieces.push_back({.Box = &box, .Bounds = kept->Bounds, .IsKept = true});
     _placed.push_back({.Node = node,
                        .Container = _container,
                        .IsInScroller = _isInScroller,
@@ -363,6 +367,7 @@ namespace krys::web::painting
       std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
       piece.Effects->IsolatesBlending = piece.Effects->IsolatesBlending && HoldsBlended(piece.Children);
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
+      std::ranges::move(_ownPieces->TakeBackdrops(), std::back_inserter(_backdrops));
       std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
       if (std::ranges::any_of(piece.Children,
                               [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))

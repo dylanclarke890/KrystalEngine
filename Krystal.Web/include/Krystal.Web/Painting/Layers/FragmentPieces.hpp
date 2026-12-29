@@ -143,8 +143,8 @@ namespace krys::web::painting
     bool IsScrollbars {false};
     LayoutRect ScrollerBox;
 
-    /// @brief Whether what's drawn of it was left out, as its layer shows it already.
-    bool IsLeftOut {false};
+    /// @brief Whether it was only counted, as its layer stays as it is.
+    bool IsKept {false};
 
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     SmallList<Ref<const DisplayList>, 1> Contents;
@@ -247,13 +247,11 @@ namespace krys::web::painting
     RefPtr<const DisplayList> _mask;
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
-    /// @brief The nodes of the boxes whose own needn't be painted.
-    Span<const Node *const> _unchanged;
     /// @brief The pieces that are only counted.
     Span<const KeptPiece> _kept;
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
-    bool _paintsBackdrops {false};
+    List<PlacedInPiece> _backdrops;
     bool _paintsWhatStays {false};
     bool _blendsAcross {false};
     bool _keepsBlendedWhole {false};
@@ -278,13 +276,6 @@ namespace krys::web::painting
       return _skipsPage;
     }
 
-    /// @brief Has what's painted of the boxes of @p nodes left out, where they have layers of their own with
-    /// nothing else that has one in them, as those show it already.
-    void LeaveOut(Span<const Node *const> nodes) noexcept
-    {
-      _unchanged = nodes;
-    }
-
     /// @brief Has the pieces of @p kept only counted, which don't have others in them: neither what's in them
     /// nor what their layers do is found.
     void Keep(Span<const KeptPiece> kept) noexcept
@@ -296,17 +287,17 @@ namespace krys::web::painting
     /// @return Whether it is.
     KRYS_NODISCARD bool SkipKept(const layout::Box &box) noexcept;
 
-    /// @brief Whether what's painted of @p box is left out.
-    KRYS_NODISCARD bool LeavesOut(const layout::Box &box) const noexcept;
-
     /// @brief What of the view is recorded of a page that a layer scrolls when it's everything: what's in it,
     /// and just around it.
     KRYS_NODISCARD static RectF AroundView(const SizeF &view) noexcept;
 
-    /// @brief Whether anything painted is a backdrop, rather than its layer's.
-    KRYS_NODISCARD bool &PaintsBackdrops() noexcept
+    /// @brief Notes that the backdrop of @p box is painted, rather than its layer's: in @p bounds, or null if
+    /// that's in something drawn as a whole. It shows what's under it, whichever layers that's in.
+    void AddBackdrop(const layout::Box &box, const Maybe<LayoutRect> &bounds) noexcept;
+
+    KRYS_NODISCARD List<PlacedInPiece> TakeBackdrops() noexcept
     {
-      return _paintsBackdrops;
+      return krys::move(_backdrops);
     }
 
     /// @brief Whether anything that stays in the view is painted in the page, rather than in a layer that
@@ -376,7 +367,7 @@ namespace krys::web::painting
                                              FragmentPieceEffects effects) noexcept;
 
     /// @brief The same, but if @p holdsPieces isn't set, nothing else that has its own is in it.
-    /// @return Null if nothing's to be painted: none of it is in the part that's recorded, or it's left out.
+    /// @return Null if nothing's to be painted, as none of it is in the part that's recorded.
     KRYS_NODISCARD GraphicsContext *EnterOwnIfPainted(const layout::Box &box, const LayoutRect &bounds,
                                                       FragmentPieceEffects effects,
                                                       bool holdsPieces) noexcept;

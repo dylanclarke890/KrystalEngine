@@ -54,7 +54,7 @@ namespace krys::web::painting::tests
     CHECK(fills(RectF(0, 0, 50, 5)) == 2u);
   }
 
-  TEST_CASE("FragmentPieces: only what has no other layers in it is left out", "[Painting][Layers]")
+  TEST_CASE("FragmentPieces: what is kept is only counted, unless it holds others", "[Painting][Layers]")
   {
     web::tests::PageInFrameFixture fixture(
       u8"<!DOCTYPE html><style>div { will-change: transform; width: 50px; height: 20px; background: teal "
@@ -66,11 +66,10 @@ namespace krys::web::painting::tests
     auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)document.UpdateLayout();
-    const auto record = [&](Span<const Node *const> unchanged, Span<const KeptPiece> kept = {})
+    const auto record = [&](Span<const KeptPiece> kept)
     {
       DisplayListRecorder recorder(SizeF(300, 200));
       FragmentPieceRecorder pieces(recorder, RectF(0, 0, 300, 200), 1);
-      pieces.LeaveOut(unchanged);
       pieces.Keep(kept);
       document.View()->PaintFragments(recorder, 1, &pieces);
       return pieces.Take();
@@ -97,41 +96,18 @@ namespace krys::web::painting::tests
     const auto &inner = fixture.ById(u8"inner");
 
     const auto all = record({});
-    const auto unchanged = std::array<const Node *, 3> {&plain, &around, &inner};
-    const auto some = record(unchanged);
-    REQUIRE(all.size() == some.size());
-    for (const Node *node : {static_cast<const Node *>(&plain), static_cast<const Node *>(&other),
-                             static_cast<const Node *>(&around), static_cast<const Node *>(&inner)})
-    {
-      const auto *whole = pieceOf(pieceOf, all, *node);
-      const auto *piece = pieceOf(pieceOf, some, *node);
-      REQUIRE(whole);
-      REQUIRE(piece);
-      CHECK_FALSE(whole->IsLeftOut);
-      CHECK_FALSE(whole->Contents.empty());
-      const auto isLeftOut = node == &plain || node == &inner;
-      CHECK(piece->IsLeftOut == isLeftOut);
-      CHECK(piece->Contents.empty() == isLeftOut);
-      // Where its layer goes is still known.
-      CHECK(piece->Bounds == whole->Bounds);
-      REQUIRE(piece->Effects);
-      CHECK(piece->Effects->Contents == whole->Effects->Contents);
-      CHECK(piece->Children.size() == whole->Children.size());
-    }
-
-    // One that's kept is only counted, unless it holds another.
     const auto kept = std::array<KeptPiece, 2> {KeptPiece {&plain, pieceOf(pieceOf, all, plain)->Bounds},
                                                 KeptPiece {&around, pieceOf(pieceOf, all, around)->Bounds}};
-    const auto rest = record({}, kept);
+    const auto rest = record(kept);
     REQUIRE(rest.size() == all.size());
     const auto *counted = pieceOf(pieceOf, rest, plain);
     REQUIRE(counted);
-    CHECK(counted->IsLeftOut);
+    CHECK(counted->IsKept);
     CHECK_FALSE(counted->Effects);
     CHECK(counted->Contents.empty());
     CHECK(counted->Bounds == pieceOf(pieceOf, all, plain)->Bounds);
     CHECK_FALSE(pieceOf(pieceOf, rest, other)->Contents.empty());
-    CHECK_FALSE(pieceOf(pieceOf, rest, around)->IsLeftOut);
+    CHECK_FALSE(pieceOf(pieceOf, rest, around)->IsKept);
     CHECK_FALSE(pieceOf(pieceOf, rest, inner)->Contents.empty());
   }
 }

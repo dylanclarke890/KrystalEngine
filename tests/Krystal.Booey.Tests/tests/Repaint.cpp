@@ -760,6 +760,34 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: a backdrop that nothing changes under isn't painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; overflow: hidden } div { position: absolute; width: 60px; "
+      u8"height: 60px } .glass { clip-path: circle(25px); backdrop-filter: blur(4px); top: 20px } i { "
+      u8"position: absolute; left: 30px; top: 40px; width: 9px; height: 9px; background: red "
+      u8"}</style><i id=under></i><div class=glass style='left: 10px'></div><div class=glass style='left: "
+      u8"220px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.Document().GetElementById(u8"under")->SetAttribute(u8"style", u8"background: blue");
+    view.UpdateRendering();
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    // All of the one that it's under.
+    CHECK(repainted.X() <= 10.f);
+    CHECK(repainted.MaxX() >= 70.f);
+    CHECK(repainted.MaxX() < 200.f);
+  }
+
   TEST_CASE("View: repaints the rect that changed", "[UI][GPU]")
   {
     RepaintFixture fixture(200u, 100u);

@@ -408,6 +408,7 @@ namespace krys::web::painting
                                              .Clips = krys::move(clips)});
     auto inIt = scope;
     inIt.Pieces = &scope.Pieces->OwnPieces();
+    inIt.PiecesAround = inIt.Pieces;
     inIt.ScrolledByLayer = &fragment;
     // Its layer is what those clip.
     inIt.IsClippedOrTransformed = false;

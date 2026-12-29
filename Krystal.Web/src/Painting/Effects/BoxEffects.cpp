@@ -13,6 +13,7 @@
 #include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
@@ -133,9 +134,10 @@ namespace krys::web::painting
     {
       return;
     }
-    if (scope.PaintsBackdrops)
+    if (scope.PiecesAround && !(scope.Pieces && scope.Pieces->Records(context)))
     {
-      *scope.PaintsBackdrops = true;
+      // Otherwise it has been told already.
+      scope.PiecesAround->AddBackdrop(box, null);
     }
     // FIXME: SVG filters.
     auto filters = css::ToFilterFunctions(style.BackdropFilter(), style);

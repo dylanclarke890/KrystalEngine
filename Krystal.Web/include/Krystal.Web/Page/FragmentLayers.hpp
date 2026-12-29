@@ -116,7 +116,8 @@ namespace krys::web
       float DeviceScaleFactor {1};
       List<painting::FragmentPiece> Pieces;
       List<painting::PlacedInPiece> Placed;
-      bool PaintsBackdrops {false};
+      /// @brief The backdrops that are painted, and where.
+      List<painting::PlacedInPiece> Backdrops;
       /// @brief Whether what's in the page that a layer scrolls was left out.
       bool SkipsPage {false};
       /// @brief Whether what stays in the view is painted in what doesn't.
@@ -137,11 +138,11 @@ namespace krys::web
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
     List<css::WeakStyleable> _unanimated;
-    /// @brief The nodes of the boxes whose layers show all that they do, while that's being updated.
-    SmallList<const Node *, 16> _unchanged;
     /// @brief The pieces whose layers stay as they are, while the rest are being updated.
     List<painting::KeptPiece> _kept;
-    bool _paintsBackdrops {false};
+    /// @brief The backdrops that layers were painted with, which show what's under them. Some may be gone, if
+    /// not all has been painted since.
+    List<painting::PlacedInPiece> _backdrops;
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
     /// @brief Whether something in the page is blended that layers in it can't, so that it has none.
@@ -207,9 +208,19 @@ namespace krys::web
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;
 
-    /// @brief Finds the layers of boxes' own that show all they do, with nothing in them having @p changed,
-    /// so that it needn't be recorded.
-    void FindUnchanged(const ChangedArea &changed, bool hasPageMoved) noexcept;
+    /// @brief Takes the backdrops of the recording into those that layers are painted with.
+    void AddBackdrops() noexcept;
+
+    /// @brief Finds where @p backdrop is in the view, or null if that isn't known.
+    KRYS_NODISCARD Maybe<Region> AreaOf(const painting::PlacedInPiece &backdrop) const noexcept;
+
+    /// @brief Has the backdrops painted again that what's in @p changed of the view may be under, or that
+    /// those are; or all of them if @p isAnywhere.
+    /// @return Where those are in the view.
+    KRYS_NODISCARD Region RepaintBackdrops(Region changed, bool isAnywhere) const noexcept;
+
+    /// @brief Records what's in @p changedRect of the view and in @p repainted, if that goes past it.
+    void RecordWith(const Region &repainted, RectF &changedRect) noexcept;
 
     /// @brief Finds the pieces that needn't be found again: those that nothing in has @p changed, nor what
     /// their layers do.

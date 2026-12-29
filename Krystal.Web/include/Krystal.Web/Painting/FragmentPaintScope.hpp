@@ -148,8 +148,9 @@ namespace krys::web::painting
     const LayeredScrollers *Scrollers {nullptr};
     const layout::BoxFragment *ScrolledByLayer {nullptr};
 
-    /// @brief Set where a backdrop is painted, which is of what's under it, however little of it changes.
-    bool *PaintsBackdrops {nullptr};
+    /// @brief What cuts what that's in into pieces, or this if it's not in anything drawn as a whole: it's
+    /// told of the backdrops that are painted.
+    FragmentPieceRecorder *PiecesAround {nullptr};
 
     /// @brief Whether a layer that it's in clips or transforms what's in it, which the pieces for boxes of
     /// their own then have to have in them, as it has no piece itself.

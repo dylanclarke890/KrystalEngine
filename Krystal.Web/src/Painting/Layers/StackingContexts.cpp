@@ -306,6 +306,7 @@ namespace krys::web::painting
       {
         auto scope = outerScope;
         scope.Pieces = &pieces->OwnPieces();
+        scope.PiecesAround = scope.Pieces;
         PaintPositionedFragment(*own, positioned, scope, deviceScaleFactor, true);
       }
       pieces->LeaveOwn();
@@ -402,6 +403,7 @@ namespace krys::web::painting
         scope.LayerScroll = scrolled;
         scope.ToBackdropRoot = scope.ToBackdropRoot * toView;
         scope.Pieces = &pieces->OwnPieces();
+        scope.PiecesAround = scope.Pieces;
         if (!pieces->SkipsPage())
         {
           PaintPositionedFragment(own, inPage, scope, deviceScaleFactor, true);
@@ -482,17 +484,18 @@ namespace krys::web::painting
             pieces->LeaveOwn();
           }
         });
+      if (pieces && scope.BackdropRoot && !scope.BackdropStop && !positioned.InlineBox
+          && !style.BackdropFilter().IsNone())
+      {
+        // It shows what changes under it, though it may not be painted this time.
+        pieces->AddBackdrop(box, pieceBounds());
+      }
       // Which piece it's in is known now, wherever it is. What's in it may have others, or be scrolled into
       // view.
       if (!isInOwnLayer && !positioned.InlineBox && !box.IsDocumentBox() && !fragment.HoldsLayers
           && !HoldsLayeredContent(fragment, scope)
           && !pieceBounds().Intersects(LayoutRect(context.ClipBounds())))
       {
-        if (scope.PaintsBackdrops && !style.BackdropFilter().IsNone())
-        {
-          // It shows what changes under it, though it isn't painted this time.
-          *scope.PaintsBackdrops = true;
-        }
         return;
       }
       auto clip = [&](GraphicsContext &clipped)
