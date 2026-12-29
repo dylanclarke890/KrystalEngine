@@ -2066,6 +2066,13 @@ namespace krys::boo::tests
       {u8"over", u8"will-change: opacity; width: 200px"},
       {u8"over", u8"z-index: -1; width: 200px"},
       {u8"over", u8""},
+      // What's in it has layers.
+      {u8"c", u8"box-shadow: 0 0 9px 5px black"},
+      {u8"c", u8"box-shadow: 0 0 3px 2px red; color: red; border-radius: 9px"},
+      {u8"c", u8"will-change: auto; box-shadow: 0 0 9px 5px black"},
+      {u8"c", u8"will-change: auto; outline: 4px solid lime"},
+      {u8"c", u8"will-change: auto; background: linear-gradient(red, blue)"},
+      {u8"c", u8""},
       // Added, taken away and put in another order.
       {u8"top", u8"position: static"},
       {u8"top", u8"width: 90px; z-index: 1"},

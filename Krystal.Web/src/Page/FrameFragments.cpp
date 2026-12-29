@@ -239,6 +239,18 @@ namespace krys::web
 
   namespace
   {
+    /// @brief Whether a box whose style was @p before and is @p after only paints its own decorations and
+    /// text otherwise: what's in it isn't faded, clipped, moved, blended or put in another order.
+    KRYS_NODISCARD bool OnlyChangesItself(const css::ComputedStyle &before,
+                                          const css::ComputedStyle &after) noexcept
+    {
+      const auto difference = css::GetDifference(before, after);
+      // Its pseudo-elements' boxes are styled with it, and may be what's changed.
+      return difference.Result <= css::StyleDifferenceResult::RepaintIfText
+             && difference.ContextSensitiveProperties.empty() && !before.HasCachedPseudoStyles()
+             && !after.HasCachedPseudoStyles();
+    }
+
     /// @brief Whether all that differs between @p before and @p after is what a box's own layer does.
     KRYS_NODISCARD bool OnlyChangesLayer(const css::ComputedStyle &before,
                                          const css::ComputedStyle &after) noexcept
@@ -264,8 +276,8 @@ namespace krys::web
     return area.IsAll() ? Maybe<Region> {} : Maybe<Region>(area.Region());
   }
 
-  void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
-                                      ChangedArea &changedArea) noexcept
+  void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea,
+                                      bool isOnlyItself) noexcept
   {
     const auto &placement = PlacementIn(view);
     for (const auto &placed : placement.FragmentsOf(element))
@@ -273,7 +285,7 @@ namespace krys::web
       const auto &fragment = *placed.Fragment;
       const auto &fragmentBox = *fragment.GeneratingBox;
       // The canvas takes the root's background, and a table paints borders its cells share.
-      if (placed.SVG || placed.Column || !fragment.PaintedBounds || fragment.HoldsLayers
+      if (placed.SVG || placed.Column || !fragment.PaintedBounds || (fragment.HoldsLayers && !isOnlyItself)
           || fragment.RareData().CollapsedBorder || fragmentBox.IsDocumentBox() || fragmentBox.IsBodyBox())
       {
         changedArea.AddAll();
@@ -544,6 +556,7 @@ namespace krys::web
     _foundScrollers = null;
     const auto *view = document.View();
     List<Element *> onlyLayers;
+    List<Element *> onlyThemselves;
     auto isTransformed = false;
     for (auto *element : elements)
     {
@@ -559,6 +572,10 @@ namespace krys::web
         onlyLayers.push_back(element);
         changedArea.AddLayer(*element);
       }
+      else if (box && style && OnlyChangesItself(box->Style(), *style))
+      {
+        onlyThemselves.push_back(element);
+      }
     }
     const auto addElements = [&]
     {
@@ -570,7 +587,7 @@ namespace krys::web
       {
         if (!changedArea.IsAll() && !std::ranges::contains(onlyLayers, element))
         {
-          AddFragmentsOf(*element, *view, changedArea);
+          AddFragmentsOf(*element, *view, changedArea, std::ranges::contains(onlyThemselves, element));
         }
       }
     };

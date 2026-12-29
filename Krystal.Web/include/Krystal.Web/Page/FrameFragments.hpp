@@ -196,7 +196,9 @@ namespace krys::web
 
     /// @brief Gives @p changedArea what @p element's boxes in @p view paint, or all of the view if what's in
     /// them, or around them, may paint more differently.
-    void AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea) noexcept;
+    /// If @p isOnlyItself, what's in them that has layers is as it was, whatever they paint.
+    void AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea,
+                        bool isOnlyItself = false) noexcept;
 
     /// @brief Gives @p changedArea where @p box, a scroll container's in @p view that has scrolled, is.
     void AddScrolled(const layout::Box &box, const FrameView &view, ChangedArea &changedArea) noexcept;
