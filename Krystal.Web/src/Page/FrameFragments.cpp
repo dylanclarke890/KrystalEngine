@@ -534,6 +534,7 @@ namespace krys::web
       return true;
     }
     changedArea.SetIsRestyled();
+    _foundScrollers = null;
     const auto *view = document.View();
     List<Element *> onlyLayers;
     auto isTransformed = false;
@@ -973,6 +974,7 @@ namespace krys::web
       // They may be others now.
       _layeredScrollers.clear();
       _scrollers = null;
+      _foundScrollers = null;
       _scrolledBoxes = null;
       const auto *view = document.View();
       if (!view || !area || !TakesAreas(*view, changedArea))
@@ -1210,21 +1212,20 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
     const auto scrollStates = ScrollStatesIn(view);
-    auto layered = painting::LayeredScrollers {};
-    if (pieces)
+    if (pieces && !_foundScrollers)
     {
       if (!_scrollers)
       {
         CollectScrollers(_root, _tree, _scrollers.emplace());
       }
-      layered = painting::FindLayeredScrollers(_tree, _root, *_scrollers);
+      _foundScrollers = painting::FindLayeredScrollers(_tree, _root, *_scrollers);
     }
     painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor, ToView(view), base,
-                                CaretsIn(view), pieces, pieces ? &layered : nullptr);
+                                CaretsIn(view), pieces, pieces ? &*_foundScrollers : nullptr);
     if (pieces && !pieces->SkipsPage())
     {
       _layeredScrollers.clear();
-      for (const auto *fragment : layered.Fragments)
+      for (const auto *fragment : _foundScrollers->Fragments)
       {
         // Something around one may be drawn as a whole.
         if (const auto *box = fragment->GeneratingBox.get(); std::ranges::contains(pieces->Scrollers(), box))

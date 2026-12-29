@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/SmallHashMap.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -73,7 +76,7 @@ namespace krys::web::painting
     /// block container's lines aren't in: each of @p groups is a box in the inline content of @p container
     /// (that box), or one of its fragments if columns break it, and where the layers it makes start.
     void PutInlineLayersInTreeOrder(const layout::ElementBox &container,
-                                    const List<Pair<const layout::Box *, size_t>> &groups,
+                                    Span<const Pair<const layout::Box *, size_t>> groups,
                                     List<PositionedFragment> &positioned) noexcept
     {
       // Those of one box are in order already.
@@ -87,7 +90,7 @@ namespace krys::web::painting
       {
         return;
       }
-      auto groupsOf = HashMap<const layout::Box *, List<size_t>> {};
+      auto groupsOf = SmallHashMap<const layout::Box *, SmallList<size_t, 2>> {};
       for (size_t index = 0; index < groups.size(); ++index)
       {
         groupsOf[groups[index].first].push_back(index);
@@ -126,7 +129,7 @@ namespace krys::web::painting
     /// aren't in: its header is before what's before it in the tree, and what's out of flow after it all.
     /// Each of @p groups is a box in @p table and where the layers it makes start.
     void PutTableLayersInTreeOrder(const layout::ElementBox &table,
-                                   const List<Pair<const layout::Box *, size_t>> &groups,
+                                   Span<const Pair<const layout::Box *, size_t>> groups,
                                    List<PositionedFragment> &positioned) noexcept
     {
       auto places = HashMap<const layout::Box *, size_t> {};
@@ -182,7 +185,7 @@ namespace krys::web::painting
       auto isTable =
         display == css::computed::Display::Table || display == css::computed::Display::InlineTable;
       auto start = positioned.size();
-      List<Pair<const layout::Box *, size_t>> groups;
+      SmallList<Pair<const layout::Box *, size_t>, 16> groups;
       auto startGroup = [&](const layout::Box &box)
       {
         if (isInline || isTable)

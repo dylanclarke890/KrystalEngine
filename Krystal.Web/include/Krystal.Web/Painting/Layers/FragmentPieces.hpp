@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -141,7 +142,7 @@ namespace krys::web::painting
     LayoutRect ScrollerBox;
 
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
-    List<Ref<const DisplayList>> Contents;
+    SmallList<Ref<const DisplayList>, 1> Contents;
 
     /// @brief If it has effects, the pieces of what's painted in it, over that.
     List<FragmentPiece> Children;

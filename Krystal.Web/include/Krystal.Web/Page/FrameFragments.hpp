@@ -13,6 +13,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 
 namespace krys::web::painting
@@ -71,6 +72,8 @@ namespace krys::web
     ScrollPosition _areaScroll;
     /// @brief The boxes that may have something to scroll, if they've been looked for since it was laid out.
     Maybe<List<const layout::Box *>> _scrollers;
+    /// @brief Which of those layers can scroll, if that's been found since anything about the boxes changed.
+    Maybe<painting::LayeredScrollers> _foundScrollers;
     /// @brief The boxes that may be scrolled, if they've been asked for since what's laid out last changed.
     mutable Maybe<List<const layout::Box *>> _scrolledBoxes;
     /// @brief The scroll containers whose content layers scroll since it was last painted.

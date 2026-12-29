@@ -676,10 +676,17 @@ namespace krys::web
     {
       beside = Region(RectI({}, _view.FrameRect().Size()));
       beside.Subtract(PixelsWithin(*_pageInView));
-      changedAroundView.Subtract(changed.Scrollbars());
+      // That's recorded by itself, without the page.
+      changedAroundView.Subtract(beside);
     }
-    changedAroundView.Intersect(Region(EnclosingRectI(aroundView)));
+    // Only what's in the view shows, but what's between pixels at the edges of that is drawn too.
+    changedAroundView.Intersect(Region(RectI({}, _view.FrameRect().Size())));
     auto changedRect = RectF(changedAroundView.Bounds());
+    if (!changedRect.IsEmpty())
+    {
+      changedRect.Inflate(-aroundView.X());
+      changedRect.Intersect(aroundView);
+    }
     const auto lastScroll = std::exchange(_lastScroll, _view.GetScrollPosition());
     if (hasPageMoved && lastScroll.X() == _lastScroll.X())
     {
@@ -694,7 +701,7 @@ namespace krys::web
       }
       auto both = shown;
       both.Unite(changedRect);
-      if (changedRect.IsEmpty() || both.Height() <= size.Height() / 2)
+      if (changedRect.IsEmpty() || both.Height() - changedRect.Height() - shown.Height() <= size.Height() / 2)
       {
         changedRect = both;
       }
