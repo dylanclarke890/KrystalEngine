@@ -27,7 +27,8 @@ namespace krys::web::layout
     // What's in one that was kept has its margins, and hasn't the geometry it was laid out with.
     const auto *element = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
     if (const auto *kept = element ? element->ExistingKeptLayout() : nullptr;
-        kept && (kept->IsTaken || (IsKeptAsItem(*element) && kept->IsItemTaken)))
+        kept
+        && (kept->IsTaken || (IsKeptAsItem(*element) && (kept->IsItemTaken || kept->AreMarginsRecorded))))
     {
       return;
     }

@@ -2,6 +2,7 @@
 
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SharedList.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -384,10 +385,10 @@ namespace krys::web::layout
 
     /// @brief The fragments of block-level children, and of the floats, atomic inline-level boxes and
     /// absolutely positioned boxes in its inline content.
-    List<BoxFragment> Children;
+    SharedList<BoxFragment> Children;
 
     /// @brief The lines of a block container with inline content.
-    List<LineFragment> Lines;
+    SharedList<LineFragment> Lines;
 
     /// @brief For a block container, its scrollable overflow rectangle, relative to its border box: its
     /// padding box less its scrollbars, and as far past that as its content reaches (if it's a scroll

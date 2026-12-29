@@ -129,7 +129,7 @@ namespace krys::web::layout
       /// @brief Where it was, and its baseline from there.
       LayoutPoint Origin;
       Maybe<LayoutUnit> Baseline;
-      List<BoxFragment> Children;
+      SharedList<BoxFragment> Children;
     };
 
     UniquePtr<Formula> LaidOutFormula;
@@ -149,6 +149,9 @@ namespace krys::web::layout
 
     /// @brief Whether this layout has only had one of the item's that was kept, without laying it out.
     bool IsItemTaken {false};
+
+    /// @brief Whether the margins of what's in the item were recorded as it was laid out.
+    bool AreMarginsRecorded {false};
 
     /// @brief The last layout's fragment of the box, or one with those of what's in it, while the next is
     /// made.

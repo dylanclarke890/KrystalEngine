@@ -422,14 +422,27 @@ namespace krys::web::painting
         flow.Unite(moved);
       }
     };
-    for (auto &line : fragment.Lines)
+    // What's known already isn't changed, as it may be shared.
+    const auto isLineKnown = [&](const layout::LineFragment &line)
     {
-      if (line.PaintedBounds && !isRestyled)
+      return line.PaintedBounds && !isRestyled;
+    };
+    for (const auto &line : fragment.Lines.Items())
+    {
+      if (isLineKnown(line))
       {
         // It was found before its block was sized or moved.
         holdsOnlyFlow = holdsOnlyFlow && !line.HoldsLayers;
         holdsLayers = holdsLayers || line.HoldsLayers;
         flow.Unite(*line.PaintedBounds);
+      }
+    }
+    const auto areLinesKnown = std::ranges::all_of(fragment.Lines.Items(), isLineKnown);
+    for (auto &line :
+         areLinesKnown ? Span<layout::LineFragment> {} : Span<layout::LineFragment>(fragment.Lines))
+    {
+      if (isLineKnown(line))
+      {
         continue;
       }
       auto hasLayers = false;
@@ -449,9 +462,17 @@ namespace krys::web::painting
     fragment.ChildrenPaintedBounds.clear();
     const auto groups = fragment.Children.size() > 2 * layout::BoxFragment::ChildrenPerBounds;
     size_t index = 0;
-    for (auto &child : fragment.Children)
+    if (std::ranges::any_of(
+          fragment.Children.Items(), [&](const layout::BoxFragment &child)
+          { return !child.HasPaintedBounds || restyled.contains(child.GeneratingBox.get()); }))
     {
-      RecordPaintedBounds(child, restyled);
+      for (auto &child : fragment.Children)
+      {
+        RecordPaintedBounds(child, restyled);
+      }
+    }
+    for (const auto &child : fragment.Children.Items())
+    {
       if (groups)
       {
         if (index++ % layout::BoxFragment::ChildrenPerBounds == 0)

@@ -85,17 +85,29 @@ namespace krys::web::layout
       return sizes;
     }
 
-    /// @brief @p laidOut with what's in @p fragment, which it isn't left with, in place of a copy of its own.
-    KRYS_NODISCARD LaidOutBlockBox WithContentOf(LaidOutBlockBox &laidOut, BoxFragment &fragment) noexcept
+    /// @brief Gives @p laidOut what's in @p fragment, which has it no more.
+    void TakeContentOf(BoxFragment &fragment, LaidOutBlockBox &laidOut) noexcept
     {
-      auto children = std::exchange(laidOut.Fragment.Children, {});
-      auto lines = std::exchange(laidOut.Fragment.Lines, {});
-      auto result = laidOut;
-      laidOut.Fragment.Children = krys::move(children);
-      laidOut.Fragment.Lines = krys::move(lines);
-      result.Fragment.Children = krys::move(fragment.Children);
-      result.Fragment.Lines = krys::move(fragment.Lines);
-      return result;
+      laidOut.Fragment.Children = krys::move(fragment.Children);
+      laidOut.Fragment.Lines = krys::move(fragment.Lines);
+      laidOut.HasContent = true;
+    }
+
+    /// @brief Has @p item let go of what's in it if @p fragment has the same.
+    void ReleaseContentIn(const BoxFragment &fragment, KeptLayout::Item *item) noexcept
+    {
+      if (!item || !item->LaidOut.HasContent)
+      {
+        return;
+      }
+      auto &kept = item->LaidOut.Fragment;
+      if (kept.Children.Items().data() == fragment.Children.data()
+          && kept.Lines.Items().data() == fragment.Lines.data())
+      {
+        kept.Children.clear();
+        kept.Lines.clear();
+        item->LaidOut.HasContent = false;
+      }
     }
 
     /// @brief Whether anything in @p box is positioned.
@@ -110,6 +122,23 @@ namespace krys::web::layout
         }
       }
       return false;
+    }
+  }
+
+  void BoxLayout::ReleaseKeptContent(const BoxFragment &fragment) noexcept
+  {
+    const auto *box = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
+    // It's only found again where its fragment is if that's noted.
+    if (const auto *kept =
+          box && box->HasParent() && IsKeptAsItem(*box) ? box->ExistingKeptLayout() : nullptr;
+        kept && kept->ThisBlock)
+    {
+      ReleaseContentIn(fragment, kept->ThisBlock->IsStretchedItem ? kept->StretchedItem.get()
+                                                                  : kept->LaidOutItem.get());
+    }
+    for (const auto &child : fragment.Children)
+    {
+      ReleaseKeptContent(child);
     }
   }
 
@@ -404,6 +433,7 @@ namespace krys::web::layout
       if (IsKeptAsItem(box))
       {
         box.EnsureKeptLayout().IsItemTaken = false;
+        box.EnsureKeptLayout().AreMarginsRecorded = false;
         box.EnsureKeptLayout().LaidOutItem = nullptr;
         box.EnsureKeptLayout().StretchedItem = nullptr;
       }
@@ -430,6 +460,11 @@ namespace krys::web::layout
         block.IsStretchedItem = isStretched;
       }
     };
+    const auto isInLast = [&](bool isStretched)
+    {
+      return isMoved && kept.LastBlock && kept.LastBlock->Fragment
+             && kept.LastBlock->IsStretchedItem == isStretched;
+    };
     const auto take = [&](LaidOutBlockBox &laidOut, bool isStretched)
     {
       if (box.IsTableCell())
@@ -443,33 +478,35 @@ namespace krys::web::layout
       {
         return WithoutContent(laidOut);
       }
-      if (isMoved && kept.LastBlock && kept.LastBlock->Fragment
-          && kept.LastBlock->IsStretchedItem == isStretched)
+      if (isInLast(isStretched))
       {
-        // What's in the last layout's is the same. If it's asked for again, it's copied.
+        // What's in the last layout's is the same. It's shared if it's asked for again.
         auto last = TakeLastFragment(box);
-        auto taken = WithContentOf(laidOut, last);
-        setPlaced(taken, isStretched);
-        return taken;
+        TakeContentOf(last, laidOut);
+        setPlaced(laidOut, isStretched);
+        return laidOut;
       }
       kept.LastBlock = null;
       setPlaced(laidOut, isStretched);
       return laidOut;
     };
-    if (isFor(kept.LaidOutItem) && (measures || kept.LaidOutItem->LaidOut.HasContent)
+    if (isFor(kept.LaidOutItem) && (measures || kept.LaidOutItem->LaidOut.HasContent || isInLast(false))
         && (!insetContentHeight || *insetContentHeight == kept.LaidOutItem->LaidOut.ContentHeight))
     {
       return take(kept.LaidOutItem->LaidOut, false);
     }
-    if (insetContentHeight && isFor(kept.StretchedItem) && *insetContentHeight == kept.StretchedHeight)
+    if (insetContentHeight && isFor(kept.StretchedItem) && *insetContentHeight == kept.StretchedHeight
+        && (measures || kept.StretchedItem->LaidOut.HasContent || isInLast(true)))
     {
       return take(kept.StretchedItem->LaidOut, true);
     }
     forgetLast();
     kept.IsItemTaken = false;
+    kept.AreMarginsRecorded = false;
     auto laidOut = layOut();
     // What's in it has no geometry to record them from in the next layout.
     RecordMargins(laidOut.Fragment);
+    kept.AreMarginsRecorded = true;
     // Nor does how far that paints change with where it's put, unless its lines are turned once the page is
     // laid out: what's in it has the same writing mode, or it wouldn't be kept.
     if (writingMode.IsHorizontal() && !writingMode.IsBlockFlipped())

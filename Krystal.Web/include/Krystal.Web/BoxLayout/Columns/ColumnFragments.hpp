@@ -127,8 +127,8 @@ namespace krys::web::layout
     /// @brief What a column has of a box's content, from the column's top.
     struct Content
     {
-      List<BoxFragment> Children;
-      List<LineFragment> Lines;
+      SharedList<BoxFragment> Children;
+      SharedList<LineFragment> Lines;
 
       /// @brief How far down what's in flow reaches.
       LayoutUnit Bottom;
@@ -207,8 +207,8 @@ namespace krys::web::layout
     /// @p box, whose top is at @p top in the flow. That's the column @p box starts in, and becomes an earlier
     /// one if something absolutely positioned starts there. If @p isPinned it's all in that, but for what's
     /// absolutely positioned.
-    KRYS_NODISCARD List<Content> BreakContent(const Box &box, List<BoxFragment> children,
-                                              List<LineFragment> lines, LayoutUnit top,
+    KRYS_NODISCARD List<Content> BreakContent(const Box &box, SharedList<BoxFragment> children,
+                                              SharedList<LineFragment> lines, LayoutUnit top,
                                               size_t &firstWithContent, bool isPinned = false,
                                               const List<ClonedSpace> &within = {}) noexcept;
   };

@@ -93,7 +93,9 @@ namespace krys::web::layout
                    + ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Bottom;
       fragment.Children.push_back(krys::move(laidOut.Fragment));
     }
+    ReleaseKeptContent(fragment);
     PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, size));
+    ReleaseKeptContent(fragment);
     RecordMargins(fragment);
     // The document scrolls as far as its content reaches from the viewport.
     fragment.ScrollableOverflow = ScrollableOverflowRect(root, fragment, {}, 0_lu);

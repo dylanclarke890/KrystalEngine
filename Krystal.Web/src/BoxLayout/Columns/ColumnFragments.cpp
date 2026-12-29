@@ -15,7 +15,7 @@ namespace krys::web::layout
   {
     /// @brief Gives the inline boxes on the lines of a block container's fragments, @p lines being each
     /// column's, how much of them is in the others.
-    void MeasureInlineBoxesInColumns(const List<List<LineFragment> *> &lines) noexcept
+    void MeasureInlineBoxesInColumns(const List<SharedList<LineFragment> *> &lines) noexcept
     {
       auto measure = [](auto &&columns, LayoutUnit InlineFragment::*length)
       {
@@ -640,7 +640,7 @@ namespace krys::web::layout
       }
     }
 
-    List<List<LineFragment> *> lines;
+    List<SharedList<LineFragment> *> lines;
     for (auto &piece : pieces)
     {
       if (!piece.Fragment.Lines.empty())
@@ -656,10 +656,9 @@ namespace krys::web::layout
     return pieces;
   }
 
-  List<ColumnFragmentBuilder::Content>
-    ColumnFragmentBuilder::BreakContent(const Box &box, List<BoxFragment> children, List<LineFragment> lines,
-                                        LayoutUnit top, size_t &firstWithContent, bool isPinned,
-                                        const List<ClonedSpace> &within) noexcept
+  List<ColumnFragmentBuilder::Content> ColumnFragmentBuilder::BreakContent(
+    const Box &box, SharedList<BoxFragment> children, SharedList<LineFragment> lines, LayoutUnit top,
+    size_t &firstWithContent, bool isPinned, const List<ClonedSpace> &within) noexcept
   {
     auto first = firstWithContent;
     List<Content> contents;

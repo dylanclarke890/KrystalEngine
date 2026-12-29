@@ -575,6 +575,10 @@ namespace krys::web::layout
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
 
+    /// @brief Has the items in @p fragment, which is laid out, let go of what they keep a share of, as it's
+    /// there for the next layout to take: what's in it may be changed in place then.
+    static void ReleaseKeptContent(const BoxFragment &fragment) noexcept;
+
     /// @brief Takes the last layout's fragment of @p box, which `KeptLayout::LastBlock` has, for this one.
     KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
 
