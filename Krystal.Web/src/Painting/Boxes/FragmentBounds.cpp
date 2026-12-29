@@ -346,7 +346,8 @@ namespace krys::web::painting
                     : FragmentBounds(fragment, borderBox, scope, deviceScaleFactor);
     if (EstablishesStackingContext(inlineBox ? *inlineBox : *fragment.GeneratingBox))
     {
-      for (const auto &layer : StackingContextLayers(fragment, borderBox.Location(), scope, inlineBox))
+      List<PositionedFragment> found;
+      for (const auto &layer : PaintedLayersOf(fragment, borderBox.Location(), scope, inlineBox, found))
       {
         bounds.Unite(PositionedFragmentBounds(layer, scope, deviceScaleFactor));
       }

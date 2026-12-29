@@ -43,6 +43,10 @@ namespace krys::web::layout
 
     /// @brief The nodes whose boxes' own layers have moved, or have something else in them.
     SmallList<Node *, 4> Layers;
+
+    /// @brief Whether which layers there are, and where, is as it was: none is in what was laid out, or
+    /// moved.
+    bool KeepsLayers {false};
   };
 
   /// @brief Makes the box of @p element again and lays it out in place, for what's marked in it: in

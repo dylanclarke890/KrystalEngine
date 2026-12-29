@@ -426,4 +426,126 @@ namespace krys::web::painting
     }
     return positioned;
   }
+
+  namespace
+  {
+    KRYS_NODISCARD List<PositionedFragment> FindPaintedLayers(const layout::BoxFragment &fragment,
+                                                              LayoutPoint offset,
+                                                              const FragmentPaintScope &scope,
+                                                              const layout::Box *inlineBox) noexcept
+    {
+      auto layers = StackingContextLayers(fragment, offset, scope, inlineBox);
+      if (!std::ranges::is_sorted(layers, {}, &PositionedFragment::ZIndex))
+      {
+        std::ranges::stable_sort(layers, {}, &PositionedFragment::ZIndex);
+      }
+      return layers;
+    }
+
+    /// @brief Only for assertions.
+    KRYS_MAYBE_UNUSED KRYS_NODISCARD bool AreSameLayers(Span<const PositionedFragment> a,
+                                                        Span<const PositionedFragment> b) noexcept
+    {
+      return std::ranges::equal(a, b,
+                                [](const PositionedFragment &one, const PositionedFragment &other)
+                                {
+                                  return one.Fragment == other.Fragment && one.BorderBox == other.BorderBox
+                                         && one.InlineBox == other.InlineBox && one.ZIndex == other.ZIndex
+                                         && one.StuckBy == other.StuckBy
+                                         && one.PerspectiveOrigin == other.PerspectiveOrigin
+                                         && one.Clips.size() == other.Clips.size();
+                                });
+    }
+  }
+
+  void KnownStackingContexts::Forget() noexcept
+  {
+    _contexts.clear();
+  }
+
+  void KnownStackingContexts::UpdateScrolled(const FragmentScrollStates &scrollStates) noexcept
+  {
+    if (_scrollStates == scrollStates)
+    {
+      return;
+    }
+    const auto isPage = [](const auto &state)
+    {
+      return Is<layout::InitialContainingBlock>(*state.first);
+    };
+    const auto isIn = [&](const FragmentScrollStates &states)
+    {
+      return [&](const auto &state)
+      {
+        const auto other = states.find(state.first);
+        return isPage(state) || (other != states.end() && other->second == state.second);
+      };
+    };
+    if (!std::ranges::all_of(_scrollStates, isIn(scrollStates))
+        || !std::ranges::all_of(scrollStates, isIn(_scrollStates)))
+    {
+      Forget();
+    }
+    else
+    {
+      // The page is scrolled as a whole, but for what stays in the view.
+      std::erase_if(_contexts,
+                    [](const auto &context)
+                    {
+                      return Is<layout::InitialContainingBlock>(*context.first.first->GeneratingBox)
+                             || std::ranges::any_of(
+                               context.second.Layers,
+                               [](const PositionedFragment &layer)
+                               {
+                                 const auto &box = *layer.Fragment->GeneratingBox;
+                                 return IsFixedToViewport(box) || box.IsStickyPositioned()
+                                        || (layer.InlineBox && layer.InlineBox->IsStickyPositioned());
+                               });
+                    });
+    }
+    _scrollStates = scrollStates;
+  }
+
+  Span<const PositionedFragment> KnownStackingContexts::LayersOf(const layout::BoxFragment &fragment,
+                                                                 LayoutPoint offset,
+                                                                 const FragmentPaintScope &scope,
+                                                                 const layout::Box *inlineBox,
+                                                                 List<PositionedFragment> &found) noexcept
+  {
+    const auto [known, isNew] = _contexts.try_emplace({&fragment, inlineBox});
+    if (isNew)
+    {
+      known->second = {offset, FindPaintedLayers(fragment, offset, scope, inlineBox)};
+    }
+    else if (known->second.Offset != offset)
+    {
+      // What's asking for the others may be going through them.
+      found = FindPaintedLayers(fragment, offset, scope, inlineBox);
+      return found;
+    }
+    else
+    {
+      krys_debug_assert_msg(
+        AreSameLayers(known->second.Layers, FindPaintedLayers(fragment, offset, scope, inlineBox)),
+        "something that decides the layers has changed without their being forgotten");
+    }
+    return known->second.Layers;
+  }
+
+  Span<const PositionedFragment> PaintedLayersOf(const layout::BoxFragment &fragment, LayoutPoint offset,
+                                                 const FragmentPaintScope &scope,
+                                                 const layout::Box *inlineBox,
+                                                 List<PositionedFragment> &found) noexcept
+  {
+    if (!fragment.HoldsLayers)
+    {
+      return {};
+    }
+    if (scope.KnownContexts && !scope.OuterClips)
+    {
+      return scope.KnownContexts->LayersOf(fragment, offset, scope, inlineBox, found);
+    }
+    found = FindPaintedLayers(fragment, offset, scope, inlineBox);
+    return found;
+  }
 }

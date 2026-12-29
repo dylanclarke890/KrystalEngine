@@ -106,6 +106,7 @@ namespace krys::web::painting
     HashSet<const layout::Box *> isolatedBoxes;
     FindIsolatedBoxes(root, isolatedBoxes);
     scope.IsolatedBoxes = &isolatedBoxes;
+    scope.KnownContexts = nullptr;
     HashMap<const layout::BoxFragment *, MotionPathData> motionPaths;
     auto ancestors = List<FragmentAncestor> {{&root, {}}};
     CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
@@ -132,9 +133,11 @@ namespace krys::web::painting
     }
   }
 
-  RectF ForeignContentInkBounds(const layout::SVGFragment &fragment, const FragmentPaintScope &scope,
+  RectF ForeignContentInkBounds(const layout::SVGFragment &fragment, const FragmentPaintScope &outerScope,
                                 float deviceScaleFactor) noexcept
   {
+    auto scope = outerScope;
+    scope.KnownContexts = nullptr;
     auto stuck = WithStuckFragments(fragment, scope);
     auto positioned = ForeignObjectBox(fragment, stuck ? *stuck : *fragment.ForeignContent);
     return RectF(FragmentLayerBounds(positioned, positioned.BorderBox, scope, deviceScaleFactor));
@@ -144,7 +147,7 @@ namespace krys::web::painting
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
                          FragmentCarets carets, FragmentPieceRecorder *pieces,
-                         const LayeredScrollers *scrollers) noexcept
+                         const LayeredScrollers *scrollers, KnownStackingContexts *known) noexcept
   {
     // Layers move the sticky boxes, unless what's worked out from where they are is painted too.
     auto stickyOffsets = pieces && !tree.GetDocument().Selection().PaintedRange()
@@ -221,6 +224,8 @@ namespace krys::web::painting
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
       pageScope.Scrollers = scrollers;
+      // Fragments that have stuck are copies.
+      pageScope.KnownContexts = stuck ? nullptr : known;
       pageScope.StickyOffsets = stickyOffsets ? &*stickyOffsets : nullptr;
       if (pieces && stuck)
       {

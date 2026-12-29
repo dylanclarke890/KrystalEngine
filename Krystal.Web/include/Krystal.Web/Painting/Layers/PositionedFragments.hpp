@@ -1,7 +1,10 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutPoint.hpp"
@@ -55,4 +58,40 @@ namespace krys::web::painting
                                                                 LayoutPoint offset,
                                                                 const FragmentPaintScope &scope,
                                                                 const layout::Box *inlineBox) noexcept;
+
+  /// @brief The layers of the stacking contexts of what's laid out, kept from one painting of it to the next:
+  /// finding them is a walk over all that has any in it.
+  class KnownStackingContexts
+  {
+  private:
+    struct Context
+    {
+      LayoutPoint Offset;
+      List<PositionedFragment> Layers;
+    };
+
+    /// @brief By the context's fragment, and the inline box on its lines that it's of, if it's one's.
+    NodeHashMap<Pair<const layout::BoxFragment *, const layout::Box *>, Context> _contexts;
+    /// @brief How far things were scrolled as those were found.
+    FragmentScrollStates _scrollStates;
+
+  public:
+    /// @brief Forgets them, as something that decides which there are, or where, has changed.
+    void Forget() noexcept;
+
+    /// @brief Forgets those that aren't as they were found if things are scrolled as @p scrollStates has it.
+    void UpdateScrolled(const FragmentScrollStates &scrollStates) noexcept;
+
+    /// @brief PaintedLayersOf for the scope of the page.
+    KRYS_NODISCARD Span<const PositionedFragment>
+      LayersOf(const layout::BoxFragment &fragment, LayoutPoint offset, const FragmentPaintScope &scope,
+               const layout::Box *inlineBox, List<PositionedFragment> &found) noexcept;
+  };
+
+  /// @brief StackingContextLayers in the order that they're painted in, from those that are known if @p scope
+  /// has any.
+  /// @param found What has them if they aren't.
+  KRYS_NODISCARD Span<const PositionedFragment>
+    PaintedLayersOf(const layout::BoxFragment &fragment, LayoutPoint offset, const FragmentPaintScope &scope,
+                    const layout::Box *inlineBox, List<PositionedFragment> &found) noexcept;
 }

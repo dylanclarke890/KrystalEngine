@@ -2515,6 +2515,63 @@ namespace krys::boo::tests
     CHECK(knownAreas == 1u);
   }
 
+  TEST_CASE("View: which layers there are is found again as that changes", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 4px } .at { position: absolute; width: 60px; height: 40px } #a { left: 20px; top: 20px; background: red; z-index: 1 } #b { left: 40px; top: 40px; background: lime; z-index: 2; will-change: transform } #c { left: 60px; top: 60px; background: blue } #group { height: 30px; background: silver } #in { left: 50px; top: 30px; background: gold; z-index: 5 } #scroller { overflow: auto; height: 40px; margin-top: 60px } #far { position: relative; left: 5px; height: 90px; width: 50px; background: teal }</style>
+<p id=text>text</p><div id=group><div class=at id=in></div></div><div class=at id=a></div><div class=at id=b></div><div class=at id=c></div><div id=scroller><div id=far></div></div><div style="height: 300px"></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto style = [&](utf8_stringview id, const char8_t *value)
+    {
+      document.GetElementById(id)->SetAttribute(u8"style", value);
+    };
+    const auto check = [&](const char *step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    style(u8"a", u8"background: orange");
+    check("a colour");
+    style(u8"a", u8"z-index: 3");
+    check("over another");
+    style(u8"group", u8"opacity: 0.8");
+    check("a group for what's in it");
+    style(u8"group", u8"");
+    check("none again");
+    style(u8"b", u8"transform: translateX(30px)");
+    check("a transform");
+    style(u8"b", u8"transform: translateX(30px); opacity: 0.5");
+    check("and an opacity");
+    Downcast<web::CharacterData>(*document.GetElementById(u8"text")->FirstChild()).Data(u8"other");
+    check("text by itself");
+    document.GetElementById(u8"scroller")->SetScrollTop(20);
+    check("scrolled");
+    document.View()->SetScrollPosition({0, 15});
+    check("the page scrolled");
+    style(u8"in", u8"left: 90px");
+    check("a box in another place");
+    document.GetElementById(u8"c")->Remove();
+    check("one's gone");
+    style(u8"group", u8"transform: translateX(10px)");
+    check("what's in it is placed by it");
+    style(u8"text", u8"position: relative; left: 40px; z-index: 9; background: pink");
+    check("another layer");
+  }
+
   TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")
   {
     const auto [name, isLayers, style] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({

@@ -163,9 +163,10 @@ namespace krys::web::painting
       {
         return true;
       }
+      List<PositionedFragment> found;
       return fragment.HoldsLayers
              && std::ranges::any_of(
-               StackingContextLayers(fragment, offset, scope, nullptr),
+               PaintedLayersOf(fragment, offset, scope, nullptr, found),
                [&](const PositionedFragment &layer)
                {
                  if (layer.InlineBox)
@@ -816,8 +817,8 @@ namespace krys::web::painting
     {
       return scope.BackdropStop && scope.BackdropStop->IsReached;
     };
-    auto positioned = StackingContextLayers(fragment, offset, scope, inlineBox);
-    std::ranges::stable_sort(positioned, {}, &PositionedFragment::ZIndex);
+    List<PositionedFragment> found;
+    const auto positioned = PaintedLayersOf(fragment, offset, scope, inlineBox, found);
     auto firstNonNegative =
       std::ranges::find_if(positioned, [](const auto &item) { return item.ZIndex >= 0; });
     PaintLayersInOrder(context, {positioned.begin(), firstNonNegative}, scope, deviceScaleFactor);

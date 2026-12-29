@@ -779,6 +779,7 @@ namespace krys::web::layout
         location.MoveBy(ancestor->BorderBoxRect.Location());
       }
     }
+    auto keepsLayers = !fragment.HoldsLayers;
     auto moved = MovedArea {};
     moved.Add(fragment, locations.back());
     // The rest of its row, whose fragments are taken if it's laid out again.
@@ -885,6 +886,7 @@ namespace krys::web::layout
       newFragment->BorderBoxRect.SetLocation(fragment.BorderBoxRect.Location());
     }
     fragment = krys::move(*newFragment);
+    keepsLayers = keepsLayers && !growth && !fragment.HoldsLayers;
     moved.Add(fragment, locations.back());
     const auto changedTop =
       locations.back().Y()
@@ -918,7 +920,10 @@ namespace krys::web::layout
       }
       for (auto &[changedFragment, laidOut] : itemRow->Items | std::views::drop(1))
       {
+        keepsLayers = keepsLayers && !changedFragment->HoldsLayers;
         *changedFragment = krys::move(laidOut);
+        painting::RecordPaintedBounds(*changedFragment);
+        keepsLayers = keepsLayers && !changedFragment->HoldsLayers;
         moved.Add(*changedFragment, locations.back());
         BoxLayout::ReleaseKeptContent(*changedFragment);
         tree.KeepUpdatedFragment(*changedFragment);
@@ -1009,6 +1014,7 @@ namespace krys::web::layout
     if (change)
     {
       *change = moved.ChangeIn(*changedElement);
+      change->KeepsLayers = keepsLayers;
     }
     return KeepsScrollbars(root, overflowBefore, root.ScrollableOverflow, viewportSize, pageScale)
              ? InPlaceUpdate::Done

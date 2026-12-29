@@ -24,6 +24,7 @@ namespace krys::web::painting
 {
   struct LayeredScrollers;
   class FragmentPieceRecorder;
+  class KnownStackingContexts;
 
   /// @brief A scroll container's scrolling, which the painter's caller keeps.
   struct FragmentScrollState
@@ -77,6 +78,6 @@ namespace krys::web::painting
                          GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
                          float deviceScaleFactor = 1, const AffineTransform &toView = {},
                          const Colour &base = {}, FragmentCarets carets = {},
-                         FragmentPieceRecorder *pieces = nullptr,
-                         const LayeredScrollers *scrollers = nullptr) noexcept;
+                         FragmentPieceRecorder *pieces = nullptr, const LayeredScrollers *scrollers = nullptr,
+                         KnownStackingContexts *known = nullptr) noexcept;
 }

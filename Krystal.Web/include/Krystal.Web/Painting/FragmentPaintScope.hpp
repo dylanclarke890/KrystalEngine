@@ -33,6 +33,7 @@ namespace krys::web::painting
 {
   struct LayeredScrollers;
   class FragmentPieceRecorder;
+  class KnownStackingContexts;
   struct FragmentSelectionStates;
 
   /// @brief The element whose paint `context-fill` and `context-stroke` are, in what's drawn for it.
@@ -135,6 +136,10 @@ namespace krys::web::painting
     /// whole for that.
     bool *BlendsAcross {nullptr};
     bool KeepsBlendedWhole {false};
+
+    /// @brief The layers that are known from when what's laid out was last painted, if it's that and not
+    /// anything in it with a tree of its own.
+    KnownStackingContexts *KnownContexts {nullptr};
 
     /// @brief How far the innermost layer around it that scrolls does, if there's one.
     Maybe<LayoutSize> LayerScroll;

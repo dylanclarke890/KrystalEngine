@@ -16,6 +16,7 @@
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Page/LayoutChanges.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Layers/PositionedFragments.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
 
@@ -98,7 +99,9 @@ namespace krys::web
     List<const layout::Box *> _scrollers;
     /// @brief Which of those layers can scroll, as of when that was last found.
     painting::LayeredScrollers _foundScrollers;
-    /// @brief Whether those are of what's laid out now.
+    /// @brief The layers of its stacking contexts, as far as nothing about them has changed since.
+    painting::KnownStackingContexts _knownContexts;
+    /// @brief Whether the scrollers are of what's laid out now.
     bool _hasScrollers {false};
     /// @brief Whether nothing about the boxes has changed since that was found.
     bool _hasFoundScrollers {false};

@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
@@ -268,6 +270,22 @@ namespace krys::web
     }
 
     /// @brief Whether all that differs between @p before and @p after is what a box's own layer does.
+    /// @brief Whether a box styled as @p after is as much of a layer as it was as @p before, in the same
+    /// place among them, and has the same ones in it. Neither may lay it out otherwise.
+    KRYS_NODISCARD bool KeepsPlaceInLayers(const css::ComputedStyle &before,
+                                           const css::ComputedStyle &after) noexcept
+    {
+      const auto isPlain = [](const css::ComputedStyle &style)
+      {
+        return style.Perspective().IsNone() && style.OverflowX() == css::computed::Overflow::Visible
+               && style.OverflowY() == css::computed::Overflow::Visible && !style.HasCachedPseudoStyles();
+      };
+      return isPlain(before) && isPlain(after) && before.UsedZIndex() == after.UsedZIndex()
+             && css::computed::HasTransformRelatedProperty(before)
+                  == css::computed::HasTransformRelatedProperty(after)
+             && before.Filter().IsNone() == after.Filter().IsNone();
+    }
+
     KRYS_NODISCARD bool OnlyChangesLayer(const css::ComputedStyle &before,
                                          const css::ComputedStyle &after) noexcept
     {
@@ -731,10 +749,17 @@ namespace krys::web
     List<Element *> onlyLayers;
     List<Element *> onlyThemselves;
     auto isTransformed = false;
+    auto keepsLayers = true;
+    SmallList<Pair<const layout::Box *, bool>, 8> stackingBefore;
     for (auto *element : elements)
     {
       const auto *box = _tree.BoxOf(*element);
       const auto *style = element->ExistingComputedStyle();
+      keepsLayers = keepsLayers && box && style && KeepsPlaceInLayers(box->Style(), *style);
+      if (keepsLayers)
+      {
+        stackingBefore.emplace_back(box, painting::EstablishesStackingContext(*box));
+      }
       isTransformed =
         isTransformed
         || (box && style
@@ -748,6 +773,10 @@ namespace krys::web
       else if (box && style && OnlyChangesItself(box->Style(), *style))
       {
         onlyThemselves.push_back(element);
+      }
+      else
+      {
+        keepsLayers = false;
       }
     }
     const auto addElements = [&]
@@ -768,6 +797,13 @@ namespace krys::web
     if (!_tree.Restyle(elements, &restyled))
     {
       return false;
+    }
+    if (!keepsLayers
+        || std::ranges::any_of(
+          stackingBefore, [](const auto &before)
+          { return painting::EstablishesStackingContext(*before.first) != before.second; }))
+    {
+      _knownContexts.Forget();
     }
     // Outlines and shadows reach as far as their styles say.
     painting::RecordPaintedBounds(_root, restyled.Boxes);
@@ -1178,6 +1214,10 @@ namespace krys::web
       _layeredScrollers.clear();
       _hasScrollers = false;
       _hasFoundScrollers = false;
+      if (!change.KeepsLayers)
+      {
+        _knownContexts.Forget();
+      }
       _scrolledBoxes = null;
       const auto *view = document.View();
       auto &area = change.Area;
@@ -1498,8 +1538,10 @@ namespace krys::web
       painting::FindLayeredScrollers(_tree, _root, _scrollers, _foundScrollers);
       _hasFoundScrollers = true;
     }
+    _knownContexts.UpdateScrolled(scrollStates);
     painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor, ToView(view), base,
-                                CaretsIn(view), pieces, pieces ? &_foundScrollers : nullptr);
+                                CaretsIn(view), pieces, pieces ? &_foundScrollers : nullptr,
+                                pieces ? &_knownContexts : nullptr);
     if (pieces && !pieces->SkipsPage())
     {
       _layeredScrollers.clear();
