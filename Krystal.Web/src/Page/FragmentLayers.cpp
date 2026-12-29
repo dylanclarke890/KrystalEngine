@@ -679,6 +679,16 @@ namespace krys::web
       // That's recorded by itself, without the page.
       changedAroundView.Subtract(beside);
     }
+    const auto lastScroll = std::exchange(_lastScroll, _view.GetScrollPosition());
+    if (hasPageMoved)
+    {
+      // What's changed is painted where it was before that too.
+      auto before = changedAroundView;
+      before.Translate(RoundedSizeI(SizeF(static_cast<float>(lastScroll.X() - _lastScroll.X()),
+                                          static_cast<float>(lastScroll.Y() - _lastScroll.Y()))
+                                    * _view.FrameScaleFactor()));
+      changedAroundView.Unite(before);
+    }
     // Only what's in the view shows, but what's between pixels at the edges of that is drawn too.
     changedAroundView.Intersect(Region(RectI({}, _view.FrameRect().Size())));
     auto changedRect = RectF(changedAroundView.Bounds());
@@ -687,7 +697,6 @@ namespace krys::web
       changedRect.Inflate(-aroundView.X());
       changedRect.Intersect(aroundView);
     }
-    const auto lastScroll = std::exchange(_lastScroll, _view.GetScrollPosition());
     if (hasPageMoved && lastScroll.X() == _lastScroll.X())
     {
       // What scrolling brings into the view is painted next, so it's recorded with that if they're near.
