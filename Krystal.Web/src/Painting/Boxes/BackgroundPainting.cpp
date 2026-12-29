@@ -13,6 +13,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
@@ -305,6 +306,13 @@ namespace krys::web::painting
       return;
     }
     const auto &layers = area.LayersStyle->BackgroundLayers();
+    if (scope.PiecesAround && scope.LayerScroll && !scope.IsTransformed && !scope.BackdropStop
+        && css::HasImageWithAttachment(layers, css::computed::FillAttachment::FixedBackground))
+    {
+      // The layer that it's in scrolls, but this stays.
+      const auto isInPiece = scope.Pieces && scope.Pieces->Records(context);
+      scope.PiecesAround->AddStaying(nullptr, isInPiece ? Maybe<LayoutRect>(area.Rect) : null);
+    }
     auto colour = FragmentBackgroundColour(*area.LayersStyle);
     auto blends =
       std::ranges::any_of(layers.UsedValues(), [](const css::computed::BackgroundLayer &layer)

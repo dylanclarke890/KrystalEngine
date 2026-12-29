@@ -2775,6 +2775,9 @@ namespace krys::boo::tests
       const auto area = document.View()->TakeChangedArea();
       CHECK(area.IsAll() == !scrolls);
       CHECK(area.ChangedLayers().size() == (scrolls ? 1u : 0u));
+      // The layers haven't been told of that.
+      document.View()->RepaintEntireView();
+      check("to 110");
 
       // Something that stays in the view from now on, and a page that no longer scrolls and does again.
       style(u8"lf", u8"height: 90px; background: linear-gradient(red, blue) fixed");
@@ -2831,7 +2834,7 @@ namespace krys::boo::tests
        u8"rgb(0 0 255 / .5); z-index: 2'></div><div style='position: fixed; left: 60px; bottom: 9px; width: "
        u8"80px; "
        u8"height: 40px; background: gold; z-index: -1'></div>"},
-      {"fixed background and layers under scrollbars", false,
+      {"fixed background and layers under scrollbars", true,
        u8"<div style='width: 900px; height: 30px; background: linear-gradient(red, blue) fixed'></div><div "
        u8"style='position: "
        u8"absolute; left: 230px; top: 120px; width: 90px; height: 90px; background: green; will-change: "
@@ -2877,16 +2880,27 @@ namespace krys::boo::tests
       {"sticky in a masked group", true,
        u8"<div style='mask: linear-gradient(black, black); height: 190px; background: silver'>a group<div "
        u8"style='position: sticky; top: 3px; width: 60px; height: 30px; background: green'></div></div>"},
-      {"fixed background", false,
+      {"fixed background", true,
        u8"<div style='width: 200px; height: 400px; background: linear-gradient(red, blue) fixed'></div>"},
+      {"fixed background on the canvas", true,
+       u8"<style>html { background: linear-gradient(red, blue) fixed }</style>"},
+      {"fixed backgrounds in layers", true,
+       u8"<style>.b { width: 90px; height: 70px; background: linear-gradient(red, blue) fixed }</style><div "
+       u8"class=b style='will-change: transform'></div><div class=b style='position: sticky; top: "
+       u8"5px'></div><div class=b style='position: fixed; left: 150px; top: 60px'></div><div class=b "
+       u8"style='transform: rotate(9deg)'></div>"},
+      {"fixed backgrounds in groups and scrollers", true,
+       u8"<style>.b { width: 90px; height: 170px; background: linear-gradient(red, blue) fixed }</style><div "
+       u8"style='opacity: .5'><div class=b></div></div><div style='height: 60px; overflow: auto'><div "
+       u8"class=b></div></div>"},
       {"fixed before", true,
        u8"<style>#l::before { content: 'x'; position: fixed; left: 200px; top: 50px; width: 40px; height: "
        u8"40px; "
        u8"background: red }</style><div id=l></div>"},
-      {"fixed background before", false,
+      {"fixed background before", true,
        u8"<style>#l::before { content: ''; display: block; width: 200px; height: 400px; background: "
        u8"linear-gradient(red, blue) fixed }</style><div id=l></div>"},
-      {"fixed first letter", false,
+      {"fixed first letter", true,
        u8"<style>#l { height: 90px; font-size: 60px; line-height: 90px } #l::first-letter { background: "
        u8"linear-gradient(red, blue) fixed }</style><div id=l>Letter</div>"},
       {"modal", true, u8"<dialog open style='position: fixed'>a dialog</dialog>"},

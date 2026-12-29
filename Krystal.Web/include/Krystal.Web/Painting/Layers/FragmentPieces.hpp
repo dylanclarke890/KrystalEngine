@@ -252,7 +252,7 @@ namespace krys::web::painting
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     List<PlacedInPiece> _backdrops;
-    bool _paintsWhatStays {false};
+    List<PlacedInPiece> _staying;
     bool _blendsAcross {false};
     bool _keepsBlendedWhole {false};
 
@@ -300,11 +300,14 @@ namespace krys::web::painting
       return krys::move(_backdrops);
     }
 
-    /// @brief Whether anything that stays in the view is painted in the page, rather than in a layer that
-    /// does.
-    KRYS_NODISCARD bool &PaintsWhatStays() noexcept
+    /// @brief Notes that something that scrolling moves otherwise than what it's in is painted in that,
+    /// rather than in a layer that stays: @p box, or a fixed background if it's null. It's in @p bounds, or
+    /// if that's null, in something drawn as a whole.
+    void AddStaying(const layout::Box *box, const Maybe<LayoutRect> &bounds) noexcept;
+
+    KRYS_NODISCARD List<PlacedInPiece> TakeStaying() noexcept
     {
-      return _paintsWhatStays;
+      return krys::move(_staying);
     }
 
     /// @brief Whether anything is blended that isn't in the same piece as all that's under it, nor has a

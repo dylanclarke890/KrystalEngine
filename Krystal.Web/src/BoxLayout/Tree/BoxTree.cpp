@@ -451,14 +451,6 @@ namespace krys::web::layout
       }
     }
 
-    /// @brief Whether a box with @p style may stay where it is in the view as the page scrolls, or its
-    /// background. Fixed and sticky boxes have layers for it.
-    KRYS_NODISCARD bool MayStayInView(const css::ComputedStyle &style) noexcept
-    {
-      return css::HasImageWithAttachment(style.BackgroundLayers(),
-                                         css::computed::FillAttachment::FixedBackground);
-    }
-
     /// @brief The style of the box that holds what's in an outermost `<svg>` styled @p style.
     KRYS_NODISCARD css::ComputedStyle SVGContentStyle(const css::ComputedStyle &style) noexcept
     {
@@ -484,8 +476,6 @@ namespace krys::web::layout
       bool HasFirstLines {false};
       /// @brief Whether an element is in a vertical writing mode.
       bool HasVerticalText {false};
-      bool HasBackdropFilters {false};
-      bool HasViewportBoxes {false};
       /// @brief The document's last boxes, if it has any to take.
       Maybe<PreviousBoxes> Previous {};
       /// @brief How many boxes were made that the next box tree can't take: they depend on what's before them
@@ -618,15 +608,6 @@ namespace krys::web::layout
         HasFirstLetters = HasFirstLetters || style.HasPseudoStyle(css::PseudoElementType::FirstLetter);
         HasFirstLines = HasFirstLines || style.HasPseudoStyle(css::PseudoElementType::FirstLine);
         HasVerticalText = HasVerticalText || style.GetWritingMode().IsVertical();
-        HasBackdropFilters = HasBackdropFilters || !style.BackdropFilter().IsNone();
-        HasViewportBoxes = HasViewportBoxes || MayStayInView(style);
-        for (const auto type : {css::PseudoElementType::FirstLetter, css::PseudoElementType::FirstLine})
-        {
-          const auto *part = !HasViewportBoxes && style.HasPseudoStyle(type)
-                               ? style.GetCachedPseudoStyle(css::PseudoElementIdentifier {type})
-                               : nullptr;
-          HasViewportBoxes = HasViewportBoxes || (part && MayStayInView(*part));
-        }
       }
 
       /// @brief Lets the next box tree take @p box, which @p element generated, if all that's in it was made
@@ -1864,7 +1845,6 @@ namespace krys::web::layout
         {
           return;
         }
-        HasViewportBoxes = HasViewportBoxes || MayStayInView(*style);
         auto &pseudoElement = host.EnsurePseudoElement(type);
         InstantiateCounters(pseudoElement, *style);
         if (style->Display() == css::computed::Display::Contents)
@@ -3530,8 +3510,6 @@ namespace krys::web::layout
         BoxTreeBuilder {*_document, markerTexts, missingImages, generatedImages, textOffsets, lastCharacters};
       builder.StandsInFor = this;
       const auto fresh = builder.CreateBox(*element, box->Parent().Style());
-      _hasBackdropFilters = _hasBackdropFilters || !style || !style->BackdropFilter().IsNone();
-      _hasViewportBoxes = _hasViewportBoxes || builder.HasViewportBoxes || !style || MayStayInView(*style);
       if (!fresh || builder.UnreusableBoxes
           || !ListRestyledBoxes(*this, const_cast<Box &>(*box), builder, *fresh, restyled))
       {
@@ -3590,8 +3568,7 @@ namespace krys::web::layout
       return it == characters.end() ? utf8_string(u8" ") : it->second;
     };
     if (!replacement.NewBox || !replacement.NewBox->IsReusable() || builder.UnreusableBoxes
-        || builder.HasFirstLetters || builder.HasFirstLines || builder.HasVerticalText
-        || builder.HasBackdropFilters || builder.HasViewportBoxes || builder.HasSubgrids
+        || builder.HasFirstLetters || builder.HasFirstLines || builder.HasVerticalText || builder.HasSubgrids
         || !builder.TopLayerBoxes.empty() || !markerTexts.empty() || !generatedImages.empty()
         || !textOffsets.empty()
         || lastCharacterIn(replacement.LastCharacters, replacement.NewBox.get())
@@ -3752,8 +3729,6 @@ namespace krys::web::layout
         builder.HasFirstLetters = previous->_hasFirstLetters;
         builder.HasFirstLines = previous->_hasFirstLines;
         builder.HasVerticalText = previous->_hasVerticalText;
-        builder.HasBackdropFilters = previous->_hasBackdropFilters;
-        builder.HasViewportBoxes = previous->_hasViewportBoxes;
       }
       if (const auto *style = documentElement->ExistingComputedStyle();
           style && style->Display() != css::computed::Display::None)
@@ -3808,8 +3783,6 @@ namespace krys::web::layout
       tree._hasFirstLetters = builder.HasFirstLetters;
       tree._hasFirstLines = builder.HasFirstLines;
       tree._hasVerticalText = builder.HasVerticalText;
-      tree._hasBackdropFilters = builder.HasBackdropFilters;
-      tree._hasViewportBoxes = builder.HasViewportBoxes;
       if (tree._hasFirstLetters)
       {
         builder.SplitFirstLetters(*tree._root);

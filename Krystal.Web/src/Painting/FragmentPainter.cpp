@@ -224,7 +224,7 @@ namespace krys::web::painting
       pageScope.StickyOffsets = stickyOffsets ? &*stickyOffsets : nullptr;
       if (pieces && stuck)
       {
-        pieces->PaintsWhatStays() = true;
+        pieces->AddStaying(nullptr, null);
       }
       auto page = root.ScrollableOverflow;
       page.Unite(LayoutRect(LayoutPoint {}, root.BorderBoxRect.Size()));
@@ -232,12 +232,10 @@ namespace krys::web::painting
       // In steps, so that its layer isn't resized each time that it grows or shrinks.
       constexpr auto Step = 2'048;
       page.SetHeight(LayoutUnit((page.Height().Ceil() + Step - 1) / Step * Step));
-      if (pieces && scrolls && toView.IsIdentity() && !tree.HasViewportBoxes()
-          && !ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      if (pieces && scrolls && toView.IsIdentity() && !ScrollbarTheme::Theme().UsesOverlayScrollbars())
       {
         pageScope.Page = &page;
       }
-      pageScope.PaintsWhatStays = pieces ? &pieces->PaintsWhatStays() : nullptr;
       pageScope.PiecesAround = pieces;
       pageScope.BlendsAcross = pieces ? &pieces->BlendsAcross() : nullptr;
       pageScope.KeepsBlendedWhole = pieces && pieces->KeepsBlendedWhole();

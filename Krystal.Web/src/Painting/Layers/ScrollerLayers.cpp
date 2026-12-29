@@ -414,6 +414,7 @@ namespace krys::web::painting
     inIt.IsClippedOrTransformed = false;
     inIt.LayerClips = nullptr;
     inIt.LayerScroll = scrolled;
+    inIt.Viewport.Move(LayoutSize(scrolledBy));
     inIt.ToBackdropRoot = scope.ToBackdropRoot * toContainer;
     return {own, inIt};
   }

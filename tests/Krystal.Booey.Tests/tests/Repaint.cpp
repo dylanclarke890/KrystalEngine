@@ -788,6 +788,32 @@ namespace krys::boo::tests
     CHECK(repainted.MaxX() < 200.f);
   }
 
+  TEST_CASE("View: scrolling a page paints only the fixed backgrounds on it again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; height: 2000px } div { position: absolute; left: 10px; top: "
+      u8"60px; width: 60px; height: 50px; background: linear-gradient(red, blue) fixed "
+      u8"}</style><div></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.Document().View()->SetScrollPosition({0, 20});
+    view.UpdateRendering();
+    // On the page, whose layer scrolls the rest.
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    CHECK(repainted.Contains(RectF(10, 60, 60, 50)));
+    CHECK(repainted.Width() < 100.f);
+    CHECK(repainted.Height() < 90.f);
+  }
+
   TEST_CASE("View: repaints the rect that changed", "[UI][GPU]")
   {
     RepaintFixture fixture(200u, 100u);

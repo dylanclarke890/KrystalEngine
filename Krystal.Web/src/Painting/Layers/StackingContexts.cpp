@@ -347,6 +347,13 @@ namespace krys::web::painting
         bounds.Inflate(Reach + scope.HighlightReach);
         return bounds;
       };
+      const auto addStaying = [&]
+      {
+        if (scope.PiecesAround && !scope.BackdropStop)
+        {
+          scope.PiecesAround->AddStaying(&box, pieces ? Maybe<LayoutRect>(pieceBounds()) : null);
+        }
+      };
       const auto isBlended = style.MixBlendMode() != css::computed::MixBlendMode::Normal;
       const auto isBlendedOverOwn =
         isBlended && pieces && pieces->HasOwn() && pieces->IsOverOwn(pieceBounds());
@@ -362,7 +369,7 @@ namespace krys::web::painting
       if (scope.Page && IsInTopLayer(box) && !IsFixedToViewport(box))
       {
         // It's on the page, but not in its layer, so that doesn't scroll it.
-        *scope.PaintsWhatStays = true;
+        addStaying();
       }
       if (const auto *page = scope.Page;
           page && canHaveEffects && box.IsDocumentBox() && !EstablishesStackingContextByStyle(box))
@@ -398,6 +405,7 @@ namespace krys::web::painting
                                        .Contents = RectF(EnclosingRectI(canvas)),
                                        .Clips = krys::move(clips)});
         scope.View = canvas;
+        scope.Viewport.Move(LayoutSize(scrolledBy));
         scope.Page = nullptr;
         scope.PageScroll = scrolled;
         scope.LayerScroll = scrolled;
@@ -428,6 +436,7 @@ namespace krys::web::painting
           auto inView = positioned;
           inView.BorderBox.Move(-*scope.PageScroll);
           const auto scrolledBy = LayerScrollOffset(*scope.PageScroll, deviceScaleFactor);
+          scope.Viewport.Move(-LayoutSize(scrolledBy));
           scope.PageScroll = null;
           scope.LayerScroll = null;
           scope.ToBackdropRoot = scope.ToBackdropRoot
@@ -436,7 +445,7 @@ namespace krys::web::painting
           PaintOwnFragment(context, inView, scope, deviceScaleFactor, scrolledBy);
           return;
         }
-        *scope.PaintsWhatStays = true;
+        addStaying();
       }
       if (scope.StickyOffsets && !isInOwnLayer && !positioned.InlineBox && box.IsStickyPositioned())
       {
@@ -447,16 +456,14 @@ namespace krys::web::painting
           unstuck.BorderBox.Move(-positioned.StuckBy);
           const auto stuckBy = LayerStickyOffset(
             positioned.StuckBy, scope.LayerScroll.value_or(LayoutSize {}), deviceScaleFactor);
+          scope.Viewport.Move(-LayoutSize(stuckBy));
           scope.ToBackdropRoot = scope.ToBackdropRoot
                                  * AffineTransform().Translate(static_cast<double>(stuckBy.Width()),
                                                                static_cast<double>(stuckBy.Height()));
           PaintOwnFragment(context, unstuck, scope, deviceScaleFactor, stuckBy);
           return;
         }
-        if (scope.PaintsWhatStays)
-        {
-          *scope.PaintsWhatStays = true;
-        }
+        addStaying();
       }
       // The root element is all that's painted, whatever's in it.
       if (pieces && !box.IsDocumentBox() && (isOwnPiece || pieces->HasOwn()))

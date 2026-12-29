@@ -215,6 +215,14 @@ namespace krys::web::painting
                           .Bounds = bounds ? Maybe<RectF>(ToRecorder(*bounds)) : null});
   }
 
+  void FragmentPieceRecorder::AddStaying(const layout::Box *box, const Maybe<LayoutRect> &bounds) noexcept
+  {
+    _staying.push_back({.Node = box ? box->GeneratingNode() : nullptr,
+                        .Container = _container,
+                        .IsInScroller = _isInScroller,
+                        .Bounds = bounds ? Maybe<RectF>(ToRecorder(*bounds)) : null});
+  }
+
   bool FragmentPieceRecorder::SkipKept(const layout::Box &box) noexcept
   {
     const auto *node = _kept.empty() ? nullptr : box.GeneratingNode();
@@ -368,6 +376,7 @@ namespace krys::web::painting
       piece.Effects->IsolatesBlending = piece.Effects->IsolatesBlending && HoldsBlended(piece.Children);
       std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
       std::ranges::move(_ownPieces->TakeBackdrops(), std::back_inserter(_backdrops));
+      std::ranges::move(_ownPieces->TakeStaying(), std::back_inserter(_staying));
       std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
       if (std::ranges::any_of(piece.Children,
                               [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))

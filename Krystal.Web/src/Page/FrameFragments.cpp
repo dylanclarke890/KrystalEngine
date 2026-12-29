@@ -382,8 +382,7 @@ namespace krys::web
   bool FrameFragments::ScrollsTogether(const FrameView &view) const noexcept
   {
     // Overlay scrollbars are over the page.
-    return view.FrameScaleFactor() == 1 && !_tree.HasViewportBoxes()
-           && !ScrollbarTheme::Theme().UsesOverlayScrollbars();
+    return view.FrameScaleFactor() == 1 && !ScrollbarTheme::Theme().UsesOverlayScrollbars();
   }
 
   bool FrameFragments::TakesAreas(const FrameView &view, ChangedArea &changedArea) noexcept

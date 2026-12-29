@@ -128,9 +128,8 @@ namespace krys::web::painting
     /// @brief Where the page is, from its top left, if all of it scrolls together, so that a layer can.
     const LayoutRect *Page {nullptr};
 
-    /// @brief How far that layer scrolls it, in it, and set if what stays in the view is painted there.
+    /// @brief How far that layer scrolls it, in it.
     Maybe<LayoutSize> PageScroll;
-    bool *PaintsWhatStays {nullptr};
 
     /// @brief Set if something is blended that pieces can't, and whether what isolates blending is painted
     /// whole for that.
@@ -149,7 +148,7 @@ namespace krys::web::painting
     const layout::BoxFragment *ScrolledByLayer {nullptr};
 
     /// @brief What cuts what that's in into pieces, or this if it's not in anything drawn as a whole: it's
-    /// told of the backdrops that are painted.
+    /// told of the backdrops that are painted, and of what stays where it is as that scrolls.
     FragmentPieceRecorder *PiecesAround {nullptr};
 
     /// @brief Whether a layer that it's in clips or transforms what's in it, which the pieces for boxes of

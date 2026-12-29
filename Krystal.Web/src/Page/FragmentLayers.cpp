@@ -27,6 +27,7 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 
@@ -159,7 +160,7 @@ namespace krys::web
                             pieces.TakePlaced(),
                             pieces.TakeBackdrops(),
                             skipsPage,
-                            pieces.PaintsWhatStays(),
+                            pieces.TakeStaying(),
                             pieces.BlendsAcross()};
   }
 
@@ -668,28 +669,43 @@ namespace krys::web
     }
   }
 
-  void FragmentLayers::AddBackdrops() noexcept
+  void FragmentLayers::AddNoted() noexcept
   {
     if (!_recording->Rect)
     {
       _backdrops = _recording->Backdrops;
+      _staying = _recording->Staying;
       return;
     }
     // Those in what wasn't painted are as they were.
-    for (const auto &backdrop : _recording->Backdrops)
+    const auto add = [](List<painting::PlacedInPiece> &to, const List<painting::PlacedInPiece> &from)
     {
-      const auto last = std::ranges::find_if(
-        _backdrops, [&](const painting::PlacedInPiece &other)
-        { return other.Node == backdrop.Node && other.Container == backdrop.Container; });
-      if (last == _backdrops.end())
+      for (const auto &noted : from)
       {
-        _backdrops.push_back(backdrop);
+        const auto last = std::ranges::find_if(to,
+                                               [&](const painting::PlacedInPiece &other)
+                                               {
+                                                 return other.Node == noted.Node
+                                                        && other.Container == noted.Container
+                                                        && other.IsInScroller == noted.IsInScroller;
+                                               });
+        if (last == to.end())
+        {
+          to.push_back(noted);
+        }
+        else if (noted.Node || !noted.Bounds || !last->Bounds)
+        {
+          last->Bounds = noted.Bounds;
+        }
+        else
+        {
+          // Which background it is isn't known.
+          last->Bounds->Unite(*noted.Bounds);
+        }
       }
-      else
-      {
-        *last = backdrop;
-      }
-    }
+    };
+    add(_backdrops, _recording->Backdrops);
+    add(_staying, _recording->Staying);
   }
 
   Maybe<Region> FragmentLayers::AreaOf(const painting::PlacedInPiece &backdrop) const noexcept
@@ -1031,7 +1047,6 @@ namespace krys::web
     {
       return false;
     }
-    _paintsWhatStays = _paintsWhatStays || _recording->PaintsWhatStays;
     const auto otherwise = FindPlacedOtherwise();
     // The nodes of those that have layers now or did, but for those that are gone.
     HashMap<const void *, WeakPtr<Node>> nodes;
@@ -1094,7 +1109,7 @@ namespace krys::web
                     repainted.Unite(Region(EnclosingRectI(layer.ToView.MapRect(RectF(layer.Rect)))));
                   });
     }
-    AddBackdrops();
+    AddNoted();
     auto under = changed.Region();
     under.Unite(repainted);
     // Where a layer that's shown otherwise was isn't known.
@@ -1107,8 +1122,6 @@ namespace krys::web
                                      const Region &beside, bool hasPageMoved, bool &isAll) noexcept
   {
     Record(isAll ? null : Maybe<RectF>(changedRect));
-    // What's outside the part that was recorded isn't known to have none.
-    const auto leavesOut = !isAll;
     if (_recording->BlendsAcross)
     {
       _keepsBlendedWhole = true;
@@ -1125,7 +1138,6 @@ namespace krys::web
       isAll = true;
       Record(null);
     }
-    _paintsWhatStays = _recording->PaintsWhatStays || (_paintsWhatStays && leavesOut);
     if (!std::ranges::equal(_recording->Placed, _placed,
                             [](const painting::PlacedInPiece &placed, const painting::PlacedInPiece &last)
                             { return placed.Node == last.Node && placed.IsInSamePiece(last); }))
@@ -1141,13 +1153,28 @@ namespace krys::web
     _pageInView = null;
     (void)_root->SetChildren(
       MatchLayers(_recording->Pieces, _layers, {.Rect = RectI({}, _view.FrameRect().Size())}));
-    AddBackdrops();
+    const auto stayed = _staying;
+    AddNoted();
     if (!isAll)
     {
+      auto repainted = Region {};
+      const auto hasScrolled = hasPageMoved || !changed.Scrolled().empty();
+      if (hasScrolled)
+      {
+        // It's painted elsewhere in what scrolled, or as it is there.
+        for (const auto *staying : std::array<const List<painting::PlacedInPiece> *, 2> {&stayed, &_staying})
+        {
+          for (const auto &placed : *staying)
+          {
+            repainted.Unite(RepaintPlaced({placed, true}));
+          }
+        }
+      }
+      auto under = changed.Region();
+      under.Unite(repainted);
+      repainted.Unite(RepaintBackdrops(krys::move(under), hasScrolled || !changed.ChangedLayers().empty()));
       auto recorded = changedRect;
-      RecordWith(RepaintBackdrops(changed.Region(), hasPageMoved || !changed.ChangedLayers().empty()
-                                                      || !changed.Scrolled().empty()),
-                 recorded);
+      RecordWith(repainted, recorded);
     }
     if (!isAll && !beside.IsEmpty())
     {
@@ -1175,7 +1202,6 @@ namespace krys::web
       _pageInView
       && std::ranges::any_of(changed.ChangedLayers(), [&](const WeakPtr<Node> &owner)
                              { return documentElement && owner.get() == documentElement; });
-    isAll = isAll || (_paintsWhatStays && (hasPageMoved || !changed.Scrolled().empty()));
     auto changedAroundView = changed.Region();
     auto beside = Region {};
     if (hasPageMoved)
@@ -1237,11 +1263,12 @@ namespace krys::web
                              && !changed.Region().IsEmpty() && changedAroundView.IsEmpty()
                              && std::ranges::none_of(_backdrops, isUnderBackdrop);
     const auto onlyScrolls = !isAll && !_hasChangedOutOfView && hasPageMoved && _backdrops.empty()
-                             && changed.ChangedLayers().size() == 1 && changed.Anywhere().IsEmpty()
-                             && changed.Parts().empty() && changed.Scrolled().empty();
-    const auto onlyScrollersMove = !isAll && _backdrops.empty() && !changed.Scrolled().empty()
-                                   && changed.ChangedLayers().empty() && changed.Region().IsEmpty()
-                                   && MoveScrollers(changed.Scrolled());
+                             && _staying.empty() && changed.ChangedLayers().size() == 1
+                             && changed.Anywhere().IsEmpty() && changed.Parts().empty()
+                             && changed.Scrolled().empty();
+    const auto onlyScrollersMove = !isAll && _backdrops.empty() && _staying.empty()
+                                   && !changed.Scrolled().empty() && changed.ChangedLayers().empty()
+                                   && changed.Region().IsEmpty() && MoveScrollers(changed.Scrolled());
     if (onlyScrollersMove)
     {
       MoveSticky();
@@ -1509,8 +1536,7 @@ namespace krys::web
         }
       }
       Record(rect);
-      _paintsWhatStays = _paintsWhatStays || _recording->PaintsWhatStays;
-      AddBackdrops();
+      AddNoted();
     }
     const auto *piece =
       FindLayer(_layers, Span<const painting::FragmentPiece>(_recording->Pieces), layer).second;

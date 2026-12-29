@@ -120,8 +120,8 @@ namespace krys::web
       List<painting::PlacedInPiece> Backdrops;
       /// @brief Whether what's in the page that a layer scrolls was left out.
       bool SkipsPage {false};
-      /// @brief Whether what stays in the view is painted in what doesn't.
-      bool PaintsWhatStays {false};
+      /// @brief What stays where it is as the layers that it's painted in scroll.
+      List<painting::PlacedInPiece> Staying;
       /// @brief Whether anything is blended that pieces can't.
       bool BlendsAcross {false};
     };
@@ -143,8 +143,8 @@ namespace krys::web
     /// @brief The backdrops that layers were painted with, which show what's under them. Some may be gone, if
     /// not all has been painted since.
     List<painting::PlacedInPiece> _backdrops;
-    /// @brief Whether scrolling the page changes what's painted in its layer.
-    bool _paintsWhatStays {false};
+    /// @brief What scrolling changes in the layers that do, in the same way.
+    List<painting::PlacedInPiece> _staying;
     /// @brief Whether something in the page is blended that layers in it can't, so that it has none.
     bool _keepsBlendedWhole {false};
     /// @brief How far the page was scrolled at the last update.
@@ -208,8 +208,8 @@ namespace krys::web
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;
 
-    /// @brief Takes the backdrops of the recording into those that layers are painted with.
-    void AddBackdrops() noexcept;
+    /// @brief Takes the backdrops and what stays in the recording into those that layers are painted with.
+    void AddNoted() noexcept;
 
     /// @brief Finds where @p backdrop is in the view, or null if that isn't known.
     KRYS_NODISCARD Maybe<Region> AreaOf(const painting::PlacedInPiece &backdrop) const noexcept;
