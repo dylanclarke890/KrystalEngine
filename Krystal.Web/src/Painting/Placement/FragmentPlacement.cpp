@@ -894,9 +894,9 @@ namespace krys::web::painting
     return toView.MapQuad(QuadF(rect)).BoundingBox();
   }
 
-  List<QuadF> FragmentPlacement::QuadsOf(const Node &node) const noexcept
+  SmallList<QuadF, 1> FragmentPlacement::QuadsOf(const Node &node) const noexcept
   {
-    auto quads = List<QuadF> {};
+    auto quads = SmallList<QuadF, 1> {};
     auto fragments = FragmentsOf(node);
     for (size_t index = 0; index < fragments.size(); ++index)
     {

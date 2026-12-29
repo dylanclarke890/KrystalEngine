@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
@@ -795,8 +797,8 @@ namespace krys::web
     }
 
     /// @brief @p element's boxes in the view, in its CSS pixels.
-    KRYS_NODISCARD List<QuadF> PlacedClientQuads(const painting::FragmentPlacement &placement,
-                                                 const Element &element) noexcept
+    KRYS_NODISCARD SmallList<QuadF, 1> PlacedClientQuads(const painting::FragmentPlacement &placement,
+                                                         const Element &element) noexcept
     {
       auto quads = placement.QuadsOf(element);
       const auto *drawn = &element;
@@ -843,7 +845,7 @@ namespace krys::web
 
     /// @brief What's around those of @p quads that have an area, or else the first.
     /// @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
-    KRYS_NODISCARD RectF BoundsOf(const List<QuadF> &quads) noexcept
+    KRYS_NODISCARD RectF BoundsOf(Span<const QuadF> quads) noexcept
     {
       RectF bounds;
       bool hasArea = false;

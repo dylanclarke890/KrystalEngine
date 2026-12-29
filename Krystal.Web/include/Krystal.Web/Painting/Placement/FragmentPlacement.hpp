@@ -233,7 +233,7 @@ namespace krys::web::painting
 
     /// @brief The border boxes of @p node's fragments, or the boxes of its text, in the view.
     /// @see https://drafts.csswg.org/cssom-view/#dom-element-getclientrects
-    KRYS_NODISCARD List<QuadF> QuadsOf(const Node &node) const noexcept;
+    KRYS_NODISCARD SmallList<QuadF, 1> QuadsOf(const Node &node) const noexcept;
 
     /// @brief The boxes of the characters of @p text from @p start to @p end in the view, or if those are
     /// the same, of the place between two.

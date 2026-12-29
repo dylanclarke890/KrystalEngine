@@ -750,12 +750,17 @@ namespace krys::web
     List<Element *> onlyThemselves;
     auto isTransformed = false;
     auto keepsLayers = true;
+    // Only painted otherwise, they scroll as they did.
+    auto keepsScrollTree = _scrollTree != nullptr;
     SmallList<Pair<const layout::Box *, bool>, 8> stackingBefore;
     for (auto *element : elements)
     {
       const auto *box = _tree.BoxOf(*element);
       const auto *style = element->ExistingComputedStyle();
       keepsLayers = keepsLayers && box && style && KeepsPlaceInLayers(box->Style(), *style);
+      keepsScrollTree = keepsScrollTree && box && style
+                        && box->Style().ScrollSnapAlign() == style->ScrollSnapAlign()
+                        && _scrollTree->IsApartFrom(*element);
       if (keepsLayers)
       {
         stackingBefore.emplace_back(box, painting::EstablishesStackingContext(*box));
@@ -830,7 +835,10 @@ namespace krys::web
     {
       _placement = nullptr;
     }
-    _scrollTree = nullptr;
+    if (!keepsScrollTree || restyled.MayMoveContent)
+    {
+      _scrollTree = nullptr;
+    }
     addElements();
     return true;
   }

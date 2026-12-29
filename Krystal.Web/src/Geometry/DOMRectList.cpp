@@ -27,7 +27,7 @@
 
 namespace krys::web
 {
-  DOMRectList::DOMRectList(const List<QuadF> &quads) noexcept
+  DOMRectList::DOMRectList(Span<const QuadF> quads) noexcept
   {
     _items.reserve(quads.size());
     for (const auto &quad : quads)

@@ -1232,7 +1232,7 @@ namespace krys::web
       // FIXME: The other behaviours, for editing.
       const auto *placement =
         view && space == CoordinateSpace::Client && behavior.empty() ? view->Placement() : nullptr;
-      auto addPlaced = [&](const Node &node, const List<QuadF> &quads)
+      auto addPlaced = [&](const Node &node, Span<const QuadF> quads)
       {
         if (quads.empty())
         {
