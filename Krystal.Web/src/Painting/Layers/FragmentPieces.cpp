@@ -337,7 +337,11 @@ namespace krys::web::painting
 
   void FragmentPieceRecorder::Flush() noexcept
   {
-    auto painted = _recorder.SplitDisplayList();
+    AddPainted(_recorder.SplitDisplayList());
+  }
+
+  void FragmentPieceRecorder::AddPainted(const RefPtr<const DisplayList> &painted) noexcept
+  {
     if (!painted)
     {
       return;
@@ -476,7 +480,8 @@ namespace krys::web::painting
 
   List<FragmentPiece> FragmentPieceRecorder::Take() noexcept
   {
-    Flush();
+    // A box's own recorder isn't recorded into any more.
+    AddPainted(_isOutermost ? _recorder.SplitDisplayList() : _recorder.TakeLastOfDisplayList());
     return krys::move(_pieces);
   }
 }

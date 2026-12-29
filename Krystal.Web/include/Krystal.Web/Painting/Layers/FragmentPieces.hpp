@@ -455,6 +455,9 @@ namespace krys::web::painting
     /// @brief Puts what's been painted in the piece that it's in.
     void Flush() noexcept;
 
+    /// @brief Adds @p painted, if anything is, to the piece that's current.
+    void AddPainted(const RefPtr<const DisplayList> &painted) noexcept;
+
     KRYS_NODISCARD RectF ToRecorder(const LayoutRect &rect) const noexcept;
 
     /// @brief Which piece what's painted next in @p rect goes in, or how many there are if it's a new one.

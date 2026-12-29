@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/BoxLayout/SVG/SVGLayout.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGResource.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
@@ -1391,7 +1392,7 @@ namespace krys::web::layout
     }
 
     /// @brief Gathers the outermost `<svg>`s' content in @p fragment, those in `<foreignObject>`s too.
-    void ListSVGRoots(const BoxFragment &fragment, List<const SVGFragment *> &roots) noexcept
+    void ListSVGRoots(const BoxFragment &fragment, SmallList<const SVGFragment *, 16> &roots) noexcept
     {
       if (fragment.SVG)
       {
@@ -1418,7 +1419,7 @@ namespace krys::web::layout
 
   bool IsUsedOutsideSVGs(const BoxFragment &root, const BoxTree &tree, Span<Element *const> svgs) noexcept
   {
-    List<const SVGFragment *> roots;
+    SmallList<const SVGFragment *, 16> roots;
     ListSVGRoots(root, roots);
     const auto isOneOf = [&](const SVGFragment *content)
     {
@@ -1443,33 +1444,33 @@ namespace krys::web::layout
                                Span<Element *const> svgs) noexcept
   {
     List<const Box *> users;
-    List<const SVGFragment *> others;
+    SmallList<const SVGFragment *, 16> others;
     ListSVGRoots(root, others);
     HashSet<const SVGFragment *> fragments;
-    std::erase_if(others,
-                  [&](const SVGFragment *content)
-                  {
-                    const auto isChanged =
-                      std::ranges::contains(svgs, tree.GeneratingElement(*content->GeneratingBox));
-                    if (isChanged)
-                    {
-                      ListSVGFragments(*content, fragments);
-                    }
-                    return isChanged;
-                  });
+    erase_if(others,
+             [&](const SVGFragment *content)
+             {
+               const auto isChanged =
+                 std::ranges::contains(svgs, tree.GeneratingElement(*content->GeneratingBox));
+               if (isChanged)
+               {
+                 ListSVGFragments(*content, fragments);
+               }
+               return isChanged;
+             });
     for (auto isAny = true; isAny;)
     {
-      isAny = std::erase_if(others,
-                            [&](const SVGFragment *content)
-                            {
-                              if (!RefersInto(*content, fragments))
-                              {
-                                return false;
-                              }
-                              users.push_back(content->GeneratingBox.get());
-                              ListSVGFragments(*content, fragments);
-                              return true;
-                            })
+      isAny = erase_if(others,
+                       [&](const SVGFragment *content)
+                       {
+                         if (!RefersInto(*content, fragments))
+                         {
+                           return false;
+                         }
+                         users.push_back(content->GeneratingBox.get());
+                         ListSVGFragments(*content, fragments);
+                         return true;
+                       })
               > 0;
     }
     if (root.RareData().BoxEffects)

@@ -726,7 +726,7 @@ namespace krys::web
       return true;
     }
     changedArea.SetIsRestyled();
-    _foundScrollers = null;
+    _hasFoundScrollers = false;
     const auto *view = document.View();
     List<Element *> onlyLayers;
     List<Element *> onlyThemselves;
@@ -1176,8 +1176,8 @@ namespace krys::web
       (changedIn ? changedIn : element)->ClearLayoutMarks();
       // They may be others now.
       _layeredScrollers.clear();
-      _scrollers = null;
-      _foundScrollers = null;
+      _hasScrollers = false;
+      _hasFoundScrollers = false;
       _scrolledBoxes = null;
       const auto *view = document.View();
       auto &area = change.Area;
@@ -1487,20 +1487,23 @@ namespace krys::web
     GraphicsContextStateSaver stateSaver(context);
     context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
     const auto scrollStates = ScrollStatesIn(view);
-    if (pieces && !_foundScrollers)
+    if (pieces && !_hasFoundScrollers)
     {
-      if (!_scrollers)
+      if (!_hasScrollers)
       {
-        CollectScrollers(_root, _tree, _scrollers.emplace());
+        _scrollers.clear();
+        CollectScrollers(_root, _tree, _scrollers);
+        _hasScrollers = true;
       }
-      _foundScrollers = painting::FindLayeredScrollers(_tree, _root, *_scrollers);
+      painting::FindLayeredScrollers(_tree, _root, _scrollers, _foundScrollers);
+      _hasFoundScrollers = true;
     }
     painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor, ToView(view), base,
-                                CaretsIn(view), pieces, pieces ? &*_foundScrollers : nullptr);
+                                CaretsIn(view), pieces, pieces ? &_foundScrollers : nullptr);
     if (pieces && !pieces->SkipsPage())
     {
       _layeredScrollers.clear();
-      for (const auto *fragment : _foundScrollers->Fragments)
+      for (const auto *fragment : _foundScrollers.Fragments)
       {
         // Something around one may be drawn as a whole.
         if (const auto *box = fragment->GeneratingBox.get(); std::ranges::contains(pieces->Scrollers(), box))

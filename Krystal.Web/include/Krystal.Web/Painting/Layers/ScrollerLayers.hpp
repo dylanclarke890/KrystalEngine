@@ -47,16 +47,23 @@ namespace krys::web::painting
     };
 
     /// @brief Those of each in anything that clips, outermost first.
-    HashMap<const layout::BoxFragment *, List<Clip>> Clips;
+    HashMap<const layout::BoxFragment *, SmallList<Clip, 2>> Clips;
+
+    /// @brief The boxes that were looked for, and those around them.
+    HashSet<const layout::Box *> Boxes;
+    HashSet<const layout::Box *> BoxesAround;
+
+    /// @brief Forgets all of them, but keeps the memory for the next.
+    void Clear() noexcept;
   };
 
   /// @brief Finds those of @p scrollers, scroll containers in @p root, laid out from @p tree, whose content
   /// can be painted in one go: with nothing in the flow around them over them, as that's painted before and
   /// after it. The layers in them, which may go between other boxes, are painted for layers of their own.
   // FIXME: Those on lines, in columns, or in what else clips its overflow.
-  KRYS_NODISCARD LayeredScrollers FindLayeredScrollers(const layout::BoxTree &tree,
-                                                       const layout::BoxFragment &root,
-                                                       Span<const layout::Box *const> scrollers) noexcept;
+  /// @param found What's found, in place of what's in it.
+  void FindLayeredScrollers(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                            Span<const layout::Box *const> scrollers, LayeredScrollers &found) noexcept;
 
   /// @brief Whether @p fragment is painted however little of it shows, for the scroll containers in it.
   KRYS_NODISCARD bool HoldsLayeredScroller(const layout::BoxFragment &fragment,

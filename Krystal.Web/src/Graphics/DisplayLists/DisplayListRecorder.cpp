@@ -150,6 +150,26 @@ namespace krys::web
     }
   }
 
+  RefPtr<const DisplayList> DisplayListRecorder::TakeLastOfDisplayList() noexcept
+  {
+    const auto saves =
+      std::ranges::count_if(_items, [](const auto &item) { return IsAnyOf<dl::Save>(item); });
+    const auto restores =
+      std::ranges::count_if(_items, [](const auto &item) { return IsAnyOf<dl::Restore>(item); });
+    if (saves != restores)
+    {
+      return SplitDisplayList();
+    }
+    const auto draws =
+      std::ranges::any_of(Span<const display_list::Item>(_items).subspan(_undrawnItems), DrawsAnything);
+    auto items = TakeItems();
+    if (!draws)
+    {
+      return nullptr;
+    }
+    return DisplayList::Create(krys::move(items));
+  }
+
   RefPtr<const DisplayList> DisplayListRecorder::SplitDisplayList() noexcept
   {
     AppendStateChangeItemIfNecessary();

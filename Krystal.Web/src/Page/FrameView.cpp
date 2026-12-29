@@ -1090,7 +1090,7 @@ namespace krys::web
     {
       return;
     }
-    List<WeakPtr<Element>> elements;
+    SmallList<WeakPtr<Element>, 8> elements;
     for (const auto &node : tree->Nodes())
     {
       elements.push_back(CreateWeakPtr<Element>(node.ScrolledElement));
@@ -1713,7 +1713,7 @@ namespace krys::web
         areas.push_back(CreateWeakPtr(area));
       }
     }
-    for (const auto &element : usesScrollers ? _elementsWithScrollers : List<WeakPtr<Element>> {})
+    for (const auto &element : usesScrollers ? _elementsWithScrollers : decltype(_elementsWithScrollers) {})
     {
       // One that's been taken out of the document has no style, though something may still refer to it.
       if (auto *scroller = element && element->ExistingComputedStyle() ? &element->EnsureScroller() : nullptr;

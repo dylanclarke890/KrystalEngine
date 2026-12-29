@@ -94,10 +94,14 @@ namespace krys::web
     Maybe<ShownState> _shownState;
     /// @brief How far the view was scrolled when areas of it that changed were last noted.
     ScrollPosition _areaScroll;
-    /// @brief The boxes that may have something to scroll, if they've been looked for since it was laid out.
-    Maybe<List<const layout::Box *>> _scrollers;
-    /// @brief Which of those layers can scroll, if that's been found since anything about the boxes changed.
-    Maybe<painting::LayeredScrollers> _foundScrollers;
+    /// @brief The boxes that may have something to scroll, as of when they were last looked for.
+    List<const layout::Box *> _scrollers;
+    /// @brief Which of those layers can scroll, as of when that was last found.
+    painting::LayeredScrollers _foundScrollers;
+    /// @brief Whether those are of what's laid out now.
+    bool _hasScrollers {false};
+    /// @brief Whether nothing about the boxes has changed since that was found.
+    bool _hasFoundScrollers {false};
     /// @brief The boxes that may be scrolled, if they've been asked for since what's laid out last changed.
     mutable Maybe<List<const layout::Box *>> _scrolledBoxes;
     /// @brief The scroll containers whose content layers scroll since it was last painted.

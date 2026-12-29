@@ -85,6 +85,9 @@ namespace krys::web
     /// @return Null if nothing's been drawn since.
     KRYS_NODISCARD RefPtr<const DisplayList> SplitDisplayList() noexcept;
 
+    /// @brief SplitDisplayList for the last of what's recorded, leaving the recorder empty.
+    KRYS_NODISCARD RefPtr<const DisplayList> TakeLastOfDisplayList() noexcept;
+
     /// @brief What's been recorded, leaving the recorder empty.
     KRYS_NODISCARD List<display_list::Item> TakeItems() noexcept;
 

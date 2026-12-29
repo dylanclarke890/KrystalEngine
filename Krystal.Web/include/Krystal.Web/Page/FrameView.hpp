@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -155,7 +156,7 @@ namespace krys::web
     /// @brief The areas with a smooth scroll to service.
     List<WeakPtr<ScrollableArea>> _scrollableAreasForAnimatedScroll;
     /// @brief The elements that have scrollers, which each layout has new limits for.
-    List<WeakPtr<Element>> _elementsWithScrollers;
+    SmallList<WeakPtr<Element>, 8> _elementsWithScrollers;
     /// @brief Renderers fixed or sticky to the viewport, which stay put when the contents move. Keyed by
     /// address; renderers remove themselves.
     HashSet<const RenderLayerModelObject *> _viewportConstrainedObjects;

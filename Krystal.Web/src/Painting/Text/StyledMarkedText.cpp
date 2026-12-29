@@ -94,11 +94,10 @@ namespace krys::web
     return textDecorationStyles;
   }
 
-  KRYS_NODISCARD static List<StyledMarkedText>
-    CoalesceAdjacentWithSameRanges(List<StyledMarkedText> styledTexts)
+  KRYS_NODISCARD static StyledMarkedTexts CoalesceAdjacentWithSameRanges(StyledMarkedTexts styledTexts)
   {
     krys_debug_assert(!styledTexts.empty());
-    List<StyledMarkedText> frontmostMarkedTexts;
+    StyledMarkedTexts frontmostMarkedTexts;
     frontmostMarkedTexts.push_back(styledTexts[0]);
     for (size_t i = 1; i < styledTexts.size(); ++i)
     {
@@ -191,8 +190,8 @@ namespace krys::web
     }
   }
 
-  List<StyledMarkedText>
-    StyledMarkedText::SubdivideAndResolve(const List<MarkedText> &textsToSubdivide, const Style &baseStyle,
+  StyledMarkedTexts
+    StyledMarkedText::SubdivideAndResolve(Span<const MarkedText> textsToSubdivide, const Style &baseStyle,
                                           const Func<Style(const MarkedText &, const Style &)> &resolve)
   {
     if (textsToSubdivide.empty())
@@ -220,7 +219,8 @@ namespace krys::web
       return {StyledMarkedText {textsToSubdivide[0], baseStyle}};
     }
 
-    auto markedTexts = MarkedText::Subdivide(textsToSubdivide, OverlapStrategy::None);
+    auto markedTexts = MarkedText::Subdivide(
+      List<MarkedText>(textsToSubdivide.begin(), textsToSubdivide.end()), OverlapStrategy::None);
     krys_debug_assert(!markedTexts.empty());
     if (markedTexts.empty()) KRYS_UNLIKELY
     {
@@ -236,7 +236,7 @@ namespace krys::web
     {
       OrderHighlights(markedTextsNames, markedTexts);
 
-      List<StyledMarkedText> frontmostMarkedTexts;
+      StyledMarkedTexts frontmostMarkedTexts;
       frontmostMarkedTexts.reserve(markedTexts.size());
       for (auto &markedText : markedTexts)
       {
@@ -247,7 +247,7 @@ namespace krys::web
     }
 
     // Compute frontmost overlapping styled marked texts.
-    List<StyledMarkedText> frontmostMarkedTexts;
+    StyledMarkedTexts frontmostMarkedTexts;
     frontmostMarkedTexts.reserve(markedTexts.size());
     frontmostMarkedTexts.push_back(resolved(markedTexts[0], baseStyle));
     for (size_t i = 1; i < markedTexts.size(); ++i)
@@ -268,8 +268,8 @@ namespace krys::web
   }
 
   template <typename TEqualityFunction>
-  KRYS_NODISCARD static List<StyledMarkedText> CoalesceAdjacent(const List<StyledMarkedText> &textsToCoalesce,
-                                                                TEqualityFunction equalityFunction)
+  KRYS_NODISCARD static StyledMarkedTexts CoalesceAdjacent(const StyledMarkedTexts &textsToCoalesce,
+                                                           TEqualityFunction equalityFunction)
   {
     if (textsToCoalesce.size() <= 1)
     {
@@ -281,7 +281,7 @@ namespace krys::web
       return a.EndOffset == b.StartOffset && equalityFunction(a.MarkedStyle, b.MarkedStyle);
     };
 
-    List<StyledMarkedText> styledMarkedTexts;
+    StyledMarkedTexts styledMarkedTexts;
     styledMarkedTexts.reserve(textsToCoalesce.size());
     styledMarkedTexts.push_back(textsToCoalesce[0]);
     for (size_t i = 1; i < textsToCoalesce.size(); ++i)
@@ -299,23 +299,23 @@ namespace krys::web
     return styledMarkedTexts;
   }
 
-  List<StyledMarkedText>
-    StyledMarkedText::CoalesceAdjacentWithEqualBackground(const List<StyledMarkedText> &markedTexts)
+  StyledMarkedTexts
+    StyledMarkedText::CoalesceAdjacentWithEqualBackground(const StyledMarkedTexts &markedTexts)
   {
     return CoalesceAdjacent(markedTexts,
                             [&](auto &a, auto &b) { return a.BackgroundColor == b.BackgroundColor; });
   }
 
-  List<StyledMarkedText>
-    StyledMarkedText::CoalesceAdjacentWithEqualForeground(const List<StyledMarkedText> &markedTexts)
+  StyledMarkedTexts
+    StyledMarkedText::CoalesceAdjacentWithEqualForeground(const StyledMarkedTexts &markedTexts)
   {
     return CoalesceAdjacent(
       markedTexts, [&](auto &a, auto &b)
       { return a.TextStyles == b.TextStyles && a.TextShadow == b.TextShadow && a.Alpha == b.Alpha; });
   }
 
-  List<StyledMarkedText>
-    StyledMarkedText::CoalesceAdjacentWithEqualDecorations(const List<StyledMarkedText> &markedTexts)
+  StyledMarkedTexts
+    StyledMarkedText::CoalesceAdjacentWithEqualDecorations(const StyledMarkedTexts &markedTexts)
   {
     return CoalesceAdjacent(markedTexts,
                             [&](auto &a, auto &b)

@@ -395,6 +395,7 @@ namespace krys::web::painting
       return {};
     }
     List<PositionedFragment> positioned;
+    positioned.reserve(8);
     auto clips = scope.OuterClips ? *scope.OuterClips : List<FragmentOverflowClip> {};
     if (inlineBox)
     {

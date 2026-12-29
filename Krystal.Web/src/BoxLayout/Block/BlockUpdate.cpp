@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
@@ -159,7 +160,7 @@ namespace krys::web::layout
     /// something else may be laid out by what's in them than what comes after it.
     struct SurroundingFragments
     {
-      List<BoxFragment *> Fragments;
+      SmallList<BoxFragment *, 16> Fragments;
 
       /// @brief The first from which each is as high as what's in it.
       size_t FirstGrowing {0};
@@ -226,7 +227,7 @@ namespace krys::web::layout
       {
         return {};
       }
-      List<BoxFragment *> fragments {&root};
+      SmallList<BoxFragment *, 16> fragments {&root};
       for (const auto *around : boxes | std::views::reverse)
       {
         auto &children = fragments.back()->Children;
@@ -745,7 +746,7 @@ namespace krys::web::layout
       place ? Maybe<BoxLayout::ItemAsks>(layout->AskedOfColumns(*box, place->Area.Width(), viewportSize))
             : null;
 
-    List<ItemAround> itemsAround;
+    SmallList<ItemAround, 4> itemsAround;
     for (size_t index = 1; index < around.size(); ++index)
     {
       const auto &item = Downcast<ElementBox>(*around[index]->GeneratingBox);
@@ -768,7 +769,7 @@ namespace krys::web::layout
                              layout->AskedOfColumns(item, areaWidth, viewportSize)});
     }
     // Where each of the fragments around it is in the root.
-    List<LayoutPoint> locations;
+    SmallList<LayoutPoint, 16> locations;
     for (const auto *ancestor : around)
     {
       auto &location = locations.emplace_back();
@@ -795,7 +796,7 @@ namespace krys::web::layout
       }
     }
     // What's kept of what it's in came from it.
-    List<Pair<const ElementBox *, UniquePtr<KeptLayout>>> keptWithin;
+    SmallList<Pair<const ElementBox *, UniquePtr<KeptLayout>>, 4> keptWithin;
     if (isWithin)
     {
       for (const auto *within = &changedBox->Parent();; within = &within->Parent())
@@ -811,7 +812,7 @@ namespace krys::web::layout
     }
     auto old = tree.Replace(*changedBox, *replacement);
     // What's kept on those around it came from it too.
-    List<UniquePtr<KeptLayout>> keptAround;
+    SmallList<UniquePtr<KeptLayout>, 16> keptAround;
     for (const auto *ancestor : around)
     {
       keptAround.push_back(Downcast<ElementBox>(*ancestor->GeneratingBox).ReplaceKeptLayout(nullptr));

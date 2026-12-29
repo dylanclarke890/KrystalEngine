@@ -359,6 +359,41 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE("Frame: a document that replaces another during a rendering update waits for the next",
+            "[Page][RenderingUpdate][html:update-the-rendering]")
+  {
+    FrameFixture fixture {utf8_string(TallPage)};
+    auto &frame = *fixture.TestFrame;
+    auto next = CreateRef<HTMLDocument>();
+    auto parser = CreateRef<html::DocumentParser>(*next);
+    parser->InputStream().Append(u8"<!DOCTYPE html><body>next", IsEOF::Yes);
+    parser->PumpTokenizer();
+    REQUIRE_FALSE(html::RenderBlocking::IsRenderBlocked(*next));
+
+    uint32 lastCalls = 0;
+    uint32 nextCalls = 0;
+    (void)fixture.Document->RequestAnimationFrame([&](DOMHighResTimeStamp) { ++lastCalls; });
+    // Scroll events come before animation frame callbacks.
+    Ref<EventListenerCallback> replacer = CreateRef<Listener>(
+      [&](Event &)
+      {
+        frame.SetDocument(ShareRefPtr<Document>(next.get()));
+        (void)next->RequestAnimationFrame([&](DOMHighResTimeStamp) { ++nextCalls; });
+      });
+    fixture.Document->AddEventListener(u8"scroll", Ref {replacer}, false);
+    fixture.View().SetScrollPosition({0, 100});
+    frame.UpdateRendering();
+    REQUIRE(frame.Document() == next.get());
+    CHECK(lastCalls == 0);
+    CHECK(nextCalls == 0);
+    CHECK(frame.IsRenderingUpdateScheduled());
+
+    frame.UpdateRendering();
+    CHECK(lastCalls == 0);
+    CHECK(nextCalls == 1);
+    CHECK_FALSE(frame.IsRenderingUpdateScheduled());
+  }
+
   TEST_CASE("Frame: focus fixup", "[Page][RenderingUpdate][Focus]")
   {
     FrameFixture fixture {u8"<!DOCTYPE html><div id=box tabindex=0></div>"};

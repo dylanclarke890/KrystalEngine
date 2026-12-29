@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Fonts/Font.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
@@ -442,6 +443,39 @@ namespace krys::web::tests
       PlaceFills(*piece, context, fills);
     }
     CHECK(fills == expected);
+  }
+
+  TEST_CASE("DisplayListRecorder: the last of what's recorded is as if split off", "[Graphics][DisplayList]")
+  {
+    const auto isOpen = GENERATE(false, true);
+    const auto record = [&](DisplayListRecorder &recorder)
+    {
+      recorder.FillRect({0, 0, 1, 1}, Colour::red);
+      CHECK(recorder.SplitDisplayList());
+      recorder.Save();
+      recorder.Translate(1, 2);
+      recorder.FillRect({0, 0, 2, 2}, Colour::red);
+      if (!isOpen)
+      {
+        recorder.Restore();
+      }
+    };
+    DisplayListRecorder split({100, 100});
+    record(split);
+    DisplayListRecorder last({100, 100});
+    record(last);
+    const auto taken = last.TakeLastOfDisplayList();
+    REQUIRE(taken);
+    CHECK(ItemNames(*taken) == ItemNames(*split.SplitDisplayList()));
+    if (isOpen)
+    {
+      split.Restore();
+      last.Restore();
+    }
+
+    DisplayListRecorder nothing({100, 100});
+    nothing.Translate(1, 2);
+    CHECK(!nothing.TakeLastOfDisplayList());
   }
 
   TEST_CASE("DisplayListRecorder: what's split off undoes its saves", "[Graphics][DisplayList]")

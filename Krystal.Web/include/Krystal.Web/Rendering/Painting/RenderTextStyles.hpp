@@ -61,9 +61,9 @@ namespace krys::web
 
   /// @brief @p textsToSubdivide split so they don't partly overlap, each with the style of the frontmost
   /// marked text covering it.
-  KRYS_NODISCARD List<StyledMarkedText> SubdivideAndResolve(const List<MarkedText> &textsToSubdivide,
-                                                            const RenderText &renderer, bool isFirstLine,
-                                                            const PaintInfo &paintInfo);
+  KRYS_NODISCARD StyledMarkedTexts SubdivideAndResolve(const List<MarkedText> &textsToSubdivide,
+                                                       const RenderText &renderer, bool isFirstLine,
+                                                       const PaintInfo &paintInfo);
 
   /// @brief The colour and style of each of @p requestedDecorations as they apply to @p renderer: from it and
   /// the ancestors they propagate from.

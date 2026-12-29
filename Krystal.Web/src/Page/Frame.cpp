@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
@@ -447,46 +448,60 @@ namespace krys::web
     _renderingUpdateRemainingSteps = AllRenderingUpdateSteps;
     _lastRenderingUpdateTimestamp = html::EventLoop::Current().Now();
     _renderingUpdateIsScheduled = false;
-    _skippedRenderBlockedDocument = false;
+
+    // Let docs be all fully active Document objects [...]. Remove from docs any Document doc for which doc is
+    // render-blocked.
+    // A step may replace the document: those after it are for the ones there were when the update began.
+    SmallList<Ref<web::Document>, 1> documents;
+    ForEachDocument(
+      [&](web::Document &document)
+      {
+        if (!html::RenderBlocking::IsRenderBlocked(document))
+        {
+          documents.push_back(ShareRef(document));
+        }
+      });
 
     LayoutIfNeeded();
 
     // Revealing documents is skipped: it only fires pagereveal and starts view transitions, which there
     // aren't (see DIFFERENCES.md).
 
-    ForEachDocument(
-      [](web::Document &document)
-      {
-        if (auto *window = document.Window())
-        {
-          window->FreezeNowTimestamp();
-        }
-      });
+    SmallList<Ref<web::Window>, 1> frozenWindows;
+    ForEachUpdatedDocument(documents,
+                           [&](web::Document &document)
+                           {
+                             if (auto *window = document.Window())
+                             {
+                               window->FreezeNowTimestamp();
+                               frozenWindows.push_back(ShareRef(*window));
+                             }
+                           });
 
-    RunProcessingStep(RenderingUpdateStep::FlushAutofocusCandidates, [](web::Document &document)
+    RunProcessingStep(RenderingUpdateStep::FlushAutofocusCandidates, documents, [](web::Document &document)
                       { html::FocusAlgorithms::FlushAutofocusCandidates(document); });
 
-    RunProcessingStep(RenderingUpdateStep::Resize,
+    RunProcessingStep(RenderingUpdateStep::Resize, documents,
                       [](web::Document &document) { document.RunResizeSteps(); });
 
-    RunProcessingStep(RenderingUpdateStep::Scroll,
+    RunProcessingStep(RenderingUpdateStep::Scroll, documents,
                       [](web::Document &document) { document.RunScrollSteps(); });
 
-    RunProcessingStep(RenderingUpdateStep::MediaQueryEvaluation,
+    RunProcessingStep(RenderingUpdateStep::MediaQueryEvaluation, documents,
                       [](web::Document &document) { document.EvaluateMediaQueriesAndReportChanges(); });
 
     // FIXME: Fullscreen events, once there's fullscreen.
-    RunProcessingStep(RenderingUpdateStep::Animations,
+    RunProcessingStep(RenderingUpdateStep::Animations, documents,
                       [](web::Document &document) { document.UpdateAnimationsAndSendEvents(); });
 
-    RunProcessingStep(RenderingUpdateStep::AnimationFrameCallbacks,
+    RunProcessingStep(RenderingUpdateStep::AnimationFrameCallbacks, documents,
                       [](web::Document &document) { document.RunAnimationFrameCallbacks(); });
 
-    RunProcessingStep(RenderingUpdateStep::CaretAnimation,
+    RunProcessingStep(RenderingUpdateStep::CaretAnimation, documents,
                       [](web::Document &document) { document.ServiceCaretAnimation(); });
 
     // An SVG image's frame is updated with the frame that shows it, which its updates are scheduled with.
-    RunProcessingStep(RenderingUpdateStep::Images,
+    RunProcessingStep(RenderingUpdateStep::Images, documents,
                       [](web::Document &document)
                       {
                         for (auto &image : SVGImagesOf(document))
@@ -500,16 +515,17 @@ namespace krys::web
 
     LayoutIfNeeded();
 
-    ForEachDocument([](web::Document &document) { document.ProcessTopLayerRemovals(); });
+    ForEachUpdatedDocument(documents, [](web::Document &document) { document.ProcessTopLayerRemovals(); });
 
-    RunProcessingStep(RenderingUpdateStep::ResizeObservations,
+    RunProcessingStep(RenderingUpdateStep::ResizeObservations, documents,
                       [this](web::Document &document) { document.UpdateResizeObservations(*this); });
 
     // https://drafts.csswg.org/scroll-animations-1/#event-loop
-    ForEachDocument([](web::Document &document) { document.RunPostRenderingUpdateAnimationTasks(); });
+    ForEachUpdatedDocument(documents,
+                           [](web::Document &document) { document.RunPostRenderingUpdateAnimationTasks(); });
 
     // https://html.spec.whatwg.org/multipage/webappapis.html#focus-fixup-rule
-    RunProcessingStep(RenderingUpdateStep::FocusFixup,
+    RunProcessingStep(RenderingUpdateStep::FocusFixup, documents,
                       [](web::Document &document)
                       {
                         // If the focused area of the document is not a focusable area, run the focusing steps
@@ -525,13 +541,13 @@ namespace krys::web
                         }
                       });
 
-    RunProcessingStep(RenderingUpdateStep::UpdateContentRelevancy, [](web::Document &document)
+    RunProcessingStep(RenderingUpdateStep::UpdateContentRelevancy, documents, [](web::Document &document)
                       { (void)document.UpdateRelevancyOfContentVisibilityElements(); });
 
-    RunProcessingStep(RenderingUpdateStep::IntersectionObservations,
+    RunProcessingStep(RenderingUpdateStep::IntersectionObservations, documents,
                       [](web::Document &document) { document.UpdateIntersectionObservations(); });
 
-    RunProcessingStep(RenderingUpdateStep::SnapshottedScrollOffsets,
+    RunProcessingStep(RenderingUpdateStep::SnapshottedScrollOffsets, documents,
                       [](web::Document &document)
                       {
                         if (auto *renderView = document.GetRenderView())
@@ -541,20 +557,19 @@ namespace krys::web
                       });
 
     LayoutIfNeeded({layout::LayoutOptions::UpdateCompositingLayers});
-    DoAfterUpdateRendering();
+    DoAfterUpdateRendering(documents);
 
-    RunProcessingStep(RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush,
+    RunProcessingStep(RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush, documents,
                       [](web::Document &document) { document.PrepareCanvasesForDisplayOrFlushIfNeeded(); });
 
-    ForEachDocument(
-      [](web::Document &document)
-      {
-        if (auto *window = document.Window())
-        {
-          window->UnfreezeNowTimestamp();
-        }
-      });
+    for (auto &window : frozenWindows)
+    {
+      window->UnfreezeNowTimestamp();
+    }
 
+    _hasSkippedDocument = _document
+                          && std::ranges::none_of(documents, [this](const auto &document)
+                                                  { return document.get() == _document.get(); });
     --_renderingUpdateDepth;
 
     // There's no drawing area to finalize the update after painting, so the update finalizes itself.
@@ -577,11 +592,11 @@ namespace krys::web
     RenderingUpdateCompleted();
   }
 
-  void Frame::DoAfterUpdateRendering() noexcept
+  void Frame::DoAfterUpdateRendering(Span<const Ref<web::Document>> documents) noexcept
   {
     // Once-per-update work that needs layout up to date, before painting. It mustn't dirty style or layout:
     // nothing lays out again after it.
-    RunProcessingStep(RenderingUpdateStep::CursorUpdate,
+    RunProcessingStep(RenderingUpdateStep::CursorUpdate, documents,
                       [](web::Document &document)
                       {
                         if (auto *frame = document.Frame())
@@ -595,7 +610,7 @@ namespace krys::web
     ForEachDocument([](web::Document &document)
                     { document.Selection().UpdateAppearanceAfterUpdatingRendering(); });
 
-    ForEachRenderableDocument([](web::Document &document) { document.UpdateHighlightPositions(); });
+    ForEachUpdatedDocument(documents, [](web::Document &document) { document.UpdateHighlightPositions(); });
   }
 
   void Frame::RenderingUpdateCompleted() noexcept
@@ -610,8 +625,9 @@ namespace krys::web
           view->LayoutContext().DeleteDetachedRenderersNow();
         }
       });
-    // A render-blocked document is updated once it's unblocked, or the block times out.
-    if (!_unfulfilledRequestedSteps.empty() || _skippedRenderBlockedDocument)
+    // A render-blocked document is updated once it's unblocked, or the block times out, and one that replaced
+    // another during the update in the next.
+    if (!_unfulfilledRequestedSteps.empty() || _hasSkippedDocument)
     {
       _unfulfilledRequestedSteps = {};
       // As any request between updates is, so the Krystal.Web client hears of it.
@@ -726,32 +742,23 @@ namespace krys::web
     }
   }
 
-  void Frame::ForEachRenderableDocument(const Func<void(web::Document &)> &functor) const noexcept
+  void Frame::ForEachUpdatedDocument(Span<const Ref<web::Document>> documents,
+                                     const Func<void(web::Document &)> &functor) const noexcept
   {
-    // https://html.spec.whatwg.org/multipage/webappapis.html#update-the-rendering
-    // Remove from docs any Document doc for which doc is render-blocked.
-    List<Ref<web::Document>> documents;
-    ForEachDocument(
-      [&](web::Document &document)
-      {
-        if (html::RenderBlocking::IsRenderBlocked(document))
-        {
-          _skippedRenderBlockedDocument = true;
-          return;
-        }
-        documents.push_back(ShareRef(document));
-      });
-    for (auto &document : documents)
+    for (const auto &document : documents)
     {
-      functor(*document);
+      if (document->Frame() == this)
+      {
+        functor(*document);
+      }
     }
   }
 
-  void Frame::RunProcessingStep(RenderingUpdateStep step,
+  void Frame::RunProcessingStep(RenderingUpdateStep step, Span<const Ref<web::Document>> documents,
                                 const Func<void(web::Document &)> &perDocumentFunction) noexcept
   {
     _renderingUpdateRemainingSteps.Remove(step);
-    ForEachRenderableDocument(perDocumentFunction);
+    ForEachUpdatedDocument(documents, perDocumentFunction);
   }
 
   bool Frame::UseDarkAppearance() const noexcept

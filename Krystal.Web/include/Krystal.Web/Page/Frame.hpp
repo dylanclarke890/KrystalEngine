@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -76,9 +77,9 @@ namespace krys::web
     float _pageScaleFactor {1};
     float _deviceScaleFactor {1};
     bool _renderingUpdateIsScheduled {false};
-    /// @brief Whether the rendering update in progress skipped a render-blocked document, which the next one
-    /// tries again.
-    mutable bool _skippedRenderBlockedDocument {false};
+    /// @brief Whether the last rendering update wasn't for the document, which was render-blocked as it began
+    /// or has replaced another since: the next one tries again.
+    bool _hasSkippedDocument {false};
     bool _isVisible {true};
     bool _imageAnimationEnabled {true};
     bool _prefersNonBlinkingCaret {false};
@@ -408,16 +409,18 @@ namespace krys::web
     /// no others.)
     void ForEachDocument(const Func<void(web::Document &)> &functor) const noexcept;
 
-    /// @brief Calls @p functor for each document that's rendered: not render-blocked ones.
-    void ForEachRenderableDocument(const Func<void(web::Document &)> &functor) const noexcept;
+    /// @brief Calls @p functor for each of @p documents, which a rendering update is for, but those that have
+    /// been replaced since it began.
+    void ForEachUpdatedDocument(Span<const Ref<web::Document>> documents,
+                                const Func<void(web::Document &)> &functor) const noexcept;
 
-    /// @brief Marks a step of the rendering update done, and runs it for each renderable document.
-    void RunProcessingStep(RenderingUpdateStep step,
+    /// @brief Marks a step of the rendering update done, and runs it for each of @p documents.
+    void RunProcessingStep(RenderingUpdateStep step, Span<const Ref<web::Document>> documents,
                            const Func<void(web::Document &)> &perDocumentFunction) noexcept;
 
     /// @brief The work after the update's last layout and before painting: the cursor, the selection's
     /// appearance and highlights.
-    void DoAfterUpdateRendering() noexcept;
+    void DoAfterUpdateRendering(Span<const Ref<web::Document>> documents) noexcept;
 
     /// @brief Flushes the composited layers' changes, then ends the update.
     void FinalizeRenderingUpdate() noexcept;

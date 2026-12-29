@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -93,35 +94,34 @@ namespace krys::web::painting
       };
 
       const layout::BoxTree &_tree;
-      HashSet<const layout::Box *> _scrollers;
-      HashSet<const layout::Box *> _around;
-      List<Step> _steps;
+      LayeredScrollers &_found;
+      SmallList<Step, 16> _steps;
 
       /// @brief What clips the flow that's visited, in it, and where each is.
-      List<std::pair<const layout::BoxFragment *, LayoutPoint>> _clips;
-      LayeredScrollers _found;
+      SmallList<std::pair<const layout::BoxFragment *, LayoutPoint>, 4> _clips;
 
     public:
-      LayeredScrollerFinder(const layout::BoxTree &tree, Span<const layout::Box *const> scrollers) noexcept
-          : _tree(tree)
+      LayeredScrollerFinder(const layout::BoxTree &tree, Span<const layout::Box *const> scrollers,
+                            LayeredScrollers &found) noexcept
+          : _tree(tree), _found(found)
       {
         for (const auto *scroller : scrollers)
         {
-          _scrollers.insert(scroller);
+          _found.Boxes.insert(scroller);
           for (const auto *box = &scroller->Parent();
-               !Is<layout::InitialContainingBlock>(*box) && _around.insert(box).second; box = &box->Parent())
+               !Is<layout::InitialContainingBlock>(*box) && _found.BoxesAround.insert(box).second;
+               box = &box->Parent())
           {
           }
         }
       }
 
-      KRYS_NODISCARD LayeredScrollers FindIn(const layout::BoxFragment &root) noexcept
+      void FindIn(const layout::BoxFragment &root) noexcept
       {
-        if (!_scrollers.empty())
+        if (!_found.Boxes.empty())
         {
           Visit(root, {});
         }
-        return krys::move(_found);
       }
 
     private:
@@ -130,8 +130,8 @@ namespace krys::web::painting
         for (const auto &child : fragment.Children)
         {
           const auto &box = *child.GeneratingBox;
-          const auto isScroller = _scrollers.contains(&box);
-          if ((!isScroller && !_around.contains(&box)) || box.IsRenderedLegend()
+          const auto isScroller = _found.Boxes.contains(&box);
+          if ((!isScroller && !_found.BoxesAround.contains(&box)) || box.IsRenderedLegend()
               || (!IsLayerFragment(child) && SkipsFlowChild(fragment, child, nullptr)))
           {
             continue;
@@ -139,7 +139,7 @@ namespace krys::web::painting
           // Layers know what clips them.
           const auto isLayer = IsLayerFragment(child);
           auto lastClips = isLayer ? std::exchange(_clips, {}) : decltype(_clips) {};
-          auto lastSteps = isLayer ? std::exchange(_steps, {}) : List<Step> {};
+          auto lastSteps = isLayer ? std::exchange(_steps, {}) : decltype(_steps) {};
           if (!isLayer)
           {
             _steps.push_back({&fragment, offset, &child});
@@ -270,13 +270,26 @@ namespace krys::web::painting
     };
   }
 
-  LayeredScrollers FindLayeredScrollers(const layout::BoxTree &tree, const layout::BoxFragment &root,
-                                        Span<const layout::Box *const> scrollers) noexcept
+  void LayeredScrollers::Clear() noexcept
   {
+    Fragments.clear();
+    Canvases.clear();
+    Around.clear();
+    Parents.clear();
+    Clips.clear();
+    Boxes.clear();
+    BoxesAround.clear();
+  }
+
+  void FindLayeredScrollers(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                            Span<const layout::Box *const> scrollers, LayeredScrollers &found) noexcept
+  {
+    found.Clear();
     // Overlay scrollbars are over what's in them.
-    return ScrollbarTheme::Theme().UsesOverlayScrollbars()
-             ? LayeredScrollers {}
-             : LayeredScrollerFinder(tree, scrollers).FindIn(root);
+    if (!ScrollbarTheme::Theme().UsesOverlayScrollbars())
+    {
+      LayeredScrollerFinder(tree, scrollers, found).FindIn(root);
+    }
   }
 
   bool HoldsLayeredScroller(const layout::BoxFragment &fragment, const FragmentPaintScope &scope) noexcept

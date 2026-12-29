@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Text/TextPainting.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Inline/CombinedText.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -635,7 +636,7 @@ namespace krys::web::painting
       }
 
       // The text, a range at a time in the style of what's over it.
-      List<MarkedText> markedTexts {
+      SmallList<MarkedText, 2> markedTexts {
         MarkedText(paintedStart, paintedStart + paintedLength, MarkedText::Type::Unmarked)};
       markedTexts.insert(markedTexts.end(), highlights.Texts.begin(), highlights.Texts.end());
       if (selection)

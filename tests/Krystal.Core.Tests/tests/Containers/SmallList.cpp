@@ -54,6 +54,23 @@ namespace krys::tests
     }
   }
 
+  TEST_CASE("SmallList: erase_if removes what its predicate holds for", "[Containers]")
+  {
+    SmallList<int, 2> list {1, 2, 3, 4, 5, 6};
+    auto calls = 0;
+    CHECK(erase_if(list,
+                   [&](int value)
+                   {
+                     ++calls;
+                     return value % 2 == 0;
+                   })
+          == 3u);
+    CHECK(calls == 6);
+    CHECK(list == SmallList<int, 2> {1, 3, 5});
+    CHECK(erase_if(list, [](int value) { return value > 9; }) == 0u);
+    CHECK(list.size() == 3u);
+  }
+
   TEST_CASE("SmallList: copies and moves have the elements", "[Containers]")
   {
     for (const auto count : {1, 2, 3, 9})

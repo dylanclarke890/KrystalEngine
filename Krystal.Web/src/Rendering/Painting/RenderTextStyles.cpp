@@ -465,9 +465,8 @@ namespace krys::web
     return markedStyle;
   }
 
-  List<StyledMarkedText> SubdivideAndResolve(const List<MarkedText> &textsToSubdivide,
-                                             const RenderText &renderer, bool isFirstLine,
-                                             const PaintInfo &paintInfo)
+  StyledMarkedTexts SubdivideAndResolve(const List<MarkedText> &textsToSubdivide, const RenderText &renderer,
+                                        bool isFirstLine, const PaintInfo &paintInfo)
   {
     if (textsToSubdivide.empty())
     {

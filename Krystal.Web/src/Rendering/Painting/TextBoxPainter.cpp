@@ -510,8 +510,8 @@ namespace krys::web
     // ... now remove the selection marked text if we are excluding selection.
     if (!_isPrinting && _paintInfo.PaintBehavior.contains(PaintBehavior::ExcludeSelection))
     {
-      std::erase_if(styledMarkedTexts, [](const StyledMarkedText &markedText)
-                    { return markedText.MarkedType == MarkedText::Type::Selection; });
+      erase_if(styledMarkedTexts, [](const StyledMarkedText &markedText)
+               { return markedText.MarkedType == MarkedText::Type::Selection; });
     }
 
     if (hasDecoration && _paintInfo.Phase != PaintPhase::Selection)
