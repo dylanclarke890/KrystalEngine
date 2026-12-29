@@ -482,6 +482,19 @@ namespace krys::web::painting
             pieces->LeaveOwn();
           }
         });
+      // Which piece it's in is known now, wherever it is. What's in it may have others, or be scrolled into
+      // view.
+      if (!isInOwnLayer && !positioned.InlineBox && !box.IsDocumentBox() && !fragment.HoldsLayers
+          && !HoldsLayeredContent(fragment, scope)
+          && !pieceBounds().Intersects(LayoutRect(context.ClipBounds())))
+      {
+        if (scope.PaintsBackdrops && !style.BackdropFilter().IsNone())
+        {
+          // It shows what changes under it, though it isn't painted this time.
+          *scope.PaintsBackdrops = true;
+        }
+        return;
+      }
       auto clip = [&](GraphicsContext &clipped)
       {
         for (const auto &overflowClip : positioned.Clips)

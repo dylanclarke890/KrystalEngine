@@ -6,6 +6,8 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
@@ -14,6 +16,44 @@
 
 namespace krys::web::painting::tests
 {
+  TEST_CASE("PaintStackingContext: positioned boxes outside what's recorded aren't painted",
+            "[Painting][Layers]")
+  {
+    web::tests::PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body { margin: 0 } div { position: relative; width: 50px; height: 20px; "
+      u8"margin-bottom: 80px; background: teal } #shadow { box-shadow: 0 -70px red } #moved { transform: "
+      u8"translateY(-190px) }</style><div>one</div><div id=shadow>two</div><div id=moved>three</div>",
+      {300, 400});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)document.UpdateLayout();
+    const auto fills = [&](const RectF &part)
+    {
+      DisplayListRecorder recorder(SizeF(300, 400));
+      recorder.Clip(part);
+      FragmentPieceRecorder pieces(recorder, part, 1);
+      document.View()->PaintFragments(recorder, 1, &pieces);
+      size_t count = 0;
+      for (const auto &piece : pieces.Take())
+      {
+        for (const auto &contents : piece.Contents)
+        {
+          count += static_cast<size_t>(
+            std::ranges::count_if(contents->Items(), [](const display_list::Item &item)
+                                  { return std::holds_alternative<display_list::DrawGlyphs>(item); }));
+        }
+      }
+      return count;
+    };
+    // Each has a word. The second's shadow reaches the first, and the third is moved near it.
+    CHECK(fills(RectF(0, 0, 300, 400)) == 3u);
+    CHECK(fills(RectF(100, 380, 10, 10)) == 0u);
+    CHECK(fills(RectF(0, 100, 50, 20)) == 1u);
+    CHECK(fills(RectF(0, 0, 50, 5)) == 2u);
+  }
+
   TEST_CASE("FragmentPieces: only what has no other layers in it is left out", "[Painting][Layers]")
   {
     web::tests::PageInFrameFixture fixture(

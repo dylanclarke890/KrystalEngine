@@ -754,8 +754,8 @@ namespace krys::web
       FindUnchanged(changed, hasPageMoved);
     }
     Record(isAll ? null : Maybe<RectF>(changedRect));
-    // What isn't recorded isn't known to have none.
-    const auto leavesOut = !_unchanged.empty();
+    // What isn't recorded isn't known to have none: what's left out, or is outside the part that was.
+    const auto leavesOut = !_unchanged.empty() || !isAll;
     _unchanged.clear();
     if (_recording->BlendsAcross)
     {
