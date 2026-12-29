@@ -6,6 +6,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 
 namespace krys::web::css
 {
@@ -78,6 +79,11 @@ namespace krys::web::css
     /// or style some, ask of layout.
     void MarkElement(Element &element, const ElementStyleUpdate &update) noexcept
     {
+      if (Is<svg::SMILElement>(element))
+      {
+        // It's never rendered, though it's restyled with what it animates.
+        return;
+      }
       const auto *renderer = element.Renderer();
       if (!renderer || !update.Style || update.Changes.contains(StyleChange::Renderer))
       {

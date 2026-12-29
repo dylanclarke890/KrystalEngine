@@ -458,6 +458,15 @@ namespace krys::web::layout
                                          css::computed::FillAttachment::FixedBackground);
     }
 
+    /// @brief The style of the box that holds what's in an outermost `<svg>` styled @p style.
+    KRYS_NODISCARD css::ComputedStyle SVGContentStyle(const css::ComputedStyle &style) noexcept
+    {
+      auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
+      // Its line decorations are its own box's, which this one is in.
+      contentStyle.SetVectorEffect(style.VectorEffect());
+      return contentStyle;
+    }
+
     struct BoxTreeBuilder
     {
       Document &Document;
@@ -1049,12 +1058,9 @@ namespace krys::web::layout
       KRYS_NODISCARD UniquePtr<ElementBox> CreateSVGContent(SVGSvgElement &svg,
                                                             const css::ComputedStyle &style) noexcept
       {
-        auto contentStyle = CreateAnonymousStyleWithDisplay(style, css::computed::Display::Block);
-        // Its line decorations are its own box's, which this one is in.
-        contentStyle.SetVectorEffect(style.VectorEffect());
         auto content = CreateUnique<ElementBox>(
           Box::ElementAttributes {Box::NodeType::GenericElement, Box::AnonymousBox::Yes},
-          krys::move(contentStyle));
+          SVGContentStyle(style));
         AppendSVGContentBoxes(*content, svg);
         return content;
       }
@@ -3589,6 +3595,49 @@ namespace krys::web::layout
       return null;
     }
     return replacement;
+  }
+
+  namespace
+  {
+    /// @brief Lists the boxes in @p parent, which SVG elements generated, with those elements.
+    /// @return Whether they did generate all of them.
+    KRYS_NODISCARD bool ListSVGContentBoxes(const ElementBox &parent,
+                                            List<Pair<const ElementBox *, const Element *>> &boxes) noexcept
+    {
+      for (const auto *child = parent.FirstChild(); child; child = child->NextSibling())
+      {
+        const auto *box = DynamicDowncast<ElementBox>(*child);
+        const auto *element = box ? DynamicDowncast<SVGElement>(box->GeneratingNode()) : nullptr;
+        if (!element || Is<InitialContainingBlock>(*box) || !element->ExistingComputedStyle())
+        {
+          return false;
+        }
+        boxes.push_back({box, element});
+        if (!ListSVGContentBoxes(*box, boxes))
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
+  bool BoxTree::RestyleSVGContent(SVGSvgElement &svg) noexcept
+  {
+    const auto *box = DynamicDowncast<ElementBox>(BoxOf(svg));
+    const auto *style = svg.ExistingComputedStyle();
+    List<Pair<const ElementBox *, const Element *>> boxes;
+    if (!box || !box->ReplacedContent() || !style || !ListSVGContentBoxes(*box->ReplacedContent(), boxes))
+    {
+      return false;
+    }
+    const_cast<ElementBox &>(*box->ReplacedContent()).UpdateStyle(SVGContentStyle(*style), nullptr);
+    for (const auto &[content, element] : boxes)
+    {
+      const_cast<ElementBox &>(*content).UpdateStyle(
+        css::ComputedStyle::Clone(*element->ExistingComputedStyle()), nullptr);
+    }
+    return true;
   }
 
   UniquePtr<ElementBox> BoxTree::ReplaceSVGContent(SVGSvgElement &svg) noexcept

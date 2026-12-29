@@ -147,6 +147,11 @@ namespace krys::web::layout
       return _hadBothScrollbars;
     }
 
+    /// @brief Gives the boxes of what's in @p svg, an outermost `<svg>`, the styles their elements have now,
+    /// which mustn't take other boxes.
+    /// @return Whether it could; if not, they're as they were. Those with text, or CSS boxes, in them can't.
+    KRYS_NODISCARD bool RestyleSVGContent(SVGSvgElement &svg) noexcept;
+
     /// @brief Makes the boxes of what's in @p svg, an outermost `<svg>` whose own box is the same, again.
     /// @return The ones it had, which are to outlast the fragments they were laid out in, or null if they're
     /// still there: they can't be made by themselves.

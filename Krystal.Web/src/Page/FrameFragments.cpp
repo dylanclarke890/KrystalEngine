@@ -780,10 +780,11 @@ namespace krys::web
       {
         return false;
       }
+      // What a `<use>` shows is in one.
       const auto *element = DynamicDowncast<Element>(node);
-      if (element && dom::TreeTraversal::GetShadowRoot(*element))
+      if (const auto *shadowRoot = element ? dom::TreeTraversal::GetShadowRoot(*element) : nullptr;
+          shadowRoot && MayNeedBoxes(*shadowRoot))
       {
-        // What a `<use>` shows.
         return true;
       }
       for (const auto *child = container->FirstChild(); child; child = child->NextSibling())
@@ -815,7 +816,9 @@ namespace krys::web
   bool FrameFragments::CanLeaveOutdated(Element &svg, const FrameView &view) noexcept
   {
     const auto *box = _tree.BoxOf(svg);
-    if (!box || !box->ClipsOverflow() || MayNeedBoxes(svg))
+    // One that's inline clips what it shows too.
+    if (!box || !css::computed::IsNonVisibleOverflow(box->Style().OverflowX())
+        || !css::computed::IsNonVisibleOverflow(box->Style().OverflowY()) || MayNeedBoxes(svg))
     {
       return false;
     }
@@ -886,6 +889,7 @@ namespace krys::web
     };
     addAreas();
     auto isDone = true;
+    auto isAnyDone = false;
     List<UniquePtr<layout::ElementBox>> replaced;
     for (auto *svg : svgs)
     {
@@ -895,16 +899,21 @@ namespace krys::web
         svg->ClearLayoutMarks();
         continue;
       }
-      auto old = _tree.ReplaceSVGContent(Downcast<SVGSvgElement>(Downcast<SVGElement>(*svg)));
-      if (!old)
+      auto &svgElement = Downcast<SVGSvgElement>(Downcast<SVGElement>(*svg));
+      if (MayNeedBoxes(*svg) || !_tree.RestyleSVGContent(svgElement))
       {
-        isDone = false;
-        break;
+        auto old = _tree.ReplaceSVGContent(svgElement);
+        if (!old)
+        {
+          isDone = false;
+          break;
+        }
+        replaced.push_back(krys::move(old));
       }
-      replaced.push_back(krys::move(old));
+      isAnyDone = true;
       svg->ClearLayoutMarks();
     }
-    if (replaced.empty())
+    if (!isAnyDone)
     {
       return isDone;
     }

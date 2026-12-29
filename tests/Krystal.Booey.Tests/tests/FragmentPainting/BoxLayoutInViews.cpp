@@ -879,13 +879,17 @@ namespace krys::boo::tests
     // In view, something may be clipped by what's in the one that isn't.
     const auto usesIt = GENERATE(false, true);
     INFO("used in view: " << usesIt);
+    const auto isBlock = GENERATE(true, false);
+    INFO("a block: " << isBlock);
     const auto page = [&](utf8_stringview width)
     {
-      return utf8_string(u8"<!DOCTYPE html><style>body { margin: 0 } svg { display: block } #user { width: "
+      return utf8_string(u8"<!DOCTYPE html><style>body { margin: 0 } #user { width: "
                          u8"200px; height: 50px; background: teal; ")
-             + (usesIt ? u8"clip-path: url(#clip)" : u8"")
+             + (usesIt ? u8"clip-path: url(#clip)" : u8"") + (isBlock ? u8" } svg { display: block" : u8"")
              + u8" }</style><div id=user></div><div style='height: 2000px'></div><svg id=svg width=200 "
-               u8"height=100><clipPath id=clip><rect id=clipping width="
+               u8"height=100><defs><g id=shape><circle r=5 /></g></defs><use href=#shape opacity=0>"
+               u8"<animateTransform attributeName=transform type=rotate from=0 to=360 dur=2s "
+               u8"repeatCount=indefinite /></use><clipPath id=clip><rect id=clipping width="
              + utf8_string(width) + u8" height=40 /></clipPath><rect id=box fill=gold height=60 width="
              + utf8_string(width) + u8" /></svg><div style='height: 500px'></div>";
     };
@@ -922,9 +926,21 @@ namespace krys::boo::tests
       INFO(step);
       CHECK(CompareImages(show(view), show(reference), 3u).PixelsOver == 0u);
     };
+    const auto laidOut = [&]
+    {
+      return view.Document()
+        .View()
+        ->Placement()
+        ->FragmentsOf(*view.Document().GetElementById(u8"svg"))
+        .front()
+        .Fragment->SVG.get();
+    };
+    const auto *const before = laidOut();
     resize(u8"70");
     load(reference, u8"70");
     checkShown("changed out of view");
+    // It's left as it was unless it shows.
+    CHECK((laidOut() == before) == !usesIt);
     resize(u8"90");
     (void)show(view);
     // It's asked about while it's out of view.
