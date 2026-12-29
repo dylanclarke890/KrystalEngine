@@ -11,6 +11,7 @@
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
 #include "Krystal.Web/CSS/Lists/Computed/ListStyleType.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/ClipPath.hpp"
+#include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/Perspective.hpp"

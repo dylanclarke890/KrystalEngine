@@ -52,6 +52,9 @@ namespace krys::web::layout
 
     /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
     bool IsStretchedItem {false};
+
+    /// @brief Whether it was laid out since `LayoutPlaces` last noted where everything was.
+    bool IsNew {true};
   };
 
   /// @brief What's kept on a box of how it was laid out, until something in it changes: nothing around it

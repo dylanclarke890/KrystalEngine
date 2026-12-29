@@ -232,7 +232,7 @@ namespace krys::web::painting
       // In steps, so that its layer isn't resized each time that it grows or shrinks.
       constexpr auto Step = 2'048;
       page.SetHeight(LayoutUnit((page.Height().Ceil() + Step - 1) / Step * Step));
-      if (pieces && scrolls && toView.IsIdentity() && !ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      if (pieces && scrolls && toView.IsIdentity())
       {
         pageScope.Page = &page;
       }

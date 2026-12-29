@@ -936,6 +936,38 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: a layout of the whole page paints only what it changed again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } p { margin: 0; height: 30px; background: silver } #float { "
+      u8"float: right; width: 40px; height: 10px; background: red } #apart { position: absolute; left: "
+      u8"200px; "
+      u8"top: 140px; width: 40px; height: 40px; background: navy; will-change: transform "
+      u8"}</style><p>one</p><div id=in style='height: 40px'><div id=float></div>two</div><p>three</p><div "
+      u8"id=apart></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    (void)view.Document().View()->TakeChangedArea();
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    // A float has all of it laid out.
+    view.Document().GetElementById(u8"float")->SetAttribute(u8"style", u8"height: 25px");
+    view.UpdateRendering();
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    CHECK(repainted.Contains(RectF(260, 30, 40, 25)));
+    CHECK(repainted.Y() >= 10.f);
+    // With room for text, but not the paragraph after it.
+    CHECK(repainted.MaxY() < 116.f);
+    CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
+  }
+
   TEST_CASE("View: repaints the rect that changed", "[UI][GPU]")
   {
     RepaintFixture fixture(200u, 100u);

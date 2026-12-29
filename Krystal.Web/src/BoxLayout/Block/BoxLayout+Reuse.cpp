@@ -482,8 +482,10 @@ namespace krys::web::layout
       {
         // What's in the last layout's is the same. It's shared if it's asked for again.
         auto last = TakeLastFragment(box);
+        const auto isNew = kept.ThisBlock->IsNew;
         TakeContentOf(last, laidOut);
         setPlaced(laidOut, isStretched);
+        kept.ThisBlock->IsNew = isNew;
         return laidOut;
       }
       kept.LastBlock = null;

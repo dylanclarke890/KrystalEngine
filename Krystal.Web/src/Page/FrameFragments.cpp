@@ -508,8 +508,8 @@ namespace krys::web
 
   bool FrameFragments::ScrollsTogether(const FrameView &view) const noexcept
   {
-    // Overlay scrollbars are over the page.
-    return view.FrameScaleFactor() == 1 && !ScrollbarTheme::Theme().UsesOverlayScrollbars();
+    // FIXME: Pages that are zoomed: what layers paint would have to be as sharp as that is.
+    return view.FrameScaleFactor() == 1;
   }
 
   bool FrameFragments::TakesAreas(const FrameView &view, ChangedArea &changedArea) noexcept
@@ -661,6 +661,17 @@ namespace krys::web
     _shownState = krys::move(state);
   }
 
+  void FrameFragments::AddScrollbarsOf(const FrameView &view, ChangedArea &changedArea) noexcept
+  {
+    for (const auto *scrollbar : {view.VerticalScrollbar(), view.HorizontalScrollbar()})
+    {
+      if (scrollbar)
+      {
+        changedArea.AddScrollbar(scrollbar->FrameRect());
+      }
+    }
+  }
+
   void FrameFragments::AddScrolled(const layout::Box &box, const FrameView &view,
                                    ChangedArea &changedArea) noexcept
   {
@@ -679,6 +690,12 @@ namespace krys::web
     const auto fragments = placement.FragmentsOf(box);
     if (Is<layout::InitialContainingBlock>(box))
     {
+      // The page's layer scrolls it, and only its scrollbars may have faded.
+      if (view.FrameScaleFactor() == 1 && ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      {
+        AddScrollbarsOf(view, changedArea);
+        return;
+      }
       changedArea.AddAll();
       return;
     }
@@ -1199,13 +1216,7 @@ namespace krys::web
       }
       if (_root.ScrollableOverflow != overflowBefore)
       {
-        for (const auto *scrollbar : {view->VerticalScrollbar(), view->HorizontalScrollbar()})
-        {
-          if (scrollbar)
-          {
-            changedArea.AddScrollbar(scrollbar->FrameRect());
-          }
-        }
+        AddScrollbarsOf(*view, changedArea);
       }
       return true;
     }
@@ -1249,6 +1260,67 @@ namespace krys::web
       }
     }
     _shownState->ScrollStates = krys::move(states);
+  }
+
+  FrameFragments::Last FrameFragments::TakeLast() noexcept
+  {
+    auto last = Last {.Places = LayoutPlaces(_root),
+                      .Scrolls = ShownScrolls(),
+                      .AreaScroll = _areaScroll,
+                      .Overflow = _root.ScrollableOverflow,
+                      .ScrollbarSpace = _root.ScrollbarSpace};
+    if (_shownState)
+    {
+      if (const auto page = _shownState->ScrollStates.find(&_tree.Root());
+          page != _shownState->ScrollStates.end())
+      {
+        last.PageScroll = page->second;
+      }
+    }
+    last.Shown = std::exchange(_shownState, null);
+    return last;
+  }
+
+  void FrameFragments::AddChangesSince(Last last, const FrameView &view, ChangedArea &changedArea) noexcept
+  {
+    _shownState = krys::move(last.Shown);
+    if (_shownState)
+    {
+      _shownState->ScrollStates.clear();
+      if (last.PageScroll)
+      {
+        _shownState->ScrollStates.insert_or_assign(&_tree.Root(), *last.PageScroll);
+      }
+      SetShownScrolls(last.Scrolls);
+    }
+    _areaScroll = last.AreaScroll;
+    if (!_shownState || last.ScrollbarSpace != _root.ScrollbarSpace || !TakesAreas(view, changedArea))
+    {
+      changedArea.AddAll();
+      return;
+    }
+    const auto scroll = DocumentScrollIn(view);
+    const auto toView = ToView(view);
+    const auto reach = HighlightReachIn(_tree.GetDocument());
+    const Func<void(const LayoutRect &)> addArea = [&](const LayoutRect &area)
+    {
+      auto shown = RectF(area);
+      shown.Move(static_cast<float>(-scroll.X()), static_cast<float>(-scroll.Y()));
+      shown = toView.MapRect(shown);
+      shown.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+      shown.Inflate(reach);
+      changedArea.AddIn(EnclosingRectI(shown), nullptr);
+    };
+    const Func<void(Node *)> addLayer = [&](Node *owner)
+    {
+      changedArea.AddRepaintedLayer(owner);
+    };
+    last.Places.FindChanges(_root, {addArea, addLayer});
+    changedArea.SetIsRestyled();
+    if (last.Overflow != _root.ScrollableOverflow)
+    {
+      AddScrollbarsOf(view, changedArea);
+    }
   }
 
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept

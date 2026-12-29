@@ -24,6 +24,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 
@@ -493,7 +494,8 @@ namespace krys::web
       }
       const auto isOwners = piece.Box && painting::IsOwnFragmentPiece(*piece.Box);
       auto *owner = isOwners ? node : container.Owner;
-      layer.HasOwner = isOwners || container.HasOwner;
+      // What changes in a box that has no node can't be said to be in its layer, as in a `::backdrop`'s.
+      layer.HasOwner = isOwners ? node != nullptr : container.HasOwner;
       layer.Owner = owner ? CreateWeakPtr<Node>(owner) : WeakPtr<Node> {};
       layer.IsInPage = container.IsInPage || piece.IsPage;
       layer.IsPage = piece.IsPage;
@@ -1241,9 +1243,16 @@ namespace krys::web
     if (hasPageMoved)
     {
       beside = Region(RectI({}, _view.FrameRect().Size()));
-      beside.Subtract(PixelsWithin(*_pageInView));
+      // Overlay scrollbars are over the page, and show how far it's scrolled.
+      if (!ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      {
+        beside.Subtract(PixelsWithin(*_pageInView));
+      }
       // That's recorded by itself, without the page.
-      changedAroundView.Subtract(beside);
+      if (!ScrollbarTheme::Theme().UsesOverlayScrollbars())
+      {
+        changedAroundView.Subtract(beside);
+      }
     }
     const auto lastScroll = std::exchange(_lastScroll, _view.GetScrollPosition());
     if (hasPageMoved)
@@ -1354,7 +1363,9 @@ namespace krys::web
         RecordAll();
       }
     }
-    const auto onlyPage = _pageInView ? PixelsWithin(*_pageInView) : Region {};
+    const auto onlyPage = _pageInView && !ScrollbarTheme::Theme().UsesOverlayScrollbars()
+                            ? PixelsWithin(*_pageInView)
+                            : Region {};
     auto besidePage = Region(RectI({}, _view.FrameRect().Size()));
     besidePage.Subtract(onlyPage);
     auto isOverPage = false;

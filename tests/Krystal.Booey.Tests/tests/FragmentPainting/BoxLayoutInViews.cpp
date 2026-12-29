@@ -24,6 +24,8 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -2419,6 +2421,98 @@ namespace krys::boo::tests
     check("the root's");
     document.Body()->SetAttribute(u8"style", u8"");
     check("and not the body's");
+  }
+
+  TEST_CASE("View: what a layout of the whole page changes looks as when all's painted", "[UI][GPU]")
+  {
+    const auto isOverlay = GENERATE(false, true);
+    auto restoreScrollbars = MakeScopeExit([&, was = web::ScrollbarTheme::Theme().UsesOverlayScrollbars()]
+                                           { web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(was); });
+    web::ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(isOverlay);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 4px } p { margin: 4px } .own { will-change: transform; width: 40px; height: 20px; background: navy } #float { float: right; width: 60px; height: 40px; background: gold } #rel { position: relative; background: silver } #abs { position: absolute; right: 5px; top: 5px; width: 20px; height: 20px; background: red } #scroller { height: 40px; overflow: auto; background: pink } #turned { transform: rotate(3deg); background: lime } #flex { display: flex; gap: 4px } #flex div { flex: 1; background: orange } #end { height: 300px }</style>
+<div id=box><div id=float></div><p id=one>one</p><p id=two>two</p></div><div id=rel>rel<div id=abs></div><div class=own id=inner></div></div><div id=scroller><p id=in>in it</p><p>more</p><p>and more</p></div><div id=turned><p id=three>three</p></div><div id=flex><div id=item>a</div><div><div class=own></div></div></div><table><tr><td id=cell>cell<td>b</table><div id=end></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto element = [&](utf8_stringview id) -> web::Element &
+    {
+      return *document.GetElementById(id);
+    };
+    const auto style = [&](utf8_stringview id, const char8_t *value)
+    {
+      element(id).SetAttribute(u8"style", value);
+    };
+    size_t knownAreas = 0;
+    const auto check = [&](const char *step)
+    {
+      INFO(step << (isOverlay ? " with overlay scrollbars" : ""));
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      element(u8"end").SetAttribute(u8"class", utf8_string(reinterpret_cast<const char8_t *>(step)));
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    };
+    style(u8"float", u8"height: 90px");
+    check("a float is higher");
+    style(u8"float", u8"width: 120px; background: teal");
+    check("a float is wider");
+    style(u8"box", u8"display: flow-root");
+    check("a block has its own floats");
+    Downcast<web::CharacterData>(*element(u8"one").FirstChild()).Data(u8"some more text in the first one");
+    style(u8"float", u8"float: left");
+    check("text, and the float on the other side");
+    element(u8"two").Remove();
+    style(u8"float", u8"");
+    check("one's gone");
+    style(u8"rel", u8"margin-top: 20px; float: left");
+    check("a positioned box floats");
+    element(u8"scroller").SetScrollTop(12);
+    check("scrolled");
+    style(u8"in", u8"float: right; background: lime");
+    check("something in the scroller floats");
+    style(u8"rel", u8"");
+    element(u8"scroller").SetScrollTop(25);
+    check("moved, and scrolled");
+    style(u8"three", u8"float: left; height: 40px");
+    check("in what's turned");
+    document.View()->SetScrollPosition({0, 40});
+    style(u8"float", u8"height: 10px");
+    check("as the page scrolls");
+    style(u8"item", u8"flex: 3; float: left; height: 60px");
+    style(u8"float", u8"height: 70px");
+    check("a flex item");
+    style(u8"cell", u8"padding: 9px; background: aqua");
+    style(u8"float", u8"height: 20px");
+    check("a table's cell");
+    style(u8"inner", u8"height: 50px; will-change: auto");
+    style(u8"float", u8"height: 60px");
+    check("a layer goes, and is higher");
+    style(u8"abs", u8"will-change: transform; top: 30px");
+    style(u8"float", u8"display: none");
+    check("another comes");
+    document.Body()->SetAttribute(u8"style", u8"margin: 12px; background: linear-gradient(white, silver)");
+    check("the body");
+    style(u8"end", u8"height: 10px");
+    style(u8"float", u8"height: 30px");
+    check("nothing left to scroll");
+    (void)document.View()->TakeChangedArea();
+    style(u8"float", u8"height: 45px");
+    view.UpdateRendering();
+    knownAreas += !document.View()->TakeChangedArea().IsAll();
+    CHECK(knownAreas == 1u);
   }
 
   TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")

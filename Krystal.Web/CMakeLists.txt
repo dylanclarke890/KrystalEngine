@@ -4007,6 +4007,7 @@ set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/FrameSnapshotting.hpp
   include/Krystal.Web/Page/FrameView.hpp
   include/Krystal.Web/Page/FrameViewLayoutContext.hpp
+  include/Krystal.Web/Page/LayoutChanges.hpp
   include/Krystal.Web/Page/PopupOpeningObserver.hpp
   include/Krystal.Web/Page/RenderingUpdateStep.hpp
   include/Krystal.Web/Page/Scrolling/ElementScroller.hpp
@@ -4028,6 +4029,7 @@ set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/FrameSnapshotting.cpp
   src/Page/FrameView.cpp
   src/Page/FrameViewLayoutContext.cpp
+  src/Page/LayoutChanges.cpp
   src/Page/Scrolling/ElementScroller.cpp
   src/Page/Scrolling/ScrollAnchoringController.cpp
   src/Page/Scrolling/ScrollBehavior.cpp

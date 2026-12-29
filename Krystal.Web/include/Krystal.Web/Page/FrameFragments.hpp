@@ -13,6 +13,8 @@
 #include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
+#include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
+#include "Krystal.Web/Page/LayoutChanges.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Placement/CaretPlacement.hpp"
@@ -117,6 +119,25 @@ namespace krys::web
     {
       return _viewportSize == viewportSize && _pageScale == pageScale;
     }
+
+    /// @brief What was laid out and shown, before all of it is laid out again.
+    struct Last
+    {
+      LayoutPlaces Places;
+      Maybe<ShownState> Shown;
+      Maybe<painting::FragmentScrollState> PageScroll;
+      List<Pair<const Element *, painting::FragmentScrollState>> Scrolls;
+      ScrollPosition AreaScroll;
+      LayoutRect Overflow;
+      RectEdges<LayoutUnit> ScrollbarSpace;
+    };
+
+    /// @brief Takes that, for the ones that are laid out next, while @p TakeBoxes hasn't been called.
+    KRYS_NODISCARD Last TakeLast() noexcept;
+
+    /// @brief Adds what @p view paints otherwise to @p changedArea, now that these are in place of @p last.
+    /// Nodes are still marked with what had it laid out.
+    void AddChangesSince(Last last, const FrameView &view, ChangedArea &changedArea) noexcept;
 
     /// @brief Updates what's marked in @p document where it is: what's in `<svg>`s, blocks that only move
     /// what comes after them, and then what only needs its new style.
@@ -226,6 +247,9 @@ namespace krys::web
     void AddScrolled(const layout::Box &box, const FrameView &view, ChangedArea &changedArea) noexcept;
 
     KRYS_NODISCARD static List<ShownHighlight> HighlightsIn(const Document &document) noexcept;
+
+    /// @brief Adds where the scrollbars of @p view are.
+    static void AddScrollbarsOf(const FrameView &view, ChangedArea &changedArea) noexcept;
 
     /// @brief Adds where @p placed paints, as AddFragmentsOf.
     void AddPlaced(const painting::PlacedFragment &placed, const painting::FragmentPlacement &placement,

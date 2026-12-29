@@ -1133,6 +1133,15 @@ namespace krys::web
   void FrameView::UpdateFragments(Document &document) noexcept
   {
     SetForScope isBuildingFragments(_isBuildingFragments, true);
+    auto last = Maybe<FrameFragments::Last> {};
+    const auto layOutAgain = [&]
+    {
+      if (!_changedArea.IsAll() && _fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor()))
+      {
+        last.emplace(_fragments->TakeLast());
+      }
+      OutdateFragments();
+    };
     // What's marked may have changed neither styles nor the render tree's layout.
     if (_fragments
         && (_fragmentsNeedStyles || (!document.LayoutMarks().empty() && !document.NeedsStyleRecalc())))
@@ -1145,18 +1154,25 @@ namespace krys::web
       }
       else
       {
-        OutdateFragments();
+        layOutAgain();
       }
     }
     if (_fragments && !_fragments->UpdateOutdatedSVGs(document, _changedArea))
     {
-      OutdateFragments();
+      layOutAgain();
     }
     if (!_fragments)
     {
-      _changedArea.AddAll();
       _fragments =
         CreateUnique<FrameFragments>(document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
+      if (last)
+      {
+        _fragments->AddChangesSince(krys::move(*last), *this, _changedArea);
+      }
+      else
+      {
+        _changedArea.AddAll();
+      }
       document.ClearLayoutMarks();
     }
   }
