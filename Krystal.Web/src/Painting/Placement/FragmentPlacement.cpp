@@ -16,6 +16,7 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
@@ -224,6 +225,9 @@ namespace krys::web::painting
     const Node *Target {nullptr};
     SmallList<const layout::Box *, 16> PathToTarget {};
 
+    /// @brief The box of the outermost `<svg>` that the node is in, if it's in one.
+    const layout::Box *SVGOfTarget {nullptr};
+
     /// @brief The nodes that have been placed by themselves.
     HashSet<const Node *> PlacedAlone {};
 
@@ -266,16 +270,23 @@ namespace krys::web::painting
     }
 
     /// @brief Places the fragments of @p node by themselves.
-    /// @return Whether it could: what's in an outermost `<svg>` has trees of its own.
+    /// @return Whether it could: what's in a `<foreignObject>` has a tree of its own.
     KRYS_NODISCARD bool PlaceAlone(const Node &node) noexcept
     {
-      if (const auto *svg = DynamicDowncast<SVGElement>(node); svg && !svg->IsOutermostSVGSVGElement())
+      const auto *placed = &node;
+      for (const auto *svg = DynamicDowncast<SVGElement>(node); svg && !svg->IsOutermostSVGSVGElement();
+           svg = DynamicDowncast<SVGElement>(placed))
       {
-        return false;
+        placed = dom::TreeTraversal::ParentOrShadowHostElement(*placed);
+        if (!placed)
+        {
+          return false;
+        }
       }
       const auto &tree = Placement._tree;
       const auto *text = DynamicDowncast<Text>(node);
-      const auto *only = text ? nullptr : tree.BoxOf(node);
+      const auto *only = text ? nullptr : tree.BoxOf(*placed);
+      SVGOfTarget = placed == &node ? nullptr : only;
       PathToTarget.clear();
       for (const auto *box :
            text ? tree.TextBoxesOf(*text) : Span<const layout::Box *const>(&only, only ? 1 : 0))
@@ -368,6 +379,15 @@ namespace krys::web::painting
                   const Content &content) noexcept
     {
       toBox *= svg.Transform;
+      PassedAlone += Target ? svg.Children.size() : 0;
+      if (Target && Placement._tree.GeneratingNode(*svg.GeneratingBox) != Target)
+      {
+        for (const auto &child : svg.Children)
+        {
+          PlaceSVG(child, root, toBox, content);
+        }
+        return;
+      }
       auto toView = Placement._spaces[content.Space];
       toView *= TransformationMatrix(toBox);
       Placement._spaces.push_back(toView);
@@ -382,7 +402,7 @@ namespace krys::web::painting
                                    .Space = space,
                                    .Clip = content.Clip});
       }
-      if (svg.ForeignContent)
+      if (svg.ForeignContent && !Target)
       {
         auto viewport = Viewport;
         viewport.MoveBy(-LayoutPoint(svg.Viewport.Location()));
@@ -541,7 +561,7 @@ namespace krys::web::painting
           childContent.Clip = AddClip(Scrollers.back(), childContent);
           childContent.Offset -= scrolled;
         }
-        if (child.SVG && !Target)
+        if (child.SVG && (!Target || SVGOfTarget == &box))
         {
           auto toBox = AffineTransform {};
           toBox.Translate(PointF(childContent.Offset));

@@ -9,6 +9,7 @@
 #include "Krystal.Web.Tests/StringTestUtils.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Extractor/ComputedStyleExtractor.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/DOM/Collections/NodeList.hpp"
@@ -24,6 +25,8 @@
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include <algorithm>
 #include <array>
@@ -451,15 +454,36 @@ namespace krys::web::painting::tests
       u8"style='columns: 2'>eight<br>nine<p>ten<br>eleven</p></div><table><col><tr><td>twelve<td "
       u8"class=t>thirteen</table><div style='position: relative; clip-path: none' class=s><span "
       u8"class=p>fourteen</span></div><svg width=20 height=20><g transform='scale(2)'><rect width=5 "
-      u8"height=5></rect></g></svg><p>"
+      u8"height=5></rect></g></svg><svg width=90 height=60 style='margin: 3px'><defs><symbol id=m viewBox='0 "
+      u8"0 4 "
+      u8"4'><rect width=4 height=4></rect></symbol></defs><g transform='rotate(20)'><use href='#m' x=5 "
+      u8"width=8 "
+      u8"height=8></use><svg x=6 y=7><circle r=3></circle></svg></g><text y=20>twenty-six <tspan "
+      u8"x=9>twenty-seven</tspan></text><foreignObject x=4 y=30 width=40 "
+      u8"height=20><b>twenty-eight</b></foreignObject></svg><div style='columns: 2'><div "
+      u8"class=t><p>fifteen<p style='column-span: "
+      u8"all'>"
+      u8"sixteen <i>seventeen</i><p>eighteen</div><div><p>nineteen<div style='column-span: all'><p>twenty"
+      u8"</div></div></div><div class=s><div style='position: sticky; top: 3px'>twenty-one<div "
+      u8"style='position: "
+      u8"fixed; top: 4px'>twenty-two <b>twenty-three</b></div></div><p>twenty-four<div style='clip: "
+      u8"rect(1px, 9px, "
+      u8"9px, 1px); position: absolute'>twenty-five</div></div><p>"
       + cells + u8"</p>"};
     (void)page.Document->UpdateLayout();
     auto tree = layout::BoxTree::Build(*page.Document);
     auto root = layout::LayoutBoxTree(tree, LayoutSize(400, 300));
+    auto scrolled = painting::FragmentScrollStates {};
+    scrolled[&tree.Root()].Position = {2, 11};
     List<const Node *> nodes;
     const auto list = [&](const auto &self, const Node &node) -> void
     {
       nodes.push_back(&node);
+      if (const auto *element = DynamicDowncast<Element>(node);
+          element && element->GetAttribute(u8"class") == u8"s" && tree.BoxOf(node))
+      {
+        scrolled[tree.BoxOf(node)].Position = {3, 5};
+      }
       const auto *container = DynamicDowncast<ContainerNode>(node);
       for (const auto *child = container ? container->FirstChild() : nullptr; child;
            child = child->NextSibling())
@@ -468,7 +492,63 @@ namespace krys::web::painting::tests
       }
     };
     list(list, *page.Document->Body());
-    // Only the first of those asked for are placed by themselves, and the last here are the first there.
+    // What a `<use>` shows is in a shadow tree.
+    for (const auto *node : List<const Node *>(nodes))
+    {
+      const auto *element = DynamicDowncast<Element>(*node);
+      if (const auto *shadowRoot = element ? element->UserAgentShadowRoot() : nullptr)
+      {
+        list(list, *shadowRoot);
+      }
+    }
+    // What's in a `<foreignObject>` has all of them placed at once.
+    const auto all = painting::FragmentPlacement(tree, root, scrolled);
+    const auto oneByOne = painting::FragmentPlacement(tree, root, scrolled);
+    const auto isInForeignObject = [](const Node &node)
+    {
+      for (const auto *parent = node.ParentElement(); parent; parent = parent->ParentElement())
+      {
+        if (const auto *svg = DynamicDowncast<SVGElement>(*parent); svg && Is<SVGForeignObjectElement>(*svg))
+        {
+          return true;
+        }
+      }
+      return false;
+    };
+    const auto foreign =
+      std::ranges::find_if(nodes, [&](const Node *node) { return isInForeignObject(*node); });
+    REQUIRE(foreign != nodes.end());
+    CHECK(!all.FragmentsOf(**foreign).empty());
+    size_t inSVG = 0;
+    const auto clipRect = [](const painting::FragmentOverflowClip &)
+    {
+      return RectF(0, 0, 60, 30);
+    };
+    for (const auto *node : nodes)
+    {
+      if (isInForeignObject(*node))
+      {
+        continue;
+      }
+      const auto expected = all.FragmentsOf(*node);
+      const auto placed = oneByOne.FragmentsOf(*node);
+      REQUIRE(placed.size() == expected.size());
+      inSVG += !placed.empty() && placed.front().SVG;
+      for (size_t index = 0; index < placed.size(); ++index)
+      {
+        CHECK(placed[index].Fragment == expected[index].Fragment);
+        CHECK(placed[index].Parent == expected[index].Parent);
+        CHECK(placed[index].Item == expected[index].Item);
+        CHECK(placed[index].Rect == expected[index].Rect);
+        CHECK(placed[index].LayoutLocation == expected[index].LayoutLocation);
+        CHECK(placed[index].StickyOffset == expected[index].StickyOffset);
+        CHECK(oneByOne.ToView(placed[index], placed[index].Rect).BoundingBox()
+              == all.ToView(expected[index], expected[index].Rect).BoundingBox());
+        CHECK(oneByOne.ClippedRectOf(placed[index], placed[index].Rect, nullptr, clipRect)
+              == all.ClippedRectOf(expected[index], expected[index].Rect, nullptr, clipRect));
+      }
+    }
+    CHECK(inSVG >= 9);
     REQUIRE(nodes.size() > 64);
     const auto forwards = painting::FragmentPlacement(tree, root, {});
     const auto backwards = painting::FragmentPlacement(tree, root, {});
