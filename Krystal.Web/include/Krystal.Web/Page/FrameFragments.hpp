@@ -143,6 +143,9 @@ namespace krys::web
     void PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller, const LayoutRect &borderBox,
                                 const FrameView &view) const noexcept;
 
+    /// @brief Where in @p view @p element 's box paints, or null if it may be anywhere.
+    KRYS_NODISCARD Maybe<Region> PaintedAreaOf(const Element &element, const FrameView &view) noexcept;
+
     /// @brief Paints what @p view shows of them: the document scrolled as far as the view is, over the view's
     /// base background, with its scrollbars.
     void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1,

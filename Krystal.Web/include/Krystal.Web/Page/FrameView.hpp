@@ -782,6 +782,9 @@ namespace krys::web
     /// @return Whether one does, so that nothing's to be painted for it.
     KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;
 
+    /// @brief Where in it @p element 's box paints from the fragments, or null if it may be anywhere.
+    KRYS_NODISCARD Maybe<Region> PaintedAreaOf(const Element &element) const noexcept;
+
     /// @brief What `PaintFragments` paints differently than when this was last asked, once the box layout is
     /// brought up to date.
     KRYS_NODISCARD ChangedArea TakeChangedArea() noexcept;

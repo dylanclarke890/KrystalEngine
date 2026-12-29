@@ -197,6 +197,7 @@ namespace krys::web::painting
     _ownRecorder->Clip(part);
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _ownPieces->_isOutermost = false;
+    _ownPieces->_container = box.GeneratingNode();
     _ownPieces->_unchanged = _unchanged;
     _ownPieces->_kept = _kept;
     _ownPieces->_contents = effects.Contents;
@@ -221,7 +222,11 @@ namespace krys::web::painting
     Flush();
     _current = _pieces.size();
     _pieces.push_back({.Box = &box, .Bounds = kept->Bounds, .IsLeftOut = true});
-    _placed.push_back({node, _current});
+    _placed.push_back({.Node = node,
+                       .Container = _container,
+                       .IsInScroller = _isInScroller,
+                       .Index = _current,
+                       .IsOwn = true});
     _isAfterOwn = true;
     return true;
   }
@@ -251,7 +256,11 @@ namespace krys::web::painting
     piece.Canvas = &canvas;
     piece.CanvasClip = clip;
     piece.IsPixelated = isPixelated;
-    _placed.push_back({box.GeneratingNode(), _pieces.size() - 1});
+    _placed.push_back({.Node = box.GeneratingNode(),
+                       .Container = _container,
+                       .IsInScroller = _isInScroller,
+                       .Index = _pieces.size() - 1,
+                       .IsOwn = true});
   }
 
   RectF FragmentPieceRecorder::AroundView(const SizeF &view) noexcept
@@ -280,6 +289,7 @@ namespace krys::web::painting
     SetForScope part(_part, _part || !_isOutermost ? _part : Maybe<RectF>(AroundView(viewSize)));
     auto &context = EnterOwn(box, bounds, krys::move(effects));
     _pieces.back().IsScroller = true;
+    _ownPieces->_isInScroller = true;
     _pieces.back().ScrolledBy = scrolledBy;
     _scrollers.push_back(&box);
     return context;
@@ -335,7 +345,11 @@ namespace krys::web::painting
     _isAfterOwn = false;
     _current = _pieces.size();
     _pieces.push_back({.Box = &box, .Bounds = ToRecorder(bounds), .Contents = {}});
-    _placed.push_back({box.GeneratingNode(), _current});
+    _placed.push_back({.Node = box.GeneratingNode(),
+                       .Container = _container,
+                       .IsInScroller = _isInScroller,
+                       .Index = _current,
+                       .IsOwn = true});
   }
 
   void FragmentPieceRecorder::LeaveOwn() noexcept
@@ -426,7 +440,24 @@ namespace krys::web::painting
       }
     }
     _current = index;
-    _placed.push_back({box ? box->GeneratingNode() : nullptr, index});
+    _placed.push_back({.Node = box ? box->GeneratingNode() : nullptr,
+                       .Container = _container,
+                       .IsInScroller = _isInScroller,
+                       .Index = index,
+                       .Over = UnderPiece(_pieces, index),
+                       .Bounds = rect});
+  }
+
+  PieceUnderneath FragmentPieceRecorder::UnderPiece(Span<const FragmentPiece> pieces, size_t index) noexcept
+  {
+    if (!index || pieces[index].Box || !pieces[index - 1].Box)
+    {
+      return {};
+    }
+    const auto *node = pieces[index - 1].Box->GeneratingNode();
+    const auto before = std::ranges::count_if(pieces.first(index - 1), [&](const FragmentPiece &piece)
+                                              { return piece.Box && piece.Box->GeneratingNode() == node; });
+    return {node, static_cast<size_t>(before)};
   }
 
   List<FragmentPiece> FragmentPieceRecorder::Take() noexcept

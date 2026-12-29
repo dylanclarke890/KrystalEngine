@@ -6,7 +6,8 @@ namespace krys::web
 {
   void ChangedArea::AddIn(const RectI &rect, Node *owner) noexcept
   {
-    if (_isAll || rect.IsEmpty())
+    // What's in a box of no size, or what its layer does, may show all the same.
+    if (_isAll || (rect.IsEmpty() && !owner))
     {
       return;
     }

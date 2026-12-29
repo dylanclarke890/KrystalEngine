@@ -257,6 +257,13 @@ namespace krys::web
     }
   }
 
+  Maybe<Region> FrameFragments::PaintedAreaOf(const Element &element, const FrameView &view) noexcept
+  {
+    auto area = ChangedArea::None();
+    AddFragmentsOf(element, view, area);
+    return area.IsAll() ? Maybe<Region> {} : Maybe<Region>(area.Region());
+  }
+
   void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view,
                                       ChangedArea &changedArea) noexcept
   {
@@ -985,10 +992,14 @@ namespace krys::web
       area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
       auto inView = ToView(*view).MapRect(RectF(*area));
       inView.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-      if (isSameSize)
+      const auto sizeAfter = sizeOf();
+      const auto isSameHeight = sizeBefore && sizeAfter && sizeBefore->Height() == sizeAfter->Height();
+      auto *owner = LayerOwnerOf(*_tree.BoxOf(*element));
+      if (isSameHeight || !owner)
       {
-        // Nothing else moved, and what's in it has no layers.
-        changedArea.AddIn(EnclosingRectI(inView), LayerOwnerOf(*_tree.BoxOf(*element)));
+        // The area is only known if nothing in it has layers. What a box that grows moves may be outside the
+        // layer that it's in, if there is one.
+        changedArea.AddIn(EnclosingRectI(inView), owner);
       }
       else
       {

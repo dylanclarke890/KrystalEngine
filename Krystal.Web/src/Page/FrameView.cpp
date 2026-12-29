@@ -982,6 +982,11 @@ namespace krys::web
     return _fragmentLayers && _fragmentLayers->ShowDrawn(canvas);
   }
 
+  Maybe<Region> FrameView::PaintedAreaOf(const Element &element) const noexcept
+  {
+    return _fragments ? _fragments->PaintedAreaOf(element, *this) : null;
+  }
+
   ChangedArea FrameView::TakeChangedArea() noexcept
   {
     auto *document = Frame().Document();

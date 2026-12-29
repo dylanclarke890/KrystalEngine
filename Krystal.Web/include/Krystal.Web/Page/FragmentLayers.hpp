@@ -63,6 +63,10 @@ namespace krys::web
       bool HasOwner {false};
       /// @brief Its piece's, from when that was found.
       Maybe<RectF> Bounds;
+      /// @brief What it's over, if it's no box's, which it's kept for.
+      painting::PieceUnderneath Over;
+      /// @brief What's put in the layer it's in: the outermost of those that clip it, or its own.
+      RefPtr<GraphicsLayer> Outermost;
       /// @brief Where it is in the space it's painted in, and from that to the view's.
       RectI Rect;
       TransformationMatrix ToView;
@@ -207,9 +211,41 @@ namespace krys::web
     /// so that it needn't be recorded.
     void FindUnchanged(const ChangedArea &changed, bool hasPageMoved) noexcept;
 
-    /// @brief Finds the pieces that needn't be found again, where only what's painted in the layers of @p
-    /// changed has, and none of those has moved.
+    /// @brief Finds the pieces that needn't be found again: those that nothing in has @p changed, nor what
+    /// their layers do.
     void FindKept(const ChangedArea &changed) noexcept;
+
+    /// @brief Updates only the layers that what's @p changed is in, in @p changedRect of the view.
+    /// @return Whether that's all there is to do. If not, all of them are to be found again.
+    KRYS_NODISCARD bool UpdateChangedLayers(const ChangedArea &changed, RectF changedRect) noexcept;
+
+    struct PlacedOtherwise
+    {
+      painting::PlacedInPiece Placed;
+      /// @brief Whether it's only listed before or after. It may be painted then all the same, in any of the
+      /// layers around it, as only what's painted once there are layers is.
+      bool IsUnmatched {false};
+    };
+
+    /// @brief Finds what's painted that's been added, taken away, put in another piece or under or over what
+    /// it wasn't since the page was last painted, so that it's to be painted again where it was and where it
+    /// is.
+    KRYS_NODISCARD List<PlacedOtherwise> FindPlacedOtherwise() const noexcept;
+
+    /// @brief Finds where @p node 's box paints in the view, whose layer is new or is gone, or null if that
+    /// isn't known: with what's @p changed of it, as it's painted in what's around that or was.
+    KRYS_NODISCARD Maybe<Region> AreaAroundOwn(const Node &node, const ChangedArea &changed) const noexcept;
+
+    /// @brief Visits the layers of what's painted around the box's own that @p own is.
+    void VisitAround(const painting::PlacedInPiece &own, const auto &visit) const noexcept;
+
+    /// @brief Has what shows @p otherwise painted again, where that is in its layer.
+    /// @return Where that is in the view.
+    KRYS_NODISCARD Region RepaintPlaced(const PlacedOtherwise &otherwise) const noexcept;
+
+    /// @brief Whether the layers that those of @p pieces that are kept are in are where they were.
+    KRYS_NODISCARD bool KeptStayInPlace(const List<PieceLayer> &layers,
+                                        Span<const painting::FragmentPiece> pieces) const noexcept;
 
     /// @brief Records what's @p changed, in @p changedRect of the view or everywhere if @p isAll, and gives
     /// the pieces of that their layers. What's @p beside the page is recorded apart from it.

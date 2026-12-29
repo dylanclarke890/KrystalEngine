@@ -168,9 +168,45 @@ namespace krys::web::painting
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>>
     LayerBackdropFiltersOf(const css::ComputedStyle &style) noexcept;
 
-  /// @brief The node of a box painted once there's a piece that's a box's own, only to tell it from others
-  /// by, and the piece it's in.
-  using PlacedInPiece = Pair<const void *, size_t>;
+  /// @brief What a piece that's no box's own is over: the box whose own is just under it, and how many that
+  /// has under that.
+  struct PieceUnderneath
+  {
+    const void *Node {nullptr};
+    size_t Before {0};
+
+    friend bool operator==(const PieceUnderneath &, const PieceUnderneath &) = default;
+  };
+
+  /// @brief Which piece a box that's painted is in. The nodes may be gone, and are only compared.
+  struct PlacedInPiece
+  {
+    /// @brief The box's, or null for what's painted between boxes.
+    const void *Node {nullptr};
+    /// @brief That of the box whose own the piece is in, if it's in one's.
+    const void *Container {nullptr};
+    /// @brief Whether that's the piece of what's in it as a scroll container.
+    bool IsInScroller {false};
+    size_t Index {0};
+    bool IsOwn {false};
+    PieceUnderneath Over;
+    /// @brief A rectangle around it, as FragmentPiece::Bounds, unless it's its own.
+    Maybe<RectF> Bounds;
+
+    /// @brief Whether @p other is the same thing, though maybe in another piece.
+    KRYS_NODISCARD bool IsSame(const PlacedInPiece &other) const noexcept
+    {
+      return Node == other.Node && IsOwn == other.IsOwn && Container == other.Container
+             && IsInScroller == other.IsInScroller;
+    }
+
+    /// @brief Whether @p other is in the same piece, though there may be more or fewer under that.
+    KRYS_NODISCARD bool IsInSamePiece(const PlacedInPiece &other) const noexcept
+    {
+      return Container == other.Container && IsOwn == other.IsOwn && Over == other.Over
+             && ((IsOwn ? Node : Over.Node) || Index == other.Index);
+    }
+  };
 
   /// @brief Cuts what's painted into a recorder into pieces. What's painted after a box with one of its own
   /// goes over that, but only if it overlaps it: otherwise it's in a piece before.
@@ -203,6 +239,9 @@ namespace krys::web::painting
     List<const layout::Box *> _scrollers;
     /// @brief Whether it cuts what's painted into the view, rather than a box's own.
     bool _isOutermost {true};
+    /// @brief The node of the box whose own it cuts, if it does.
+    const void *_container {nullptr};
+    bool _isInScroller {false};
     /// @brief A rectangle around the box's own that it cuts, and what of that shows.
     RectF _contents;
     RefPtr<const DisplayList> _mask;
@@ -411,6 +450,9 @@ namespace krys::web::painting
     }
 
     KRYS_NODISCARD List<FragmentPiece> Take() noexcept;
+
+    /// @brief What the one of @p pieces at @p index is over, if it's no box's own.
+    KRYS_NODISCARD static PieceUnderneath UnderPiece(Span<const FragmentPiece> pieces, size_t index) noexcept;
 
   private:
     /// @brief From the context's current coordinates to the space that the pieces are in.

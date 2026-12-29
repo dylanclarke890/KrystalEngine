@@ -2008,6 +2008,104 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: styles that decide layers, and boxes that grow over them, look as when all's painted",
+            "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; height: 600px } .layer { position: absolute; width: 70px; height: 60px; will-change: transform } #a { left: 60px; top: 20px; background: teal } #b { left: 170px; top: 30px; background: orange } #c { left: 100px; top: 120px; background: silver } #inner { position: relative; width: 40px; height: 30px; background: green } #bar { width: 40px; height: 20px; background: navy } #over { position: relative; width: 40px; height: 20px; background: crimson } #top { position: relative; width: 30px; height: 14px; margin-top: -8px; background: gold } #in-a { width: 20px; height: 15px; background: white }</style>
+<div id=bar></div><div class=layer id=a><div id=in-a></div></div><div class=layer id=b>b</div><div class=layer id=c><div id=inner></div></div><div id=over></div><div id=top></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto changes = std::to_array<std::pair<const char8 *, const char8 *>>({
+      {u8"bar", u8"width: 120px"},
+      {u8"bar", u8"width: 50px; background: blue"},
+      {u8"in-a", u8"width: 60px"},
+      {u8"in-a", u8"width: 60px; height: 30px"},
+      {u8"over", u8"width: 90px"},
+      {u8"over", u8"width: 200px"},
+      {u8"over", u8"width: 40px"},
+      {u8"over", u8"width: 200px; background: lime"},
+      {u8"top", u8"width: 90px"},
+      {u8"over", u8""},
+      {u8"top", u8""},
+      {u8"a", u8"opacity: .5"},
+      {u8"a", u8"opacity: .5; background: red"},
+      {u8"a", u8"transform: translate(9px, 4px)"},
+      {u8"a", u8"transform: rotate(20deg); background: teal"},
+      {u8"a", u8"filter: invert(1)"},
+      {u8"a", u8"filter: invert(.4)"},
+      {u8"a", u8"filter: blur(3px)"},
+      {u8"a", u8"clip-path: inset(10px)"},
+      {u8"a", u8"mask-image: linear-gradient(black, transparent)"},
+      {u8"a", u8"mix-blend-mode: multiply"},
+      {u8"a", u8"backdrop-filter: invert(1); background: none"},
+      {u8"a", u8"will-change: auto"},
+      {u8"a", u8"will-change: auto; opacity: .5"},
+      {u8"a", u8"z-index: 5"},
+      {u8"a", u8"z-index: -1"},
+      {u8"a", u8"isolation: isolate"},
+      {u8"a", u8"visibility: hidden"},
+      {u8"a", u8""},
+      {u8"inner", u8"opacity: .5"},
+      {u8"inner", u8"will-change: transform"},
+      {u8"inner", u8"will-change: transform; transform: translate(5px, 5px)"},
+      {u8"c", u8"transform: translate(-6px, 3px)"},
+      {u8"c", u8"transform: translate(-6px, 3px); perspective: 90px"},
+      {u8"inner", u8"transform: rotateY(40deg)"},
+      {u8"c", u8""},
+      {u8"inner", u8"mix-blend-mode: difference"},
+      {u8"inner", u8""},
+      {u8"over", u8"opacity: .5; width: 200px"},
+      {u8"over", u8"will-change: opacity; width: 200px"},
+      {u8"over", u8"z-index: -1; width: 200px"},
+      {u8"over", u8""},
+      // Added, taken away and put in another order.
+      {u8"top", u8"position: static"},
+      {u8"top", u8"width: 90px; z-index: 1"},
+      {u8"over", u8"width: 90px; z-index: 2"},
+      {u8"top", u8"width: 90px; z-index: 3"},
+      {u8"bar", u8"position: relative; width: 110px"},
+      {u8"bar", u8"position: relative; width: 110px; z-index: 4"},
+      {u8"bar", u8"position: relative; width: 110px; z-index: -1"},
+      {u8"b", u8"z-index: -2"},
+      {u8"bar", u8"width: 200px"},
+      {u8"b", u8"z-index: 6; left: 40px"},
+      {u8"b", u8"display: none"},
+      {u8"b", u8"left: 30px"},
+      {u8"in-a", u8"position: relative; width: 60px"},
+      {u8"in-a", u8"position: relative; width: 60px; z-index: -1"},
+      {u8"in-a", u8"will-change: transform; width: 60px"},
+      {u8"in-a", u8""},
+      {u8"a", u8"overflow: auto; height: 20px"},
+      {u8"in-a", u8"height: 80px"},
+      {u8"in-a", u8"height: 80px; position: relative; opacity: .7"},
+      {u8"a", u8""},
+    });
+    for (const auto &[id, value] : changes)
+    {
+      INFO(reinterpret_cast<const char *>(id) << ": " << reinterpret_cast<const char *>(value));
+      document.GetElementById(id)->SetAttribute(u8"style", value);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      document.GetElementById(u8"in-a")->SetAttribute(u8"class", utf8_string(id));
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    }
+  }
+
   TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")
   {
     const auto [name, isLayers, style] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({
