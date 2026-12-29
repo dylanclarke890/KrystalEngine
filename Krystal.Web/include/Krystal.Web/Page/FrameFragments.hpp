@@ -75,6 +75,8 @@ namespace krys::web
     mutable Maybe<List<const layout::Box *>> _scrolledBoxes;
     /// @brief The scroll containers whose content layers scroll since it was last painted.
     HashMap<const layout::Box *, const layout::BoxFragment *> _layeredScrollers;
+    /// @brief The outermost `<svg>`s out of view whose content has changed, and hasn't been laid out since.
+    List<WeakPtr<Element>> _outdatedSVGs;
 
   public:
     /// @brief Builds the boxes of @p document, whose styles must be up to date, and lays them out in a
@@ -96,6 +98,12 @@ namespace krys::web
     /// @return Whether it could; if not, they're to be laid out again, from the boxes there are.
     /// @param changedArea Given what's painted differently.
     KRYS_NODISCARD bool Update(Document &document, ChangedArea &changedArea) noexcept;
+
+    /// @brief Lays out what's in the `<svg>`s that were left as they were out of view, if they're close to it
+    /// by now, or @p asked, which something asks about, is in one.
+    /// @return Whether it could; if not, all of it is to be laid out again.
+    KRYS_NODISCARD bool UpdateOutdatedSVGs(const Document &document, ChangedArea &changedArea,
+                                           const Node *asked = nullptr) noexcept;
 
     /// @brief Gives @p changedArea what's painted differently in @p view for something else than what's in
     /// the document since this was last asked: scrolling, the carets, the selection or highlights.
@@ -142,6 +150,13 @@ namespace krys::web
     /// @return Whether it could.
     KRYS_NODISCARD bool UpdateSVGs(Span<Element *const> svgs, const Document &document,
                                    ChangedArea &changedArea) noexcept;
+
+    /// @brief Whether the content of @p svg, an outermost one with changes in it, can be left as it is until
+    /// it's close to being in @p view: it shows nothing outside its box, and nothing else uses what's in it.
+    KRYS_NODISCARD bool CanLeaveOutdated(Element &svg, const FrameView &view) noexcept;
+
+    /// @brief Whether the box of @p svg is in @p view, or about half of that away from it.
+    KRYS_NODISCARD bool IsCloseToView(const Element &svg, const FrameView &view) noexcept;
 
     /// @brief Lays out @p marked again where it is, with the block that's in, which must only move what
     /// comes after it, and takes that one's marks off.

@@ -843,6 +843,9 @@ namespace krys::web
     /// @brief Lays @p document out from its boxes, or has its box layout take its new styles, if it's needed.
     void UpdateFragments(Document &document) noexcept;
 
+    /// @brief Lays out what @p node, of SVG, is in, if that was left out of date as it's out of view.
+    void UpdateSVGFragmentsOf(const Node &node, Document &document) noexcept;
+
   public:
     /// @brief How far (in pixels) the mouse can be from the start of pan scrolling without it scrolling.
     constexpr static int32 NoPanScrollRadius = 15;

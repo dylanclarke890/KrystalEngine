@@ -66,6 +66,7 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/SVGDocument.hpp"
 
@@ -1027,6 +1028,11 @@ namespace krys::web
   const painting::FragmentPlacement *FrameView::PlacementFor(const Node &node) noexcept
   {
     const auto *placement = Placement();
+    if (auto *document = placement && Is<SVGElement>(node) ? Frame().Document() : nullptr)
+    {
+      UpdateSVGFragmentsOf(node, *document);
+      placement = &_fragments->PlacementIn(*this);
+    }
     if (!placement || !_measuresSkippedContent || !IsInSkippedContent(node))
     {
       return placement;
@@ -1131,8 +1137,14 @@ namespace krys::web
           && _fragments->Update(document, _changedArea))
       {
         document.ClearLayoutMarks();
-        return;
       }
+      else
+      {
+        OutdateFragments();
+      }
+    }
+    if (_fragments && !_fragments->UpdateOutdatedSVGs(document, _changedArea))
+    {
       OutdateFragments();
     }
     if (!_fragments)
@@ -1141,6 +1153,16 @@ namespace krys::web
       _fragments =
         CreateUnique<FrameFragments>(document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
       document.ClearLayoutMarks();
+    }
+  }
+
+  void FrameView::UpdateSVGFragmentsOf(const Node &node, Document &document) noexcept
+  {
+    SetForScope isBuildingFragments(_isBuildingFragments, true);
+    if (!_fragments->UpdateOutdatedSVGs(document, _changedArea, &node))
+    {
+      OutdateFragments();
+      UpdateFragments(document);
     }
   }
 

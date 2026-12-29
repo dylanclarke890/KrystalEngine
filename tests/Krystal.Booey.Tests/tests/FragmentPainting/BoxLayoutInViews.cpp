@@ -873,6 +873,90 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: SVG that changes out of view is up to date once it shows or is asked about", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    // In view, something may be clipped by what's in the one that isn't.
+    const auto usesIt = GENERATE(false, true);
+    INFO("used in view: " << usesIt);
+    const auto page = [&](utf8_stringview width)
+    {
+      return utf8_string(u8"<!DOCTYPE html><style>body { margin: 0 } svg { display: block } #user { width: "
+                         u8"200px; height: 50px; background: teal; ")
+             + (usesIt ? u8"clip-path: url(#clip)" : u8"")
+             + u8" }</style><div id=user></div><div style='height: 2000px'></div><svg id=svg width=200 "
+               u8"height=100><clipPath id=clip><rect id=clipping width="
+             + utf8_string(width) + u8" height=40 /></clipPath><rect id=box fill=gold height=60 width="
+             + utf8_string(width) + u8" /></svg><div style='height: 500px'></div>";
+    };
+    View view({300, 200});
+    View reference({300, 200});
+    auto restore = MakeScopeExit(
+      [&, was = view.Document().GetSettings().UsesBoxLayout]
+      {
+        view.SetUsesBoxLayout(was);
+        reference.SetUsesBoxLayout(was);
+      });
+    const auto show = [&](View &shown)
+    {
+      shown.UpdateRendering();
+      return fixture.Painted(shown);
+    };
+    const auto load = [&](View &shown, utf8_stringview width)
+    {
+      shown.SetUsesBoxLayout(true);
+      shown.LoadHTML(page(width));
+      WaitForLoad(shown);
+      (void)show(shown);
+    };
+    load(view, u8"40");
+    const auto resize = [&](utf8_stringview width)
+    {
+      for (const auto *id : {u8"box", u8"clipping"})
+      {
+        view.Document().GetElementById(id)->SetAttribute(u8"width", utf8_string(width));
+      }
+    };
+    const auto checkShown = [&](const std::string &step)
+    {
+      INFO(step);
+      CHECK(CompareImages(show(view), show(reference), 3u).PixelsOver == 0u);
+    };
+    resize(u8"70");
+    load(reference, u8"70");
+    checkShown("changed out of view");
+    resize(u8"90");
+    (void)show(view);
+    // It's asked about while it's out of view.
+    CHECK(view.Document().GetElementById(u8"box")->GetBoundingClientRect()->Width() == 90);
+    resize(u8"110");
+    (void)show(view);
+    resize(u8"120");
+    load(reference, u8"120");
+    for (const auto y : {0, 1'950, 0, 2'050})
+    {
+      view.ScrollTo({0, y});
+      reference.ScrollTo({0, y});
+      checkShown("scrolled to " + std::to_string(y));
+    }
+    // All of it is laid out again while it's out of date.
+    view.ScrollTo({0, 0});
+    reference.ScrollTo({0, 0});
+    (void)show(view);
+    resize(u8"150");
+    (void)show(view);
+    view.Resize({280, 200});
+    view.Resize({300, 200});
+    load(reference, u8"150");
+    CHECK(view.Document().GetElementById(u8"box")->GetBoundingClientRect()->Width() == 150);
+    for (const auto y : {0, 2'000})
+    {
+      view.ScrollTo({0, y});
+      reference.ScrollTo({0, y});
+      checkShown("laid out again, at " + std::to_string(y));
+    }
+  }
+
   TEST_CASE("View: what's placed stays as it is until animations move on", "[UI][GPU]")
   {
     RepaintFixture fixture(300u, 200u);

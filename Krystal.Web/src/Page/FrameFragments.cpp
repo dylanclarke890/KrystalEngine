@@ -15,6 +15,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -700,6 +701,23 @@ namespace krys::web
     constexpr size_t MostPlaces = 8;
     auto places = ChangedPlaces {};
     ListChangedPlaces(document, places);
+    if (const auto *view = document.View())
+    {
+      std::erase_if(places.SVGs,
+                    [&](Element *svg)
+                    {
+                      const auto isLeft = CanLeaveOutdated(*svg, *view);
+                      if (isLeft)
+                      {
+                        svg->ClearLayoutMarks();
+                        if (!std::ranges::contains(_outdatedSVGs, svg, &WeakPtr<Element>::get))
+                        {
+                          _outdatedSVGs.push_back(CreateWeakPtr<Element>(svg));
+                        }
+                      }
+                      return isLeft;
+                    });
+    }
     if (!places.SVGs.empty() && !UpdateSVGs(places.SVGs, document, changedArea))
     {
       return false;
@@ -722,7 +740,130 @@ namespace krys::web
         }
       }
     }
-    return Restyle(document, changedArea);
+    if (!Restyle(document, changedArea))
+    {
+      return false;
+    }
+    if (_outdatedSVGs.empty())
+    {
+      return true;
+    }
+    // Something else may use what's in them now.
+    List<Element *> outdated;
+    for (const auto &svg : _outdatedSVGs)
+    {
+      if (svg && _tree.BoxOf(*svg))
+      {
+        outdated.push_back(svg.get());
+      }
+    }
+    if (!layout::IsUsedOutsideSVGs(_root, _tree, outdated))
+    {
+      return true;
+    }
+    _outdatedSVGs.clear();
+    return UpdateSVGs(outdated, document, changedArea);
+  }
+
+  namespace
+  {
+    /// @brief Whether anything marked in @p node may need other boxes than it has.
+    KRYS_NODISCARD bool MayNeedBoxes(const Node &node) noexcept
+    {
+      const auto marks = node.LayoutMarks();
+      if (marks.contains(dom::LayoutMark::NeedsBoxes))
+      {
+        return true;
+      }
+      const auto *container = DynamicDowncast<ContainerNode>(node);
+      if (!container || !marks.contains(dom::LayoutMark::DescendantChanged))
+      {
+        return false;
+      }
+      const auto *element = DynamicDowncast<Element>(node);
+      if (element && dom::TreeTraversal::GetShadowRoot(*element))
+      {
+        // What a `<use>` shows.
+        return true;
+      }
+      for (const auto *child = container->FirstChild(); child; child = child->NextSibling())
+      {
+        if (MayNeedBoxes(*child))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    KRYS_NODISCARD bool HoldsForeignContent(const layout::SVGFragment &svg) noexcept
+    {
+      return svg.ForeignContent || std::ranges::any_of(svg.Children, HoldsForeignContent);
+    }
+  }
+
+  bool FrameFragments::IsCloseToView(const Element &svg, const FrameView &view) noexcept
+  {
+    const auto &placement = PlacementIn(view);
+    const auto size = SizeF(view.FrameRect().Size());
+    const auto near = RectF(-size.Width() / 2, -size.Height() / 2, size.Width() * 2, size.Height() * 2);
+    return std::ranges::any_of(
+      placement.FragmentsOf(svg), [&](const painting::PlacedFragment &placed)
+      { return placement.ToView(placed, placed.Rect).BoundingBox().Intersects(near); });
+  }
+
+  bool FrameFragments::CanLeaveOutdated(Element &svg, const FrameView &view) noexcept
+  {
+    const auto *box = _tree.BoxOf(svg);
+    if (!box || !box->ClipsOverflow() || MayNeedBoxes(svg))
+    {
+      return false;
+    }
+    const auto placed = PlacementIn(view).FragmentsOf(svg);
+    if (placed.size() != 1 || !placed.front().IsBox() || !placed.front().Fragment->SVG
+        || HoldsForeignContent(placed.front().Fragment->SVG->Content) || IsCloseToView(svg, view))
+    {
+      return false;
+    }
+    auto *const only = &svg;
+    return !layout::IsUsedOutsideSVGs(_root, _tree, {&only, 1});
+  }
+
+  bool FrameFragments::UpdateOutdatedSVGs(const Document &document, ChangedArea &changedArea,
+                                          const Node *asked) noexcept
+  {
+    const auto *view = document.View();
+    if (_outdatedSVGs.empty() || !view)
+    {
+      return true;
+    }
+    List<Element *> due;
+    std::erase_if(_outdatedSVGs,
+                  [&](const WeakPtr<Element> &outdated)
+                  {
+                    auto *svg = outdated.get();
+                    if (!svg || !_tree.BoxOf(*svg))
+                    {
+                      return true;
+                    }
+                    const auto isDue =
+                      (asked && dom::TreeQueries::IsShadowIncludingInclusiveAncestor(*svg, *asked))
+                      || IsCloseToView(*svg, *view);
+                    if (isDue)
+                    {
+                      due.push_back(svg);
+                    }
+                    return isDue;
+                  });
+    if (due.empty() || UpdateSVGs(due, document, changedArea))
+    {
+      return true;
+    }
+    for (auto *svg : due)
+    {
+      svg->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+    }
+    return false;
   }
 
   bool FrameFragments::UpdateSVGs(Span<Element *const> svgs, const Document &document,
@@ -898,6 +1039,15 @@ namespace krys::web
 
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept
   {
+    // Their boxes, which the next ones would take, are out of date.
+    for (const auto &svg : _outdatedSVGs)
+    {
+      if (svg)
+      {
+        svg->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+      }
+    }
+    _outdatedSVGs.clear();
     _placement = nullptr;
     _scrollTree = nullptr;
     _tree.SetLastFragments(krys::move(_root));
