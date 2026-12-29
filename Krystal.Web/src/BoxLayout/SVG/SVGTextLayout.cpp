@@ -946,11 +946,13 @@ namespace krys::web::layout
         const auto &replaced = _placements[shown[kept]];
         auto &run = _text->Runs[replaced.Run];
         auto &fragment = _text->Block.Lines[run.Line].Items[run.Item];
-        auto start = fragment.RenderedText.size();
-        fragment.RenderedText += Ellipsis;
+        auto shownText = utf8_string(fragment.RenderedText());
+        const auto start = shownText.size();
+        shownText += Ellipsis;
+        fragment.ShowText(shownText);
         auto drawn = fragment.Style().GetFontCascade().TypographicCharacters(fragment.Run()).back();
         run.Characters.push_back({.Start = static_cast<uint32>(start),
-                                  .End = static_cast<uint32>(fragment.RenderedText.size()),
+                                  .End = static_cast<uint32>(shownText.size()),
                                   .Left = drawn.Left,
                                   .Width = drawn.Width,
                                   .IsEllipsis = true});

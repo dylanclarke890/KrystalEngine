@@ -69,6 +69,8 @@ namespace krys::web::layout
     /// @brief The floats and atomic inline-level boxes in inline content that the inline formatting
     /// context had laid out, for their fragments once it places them.
     HashMap<const Box *, LaidOutBlockBox> _inlineContentLayouts;
+    /// @brief Those that aren't being filled, as what's in inline content may have its own.
+    List<InlineLayoutLists> _spareInlineLists;
 
     /// @brief How much further out than their lines' list items' the outside markers on them that belong to
     /// items further up go, for the inline formatting context about to lay those lines out.

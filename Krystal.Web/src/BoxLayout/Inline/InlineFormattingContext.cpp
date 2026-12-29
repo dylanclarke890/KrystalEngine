@@ -382,7 +382,7 @@ namespace krys::web::layout
     const InlineDamage *lineDamage, AbstractLineBuilder *firstLineTextBuilder) noexcept
   {
     krys_debug_assert(!needsLayoutRange.IsEmpty());
-    auto layoutResult = InlineLayoutResult {};
+    auto layoutResult = InlineLayoutResult {.DisplayContent = std::exchange(_lists.DisplayContent, {})};
     auto &inlineLayoutState = GetLayoutState();
     auto &marginState = inlineLayoutState.ParentBlockLayoutState().GetMarginState();
 
@@ -623,8 +623,8 @@ namespace krys::web::layout
       numberOfVisibleLinesAllowed ? numberOfLinesWithInlineContent > *numberOfVisibleLinesAllowed : false;
     auto displayLine = InlineDisplayLineBuilder {*this, constraints}.Build(
       lineLayoutResult, lineBox, lineIsFullyTruncatedInBlockDirection);
-    auto boxes =
-      InlineDisplayContentBuilder {*this, constraints, lineBox, displayLine}.Build(lineLayoutResult);
+    auto boxes = InlineDisplayContentBuilder {*this, constraints, lineBox, displayLine}.Build(
+      lineLayoutResult, std::exchange(_lists.LineBoxes, {}));
     displayLine.SetBoxCount(boxes.size());
 
     auto addTrailingEllipsisIfApplicable = [&]
@@ -642,7 +642,9 @@ namespace krys::web::layout
 
     displayContent.BoxList.insert(displayContent.BoxList.end(), std::make_move_iterator(boxes.begin()),
                                   std::make_move_iterator(boxes.end()));
-    displayContent.LineList.push_back(displayLine);
+    boxes.clear();
+    _lists.LineBoxes = krys::move(boxes);
+    displayContent.LineList.push_back(krys::move(displayLine));
     inlineLayoutState.SetLineCountWithInlineContentIncludingNestedBlocks(numberOfLinesWithInlineContent);
     return InlineFormattingUtils::FlipVisualRectToLogicalForWritingMode(
       displayContent.LineList.back().LineBoxRect(), Root().GetWritingMode());

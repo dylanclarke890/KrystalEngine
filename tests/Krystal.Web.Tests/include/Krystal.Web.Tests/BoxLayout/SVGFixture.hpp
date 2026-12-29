@@ -169,7 +169,7 @@ namespace krys::web::layout::tests
         for (const auto &character : run.Characters)
         {
           auto shown =
-            utf8_string(fragment.RenderedText).substr(character.Start, character.End - character.Start);
+            utf8_string(fragment.RenderedText()).substr(character.Start, character.End - character.Start);
           std::ranges::replace_if(shown, krys::text::IsASCIIWhitespace<char8>, u8'_');
           auto piece = Piece {.Text = css::tests::ToNarrow(shown),
                               .Rest = character.IsHidden      ? " off"

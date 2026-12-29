@@ -68,7 +68,9 @@ namespace krys::web::layout
                                 const ConstraintsForInlineContent &constraints, const LineBox &lineBox,
                                 const inline_display::Line &displayLine) noexcept;
 
-    KRYS_NODISCARD inline_display::Boxes Build(const LineLayoutResult &lineLayoutResult) noexcept;
+    /// @param boxes An empty list to put them in, which may have room.
+    KRYS_NODISCARD inline_display::Boxes Build(const LineLayoutResult &lineLayoutResult,
+                                               inline_display::Boxes boxes = {}) noexcept;
 
   private:
     void ProcessNonBidiContent(const LineLayoutResult &lineLayoutResult,

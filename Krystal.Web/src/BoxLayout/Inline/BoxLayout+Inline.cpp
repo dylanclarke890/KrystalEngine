@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Core/Containers/SmallHashMap.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -376,6 +378,12 @@ namespace krys::web::layout
     // How far a `<br>` ending the last line goes past it to clear floats.
     auto clearanceBelow = 0_lu;
     auto *previousColumnLines = std::exchange(_inlineContentColumnLines, nullptr);
+    auto lists = InlineLayoutLists {};
+    if (!_spareInlineLists.empty())
+    {
+      lists = krys::move(_spareInlineLists.back());
+      _spareInlineLists.pop_back();
+    }
     auto layOutLines = [&]
     {
       auto marginState = BlockLayoutState::MarginState {};
@@ -439,7 +447,9 @@ namespace krys::web::layout
       auto inlineFormattingContext =
         InlineFormattingContext {container, *_layoutState, parentBlockLayoutState};
       inlineFormattingContext.GetLayoutState().SetNestedListMarkerOffsets(nestedListMarkerOffsets);
+      inlineFormattingContext.UseLists(std::exchange(lists, {}));
       auto content = inlineFormattingContext.Layout(constraints);
+      lists.LineBoxes = inlineFormattingContext.TakeLineBoxes();
       clearanceBelow = LayoutUnit(inlineFormattingContext.GetLayoutState().ClearGapAfterLastLine());
       return content;
     };
@@ -462,6 +472,13 @@ namespace krys::web::layout
       }
     }
     const auto &displayContent = result.DisplayContent;
+    auto keepLists = MakeScopeExit(
+      [&]
+      {
+        result.DisplayContent.Clear();
+        lists.DisplayContent = krys::move(result.DisplayContent);
+        _spareInlineLists.push_back(krys::move(lists));
+      });
 
     // The inline formatting context's rects are visual but for the block direction: in vertical writing
     // modes, transposed from the logical coordinates block layout works in.
@@ -482,7 +499,7 @@ namespace krys::web::layout
 
     auto laidOut = InlineContentLayout {};
     // The first and last baselines of each line with content.
-    List<std::pair<Maybe<LayoutUnit>, Maybe<LayoutUnit>>> lineBaselines;
+    SmallList<std::pair<Maybe<LayoutUnit>, Maybe<LayoutUnit>>, 4> lineBaselines;
     List<ColumnPlacements::Line> linePlacements;
     auto placedLineCount = size_t {0};
     fragment.Lines.reserve(fragment.Lines.size() + displayContent.LineList.size());
@@ -649,7 +666,16 @@ namespace krys::web::layout
         const auto &textBox = Downcast<InlineTextBox>(displayBox.LayoutBox());
         item.TextStart = textBox.OffsetInTree(text.Start());
         item.TextEnd = textBox.OffsetInTree(text.End());
-        item.RenderedText = utf8_string(text.RenderedContent());
+        // What it shows is part of the content of its own box, unless that's another's on the first line.
+        if (const auto shown = text.RenderedContent();
+            &textBox == item.GeneratingBox.get() && !text.HasAdjustedContent())
+        {
+          item.ShowContent(static_cast<uint32>(text.Start()), static_cast<uint32>(shown.size()));
+        }
+        else
+        {
+          item.ShowText(shown);
+        }
         item.LeadingWordSpacing =
           displayBox.IsWordSeparator() ? displayBox.Style().GetFontCascade().WordSpacing() : 0.f;
         item.VisibleTextLength = text.PartiallyVisibleContentLength();
@@ -706,7 +732,7 @@ namespace krys::web::layout
           {
             items[itemIndex].Shaped =
               ShapedText {{}, static_cast<uint32>(shapedText.Length()), shapedItems.front().second - left};
-            shapedText.Append(items[itemIndex].RenderedText);
+            shapedText.Append(items[itemIndex].RenderedText());
           }
           for (const auto &[itemIndex, left] : shapedItems)
           {

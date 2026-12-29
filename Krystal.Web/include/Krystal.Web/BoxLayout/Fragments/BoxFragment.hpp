@@ -81,9 +81,6 @@ namespace krys::web::layout
 
     size_t TextEnd {0};
 
-    /// @brief For text, what it shows once white space is processed.
-    utf8_string RenderedText;
-
     /// @brief For text that starts with a word separator, the `word-spacing` to the left of it on its line,
     /// which is part of the separator but not of this.
     float LeadingWordSpacing {0.f};
@@ -92,7 +89,7 @@ namespace krys::web::layout
     /// from.
     float TextLogicalLeft {0};
 
-    /// @brief For text that `text-overflow` cut short, how much of @p RenderedText shows: from its logical
+    /// @brief For text that `text-overflow` cut short, how much of RenderedText() shows: from its logical
     /// start, or its end if it runs the other way from its line.
     Maybe<size_t> VisibleTextLength;
 
@@ -130,6 +127,21 @@ namespace krys::web::layout
     /// style (`::first-line`).
     bool IsOnFirstLine {false};
 
+    /// @brief For text, what it shows once white space is processed, which is good for as long as this and
+    /// its box are.
+    KRYS_NODISCARD utf8_stringview RenderedText() const noexcept KRYS_LIFETIME_BOUND;
+
+    /// @brief Has it show @p length bytes of its text box's content from @p start.
+    void ShowContent(uint32 start, uint32 length) noexcept
+    {
+      _ownText.clear();
+      _contentStart = start;
+      _contentLength = length;
+    }
+
+    /// @brief Has it show @p text, which isn't its text box's content.
+    void ShowText(utf8_stringview text) noexcept;
+
     /// @brief The style it's painted with: its box's first-line style on the first formatted line, or else
     /// its own.
     KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
@@ -140,6 +152,12 @@ namespace krys::web::layout
 
     /// @brief For text, the run it's shaped in: `Run`, or all of @p Shaped.
     KRYS_NODISCARD TextRun ShapedRun() const noexcept;
+
+  private:
+    /// @brief What it shows if that isn't in its text box's content.
+    SharedList<char8> _ownText {};
+    uint32 _contentStart {0};
+    uint32 _contentLength {0};
   };
 
   /// @brief What an image that hasn't loaded, or failed to, shows in place of it.

@@ -65,6 +65,13 @@ namespace krys::web::layout
     bool DidDiscardContent {false};
   };
 
+  /// @brief Lists that laying out lines fills, which it can be given again so that they aren't made for each.
+  struct InlineLayoutLists
+  {
+    inline_display::Content DisplayContent;
+    inline_display::Boxes LineBoxes;
+  };
+
   // This class implements the layout logic for inline formatting context.
   // https://www.w3.org/TR/CSS22/visuren.html#inline-formatting
   class InlineFormattingContext
@@ -90,9 +97,23 @@ namespace krys::web::layout
     /// @brief Whether the line being laid out is the first formatted one.
     bool _isOnFirstLine {false};
 
+    InlineLayoutLists _lists {};
+
   public:
     InlineFormattingContext(const ElementBox &rootBlockContainer, LayoutState &globalLayoutState,
                             BlockLayoutState &parentBlockLayoutState) noexcept;
+
+    /// @brief Has it fill @p lists, which are empty but have room, rather than its own.
+    void UseLists(InlineLayoutLists lists) noexcept
+    {
+      _lists = krys::move(lists);
+    }
+
+    /// @brief Gives back what it had for its lines, for the next to use; what it laid out has the others.
+    KRYS_NODISCARD inline_display::Boxes TakeLineBoxes() noexcept
+    {
+      return krys::move(_lists.LineBoxes);
+    }
 
     KRYS_NODISCARD InlineLayoutResult Layout(const ConstraintsForInlineContent &constraints,
                                              InlineDamage *lineDamage = nullptr) noexcept;

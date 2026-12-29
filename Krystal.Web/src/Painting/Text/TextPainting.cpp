@@ -303,7 +303,7 @@ namespace krys::web::painting
                                        const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
     {
       const auto &style = item.Style();
-      if (item.RenderedText.empty() || !IsFragmentVisible(style))
+      if (item.RenderedText().empty() || !IsFragmentVisible(style))
       {
         return;
       }

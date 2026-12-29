@@ -105,6 +105,12 @@ namespace krys::web::inline_display
         return originalContent.substr(std::min<size_t>(_start, originalContent.size()), _length);
       }
 
+      /// @brief Whether it shows something other than its part of its box's content.
+      KRYS_NODISCARD bool HasAdjustedContent() const noexcept
+      {
+        return _adjustedContentToRender.has_value();
+      }
+
       KRYS_NODISCARD utf8_stringview RenderedContent() const noexcept
       {
         return _adjustedContentToRender ? utf8_stringview {*_adjustedContentToRender} : OriginalContent();

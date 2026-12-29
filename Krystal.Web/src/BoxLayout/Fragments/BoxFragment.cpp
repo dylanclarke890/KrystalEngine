@@ -9,6 +9,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 
+#include <algorithm>
 #include <utility>
 
 namespace krys::web::layout
@@ -150,12 +151,35 @@ namespace krys::web::layout
     return IsOnFirstLine ? GeneratingBox->FirstLineStyle() : GeneratingBox->Style();
   }
 
+  utf8_stringview InlineFragment::RenderedText() const noexcept
+  {
+    if (!_ownText.empty())
+    {
+      return {_ownText.data(), _ownText.size()};
+    }
+    if (!_contentLength)
+    {
+      return {};
+    }
+    const auto content = utf8_stringview {Downcast<InlineTextBox>(*GeneratingBox).Content()};
+    return content.substr(std::min<size_t>(_contentStart, content.size()), _contentLength);
+  }
+
+  void InlineFragment::ShowText(utf8_stringview text) noexcept
+  {
+    ShowContent(0, 0);
+    _ownText.reserve(text.size());
+    for (const auto character : text)
+    {
+      _ownText.push_back(character);
+    }
+  }
+
   TextRun InlineFragment::Run() const noexcept
   {
     const auto &textBox = Downcast<InlineTextBox>(*GeneratingBox);
     const auto &style = Style();
-    return {.Text =
-              textBox.IsCombined() ? utf8_stringview {textBox.Content()} : utf8_stringview {RenderedText},
+    return {.Text = textBox.IsCombined() ? utf8_stringview {textBox.Content()} : RenderedText(),
             .Direction = Direction,
             .XPos = TextLogicalLeft,
             .Expansion = Expansion,

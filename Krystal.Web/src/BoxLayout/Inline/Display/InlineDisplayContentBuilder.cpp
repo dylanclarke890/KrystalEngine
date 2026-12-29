@@ -376,9 +376,9 @@ namespace krys::web::layout
     return _formattingContext.Root();
   }
 
-  inline_display::Boxes InlineDisplayContentBuilder::Build(const LineLayoutResult &lineLayoutResult) noexcept
+  inline_display::Boxes InlineDisplayContentBuilder::Build(const LineLayoutResult &lineLayoutResult,
+                                                           inline_display::Boxes boxes) noexcept
   {
-    auto boxes = inline_display::Boxes {};
     boxes.reserve(lineLayoutResult.Runs.size() + GetLineBox().NonRootInlineLevelBoxes().size() + 1);
 
     auto contentNeedsBidiReordering = !lineLayoutResult.BidiDirectionality.VisualOrderList.empty();
