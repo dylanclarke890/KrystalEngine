@@ -210,6 +210,12 @@ namespace krys::web::painting
       const auto &style = box.Style();
       const auto &borderBox = positioned.BorderBox;
       auto *pieces = outerScope.Pieces;
+      // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
+      const auto holdsPieces = fragment.HoldsLayers || HoldsLayeredContent(fragment, outerScope);
+      if (!holdsPieces && pieces->SkipKept(box))
+      {
+        return;
+      }
       auto layerFilters = LayerFiltersOf(style);
       auto backdropFilters = LayerBackdropFiltersOf(style);
       const auto stayed = TransformationMatrix(
@@ -270,8 +276,6 @@ namespace krys::web::painting
                                   .ReferenceSize = RectF(reference).Size(),
                                   .Perspective = perspective};
       }
-      // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
-      const auto holdsPieces = fragment.HoldsLayers || HoldsLayeredContent(fragment, outerScope);
       auto *own = pieces->EnterOwnIfPainted(
         box, bounds,
         {.ToContainer = transform,

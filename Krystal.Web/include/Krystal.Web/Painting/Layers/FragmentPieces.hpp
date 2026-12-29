@@ -175,6 +175,14 @@ namespace krys::web::painting
   /// @brief Cuts what's painted into a recorder into pieces. What's painted after a box with one of its own
   /// goes over that, but only if it overlaps it: otherwise it's in a piece before.
   /// @note The pieces there are don't depend on what's clipped away of them.
+  /// @brief A box's own piece that needn't be found again, as its layer stays as it is.
+  struct KeptPiece
+  {
+    const Node *Box {nullptr};
+    /// @brief FragmentPiece::Bounds, which says what's painted next is over it.
+    Maybe<RectF> Bounds;
+  };
+
   class FragmentPieceRecorder
   {
     KRYS_NON_COPY_MOVABLE(FragmentPieceRecorder);
@@ -202,6 +210,8 @@ namespace krys::web::painting
     bool _skipsPage {false};
     /// @brief The nodes of the boxes whose own needn't be painted.
     Span<const Node *const> _unchanged;
+    /// @brief The pieces that are only counted.
+    Span<const KeptPiece> _kept;
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     bool _paintsBackdrops {false};
@@ -235,6 +245,17 @@ namespace krys::web::painting
     {
       _unchanged = nodes;
     }
+
+    /// @brief Has the pieces of @p kept only counted, which don't have others in them: neither what's in them
+    /// nor what their layers do is found.
+    void Keep(Span<const KeptPiece> kept) noexcept
+    {
+      _kept = kept;
+    }
+
+    /// @brief Counts the piece of @p box if it's kept, so that nothing of it is to be painted.
+    /// @return Whether it is.
+    KRYS_NODISCARD bool SkipKept(const layout::Box &box) noexcept;
 
     /// @brief Whether what's painted of @p box is left out.
     KRYS_NODISCARD bool LeavesOut(const layout::Box &box) const noexcept;

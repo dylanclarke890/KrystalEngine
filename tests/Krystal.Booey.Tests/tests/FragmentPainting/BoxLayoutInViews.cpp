@@ -4,6 +4,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
+#include "Krystal.Web/DOM/Nodes/CharacterData.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
@@ -1921,7 +1922,7 @@ namespace krys::boo::tests
     view.SetUsesBoxLayout(true);
     view.LoadHTML(
       u8R"html(<!DOCTYPE html><style>body { margin: 0; height: 700px } div { position: absolute; width: 70px; height: 60px; will-change: transform } #fixed { left: 10px; top: 20px } #fixed p { margin: 0; height: 60px; background: linear-gradient(red, blue) fixed } #plain { left: 100px; top: 40px; background: teal; color: white } #low { left: 190px; top: 170px; background: orange } #nested { left: 190px; top: 30px; background: silver } #nested div { left: 20px; top: 20px; background: green }</style>
-<p id=flow>flow</p><div id=fixed><p>a</p></div><div id=plain>b<span id=in-plain>c</span></div><div id=low>d</div><div id=nested>e<div id=in-nested>f</div></div>)html");
+<p id=flow style="color: black">flow</p><svg id=art width=80 height=40><rect id=shape width=30 height=20 fill=purple /></svg><div id=fixed><p>a</p></div><div id=plain>b<span id=in-plain>c</span><svg width=40 height=20><rect id=in-layer width=10 height=10 fill=lime /></svg></div><div id=low>d</div><div id=nested>e<div id=in-nested>f</div></div>)html");
     WaitForLoad(view);
     view.UpdateRendering();
     (void)fixture.Painted(view);
@@ -1931,6 +1932,20 @@ namespace krys::boo::tests
       return [&document, id, value]
       {
         document.GetElementById(id)->SetAttribute(u8"style", value);
+      };
+    };
+    const auto attribute = [&](utf8_string id, web::DOMStringAtom name, utf8_string value)
+    {
+      return [&document, id, name, value]
+      {
+        document.GetElementById(id)->SetAttribute(name, value);
+      };
+    };
+    const auto text = [&](utf8_string id, utf8_string value)
+    {
+      return [&document, id, value]
+      {
+        Downcast<web::CharacterData>(*document.GetElementById(id)->FirstChild()).Data(value);
       };
     };
     const auto scroll = [&](int y)
@@ -1949,6 +1964,13 @@ namespace krys::boo::tests
       };
     };
     const auto changes = std::to_array<std::pair<const char *, std::function<void()>>>({
+      {"a drawing under a layer", attribute(u8"shape", u8"width", u8"60")},
+      {"it moves", attribute(u8"shape", u8"x", u8"15")},
+      {"a drawing in a layer", attribute(u8"in-layer", u8"width", u8"30")},
+      {"both", both(attribute(u8"shape", u8"height", u8"35"), attribute(u8"in-layer", u8"height", u8"15"))},
+      {"text", text(u8"flow", u8"wolf")},
+      {"text and a drawing in a layer",
+       both(text(u8"flow", u8"fowl"), attribute(u8"in-layer", u8"x", u8"5"))},
       {"the flow", style(u8"flow", u8"color: red")},
       {"the flow, and the page scrolls", both(style(u8"flow", u8"color: blue"), scroll(15))},
       {"the page scrolls on", scroll(60)},
@@ -1965,6 +1987,8 @@ namespace krys::boo::tests
       {"it's one again", style(u8"plain", u8"")},
       {"the page scrolls far", scroll(150)},
       {"and back", scroll(0)},
+      {"a drawing after all that", attribute(u8"shape", u8"width", u8"20")},
+      {"a drawing as the page scrolls", both(attribute(u8"shape", u8"width", u8"70"), scroll(12))},
     });
     for (const auto &[name, change] : changes)
     {

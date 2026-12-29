@@ -56,6 +56,8 @@ namespace krys::web
 
     /// @brief What SplitDisplayList gathers what goes on after it in, kept as it's done over and over.
     List<display_list::Item> _openItems;
+    /// @brief How many of the items are known not to draw anything.
+    size_t _undrawnItems {0};
 
     SmallList<ContextState, 4> _stateStack;
     const RectF _initialClip;

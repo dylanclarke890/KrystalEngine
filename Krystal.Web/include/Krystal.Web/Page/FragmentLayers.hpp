@@ -61,6 +61,8 @@ namespace krys::web
       /// @brief The node of the innermost box that's to have its own that it's in, or whose it is, if any.
       WeakPtr<Node> Owner;
       bool HasOwner {false};
+      /// @brief Its piece's, from when that was found.
+      Maybe<RectF> Bounds;
       /// @brief Where it is in the space it's painted in, and from that to the view's.
       RectI Rect;
       TransformationMatrix ToView;
@@ -133,6 +135,8 @@ namespace krys::web
     List<css::WeakStyleable> _unanimated;
     /// @brief The nodes of the boxes whose layers show all that they do, while that's being updated.
     SmallList<const Node *, 16> _unchanged;
+    /// @brief The pieces whose layers stay as they are, while the rest are being updated.
+    List<painting::KeptPiece> _kept;
     bool _paintsBackdrops {false};
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
@@ -202,6 +206,21 @@ namespace krys::web
     /// @brief Finds the layers of boxes' own that show all they do, with nothing in them having @p changed,
     /// so that it needn't be recorded.
     void FindUnchanged(const ChangedArea &changed, bool hasPageMoved) noexcept;
+
+    /// @brief Finds the pieces that needn't be found again, where only what's painted in the layers of @p
+    /// changed has, and none of those has moved.
+    void FindKept(const ChangedArea &changed) noexcept;
+
+    /// @brief Records what's @p changed, in @p changedRect of the view or everywhere if @p isAll, and gives
+    /// the pieces of that their layers. What's @p beside the page is recorded apart from it.
+    /// @p isAll is set if it takes that.
+    void MatchRecorded(const ChangedArea &changed, const RectF &changedRect, const Region &beside,
+                       bool hasPageMoved, bool &isAll) noexcept;
+
+    /// @brief Whether @p pieces, found with some of them kept, are those that @p layers were given for, in
+    /// the same places.
+    KRYS_NODISCARD bool AreLayersOf(const List<PieceLayer> &layers,
+                                    Span<const painting::FragmentPiece> pieces) const noexcept;
 
     /// @brief Moves the layer that scrolls the page to where it was just recorded to be.
     void MovePage() noexcept;

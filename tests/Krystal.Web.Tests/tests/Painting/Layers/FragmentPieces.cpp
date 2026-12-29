@@ -26,11 +26,12 @@ namespace krys::web::painting::tests
     auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)document.UpdateLayout();
-    const auto record = [&](Span<const Node *const> unchanged)
+    const auto record = [&](Span<const Node *const> unchanged, Span<const KeptPiece> kept = {})
     {
       DisplayListRecorder recorder(SizeF(300, 200));
       FragmentPieceRecorder pieces(recorder, RectF(0, 0, 300, 200), 1);
       pieces.LeaveOut(unchanged);
+      pieces.Keep(kept);
       document.View()->PaintFragments(recorder, 1, &pieces);
       return pieces.Take();
     };
@@ -77,5 +78,20 @@ namespace krys::web::painting::tests
       CHECK(piece->Effects->Contents == whole->Effects->Contents);
       CHECK(piece->Children.size() == whole->Children.size());
     }
+
+    // One that's kept is only counted, unless it holds another.
+    const auto kept = std::array<KeptPiece, 2> {KeptPiece {&plain, pieceOf(pieceOf, all, plain)->Bounds},
+                                                KeptPiece {&around, pieceOf(pieceOf, all, around)->Bounds}};
+    const auto rest = record({}, kept);
+    REQUIRE(rest.size() == all.size());
+    const auto *counted = pieceOf(pieceOf, rest, plain);
+    REQUIRE(counted);
+    CHECK(counted->IsLeftOut);
+    CHECK_FALSE(counted->Effects);
+    CHECK(counted->Contents.empty());
+    CHECK(counted->Bounds == pieceOf(pieceOf, all, plain)->Bounds);
+    CHECK_FALSE(pieceOf(pieceOf, rest, other)->Contents.empty());
+    CHECK_FALSE(pieceOf(pieceOf, rest, around)->IsLeftOut);
+    CHECK_FALSE(pieceOf(pieceOf, rest, inner)->Contents.empty());
   }
 }

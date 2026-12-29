@@ -198,6 +198,7 @@ namespace krys::web::painting
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _ownPieces->_isOutermost = false;
     _ownPieces->_unchanged = _unchanged;
+    _ownPieces->_kept = _kept;
     _ownPieces->_contents = effects.Contents;
     _pieces.back().Effects = krys::move(effects);
     return _ownRecorder.get();
@@ -207,6 +208,22 @@ namespace krys::web::painting
   {
     const auto *node = box.GeneratingNode();
     return node && std::ranges::contains(_unchanged, node);
+  }
+
+  bool FragmentPieceRecorder::SkipKept(const layout::Box &box) noexcept
+  {
+    const auto *node = _kept.empty() ? nullptr : box.GeneratingNode();
+    const auto kept = node ? std::ranges::find(_kept, node, &KeptPiece::Box) : _kept.end();
+    if (kept == _kept.end())
+    {
+      return false;
+    }
+    Flush();
+    _current = _pieces.size();
+    _pieces.push_back({.Box = &box, .Bounds = kept->Bounds, .IsLeftOut = true});
+    _placed.push_back({node, _current});
+    _isAfterOwn = true;
+    return true;
   }
 
   TransformationMatrix FragmentPieceRecorder::ToPieces() const noexcept

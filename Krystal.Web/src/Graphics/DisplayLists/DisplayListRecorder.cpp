@@ -80,6 +80,20 @@ namespace krys::web
       return (std::holds_alternative<TItems>(item) || ...);
     }
 
+    /// @brief Whether @p item only saves, restores or changes the state.
+    KRYS_NODISCARD bool OnlyChangesState(const display_list::Item &item) noexcept
+    {
+      return IsAnyOf<dl::ApplyDeviceScaleFactor, dl::Clip, dl::ClipRoundedRect, dl::ClipOut,
+                     dl::ClipOutRoundedRect, dl::ClipOutToPath, dl::ClipPath, dl::ClipToImageBuffer,
+                     dl::ConcatenateTransform, dl::ResetClip, dl::Rotate, dl::Scale, dl::SetTransform,
+                     dl::SetInlineFillColor, dl::SetInlineStroke, dl::SetState, dl::Translate>(item);
+    }
+
+    KRYS_NODISCARD bool DrawsAnything(const display_list::Item &item) noexcept
+    {
+      return !OnlyChangesState(item) && !IsAnyOf<dl::Save, dl::Restore>(item);
+    }
+
     /// @brief Gives @p open the items of @p items that what's drawn after them is still drawn under: the
     /// saves that aren't undone, and what changes the state in or outside those. @p openSaves is given how
     /// many there are, and @p draws whether any draw anything.
@@ -122,10 +136,7 @@ namespace krys::web
           saves.pop_back();
           continue;
         }
-        if (IsAnyOf<dl::ApplyDeviceScaleFactor, dl::Clip, dl::ClipRoundedRect, dl::ClipOut,
-                    dl::ClipOutRoundedRect, dl::ClipOutToPath, dl::ClipPath, dl::ClipToImageBuffer,
-                    dl::ConcatenateTransform, dl::ResetClip, dl::Rotate, dl::Scale, dl::SetTransform,
-                    dl::SetInlineFillColor, dl::SetInlineStroke, dl::SetState, dl::Translate>(item))
+        if (OnlyChangesState(item))
         {
           open.push_back(item);
         }
@@ -142,14 +153,15 @@ namespace krys::web
   RefPtr<const DisplayList> DisplayListRecorder::SplitDisplayList() noexcept
   {
     AppendStateChangeItemIfNecessary();
+    if (std::ranges::none_of(Span<const display_list::Item>(_items).subspan(_undrawnItems), DrawsAnything))
+    {
+      _undrawnItems = _items.size();
+      return nullptr;
+    }
     size_t openSaves = 0;
     auto draws = false;
     FindOpenStateItems(_items, _openItems, openSaves, draws);
-    if (!draws)
-    {
-      _items.swap(_openItems);
-      return nullptr;
-    }
+    krys_debug_assert(draws);
     List<display_list::Item> drawn;
     drawn.reserve(_items.size() + openSaves);
     std::ranges::move(_items, std::back_inserter(drawn));
@@ -158,6 +170,7 @@ namespace krys::web
       drawn.emplace_back(dl::Restore());
     }
     _items.swap(_openItems);
+    _undrawnItems = _items.size();
     return DisplayList::Create(krys::move(drawn));
   }
 
@@ -165,6 +178,7 @@ namespace krys::web
   {
     AppendStateChangeItemIfNecessary();
     _items.shrink_to_fit();
+    _undrawnItems = 0;
     return krys::move(_items);
   }
 
