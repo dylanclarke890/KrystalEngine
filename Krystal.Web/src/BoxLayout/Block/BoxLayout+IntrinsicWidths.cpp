@@ -145,7 +145,17 @@ namespace krys::web::layout
   {
     if (!KeepsContentWidths(box))
     {
-      return MeasureContentIntrinsicWidths(box);
+      if (!RemembersContentWidths(box))
+      {
+        return MeasureContentIntrinsicWidths(box);
+      }
+      if (const auto known = _measuredContentWidths.find(&box); known != _measuredContentWidths.end())
+      {
+        return known->second;
+      }
+      const auto widths = MeasureContentIntrinsicWidths(box);
+      _measuredContentWidths.insert_or_assign(&box, widths);
+      return widths;
     }
     // A height of its own settles what's in it, but its container may give it another.
     const auto height =
@@ -161,6 +171,7 @@ namespace krys::web::layout
 
   IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box) noexcept
   {
+    _measuredBoxes.insert(&box);
     // What's in it with a percentage height may take its width from it.
     auto height = DefiniteContentHeight(box);
     auto laidOutHeight = std::exchange(_definiteContentHeights[&box], height);

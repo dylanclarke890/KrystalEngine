@@ -3,6 +3,7 @@
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
 #include "Krystal.Web/BoxLayout/Grid/GridTrackSizer.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -12,6 +13,7 @@
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 
 namespace krys::web::layout
@@ -346,6 +348,47 @@ namespace krys::web::layout
            && !_textControlPartHeights.contains(&box) && !MayDependOnHeight(box);
   }
 
+  bool BoxLayout::RemembersContentWidths(const ElementBox &box) const noexcept
+  {
+    return !box.IsReplacedBox() && !box.IsTableBox() && !box.IsScrollContainer() && !_columns
+           && !_measuredMulticol && !_lineClamp && !_textBoxTrim && !MayDependOnHeight(box);
+  }
+
+  bool BoxLayout::HasContentApartFromHeight(const ElementBox &box) const noexcept
+  {
+    const auto &style = box.Style();
+    const auto writingMode = style.GetWritingMode();
+    if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsTableCell()
+        || box.IsScrollContainer() || !style.AlignContent().IsNormal() || !writingMode.IsHorizontal()
+        || writingMode.IsBlockFlipped() || BlockLayoutIsOrthogonal(box)
+        || ContentHeightDependence(box) != HeightDependence::None)
+    {
+      return false;
+    }
+    // Controls, and what they're made of, have heights of their own.
+    const auto *element = _tree.GeneratingElement(box);
+    const auto *shadowRoot = element ? dom::TreeTraversal::ContainingShadowRoot(*element) : nullptr;
+    return !Is<HTMLFormControlElement>(element) && !ThemedProgressBarOf(element, style)
+           && !(shadowRoot && Is<HTMLFormControlElement>(shadowRoot->Host()));
+  }
+
+  void BoxLayout::GiveItemHeight(const ElementBox &box, LaidOutBlockBox &laidOut, LayoutUnit contentHeight,
+                                 LayoutUnit containingBlockWidth) const noexcept
+  {
+    const auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+    const auto height = std::max(0_lu, contentHeight);
+    auto &fragment = laidOut.Fragment;
+    fragment.BorderBoxRect.SetHeight(height + edges.VerticalBorderAndPadding());
+    fragment.ContentBoxRect.SetHeight(height);
+    laidOut.CollapsesThrough = laidOut.CollapsesThrough && !fragment.BorderBoxRect.Height();
+    if (laidOut.HasContent)
+    {
+      fragment.ScrollableOverflow = ScrollableOverflowRect(
+        box, fragment, edges, fragment.ContentBoxRect.Y() + laidOut.ContentHeight + edges.Padding.Bottom);
+    }
+    fragment.HasPaintedBounds = false;
+  }
+
   bool BoxLayout::KeepsContentWidths(const ElementBox &box) const noexcept
   {
     // The scrollbars that a control or scroll container has take room from its widths.
@@ -438,6 +481,19 @@ namespace krys::web::layout
         box.EnsureKeptLayout().StretchedItem = nullptr;
       }
       return layOut();
+    }
+    if (insetContentHeight && HasContentApartFromHeight(box))
+    {
+      // As it is without that, but for how high it is.
+      auto laidOut =
+        LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top, placedFloats,
+                       borderBoxWidthBesideFloats, insetContentWidth, null, borders, measures);
+      GiveItemHeight(box, laidOut, *insetContentHeight, containingBlockWidth);
+      if (auto &placed = box.EnsureKeptLayout().ThisBlock; placed && !measures)
+      {
+        placed->Size = laidOut.Fragment.BorderBoxRect.Size();
+      }
+      return laidOut;
     }
     const auto containerDisplay = box.Parent().Style().Display();
     const auto isFor = [&](const UniquePtr<KeptLayout::Item> &item)

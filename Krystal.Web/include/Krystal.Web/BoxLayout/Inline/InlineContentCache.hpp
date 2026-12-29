@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineItem.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLineTypes.hpp"
@@ -148,7 +149,8 @@ namespace krys::web::layout
     TextSpacingContext _textSpacingContext;
     TextChunkStarts _textChunkStarts;
 
-    Maybe<LineLayoutResult> _maximumIntrinsicWidthLineContent;
+    /// @brief On the heap, as it's large and few have it.
+    UniquePtr<LineLayoutResult> _maximumIntrinsicWidthLineContent;
     Maybe<InlineLayoutUnit> _minimumContentSize;
     Maybe<InlineLayoutUnit> _maximumContentSize;
 
@@ -193,17 +195,17 @@ namespace krys::web::layout
 
     void SetMaximumIntrinsicWidthLineContent(LineLayoutResult lineContent) noexcept
     {
-      _maximumIntrinsicWidthLineContent = krys::move(lineContent);
+      _maximumIntrinsicWidthLineContent = CreateUnique<LineLayoutResult>(krys::move(lineContent));
     }
 
     void ClearMaximumIntrinsicWidthLineContent() noexcept
     {
-      _maximumIntrinsicWidthLineContent = {};
+      _maximumIntrinsicWidthLineContent = nullptr;
     }
 
-    KRYS_NODISCARD Maybe<LineLayoutResult> &MaximumIntrinsicWidthLineContent() noexcept
+    KRYS_NODISCARD LineLayoutResult *MaximumIntrinsicWidthLineContent() noexcept
     {
-      return _maximumIntrinsicWidthLineContent;
+      return _maximumIntrinsicWidthLineContent.get();
     }
 
     void SetMinimumContentSize(InlineLayoutUnit minimumContentSize) noexcept
@@ -230,7 +232,7 @@ namespace krys::web::layout
     {
       _minimumContentSize = {};
       _maximumContentSize = {};
-      _maximumIntrinsicWidthLineContent = {};
+      _maximumIntrinsicWidthLineContent = nullptr;
     }
 
     KRYS_NODISCARD const InlineBoxBoundaryTextSpacings &GetInlineBoxBoundaryTextSpacings() const noexcept

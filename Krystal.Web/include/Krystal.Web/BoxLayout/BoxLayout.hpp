@@ -148,6 +148,12 @@ namespace krys::web::layout
     /// @brief The auto scrollbars each scroll container with an `auto` axis was last laid out with.
     HashMap<const Box *, BlockLayoutScrollbarAxes> _autoScrollbars;
 
+    /// @brief The boxes whose content's widths have been measured, rather than known from the last layout.
+    HashSet<const Box *> _measuredBoxes;
+
+    /// @brief Whether an auto scrollbar showed or went in one of those after that, which it may be wider for.
+    bool _hasOutdatedWidths {false};
+
     // The content heights a text field gives the parts of its shadow tree while it fits them in it, and the
     // baseline of each text control's text.
     HashMap<const Box *, LayoutUnit> _textControlPartHeights;
@@ -240,6 +246,11 @@ namespace krys::web::layout
 
     /// @brief What each stretchy operator is stretched to cover, by the row or script element it's in.
     HashMap<const Box *, MathStretch> _mathStretches;
+
+    /// @brief How narrow and how wide the content is of the boxes that this isn't kept on from one layout to
+    /// the next, as far as nothing that decides it has changed since: formulas ask for each part's at each
+    /// level.
+    HashMap<const Box *, IntrinsicWidths> _measuredContentWidths;
 
     /// @brief The static positions of the absolutely positioned boxes table cells contain, in their
     /// parents, for placing them again once the cells' rows have stretched them.
@@ -365,11 +376,11 @@ namespace krys::web::layout
     KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept;
 
   public:
-    /// @brief Whether it has found any scroll container's auto scrollbars to show, which another layout goes
-    /// by: what they're in is laid out with room for them.
-    KRYS_NODISCARD bool HasAutoScrollbars() const noexcept
+    /// @brief Whether anything may be of another width if it's all laid out again, as scrollbars have been
+    /// found since what they're in was measured.
+    KRYS_NODISCARD bool HasOutdatedWidths() const noexcept
     {
-      return !_autoScrollbars.empty();
+      return _hasOutdatedWidths;
     }
 
   private:
@@ -596,6 +607,20 @@ namespace krys::web::layout
     /// kept on it: it's a flex or grid item that doesn't depend on its height, not in columns or under what
     /// trims lines.
     KRYS_NODISCARD bool KeepsItsLayout(const ElementBox &box) const noexcept;
+
+    /// @brief Whether what @p box's content widths come from is all in it while its page is laid out, but for
+    /// how operators are stretched and which scrollbars show.
+    KRYS_NODISCARD bool RemembersContentWidths(const ElementBox &box) const noexcept;
+
+    /// @brief Whether what's in @p box, an item that keeps its layout, is laid out the same whatever height
+    /// the item is given: only its own box is as high as that.
+    KRYS_NODISCARD bool HasContentApartFromHeight(const ElementBox &box) const noexcept;
+
+    /// @brief Gives @p laidOut, such an item as it is with its height left to its content, a content box
+    /// that's
+    /// @p contentHeight high.
+    void GiveItemHeight(const ElementBox &box, LaidOutBlockBox &laidOut, LayoutUnit contentHeight,
+                        LayoutUnit containingBlockWidth) const noexcept;
 
     /// @brief The same for a block in a flow, where @p placedFloats are the floats before it: that it has
     /// none beside it, and that its container leaves its fragment as it came out but for where it is.
@@ -830,6 +855,9 @@ namespace krys::web::layout
 
     /// @brief The glyphs and spacing of the operator @p box, stretched as what it's in stretches it.
     KRYS_NODISCARD MathOperatorLayout MathOperatorOf(const ElementBox &box) const noexcept;
+
+    /// @brief Has the operator @p core stretch as @p stretch says.
+    void StretchMathOperator(const ElementBox &core, const MathStretch &stretch) noexcept;
 
     /// @brief The minimum and maximum content widths of @p box, laid out as math: it doesn't wrap, so
     /// they're the same.

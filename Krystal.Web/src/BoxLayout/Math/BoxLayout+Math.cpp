@@ -47,6 +47,18 @@ namespace krys::web::layout
                               stretch == _mathStretches.end() ? nullptr : &stretch->second);
   }
 
+  void BoxLayout::StretchMathOperator(const ElementBox &core, const MathStretch &stretch) noexcept
+  {
+    const auto [known, isFirst] = _mathStretches.try_emplace(&core, stretch);
+    auto &last = known->second;
+    if (isFirst || last.Above != stretch.Above || last.Below != stretch.Below || last.Width != stretch.Width)
+    {
+      // It, and what it's in, may be of another width.
+      _measuredContentWidths.clear();
+    }
+    last = stretch;
+  }
+
   namespace
   {
     /// @brief Whether anything in @p box goes by how wide or high what it's in is, or is positioned.
@@ -220,7 +232,7 @@ namespace krys::web::layout
       {
         if (stretches[index])
         {
-          _mathStretches.insert_or_assign(stretches[index], stretch);
+          StretchMathOperator(*stretches[index], stretch);
           layOut(index);
         }
       }
@@ -237,7 +249,7 @@ namespace krys::web::layout
       {
         if (allStretch)
         {
-          _mathStretches.insert_or_assign(stretches[index], MathStretch {.IsLocked = true});
+          StretchMathOperator(*stretches[index], MathStretch {.IsLocked = true});
         }
         if (allStretch || !stretches[index])
         {
@@ -250,7 +262,7 @@ namespace krys::web::layout
         if (stretches[index])
         {
           stretch.IsLocked = true;
-          _mathStretches.insert_or_assign(stretches[index], stretch);
+          StretchMathOperator(*stretches[index], stretch);
           layOut(index);
           _mathStretches.at(stretches[index]).IsLocked = false;
         }

@@ -472,8 +472,8 @@ namespace krys::web::layout::tests
     };
     page.Rebuild();
     CHECK(keeps(u8"first"));
-    // It's as high as the one beside it.
-    CHECK(Downcast<ElementBox>(*page.BoxOf(u8"first")).EnsureKeptLayout().StretchedItem);
+    // It's as high as the one beside it, which nothing in it depends on: it isn't laid out for that too.
+    CHECK_FALSE(Downcast<ElementBox>(*page.BoxOf(u8"first")).EnsureKeptLayout().StretchedItem);
     CHECK(keeps(u8"second"));
     CHECK(keeps(u8"nested"));
     CHECK(keeps(u8"inner"));

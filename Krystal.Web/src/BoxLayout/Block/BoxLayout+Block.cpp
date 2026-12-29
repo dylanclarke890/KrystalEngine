@@ -10,6 +10,7 @@
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -1319,6 +1320,12 @@ namespace krys::web::layout
       if (AutoScrollbars(box) != autoShown)
       {
         _autoScrollbars.insert_or_assign(&box, autoShown);
+        _measuredContentWidths.clear();
+        for (const Box *around = &box; !_hasOutdatedWidths && !Is<InitialContainingBlock>(*around);
+             around = &around->Parent())
+        {
+          _hasOutdatedWidths = _measuredBoxes.contains(around);
+        }
         // Up to three times, as a scrollbar's room can make the content overflow the other way.
         auto relayouts = _scrollbarRelayouts.contains(&box) ? _scrollbarRelayouts.at(&box) : 0;
         if (relayouts < 3)

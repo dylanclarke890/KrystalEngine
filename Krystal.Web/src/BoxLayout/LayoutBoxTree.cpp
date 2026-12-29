@@ -134,7 +134,7 @@ namespace krys::web::layout
       }
       // It would have had another layout, which has room for the scrollbars that this found in it.
       auto changed = newHorizontal != horizontal || newVertical != vertical
-                     || (startsWithBoth && !pass && layout->HasAutoScrollbars());
+                     || (startsWithBoth && !pass && layout->HasOutdatedWidths());
       const auto hadVertical = vertical;
       horizontal = newHorizontal;
       vertical = newVertical;
