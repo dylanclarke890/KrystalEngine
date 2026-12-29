@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 
@@ -466,6 +467,9 @@ namespace krys::web::layout
       contentStyle.SetVectorEffect(style.VectorEffect());
       return contentStyle;
     }
+
+    /// @brief Boxes on their way into the one they're in, which mostly holds a few.
+    using BoxList = SmallList<UniquePtr<Box>, 8>;
 
     struct BoxTreeBuilder
     {
@@ -1836,8 +1840,7 @@ namespace krys::web::layout
       /// has content and a box, to @p children, or with `display: contents` its content's.
       /// @see https://drafts.csswg.org/css-pseudo-4/#generated-content
       void AppendPseudoElementBox(Element &host, css::PseudoElementType type,
-                                  const css::ComputedStyle &parentStyle,
-                                  List<UniquePtr<Box>> &children) noexcept
+                                  const css::ComputedStyle &parentStyle, BoxList &children) noexcept
       {
         // Of MathML, only tokens have generated content, as only they have text, and of SVG elements only
         // those that hold boxes.
@@ -1879,7 +1882,7 @@ namespace krys::web::layout
       /// @p children: text, and images.
       /// @see https://drafts.csswg.org/css-content-3/#content-property
       void AppendGeneratedContentBoxes(const Element &pseudoElement, const css::ComputedStyle &style,
-                                       List<UniquePtr<Box>> &children) noexcept
+                                       BoxList &children) noexcept
       {
         const auto *data = style.Content().TryData();
         if (!data)
@@ -2423,7 +2426,7 @@ namespace krys::web::layout
         StandIns.erase(&box);
       }
 
-      void DropAll(List<UniquePtr<Box>> &boxes) noexcept
+      void DropAll(BoxList &boxes) noexcept
       {
         for (auto &box : boxes)
         {
@@ -2434,7 +2437,7 @@ namespace krys::web::layout
 
       /// @brief Appends @p boxes to @p parentBox, each run of inline-level ones in an anonymous block, unless
       /// it's all white space, preserved or not (but in MathML, only if it collapses).
-      void AppendBoxesWrappingInlineRuns(ElementBox &parentBox, List<UniquePtr<Box>> boxes) noexcept
+      void AppendBoxesWrappingInlineRuns(ElementBox &parentBox, BoxList boxes) noexcept
       {
         UniquePtr<ElementBox> anonymousBlock;
         auto isMath = parentBox.IsMathBox();
@@ -2484,7 +2487,7 @@ namespace krys::web::layout
       /// @see https://html.spec.whatwg.org/multipage/rendering.html#button-layout
       void AppendButtonChildren(ElementBox &button, Element &element) noexcept
       {
-        List<UniquePtr<Box>> children;
+        BoxList children;
         if (const auto *input = DynamicDowncast<HTMLInputElement>(Downcast<HTMLElement>(element)))
         {
           if (auto text = CreateTextBox(utf8_stringview(input->ValueWithDefault()), button.Style()))
@@ -2529,13 +2532,17 @@ namespace krys::web::layout
       /// @brief @p children, with each run of table parts outside a table (and the collapsible white space
       /// between them) wrapped in an anonymous table, or an inline table in an inline box.
       /// @see https://www.w3.org/TR/CSS2/tables.html#anonymous-boxes
-      KRYS_NODISCARD List<UniquePtr<Box>>
-        WrapTablePartsInAnonymousTables(const ElementBox &parentBox, List<UniquePtr<Box>> children,
-                                        css::computed::Display tableDisplay) noexcept
+      KRYS_NODISCARD BoxList WrapTablePartsInAnonymousTables(const ElementBox &parentBox, BoxList children,
+                                                             css::computed::Display tableDisplay) noexcept
       {
-        List<UniquePtr<Box>> boxes;
-        List<UniquePtr<Box>> parts;
-        List<UniquePtr<Box>> whiteSpace;
+        if (std::ranges::none_of(children,
+                                 [](const auto &box) { return TablePartOf(*box) != BoxTreeTablePart::None; }))
+        {
+          return children;
+        }
+        BoxList boxes;
+        BoxList parts;
+        BoxList whiteSpace;
         auto appendTable = [&]
         {
           if (!parts.empty())
@@ -2575,10 +2582,9 @@ namespace krys::web::layout
       /// @brief The boxes @p parent's children generate, in @p parentBox. An element with `display: contents`
       /// generates none of its own: its children's go in its place.
       /// @see https://drafts.csswg.org/css-display-3/#valdef-display-contents
-      KRYS_NODISCARD List<UniquePtr<Box>> CreateChildBoxes(Element &parent,
-                                                           const ElementBox &parentBox) noexcept
+      KRYS_NODISCARD BoxList CreateChildBoxes(Element &parent, const ElementBox &parentBox) noexcept
       {
-        List<UniquePtr<Box>> children;
+        BoxList children;
         AppendChildBoxes(parent, parentBox.Style(), children);
         return children;
       }
@@ -2586,8 +2592,8 @@ namespace krys::web::layout
       /// @brief Appends the boxes @p parent's children generate to @p children, their text styled from
       /// @p parentStyle. In an element with `display: contents` (@p isContents), each text is wrapped in an
       /// anonymous inline box with its style, as the render tree wraps it.
-      void AppendChildBoxes(Element &parent, const css::ComputedStyle &parentStyle,
-                            List<UniquePtr<Box>> &children, bool isContents = false) noexcept
+      void AppendChildBoxes(Element &parent, const css::ComputedStyle &parentStyle, BoxList &children,
+                            bool isContents = false) noexcept
       {
         if (Is<PseudoElement>(parent))
         {
@@ -2693,8 +2699,7 @@ namespace krys::web::layout
       /// @brief Appends the block @p host's `::picker-icon` or `::checkmark` (@p type) generates for its
       /// content to @p children. Only a select with a base appearance, and the options in it, get here.
       /// @see https://drafts.csswg.org/css-forms-1/#picker-icon
-      void AppendSelectPartBox(const Element &host, css::PseudoElementType type,
-                               List<UniquePtr<Box>> &children) noexcept
+      void AppendSelectPartBox(const Element &host, css::PseudoElementType type, BoxList &children) noexcept
       {
         const auto *hostStyle = host.ExistingComputedStyle();
         const auto *style =
@@ -2705,7 +2710,7 @@ namespace krys::web::layout
         }
         auto box = CreateUnique<ElementBox>(Box::ElementAttributes {Box::NodeType::GenericElement},
                                             css::ComputedStyle::Clone(*style));
-        List<UniquePtr<Box>> content;
+        BoxList content;
         AppendGeneratedContentBoxes(host, box->Style(), content);
         for (auto &child : content)
         {
@@ -2723,9 +2728,9 @@ namespace krys::web::layout
       }
 
       /// @brief Appends @p children to @p table, as AppendTableChildren does.
-      void AppendTableBoxes(ElementBox &table, List<UniquePtr<Box>> children) noexcept
+      void AppendTableBoxes(ElementBox &table, BoxList children) noexcept
       {
-        List<UniquePtr<Box>> run;
+        BoxList run;
         auto appendRun = [&]
         {
           if (run.empty())
@@ -2759,9 +2764,9 @@ namespace krys::web::layout
 
       /// @brief Appends @p children to the row group @p rowGroup: rows, with runs of other boxes in anonymous
       /// rows.
-      void AppendTableRowGroupChildren(ElementBox &rowGroup, List<UniquePtr<Box>> children) noexcept
+      void AppendTableRowGroupChildren(ElementBox &rowGroup, BoxList children) noexcept
       {
-        List<UniquePtr<Box>> run;
+        BoxList run;
         auto appendRun = [&]
         {
           if (run.empty())
@@ -2793,9 +2798,9 @@ namespace krys::web::layout
       }
 
       /// @brief Appends @p children to the row @p row: cells, with runs of other boxes in anonymous cells.
-      void AppendTableRowChildren(ElementBox &row, List<UniquePtr<Box>> children) noexcept
+      void AppendTableRowChildren(ElementBox &row, BoxList children) noexcept
       {
-        List<UniquePtr<Box>> run;
+        BoxList run;
         auto appendRun = [&]
         {
           if (std::ranges::all_of(run, [](const auto &box) { return IsCollapsibleWhiteSpaceBox(*box); }))
@@ -2834,7 +2839,7 @@ namespace krys::web::layout
 
       /// @brief Appends @p children to the block container @p parentBox, wrapping inline-level content
       /// next to block-level boxes in anonymous block boxes.
-      void AppendBlockContainerBoxes(ElementBox &parentBox, List<UniquePtr<Box>> children) noexcept
+      void AppendBlockContainerBoxes(ElementBox &parentBox, BoxList children) noexcept
       {
         auto hasBlockLevelBox = std::ranges::any_of(children, [](const auto &box)
                                                     { return box->IsBlockLevelBox() && box->IsInFlow(); });
@@ -2926,7 +2931,7 @@ namespace krys::web::layout
       /// else is in it in the base before it, or in an anonymous base, and an empty anonymous base before an
       /// annotation that has none, as the render tree builds them.
       /// @see https://drafts.csswg.org/css-ruby-1/#anon-gen-anon-ruby
-      void AppendRubyContainerChildren(ElementBox &ruby, List<UniquePtr<Box>> children) noexcept
+      void AppendRubyContainerChildren(ElementBox &ruby, BoxList children) noexcept
       {
         for (auto &box : children)
         {
@@ -2982,7 +2987,7 @@ namespace krys::web::layout
             ruby = anonymousRuby.get();
             block.AppendChild(krys::move(anonymousRuby));
           }
-          List<UniquePtr<Box>> one;
+          BoxList one;
           one.push_back(krys::move(box));
           AppendRubyContainerChildren(*ruby, krys::move(one));
         }

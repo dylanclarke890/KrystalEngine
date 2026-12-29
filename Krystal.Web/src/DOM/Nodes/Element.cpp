@@ -4763,15 +4763,15 @@ namespace krys::web
     return false;
   }
 
-  List<DOMStringAtom> Element::ClassNames() const noexcept
+  SmallList<DOMStringAtom, 4> Element::ClassNames() const noexcept
   {
     auto classes = GetAttribute(u8"class");
     return ClassNamesForValue(classes ? Maybe<DOMStringView>(*classes) : null);
   }
 
-  List<DOMStringAtom> Element::ClassNamesForValue(Maybe<DOMStringView> value) const noexcept
+  SmallList<DOMStringAtom, 4> Element::ClassNamesForValue(Maybe<DOMStringView> value) const noexcept
   {
-    List<DOMStringAtom> classNames;
+    SmallList<DOMStringAtom, 4> classNames;
     if (!value)
     {
       return classNames;

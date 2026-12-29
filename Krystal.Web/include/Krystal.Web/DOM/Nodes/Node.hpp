@@ -790,6 +790,9 @@ namespace krys::web
     /// @see https://dom.spec.whatwg.org/#registered-observer-list
     KRYS_NODISCARD List<Ref<dom::RegisteredObserver>> &RegisteredObservers() noexcept;
 
+    /// @brief Whether it has any, transient ones included, which most nodes don't have the data to hold.
+    KRYS_NODISCARD bool HasRegisteredObservers() const noexcept;
+
     /// @see https://dom.spec.whatwg.org/#registered-observer-list
     KRYS_NODISCARD List<Ref<dom::TransientRegisteredObserver>> &TransientRegisteredObservers() noexcept;
 

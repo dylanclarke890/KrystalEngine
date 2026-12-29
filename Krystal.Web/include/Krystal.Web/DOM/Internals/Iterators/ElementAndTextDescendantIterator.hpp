@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Assert.hpp"
-#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -46,7 +46,7 @@ namespace krys::web::dom
 
   private:
     CheckedPtr<Node> _current;
-    List<AncestorSibling> _ancestorSiblingStack;
+    SmallList<AncestorSibling, 2> _ancestorSiblingStack;
     uint32 _depth {0};
 
   public:

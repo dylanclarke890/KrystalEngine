@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Selectors/Selector.hpp"
-#include "Krystal.Core/Containers/Queue.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/CSSOM/Markup.hpp"
@@ -366,12 +366,11 @@ namespace krys::web::css
                                       VisitFunctionalPseudoClasses visitFunctionalPseudoClasses,
                                       VisitOnlySubject visitOnlySubject) const noexcept
   {
-    Queue<const Selector *> worklist;
-    worklist.push(this);
-    while (!worklist.empty())
+    SmallList<const Selector *, 16> worklist;
+    worklist.push_back(this);
+    for (size_t index = 0; index < worklist.size(); ++index)
     {
-      const auto *current = worklist.front();
-      worklist.pop();
+      const auto *current = worklist[index];
       if (func(*current))
       {
         return true;
@@ -382,7 +381,7 @@ namespace krys::web::css
         {
           for (const auto &selector : *selectorList)
           {
-            worklist.push(&selector);
+            worklist.push_back(&selector);
           }
         }
       }
@@ -392,7 +391,7 @@ namespace krys::web::css
           && (current->Relation() == SelectorRelation::Compounding
               || visitOnlySubject == VisitOnlySubject::No))
       {
-        worklist.push(next);
+        worklist.push_back(next);
       }
     }
     return false;

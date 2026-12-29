@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ElementAndTextDescendantIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
@@ -72,7 +72,7 @@ namespace krys::web::dom
 
   private:
     bool _rootIsInShadowTree {false};
-    List<Context> _contextStack;
+    SmallList<Context, 1> _contextStack;
 
   public:
     enum FirstChildTag

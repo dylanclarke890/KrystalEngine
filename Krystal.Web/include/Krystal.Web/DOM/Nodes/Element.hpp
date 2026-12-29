@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
@@ -1869,11 +1870,11 @@ namespace krys::web
 
     /// @brief The element's classes in order, without duplicates, ASCII-lowercased in quirks mode.
     /// @see https://dom.spec.whatwg.org/#concept-class
-    KRYS_NODISCARD List<DOMStringAtom> ClassNames() const noexcept;
+    KRYS_NODISCARD SmallList<DOMStringAtom, 4> ClassNames() const noexcept;
 
     /// @brief The classes a `class` attribute with @p value would give the element (none for null), as
     /// `ClassNames` gives them.
-    KRYS_NODISCARD List<DOMStringAtom> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
+    KRYS_NODISCARD SmallList<DOMStringAtom, 4> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
 
     /// @brief The element's ID, ASCII-lowercased in quirks mode; empty if it has none.
     KRYS_NODISCARD DOMString IdForStyleResolution() const noexcept;

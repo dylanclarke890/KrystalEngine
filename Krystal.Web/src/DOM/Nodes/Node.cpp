@@ -924,6 +924,13 @@ namespace krys::web
 
 #pragma region Registered Observers
 
+  bool Node::HasRegisteredObservers() const noexcept
+  {
+    return _nodeRareData
+           && (!_nodeRareData->RegisteredObservers().empty()
+               || !_nodeRareData->TransientRegisteredObservers().empty());
+  }
+
   List<Ref<dom::RegisteredObserver>> &Node::RegisteredObservers() noexcept
   {
     return EnsureNodeRareData().RegisteredObservers();
