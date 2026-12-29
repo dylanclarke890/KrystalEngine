@@ -118,10 +118,10 @@ namespace krys::web::painting
     return rect;
   }
 
-  List<RoundedRect> FragmentOverflowClipShapes(const FragmentOverflowClip &clip,
-                                               float deviceScaleFactor) noexcept
+  SmallList<RoundedRect, 2> FragmentOverflowClipShapes(const FragmentOverflowClip &clip,
+                                                       float deviceScaleFactor) noexcept
   {
-    List<RoundedRect> shapes;
+    SmallList<RoundedRect, 2> shapes;
     if (const auto &style = clip.Box->Style(); !clip.IsClipProperty && css::computed::HasBorderRadius(style))
     {
       shapes.push_back(BorderShape::ShapeForBorderRect(style, clip.BorderBox)

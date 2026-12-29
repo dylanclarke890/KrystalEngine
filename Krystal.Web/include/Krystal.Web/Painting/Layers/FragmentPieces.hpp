@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -22,6 +23,7 @@ namespace krys::web
   class DisplayListRecorder;
   class GraphicsContext;
   class HTMLCanvasElement;
+  class Node;
 }
 
 namespace krys::web::css
@@ -92,7 +94,7 @@ namespace krys::web::painting
     RectF Contents;
 
     /// @brief What clips it from around it, in the latter.
-    List<RoundedRect> Clips;
+    SmallList<RoundedRect, 2> Clips;
 
     /// @brief If its transform is animated, what that is but for the animation.
     Maybe<AnimatedPieceTransform> Animated {};
@@ -140,6 +142,9 @@ namespace krys::web::painting
     /// that they're painted in.
     bool IsScrollbars {false};
     LayoutRect ScrollerBox;
+
+    /// @brief Whether what's drawn of it was left out, as its layer shows it already.
+    bool IsLeftOut {false};
 
     /// @brief What's drawn of it, in order, each by itself: in the space of its effects if it has some.
     SmallList<Ref<const DisplayList>, 1> Contents;
@@ -190,12 +195,13 @@ namespace krys::web::painting
     List<const layout::Box *> _scrollers;
     /// @brief Whether it cuts what's painted into the view, rather than a box's own.
     bool _isOutermost {true};
-    bool _isOwnOutside {false};
     /// @brief A rectangle around the box's own that it cuts, and what of that shows.
     RectF _contents;
     RefPtr<const DisplayList> _mask;
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
+    /// @brief The nodes of the boxes whose own needn't be painted.
+    Span<const Node *const> _unchanged;
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     bool _paintsBackdrops {false};
@@ -222,6 +228,16 @@ namespace krys::web::painting
     {
       return _skipsPage;
     }
+
+    /// @brief Has what's painted of the boxes of @p nodes left out, where they have layers of their own with
+    /// nothing else that has one in them, as those show it already.
+    void LeaveOut(Span<const Node *const> nodes) noexcept
+    {
+      _unchanged = nodes;
+    }
+
+    /// @brief Whether what's painted of @p box is left out.
+    KRYS_NODISCARD bool LeavesOut(const layout::Box &box) const noexcept;
 
     /// @brief What of the view is recorded of a page that a layer scrolls when it's everything: what's in it,
     /// and just around it.
@@ -299,6 +315,12 @@ namespace krys::web::painting
     KRYS_NODISCARD GraphicsContext &EnterOwn(const layout::Box &box, const LayoutRect &bounds,
                                              FragmentPieceEffects effects) noexcept;
 
+    /// @brief The same, but if @p holdsPieces isn't set, nothing else that has its own is in it.
+    /// @return Null if nothing's to be painted: none of it is in the part that's recorded, or it's left out.
+    KRYS_NODISCARD GraphicsContext *EnterOwnIfPainted(const layout::Box &box, const LayoutRect &bounds,
+                                                      FragmentPieceEffects effects,
+                                                      bool holdsPieces) noexcept;
+
     /// @brief The same for the page, whose root element's box @p box is: all of it is only what's around the
     /// view, as it may be long.
     KRYS_NODISCARD GraphicsContext &EnterPage(const layout::Box &box, const LayoutRect &bounds,
@@ -340,12 +362,6 @@ namespace krys::web::painting
       return *_ownPieces;
     }
 
-    /// @brief Whether none of the piece that was entered is in the part that's recorded.
-    KRYS_NODISCARD bool IsOwnOutside() const noexcept
-    {
-      return _isOwnOutside;
-    }
-
     void LeaveOwn() noexcept;
 
     /// @brief Has only what @p paint paints over, given a rectangle around it, show of the box's own that it
@@ -356,7 +372,7 @@ namespace krys::web::painting
     /// box: over what's been painted, and the rest of the flow that they're in, which goes on under them.
     /// @p around clips it from around it.
     void AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
-                   const RoundedRect &clip, bool isPixelated, List<RoundedRect> around) noexcept;
+                   const RoundedRect &clip, bool isPixelated, SmallList<RoundedRect, 2> around) noexcept;
 
     /// @brief Whether what's painted at the context's current coordinates is only moved in the view, by whole
     /// device pixels.

@@ -145,6 +145,7 @@ namespace krys::web
     {
       pieces.SkipPage();
     }
+    pieces.LeaveOut(_unchanged);
     if (_keepsBlendedWhole)
     {
       pieces.KeepBlendedWhole();
@@ -653,6 +654,37 @@ namespace krys::web
     }
   }
 
+  void FragmentLayers::FindUnchanged(const ChangedArea &changed, bool hasPageMoved) noexcept
+  {
+    const auto view = RectF({}, SizeF(_view.FrameRect().Size()));
+    VisitLayers(_layers,
+                [&](const PieceLayer &piece)
+                {
+                  const auto *node = piece.Box.get();
+                  if (!node || !piece.ToContainer || piece.HasCanvas || piece.IsPage || piece.IsScroller
+                      || piece.IsScrollbars || !piece.HasOwner || piece.Owner.get() != node)
+                  {
+                    return;
+                  }
+                  // What wasn't in the view may not have been painted, and may come into it. One that an
+                  // animation moves is always painted whole.
+                  if (piece.IsFlat && !view.Contains(piece.ToView.MapRect(RectF(piece.Rect))))
+                  {
+                    return;
+                  }
+                  // What's beside the page is painted again in those that aren't in that.
+                  if (piece.IsFlat && !piece.IsInPage && (hasPageMoved || !changed.Scrollbars().IsEmpty()))
+                  {
+                    return;
+                  }
+                  if (std::ranges::none_of(changed.Parts(), [&](const ChangedArea::Part &part)
+                                           { return part.HasOwner && part.Owner.get() == node; }))
+                  {
+                    _unchanged.push_back(node);
+                  }
+                });
+  }
+
   GraphicsLayer &FragmentLayers::Update() noexcept
   {
     const auto size = SizeF(_view.FrameRect().Size());
@@ -753,7 +785,14 @@ namespace krys::web
       {
         _keepsBlendedWhole = false;
       }
+      if (!isAll && !changed.IsRestyled() && changed.Anywhere().IsEmpty())
+      {
+        FindUnchanged(changed, hasPageMoved);
+      }
       Record(isAll ? null : Maybe<RectF>(changedRect));
+      // What isn't recorded isn't known to have none.
+      const auto leavesOut = !_unchanged.empty();
+      _unchanged.clear();
       if (_recording->BlendsAcross)
       {
         _keepsBlendedWhole = true;
@@ -771,7 +810,7 @@ namespace krys::web
         Record(null);
       }
       _paintsBackdrops = _recording->PaintsBackdrops;
-      _paintsWhatStays = _recording->PaintsWhatStays;
+      _paintsWhatStays = _recording->PaintsWhatStays || (_paintsWhatStays && leavesOut);
       if (!isAll && _paintsBackdrops)
       {
         // FIXME: Only those that what's changed is under.
@@ -988,6 +1027,13 @@ namespace krys::web
     {
       if (!recording || recording->DeviceScaleFactor != DeviceScaleFactor()
           || (recording->SkipsPage && painted->IsInPage))
+      {
+        return false;
+      }
+      // It was thought to show all that it does.
+      const auto *piece =
+        FindLayer(_layers, Span<const painting::FragmentPiece>(recording->Pieces), layer).second;
+      if (piece && piece->IsLeftOut)
       {
         return false;
       }

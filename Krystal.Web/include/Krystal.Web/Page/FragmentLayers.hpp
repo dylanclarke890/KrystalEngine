@@ -4,6 +4,7 @@
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -19,6 +20,7 @@
 namespace krys::web
 {
   class BlendingKeyframes;
+  class ChangedArea;
   class FrameView;
   class GraphicsContext;
   class GraphicsLayerFactory;
@@ -129,6 +131,8 @@ namespace krys::web
     /// @brief Which layers the boxes on the page were in when it was last painted.
     List<painting::PlacedInPiece> _placed;
     List<css::WeakStyleable> _unanimated;
+    /// @brief The nodes of the boxes whose layers show all that they do, while that's being updated.
+    SmallList<const Node *, 16> _unchanged;
     bool _paintsBackdrops {false};
     /// @brief Whether scrolling the page changes what's painted in its layer.
     bool _paintsWhatStays {false};
@@ -194,6 +198,10 @@ namespace krys::web
 
     /// @brief Finds what the fragments paint in @p rect of the view, or everywhere.
     void Record(const Maybe<RectF> &rect, bool skipsPage = false) noexcept;
+
+    /// @brief Finds the layers of boxes' own that show all they do, with nothing in them having @p changed,
+    /// so that it needn't be recorded.
+    void FindUnchanged(const ChangedArea &changed, bool hasPageMoved) noexcept;
 
     /// @brief Moves the layer that scrolls the page to where it was just recorded to be.
     void MovePage() noexcept;

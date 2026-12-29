@@ -41,6 +41,18 @@ namespace krys
 
     SmallList() noexcept = default;
 
+    ~SmallList() noexcept = default;
+
+    SmallList(const SmallList &) noexcept = default;
+
+    /// @note `SmallVector`'s isn't `noexcept`, without which a list of what holds one would copy its elements
+    /// as it grows.
+    SmallList(SmallList &&) noexcept = default;
+
+    SmallList &operator=(const SmallList &) noexcept = default;
+
+    SmallList &operator=(SmallList &&) noexcept = default;
+
     /// @brief A list of the elements of @p range.
     template <std::ranges::input_range TRange>
     SmallList(std::from_range_t, TRange &&range) noexcept

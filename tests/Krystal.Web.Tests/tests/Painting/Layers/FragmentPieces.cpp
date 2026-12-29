@@ -1,0 +1,81 @@
+﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
+#include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include <algorithm>
+#include <array>
+
+namespace krys::web::painting::tests
+{
+  TEST_CASE("FragmentPieces: only what has no other layers in it is left out", "[Painting][Layers]")
+  {
+    web::tests::PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>div { will-change: transform; width: 50px; height: 20px; background: teal "
+      u8"}</style><div id=plain>one</div><div id=other>two</div><div id=around>three<div "
+      u8"id=inner>four</div></div>",
+      {300, 200});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)document.UpdateLayout();
+    const auto record = [&](Span<const Node *const> unchanged)
+    {
+      DisplayListRecorder recorder(SizeF(300, 200));
+      FragmentPieceRecorder pieces(recorder, RectF(0, 0, 300, 200), 1);
+      pieces.LeaveOut(unchanged);
+      document.View()->PaintFragments(recorder, 1, &pieces);
+      return pieces.Take();
+    };
+    const auto pieceOf = [](const auto &self, Span<const FragmentPiece> pieces,
+                            const Node &node) -> const FragmentPiece *
+    {
+      for (const auto &piece : pieces)
+      {
+        if (piece.Box && piece.Box->GeneratingNode() == &node)
+        {
+          return &piece;
+        }
+        if (const auto *inIt = self(self, piece.Children, node))
+        {
+          return inIt;
+        }
+      }
+      return nullptr;
+    };
+    const auto &plain = fixture.ById(u8"plain");
+    const auto &other = fixture.ById(u8"other");
+    const auto &around = fixture.ById(u8"around");
+    const auto &inner = fixture.ById(u8"inner");
+
+    const auto all = record({});
+    const auto unchanged = std::array<const Node *, 3> {&plain, &around, &inner};
+    const auto some = record(unchanged);
+    REQUIRE(all.size() == some.size());
+    for (const Node *node : {static_cast<const Node *>(&plain), static_cast<const Node *>(&other),
+                             static_cast<const Node *>(&around), static_cast<const Node *>(&inner)})
+    {
+      const auto *whole = pieceOf(pieceOf, all, *node);
+      const auto *piece = pieceOf(pieceOf, some, *node);
+      REQUIRE(whole);
+      REQUIRE(piece);
+      CHECK_FALSE(whole->IsLeftOut);
+      CHECK_FALSE(whole->Contents.empty());
+      const auto isLeftOut = node == &plain || node == &inner;
+      CHECK(piece->IsLeftOut == isLeftOut);
+      CHECK(piece->Contents.empty() == isLeftOut);
+      // Where its layer goes is still known.
+      CHECK(piece->Bounds == whole->Bounds);
+      REQUIRE(piece->Effects);
+      CHECK(piece->Effects->Contents == whole->Effects->Contents);
+      CHECK(piece->Children.size() == whole->Children.size());
+    }
+  }
+}

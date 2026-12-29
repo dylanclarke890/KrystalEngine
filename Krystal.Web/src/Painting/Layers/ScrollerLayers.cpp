@@ -339,10 +339,11 @@ namespace krys::web::painting
            + LayerScrollOffset(scrolled, deviceScaleFactor);
   }
 
-  List<RoundedRect> ClipsAroundLayer(Span<const FragmentOverflowClip> clips, const FragmentPaintScope &scope,
-                                     float deviceScaleFactor) noexcept
+  SmallList<RoundedRect, 2> ClipsAroundLayer(Span<const FragmentOverflowClip> clips,
+                                             const FragmentPaintScope &scope,
+                                             float deviceScaleFactor) noexcept
   {
-    List<RoundedRect> shapes;
+    SmallList<RoundedRect, 2> shapes;
     if (scope.Pieces->IsOutermost())
     {
       shapes.push_back(RoundedRect(SnapRectToDevicePixels(scope.Viewport, deviceScaleFactor)));
@@ -383,7 +384,8 @@ namespace krys::web::painting
   }
 
   LayeredScrollerContent EnterLayeredScroller(const layout::BoxFragment &fragment, LayoutPoint offset,
-                                              List<RoundedRect> around, const FragmentPaintScope &scope,
+                                              SmallList<RoundedRect, 2> around,
+                                              const FragmentPaintScope &scope,
                                               float deviceScaleFactor) noexcept
   {
     const auto &box = *fragment.GeneratingBox;

@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
@@ -56,8 +57,8 @@ namespace krys::web::painting
   KRYS_NODISCARD LayoutRect FragmentOverflowClipRect(const FragmentOverflowClip &clip) noexcept;
 
   /// @brief The shapes that @p clip clips to, each of them.
-  KRYS_NODISCARD List<RoundedRect> FragmentOverflowClipShapes(const FragmentOverflowClip &clip,
-                                                              float deviceScaleFactor) noexcept;
+  KRYS_NODISCARD SmallList<RoundedRect, 2> FragmentOverflowClipShapes(const FragmentOverflowClip &clip,
+                                                                      float deviceScaleFactor) noexcept;
 
   /// @brief Clips @p context to what @p clip leaves, a padding box rounded by its inner border radii.
   void ApplyFragmentOverflowClip(GraphicsContext &context, const FragmentOverflowClip &clip,

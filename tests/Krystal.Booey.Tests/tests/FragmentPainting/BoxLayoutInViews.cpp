@@ -28,6 +28,7 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <thread>
 #include <tuple>
@@ -1908,6 +1909,78 @@ namespace krys::boo::tests
       CHECK(comparison.PixelsOver == 0u);
       CHECK((CompareImages(fresh, last, 1u).PixelsOver > 0u) == shows);
       last = fresh;
+    }
+  }
+
+  TEST_CASE("View: layers that nothing changed in are right once they're painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; height: 700px } div { position: absolute; width: 70px; height: 60px; will-change: transform } #fixed { left: 10px; top: 20px } #fixed p { margin: 0; height: 60px; background: linear-gradient(red, blue) fixed } #plain { left: 100px; top: 40px; background: teal; color: white } #low { left: 190px; top: 170px; background: orange } #nested { left: 190px; top: 30px; background: silver } #nested div { left: 20px; top: 20px; background: green }</style>
+<p id=flow>flow</p><div id=fixed><p>a</p></div><div id=plain>b<span id=in-plain>c</span></div><div id=low>d</div><div id=nested>e<div id=in-nested>f</div></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto style = [&](utf8_string id, utf8_string value)
+    {
+      return [&document, id, value]
+      {
+        document.GetElementById(id)->SetAttribute(u8"style", value);
+      };
+    };
+    const auto scroll = [&](int y)
+    {
+      return [&view, y]
+      {
+        view.ScrollTo({0, y});
+      };
+    };
+    const auto both = [](auto first, auto second)
+    {
+      return [first, second]
+      {
+        first();
+        second();
+      };
+    };
+    const auto changes = std::to_array<std::pair<const char *, std::function<void()>>>({
+      {"the flow", style(u8"flow", u8"color: red")},
+      {"the flow, and the page scrolls", both(style(u8"flow", u8"color: blue"), scroll(15))},
+      {"the page scrolls on", scroll(60)},
+      {"it scrolls back as the flow changes", both(style(u8"flow", u8"color: green"), scroll(5))},
+      {"one of them", style(u8"plain", u8"background: navy")},
+      {"what's in it", style(u8"in-plain", u8"color: yellow")},
+      {"another moves", style(u8"fixed", u8"transform: translate(8px, 9px)")},
+      {"another grows", style(u8"plain", u8"background: navy; height: 90px")},
+      {"another fades as the flow changes",
+       both(style(u8"low", u8"opacity: .5"), style(u8"flow", u8"color: black"))},
+      {"one that holds another", style(u8"nested", u8"background: gold")},
+      {"what's in that", style(u8"in-nested", u8"background: red")},
+      {"another is no layer", style(u8"plain", u8"will-change: auto")},
+      {"it's one again", style(u8"plain", u8"")},
+      {"the page scrolls far", scroll(150)},
+      {"and back", scroll(0)},
+    });
+    for (const auto &[name, change] : changes)
+    {
+      INFO(name);
+      change();
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      style(u8"flow", document.GetElementById(u8"flow")->GetAttribute(u8"style").value() + u8";")();
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
     }
   }
 

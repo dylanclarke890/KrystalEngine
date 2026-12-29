@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/Painting/Boxes/ReplacedPainting.hpp"
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -258,7 +259,7 @@ namespace krys::web::painting
       const auto flowClips =
         isFound ? FlowClipsOf(fragment, borderBox.Location(), scope) : List<FragmentOverflowClip> {};
       auto around = flowClips.empty() && !scope.LayerClips
-                      ? List<RoundedRect> {}
+                      ? SmallList<RoundedRect, 2> {}
                       : ClipsAroundLayer(flowClips, scope, deviceScaleFactor);
       const auto image =
         SnappedRectI(LayoutRect(css::used::ObjectFitRect(style, RectF(contentBox), box.ObjectDimensions())));

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
+#include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -116,6 +117,9 @@ namespace krys::web::painting
     return css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {});
   }
 
+  // They're moved, rather than copied, as there are more of them.
+  static_assert(NoThrowMoveConstructible<FragmentPiece>);
+
   FragmentPieceRecorder::FragmentPieceRecorder(DisplayListRecorder &recorder, const Maybe<RectF> &part,
                                                float deviceScaleFactor) noexcept
       : _recorder(recorder), _part(part), _deviceScaleFactor(deviceScaleFactor)
@@ -136,6 +140,13 @@ namespace krys::web::painting
 
   GraphicsContext &FragmentPieceRecorder::EnterOwn(const layout::Box &box, const LayoutRect &bounds,
                                                    FragmentPieceEffects effects) noexcept
+  {
+    return *EnterOwnIfPainted(box, bounds, krys::move(effects), true);
+  }
+
+  GraphicsContext *FragmentPieceRecorder::EnterOwnIfPainted(const layout::Box &box, const LayoutRect &bounds,
+                                                            FragmentPieceEffects effects,
+                                                            bool holdsPieces) noexcept
   {
     EnterOwn(box, bounds);
     const GraphicsContext &context = _recorder;
@@ -172,7 +183,13 @@ namespace krys::web::painting
       ownPart = fromContainer->MapRect(*_part);
       part.Intersect(*ownPart);
     }
-    _isOwnOutside = ownPart && part.IsEmpty();
+    const auto isLeftOut = !holdsPieces && LeavesOut(box);
+    if (isLeftOut || (!holdsPieces && ownPart && part.IsEmpty()))
+    {
+      _pieces.back().IsLeftOut = isLeftOut;
+      _pieces.back().Effects = krys::move(effects);
+      return nullptr;
+    }
     auto clip = effects.Contents;
     clip.Scale(_deviceScaleFactor);
     _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
@@ -180,9 +197,16 @@ namespace krys::web::painting
     _ownRecorder->Clip(part);
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
     _ownPieces->_isOutermost = false;
+    _ownPieces->_unchanged = _unchanged;
     _ownPieces->_contents = effects.Contents;
     _pieces.back().Effects = krys::move(effects);
-    return *_ownRecorder;
+    return _ownRecorder.get();
+  }
+
+  bool FragmentPieceRecorder::LeavesOut(const layout::Box &box) const noexcept
+  {
+    const auto *node = box.GeneratingNode();
+    return node && std::ranges::contains(_unchanged, node);
   }
 
   TransformationMatrix FragmentPieceRecorder::ToPieces() const noexcept
@@ -194,7 +218,7 @@ namespace krys::web::painting
 
   void FragmentPieceRecorder::AddCanvas(const layout::Box &box, HTMLCanvasElement &canvas, const RectF &rect,
                                         const RoundedRect &clip, bool isPixelated,
-                                        List<RoundedRect> around) noexcept
+                                        SmallList<RoundedRect, 2> around) noexcept
   {
     Flush();
     auto &piece = _pieces.emplace_back();
@@ -316,6 +340,11 @@ namespace krys::web::painting
       }
       _ownPieces = nullptr;
       _ownRecorder = nullptr;
+    }
+    else if (auto &effects = _pieces[_current].Effects)
+    {
+      // Nothing was painted.
+      effects->IsolatesBlending = false;
     }
     else
     {

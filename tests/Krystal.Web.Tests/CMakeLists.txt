@@ -895,6 +895,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
   tests/Painting/HitTesting/FragmentHitTest.cpp
   tests/Painting/Placement/CaretPlacement.cpp
+  tests/Painting/Layers/FragmentPieces.cpp
   tests/Painting/Placement/ElementGeometry.cpp
   tests/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp

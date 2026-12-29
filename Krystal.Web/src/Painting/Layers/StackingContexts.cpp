@@ -238,7 +238,7 @@ namespace krys::web::painting
                         : FragmentLayerBounds(positioned, ownBorderBox, outerScope, deviceScaleFactor);
       const auto isInPerspective = isInParentsPerspective || (placed && placed->Matrix.HasPerspective());
       contents.Inflate(Reach + outerScope.HighlightReach);
-      List<RoundedRect> clips;
+      SmallList<RoundedRect, 2> clips;
       if (pieces->IsOutermost() && outerScope.View != outerScope.Viewport)
       {
         // It isn't over the view's scrollbars.
@@ -270,7 +270,9 @@ namespace krys::web::painting
                                   .ReferenceSize = RectF(reference).Size(),
                                   .Perspective = perspective};
       }
-      auto &own = pieces->EnterOwn(
+      // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
+      const auto holdsPieces = fragment.HoldsLayers || HoldsLayeredContent(fragment, outerScope);
+      auto *own = pieces->EnterOwnIfPainted(
         box, bounds,
         {.ToContainer = transform,
          .Opacity = static_cast<float>(style.Opacity().Value.Value),
@@ -286,7 +288,8 @@ namespace krys::web::painting
          .IsInPerspective = isInPerspective || isAnimated,
          .Contents = RectF(EnclosingRectI(contents)),
          .Clips = krys::move(clips),
-         .Animated = krys::move(animated)});
+         .Animated = krys::move(animated)},
+        holdsPieces);
       if (isAnimated)
       {
         pieces->MoveAnywhere();
@@ -295,12 +298,11 @@ namespace krys::web::painting
       {
         box.IsStickyPositioned() ? pieces->Stick(*staysBy) : pieces->StayInView();
       }
-      auto scope = outerScope;
-      scope.Pieces = &pieces->OwnPieces();
-      // What's in it may have pieces of its own, or be scrolled into it, which are found wherever they are.
-      if (!pieces->IsOwnOutside() || fragment.HoldsLayers || HoldsLayeredContent(fragment, outerScope))
+      if (own)
       {
-        PaintPositionedFragment(own, positioned, scope, deviceScaleFactor, true);
+        auto scope = outerScope;
+        scope.Pieces = &pieces->OwnPieces();
+        PaintPositionedFragment(*own, positioned, scope, deviceScaleFactor, true);
       }
       pieces->LeaveOwn();
     }
@@ -373,7 +375,7 @@ namespace krys::web::painting
         }
         // The page is painted from its own corner, and its layer scrolls it.
         const auto scrolled = FragmentScrollOffset(scope.Tree->Root(), scope);
-        List<RoundedRect> clips;
+        SmallList<RoundedRect, 2> clips;
         for (const auto &overflowClip : positioned.Clips)
         {
           std::ranges::move(FragmentOverflowClipShapes(overflowClip, deviceScaleFactor),
