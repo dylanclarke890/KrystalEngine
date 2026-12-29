@@ -219,16 +219,22 @@ namespace krys::web
     /// @return Where those are in the view.
     KRYS_NODISCARD Region RepaintBackdrops(Region changed, bool isAnywhere) const noexcept;
 
+    /// @brief Has the layers painted again that @p changed says are to be.
+    /// @return Where those are in the view.
+    KRYS_NODISCARD Region RepaintLayers(const ChangedArea &changed) const noexcept;
+
     /// @brief Records what's in @p changedRect of the view and in @p repainted, if that goes past it.
     void RecordWith(const Region &repainted, RectF &changedRect) noexcept;
 
     /// @brief Finds the pieces that needn't be found again: those that nothing in has @p changed, nor what
     /// their layers do.
-    void FindKept(const ChangedArea &changed) noexcept;
+    void FindKept(const ChangedArea &changed, bool hasScrolled) noexcept;
 
-    /// @brief Updates only the layers that what's @p changed is in, in @p changedRect of the view.
+    /// @brief Updates only the layers that what's @p changed is in, in @p changedRect of the view, once those
+    /// that were scrolled have been moved.
     /// @return Whether that's all there is to do. If not, all of them are to be found again.
-    KRYS_NODISCARD bool UpdateChangedLayers(const ChangedArea &changed, RectF changedRect) noexcept;
+    KRYS_NODISCARD bool UpdateChangedLayers(const ChangedArea &changed, RectF changedRect,
+                                            bool hasScrolled) noexcept;
 
     struct PlacedOtherwise
     {
@@ -258,19 +264,22 @@ namespace krys::web
     KRYS_NODISCARD bool KeptStayInPlace(const List<PieceLayer> &layers,
                                         Span<const painting::FragmentPiece> pieces) const noexcept;
 
-    /// @brief Records what's @p changed, in @p changedRect of the view or everywhere if @p isAll, and gives
-    /// the pieces of that their layers. What's @p beside the page is recorded apart from it.
-    /// @p isAll is set if it takes that.
-    void MatchRecorded(const ChangedArea &changed, const RectF &changedRect, const Region &beside,
-                       bool hasPageMoved, bool &isAll) noexcept;
+    /// @brief Records all of it, and gives the pieces of that their layers.
+    void RecordAll() noexcept;
+
+    /// @brief Moves the layers of the page, if @p hasPageMoved, and of the scroll containers that @p changed
+    /// says were scrolled, and those that that sticks, to where they are now.
+    /// @return Whether all of those have layers.
+    KRYS_NODISCARD bool MoveScrolled(const ChangedArea &changed, bool hasPageMoved) noexcept;
 
     /// @brief Whether @p pieces, found with some of them kept, are those that @p layers were given for, in
     /// the same places.
     KRYS_NODISCARD bool AreLayersOf(const List<PieceLayer> &layers,
                                     Span<const painting::FragmentPiece> pieces) const noexcept;
 
-    /// @brief Moves the layer that scrolls the page to where it was just recorded to be.
-    void MovePage() noexcept;
+    /// @brief Moves the page's layer to where it's scrolled, and what stays in the view back by as much.
+    /// @return Whether it has one.
+    KRYS_NODISCARD bool MovePage() noexcept;
 
     /// @brief Moves @p layer, and what's in it, by @p distance in the space of the layer it's in.
     static void MoveLayer(PieceLayer &layer, const SizeF &distance) noexcept;

@@ -8,6 +8,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
+#include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
@@ -15,6 +16,8 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/DOM/Ranges/AbstractRange.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/DOM/Types/LayoutMark.hpp"
@@ -30,6 +33,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
@@ -285,7 +289,81 @@ namespace krys::web
   {
     auto area = ChangedArea::None();
     AddFragmentsOf(element, view, area);
-    return area.IsAll() ? Maybe<Region> {} : Maybe<Region>(area.Region());
+    const auto isKnown = !area.IsAll() && !area.RepaintsUnlayered() && area.RepaintedLayers().empty();
+    return isKnown ? Maybe<Region>(area.Region()) : null;
+  }
+
+  namespace
+  {
+    /// @brief Adds the layers of boxes' own in @p fragment, as they've moved in it.
+    void AddLayersIn(const layout::BoxFragment &fragment, ChangedArea &changedArea) noexcept
+    {
+      for (const auto &child : fragment.Children)
+      {
+        if (!child.HoldsLayers && !painting::IsLayerFragment(child))
+        {
+          continue;
+        }
+        if (auto *owner = painting::IsOwnFragmentPiece(*child.GeneratingBox)
+                            ? child.GeneratingBox->GeneratingNode()
+                            : nullptr)
+        {
+          changedArea.AddRepaintedLayer(owner);
+        }
+        AddLayersIn(child, changedArea);
+      }
+    }
+  }
+
+  namespace
+  {
+    /// @brief How far past what's highlighted in @p document its highlights' styles may have it paint, as
+    /// with shadows, if there are any.
+    KRYS_NODISCARD float HighlightReachIn(const Document &document) noexcept
+    {
+      constexpr auto Reach = 64.f;
+      const auto isUsed = [](const HighlightRegistry *registry)
+      {
+        return registry && !registry->IsEmpty();
+      };
+      return isUsed(document.HighlightRegistryIfExists())
+                 || isUsed(document.FragmentHighlightRegistryIfExists())
+               ? Reach
+               : 0.f;
+    }
+  }
+
+  List<FrameFragments::ShownHighlight> FrameFragments::HighlightsIn(const Document &document) noexcept
+  {
+    List<ShownHighlight> highlights;
+    for (const auto *registry :
+         {document.HighlightRegistryIfExists(), document.FragmentHighlightRegistryIfExists()})
+    {
+      if (!registry)
+      {
+        continue;
+      }
+      size_t order = 0;
+      for (const auto &name : registry->HighlightNames())
+      {
+        const auto *highlight = registry->Get(name);
+        if (!highlight)
+        {
+          continue;
+        }
+        for (const auto &range : highlight->HighlightRanges())
+        {
+          auto shown = dom::CreateSimpleRange(range->Range());
+          if (std::is_gt(dom::TreeOrder<dom::TreeType::ComposedTree>(shown.Start, shown.End)))
+          {
+            std::swap(shown.Start, shown.End);
+          }
+          highlights.push_back({krys::move(shown), highlight, highlight->Priority(), order});
+        }
+        ++order;
+      }
+    }
+    return highlights;
   }
 
   void FrameFragments::AddFragmentsOf(const Element &element, const FrameView &view, ChangedArea &changedArea,
@@ -294,43 +372,92 @@ namespace krys::web
     const auto &placement = PlacementIn(view);
     for (const auto &placed : placement.FragmentsOf(element))
     {
-      const auto &fragment = *placed.Fragment;
-      const auto &fragmentBox = *fragment.GeneratingBox;
-      // The canvas takes the root's background, and a table paints borders its cells share.
-      if (placed.SVG || placed.Column || !fragment.PaintedBounds || (fragment.HoldsLayers && !isOnlyItself)
-          || fragment.RareData().CollapsedBorder || fragmentBox.IsDocumentBox() || fragmentBox.IsBodyBox())
+      AddPlaced(placed, placement, changedArea, isOnlyItself);
+    }
+  }
+
+  void FrameFragments::AddPlaced(const painting::PlacedFragment &placed,
+                                 const painting::FragmentPlacement &placement, ChangedArea &changedArea,
+                                 bool isOnlyItself) noexcept
+  {
+    const auto &fragment = *placed.Fragment;
+    const auto &box = *fragment.GeneratingBox;
+    if (box.IsDocumentBox() || painting::CanvasBackgroundBox(_root) == &box)
+    {
+      // The canvas takes its background, and is all around what's in layers.
+      changedArea.AddRepaintedLayer(nullptr);
+    }
+    if (fragment.HoldsLayers && !isOnlyItself)
+    {
+      AddLayersOf(fragment, placement, changedArea);
+    }
+    auto *owner = LayerOwnerOf(box);
+    // What's on a line, in SVG or a table's column is in its block's bounds.
+    const auto *container = &placed;
+    if (!placed.IsBox())
+    {
+      const auto around = placement.FragmentsOf(box);
+      const auto it = std::ranges::find(around, &fragment, &painting::PlacedFragment::Fragment);
+      container = it != around.end() && it->IsBox() ? &*it : nullptr;
+    }
+    // A table paints borders that its cells share, and what's filtered or masked as it's painted may show
+    // elsewhere than where it is.
+    if (!container || !fragment.PaintedBounds || fragment.RareData().CollapsedBorder
+        || !IsPaintedWhereItIs(box))
+    {
+      changedArea.AddRepaintedLayer(owner);
+      return;
+    }
+    auto bounds = RectF(*fragment.PaintedBounds);
+    bounds.Inflate(HighlightReachIn(_tree.GetDocument()));
+    bounds.MoveBy(container->Rect.Location());
+    const auto inView = EnclosingRectI(placement.ToView(*container, bounds).BoundingBox());
+    if (inView.IsEmpty() && !bounds.IsEmpty())
+    {
+      // It's in something shrunk to nothing, whose layer may show it again without painting it.
+      changedArea.AddRepaintedLayer(owner);
+      return;
+    }
+    changedArea.AddIn(inView, owner);
+  }
+
+  void FrameFragments::AddLayersOf(const layout::BoxFragment &fragment,
+                                   const painting::FragmentPlacement &placement,
+                                   ChangedArea &changedArea) noexcept
+  {
+    if (fragment.SVG || std::ranges::any_of(fragment.Lines, &layout::LineFragment::HoldsLayers))
+    {
+      changedArea.AddRepaintedLayer(LayerOwnerOf(*fragment.GeneratingBox));
+    }
+    for (const auto &child : fragment.Children)
+    {
+      const auto isLayer = painting::IsLayerFragment(child);
+      if (!isLayer && !child.HoldsLayers)
       {
-        changedArea.AddAll();
-        return;
+        continue;
       }
-      // What's on a line is in its block's bounds.
-      const auto *container = &placed;
-      if (!placed.IsBox())
+      const auto &box = *child.GeneratingBox;
+      if (painting::IsOwnFragmentPiece(box))
       {
-        const auto around = placement.FragmentsOf(fragmentBox);
-        const auto it = std::ranges::find(around, &fragment, &painting::PlacedFragment::Fragment);
-        if (it == around.end() || !it->IsBox())
-        {
-          changedArea.AddAll();
-          return;
-        }
-        container = &*it;
+        changedArea.AddRepaintedLayer(LayerOwnerOf(box));
+        AddLayersIn(child, changedArea);
+        continue;
       }
-      if (!IsPaintedWhereItIs(fragmentBox))
+      if (!isLayer)
       {
-        changedArea.AddAll();
-        return;
+        AddLayersOf(child, placement, changedArea);
+        continue;
       }
-      auto bounds = RectF(*fragment.PaintedBounds);
-      bounds.MoveBy(container->Rect.Location());
-      const auto inView = EnclosingRectI(placement.ToView(*container, bounds).BoundingBox());
-      if (inView.IsEmpty() && !bounds.IsEmpty())
+      const auto fragments = placement.FragmentsOf(box);
+      if (fragments.empty())
       {
-        // It's in something shrunk to nothing, whose layer may show it again without painting it.
-        changedArea.AddAll();
-        return;
+        changedArea.AddRepaintedLayer(LayerOwnerOf(box));
+        AddLayersIn(child, changedArea);
       }
-      changedArea.AddIn(inView, LayerOwnerOf(fragmentBox));
+      for (const auto &placed : fragments)
+      {
+        AddPlaced(placed, placement, changedArea, false);
+      }
     }
   }
 
@@ -394,21 +521,20 @@ namespace krys::web
     // What's been scrolled in it is in other places than what was added before it was.
     const auto *page = &_tree.Root();
     const auto states = ScrollStatesIn(view);
-    const auto isKeptIn = [&](const auto &others)
+    const auto addScrolled = [&](const auto &scrolls, const auto &others)
     {
-      return [&, page](const auto &scrolled)
+      for (const auto &[box, scrolled] : scrolls)
       {
-        const auto other = others.find(scrolled.first);
-        return scrolled.first == page || (other != others.end() && other->second == scrolled.second);
-      };
+        const auto other = others.find(box);
+        if (box != page && (other == others.end() || !(other->second == scrolled)))
+        {
+          AddContentOf(*box, view, changedArea);
+        }
+      }
     };
-    if (!std::ranges::all_of(states, isKeptIn(_shownState->ScrollStates))
-        || !std::ranges::all_of(_shownState->ScrollStates, isKeptIn(states)))
-    {
-      changedArea.AddAll();
-      return false;
-    }
-    return MoveAreas(view, changedArea);
+    addScrolled(states, _shownState->ScrollStates);
+    addScrolled(_shownState->ScrollStates, states);
+    return !changedArea.IsAll() && MoveAreas(view, changedArea);
   }
 
   bool FrameFragments::MoveAreas(const FrameView &view, ChangedArea &changedArea) noexcept
@@ -431,15 +557,12 @@ namespace krys::web
   void FrameFragments::AddChangedState(const FrameView &view, ChangedArea &changedArea) noexcept
   {
     const auto &document = _tree.GetDocument();
-    const auto isUsed = [](const HighlightRegistry *registry)
-    {
-      return registry && !registry->IsEmpty();
-    };
     auto state = ShownState {.ScrollStates = ScrollStatesIn(view),
                              .Carets = CaretsIn(view).Carets,
                              .Selection = document.Selection().PaintedRange(),
                              .IsSelectionActive = document.Selection().IsFocusedAndActive(),
-                             .ViewScroll = view.GetScrollPosition()};
+                             .ViewScroll = view.GetScrollPosition(),
+                             .Highlights = HighlightsIn(document)};
     if (_shownState)
     {
       (void)MoveAreas(view, changedArea);
@@ -462,12 +585,9 @@ namespace krys::web
       area.InflateY(Reach);
       state.SelectionArea = EnclosingRectI(area);
     }
-    // FIXME: Only where highlights are, once they say when they've changed.
     const auto documentElement = document.DocumentElement();
     const auto hasScrolled = _shownState && _shownState->ViewScroll != state.ViewScroll;
-    if (!_shownState || (hasScrolled && (!ScrollsTogether(view) || !documentElement))
-        || isUsed(document.HighlightRegistryIfExists())
-        || isUsed(document.FragmentHighlightRegistryIfExists()))
+    if (!_shownState || (hasScrolled && (!ScrollsTogether(view) || !documentElement)))
     {
       changedArea.AddAll();
       _shownState = krys::move(state);
@@ -505,6 +625,26 @@ namespace krys::web
       changedArea.Add(last.SelectionArea);
       changedArea.Add(state.SelectionArea);
     }
+    // Those that say so have marked what they're on, but not where a range has moved with what it's in.
+    const auto addHighlights = [&](const List<ShownHighlight> &highlights, const List<ShownHighlight> &others)
+    {
+      for (const auto &highlight : highlights)
+      {
+        if (std::ranges::contains(others, highlight))
+        {
+          continue;
+        }
+        for (const auto &node : dom::IntersectingNodes(highlight.Range))
+        {
+          if (const auto *box = _tree.BoxOf(node))
+          {
+            changedArea.AddRepaintedLayer(LayerOwnerOf(*box));
+          }
+        }
+      }
+    };
+    addHighlights(state.Highlights, last.Highlights);
+    addHighlights(last.Highlights, state.Highlights);
     const auto addScrolled = [&](const auto &states, const auto &others)
     {
       for (const auto &[box, scrolled] : states)
@@ -529,25 +669,30 @@ namespace krys::web
       changedArea.AddScrolled(const_cast<Element &>(*element));
       return;
     }
+    AddContentOf(box, view, changedArea);
+  }
+
+  void FrameFragments::AddContentOf(const layout::Box &box, const FrameView &view,
+                                    ChangedArea &changedArea) noexcept
+  {
     const auto &placement = PlacementIn(view);
     const auto fragments = placement.FragmentsOf(box);
-    if (Is<layout::InitialContainingBlock>(box) || fragments.empty() || !IsPaintedWhereItIs(box))
+    if (Is<layout::InitialContainingBlock>(box))
     {
       changedArea.AddAll();
       return;
     }
     auto *owner = LayerOwnerOf(box);
+    if (fragments.empty() || !IsPaintedWhereItIs(box))
+    {
+      changedArea.AddRepaintedLayer(owner);
+    }
     for (const auto &placed : fragments)
     {
+      AddLayersIn(*placed.Fragment, changedArea);
       // What scrolls in it is clipped to it, as are its scrollbars.
       const auto area = EnclosingRectI(placement.ToView(placed, placed.Rect).BoundingBox());
-      if (owner)
-      {
-        changedArea.AddIn(area, owner);
-        continue;
-      }
-      // There may be boxes with layers in it.
-      changedArea.Add(area);
+      changedArea.AddIn(area, owner);
     }
   }
 
@@ -911,9 +1056,14 @@ namespace krys::web
     const auto *view = document.View();
     const auto addAreas = [&]
     {
-      if (!view || !TakesAreas(*view, changedArea) || layout::IsUsedOutsideSVGs(_root, _tree, svgs))
+      if (!view || !TakesAreas(*view, changedArea))
       {
         changedArea.AddAll();
+        return;
+      }
+      for (const auto *user : layout::SVGUsersOf(_root, _tree, svgs))
+      {
+        changedArea.AddRepaintedLayer(LayerOwnerOf(*user));
       }
       for (const auto *svg : svgs)
       {
@@ -987,11 +1137,11 @@ namespace krys::web
         return block ? Maybe<LayoutSize>(block->Fragment->BorderBoxRect.Size()) : null;
       };
       const auto sizeBefore = sizeOf();
-      auto area = Maybe<LayoutRect> {};
+      auto change = layout::InPlaceChange {};
       const auto overflowBefore = _root.ScrollableOverflow;
       const auto shownScrolls = ShownScrolls();
       switch (
-        layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &area, &changedIn))
+        layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &change, &changedIn))
       {
         case layout::InPlaceUpdate::NotDone:     continue;
         case layout::InPlaceUpdate::NeedsLayout: return false;
@@ -1013,26 +1163,39 @@ namespace krys::web
       _foundScrollers = null;
       _scrolledBoxes = null;
       const auto *view = document.View();
-      if (!view || !area || !TakesAreas(*view, changedArea))
+      auto &area = change.Area;
+      if (!view || !TakesAreas(*view, changedArea))
       {
         changedArea.AddAll();
         return true;
       }
-      area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
-      auto inView = ToView(*view).MapRect(RectF(*area));
-      inView.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
       const auto sizeAfter = sizeOf();
       const auto isSameHeight = sizeBefore && sizeAfter && sizeBefore->Height() == sizeAfter->Height();
       auto *owner = LayerOwnerOf(*_tree.BoxOf(*element));
-      if (isSameHeight || !owner)
+      auto inView = RectI {};
+      if (area)
       {
-        // The area is only known if nothing in it has layers. What a box that grows moves may be outside the
-        // layer that it's in, if there is one.
-        changedArea.AddIn(EnclosingRectI(inView), owner);
+        area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
+        auto shown = ToView(*view).MapRect(RectF(*area));
+        shown.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+        shown.Inflate(HighlightReachIn(document));
+        inView = EnclosingRectI(shown);
       }
-      else
+      // What's in it with layers is apart. What a box that grows moves may be outside the layer that it's in,
+      // if there is one.
+      for (auto *around = owner;;)
       {
-        changedArea.Add(EnclosingRectI(inView));
+        area ? changedArea.AddIn(inView, around) : changedArea.AddRepaintedLayer(around);
+        const auto *aroundBox = around && !isSameHeight ? _tree.BoxOf(*Downcast<Element>(around)) : nullptr;
+        if (!aroundBox)
+        {
+          break;
+        }
+        around = LayerOwnerOf(aroundBox->Parent());
+      }
+      for (auto *layerOwner : change.Layers)
+      {
+        changedArea.AddRepaintedLayer(layerOwner);
       }
       if (_root.ScrollableOverflow != overflowBefore)
       {

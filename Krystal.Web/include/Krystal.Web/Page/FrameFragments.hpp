@@ -10,6 +10,7 @@
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Painting/FragmentPainter.hpp"
@@ -27,10 +28,11 @@ namespace krys::web
   class Document;
   class Element;
   class FrameView;
+  class GraphicsContext;
+  class Highlight;
   class HitTestLocation;
   class HitTestRequest;
   class HitTestResult;
-  class GraphicsContext;
   class ScrollTree;
 
   /// @brief A document's box tree, and the fragments it's laid out into.
@@ -51,6 +53,24 @@ namespace krys::web
     float _pageScale {1};
 
     /// @brief What painting goes by besides the fragments.
+    struct ShownHighlight
+    {
+      dom::SimpleRange Range;
+      const Highlight *Of {nullptr};
+      int32 Priority {0};
+      /// @brief How many were registered before it.
+      size_t Order {0};
+
+      friend bool operator==(const ShownHighlight &one, const ShownHighlight &other) noexcept
+      {
+        return one.Range.Start.Container.get() == other.Range.Start.Container.get()
+               && one.Range.Start.Offset == other.Range.Start.Offset
+               && one.Range.End.Container.get() == other.Range.End.Container.get()
+               && one.Range.End.Offset == other.Range.End.Offset && one.Of == other.Of
+               && one.Priority == other.Priority && one.Order == other.Order;
+      }
+    };
+
     struct ShownState
     {
       painting::FragmentScrollStates ScrollStates;
@@ -62,6 +82,8 @@ namespace krys::web
       RectI SelectionArea;
       bool IsSelectionActive {false};
       ScrollPosition ViewScroll;
+      /// @brief The ranges that are highlighted.
+      List<ShownHighlight> Highlights;
 
       friend bool operator==(const ShownState &, const ShownState &) noexcept = default;
     };
@@ -202,6 +224,19 @@ namespace krys::web
 
     /// @brief Gives @p changedArea where @p box, a scroll container's in @p view that has scrolled, is.
     void AddScrolled(const layout::Box &box, const FrameView &view, ChangedArea &changedArea) noexcept;
+
+    KRYS_NODISCARD static List<ShownHighlight> HighlightsIn(const Document &document) noexcept;
+
+    /// @brief Adds where @p placed paints, as AddFragmentsOf.
+    void AddPlaced(const painting::PlacedFragment &placed, const painting::FragmentPlacement &placement,
+                   ChangedArea &changedArea, bool isOnlyItself) noexcept;
+
+    /// @brief Adds what's in @p fragment that's in layers, or painted as one.
+    void AddLayersOf(const layout::BoxFragment &fragment, const painting::FragmentPlacement &placement,
+                     ChangedArea &changedArea) noexcept;
+
+    /// @brief Adds all that shows in @p box, a scroll container, whatever layers it's in.
+    void AddContentOf(const layout::Box &box, const FrameView &view, ChangedArea &changedArea) noexcept;
 
     /// @brief The selection's and a drag's carets that show in @p view, and where they are there.
     KRYS_NODISCARD List<Pair<painting::PlacedCaret, Colour>> PlacedCaretsIn(const FrameView &view) noexcept;

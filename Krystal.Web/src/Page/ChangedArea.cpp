@@ -55,6 +55,21 @@ namespace krys::web
     }
   }
 
+  void ChangedArea::AddRepaintedLayer(Node *owner) noexcept
+  {
+    if (_isAll || (owner && std::ranges::contains(_repaintedLayers, owner, &WeakPtr<Node>::get)))
+    {
+      return;
+    }
+    if (!owner)
+    {
+      _repaintsUnlayered = true;
+      return;
+    }
+    AddLayer(*owner);
+    _repaintedLayers.push_back(CreateWeakPtr<Node>(owner));
+  }
+
   void ChangedArea::AddLayer(Node &owner) noexcept
   {
     if (!_isAll)

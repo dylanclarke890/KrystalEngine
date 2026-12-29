@@ -44,6 +44,11 @@ namespace krys::web::layout
   KRYS_NODISCARD bool IsUsedOutsideSVGs(const BoxFragment &root, const BoxTree &tree,
                                         Span<Element *const> svgs) noexcept;
 
+  /// @brief The boxes in @p root, besides those of the outermost @p svgs, that are drawn with something in
+  /// those, or in what's drawn with that: those with effects, and those of other outermost `<svg>`s.
+  KRYS_NODISCARD List<const Box *> SVGUsersOf(const BoxFragment &root, const BoxTree &tree,
+                                              Span<Element *const> svgs) noexcept;
+
   /// @brief The stroke @p style gives SVG content, whose lengths and percentages @p lengths resolves.
   /// @see https://svgwg.org/svg2-draft/painting.html#StrokeProperties
   KRYS_NODISCARD SVGStroke SVGStrokeOf(const css::ComputedStyle &style,

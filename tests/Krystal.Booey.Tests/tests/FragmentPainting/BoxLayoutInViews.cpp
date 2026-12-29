@@ -775,7 +775,7 @@ namespace krys::boo::tests
     }
     if (countsAreas)
     {
-      CHECK(knownAreas == 5u);
+      CHECK(knownAreas == 6u);
     }
     else
     {
@@ -1491,8 +1491,8 @@ namespace krys::boo::tests
     document.GetElementById(u8"plain-scroller")->SetScrollTop(20);
     view.UpdateRendering();
     const auto scrolled = document.View()->TakeChangedArea();
-    CHECK(scrolled.Parts().empty());
-    CHECK_FALSE(scrolled.Anywhere().IsEmpty());
+    CHECK(scrolled.Parts().size() == 1u);
+    CHECK(scrolled.Anywhere().IsEmpty());
   }
 
   TEST_CASE("View: how faint a box with a layer is, is the layer's", "[UI][GPU]")
@@ -2167,6 +2167,258 @@ namespace krys::boo::tests
       INFO(comparison.PixelsOver << " pixels differ");
       CHECK(comparison.PixelsOver == 0u);
     }
+  }
+
+  TEST_CASE("View: layers that a change in the row around them moves look as when all's painted", "[UI][GPU]")
+  {
+    const auto [name, inIt] = GENERATE(values<Pair<std::string, utf8_string>>({
+      {"a layer", u8"<div class=box style='will-change: transform'></div>"},
+      {"a turned layer", u8"<div class=box style='will-change: transform; transform: rotate(20deg)'></div>"},
+      {"an animated one", u8"<div class=box style='animation: turn 1s infinite paused'></div>"},
+      {"animated ones on a line", u8"<span class=dot></span><span class=dot></span><span class=dot></span>"},
+      {"a layer in a layer", u8"<div class=box style='will-change: transform'><div class=in "
+                             u8"style='will-change: transform'></div></div>"},
+      {"a layer in a positioned box",
+       u8"<div class=box style='position: relative'><div class=in style='will-change: opacity'></div></div>"},
+      {"a layer in a group",
+       u8"<div class=box style='opacity: .5'><div class=in style='will-change: transform'></div></div>"},
+      {"a positioned box in a scroller",
+       u8"<div class=box id=scroller style='overflow: auto'><div style='height: 90px'><p style='position: "
+       u8"relative; margin: 0; top: 20px; height: 40px; background: lime'></p></div></div>"},
+      {"a clipped layer",
+       u8"<div class=box style='overflow: hidden'><div class=in style='width: 90px; will-change: "
+       u8"transform'></div></div>"},
+      {"a masked box", u8"<div class=box style='mask: linear-gradient(black, transparent)'></div>"},
+      {"a turned box", u8"<div class=box style='transform: rotate(9deg)'></div>"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>@keyframes turn { from { transform: rotate(10deg) } to { transform: "
+      u8"rotate(80deg) } } body { margin: 4px } .row { display: flex; gap: 6px } .card { flex: 1; padding: "
+      u8"5px; background: silver } #bar { width: 60px; height: 18px; background: teal } .box { width: 50px; "
+      u8"height: 40px; background: gold } .in { margin: 8px; width: 20px; height: 20px; background: navy } "
+      u8".dot { display: inline-block; width: 12px; height: 12px; background: red; animation: turn 1s "
+      u8"infinite "
+      u8"paused } #after { margin-top: 6px; height: 30px; background: pink; will-change: transform "
+      u8"}</style><div class=row><div class=card><div id=bar></div></div><div class=card>"
+      + inIt + u8"</div></div><div id=after></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    if (const auto scroller = view.Document().GetElementById(u8"scroller"))
+    {
+      scroller->SetScrollTop(15);
+      view.UpdateRendering();
+    }
+    (void)fixture.Painted(view);
+    for (const auto *style : {u8"width: 170px", u8"width: 200px", u8"width: 200px; height: 90px",
+                              u8"width: 90px; height: 90px", u8"width: 210px; background: red", u8""})
+    {
+      INFO(reinterpret_cast<const char *>(style));
+      view.Document().GetElementById(u8"bar")->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      view.Document().GetElementById(u8"after")->SetAttribute(u8"style", style[0] ? u8"color: red" : u8"");
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    }
+  }
+
+  TEST_CASE("View: what changes as things scroll looks as when all's painted", "[UI][GPU]")
+  {
+    const auto [name, around, onScroller] =
+      GENERATE(values<std::tuple<std::string, utf8_string, utf8_string>>({
+        {"a scroller with a layer", u8"", u8""},
+        {"one that something overlaps", u8"margin-top: 1px", u8"margin-bottom: -20px"},
+        {"one in a layer", u8"will-change: transform", u8"position: relative"},
+        {"one in a group", u8"opacity: .6", u8""},
+        {"one that's a layer", u8"", u8"position: relative; z-index: 1; will-change: opacity"},
+      }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 4px; height: 900px } #around { width: 160px; background: "
+      u8"silver "
+      u8"} #scroller { height: 80px; overflow: auto; background: white } #scroller div { height: 30px; "
+      u8"margin: "
+      u8"5px } #own { width: 40px; background: gold; will-change: transform } #flow { background: teal } "
+      u8"#stuck { position: sticky; top: 2px; background: pink } #late { background: purple } #end { height: "
+      u8"200px !important } #apart { position: absolute; left: 200px; top: 30px; width: 50px; height: 50px; "
+      u8"background: navy; will-change: transform } #fixed { position: fixed; left: 200px; top: 120px; "
+      u8"width: "
+      u8"40px; height: 40px; background: red }</style><div id=around style='"
+      + around + u8"'><div id=scroller style='" + onScroller
+      + u8"'><div id=stuck></div><div id=flow></div><div id=own></div><div id=late></div><div "
+        u8"id=end></div></div></div><p id=after style='margin: 0; height: 40px; background: orange'></p><div "
+        u8"id=apart></div><div id=fixed></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto style = [&](utf8_stringview id, const char8_t *value)
+    {
+      document.GetElementById(id)->SetAttribute(u8"style", value);
+    };
+    const auto scroll = [&](int32 top)
+    {
+      document.GetElementById(u8"scroller")->SetScrollTop(top);
+    };
+    const auto check = [&](const char *step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      document.GetElementById(u8"end")->SetAttribute(u8"class",
+                                                     utf8_string(reinterpret_cast<const char8_t *>(step)));
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    };
+    scroll(20);
+    check("scrolled");
+    style(u8"flow", u8"background: red");
+    scroll(35);
+    check("a colour, then scrolled");
+    scroll(10);
+    style(u8"own", u8"background: lime");
+    check("scrolled, then a layer's colour");
+    scroll(25);
+    (void)document.GetElementById(u8"flow")->GetBoundingClientRect();
+    style(u8"flow", u8"background: blue");
+    style(u8"own", u8"background: black");
+    (void)document.GetElementById(u8"flow")->GetBoundingClientRect();
+    scroll(50);
+    check("scrolled, changed and scrolled");
+    document.View()->SetScrollPosition({0, 15});
+    style(u8"apart", u8"background: green; transform: translate(5px, 9px)");
+    check("the page, and a layer moved");
+    document.View()->SetScrollPosition({0, 40});
+    scroll(0);
+    style(u8"after", u8"margin: 0; height: 60px; background: orange");
+    check("both, and a height");
+    document.View()->SetScrollPosition({0, 0});
+    style(u8"fixed", u8"background: gold");
+    style(u8"late", u8"opacity: .4");
+    check("the page, what's fixed, and a new group");
+    scroll(70);
+    style(u8"stuck", u8"background: cyan");
+    style(u8"late", u8"will-change: transform");
+    check("a new layer in what's scrolled");
+    document.View()->SetScrollPosition({0, 60});
+    style(u8"own", u8"display: none");
+    check("the page, and a layer gone");
+  }
+
+  TEST_CASE("View: changes whose place isn't known look as when all's painted", "[UI][GPU]")
+  {
+    const auto [name, markup, style] = GENERATE(values<std::tuple<std::string, utf8_string, utf8_string>>({
+      {"a cell with shared borders",
+       u8"<table style='border-collapse: collapse'><tr><td id=x style='border: 3px solid'>a<td "
+       u8"style='border: 1px "
+       u8"solid'>b</table>",
+       u8"border: 3px solid red; background: gold"},
+      {"a table's column",
+       u8"<table><colgroup><col id=x><col></colgroup><tr><td>a<td>b<tr><td>c<td>d</table>",
+       u8"background: gold"},
+      {"in columns",
+       u8"<div style='columns: 2'><p id=x>some text that goes over the columns</p><p>more</p></div>",
+       u8"color: red; background: gold"},
+      {"in a mask",
+       u8"<div style='mask: linear-gradient(black, transparent)'><p id=x>masked</p><p>more</p></div>",
+       u8"background: red"},
+      {"in a filter from SVG",
+       u8"<svg width=0 height=0><filter id=f><feOffset dx=30 dy=9 /></filter></svg><div style='filter: "
+       u8"url(#f)'><p id=x>filtered</p></div>",
+       u8"background: red"},
+      {"in SVG", u8"<svg width=90 height=50><g><rect id=x width=40 height=30 fill=teal /></g></svg>",
+       u8"fill: red; stroke: lime"},
+      {"on a line", u8"<p>some <b id=x style='position: relative; left: 9px'>text</b> here</p>",
+       u8"position: relative; left: 9px; background: gold"},
+      {"a group with things in it",
+       u8"<div id=x><p style='position: relative; left: 60px'>in it</p><i style='position: absolute; left: "
+       u8"150px; "
+       u8"top: 60px'>out</i><u class=layer style='left: 120px'></u></div>",
+       u8"opacity: .4"},
+      {"what's in a layer in a group",
+       u8"<div style='opacity: .8'><div style='will-change: transform'><p id=x>in it</p></div></div>",
+       u8"background: red"},
+      {"a transform in a group",
+       u8"<div style='opacity: .8'><div id=x style='will-change: transform'><p>in it</p></div></div>",
+       u8"will-change: transform; transform: translate(40px, 9px)"},
+      {"shrunk to nothing",
+       u8"<div style='will-change: transform; transform: scale(0)' id=y><p id=x>in it</p></div>",
+       u8"background: red"},
+    }));
+    const auto isOnLayer = GENERATE(false, true);
+    INFO(name << (isOnLayer ? " in a layer" : ""));
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 4px; height: 700px } p { margin: 4px } .layer { position: "
+      u8"absolute; left: 220px; top: 20px; width: 40px; height: 40px; background: navy; will-change: "
+      u8"transform "
+      u8"}</style><div class=layer></div><div style='"
+      + utf8_string(isOnLayer ? u8"will-change: transform" : u8"") + u8"'>" + markup
+      + u8"</div><p id=after>after</p>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto &document = view.Document();
+    const auto check = [&](const char *step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+      // So that what's next is after a frame of which only some was painted.
+      document.GetElementById(u8"after")->SetAttribute(u8"class",
+                                                       utf8_string(reinterpret_cast<const char8_t *>(step)));
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+    };
+    const auto before = document.GetElementById(u8"x")->GetAttribute(u8"style");
+    document.GetElementById(u8"x")->SetAttribute(u8"style", style);
+    check("changed");
+    if (const auto shrunk = document.GetElementById(u8"y"))
+    {
+      shrunk->SetAttribute(u8"style", u8"will-change: transform");
+      check("shown again");
+    }
+    document.View()->SetScrollPosition({0, 9});
+    document.GetElementById(u8"x")->SetAttribute(u8"style", before ? utf8_string(*before) : u8"");
+    check("back, and scrolled");
+    document.Body()->SetAttribute(u8"style", u8"background: silver");
+    check("the body's background");
+    document.DocumentElement()->SetAttribute(u8"style", u8"background: pink");
+    check("the root's");
+    document.Body()->SetAttribute(u8"style", u8"");
+    check("and not the body's");
   }
 
   TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")

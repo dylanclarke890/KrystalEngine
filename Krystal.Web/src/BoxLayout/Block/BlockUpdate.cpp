@@ -18,11 +18,15 @@
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Used/BorderImageOutset.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
+#include "Krystal.Web/Painting/Layers/FragmentPieces.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -387,16 +391,53 @@ namespace krys::web::layout
              && (sizeBefore.Height() > full.Height()) == (sizeAfter.Height() > full.Height());
     }
 
-    /// @brief A rectangle around what's painted differently once fragments have changed or moved.
+    /// @brief Whether @p node is @p around or is in it, in the composed tree.
+    KRYS_NODISCARD bool IsNodeIn(const Node &node, const Node &around) noexcept
+    {
+      const auto *pseudoElement = DynamicDowncast<PseudoElement>(node);
+      for (const Node *ancestor = pseudoElement && &node != &around ? pseudoElement->HostElement() : &node;
+           ancestor; ancestor = ancestor->ParentInComposedTree())
+      {
+        if (ancestor == &around)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /// @brief What's painted differently once fragments have changed or moved.
     class MovedArea
     {
     private:
+      /// @brief A box with a layer of its own.
+      struct OwnLayer
+      {
+        Node *Owner {nullptr};
+        LayoutRect Rect;
+        /// @brief Whether it's only there before or after.
+        bool IsNew {true};
+        bool HasMoved {false};
+      };
+
       Maybe<LayoutRect> _area {LayoutRect {}};
+      SmallList<OwnLayer, 4> _layers;
 
     public:
-      KRYS_NODISCARD const Maybe<LayoutRect> &Area() const noexcept
+      /// @brief All of it, now that the boxes of @p changed have been made again.
+      KRYS_NODISCARD InPlaceChange ChangeIn(const Element &changed) const noexcept
       {
-        return _area;
+        auto change = InPlaceChange {.Area = _area};
+        for (const auto &layer : _layers)
+        {
+          // The rest show what they did where they did.
+          if (layer.IsNew || layer.HasMoved || IsNodeIn(changed, *layer.Owner)
+              || IsNodeIn(*layer.Owner, changed))
+          {
+            change.Layers.push_back(layer.Owner);
+          }
+        }
+        return change;
       }
 
       void Add(const LayoutRect &rect) noexcept
@@ -407,8 +448,24 @@ namespace krys::web::layout
         }
       }
 
+      void AddLayer(Node &owner, const LayoutRect &rect, bool hasMoved = false) noexcept
+      {
+        const auto known = std::ranges::find(_layers, &owner, &OwnLayer::Owner);
+        if (known == _layers.end())
+        {
+          _layers.push_back({.Owner = &owner, .Rect = rect, .HasMoved = hasMoved});
+          return;
+        }
+        known->IsNew = false;
+        known->HasMoved = known->HasMoved || hasMoved || known->Rect != rect;
+      }
+
       void Add(const MovedArea &other) noexcept
       {
+        for (const auto &layer : other._layers)
+        {
+          AddLayer(*layer.Owner, layer.Rect, layer.HasMoved);
+        }
         if (!other._area)
         {
           _area = null;
@@ -428,16 +485,44 @@ namespace krys::web::layout
           // It stays where it is, as does what's in it.
           return;
         }
-        // One with a layer of its own is painted again there wherever it moves to.
-        if (!fragment.PaintedBounds || (isLayer && painting::EstablishesStackingContextByStyle(box))
-            || (fragment.HoldsLayers
-                && (box.ClipsOverflow() || fragment.SVG
-                    || std::ranges::any_of(fragment.Lines, &LineFragment::HoldsLayers))))
+        const auto location = offset + ToLayoutSize(fragment.BorderBoxRect.Location());
+        if (isLayer && painting::IsOwnFragmentPiece(box))
         {
-          _area = null;
+          AddOwnLayers(fragment, location, growth);
           return;
         }
-        const auto location = offset + ToLayoutSize(fragment.BorderBoxRect.Location());
+        const auto &style = box.Style();
+        const auto isTransformed = isLayer && css::computed::HasTransformRelatedProperty(style);
+        if (!fragment.PaintedBounds || (isTransformed && fragment.HoldsLayers)
+            || (fragment.HoldsLayers
+                && (fragment.SVG || std::ranges::any_of(fragment.Lines, &LineFragment::HoldsLayers))))
+        {
+          _area = null;
+          AddOwnLayers(fragment, location, growth);
+          return;
+        }
+        if (isTransformed)
+        {
+          auto borderBox = LayoutRect(location, fragment.BorderBoxRect.Size());
+          borderBox.Move(0_lu, -growth);
+          const auto transform = painting::FragmentTransformOf(fragment, borderBox, nullptr, {}, nullptr);
+          if (!style.OffsetPath().IsNone() || (transform && !transform->IsAffine()))
+          {
+            _area = null;
+            return;
+          }
+          auto shown = RectF(*fragment.PaintedBounds);
+          if (transform)
+          {
+            shown = transform->ToAffineTransform().MapRect(shown);
+          }
+          else
+          {
+            shown.MoveBy(PointF(borderBox.Location()));
+          }
+          Add(EnclosingLayoutRect(shown));
+          return;
+        }
         auto bounds = *fragment.PaintedBounds;
         bounds.MoveBy(location);
         bounds.Move(0_lu, -growth);
@@ -448,12 +533,38 @@ namespace krys::web::layout
         }
       }
 
+      /// @brief Adds the layer of the box of @p fragment, which is at @p location, and those of boxes in it,
+      /// which are painted from the same place. All else in it is in those.
+      void AddOwnLayers(const BoxFragment &fragment, LayoutPoint location, LayoutUnit growth) noexcept
+      {
+        const auto &box = *fragment.GeneratingBox;
+        if (painting::IsOwnFragmentPiece(box))
+        {
+          auto *owner = box.GeneratingNode();
+          if (!owner)
+          {
+            _area = null;
+            return;
+          }
+          auto rect = LayoutRect(location, fragment.BorderBoxRect.Size());
+          rect.Move(0_lu, -growth);
+          AddLayer(*owner, rect);
+        }
+        for (const auto &child : fragment.Children)
+        {
+          if (child.HoldsLayers || painting::IsLayerFragment(child))
+          {
+            AddOwnLayers(child, location + ToLayoutSize(child.BorderBoxRect.Location()), growth);
+          }
+        }
+      }
+
       /// @brief Adds the layers in @p fragment, which is at @p location.
       void AddLayersIn(const BoxFragment &fragment, LayoutPoint location, LayoutUnit growth) noexcept
       {
         for (const auto &child : fragment.Children)
         {
-          if (_area && (child.HoldsLayers || painting::IsLayerFragment(child)))
+          if (child.HoldsLayers || painting::IsLayerFragment(child))
           {
             Add(child, location, growth);
           }
@@ -564,7 +675,7 @@ namespace krys::web::layout
   }
 
   InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
-                                   LayoutSize viewportSize, float pageScale, Maybe<LayoutRect> *changedArea,
+                                   LayoutSize viewportSize, float pageScale, InPlaceChange *change,
                                    Element **changedIn) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(tree.BoxOf(element));
@@ -752,7 +863,7 @@ namespace krys::web::layout
       // It decides more than its height. The new one goes with the layout that has it.
       layout = nullptr;
       newFragment = null;
-      tree.UndoReplace(*madeBox, krys::move(old));
+      // What was kept as it was tried goes before the boxes that it has fragments of.
       for (auto &[within, keptOfIt] : keptWithin)
       {
         (void)within->ReplaceKeptLayout(krys::move(keptOfIt));
@@ -762,6 +873,7 @@ namespace krys::web::layout
         (void)Downcast<ElementBox>(*around[index]->GeneratingBox)
           .ReplaceKeptLayout(krys::move(keptAround[index]));
       }
+      tree.UndoReplace(*madeBox, krys::move(old));
       return InPlaceUpdate::NotDone;
     }
 
@@ -893,9 +1005,9 @@ namespace krys::web::layout
       grown.ScrollableOverflow = layout->ScrollableOverflowAfterMove(grownBox, grown, containingBlockWidth);
       grown.HasPaintedBounds = false;
     }
-    if (changedArea)
+    if (change)
     {
-      *changedArea = moved.Area();
+      *change = moved.ChangeIn(*changedElement);
     }
     return KeepsScrollbars(root, overflowBefore, root.ScrollableOverflow, viewportSize, pageScale)
              ? InPlaceUpdate::Done

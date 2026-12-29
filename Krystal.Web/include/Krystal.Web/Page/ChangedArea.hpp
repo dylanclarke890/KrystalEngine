@@ -32,6 +32,8 @@ namespace krys::web
     krys::Region _scrollbars;
     List<Part> _parts;
     List<WeakPtr<Node>> _changedLayers;
+    List<WeakPtr<Node>> _repaintedLayers;
+    bool _repaintsUnlayered {false};
     List<WeakPtr<Node>> _scrolled;
 
   public:
@@ -90,6 +92,23 @@ namespace krys::web
       return _changedLayers;
     }
 
+    /// @brief Those of them whose layers all that's in is to be painted again in: they've moved on the page,
+    /// or have something else in them.
+    KRYS_NODISCARD const List<WeakPtr<Node>> &RepaintedLayers() const noexcept
+    {
+      return _repaintedLayers;
+    }
+
+    /// @brief Whether all that's in no box's own layer is to be painted again.
+    KRYS_NODISCARD bool RepaintsUnlayered() const noexcept
+    {
+      return _repaintsUnlayered;
+    }
+
+    /// @brief Adds that the layer of @p owner 's box is to be painted again, or if it's null, all that's in
+    /// no box's own: something has changed in it, but where isn't known.
+    void AddRepaintedLayer(Node *owner) noexcept;
+
     void AddAll() noexcept
     {
       _isAll = true;
@@ -98,6 +117,7 @@ namespace krys::web
       _scrollbars = {};
       _parts.clear();
       _changedLayers.clear();
+      _repaintedLayers.clear();
       _scrolled.clear();
     }
 

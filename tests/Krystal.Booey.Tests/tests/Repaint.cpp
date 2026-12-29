@@ -10,8 +10,11 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/DOM/Ranges/Range.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
@@ -812,6 +815,125 @@ namespace krys::boo::tests
     CHECK(repainted.Contains(RectF(10, 60, 60, 50)));
     CHECK(repainted.Width() < 100.f);
     CHECK(repainted.Height() < 90.f);
+  }
+
+  TEST_CASE("View: a change whose place isn't known leaves the layers that it's not in alone", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>.layer { position: absolute; left: 200px; top: 140px; width: 40px; height: "
+      u8"40px; "
+      u8"background: navy; will-change: transform } #row { display: flex } #row div { flex: 1 "
+      u8"}</style><body id=body><div class=layer id=apart></div><div style='mask: linear-gradient(black, "
+      u8"transparent)'><p "
+      u8"id=masked>masked</p></div><div id=row><div><b id=bar style='display: block; width: 20px; height: "
+      u8"9px'></b></div><div style='position: relative'><i class=layer style='left: 9px'></i></div></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    const auto check = [&](utf8_stringview id, const char8_t *style)
+    {
+      INFO(reinterpret_cast<const char *>(utf8_string(id).c_str()));
+      tracked.Reset();
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      CHECK_FALSE(tracked.Bounds().IsEmpty());
+      CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
+      // What waits to be painted whole takes no note of less.
+      (void)fixture.Painted(view);
+    };
+    check(u8"masked", u8"background: red");
+    // The row has a layer that moves.
+    check(u8"bar", u8"display: block; width: 200px; height: 9px; background: red");
+    // The canvas is under it.
+    check(u8"body", u8"background: silver");
+  }
+
+  TEST_CASE("View: highlights are only painted again as they change", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>::highlight(mark) { background: gold; text-shadow: 9px 12px red } .own { "
+      u8"will-change: transform }</style><p id=one>some text here</p><p id=two class=own>more text "
+      u8"here</p><p "
+      u8"id=other>other</p>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto textOf = [&](utf8_stringview id) -> web::Node &
+    {
+      return *document.GetElementById(id)->FirstChild();
+    };
+    auto range = document.CreateRange();
+    REQUIRE_FALSE(range->SetStart(textOf(u8"one"), 2).HasException());
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"one"), 6).HasException());
+    document.GetHighlightRegistry().Set(u8"mark",
+                                        web::Highlight::Create({Ref<web::dom::AbstractRange>(range)}));
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.UpdateRendering();
+    CHECK(tracked.Bounds().IsEmpty());
+    const auto check = [&](const char *step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      CHECK(CompareImages(kept, fixture.Painted(view), 1u).PixelsOver == 0u);
+    };
+    document.GetElementById(u8"other")->SetAttribute(u8"style", u8"color: green");
+    check("something else");
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"one"), 12).HasException());
+    check("the range is longer");
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"two"), 6).HasException());
+    check("it goes on in a layer");
+    document.GetElementById(u8"one")->SetAttribute(u8"style", u8"color: blue");
+    check("what's highlighted changes");
+    document.GetHighlightRegistry().Clear();
+    check("it's gone");
+  }
+
+  TEST_CASE("View: only what's drawn with SVG that changes is painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } div { position: absolute; width: 60px; height: 50px; "
+      u8"background: teal; will-change: transform }</style><svg width=80 height=40><mask id=m><rect id=shape "
+      u8"width=40 height=30 fill=white /></mask><rect width=9 height=9 /></svg><svg width=80 height=40><g "
+      u8"mask=url(#m)><rect width=70 height=35 fill=red /></g></svg><div id=user style='left: 9px; top: "
+      u8"60px; "
+      u8"mask: url(#m)'></div><div id=apart style='left: 150px; top: 60px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    for (const auto *width : {u8"20", u8"55"})
+    {
+      tracked.Reset();
+      view.Document().GetElementById(u8"shape")->SetAttribute(u8"width", width);
+      view.UpdateRendering();
+      CHECK_FALSE(tracked.Bounds().IsEmpty());
+      CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      CHECK(CompareImages(kept, fixture.Painted(view), 1u).PixelsOver == 0u);
+    }
   }
 
   TEST_CASE("View: repaints the rect that changed", "[UI][GPU]")

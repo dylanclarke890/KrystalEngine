@@ -1439,6 +1439,52 @@ namespace krys::web::layout
                                   { return !isOneOf(content) && RefersInto(*content, fragments); });
   }
 
+  List<const Box *> SVGUsersOf(const BoxFragment &root, const BoxTree &tree,
+                               Span<Element *const> svgs) noexcept
+  {
+    List<const Box *> users;
+    List<const SVGFragment *> others;
+    ListSVGRoots(root, others);
+    HashSet<const SVGFragment *> fragments;
+    std::erase_if(others,
+                  [&](const SVGFragment *content)
+                  {
+                    const auto isChanged =
+                      std::ranges::contains(svgs, tree.GeneratingElement(*content->GeneratingBox));
+                    if (isChanged)
+                    {
+                      ListSVGFragments(*content, fragments);
+                    }
+                    return isChanged;
+                  });
+    for (auto isAny = true; isAny;)
+    {
+      isAny = std::erase_if(others,
+                            [&](const SVGFragment *content)
+                            {
+                              if (!RefersInto(*content, fragments))
+                              {
+                                return false;
+                              }
+                              users.push_back(content->GeneratingBox.get());
+                              ListSVGFragments(*content, fragments);
+                              return true;
+                            })
+              > 0;
+    }
+    if (root.RareData().BoxEffects)
+    {
+      for (const auto &[box, effects] : root.RareData().BoxEffects->ByBox)
+      {
+        if (RefersInto(effects, fragments))
+        {
+          users.push_back(box);
+        }
+      }
+    }
+    return users;
+  }
+
   SVGPlacedImage PlaceSVGImage(Ref<Image> image, SizeF ratio, const RectF &area,
                                const svg::PreserveAspectRatio &preserveAspectRatio, net::Url url) noexcept
   {
