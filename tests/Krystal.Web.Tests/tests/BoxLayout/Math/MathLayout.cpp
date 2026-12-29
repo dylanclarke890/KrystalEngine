@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
 
 namespace krys::web::layout::tests
 {
@@ -36,6 +37,60 @@ namespace krys::web::layout::tests
       auto tree = BoxTree::Build(*fixture.Document);
       return DumpFragmentTree(LayoutBoxTree(tree, LayoutSize(800_lu, 600_lu)), tree);
     }
+  }
+
+  TEST_CASE("RecordPaintedBounds: formulas and what's around them have bounds, with room for what they draw",
+            "[Painting][MathLayout][RecordPaintedBounds]")
+  {
+    css::tests::ResolverFixture fixture {
+      utf8_string(u8"<!DOCTYPE html><style>math { font: 20px math }</style><div><math><mfrac><mi>a</mi>")
+      + u8"<mi>b</mi></mfrac><msqrt><mi>x</mi></msqrt><mrow><mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac>"
+      + u8"<mo>)</mo></mrow><menclose notation='circle longdiv'><mi>x</mi></menclose></math></div>"};
+    (void)fixture.Document->UpdateLayout();
+    auto tree = BoxTree::Build(*fixture.Document);
+    auto root = LayoutBoxTree(tree, LayoutSize(800_lu, 600_lu));
+    painting::RecordPaintedBounds(root);
+
+    auto rules = 0;
+    auto operators = 0;
+    auto enclosed = 0;
+    const auto check = [&](const auto &self, const BoxFragment &fragment) -> void
+    {
+      REQUIRE(fragment.PaintedBounds);
+      if (const auto &math = fragment.RareData().Math)
+      {
+        const auto &drawing = math->Drawing;
+        if (drawing.Rule)
+        {
+          ++rules;
+          CHECK(fragment.PaintedBounds->Contains(
+            LayoutRect(drawing.Rule->Start, LayoutSize(drawing.Rule->Length, drawing.Rule->Thickness))));
+        }
+        if (drawing.Operator)
+        {
+          ++operators;
+          CHECK(fragment.PaintedBounds->Contains(LayoutRect(
+            drawing.OperatorOffset, LayoutSize(drawing.Operator->Width(),
+                                               drawing.Operator->Ascent() + drawing.Operator->Descent()))));
+        }
+        if (drawing.EnclosedRect)
+        {
+          ++enclosed;
+          // The curve on its left is ten rules wide.
+          auto drawn = *drawing.EnclosedRect;
+          drawn.InflateX(MathLongDivisionSpace * MencloseRuleThickness(fragment.GeneratingBox->Style()));
+          CHECK(fragment.PaintedBounds->Contains(drawn));
+        }
+      }
+      for (const auto &child : fragment.Children.Items())
+      {
+        self(self, child);
+      }
+    };
+    check(check, root);
+    CHECK(rules >= 2);
+    CHECK(operators >= 1);
+    CHECK(enclosed == 1);
   }
 
   TEST_CASE("MathLayout: rows, tokens and spaces match the render tree",

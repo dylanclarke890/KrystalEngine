@@ -37,6 +37,7 @@
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 #include "Krystal.Web/Painting/Layers/ScrollerLayers.hpp"
 #include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
+#include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/Painting/SVG/SVGPainter.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
@@ -512,10 +513,10 @@ namespace krys::web::painting
       flow = FragmentOverflowClipRect(FragmentOverflowClipOf(fragment, {}));
       isKnown = true;
     }
-    // What mathematics draws, and an `<svg>` that doesn't clip, can go anywhere.
+    // An `<svg>` that doesn't clip can paint anywhere.
     auto clipsSVG = css::computed::IsNonVisibleOverflow(style.OverflowX())
                     && css::computed::IsNonVisibleOverflow(style.OverflowY());
-    if (!isKnown || fragment.RareData().Math || (HasSVGContent(box) && !clipsSVG))
+    if (!isKnown || (HasSVGContent(box) && !clipsSVG))
     {
       fragment.PaintedBounds = null;
       return;
@@ -528,6 +529,10 @@ namespace krys::web::painting
     }
     bounds.Unite(borderBox);
     bounds.Unite(flow);
+    if (const auto &math = fragment.RareData().Math)
+    {
+      bounds.Unite(MathDrawingBounds(style, math->Drawing));
+    }
     for (const auto &line : fragment.RareData().CollapsedBorders)
     {
       bounds.Unite(line.Rect);

@@ -55,6 +55,38 @@ namespace krys::web::painting
     }
   }
 
+  LayoutRect MathDrawingBounds(const css::ComputedStyle &style, const layout::MathDrawing &drawing) noexcept
+  {
+    auto bounds = LayoutRect {};
+    if (drawing.Operator)
+    {
+      const auto &glyphs = *drawing.Operator;
+      auto painted =
+        LayoutRect(drawing.OperatorOffset, LayoutSize(glyphs.Width(), glyphs.Ascent() + glyphs.Descent()));
+      // As far as an assembly's clip, which is further than a glyph reaches past its advance.
+      painted.Inflate(glyphs.Width() + LayoutUnit(style.GetFontCascade().Size()));
+      bounds.Unite(painted);
+    }
+    if (drawing.Rule)
+    {
+      auto painted = LayoutRect(drawing.Rule->Start, LayoutSize(drawing.Rule->Length, 0_lu));
+      // Its ends and its thickness may be snapped to pixels.
+      painted.Inflate(drawing.Rule->Thickness + 1_lu);
+      bounds.Unite(painted);
+    }
+    if (drawing.EnclosedRect)
+    {
+      auto painted = *drawing.EnclosedRect;
+      const auto thickness = layout::MencloseRuleThickness(style);
+      // A long division's curve reaches furthest of the lines, and a circle goes around the corners.
+      const auto lines = (layout::MathLongDivisionSpace + 1) * thickness;
+      painted.InflateX(std::max(lines, painted.Width() / 4 + thickness));
+      painted.InflateY(std::max(lines, painted.Height() / 4 + thickness));
+      bounds.Unite(painted);
+    }
+    return bounds;
+  }
+
   void PaintMencloseNotations(GraphicsContext &context, MathMLMencloseElement &element,
                               const css::ComputedStyle &style, const LayoutRect &content) noexcept
   {

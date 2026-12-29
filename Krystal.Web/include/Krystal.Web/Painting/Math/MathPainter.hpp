@@ -31,4 +31,10 @@ namespace krys::web::painting
   /// @see https://www.w3.org/TR/MathML3/chapter3.html#presm.menclose
   void PaintMencloseNotations(GraphicsContext &context, MathMLMencloseElement &element,
                               const css::ComputedStyle &style, const LayoutRect &content) noexcept;
+
+  /// @brief A rectangle around all that @p drawing, of a box styled by @p style, might paint, relative to its
+  /// border box.
+  /// @note It has room for every notation a `<menclose>` can have, whichever it has.
+  KRYS_NODISCARD LayoutRect MathDrawingBounds(const css::ComputedStyle &style,
+                                              const layout::MathDrawing &drawing) noexcept;
 }
