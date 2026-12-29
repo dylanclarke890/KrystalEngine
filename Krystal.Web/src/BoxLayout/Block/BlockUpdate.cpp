@@ -529,21 +529,56 @@ namespace krys::web::layout
     }
   }
 
+  namespace
+  {
+    KRYS_NODISCARD bool IsIn(const Box &box, const Box &container) noexcept
+    {
+      const auto *around = &box;
+      while (around != &container && !Is<InitialContainingBlock>(*around))
+      {
+        around = &around->Parent();
+      }
+      return around == &container;
+    }
+
+    /// @brief Whether laying out @p container by itself places all that's in @p fragment, which is in it or
+    /// is its own. What's placed by something around it, and what's in SVG, are only once the page is laid
+    /// out.
+    KRYS_NODISCARD bool IsPlacedWithin(const BoxFragment &fragment, const Box &container) noexcept
+    {
+      if (fragment.SVG)
+      {
+        return false;
+      }
+      return fragment.HoldsOnlyFlow
+             || std::ranges::all_of(
+               fragment.Children.Items(),
+               [&](const BoxFragment &child)
+               {
+                 const auto &box = *child.GeneratingBox;
+                 return !box.IsStickyPositioned() && !css::IsAnchorPositioned(box.Style())
+                        && (!box.IsOutOfFlowPositioned() || IsIn(box.OutOfFlowContainingBlock(), container))
+                        && IsPlacedWithin(child, container);
+               });
+    }
+  }
+
   InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
-                                   LayoutSize viewportSize, float pageScale,
-                                   Maybe<LayoutRect> *changedArea) noexcept
+                                   LayoutSize viewportSize, float pageScale, Maybe<LayoutRect> *changedArea,
+                                   Element **changedIn) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(tree.BoxOf(element));
-    const auto *kept = box ? tree.KeptBlockOf(*box) : nullptr;
-    if (!kept || tree.GetDocument().InQuirksMode() || kept->LastBlock->CollapsesThrough
+    const auto *lastBlock = box ? tree.LastBlockOf(*box) : nullptr;
+    if (!lastBlock || tree.GetDocument().InQuirksMode() || lastBlock->CollapsesThrough
         || CountBoxes(*box) > MaxRemadeBoxes)
     {
       return InPlaceUpdate::NotDone;
     }
-    auto &fragment = *kept->LastBlock->Fragment;
+    // It may be forgotten with what's in it.
+    const auto last = *lastBlock;
+    auto &fragment = *last.Fragment;
     const auto [around, firstGrowing, isSettled] = FragmentsAround(tree, root, *box);
-    // What SVG's effects are drawn on is listed apart, and layers may be anywhere.
-    if (around.empty() || !fragment.HoldsOnlyFlow || fragment.SVG || painting::IsLayerFragment(fragment))
+    if (around.empty() || !IsPlacedWithin(fragment, *box) || painting::IsLayerFragment(fragment))
     {
       return InPlaceUpdate::NotDone;
     }
@@ -556,20 +591,35 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
     const auto isItem = box->IsGridItem() || box->IsFlexItem();
-    const auto place = isItem ? kept->PlaceInRow : null;
+    const auto place = isItem ? box->ExistingKeptLayout()->PlaceInRow : null;
     if (isItem && !place)
     {
       return InPlaceUpdate::NotDone;
     }
-    auto replacement = tree.CreateReplacement(element);
-    auto *newBox = replacement ? DynamicDowncast<ElementBox>(replacement->NewBox.get()) : nullptr;
-    const auto isRow = kept->LastBlock->Row.has_value();
-    if (!newBox
-        || (isRow ? newBox->Style().Display() != css::computed::Display::TableRow
-                  : !newBox->IsBlockLevelBox() || !newBox->IsInFlow()))
+    const auto isRow = last.Row.has_value();
+    // Only what's changed is made again. A table's row is laid out by how its cells were, as they're
+    // replaced.
+    auto *changedElement = changedIn && *changedIn && !isRow ? *changedIn : &element;
+    const auto *changedBox =
+      changedElement == &element ? box : DynamicDowncast<ElementBox>(tree.BoxOf(*changedElement));
+    auto replacement = changedBox ? tree.CreateReplacement(*changedElement) : null;
+    auto *madeBox = replacement ? DynamicDowncast<ElementBox>(replacement->NewBox.get()) : nullptr;
+    const auto isMadeAlike =
+      madeBox
+      && (changedBox != box || !isRow ? madeBox->IsBlockLevelBox() && madeBox->IsInFlow()
+                                      : madeBox->Style().Display() == css::computed::Display::TableRow)
+      && (changedBox == box || (changedBox->IsBlockLevelBox() && changedBox->IsInFlow()));
+    if (changedIn)
+    {
+      // What it's in may be, if it can't be by itself.
+      *changedIn = isMadeAlike && !isRow ? changedElement : nullptr;
+    }
+    if (!isMadeAlike)
     {
       return InPlaceUpdate::NotDone;
     }
+    const auto isWithin = changedBox != box;
+    auto *newBox = isWithin ? const_cast<ElementBox *>(box) : madeBox;
 
     if (place
         && (!IsPlacedAlike(newBox->Style(), box->Style())
@@ -633,7 +683,22 @@ namespace krys::web::layout
         }
       }
     }
-    auto old = tree.Replace(*box, *replacement);
+    // What's kept of what it's in came from it.
+    List<Pair<const ElementBox *, UniquePtr<KeptLayout>>> keptWithin;
+    if (isWithin)
+    {
+      for (const auto *within = &changedBox->Parent();; within = &within->Parent())
+      {
+        keptWithin.emplace_back(within, within->ReplaceKeptLayout(nullptr));
+        if (within == box)
+        {
+          break;
+        }
+      }
+      // The rest is laid out again, rather than taken from fragments that are still shown if this isn't done.
+      box->ForgetLastBlocks();
+    }
+    auto old = tree.Replace(*changedBox, *replacement);
     // What's kept on those around it came from it too.
     List<UniquePtr<KeptLayout>> keptAround;
     for (const auto *ancestor : around)
@@ -647,7 +712,6 @@ namespace krys::web::layout
       asksTheSame =
         asksTheSame && KeepsItsWidth(item, layout->AskedOfColumns(*item.Box, item.AreaWidth, viewportSize));
     }
-    const auto &last = *kept->LastBlock;
     auto newFragment = Maybe<BoxFragment> {};
     auto itemRow = Maybe<BoxLayout::RowLayout> {};
     if (!asksTheSame)
@@ -681,15 +745,18 @@ namespace krys::web::layout
     {
       painting::RecordPaintedBounds(*newFragment);
     }
-    if (!newFragment || !newFragment->HoldsOnlyFlow || newFragment->SVG
-        || painting::IsLayerFragment(*newFragment)
+    if (!newFragment || !IsPlacedWithin(*newFragment, *newBox) || painting::IsLayerFragment(*newFragment)
         || (!mayChangeHeight && !itemRow
             && newFragment->BorderBoxRect.Height() != fragment.BorderBoxRect.Height()))
     {
       // It decides more than its height. The new one goes with the layout that has it.
       layout = nullptr;
       newFragment = null;
-      tree.UndoReplace(*newBox, krys::move(old));
+      tree.UndoReplace(*madeBox, krys::move(old));
+      for (auto &[within, keptOfIt] : keptWithin)
+      {
+        (void)within->ReplaceKeptLayout(krys::move(keptOfIt));
+      }
       for (size_t index = 0; index < around.size(); ++index)
       {
         (void)Downcast<ElementBox>(*around[index]->GeneratingBox)
@@ -709,9 +776,26 @@ namespace krys::web::layout
     const auto changedTop =
       locations.back().Y()
       + (place ? around.back()->ContentBoxRect.Y() + place->Area.Y() : fragment.BorderBoxRect.Y());
-    tree.ListReplacement(*old, *newBox, fragment, *replacement);
-    // Those have fragments of its boxes.
+    // Only the page has what's in the items now, as after a layout of it all: the next update may take that.
+    BoxLayout::ReleaseKeptContent(fragment);
+    tree.ListReplacement(*old, *madeBox, fragment, *replacement);
+    // Those have fragments of its boxes, but each is still a block that may be updated.
+    for (size_t index = 1; index < around.size(); ++index)
+    {
+      const auto &updated = Downcast<ElementBox>(*around[index]->GeneratingBox);
+      const auto *keptOfIt = keptAround[index].get();
+      if (!keptOfIt)
+      {
+        continue;
+      }
+      const auto &block = keptOfIt->LastBlock ? keptOfIt->LastBlock : keptOfIt->UpdatedBlock;
+      if (block && !block->Row)
+      {
+        updated.EnsureKeptLayout().UpdatedBlock = block;
+      }
+    }
     keptAround.clear();
+    keptWithin.clear();
     old = nullptr;
     if (itemRow)
     {
@@ -723,6 +807,7 @@ namespace krys::web::layout
       {
         *changedFragment = krys::move(laidOut);
         moved.Add(*changedFragment, locations.back());
+        BoxLayout::ReleaseKeptContent(*changedFragment);
         tree.KeepUpdatedFragment(*changedFragment);
       }
       if (growth)

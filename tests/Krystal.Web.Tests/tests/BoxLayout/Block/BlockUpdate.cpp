@@ -9,6 +9,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Boxes/FragmentBounds.hpp"
+#include <initializer_list>
 
 namespace krys::web::layout::tests
 {
@@ -109,6 +110,62 @@ namespace krys::web::layout::tests
         painting::RecordPaintedBounds(fresh);
         CheckSame(Root, fresh);
         return updates;
+      }
+
+      /// @brief Gives the elements with @p ids @p style, and then updates each in place, or the first box
+      /// around it that can be.
+      bool UpdateAround(std::initializer_list<const char8_t *> ids, const char8_t *style)
+      {
+        for (const auto *id : ids)
+        {
+          (void)Page.ById(id).SetAttribute(u8"style", style);
+        }
+        (void)Page.Document->UpdateLayout();
+        for (const auto *id : ids)
+        {
+          Element *changedIn = nullptr;
+          auto isDone = false;
+          for (auto *element = &Page.ById(id); element && !isDone; element = element->ParentElement())
+          {
+            isDone = UpdateBlockInPlace(*Tree, Root, *element, UpdateViewport, 1.f, nullptr, &changedIn)
+                     == InPlaceUpdate::Done;
+          }
+          if (!isDone)
+          {
+            return false;
+          }
+          painting::RecordPaintedBounds(Root);
+        }
+        Page.Document->ClearLayoutMarks();
+        auto freshTree = BoxTree::Build(*Page.Document);
+        auto fresh = LayoutBoxTree(freshTree, UpdateViewport);
+        painting::RecordPaintedBounds(fresh);
+        CheckSame(Root, fresh);
+        return true;
+      }
+
+      /// @brief Gives the elements with @p ids @p style, and then updates each in place.
+      bool UpdateAll(std::initializer_list<const char8_t *> ids, const char8_t *style)
+      {
+        for (const auto *id : ids)
+        {
+          (void)Page.ById(id).SetAttribute(u8"style", style);
+        }
+        (void)Page.Document->UpdateLayout();
+        for (const auto *id : ids)
+        {
+          if (UpdateBlockInPlace(*Tree, Root, Page.ById(id), UpdateViewport, 1.f) != InPlaceUpdate::Done)
+          {
+            return false;
+          }
+          painting::RecordPaintedBounds(Root);
+        }
+        Page.Document->ClearLayoutMarks();
+        auto freshTree = BoxTree::Build(*Page.Document);
+        auto fresh = LayoutBoxTree(freshTree, UpdateViewport);
+        painting::RecordPaintedBounds(fresh);
+        CheckSame(Root, fresh);
+        return true;
       }
 
       bool Style(const char8_t *id, const char8_t *style)
@@ -418,6 +475,69 @@ namespace krys::web::layout::tests
       (void)page.Style(u8"changed", u8"padding-top: 10px");
       (void)page.Style(u8"other", u8"");
       (void)page.Style(u8"changed", u8"");
+    }
+  }
+
+  TEST_CASE("BlockUpdate: a row is laid out by itself when its cards change width, with layers in it",
+            "[Layout][BlockUpdate]")
+  {
+    const auto pageWith = [](utf8_string other)
+    {
+      return u8"<!DOCTYPE html><style>.row { display: flex; gap: 20px } .card { flex: 1; height: 180px; "
+             u8"padding: 20px; box-sizing: border-box } .bar { width: 60px; height: 24px; margin: 8px 0 }"
+             u8"</style><body><p>before</p><div class=row id=row><div class=card><p>Hover</p><div class=bar "
+             u8"id=first></div><div class=bar id=second></div></div><div class=card id=other>"
+             + other + u8"</div></div><p>after</p><div style='height: 400px'></div>";
+    };
+    for (const auto *other :
+         {u8"plain", u8"<p style='position: relative; left: 9px'>moved</p>",
+          u8"<p style='will-change: transform'>layer</p>",
+          u8"<p style='transform: rotate(9deg)'>turned</p><p style='opacity: .5'>faint</p>",
+          u8"<p>one <b style='position: relative'>two</b></p>",
+          u8"<div style='position: relative; height: 50px'><i style='position: absolute; right: 4px; bottom: "
+          u8"3px'>placed</i></div>",
+          u8"<div style='overflow: auto; height: 50px; position: relative'><p style='height: 90px; "
+          u8"position: relative'>scrolled</p></div>"})
+    {
+      INFO(reinterpret_cast<const char *>(other));
+      UpdateFixture page {pageWith(other)};
+      // While it's wide enough, only what's in the card is.
+      CHECK(page.UpdateAll({u8"first"}, u8"width: 90px"));
+      CHECK(page.UpdateAll({u8"second"}, u8"width: 80px"));
+      // Past that it takes room from the other, and both bars ask it for that.
+      for (const auto *width : {u8"width: 150px", u8"width: 170px", u8"width: 120px", u8"width: 60px"})
+      {
+        INFO(reinterpret_cast<const char *>(width));
+        CHECK(page.UpdateAround({u8"first", u8"second"}, width));
+        CHECK(page.UpdateAll({u8"row"}, u8""));
+      }
+    }
+    {
+      // Only the bar's boxes are made again, so what's beside it needn't be such that it can be.
+      UpdateFixture page {pageWith(u8"<ul style='list-style: square'><li>one</li><li>two</li></ul>")};
+      for (const auto *width : {u8"width: 150px", u8"width: 90px", u8"width: 170px"})
+      {
+        CHECK(page.UpdateAround({u8"first", u8"second"}, width));
+      }
+    }
+    {
+      // What's placed by something on a line has the page laid out.
+      UpdateFixture page {pageWith(
+        u8"<b style='position: relative'>on <i style='position: absolute; top: 5px'>a line</i></b>")};
+      (void)page.UpdateAll({u8"first", u8"second"}, u8"width: 150px");
+      (void)page.Update(u8"row");
+    }
+    // What's placed by something around the row, or in SVG, isn't laid out with it.
+    for (const auto *other :
+         {u8"<i style='position: absolute; right: 4px'>placed</i>",
+          u8"<i style='position: fixed; top: 0'>x</i>", u8"<p style='position: sticky; top: 0'>stuck</p>",
+          u8"<svg width=20 height=20><rect width=9 "
+          u8"height=9 /></svg>"})
+    {
+      INFO(reinterpret_cast<const char *>(other));
+      UpdateFixture page {pageWith(other)};
+      (void)page.UpdateAll({u8"first"}, u8"width: 150px");
+      CHECK_FALSE(page.UpdateAll({u8"row"}, u8""));
     }
   }
 

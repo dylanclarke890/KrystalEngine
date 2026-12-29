@@ -381,7 +381,7 @@ namespace krys::web::layout
         box.ForgetLastBlocks();
         kept.IsTaken = false;
       }
-      if (kept.LastBlock && kept.LastBlock->Fragment
+      if (!_leavesLastFragments && kept.LastBlock && kept.LastBlock->Fragment
           && kept.LastBlock->ContainingBlockWidth == containingBlockWidth)
       {
         auto fragment = TakeLastFragment(box);
@@ -462,7 +462,7 @@ namespace krys::web::layout
     };
     const auto isInLast = [&](bool isStretched)
     {
-      return isMoved && kept.LastBlock && kept.LastBlock->Fragment
+      return isMoved && !_leavesLastFragments && kept.LastBlock && kept.LastBlock->Fragment
              && kept.LastBlock->IsStretchedItem == isStretched;
     };
     const auto take = [&](LaidOutBlockBox &laidOut, bool isStretched)

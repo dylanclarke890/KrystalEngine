@@ -2113,6 +2113,62 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: several changes in a row in one frame look as a page that starts with them", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    View fresh({300, 200});
+    const auto was = view.Document().GetSettings().UsesBoxLayout;
+    auto restore = MakeScopeExit(
+      [&]
+      {
+        view.SetUsesBoxLayout(was);
+        fresh.SetUsesBoxLayout(was);
+      });
+    view.SetUsesBoxLayout(true);
+    fresh.SetUsesBoxLayout(true);
+    using Styles = std::array<utf8_string, 3>;
+    const auto load = [](View &into, const Styles &styles)
+    {
+      into.LoadHTML(
+        u8"<!DOCTYPE html><style>body { margin: 4px } .row { display: flex; gap: 6px } .card { flex: 1; "
+        u8"padding: 5px; background: silver } .card div { box-sizing: border-box; width: 60px; height: 18px; "
+        u8"margin: 4px 0; border: 1px solid black; background: teal }</style><div class=row><div "
+        u8"class=card><div id=one style='"
+        + styles[0] + u8"'></div><div id=two style='" + styles[1]
+        + u8"'></div></div><div class=card><div id=three style='" + styles[2]
+        + u8"'></div></div></div><div class=card>after</div>");
+      WaitForLoad(into);
+      into.UpdateRendering();
+    };
+    load(view, {});
+    (void)fixture.Painted(view);
+    for (const auto &styles : std::to_array<Styles>({
+           {u8"width: 90px", u8"width: 40px", u8""},
+           {u8"width: 170px", u8"width: 200px", u8"width: 80px"},
+           {u8"border-width: 1px", u8"border-width: 4px", u8"border-width: 3px"},
+           {u8"height: 30px", u8"background: red", u8"height: 9px"},
+           {u8"background: lime", u8"width: 190px", u8"background: navy"},
+           {u8"", u8"", u8""},
+         }))
+    {
+      INFO(reinterpret_cast<const char *>(styles[0].c_str())
+           << " | " << reinterpret_cast<const char *>(styles[1].c_str()) << " | "
+           << reinterpret_cast<const char *>(styles[2].c_str()));
+      size_t index = 0;
+      for (const auto *id : {u8"one", u8"two", u8"three"})
+      {
+        view.Document().GetElementById(id)->SetAttribute(u8"style", styles[index++]);
+      }
+      view.UpdateRendering();
+      const auto updated = fixture.Painted(view);
+      load(fresh, styles);
+      const auto comparison = CompareImages(updated, fixture.Painted(fresh), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    }
+  }
+
   TEST_CASE("View: layers' filters look as what's painted with them does", "[UI][GPU]")
   {
     const auto [name, isLayers, style] = GENERATE(values<std::tuple<std::string, bool, utf8_string>>({

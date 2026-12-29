@@ -174,6 +174,10 @@ namespace krys::web::layout
     /// laid out and its containing block.
     LayoutUnit _relativeOffsetAround;
 
+    /// @brief Whether what's laid out is only asked how it comes out, while the last layout's fragments are
+    /// still shown: none of those are taken for it.
+    bool _leavesLastFragments {false};
+
     /// @brief The multi-column container whose columns' content is being measured, without its spanners.
     const ElementBox *_measuredMulticol {nullptr};
 
@@ -260,6 +264,10 @@ namespace krys::web::layout
     /// @brief Lays out @p root, which is @p size in size, in a viewport @p viewportSize in size.
     KRYS_NODISCARD BoxFragment Layout(const InitialContainingBlock &root, LayoutSize size,
                                       LayoutSize viewportSize) noexcept;
+
+    /// @brief Has the items in @p fragment, which is laid out, let go of what they keep a share of, as it's
+    /// there for the next layout to take: what's in it may be changed in place then.
+    static void ReleaseKeptContent(const BoxFragment &fragment) noexcept;
 
     /// @brief Lays out @p box, a block in a containing block @p containingBlockWidth wide, by itself, if
     /// nothing around it but that decides how it comes out (`KeepsBlockLayout`), nor it what's around it but
@@ -576,10 +584,6 @@ namespace krys::web::layout
     /// @brief Whether how @p box or what's in it comes out may depend on more than the width it's given, or
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
-
-    /// @brief Has the items in @p fragment, which is laid out, let go of what they keep a share of, as it's
-    /// there for the next layout to take: what's in it may be changed in place then.
-    static void ReleaseKeptContent(const BoxFragment &fragment) noexcept;
 
     /// @brief Takes the last layout's fragment of @p box, which `KeptLayout::LastBlock` has, for this one.
     KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;

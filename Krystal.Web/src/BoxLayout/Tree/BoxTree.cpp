@@ -3713,13 +3713,21 @@ namespace krys::web::layout
     KeepFragmentsUnder(fragment, _fragmentsId, false);
   }
 
-  const KeptLayout *BoxTree::KeptBlockOf(const ElementBox &box) const noexcept
+  const KeptBlock *BoxTree::LastBlockOf(const ElementBox &box) const noexcept
   {
     const auto *kept = box.ExistingKeptLayout();
-    return kept && kept->LastBlock && kept->LastBlock->Fragment
-               && kept->LastBlock->FragmentsId == _fragmentsId
-             ? kept
-             : nullptr;
+    if (!kept)
+    {
+      return nullptr;
+    }
+    for (const auto *block : {&kept->LastBlock, &kept->UpdatedBlock})
+    {
+      if (*block && (*block)->Fragment && (*block)->FragmentsId == _fragmentsId)
+      {
+        return &**block;
+      }
+    }
+    return nullptr;
   }
 
   BoxTree BoxTree::Build(Document &document, UniquePtr<BoxTree> previous) noexcept

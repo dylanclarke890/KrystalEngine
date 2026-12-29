@@ -39,7 +39,10 @@ namespace krys::web::layout
   /// be as high as its content, grows.
   /// @param changedArea Set to a rectangle in @p root around what may be painted differently once it's done,
   /// or null if that's not known.
+  /// If @p changedIn is given, it's the element in @p element that has changed, or null if that's @p element
+  /// itself: only its boxes are made again. It's set for the next to be tried around this one.
   KRYS_NODISCARD InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
                                                   LayoutSize viewportSize, float pageScale,
-                                                  Maybe<LayoutRect> *changedArea = nullptr) noexcept;
+                                                  Maybe<LayoutRect> *changedArea = nullptr,
+                                                  Element **changedIn = nullptr) noexcept;
 }

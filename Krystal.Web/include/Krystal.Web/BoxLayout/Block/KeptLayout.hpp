@@ -13,10 +13,54 @@
 
 namespace krys::web::layout
 {
+  /// @brief What decides where the cells of a table's row are in it, besides its size and how they came
+  /// out.
+  struct KeptTableRow
+  {
+    SmallList<LayoutUnit, 8> ColumnPositions;
+    /// @brief How many columns each of its cells says it spans.
+    SmallList<size_t, 8> ColumnSpans;
+    LayoutUnit Spacing;
+    LayoutUnit Baseline;
+    bool IsLeftToRight {true};
+
+    KRYS_NODISCARD bool operator==(const KeptTableRow &) const noexcept = default;
+  };
+
+  /// @brief How a block in a flow, or a row in a table, or a flex or grid item came out in a containing
+  /// block so wide, with no floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment,
+  /// which is where the layout put it.
+  struct KeptBlock
+  {
+    LayoutUnit ContainingBlockWidth;
+    LayoutSize Size;
+    BlockLayoutEdges Margin;
+    AdjoiningMargins TopMargins;
+    AdjoiningMargins BottomMargins;
+    bool CollapsesThrough {false};
+    Maybe<LayoutUnit> Baseline;
+    Maybe<LayoutUnit> FirstBaseline;
+    LayoutUnit ContentHeight;
+    Maybe<LayoutUnit> LastBaseline;
+    BoxFragment *Fragment {nullptr};
+
+    /// @brief Which layout's fragments that's one of, by `BoxTree::KeepFragments`.
+    uint64 FragmentsId {0};
+
+    /// @brief What a row's cells were placed by, if it's one.
+    Maybe<KeptTableRow> Row {};
+
+    /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
+    bool IsStretchedItem {false};
+  };
+
   /// @brief What's kept on a box of how it was laid out, until something in it changes: nothing around it
   /// decides that but what's here with it.
   struct KeptLayout
   {
+    using TableRow = KeptTableRow;
+    using Block = KeptBlock;
+
     /// @brief How a flex or grid item or a table cell came out when it was laid out so wide, in a container
     /// of that kind, and with those borders if its table gave it them.
     struct Item
@@ -26,47 +70,6 @@ namespace krys::web::layout
       css::computed::Display ContainerDisplay;
       Maybe<BlockLayoutEdges> Borders;
       LaidOutBlockBox LaidOut;
-    };
-
-    /// @brief What decides where the cells of a table's row are in it, besides its size and how they came
-    /// out.
-    struct TableRow
-    {
-      SmallList<LayoutUnit, 8> ColumnPositions;
-      /// @brief How many columns each of its cells says it spans.
-      SmallList<size_t, 8> ColumnSpans;
-      LayoutUnit Spacing;
-      LayoutUnit Baseline;
-      bool IsLeftToRight {true};
-
-      KRYS_NODISCARD bool operator==(const TableRow &) const noexcept = default;
-    };
-
-    /// @brief How a block in a flow, or a row in a table, or a flex or grid item came out in a containing
-    /// block so wide, with no floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment,
-    /// which is where the layout put it.
-    struct Block
-    {
-      LayoutUnit ContainingBlockWidth;
-      LayoutSize Size;
-      BlockLayoutEdges Margin;
-      AdjoiningMargins TopMargins;
-      AdjoiningMargins BottomMargins;
-      bool CollapsesThrough {false};
-      Maybe<LayoutUnit> Baseline;
-      Maybe<LayoutUnit> FirstBaseline;
-      LayoutUnit ContentHeight;
-      Maybe<LayoutUnit> LastBaseline;
-      BoxFragment *Fragment {nullptr};
-
-      /// @brief Which layout's fragments that's one of, by `BoxTree::KeepFragments`.
-      uint64 FragmentsId {0};
-
-      /// @brief What a row's cells were placed by, if it's one.
-      Maybe<TableRow> Row {};
-
-      /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
-      bool IsStretchedItem {false};
     };
 
     /// @brief How the item last came out with its height left to its content. A cell that was only measured
@@ -143,6 +146,10 @@ namespace krys::web::layout
     /// @brief How the block came out in the last layout, until it's taken for this one, and in this one.
     Maybe<Block> LastBlock;
     Maybe<Block> ThisBlock;
+
+    /// @brief The same of a block that something in has been updated in since: its margins and where it is
+    /// are as they were, but what's in it isn't what a layout would take. `BoxTree::LastBlockOf` finds it.
+    Maybe<Block> UpdatedBlock;
 
     /// @brief Whether this layout took the last one's.
     bool IsTaken {false};

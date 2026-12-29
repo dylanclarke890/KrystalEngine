@@ -22,7 +22,7 @@ namespace krys::web::layout
   class Box;
   class ElementBox;
   class InitialContainingBlock;
-  struct KeptLayout;
+  struct KeptBlock;
 
   /// @brief What `BoxTree::Restyle` did.
   struct RestyledBoxes
@@ -160,9 +160,9 @@ namespace krys::web::layout
     /// @brief Notes that @p fragment, one of those that KeepFragments was given, was laid out again.
     void KeepUpdatedFragment(BoxFragment &fragment) const noexcept;
 
-    /// @brief How @p box last came out, if it's a block that the next layout may take, and nothing is laid
-    /// out by its lines' or boxes' writing mode but along the page.
-    KRYS_NODISCARD const KeptLayout *KeptBlockOf(const ElementBox &box) const noexcept;
+    /// @brief How the block that @p box makes came out in the layout whose fragments the tree has, if one was
+    /// kept: what's in it may have been updated since.
+    KRYS_NODISCARD const KeptBlock *LastBlockOf(const ElementBox &box) const noexcept;
 
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents

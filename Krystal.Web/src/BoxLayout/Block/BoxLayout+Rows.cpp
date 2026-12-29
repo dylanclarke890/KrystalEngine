@@ -1,4 +1,5 @@
-﻿#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+﻿#include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
@@ -18,6 +19,7 @@ namespace krys::web::layout
   BoxLayout::ItemAsks BoxLayout::AskedOfColumns(const ElementBox &item, LayoutUnit areaWidth,
                                                 LayoutSize viewportSize) noexcept
   {
+    const auto leavesLast = SetForScope(_leavesLastFragments, true);
     EnterAlone(item, areaWidth, viewportSize);
     const auto sides = [&](LayoutUnit width)
     {
@@ -170,10 +172,12 @@ namespace krys::web::layout
       }
       if (isFlex)
       {
+        const auto leavesLast = SetForScope(_leavesLastFragments, true);
         result.Height =
           std::max(result.Height, FlexRowHeightFor(container, *box, contentWidth, area.Width(), floats));
         continue;
       }
+      const auto leavesLast = SetForScope(_leavesLastFragments, true);
       const auto laidOut = LayOutGridItem(container, *box, area.Width(), null, floats, true);
       const auto margin = GridItemEdges(*box, area.Width()).Margin;
       result.Height =

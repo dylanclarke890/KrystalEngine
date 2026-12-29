@@ -7,6 +7,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
@@ -244,7 +245,18 @@ namespace krys::web
     KRYS_NODISCARD bool OnlyChangesItself(const css::ComputedStyle &before,
                                           const css::ComputedStyle &after) noexcept
     {
-      const auto difference = css::GetDifference(before, after);
+      auto difference = css::GetDifference(before, after);
+      if (before.BoxShadow() != after.BoxShadow() || before.OutlineWidth() != after.OutlineWidth()
+          || before.OutlineStyle() != after.OutlineStyle() || before.OutlineOffset() != after.OutlineOffset())
+      {
+        // Only the render tree lays out what's painted further out of its box.
+        auto asFarOut = css::ComputedStyle::Clone(after);
+        asFarOut.SetBoxShadow(before.BoxShadow());
+        asFarOut.SetOutlineWidth(before.OutlineWidth());
+        asFarOut.SetOutlineStyle(before.OutlineStyle());
+        asFarOut.SetOutlineOffset(before.OutlineOffset());
+        difference = css::GetDifference(before, asFarOut);
+      }
       // Its pseudo-elements' boxes are styled with it, and may be what's changed.
       return difference.Result <= css::StyleDifferenceResult::RepaintIfText
              && difference.ContextSensitiveProperties.empty() && !before.HasCachedPseudoStyles()
@@ -958,11 +970,12 @@ namespace krys::web
   {
     // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
     // and what it's in not.
+    Element *changedIn = nullptr;
     for (auto *node = &marked; node; node = node->ParentInComposedTree())
     {
       auto *element = DynamicDowncast<Element>(*node);
       const auto *box = element ? DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element)) : nullptr;
-      if (!box || !_tree.KeptBlockOf(*box))
+      if (!box || !_tree.LastBlockOf(*box))
       {
         continue;
       }
@@ -971,16 +984,15 @@ namespace krys::web
       const auto sizeOf = [&]
       {
         const auto *changedBox = DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element));
-        const auto *kept = changedBox ? _tree.KeptBlockOf(*changedBox) : nullptr;
-        return kept && kept->LastBlock && kept->LastBlock->Fragment
-                 ? Maybe<LayoutSize>(kept->LastBlock->Fragment->BorderBoxRect.Size())
-                 : null;
+        const auto *block = changedBox ? _tree.LastBlockOf(*changedBox) : nullptr;
+        return block ? Maybe<LayoutSize>(block->Fragment->BorderBoxRect.Size()) : null;
       };
       const auto sizeBefore = sizeOf();
       auto area = Maybe<LayoutRect> {};
       const auto overflowBefore = _root.ScrollableOverflow;
       const auto shownScrolls = ShownScrolls();
-      switch (layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &area))
+      switch (
+        layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &area, &changedIn))
       {
         case layout::InPlaceUpdate::NotDone:     continue;
         case layout::InPlaceUpdate::NeedsLayout: return false;
@@ -994,7 +1006,8 @@ namespace krys::web
       }
       painting::RecordPaintedBounds(_root);
       SetShownScrolls(shownScrolls);
-      element->ClearLayoutMarks();
+      // What else is marked in the block was only laid out again as it was.
+      (changedIn ? changedIn : element)->ClearLayoutMarks();
       // They may be others now.
       _layeredScrollers.clear();
       _scrollers = null;
