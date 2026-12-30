@@ -1463,6 +1463,43 @@ namespace krys::web
     }
   }
 
+  bool FrameFragments::LayOutIn(LayoutSize viewportSize, const Document &document,
+                                ChangedArea &changedArea) noexcept
+  {
+    // What's in these is laid out with the page.
+    List<Element *> outdated;
+    for (const auto &svg : _outdatedSVGs)
+    {
+      if (svg && _tree.BoxOf(*svg))
+      {
+        outdated.push_back(svg.get());
+      }
+    }
+    if (!outdated.empty() && !UpdateSVGs(outdated, document, changedArea))
+    {
+      return false;
+    }
+    _outdatedSVGs.clear();
+    changedArea.AddAll();
+    DropPlacement();
+    DropScrollTree();
+    _knownContexts.Forget();
+    _layeredScrollers.clear();
+    _hasFoundScrollers = false;
+    _hasScrollers = false;
+    _scrolledBoxes = null;
+    _shownState = null;
+    _areaScroll = {};
+    _viewportSize = viewportSize;
+    _pageScale = document.View() ? document.View()->FrameScaleFactor() : 1.f;
+    _tree.StartNextLayout();
+    _root = {};
+    _root = layout::LayoutBoxTree(_tree, viewportSize, _pageScale);
+    painting::RecordPaintedBounds(_root);
+    _tree.KeepFragments(_root);
+    return true;
+  }
+
   UniquePtr<layout::BoxTree> FrameFragments::TakeBoxes() noexcept
   {
     // Their boxes, which the next ones would take, are out of date.

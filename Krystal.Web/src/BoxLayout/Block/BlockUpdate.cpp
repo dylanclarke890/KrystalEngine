@@ -708,7 +708,7 @@ namespace krys::web::layout
     {
       return InPlaceUpdate::NotDone;
     }
-    const auto isRow = last.Row.has_value();
+    const auto isRow = last.Row != nullptr;
     // Only what's changed is made again. A table's row is laid out by how its cells were, as they're
     // replaced.
     auto *changedElement = changedIn && *changedIn && !isRow ? *changedIn : &element;
@@ -903,10 +903,10 @@ namespace krys::web::layout
       {
         continue;
       }
-      const auto &block = keptOfIt->LastBlock ? keptOfIt->LastBlock : keptOfIt->UpdatedBlock;
+      const auto *block = keptOfIt->LastBlock ? &*keptOfIt->LastBlock : keptOfIt->UpdatedBlock.get();
       if (block && !block->Row)
       {
-        updated.EnsureKeptLayout().UpdatedBlock = block;
+        updated.EnsureKeptLayout().UpdatedBlock = CreateUnique<KeptBlock>(*block);
       }
     }
     keptAround.clear();

@@ -380,7 +380,8 @@ namespace krys::web::layout
       InlineLayoutUnit RemoveTrailingLetterSpacing() noexcept;
     };
 
-    using RunList = SmallList<Run, 10>;
+    /// Most lines are of one or two, and one is kept of each block that's been measured.
+    using RunList = SmallList<Run, 3>;
 
     using InlineBoxListWithClonedDecorationEnd = List<const Box *>;
 

@@ -714,7 +714,8 @@ namespace krys::web::layout
           }
           if (kept->LastBlock && kept->LastBlock->Fragment
               && kept->LastBlock->ContainingBlockWidth == contentWidth
-              && kept->LastBlock->Size == rowRect.Size() && kept->LastBlock->Row == keptRow
+              && kept->LastBlock->Size == rowRect.Size() && kept->LastBlock->Row
+              && kept->LastBlock->Row->Row == keptRow
               && std::ranges::none_of(rowCells, &LaidOutBlockBox::HasContent))
           {
             auto rowFragment = TakeLastFragment(row);
@@ -831,7 +832,7 @@ namespace krys::web::layout
           auto &block = row.EnsureKeptLayout().ThisBlock.emplace();
           block.ContainingBlockWidth = contentWidth;
           block.Size = rowRect.Size();
-          block.Row = krys::move(keptRow);
+          block.Row = SharedTableRow::Create(krys::move(keptRow));
         }
         rowGroupFragment.Children.push_back(krys::move(rowFragment));
       }
@@ -1166,7 +1167,8 @@ namespace krys::web::layout
       if (!cell || !lastCell || !cell->IsTableCell() || !lastCell->IsTableCell() || cell->IsPositioned()
           || lastCell->IsPositioned() || lastPlace == lastFragment.Children.end() || !KeepsItsLayout(*cell)
           || !cell->FirstChild() || !lastCell->FirstChild()
-          || TableCellSpans(_tree, *cell) != Pair<size_t, size_t> {block.Row->ColumnSpans[boxes.size()], 1})
+          || TableCellSpans(_tree, *cell)
+               != Pair<size_t, size_t> {block.Row->Row.ColumnSpans[boxes.size()], 1})
       {
         return null;
       }
@@ -1209,7 +1211,7 @@ namespace krys::web::layout
     }
     auto fragment = StartTableRow(
       row, LayoutRect(lastFragment.BorderBoxRect.Location(), LayoutSize(contentWidth, size.Height)),
-      block.Row->Spacing);
+      block.Row->Row.Spacing);
     for (size_t index = 0; index < boxes.size(); ++index)
     {
       const auto &cell = *boxes[index];
@@ -1229,8 +1231,9 @@ namespace krys::web::layout
     auto &kept = row.EnsureKeptLayout().ThisBlock.emplace();
     kept.ContainingBlockWidth = contentWidth;
     kept.Size = fragment.BorderBoxRect.Size();
-    kept.Row = block.Row;
-    kept.Row->Baseline = size.Baseline;
+    auto keptRow = block.Row->Row;
+    keptRow.Baseline = size.Baseline;
+    kept.Row = SharedTableRow::Create(krys::move(keptRow));
     RecordMargins(fragment);
     ConvertBlockLayoutFragmentToPhysical(fragment, table.Style().GetWritingMode());
     return fragment;

@@ -131,6 +131,12 @@ namespace krys::web
       return _viewportSize == viewportSize && _pageScale == pageScale;
     }
 
+    /// @brief Lays the same boxes out again in a viewport of @p viewportSize, once Update has dealt with all
+    /// that's marked.
+    /// @return Whether that's done: if not, the boxes have to be made again.
+    KRYS_NODISCARD bool LayOutIn(LayoutSize viewportSize, const Document &document,
+                                 ChangedArea &changedArea) noexcept;
+
     /// @brief What was laid out and shown, before all of it is laid out again.
     struct Last
     {

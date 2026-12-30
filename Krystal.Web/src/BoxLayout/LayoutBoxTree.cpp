@@ -97,6 +97,7 @@ namespace krys::web::layout
     // scrollbars they had, as the render tree's do.
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root());
     layout->SetLaysOutPage(startsWithBoth);
+    layout->ReserveTables();
     BoxFragment fragment;
     for (auto pass = 0;; ++pass)
     {
@@ -156,6 +157,7 @@ namespace krys::web::layout
         tree.TakeForNextPass(fragment);
       }
     }
+    layout->NoteTableSizes();
     LayOutSVGContents(fragment, tree);
     return fragment;
   }

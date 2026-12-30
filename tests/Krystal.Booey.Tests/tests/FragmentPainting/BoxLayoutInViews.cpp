@@ -842,6 +842,85 @@ namespace krys::boo::tests
     check("something to scroll again");
   }
 
+  TEST_CASE("View: a page that's resized comes out as one opened at that size", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto content = GENERATE(
+      as<utf8_string> {},
+      u8R"html(<div style="display: flex; gap: 5px"><p style="flex: 1">one two three four five<p style="flex: 2; border: 2px solid">six seven eight nine</div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr))"><i>a<i>b c d e f<i>g<i>h</div>)html",
+      u8R"html(<table border=1><tr><td>one two three<td rowspan=2>four<tr><td>five six seven eight</table><ul><li>first<li>second item that wraps<ol><li>nested</ol></ul>)html",
+      u8R"html(<div style="height: 60px; overflow: auto"><p>scrolls<p>more<p>and more</div><div style="width: 50vw; height: 20vh; background: silver">of the view</div><div style="position: fixed; right: 5px; bottom: 5px">fixed</div>)html",
+      u8R"html(<style>@media (max-width: 250px) { .wide { display: none } } @media (min-width: 251px) { .narrow { display: none } } p::first-letter { font-size: 30px } p::first-line { color: red }</style><p>The first line of this one is red<div class=wide>wide</div><div class=narrow>narrow</div>)html",
+      u8R"html(<div style="columns: 2"><p>one two three four five<p>six seven eight nine ten</div><div style="position: relative; height: 40px"><b style="position: absolute; left: 50%; bottom: 0">placed</b></div><svg width=50% height=30><circle cx=50% cy=15 r=12 fill=green /></svg>)html",
+      u8R"html(<div style="display: grid; grid-template-columns: 1fr 2fr"><div style="display: grid; grid-column: span 2; grid-template-columns: subgrid"><b>one two<b>three four five six</div></div><span style="display: inline-block; width: 40%">in a block</span><button>press</button><img alt="none here" src=nothing.png>)html");
+    INFO(std::string(content.begin(), content.end()));
+    const auto page =
+      utf8_string(
+        u8R"html(<!DOCTYPE html><style>body { font: 14px/18px "Liberation Sans"; margin: 4px } p { margin: 4px 0 }</style><div id=changes>before</div>)html")
+      + content;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    auto changes = 0;
+    for (const auto size : {SizeI(240, 200), SizeI(260, 180), SizeI(200, 180), SizeI(300, 200)})
+    {
+      INFO("at " << size.Width() << " by " << size.Height());
+      // Something else changes with it, or not.
+      const auto text = ++changes % 2 ? u8"before" : u8"changed at the same time, and longer";
+      (void)view.Document().GetElementById(u8"changes")->TextContent(text);
+      view.Resize(size);
+      view.UpdateRendering();
+      const auto resized = fixture.Painted(view);
+      View opened(size);
+      opened.SetUsesBoxLayout(true);
+      opened.LoadHTML(page);
+      WaitForLoad(opened);
+      (void)opened.Document().GetElementById(u8"changes")->TextContent(text);
+      opened.UpdateRendering();
+      const auto comparison = CompareImages(resized, fixture.Painted(opened), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    }
+  }
+
+  TEST_CASE("View: a page that fits goes on without a scrollbar, though it wouldn't fit beside one",
+            "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto usesBoxLayout = GENERATE(false, true);
+    INFO("box layout: " << usesBoxLayout);
+    RepaintFixture fixture(200u, 100u);
+    View view({200, 100});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(usesBoxLayout);
+    // Each float goes under the last where there's a scrollbar.
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0 } i { float: left; width: 95px; height: 40px }</style><i></i><i></i><div id=changes style="clear: both; height: 20px"></div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto root = view.Document().DocumentElement();
+    REQUIRE(root->ClientWidth() == 200);
+    // It's 90 high as it is, and would be 130 beside a scrollbar.
+    view.Document().GetElementById(u8"changes")->SetAttribute(u8"style", u8"clear: both; height: 50px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(root->ClientWidth() == 200);
+    view.Document().GetElementById(u8"changes")->SetAttribute(u8"style", u8"clear: both; height: 70px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(root->ClientWidth() < 200);
+  }
+
   TEST_CASE("View: a box that's animated keeps its layer, and only that changes", "[UI][GPU]")
   {
     const auto [name, keyframes] = GENERATE(values<std::tuple<std::string, utf8_string>>({

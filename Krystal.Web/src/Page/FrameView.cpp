@@ -1147,8 +1147,17 @@ namespace krys::web
         && (_fragmentsNeedStyles || (!document.LayoutMarks().empty() && !document.NeedsStyleRecalc())))
     {
       _fragmentsNeedStyles = false;
-      if (_fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor())
-          && _fragments->Update(document, _changedArea))
+      const auto size = LayoutSize(FrameRect().Size());
+      const auto isSameSize = _fragments->IsFor(size, FrameScaleFactor());
+      if (!isSameSize)
+      {
+        _changedArea.AddAll();
+        _measuredFragments = nullptr;
+        _measuresSkippedContent = false;
+      }
+      // What's changed besides the size is dealt with first, so that the rest of the boxes stay.
+      if (_fragments->Update(document, _changedArea)
+          && (isSameSize || _fragments->LayOutIn(size, document, _changedArea)))
       {
         document.ClearLayoutMarks();
       }

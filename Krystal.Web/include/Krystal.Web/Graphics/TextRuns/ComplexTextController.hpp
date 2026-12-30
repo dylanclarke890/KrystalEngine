@@ -208,6 +208,12 @@ namespace krys::web
                      bool ltr) noexcept;
 
     public:
+      /// @brief Text is shaped a word or a line at a time, which each take one or a few of these for a
+      /// moment, so the memory of the last few is kept for the next.
+      KRYS_NODISCARD static void *operator new(size_t size);
+
+      static void operator delete(void *memory, size_t size) noexcept;
+
       /// @brief The glyphs HarfBuzz shaped into @p buffer.
       KRYS_NODISCARD static Ref<ComplexTextRun> Create(hb_buffer_t *buffer, const Font &font,
                                                        utf8_stringview characters, uint32 stringLocation,

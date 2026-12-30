@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
@@ -27,6 +29,21 @@ namespace krys::web::layout
     KRYS_NODISCARD bool operator==(const KeptTableRow &) const noexcept = default;
   };
 
+  /// @brief One that's shared by what's kept of its row, which most boxes aren't.
+  struct SharedTableRow : RefCounted<SharedTableRow>
+  {
+    KeptTableRow Row;
+
+    explicit SharedTableRow(KeptTableRow row) noexcept : Row(krys::move(row))
+    {
+    }
+
+    KRYS_NODISCARD static RefPtr<const SharedTableRow> Create(KeptTableRow row) noexcept
+    {
+      return AdoptRef(*new SharedTableRow(krys::move(row)));
+    }
+  };
+
   /// @brief How a block in a flow, or a row in a table, or a flex or grid item came out in a containing
   /// block so wide, with no floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment,
   /// which is where the layout put it.
@@ -48,7 +65,7 @@ namespace krys::web::layout
     uint64 FragmentsId {0};
 
     /// @brief What a row's cells were placed by, if it's one.
-    Maybe<KeptTableRow> Row {};
+    RefPtr<const SharedTableRow> Row {};
 
     /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
     bool IsStretchedItem {false};
@@ -124,8 +141,9 @@ namespace krys::web::layout
       BlockLayoutBoxEdges Edges;
     };
 
-    /// @brief The last two that were asked for: containers ask in no width and in their own.
-    SmallList<ItemEdges, 2> Edges;
+    /// @brief The last two that were asked for: containers ask in no width and in their own, which come to
+    /// the same for most.
+    SmallList<ItemEdges, 1> Edges;
 
     /// @brief What's in a `<math>` as it's laid out in any width that has room for it.
     struct Formula
@@ -152,7 +170,7 @@ namespace krys::web::layout
 
     /// @brief The same of a block that something in has been updated in since: its margins and where it is
     /// are as they were, but what's in it isn't what a layout would take. `BoxTree::LastBlockOf` finds it.
-    Maybe<Block> UpdatedBlock;
+    UniquePtr<Block> UpdatedBlock;
 
     /// @brief Whether this layout took the last one's.
     bool IsTaken {false};

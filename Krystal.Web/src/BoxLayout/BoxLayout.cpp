@@ -31,6 +31,24 @@ namespace krys::web::layout
              LayoutState &) { LayoutBlockInInlineContent(block, lineTopLeft, inlineLayoutState); });
   }
 
+  void BoxLayout::ReserveTables() noexcept
+  {
+    auto sizes = _tree.TableSizes();
+    if (!sizes.front())
+    {
+      // About half of the nodes are elements, all of which are in the first.
+      sizes.front() = static_cast<uint32>(_tree.NodeCount() / 2);
+    }
+    ForEachTable([&](auto &table, size_t index) { table.reserve(sizes[index]); });
+  }
+
+  void BoxLayout::NoteTableSizes() noexcept
+  {
+    auto sizes = LayoutTableSizes {};
+    ForEachTable([&](const auto &table, size_t index) { sizes[index] = static_cast<uint32>(table.size()); });
+    _tree.SetTableSizes(sizes);
+  }
+
   void BoxLayout::SetTextChunkStarts(const ElementBox &container, TextChunkStarts starts) noexcept
   {
     _layoutState->GetInlineContentCache(container).SetTextChunkStarts(krys::move(starts));

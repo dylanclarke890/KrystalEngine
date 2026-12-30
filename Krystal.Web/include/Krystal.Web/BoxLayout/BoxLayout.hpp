@@ -271,12 +271,34 @@ namespace krys::web::layout
     /// @brief The multi-column container whose flow is being laid out.
     BlockLayoutColumns *_columns {nullptr};
 
+    /// @brief Calls @p visit with each of the tables above that may have many of the page's boxes in it, and
+    /// its index in `LayoutTableSizes`.
+    void ForEachTable(auto &&visit) noexcept
+    {
+      size_t index = 0;
+      const auto visitAll = [&](auto &...tables)
+      {
+        static_assert(sizeof...(tables) == std::tuple_size_v<LayoutTableSizes>);
+        (visit(tables, index++), ...);
+      };
+      visitAll(_definiteContentHeights, _inlineContentLayouts, _knownHeights, _measuredHeights,
+               _autoHeightBoxes, _autoScrollbars, _measuredBoxes, _endsWithChildrensMargins,
+               _alignmentStartOverflows, _indefiniteFlexedHeights, _measuredContentWidths, _collapsedThrough);
+    }
+
   public:
     /// @brief Lays out what's in @p root, an initial containing block in @p tree.
     /// @brief Lays out what's in @p root. Boxes keep the geometry of a primary layout, which they only go
     /// through once.
     BoxLayout(const BoxTree &tree, const InitialContainingBlock &root,
               LayoutState::Type type = LayoutState::Type::Primary) noexcept;
+
+    /// @brief Makes room for what the last layout of the whole page needed, or for a first one, as much as
+    /// is likely.
+    void ReserveTables() noexcept;
+
+    /// @brief Has the next one make room for what this one needed.
+    void NoteTableSizes() noexcept;
 
     /// @brief Where the text chunks in @p container's inline content start, before it's laid out.
     void SetTextChunkStarts(const ElementBox &container, TextChunkStarts starts) noexcept;

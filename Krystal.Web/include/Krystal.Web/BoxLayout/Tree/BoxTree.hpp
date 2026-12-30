@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
@@ -34,6 +35,10 @@ namespace krys::web::layout
     /// be different.
     bool MayMoveContent {false};
   };
+
+  /// @brief How many boxes each of the tables that a layout fills as it goes has in it, in the order that
+  /// `BoxLayout::ForEachTable` has them.
+  using LayoutTableSizes = Array<uint32, 12>;
 
   /// @brief The box tree a document generates, built straight from its nodes and their computed styles, with
   /// no render tree in between.
@@ -78,6 +83,7 @@ namespace krys::web::layout
     /// layout's they are. They point to the boxes, so they go first.
     UniquePtr<BoxFragment> _fragments;
     uint64 _fragmentsId {0};
+    mutable LayoutTableSizes _tableSizes {};
 
   public:
     BoxTree(BoxTree &&) noexcept;
@@ -101,6 +107,22 @@ namespace krys::web::layout
 
     /// @brief Has the next box tree take what it can of @p root, which KeepFragments was given.
     void SetLastFragments(BoxFragment root) noexcept;
+
+    /// @brief Readies its boxes to be laid out again in another viewport, nothing being marked on what
+    /// they're of. What it can is taken out of the fragments that KeepFragments was given: the rest may go.
+    void StartNextLayout() noexcept;
+
+    /// @brief How much the tables of the last layout of the whole page held, for the next's to start with
+    /// room for as much.
+    KRYS_NODISCARD const LayoutTableSizes &TableSizes() const noexcept
+    {
+      return _tableSizes;
+    }
+
+    void SetTableSizes(const LayoutTableSizes &sizes) const noexcept
+    {
+      _tableSizes = sizes;
+    }
 
     /// @brief Gives the boxes of @p elements, which only need repainting, their new styles, keeping the boxes
     /// and so where they were laid out.

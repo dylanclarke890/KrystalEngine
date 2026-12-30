@@ -3444,6 +3444,12 @@ namespace krys::web::layout
     _fragments = CreateUnique<BoxFragment>(krys::move(root));
   }
 
+  void BoxTree::StartNextLayout() noexcept
+  {
+    _root->ForgetLayout();
+    _root->TakeFragments(_fragmentsId);
+  }
+
   namespace
   {
     /// @brief Puts @p replacement in place of @p box, which it returns.
@@ -3698,14 +3704,41 @@ namespace krys::web::layout
     {
       return nullptr;
     }
-    for (const auto *block : {&kept->LastBlock, &kept->UpdatedBlock})
+    const KeptBlock *lastBlock = kept->LastBlock ? &*kept->LastBlock : nullptr;
+    for (const auto *block : {lastBlock, static_cast<const KeptBlock *>(kept->UpdatedBlock.get())})
     {
-      if (*block && (*block)->Fragment && (*block)->FragmentsId == _fragmentsId)
+      if (block && block->Fragment && block->FragmentsId == _fragmentsId)
       {
-        return &**block;
+        return block;
       }
     }
     return nullptr;
+  }
+
+  namespace
+  {
+    struct NodeCounts
+    {
+      size_t Elements {0};
+      size_t Texts {0};
+    };
+
+    /// @brief Counts @p element and what's in it, but for shadow trees.
+    void CountNodesUnder(const Element &element, NodeCounts &counts) noexcept
+    {
+      ++counts.Elements;
+      for (const auto *child = element.FirstChild(); child; child = child->NextSibling())
+      {
+        if (const auto *childElement = DynamicDowncast<Element>(*child))
+        {
+          CountNodesUnder(*childElement, counts);
+        }
+        else
+        {
+          counts.Texts += Is<web::Text>(*child);
+        }
+      }
+    }
   }
 
   BoxTree BoxTree::Build(Document &document, UniquePtr<BoxTree> previous) noexcept
@@ -3724,6 +3757,13 @@ namespace krys::web::layout
       auto builder =
         BoxTreeBuilder {document,          tree._markerTexts,   tree._missingImages, tree._generatedImages,
                         tree._textOffsets, tree._lastCharacters};
+      auto counts = NodeCounts {};
+      CountNodesUnder(*documentElement, counts);
+      builder.CounterSets.reserve(counts.Elements);
+      if (!previous)
+      {
+        tree._boxes.reserve(counts.Elements + counts.Texts);
+      }
       if (previous)
       {
         builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_fragmentsId});
@@ -3809,6 +3849,7 @@ namespace krys::web::layout
     {
       tree._hadBothScrollbars = previous->_hadBothScrollbars;
       tree._hadNoVerticalScrollbar = previous->_hadNoVerticalScrollbar;
+      tree._tableSizes = previous->_tableSizes;
       tree._boxes = krys::move(previous->_boxes);
       tree.UnlistBoxes(*previous->_root);
     }
