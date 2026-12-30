@@ -115,7 +115,8 @@ namespace krys::web::painting
     Maybe<RectF> Bounds;
 
     /// @brief What its layer does, if it's a box's own that no layer around it clips or transforms.
-    Maybe<FragmentPieceEffects> Effects;
+    /// On the heap, as they're most of it, and it's moved as others are added.
+    UniquePtr<FragmentPieceEffects> Effects;
 
     /// @brief The canvas whose pixels it shows, where its effects' contents are, if it's that.
     HTMLCanvasElement *Canvas {nullptr};
@@ -228,6 +229,10 @@ namespace krys::web::painting
     /// @brief What of the view is recorded, or null if it's everything, wherever it is.
     Maybe<RectF> _part;
     float _deviceScaleFactor;
+    /// @brief Recorders that boxes' own were recorded into, for the next ones: those in them use the
+    /// outermost's.
+    SmallList<UniquePtr<DisplayListRecorder>, 4> _spareRecorders;
+    SmallList<UniquePtr<DisplayListRecorder>, 4> *_spares {&_spareRecorders};
     /// @brief What a box's own with effects is recorded into.
     UniquePtr<DisplayListRecorder> _ownRecorder;
     /// @brief What cuts that.

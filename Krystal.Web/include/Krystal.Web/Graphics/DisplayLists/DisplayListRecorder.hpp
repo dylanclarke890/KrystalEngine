@@ -60,7 +60,7 @@ namespace krys::web
     size_t _undrawnItems {0};
 
     SmallList<ContextState, 4> _stateStack;
-    const RectF _initialClip;
+    RectF _initialClip;
 
   public:
     DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
@@ -72,6 +72,10 @@ namespace krys::web
     }
 
     ~DisplayListRecorder() noexcept override;
+
+    /// @brief Starts it again, as a new one with @p initialClip, once what it recorded has been taken and
+    /// nothing in it is open.
+    void Restart(const RectF &initialClip) noexcept;
 
     /// @brief What's been recorded so far, read in place; valid until something more is drawn.
     KRYS_NODISCARD Span<const display_list::Item> Items() noexcept KRYS_LIFETIME_BOUND;

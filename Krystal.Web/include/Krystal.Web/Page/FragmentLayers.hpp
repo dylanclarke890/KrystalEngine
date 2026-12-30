@@ -8,6 +8,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
@@ -34,6 +35,13 @@ namespace krys::web
     KRYS_NON_COPY_MOVABLE(FragmentLayers);
 
   private:
+    /// @brief How a box's own transform can be animated, and what each of its properties is without.
+    struct AnimatedLayer
+    {
+      painting::AnimatedPieceTransform Transform;
+      HashMap<AnimatedProperty, TransformationMatrix> Properties;
+    };
+
     struct PieceLayer
     {
       /// @brief The node whose box has the piece, if it's one's, which it's kept for.
@@ -77,10 +85,8 @@ namespace krys::web
       RefPtr<GraphicsLayer> Layer;
       /// @brief What masks that, if anything does.
       RefPtr<GraphicsLayer> Mask;
-      /// @brief How the box's own transform can be animated, if it is, and what each of its properties is
-      /// without.
-      Maybe<painting::AnimatedPieceTransform> Animated;
-      HashMap<AnimatedProperty, TransformationMatrix> Transforms;
+      /// @brief How the box's own transform can be animated, if it is: few are.
+      UniquePtr<AnimatedLayer> Animated;
       /// @brief What the box is for, if the layer shows its effects, whose animations it may run.
       Maybe<css::WeakStyleable> Target;
       /// @brief Whether it's had animations to run by itself.

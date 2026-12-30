@@ -185,20 +185,30 @@ namespace krys::web::painting
     }
     if (!holdsPieces && ownPart && part.IsEmpty())
     {
-      _pieces.back().Effects = krys::move(effects);
+      _pieces.back().Effects = CreateUnique<FragmentPieceEffects>(krys::move(effects));
       return nullptr;
     }
     auto clip = effects.Contents;
     clip.Scale(_deviceScaleFactor);
-    _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
+    if (_spares->empty())
+    {
+      _ownRecorder = CreateUnique<DisplayListRecorder>(GraphicsContextState {}, clip, AffineTransform {});
+    }
+    else
+    {
+      _ownRecorder = krys::move(_spares->back());
+      _spares->pop_back();
+      _ownRecorder->Restart(clip);
+    }
     _ownRecorder->Scale(_deviceScaleFactor);
     _ownRecorder->Clip(part);
     _ownPieces = CreateUnique<FragmentPieceRecorder>(*_ownRecorder, ownPart, _deviceScaleFactor);
+    _ownPieces->_spares = _spares;
     _ownPieces->_isOutermost = false;
     _ownPieces->_container = box.GeneratingNode();
     _ownPieces->_kept = _kept;
     _ownPieces->_contents = effects.Contents;
-    _pieces.back().Effects = krys::move(effects);
+    _pieces.back().Effects = CreateUnique<FragmentPieceEffects>(krys::move(effects));
     return _ownRecorder.get();
   }
 
@@ -263,8 +273,8 @@ namespace krys::web::painting
     {
       shape.Move(SizeF(static_cast<float>(toPieces.M41()), static_cast<float>(toPieces.M42())));
     }
-    piece.Effects =
-      FragmentPieceEffects {.ToContainer = toPieces, .Contents = rect, .Clips = krys::move(around)};
+    piece.Effects = CreateUnique<FragmentPieceEffects>(
+      FragmentPieceEffects {.ToContainer = toPieces, .Contents = rect, .Clips = krys::move(around)});
     piece.Canvas = &canvas;
     piece.CanvasClip = clip;
     piece.IsPixelated = isPixelated;
@@ -368,6 +378,19 @@ namespace krys::web::painting
                        .IsOwn = true});
   }
 
+  namespace
+  {
+    void AppendTo(List<PlacedInPiece> &placed, List<PlacedInPiece> inOwn) noexcept
+    {
+      if (placed.empty())
+      {
+        placed = krys::move(inOwn);
+        return;
+      }
+      placed.insert(placed.end(), inOwn.begin(), inOwn.end());
+    }
+  }
+
   void FragmentPieceRecorder::LeaveOwn() noexcept
   {
     if (_ownRecorder)
@@ -376,11 +399,12 @@ namespace krys::web::painting
       auto &piece = _pieces[_current];
       piece.Contents = krys::move(inIt.front().Contents);
       piece.Effects->Mask = krys::move(_ownPieces->_mask);
-      std::ranges::move(inIt | std::views::drop(1), std::back_inserter(piece.Children));
+      inIt.erase(inIt.begin());
+      piece.Children = krys::move(inIt);
       piece.Effects->IsolatesBlending = piece.Effects->IsolatesBlending && HoldsBlended(piece.Children);
-      std::ranges::move(_ownPieces->TakePlaced(), std::back_inserter(_placed));
-      std::ranges::move(_ownPieces->TakeBackdrops(), std::back_inserter(_backdrops));
-      std::ranges::move(_ownPieces->TakeStaying(), std::back_inserter(_staying));
+      AppendTo(_placed, _ownPieces->TakePlaced());
+      AppendTo(_backdrops, _ownPieces->TakeBackdrops());
+      AppendTo(_staying, _ownPieces->TakeStaying());
       std::ranges::copy(_ownPieces->_scrollers, std::back_inserter(_scrollers));
       if (std::ranges::any_of(piece.Children,
                               [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))
@@ -388,7 +412,7 @@ namespace krys::web::painting
         piece.Bounds = null;
       }
       _ownPieces = nullptr;
-      _ownRecorder = nullptr;
+      _spares->push_back(krys::move(_ownRecorder));
     }
     else if (auto &effects = _pieces[_current].Effects)
     {

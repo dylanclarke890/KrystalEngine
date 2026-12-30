@@ -478,6 +478,34 @@ namespace krys::web::tests
     CHECK(!nothing.TakeLastOfDisplayList());
   }
 
+  TEST_CASE("DisplayListRecorder: one that's started again records as a new one", "[Graphics][DisplayList]")
+  {
+    const auto record = [](DisplayListRecorder &recorder)
+    {
+      recorder.Save();
+      recorder.SetAlpha(.5f);
+      recorder.FillRect({0, 0, 1, 1}, Colour::red);
+      recorder.Restore();
+      recorder.FillRect({0, 0, 2, 2}, Colour::blue);
+    };
+    DisplayListRecorder again({100, 100});
+    again.Translate(3, 4);
+    again.Clip({0, 0, 5, 5});
+    again.SetAlpha(.25f);
+    again.SetFillColor(Colour::red);
+    record(again);
+    CHECK(again.TakeLastOfDisplayList());
+    again.Restart(RectF(0, 0, 50, 60));
+    CHECK(static_cast<const GraphicsContext &>(again).GetTransform().IsIdentity());
+    CHECK(static_cast<const GraphicsContext &>(again).ClipBounds() == RectI(0, 0, 50, 60));
+    CHECK(again.Alpha() == 1);
+
+    DisplayListRecorder fresh({50, 60});
+    record(again);
+    record(fresh);
+    CHECK(again.TakeDisplayList()->AsText({}) == fresh.TakeDisplayList()->AsText({}));
+  }
+
   TEST_CASE("DisplayListRecorder: what's split off undoes its saves", "[Graphics][DisplayList]")
   {
     DisplayListRecorder recorder({100, 100});

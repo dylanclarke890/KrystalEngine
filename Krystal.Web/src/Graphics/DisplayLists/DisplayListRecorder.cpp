@@ -61,6 +61,16 @@ namespace krys::web
     krys_debug_assert(_stateStack.size() == 1); // If this fires, a save or transparency layer wasn't ended.
   }
 
+  void DisplayListRecorder::Restart(const RectF &initialClip) noexcept
+  {
+    krys_debug_assert(_stateStack.size() == 1);
+    _state = {};
+    _initialClip = initialClip;
+    _stateStack.back() = {_state, {}, _initialClip};
+    _items.clear();
+    _undrawnItems = 0;
+  }
+
   Span<const display_list::Item> DisplayListRecorder::Items() noexcept
   {
     AppendStateChangeItemIfNecessary();

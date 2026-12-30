@@ -444,31 +444,43 @@ namespace krys::web
                                                        const Container &container) noexcept
   {
     const auto scale = _recording->DeviceScaleFactor;
-    auto last = std::exchange(layers, {});
+    const auto isOf =
+      [](const PieceLayer &layer, const painting::FragmentPiece &piece, const painting::PieceUnderneath &over)
+    {
+      const auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
+      return layer.Layer && layer.HasBox == (piece.Box != nullptr) && layer.IsScroller == piece.IsScroller
+             && layer.IsScrollbars == piece.IsScrollbars && layer.HasCanvas == (piece.Canvas != nullptr)
+             && layer.HasNode == (node != nullptr)
+             && layer.Over == over
+             // Those without a node keep their order, or all of it is painted again.
+             && (!node || layer.Box.get() == node);
+    };
+    // They're mostly the ones that there were, which stay where they are.
+    auto areSame = layers.size() == pieces.size();
+    for (size_t index = 0; areSame && index < pieces.size(); ++index)
+    {
+      areSame =
+        isOf(layers[index], pieces[index], painting::FragmentPieceRecorder::UnderPiece(pieces, index));
+    }
+    auto last = areSame ? List<PieceLayer> {} : std::exchange(layers, {});
+    layers.reserve(pieces.size());
     List<Ref<GraphicsLayer>> children;
+    children.reserve(pieces.size());
     for (size_t index = 0; index < pieces.size(); ++index)
     {
       const auto &piece = pieces[index];
       auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
       const auto over = painting::FragmentPieceRecorder::UnderPiece(pieces, index);
-      const auto it = std::ranges::find_if(last,
-                                           [&](const PieceLayer &layer)
-                                           {
-                                             return layer.Layer && layer.HasBox == (piece.Box != nullptr)
-                                                    && layer.IsScroller == piece.IsScroller
-                                                    && layer.IsScrollbars == piece.IsScrollbars
-                                                    && layer.HasCanvas == (piece.Canvas != nullptr)
-                                                    && layer.HasNode == (node != nullptr)
-                                                    && layer.Over == over
-                                                    // Those without a node keep their order, or all of it
-                                                    // is painted again.
-                                                    && (!node || layer.Box.get() == node);
-                                           });
-      auto &layer = layers.emplace_back();
-      if (it != last.end())
+      const auto it =
+        std::ranges::find_if(last, [&](const PieceLayer &layer) { return isOf(layer, piece, over); });
+      auto &layer = areSame ? layers[index] : layers.emplace_back();
+      if (areSame || it != last.end())
       {
-        layer = krys::move(*it);
-        *it = {};
+        if (!areSame)
+        {
+          layer = krys::move(*it);
+          *it = {};
+        }
         if (piece.IsKept)
         {
           // It's as it was.
@@ -511,7 +523,7 @@ namespace krys::web
       layer.Bounds = piece.Bounds;
       layer.Over = over;
 
-      const auto *effects = piece.Effects ? &*piece.Effects : nullptr;
+      const auto *effects = piece.Effects.get();
       if (piece.IsPage && !effects->Clips.empty())
       {
         _pageInView = effects->Clips.front().Rect();
@@ -549,11 +561,10 @@ namespace krys::web
                             ? painting::StyleableOf(*piece.Box)
                             : Maybe<css::Styleable> {};
       layer.Target = target ? Maybe<css::WeakStyleable>(css::WeakStyleable(*target)) : null;
-      layer.Animated = effects ? effects->Animated : null;
-      if (layer.Animated)
-      {
-        layer.Transforms = OwnTransformsOf(piece.Box->Style(), layer.Animated->ReferenceSize);
-      }
+      const auto *animated = effects && effects->Animated ? &*effects->Animated : nullptr;
+      layer.Animated = animated ? CreateUnique<AnimatedLayer>(AnimatedLayer {
+                                    *animated, OwnTransformsOf(piece.Box->Style(), animated->ReferenceSize)})
+                                : nullptr;
       // What clips it has its container's origin.
       const auto isClipped = effects && !effects->Clips.empty();
       auto position = isClipped ? PointF() : PointF(-container.Rect.Location());
@@ -564,21 +575,21 @@ namespace krys::web
       const auto flat = effects && effects->ToContainer.IsAffine()
                           ? Maybe<AffineTransform>(effects->ToContainer.ToAffineTransform())
                           : null;
-      if (layer.Animated && !rect.IsEmpty())
+      if (animated && !rect.IsEmpty())
       {
         // About its origin, which the animation's transforms are too.
-        const auto &origin = layer.Animated->Origin;
+        const auto &origin = animated->Origin;
         anchor = {(origin.X() - static_cast<float>(rect.X())) / static_cast<float>(rect.Width()),
                   (origin.Y() - static_cast<float>(rect.Y())) / static_cast<float>(rect.Height()),
                   origin.Z()};
-        transform = layer.Animated->Matrix;
-        if (layer.Animated->Perspective)
+        transform = animated->Matrix;
+        if (animated->Perspective)
         {
-          perspective = &*layer.Animated->Perspective;
+          perspective = &*animated->Perspective;
           perspectivePosition = std::exchange(position, PointF());
         }
         position.MoveBy(PointF(rect.Location()));
-        position.MoveBy(layer.Animated->Location);
+        position.MoveBy(animated->Location);
       }
       else if (effects && (!flat || !flat->IsIdentityOrTranslation()))
       {
@@ -906,7 +917,7 @@ namespace krys::web
         const auto &effects = piece.Effects;
         return layer.IsScroller == piece.IsScroller && layer.IsScrollbars == piece.IsScrollbars
                && layer.IsPage == piece.IsPage && layer.HasCanvas == (piece.Canvas != nullptr)
-               && layer.ToContainer.has_value() == effects.has_value()
+               && layer.ToContainer.has_value() == (effects != nullptr)
                && (!effects
                    || (*layer.ToContainer == effects->ToContainer
                        && layer.Rect == AlignedToDevicePixels(EnclosingRectI(effects->Contents), scale)
@@ -1484,7 +1495,7 @@ namespace krys::web
       return false;
     }
     auto starts = false;
-    const auto size = layer->Animated ? layer->Animated->ReferenceSize : SizeF();
+    const auto size = layer->Animated ? layer->Animated->Transform.ReferenceSize : SizeF();
     for (const auto &list : LayerKeyframesOf(keyframes, size))
     {
       starts = layer->Layer->AddAnimation(list, animation, keyframes.AcceleratedAnimationName(), timeOffset)
@@ -1515,9 +1526,13 @@ namespace krys::web
                                                                   AnimatedProperty property) const noexcept
   {
     const auto *piece = FindLayer(_layers, Span<const painting::FragmentPiece> {}, layer).first;
-    const auto it = piece ? piece->Transforms.find(property)
-                          : HashMap<AnimatedProperty, TransformationMatrix>::const_iterator {};
-    return piece && it != piece->Transforms.end() ? it->second : TransformationMatrix {};
+    if (!piece || !piece->Animated)
+    {
+      return {};
+    }
+    const auto &properties = piece->Animated->Properties;
+    const auto it = properties.find(property);
+    return it != properties.end() ? it->second : TransformationMatrix {};
   }
 
   void FragmentLayers::PaintContents(const GraphicsLayer &layer, GraphicsContext &context, const RectF &clip,

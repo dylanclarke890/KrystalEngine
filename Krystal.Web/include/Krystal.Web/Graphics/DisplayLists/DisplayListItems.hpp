@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include "Krystal.Core/Memory/RefCounted.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
@@ -50,6 +52,34 @@ namespace krys::web
 
 namespace krys::web::display_list
 {
+  /// @brief The large part of an item, on the heap and shared by its copies: every item takes as much room as
+  /// the largest kind does.
+  template <typename T>
+  class SharedValue
+  {
+  private:
+    struct Shared final : ThreadSafeRefCounted<Shared>
+    {
+      T Value;
+
+      explicit Shared(T value) noexcept : Value(krys::move(value))
+      {
+      }
+    };
+
+    Ref<const Shared> _shared;
+
+  public:
+    explicit SharedValue(T value) noexcept : _shared(AdoptRef(*new Shared(krys::move(value))))
+    {
+    }
+
+    KRYS_NODISCARD const T &operator*() const noexcept
+    {
+      return _shared->Value;
+    }
+  };
+
   class Save
   {
   public:
@@ -268,21 +298,16 @@ namespace krys::web::display_list
   class SetState
   {
   private:
-    GraphicsContextState _state;
+    SharedValue<GraphicsContextState> _state;
 
   public:
     constexpr static std::string_view Name = "set-state";
 
     explicit SetState(GraphicsContextState) noexcept;
 
-    KRYS_NODISCARD GraphicsContextState &State() noexcept
-    {
-      return _state;
-    }
-
     KRYS_NODISCARD const GraphicsContextState &State() const noexcept
     {
-      return _state;
+      return *_state;
     }
 
     void Apply(GraphicsContext &) const noexcept;
@@ -490,7 +515,7 @@ namespace krys::web::display_list
     Ref<ControlPart> _part;
     krys::RoundedRect _borderRect;
     float _deviceScaleFactor;
-    ControlStyle _style;
+    SharedValue<ControlStyle> _style;
 
   public:
     constexpr static std::string_view Name = "draw-control-part";
@@ -522,7 +547,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD const ControlStyle &Style() const noexcept
     {
-      return _style;
+      return *_style;
     }
 
     KRYS_NODISCARD css::computed::Appearance GetType() const noexcept;
@@ -597,7 +622,7 @@ namespace krys::web::display_list
   private:
     RefPtr<ImageBuffer> _sourceImage;
     RectF _sourceImageRect;
-    ResolvedFilter _filter;
+    SharedValue<ResolvedFilter> _filter;
 
   public:
     constexpr static std::string_view Name = "draw-filtered-image-buffer";
@@ -624,7 +649,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD const ResolvedFilter &GetFilter() const noexcept
     {
-      return _filter;
+      return *_filter;
     }
 
     void Apply(GraphicsContext &) const noexcept;
@@ -730,7 +755,7 @@ namespace krys::web::display_list
     Ref<NativeImage> _image;
     RectF _destination;
     RectF _tileRect;
-    AffineTransform _patternTransform;
+    SharedValue<AffineTransform> _patternTransform;
     PointF _phase;
     SizeF _spacing;
     ImagePaintingOptions _options;
@@ -766,7 +791,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD const AffineTransform &PatternTransform() const noexcept
     {
-      return _patternTransform;
+      return *_patternTransform;
     }
 
     KRYS_NODISCARD PointF Phase() const noexcept
@@ -795,7 +820,7 @@ namespace krys::web::display_list
     Ref<ImageBuffer> _imageBuffer;
     RectF _destination;
     RectF _tileRect;
-    AffineTransform _patternTransform;
+    SharedValue<AffineTransform> _patternTransform;
     PointF _phase;
     SizeF _spacing;
     ImagePaintingOptions _options;
@@ -831,7 +856,7 @@ namespace krys::web::display_list
 
     KRYS_NODISCARD const AffineTransform &PatternTransform() const noexcept
     {
-      return _patternTransform;
+      return *_patternTransform;
     }
 
     KRYS_NODISCARD PointF Phase() const noexcept
