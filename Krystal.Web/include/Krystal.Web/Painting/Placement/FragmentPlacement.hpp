@@ -154,7 +154,7 @@ namespace krys::web::painting
   private:
     const layout::BoxTree &_tree;
     const layout::BoxFragment *_root;
-    const FragmentScrollStates _scrollStates;
+    FragmentScrollStates _scrollStates;
     /// @brief The fragment trees with stuck boxes moved, which the placed fragments are of in place of
     /// those laid out.
     List<UniquePtr<layout::BoxFragment>> _stuck;
@@ -169,7 +169,16 @@ namespace krys::web::painting
 
     /// @brief The fragments of the nodes that have been asked for, of which most have one. They're referred
     /// to while others are added.
-    NodeHashMap<const Node *, SmallList<PlacedFragment, 1>> _placed;
+    /// @brief What a node's fragments are, if they were placed in this round: from another, only the memory
+    /// is of use.
+    struct PlacedNode
+    {
+      uint64 Round {0};
+      SmallList<PlacedFragment, 1> Fragments;
+    };
+
+    NodeHashMap<const Node *, PlacedNode> _placed;
+    uint64 _round {0};
     mutable HashMap<const Text *, List<PlacedTextRun>> _textRuns;
 
   public:
@@ -179,6 +188,20 @@ namespace krys::web::painting
                       FragmentScrollStates scrollStates, const AffineTransform &toView = {}) noexcept;
 
     ~FragmentPlacement() noexcept;
+
+    /// @brief Forgets all that it refers to, but keeps the memory for PlaceAgain. Nothing else may be asked
+    /// of it until then.
+    void Forget() noexcept;
+
+    /// @brief Makes it that of @p root, in the same tree, instead.
+    void PlaceAgain(const layout::BoxFragment &root, FragmentScrollStates scrollStates,
+                    const AffineTransform &toView = {}) noexcept;
+
+    /// @brief How far its sticky boxes are moved, or null if some are inline and have been moved in a copy.
+    KRYS_NODISCARD const Maybe<layout::StickyOffsets> &KnownStickyOffsets() const noexcept
+    {
+      return _stickyOffsets;
+    }
 
     /// @brief The root of the fragment tree, with its stuck boxes moved if they had to be copied for it.
     KRYS_NODISCARD const layout::BoxFragment &Root() const noexcept
@@ -244,6 +267,7 @@ namespace krys::web::painting
     struct Walk;
 
     /// @brief What places fragments, until all of them have been.
-    mutable UniquePtr<Walk> _walk;
+    UniquePtr<Walk> _walk;
+    mutable bool _isAllPlaced {false};
   };
 }

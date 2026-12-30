@@ -74,6 +74,10 @@ namespace krys::web
     ScrollTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                const painting::FragmentPlacement &placement) noexcept;
 
+    /// @brief Makes it that of @p root instead, in the memory it has.
+    void FindAgain(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                   const painting::FragmentPlacement &placement) noexcept;
+
     /// @brief What tells it from the trees of other layouts.
     KRYS_NODISCARD uint64 Id() const noexcept
     {

@@ -350,8 +350,9 @@ namespace krys::web::layout
 
   bool BoxLayout::RemembersContentWidths(const ElementBox &box) const noexcept
   {
-    return !box.IsReplacedBox() && !box.IsTableBox() && !box.IsScrollContainer() && !_columns
-           && !_measuredMulticol && !_lineClamp && !_textBoxTrim && !MayDependOnHeight(box);
+    return (_laysOutPage || box.IsMathBox()) && !box.IsReplacedBox() && !box.IsTableBox()
+           && !box.IsScrollContainer() && !_columns && !_measuredMulticol && !_lineClamp && !_textBoxTrim
+           && !MayDependOnHeight(box);
   }
 
   bool BoxLayout::HasContentApartFromHeight(const ElementBox &box) const noexcept

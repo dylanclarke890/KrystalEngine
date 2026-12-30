@@ -52,6 +52,10 @@ namespace krys::web
     /// @brief When that was made, which it's only right for if layers move what's in it.
     Maybe<Seconds> _placedAt;
     UniquePtr<ScrollTree> _scrollTree;
+
+    /// @brief The last ones, which are out of date, for their memory.
+    UniquePtr<painting::FragmentPlacement> _sparePlacement;
+    UniquePtr<ScrollTree> _spareScrollTree;
     LayoutSize _viewportSize;
     float _pageScale {1};
 
@@ -202,6 +206,9 @@ namespace krys::web
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
   private:
+    /// @brief Forgets what scrolls, as that may be something else now.
+    void DropScrollTree() noexcept;
+
     /// @brief Makes and lays out what's in the outermost @p svgs again, and takes their marks off.
     /// @return Whether it could.
     KRYS_NODISCARD bool UpdateSVGs(Span<Element *const> svgs, const Document &document,

@@ -502,7 +502,9 @@ namespace krys::web
   HashMap<const Node *, LayoutSize> FrameFragments::StickyOffsetsIn(const FrameView &view) const noexcept
   {
     HashMap<const Node *, LayoutSize> byNode;
-    if (const auto offsets = painting::StickyOffsetsIn(_root, ScrollStatesIn(view)))
+    const auto found =
+      _placement ? Maybe<layout::StickyOffsets> {} : painting::StickyOffsetsIn(_root, ScrollStatesIn(view));
+    if (const auto &offsets = _placement ? _placement->KnownStickyOffsets() : found)
     {
       for (const auto &[fragment, offset] : *offsets)
       {
@@ -833,11 +835,11 @@ namespace krys::web
     // Fragments that have stuck are copies, with the bounds they had.
     if (restyled.MayMoveContent || isTransformed || (_placement && _placement->HasStuckFragments()))
     {
-      _placement = nullptr;
+      DropPlacement();
     }
     if (!keepsScrollTree || restyled.MayMoveContent)
     {
-      _scrollTree = nullptr;
+      DropScrollTree();
     }
     addElements();
     return true;
@@ -1164,11 +1166,11 @@ namespace krys::web
     {
       return isDone;
     }
-    _placement = nullptr;
+    DropPlacement();
     if (_scrollTree
         && !std::ranges::all_of(svgs, [&](const Element *svg) { return _scrollTree->IsApartFrom(*svg); }))
     {
-      _scrollTree = nullptr;
+      DropScrollTree();
     }
     layout::LayOutChangedSVGs(_root, _tree, svgs);
     addAreas();
@@ -1181,6 +1183,8 @@ namespace krys::web
     // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
     // and what it's in not.
     Element *changedIn = nullptr;
+    // Trying a block that it can't be done in changes nothing.
+    auto scrollTree = krys::move(_scrollTree);
     for (auto *node = &marked; node; node = node->ParentInComposedTree())
     {
       auto *element = DynamicDowncast<Element>(*node);
@@ -1189,8 +1193,7 @@ namespace krys::web
       {
         continue;
       }
-      _placement = nullptr;
-      auto scrollTree = krys::move(_scrollTree);
+      DropPlacement();
       const auto sizeOf = [&]
       {
         const auto *changedBox = DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element));
@@ -1213,6 +1216,10 @@ namespace krys::web
       {
         // Nothing that scrolls is of another size or in another place.
         _scrollTree = krys::move(scrollTree);
+      }
+      else if (scrollTree)
+      {
+        _spareScrollTree = krys::move(scrollTree);
       }
       painting::RecordPaintedBounds(_root);
       SetShownScrolls(shownScrolls);
@@ -1382,8 +1389,8 @@ namespace krys::web
       }
     }
     _outdatedSVGs.clear();
-    _placement = nullptr;
-    _scrollTree = nullptr;
+    DropPlacement();
+    DropScrollTree();
     _tree.SetLastFragments(krys::move(_root));
     return CreateUnique<layout::BoxTree>(krys::move(_tree));
   }
@@ -1399,13 +1406,21 @@ namespace krys::web
     const auto now = timelines ? timelines->CurrentTime() : null;
     if (_placement && _placement->IsForNow() && _placedAt != now)
     {
-      _placement = nullptr;
+      DropPlacement();
     }
     if (!_placement)
     {
       _placedAt = now;
-      _placement =
-        CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view), ToView(view));
+      if (_sparePlacement)
+      {
+        _placement = krys::move(_sparePlacement);
+        _placement->PlaceAgain(_root, ScrollStatesIn(view), ToView(view));
+      }
+      else
+      {
+        _placement =
+          CreateUnique<painting::FragmentPlacement>(_tree, _root, ScrollStatesIn(view), ToView(view));
+      }
     }
     return *_placement;
   }
@@ -1414,14 +1429,35 @@ namespace krys::web
   {
     if (!_scrollTree)
     {
-      _scrollTree = CreateUnique<ScrollTree>(_tree, _root, PlacementIn(view));
+      const auto &placement = PlacementIn(view);
+      if (_spareScrollTree)
+      {
+        _spareScrollTree->FindAgain(_tree, _root, placement);
+        _scrollTree = krys::move(_spareScrollTree);
+      }
+      else
+      {
+        _scrollTree = CreateUnique<ScrollTree>(_tree, _root, placement);
+      }
     }
     return *_scrollTree;
   }
 
   void FrameFragments::DropPlacement() noexcept
   {
-    _placement = nullptr;
+    if (_placement)
+    {
+      _placement->Forget();
+      _sparePlacement = krys::move(_placement);
+    }
+  }
+
+  void FrameFragments::DropScrollTree() noexcept
+  {
+    if (_scrollTree)
+    {
+      _spareScrollTree = krys::move(_scrollTree);
+    }
   }
 
   painting::FragmentScrollStates FrameFragments::ScrollStatesIn(const FrameView &view) const noexcept
@@ -1547,9 +1583,12 @@ namespace krys::web
       _hasFoundScrollers = true;
     }
     _knownContexts.UpdateScrolled(scrollStates);
+    // This may need where they are, as may what's known of that.
+    auto carets = CaretsIn(view);
     painting::PaintFragmentTree(_tree, _root, context, scrollStates, deviceScaleFactor, ToView(view), base,
-                                CaretsIn(view), pieces, pieces ? &_foundScrollers : nullptr,
-                                pieces ? &_knownContexts : nullptr);
+                                krys::move(carets), pieces, pieces ? &_foundScrollers : nullptr,
+                                pieces ? &_knownContexts : nullptr,
+                                _placement ? &_placement->KnownStickyOffsets() : nullptr);
     if (pieces && !pieces->SkipsPage())
     {
       _layeredScrollers.clear();

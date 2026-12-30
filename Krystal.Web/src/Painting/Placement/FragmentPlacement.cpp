@@ -87,7 +87,7 @@ namespace krys::web::painting
                                                const FragmentScrollStates &scrollStates) noexcept
   {
     layout::StickyOffsets offsets;
-    List<layout::StickyAncestor> ancestors;
+    layout::StickyAncestors ancestors;
     const auto isAll = layout::FindStickyOffsets(
       root, root.BorderBoxRect, ancestors, root.BorderBoxRect,
       [&](const layout::Box &box)
@@ -211,9 +211,9 @@ namespace krys::web::painting
     FragmentPlacement &Placement;
 
     /// @brief How far the viewport is scrolled, which boxes fixed to it don't move by.
-    LayoutSize ViewportScroll;
+    LayoutSize ViewportScroll {};
 
-    LayoutRect Viewport;
+    LayoutRect Viewport {};
 
     HashMap<const layout::BoxFragment *, MotionPathData> MotionPaths {};
 
@@ -258,7 +258,12 @@ namespace krys::web::painting
       if (node && !box.IsListMarkerBox() && box.IsInlineTextBox() == Is<Text>(*node)
           && (Target ? node == Target : !PlacedAlone.contains(node)))
       {
-        Placement._placed[node].push_back(krys::move(placed));
+        auto &all = Placement._placed[node];
+        if (std::exchange(all.Round, Placement._round) != Placement._round)
+        {
+          all.Fragments.clear();
+        }
+        all.Fragments.push_back(krys::move(placed));
       }
     }
 
@@ -334,8 +339,21 @@ namespace krys::web::painting
 
     void CollectMotionPathsUnder(const layout::BoxFragment &root) noexcept
     {
-      auto ancestors = List<FragmentAncestor> {{&root, {}}};
+      FragmentAncestors ancestors;
+      ancestors.push_back({&root, {}});
       CollectMotionPaths(ancestors, MotionPaths, 1.f);
+    }
+
+    void Forget() noexcept
+    {
+      MotionPaths.clear();
+      Spaces.clear();
+      Target = nullptr;
+      PathToTarget.clear();
+      SVGOfTarget = nullptr;
+      PlacedAlone.clear();
+      PassedAlone = 0;
+      Scrollers.clear();
     }
 
     /// @brief Adds the space of @p child, at @p borderBox in @p parent's, and gives its index; or null if
@@ -584,39 +602,70 @@ namespace krys::web::painting
   FragmentPlacement::FragmentPlacement(const layout::BoxTree &tree, const layout::BoxFragment &laidOut,
                                        FragmentScrollStates scrollStates,
                                        const AffineTransform &toView) noexcept
-      : _tree(tree), _root(&laidOut), _scrollStates(krys::move(scrollStates))
+      : _tree(tree), _root(&laidOut), _walk(CreateUnique<Walk>(Walk {.Placement = *this}))
   {
-    const auto *root = &laidOut;
+    PlaceAgain(laidOut, krys::move(scrollStates), toView);
+  }
+
+  FragmentPlacement::~FragmentPlacement() noexcept = default;
+
+  void FragmentPlacement::Forget() noexcept
+  {
+    _root = nullptr;
+    _scrollStates.clear();
+    _stuck.clear();
+    _isForNow = false;
+    _stickyOffsets = null;
+    _spaces.clear();
+    _clips.clear();
+    _textRuns.clear();
+    _isAllPlaced = false;
+    _walk->Forget();
+    ++_round;
+    if (_placed.size() > _tree.NodeCount() * 2)
+    {
+      // Most are of nodes that are gone.
+      _placed.clear();
+    }
+  }
+
+  void FragmentPlacement::PlaceAgain(const layout::BoxFragment &laidOut, FragmentScrollStates scrollStates,
+                                     const AffineTransform &toView) noexcept
+  {
+    Forget();
+    _root = &laidOut;
+    _scrollStates = krys::move(scrollStates);
     _stickyOffsets = StickyOffsetsIn(laidOut, _scrollStates);
     if (auto stuck =
           _stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, _scrollStates))
     {
       _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
-      root = _stuck.back().get();
-      _root = root;
+      _root = _stuck.back().get();
     }
     _spaces.emplace_back(toView);
-    _walk = CreateUnique<Walk>(Walk {.Placement = *this,
-                                     .ViewportScroll = ScrollOffsetOf(*root->GeneratingBox),
-                                     .Viewport = root->BorderBoxRect});
-    _walk->CollectMotionPathsUnder(*root);
+    _walk->ViewportScroll = ScrollOffsetOf(*_root->GeneratingBox);
+    _walk->Viewport = _root->BorderBoxRect;
+    _walk->CollectMotionPathsUnder(*_root);
   }
-
-  FragmentPlacement::~FragmentPlacement() noexcept = default;
 
   Span<const PlacedFragment> FragmentPlacement::FragmentsOf(const Node &node) const noexcept
   {
-    auto it = _placed.find(&node);
-    if (it == _placed.end() && _walk && !_walk->PlacedAlone.contains(&node))
+    const auto find = [&]
+    {
+      const auto it = _placed.find(&node);
+      return it != _placed.end() && it->second.Round == _round ? &it->second.Fragments : nullptr;
+    };
+    const auto *placed = find();
+    if (!placed && !_isAllPlaced && !_walk->PlacedAlone.contains(&node))
     {
       if (_walk->HasPlacedEnoughAlone() || !_walk->PlaceAlone(node))
       {
         _walk->PlaceAll();
-        _walk = nullptr;
+        _isAllPlaced = true;
       }
-      it = _placed.find(&node);
+      placed = find();
     }
-    return it != _placed.end() ? Span<const PlacedFragment>(it->second) : Span<const PlacedFragment> {};
+    return placed ? Span<const PlacedFragment>(*placed) : Span<const PlacedFragment> {};
   }
 
   Span<const PlacedFragment> FragmentPlacement::FragmentsOf(const layout::Box &box) const noexcept

@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
@@ -89,9 +90,20 @@ namespace krys::web
 
   ScrollTree::ScrollTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
                          const painting::FragmentPlacement &placement) noexcept
-      : _id(NextScrollTreeId())
+      : _id(0)
   {
-    List<const layout::Box *> snapBoxes;
+    FindAgain(tree, root, placement);
+  }
+
+  void ScrollTree::FindAgain(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                             const painting::FragmentPlacement &placement) noexcept
+  {
+    _id = NextScrollTreeId();
+    _nodes.clear();
+    _indices.clear();
+    _byContainer.clear();
+    _viewportSnapElements.clear();
+    SmallList<const layout::Box *, 8> snapBoxes;
     auto takeBox = [&](const layout::Box &box)
     {
       auto *element = tree.GeneratingElement(box);

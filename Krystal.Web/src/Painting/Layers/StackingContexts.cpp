@@ -853,7 +853,7 @@ namespace krys::web::painting
     PaintLayersInOrder(context, {firstNonNegative, positioned.end()}, scope, deviceScaleFactor);
   }
 
-  void CollectMotionPaths(List<FragmentAncestor> &ancestors,
+  void CollectMotionPaths(FragmentAncestors &ancestors,
                           HashMap<const layout::BoxFragment *, MotionPathData> &motionPaths,
                           float deviceScaleFactor) noexcept
   {

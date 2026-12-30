@@ -330,7 +330,7 @@ namespace krys::web::layout
     }
   }
 
-  void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, List<StickyAncestor> &ancestors,
+  void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, StickyAncestors &ancestors,
                           const LayoutRect &viewport,
                           const Func<LayoutSize(const Box &)> &scrollOffset) noexcept
   {
@@ -357,9 +357,9 @@ namespace krys::web::layout
     ancestors.pop_back();
   }
 
-  bool FindStickyOffsets(const BoxFragment &fragment, const LayoutRect &borderBox,
-                         List<StickyAncestor> &ancestors, const LayoutRect &viewport,
-                         const Func<LayoutSize(const Box &)> &scrollOffset, StickyOffsets &offsets) noexcept
+  bool FindStickyOffsets(const BoxFragment &fragment, const LayoutRect &borderBox, StickyAncestors &ancestors,
+                         const LayoutRect &viewport, const Func<LayoutSize(const Box &)> &scrollOffset,
+                         StickyOffsets &offsets) noexcept
   {
     if (fragment.HoldsOnlyFlow)
     {

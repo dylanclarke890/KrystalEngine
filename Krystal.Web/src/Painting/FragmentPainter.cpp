@@ -108,7 +108,8 @@ namespace krys::web::painting
     scope.IsolatedBoxes = &isolatedBoxes;
     scope.KnownContexts = nullptr;
     HashMap<const layout::BoxFragment *, MotionPathData> motionPaths;
-    auto ancestors = List<FragmentAncestor> {{&root, {}}};
+    FragmentAncestors ancestors;
+    ancestors.push_back({&root, {}});
     CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
     scope.MotionPaths = &motionPaths;
     auto positioned = ForeignObjectBox(fragment, root);
@@ -147,12 +148,14 @@ namespace krys::web::painting
                          GraphicsContext &context, const FragmentScrollStates &scrollStates,
                          float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
                          FragmentCarets carets, FragmentPieceRecorder *pieces,
-                         const LayeredScrollers *scrollers, KnownStackingContexts *known) noexcept
+                         const LayeredScrollers *scrollers, KnownStackingContexts *known,
+                         const Maybe<layout::StickyOffsets> *knownSticky) noexcept
   {
     // Layers move the sticky boxes, unless what's worked out from where they are is painted too.
-    auto stickyOffsets = pieces && !tree.GetDocument().Selection().PaintedRange()
-                           ? StickyOffsetsIn(laidOut, scrollStates)
-                           : Maybe<layout::StickyOffsets> {};
+    const auto isMovedByLayers = pieces && !tree.GetDocument().Selection().PaintedRange();
+    const auto found = isMovedByLayers && !knownSticky ? StickyOffsetsIn(laidOut, scrollStates)
+                                                       : Maybe<layout::StickyOffsets> {};
+    const auto &stickyOffsets = isMovedByLayers && knownSticky ? *knownSticky : found;
     auto stuck = stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
     if (carets.Root && carets.Root != &root)
@@ -179,7 +182,8 @@ namespace krys::web::painting
     HashSet<const layout::Box *> isolatedBoxes;
     FindIsolatedBoxes(root, isolatedBoxes);
     HashMap<const layout::BoxFragment *, MotionPathData> motionPaths;
-    auto ancestors = List<FragmentAncestor> {{&root, {}}};
+    FragmentAncestors ancestors;
+    ancestors.push_back({&root, {}});
     CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
     auto scope = FragmentPaintScope {.CanvasBackgroundBox = CanvasBackgroundBox(root),
                                      .Viewport = root.BorderBoxRect,

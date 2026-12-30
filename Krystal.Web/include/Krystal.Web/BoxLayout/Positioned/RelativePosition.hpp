@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Types/Func.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -49,6 +50,8 @@ namespace krys::web::layout
     LayoutSize Scrolled;
   };
 
+  using StickyAncestors = SmallList<StickyAncestor, 16>;
+
   /// @brief Whether @p box is a scroll container, whose scrollport sticky boxes in it stick to: the root
   /// element's overflow, and the body's if it's propagated, apply to the viewport instead.
   /// @see https://drafts.csswg.org/css-overflow-3/#scroll-container
@@ -86,7 +89,7 @@ namespace krys::web::layout
 
   /// @brief Moves the sticky boxes under @p fragment, whose border box is at @p borderBox in the view, by
   /// their offsets, with what's in them; @p ancestors are the fragments above it.
-  void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, List<StickyAncestor> &ancestors,
+  void ApplyStickyOffsets(BoxFragment &fragment, const LayoutRect &borderBox, StickyAncestors &ancestors,
                           const LayoutRect &viewport,
                           const Func<LayoutSize(const Box &)> &scrollOffset) noexcept;
 
@@ -97,7 +100,7 @@ namespace krys::web::layout
   /// without moving them.
   /// @return Whether that's all there are: inline ones, whose lines have to be changed, aren't found.
   KRYS_NODISCARD bool FindStickyOffsets(const BoxFragment &fragment, const LayoutRect &borderBox,
-                                        List<StickyAncestor> &ancestors, const LayoutRect &viewport,
+                                        StickyAncestors &ancestors, const LayoutRect &viewport,
                                         const Func<LayoutSize(const Box &)> &scrollOffset,
                                         StickyOffsets &offsets) noexcept;
 }

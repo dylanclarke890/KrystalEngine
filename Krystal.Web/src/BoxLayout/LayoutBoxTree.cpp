@@ -96,6 +96,7 @@ namespace krys::web::layout
     // One layout for every pass: boxes keep the layout state they're laid out in, and scroll containers the
     // scrollbars they had, as the render tree's do.
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root());
+    layout->SetLaysOutPage(startsWithBoth);
     BoxFragment fragment;
     for (auto pass = 0;; ++pass)
     {
@@ -181,7 +182,7 @@ namespace krys::web::layout
   void ApplyStickyPositions(BoxFragment &root, const Func<LayoutSize(const Box &)> &scrollOffset,
                             const Maybe<LayoutRect> &viewport) noexcept
   {
-    List<StickyAncestor> ancestors;
+    StickyAncestors ancestors;
     ApplyStickyOffsets(root, root.BorderBoxRect, ancestors, viewport.value_or(root.BorderBoxRect),
                        scrollOffset);
   }

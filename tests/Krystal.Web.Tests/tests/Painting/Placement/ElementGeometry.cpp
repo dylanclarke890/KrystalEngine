@@ -588,5 +588,28 @@ namespace krys::web::painting::tests
       }
     }
     CHECK(count > 80);
+
+    // What was placed before, scrolled otherwise, leaves nothing behind.
+    auto again = painting::FragmentPlacement(tree, root, scrolled);
+    for (const auto *node : nodes)
+    {
+      (void)again.FragmentsOf(*node);
+    }
+    again.PlaceAgain(root, {});
+    for (const auto *node : nodes)
+    {
+      const auto placed = again.FragmentsOf(*node);
+      const auto expected = forwards.FragmentsOf(*node);
+      REQUIRE(placed.size() == expected.size());
+      for (size_t index = 0; index < placed.size(); ++index)
+      {
+        CHECK(placed[index].Fragment == expected[index].Fragment);
+        CHECK(placed[index].Item == expected[index].Item);
+        CHECK(placed[index].Rect == expected[index].Rect);
+        CHECK(placed[index].StickyOffset == expected[index].StickyOffset);
+        CHECK(again.ToView(placed[index], placed[index].Rect).BoundingBox()
+              == forwards.ToView(expected[index], expected[index].Rect).BoundingBox());
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -47,10 +48,12 @@ namespace krys::web::painting
     LayoutPoint Offset;
   };
 
+  using FragmentAncestors = SmallList<FragmentAncestor, 16>;
+
   /// @brief Records in @p motionPaths where the boxes under the last of @p ancestors that move along paths
   /// are in their containing blocks, the ones that the paths depend on.
   /// @see https://drafts.csswg.org/motion-1/#offset-path-property
-  void CollectMotionPaths(List<FragmentAncestor> &ancestors,
+  void CollectMotionPaths(FragmentAncestors &ancestors,
                           HashMap<const layout::BoxFragment *, MotionPathData> &motionPaths,
                           float deviceScaleFactor) noexcept;
 

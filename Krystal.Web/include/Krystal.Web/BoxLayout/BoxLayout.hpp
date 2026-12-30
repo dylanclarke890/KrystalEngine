@@ -188,6 +188,11 @@ namespace krys::web::layout
     /// taken from the last layout in a container of another width is left for that, with what it's in.
     bool _isLikelyLaidOutAgain {false};
 
+    /// @brief Whether it lays the whole page out, in which much is measured again, and whether which boxes
+    /// are measured before a scrollbar shows is asked after.
+    bool _laysOutPage {false};
+    bool _notesMeasuredBoxes {false};
+
     /// @brief The multi-column container whose columns' content is being measured, without its spanners.
     const ElementBox *_measuredMulticol {nullptr};
 
@@ -380,6 +385,14 @@ namespace krys::web::layout
     KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept;
 
   public:
+    /// @brief Has it remember what it measures, as it lays the whole page out, and if @p
+    /// asksForOutdatedWidths, for HasOutdatedWidths too.
+    void SetLaysOutPage(bool asksForOutdatedWidths) noexcept
+    {
+      _laysOutPage = true;
+      _notesMeasuredBoxes = asksForOutdatedWidths;
+    }
+
     void SetIsLikelyLaidOutAgain(bool isLikely) noexcept
     {
       _isLikelyLaidOutAgain = isLikely;

@@ -171,7 +171,10 @@ namespace krys::web::layout
 
   IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box) noexcept
   {
-    _measuredBoxes.insert(&box);
+    if (_notesMeasuredBoxes)
+    {
+      _measuredBoxes.insert(&box);
+    }
     // What's in it with a percentage height may take its width from it.
     auto height = DefiniteContentHeight(box);
     auto laidOutHeight = std::exchange(_definiteContentHeights[&box], height);

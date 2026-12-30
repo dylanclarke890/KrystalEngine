@@ -1022,7 +1022,8 @@ namespace krys::web::painting
         auto stuck = WithStuckFragments(*fragment.ForeignContent, *_scope.ScrollStates, viewport);
         const auto &root = stuck ? *stuck : *fragment.ForeignContent;
         auto motionPaths = HashMap<const layout::BoxFragment *, MotionPathData> {};
-        auto ancestors = List<FragmentAncestor> {{&root, {}}};
+        FragmentAncestors ancestors;
+        ancestors.push_back({&root, {}});
         CollectMotionPaths(ancestors, motionPaths, 1.f);
         _scope.MotionPaths = &motionPaths;
         const auto &content = root.Children.front();
@@ -1100,7 +1101,8 @@ namespace krys::web::painting
     auto stuck = WithStuckFragments(laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
     auto motionPaths = HashMap<const layout::BoxFragment *, MotionPathData> {};
-    auto ancestors = List<FragmentAncestor> {{&root, {}}};
+    FragmentAncestors ancestors;
+    ancestors.push_back({&root, {}});
     CollectMotionPaths(ancestors, motionPaths, 1.f);
     auto scope = FragmentPaintScope {.Viewport = root.BorderBoxRect,
                                      .Tree = &tree,
