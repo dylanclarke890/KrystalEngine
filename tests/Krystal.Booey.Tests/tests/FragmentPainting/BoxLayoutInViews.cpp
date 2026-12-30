@@ -1186,13 +1186,32 @@ namespace krys::boo::tests
     }
   }
 
-  TEST_CASE("View: lines past a float are as they'd be without one", "[UI][GPU]")
+  TEST_CASE("View: text beside floats is laid out as in the render tree", "[UI][GPU]")
   {
-    const auto style = GENERATE(values<utf8_string>({
-      u8"float: left; width: 60px; height: 45px",
-      u8"float: right; width: 70px; height: 60px; shape-outside: circle(50%)",
-      u8"float: left; width: 200px; height: 20px",
+    const auto floats = GENERATE(values<utf8_string>({
+      u8"<div style='float: left; width: 60px; height: 45px'></div>",
+      u8"<div style='float: right; width: 70px; height: 60px; shape-outside: circle(50%)'></div>",
+      u8"<div style='float: left; width: 194px; height: 20px'></div>",
+      u8"<div style='float: left; width: 50px; height: 33px'></div><div style='float: right; width: 60px; "
+      u8"height: 70px'></div>",
+      u8"<div style='float: left; width: 90px; height: 25px'></div><div style='float: left; clear: left; "
+      u8"width: 140px; height: 20px'></div><div style='float: right; clear: left; width: 40px; height: "
+      u8"50px'></div>",
+      u8"<div style='float: left; width: 120px; height: 80px; shape-outside: polygon(0 0, 100% 0, 20% 50%, "
+      u8"100% 100%, 0 100%)'></div>",
     }));
+    const auto style = GENERATE(values<utf8_string>({
+      u8"",
+      u8"white-space: nowrap",
+      u8"white-space: pre-wrap",
+      u8"overflow-wrap: anywhere",
+      u8"word-break: break-all; text-align: right",
+      u8"text-align: center; line-height: 9px",
+      u8"line-height: 1.37",
+    }));
+    const auto doctype = GENERATE(values<utf8_string>({u8"<!DOCTYPE html>", u8""}));
+    INFO(std::string(floats.begin(), floats.end())
+         << " / " << std::string(style.begin(), style.end()) << " / " << (doctype.empty() ? "quirks" : ""));
     RepaintFixture fixture(200u, 300u);
     View view({200, 300});
     auto restore =
@@ -1201,11 +1220,12 @@ namespace krys::boo::tests
     {
       view.SetUsesBoxLayout(usesBoxLayout);
       view.LoadHTML(
-        u8"<!DOCTYPE html><style>body { margin: 3px; font: 11px/14.3px 'Liberation Sans' } div { " + style
-        + u8" } p { margin: 0 0 5px }</style><div></div><p>A paragraph that starts beside a float "
-          u8"and goes on for some lines after it, where there's nothing beside them any more, so "
-          u8"that they're as wide as the page. This goes on for a few more lines still, with a "
-          u8"extraordinarilylongwordthatdoesnotfitonanyofthelines in it, and ends here.<p>Another");
+        doctype + u8"<style>body { margin: 3px; font: 11px/14.3px 'Liberation Sans' } p { margin: 0 0 5px; "
+        + style + u8" }</style>" + floats
+        + u8"<p>A paragraph that starts beside a float and goes <br><br>on for some lines\nafter "
+          u8"it, with extra&shy;ordi&shy;narily long words, so that<br>they're as wide as the page. "
+          u8"This has an extraordinarilylongwordthatdoesnotfitonanyofthelines in it, and ends "
+          u8"here.<p>Another<p>   <br>x");
       WaitForLoad(view);
       view.UpdateRendering();
       (void)fixture.Painted(view);
@@ -1214,6 +1234,41 @@ namespace krys::boo::tests
     };
     const auto actual = pixels(true);
     CHECK((actual == pixels(false)));
+  }
+
+  TEST_CASE("View: a horizontal scrollbar in quirks mode doesn't make room for a vertical one", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 150u);
+    View view({200, 150});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<style>body { margin: 5px }</style><div id=wide style='width: 300px; height: 20px'></div>"
+      u8"<div id=fits style='height: 20px'></div>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto widthThatFits = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      return document.GetElementById(u8"fits")->GetBoundingClientRect()->Width();
+    };
+    const auto bodyHeight = [&]
+    {
+      return document.Body()->GetBoundingClientRect()->Height();
+    };
+    CHECK(widthThatFits() == 190.0);
+    const auto height = bodyHeight();
+    CHECK(height < 140.0);
+    // It comes and goes with what's too wide.
+    const auto wide = document.GetElementById(u8"wide");
+    wide->SetAttribute(u8"style", u8"width: 30px; height: 20px");
+    CHECK(widthThatFits() == 190.0);
+    CHECK(bodyHeight() == 140.0);
+    wide->SetAttribute(u8"style", u8"width: 300px; height: 20px");
+    CHECK(widthThatFits() == 190.0);
+    CHECK(bodyHeight() == height);
   }
 
   TEST_CASE("View: a page with a float at its top changes as if it were opened anew", "[UI][GPU]")

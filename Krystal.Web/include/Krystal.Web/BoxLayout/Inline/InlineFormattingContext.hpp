@@ -44,6 +44,7 @@ namespace krys::web::layout
   class InlineDamage;
   class LayoutState;
   class LineBox;
+  class TextOnlySimpleLineBuilder;
 
   struct InlineLayoutResult
   {
@@ -215,14 +216,12 @@ namespace krys::web::layout
     }
 
   private:
-    KRYS_NODISCARD InlineLayoutResult LineLayout(AbstractLineBuilder &lineBuilder,
-                                                 const InlineItemList &inlineItemList,
-                                                 InlineItemRange needsLayoutRange,
-                                                 Maybe<PreviousLine> previousLine,
-                                                 const ConstraintsForInlineContent &constraints,
-                                                 const InlineDamage *lineDamage,
-                                                 AbstractLineBuilder *firstLineTextBuilder = nullptr,
-                                                 AbstractLineBuilder *builderPastFloats = nullptr) noexcept;
+    KRYS_NODISCARD InlineLayoutResult
+      LineLayout(AbstractLineBuilder &lineBuilder, const InlineItemList &inlineItemList,
+                 InlineItemRange needsLayoutRange, Maybe<PreviousLine> previousLine,
+                 const ConstraintsForInlineContent &constraints, const InlineDamage *lineDamage,
+                 AbstractLineBuilder *firstLineTextBuilder = nullptr,
+                 TextOnlySimpleLineBuilder *builderBesideFloats = nullptr) noexcept;
 
     void LayoutFloatContentOnly(const ConstraintsForInlineContent &constraints) noexcept;
 

@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
@@ -36,6 +37,7 @@
 #include "Krystal.Web/BoxLayout/Inline/InlineLine.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLineTypes.hpp"
 #include "Krystal.Web/BoxLayout/Inline/LineLayoutResult.hpp"
+#include "Krystal.Web/CSS/CSS2/Used/Float.hpp"
 
 namespace krys::web::layout
 {
@@ -78,11 +80,22 @@ namespace krys::web::layout
     void SetIntrinsicWidthMode(IntrinsicWidthMode intrinsicWidthMode) noexcept;
 
   protected:
+    struct RectAndFloatConstraints
+    {
+      InlineRect LogicalRect;
+      EnumSet<css::used::FloatSide> ConstrainedSideSet;
+    };
+
     AbstractLineBuilder(InlineFormattingContext &inlineFormattingContext, const ElementBox &rootBox,
                         HorizontalConstraints rootHorizontalConstraints,
                         const InlineItemList &inlineItemList) noexcept;
 
     void Reset() noexcept;
+
+    /// @brief What the floats beside it leave of @p lineLogicalRect, whose content starts after a margin of
+    /// @p lineMarginStart.
+    KRYS_NODISCARD RectAndFloatConstraints FloatAvoidingRect(const InlineRect &lineLogicalRect,
+                                                             InlineLayoutUnit lineMarginStart) const noexcept;
 
     KRYS_NODISCARD Maybe<InlineLayoutUnit> OverflowWidthAsLeadingForNextLine(
       const InlineContentBreaker::ContinuousContent::RunList &candidateRuns,

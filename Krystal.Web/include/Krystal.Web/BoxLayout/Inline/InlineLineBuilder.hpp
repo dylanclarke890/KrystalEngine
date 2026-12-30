@@ -73,12 +73,6 @@ namespace krys::web::layout
       OnlyWhenFirstFloatOnLine,
     };
 
-    struct RectAndFloatConstraints
-    {
-      InlineRect LogicalRect;
-      EnumSet<css::used::FloatSide> ConstrainedSideSet;
-    };
-
     struct InitialLetterOffsets
     {
       LayoutUnit CapHeightOffset;
@@ -156,9 +150,6 @@ namespace krys::web::layout
     KRYS_NODISCARD Result
       ProcessLineBreakingResult(LineCandidate &lineCandidate, const InlineItemRange &layoutRange,
                                 const InlineContentBreaker::Result &lineBreakingResult) noexcept;
-
-    KRYS_NODISCARD RectAndFloatConstraints FloatAvoidingRect(const InlineRect &lineLogicalRect,
-                                                             InlineLayoutUnit lineMarginStart) const noexcept;
 
     KRYS_NODISCARD RectAndFloatConstraints
       AdjustedLineRectWithCandidateInlineContent(const LineCandidate &lineCandidate) const noexcept;

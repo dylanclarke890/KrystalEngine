@@ -138,14 +138,53 @@ namespace krys::web::layout
 
     Initialize(lineInput.NeedsLayoutRange, lineInput.InitialLogicalRect, previousLine,
                isFirstFormattedLineCandidate);
+    return LayoutLine(lineInput.NeedsLayoutRange, isFirstFormattedLineCandidate);
+  }
+
+  Maybe<LineLayoutResult>
+    TextOnlySimpleLineBuilder::LayoutLineBesideFloats(const LineInput &lineInput,
+                                                      const Maybe<PreviousLine> &previousLine,
+                                                      bool isFirstFormattedLineCandidate) noexcept
+  {
+    // A line break doesn't make the line any higher, as text does.
+    if (!_inlineItemList[lineInput.NeedsLayoutRange.StartIndex()].IsText())
+    {
+      return null;
+    }
+    Initialize(lineInput.NeedsLayoutRange, lineInput.InitialLogicalRect, previousLine,
+               isFirstFormattedLineCandidate);
+    auto constraints = FloatAvoidingRect(_lineLogicalRect, {});
+    _intrusiveFloatsWidth = constraints.LogicalRect.Left() - _initialLogicalLeft;
+    _sidesWithFloats = constraints.ConstrainedSideSet;
+    if (const auto lineHeight = RootStyle().ComputedLineHeight(); lineHeight > _lineLogicalRect.Height())
+    {
+      constraints = FloatAvoidingRect(
+        {constraints.LogicalRect.TopLeft(), constraints.LogicalRect.Width(), lineHeight}, {});
+      _sidesWithFloats.Add(constraints.ConstrainedSideSet);
+    }
+    _lineLogicalRect = constraints.LogicalRect;
+    auto result = LayoutLine(lineInput.NeedsLayoutRange, isFirstFormattedLineCandidate);
+    if (_hasNoRoom)
+    {
+      return null;
+    }
+    return result;
+  }
+
+  LineLayoutResult TextOnlySimpleLineBuilder::LayoutLine(const InlineItemRange &layoutRange,
+                                                         bool isFirstFormattedLineCandidate) noexcept
+  {
     auto &rootStyle = RootStyle();
     auto placedContentEnd = TextUtil::IsWrappingAllowed(rootStyle)
-                              ? PlaceInlineTextContent(rootStyle, lineInput.NeedsLayoutRange)
-                              : PlaceNonWrappingInlineTextContent(rootStyle, lineInput.NeedsLayoutRange);
+                              ? PlaceInlineTextContent(rootStyle, layoutRange)
+                              : PlaceNonWrappingInlineTextContent(rootStyle, layoutRange);
+    if (_hasNoRoom)
+    {
+      return {};
+    }
     auto result = _line.Close();
 
-    auto isLastInlineContent =
-      IsLastLineWithInlineContent(placedContentEnd, lineInput.NeedsLayoutRange.EndIndex());
+    auto isLastInlineContent = IsLastLineWithInlineContent(placedContentEnd, layoutRange.EndIndex());
     auto lineEndsWithForcedLineBreak = Line::HasTrailingForcedLineBreak(result.Runs);
     auto isLastLineOrLineEndsWithForcedLineBreak = isLastInlineContent || lineEndsWithForcedLineBreak;
     auto inlineContentEnding =
@@ -155,13 +194,14 @@ namespace krys::web::layout
       isLastLineOrLineEndsWithForcedLineBreak);
 
     LineLayoutResult lineLayoutResult;
-    lineLayoutResult.ItemRange = {lineInput.NeedsLayoutRange.Start, placedContentEnd};
+    lineLayoutResult.ItemRange = {layoutRange.Start, placedContentEnd};
     lineLayoutResult.Runs = krys::move(result.Runs);
     lineLayoutResult.Content = {contentLogicalLeft, result.ContentLogicalWidth,
                                 contentLogicalLeft + result.ContentLogicalRight,
                                 _overflowContentLogicalWidth};
-    lineLayoutResult.Geometry = {_lineLogicalRect.TopLeft(), _lineLogicalRect.Width(),
-                                 _lineLogicalRect.Left()};
+    lineLayoutResult.Floats.HasIntrusiveFloat = _sidesWithFloats;
+    lineLayoutResult.Geometry = {_lineLogicalRect.TopLeft(), _lineLogicalRect.Width(), _initialLogicalLeft,
+                                 _intrusiveFloatsWidth};
     lineLayoutResult.Hanging = {!result.IsHangingTrailingContentWhitespace,
                                 result.HangingTrailingContentWidth};
     lineLayoutResult.FirstLast = {isFirstFormattedLineCandidate && inlineContentEnding.has_value()
@@ -205,6 +245,10 @@ namespace krys::web::layout
     _line.Initialize({}, isFirstFormattedLineCandidate);
     _previousLine = previousLine;
     _lineLogicalRect = initialLogicalRect;
+    _initialLogicalLeft = initialLogicalRect.Left();
+    _intrusiveFloatsWidth = 0.f;
+    _sidesWithFloats = {};
+    _hasNoRoom = false;
     _trimmedTrailingWhitespaceWidth = {};
     _overflowContentLogicalWidth = {};
   }
@@ -335,6 +379,10 @@ namespace krys::web::layout
         continue;
       }
     }
+    if (_hasNoRoom)
+    {
+      return layoutRange.Start;
+    }
     if (ConsumeTrailingLineBreakIfApplicable(result, layoutRange.StartIndex() + placedInlineItemCount,
                                              layoutRange.EndIndex(), _line, _inlineItemList))
     {
@@ -396,6 +444,10 @@ namespace krys::web::layout
     }
 
     auto result = CommitCandidateContent(rootStyle, candidateContent, layoutRange);
+    if (_hasNoRoom)
+    {
+      return layoutRange.Start;
+    }
     nextItemIndex = layoutRange.StartIndex() + result.CommittedCount;
     if (ConsumeTrailingLineBreakIfApplicable(result, nextItemIndex, layoutRange.EndIndex(), _line,
                                              _inlineItemList))
@@ -472,6 +524,11 @@ namespace krys::web::layout
     auto lineBreakingResult = InlineContentBreaker::Result {Action::Keep, IsEndOfLine::No, {}, {}};
     if (candidateContent.LogicalWidth() > availableWidth)
     {
+      if (!_sidesWithFloats.empty() && !_line.HasContentOrListMarker())
+      {
+        _hasNoRoom = true;
+        return {IsEndOfLine::Yes};
+      }
       auto lineStatus = InlineContentBreaker::LineStatus {
         _line.ContentLogicalRight(),         availableWidth,
         _line.TrimmableTrailingWidth(),      _line.TrailingSoftHyphenWidth(),

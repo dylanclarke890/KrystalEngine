@@ -183,8 +183,10 @@ namespace krys::web::layout
     {
       return *known;
     }
-    // A subgrid shares its tracks with the grid that it's in.
-    auto dependence = IsSubgrid(box) ? HeightDependence::OnSurroundings : OwnHeightDependence(box);
+    // A subgrid shares its tracks with the grid that it's in, and in quirks mode the root and the body are as
+    // high as the viewport.
+    auto dependence = IsSubgrid(box) || StretchesToViewport(box) ? HeightDependence::OnSurroundings
+                                                                 : OwnHeightDependence(box);
     const auto *control = TextControlOf(_tree.GeneratingElement(box));
     if (control && IsSingleLineTextControl(*control))
     {

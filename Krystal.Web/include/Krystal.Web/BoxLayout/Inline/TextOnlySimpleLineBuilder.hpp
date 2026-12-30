@@ -42,6 +42,16 @@ namespace krys::web::layout
     InlineLayoutUnit _trimmedTrailingWhitespaceWidth {0.f};
     Maybe<InlineLayoutUnit> _overflowContentLogicalWidth;
 
+    /// @brief Where the line would start without floats, and how much further on the first of them has it.
+    InlineLayoutUnit _initialLogicalLeft {0.f};
+    InlineLayoutUnit _intrusiveFloatsWidth {0.f};
+
+    /// @brief The sides on which floats narrow the line.
+    EnumSet<css::used::FloatSide> _sidesWithFloats;
+
+    /// @brief Whether floats leave no room for even the first of the content.
+    bool _hasNoRoom {false};
+
   public:
     TextOnlySimpleLineBuilder(InlineFormattingContext &inlineFormattingContext, const ElementBox &rootBox,
                               HorizontalConstraints rootHorizontalConstraints,
@@ -51,6 +61,12 @@ namespace krys::web::layout
                                                         const Maybe<PreviousLine> &previousLine,
                                                         bool isFirstFormattedLineCandidate) noexcept final;
 
+    /// @brief Lays out a line that may have floats beside it, or gives null if it's one for `LineBuilder`, as
+    /// they leave no room for any content.
+    KRYS_NODISCARD Maybe<LineLayoutResult>
+      LayoutLineBesideFloats(const LineInput &lineInput, const Maybe<PreviousLine> &previousLine,
+                             bool isFirstFormattedLineCandidate) noexcept;
+
     KRYS_NODISCARD static bool
       IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(const InlineContentCache::InlineItems &inlineItems,
                                                            bool isBesideFloats) noexcept;
@@ -58,6 +74,10 @@ namespace krys::web::layout
     KRYS_NODISCARD static bool IsEligibleForSimplifiedInlineLayoutByStyle(const Box &box) noexcept;
 
   private:
+    /// @brief Lays out the line that `Initialize` started.
+    KRYS_NODISCARD LineLayoutResult LayoutLine(const InlineItemRange &layoutRange,
+                                               bool isFirstFormattedLineCandidate) noexcept;
+
     KRYS_NODISCARD InlineItemPosition PlaceInlineTextContent(const css::ComputedStyle &rootStyle,
                                                              const InlineItemRange &layoutRange) noexcept;
 

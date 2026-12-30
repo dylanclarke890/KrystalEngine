@@ -1707,44 +1707,6 @@ namespace krys::web::layout
   }
 
   LineBuilder::RectAndFloatConstraints
-    LineBuilder::FloatAvoidingRect(const InlineRect &logicalRect,
-                                   InlineLayoutUnit lineMarginStart) const noexcept
-  {
-    if (IsInIntrinsicWidthMode() || GetFloatingContext().IsEmpty())
-    {
-      return {logicalRect, {}};
-    }
-
-    auto constraints = GetFormattingContext().FormattingUtils().FloatConstraintsForLine(
-      logicalRect.Top(), logicalRect.Height(), GetFloatingContext());
-    if (!constraints.Start && !constraints.End)
-    {
-      return {logicalRect, {}};
-    }
-
-    auto constrainedSideSet = EnumSet<css::used::FloatSide> {};
-    // text-indent acts as (start)margin on the line. When looking for intrusive floats we need to check
-    // against the line's _margin_ box.
-    auto marginBoxRect = InlineRect {logicalRect.Top(), logicalRect.Left() - lineMarginStart,
-                                     logicalRect.Width() + lineMarginStart, logicalRect.Height()};
-
-    if (constraints.Start && constraints.Start->X.ToFloat() > marginBoxRect.Left())
-    {
-      marginBoxRect.ShiftLeftTo(constraints.Start->X.ToFloat());
-      constrainedSideSet.Add(css::used::FloatSide::Left);
-    }
-    if (constraints.End && constraints.End->X.ToFloat() < marginBoxRect.Right())
-    {
-      marginBoxRect.SetRight(std::max<InlineLayoutUnit>(marginBoxRect.Left(), constraints.End->X.ToFloat()));
-      constrainedSideSet.Add(css::used::FloatSide::Right);
-    }
-
-    auto lineLogicalRect = InlineRect {marginBoxRect.Top(), marginBoxRect.Left() + lineMarginStart,
-                                       marginBoxRect.Width() - lineMarginStart, marginBoxRect.Height()};
-    return {lineLogicalRect, constrainedSideSet};
-  }
-
-  LineBuilder::RectAndFloatConstraints
     LineBuilder::AdjustedLineRectWithCandidateInlineContent(const LineCandidate &lineCandidate) const noexcept
   {
     // Check if the candidate content would stretch the line and whether additional floats are getting in the
