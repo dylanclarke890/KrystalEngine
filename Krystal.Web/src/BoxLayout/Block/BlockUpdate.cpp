@@ -61,6 +61,14 @@ namespace krys::web::layout
              && style.LogicalMaxHeight().IsNone();
     }
 
+    /// @brief Whether a box in @p style may be of another width if what's in it is.
+    KRYS_NODISCARD bool HasWidthOfContent(const css::ComputedStyle &style) noexcept
+    {
+      return BlockLayoutIsContentSize(style.LogicalWidth())
+             || BlockLayoutIsContentSize(style.LogicalMinWidth())
+             || BlockLayoutIsContentSize(style.LogicalMaxWidth());
+    }
+
     /// @brief Whether @p box is a block that only stacks the blocks in it, however high it is.
     KRYS_NODISCARD bool StacksItsBlocks(const BoxTree &tree, const ElementBox &box) noexcept
     {
@@ -72,12 +80,12 @@ namespace krys::web::layout
              && (display == css::computed::Display::Block || display == css::computed::Display::FlowRoot)
              && box.IsBlockLevelBox() && box.IsInFlow() && !box.IsReplacedBox() && !box.IsMathBox()
              && !box.IsFieldset() && !box.IsImplicitFlexBox() && !box.IsScrollContainer()
-             && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped() && !style.AspectRatio().HasRatio()
-             && style.AlignContent().IsNormal() && style.MarginTrim().IsNone()
-             && style.BlockStepSize().IsNone() && style.TextBoxTrim() == css::computed::TextBoxTrim::None
-             && !box.IsSizeContainmentBox() && !css::computed::SpecifiesColumns(style)
-             && !TextControlOf(element) && !ListBoxOf(element) && !SliderOf(element) && !MenuListOf(element)
-             && !FileInputOf(element);
+             && !HasWidthOfContent(style) && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped()
+             && !style.AspectRatio().HasRatio() && style.AlignContent().IsNormal()
+             && style.MarginTrim().IsNone() && style.BlockStepSize().IsNone()
+             && style.TextBoxTrim() == css::computed::TextBoxTrim::None && !box.IsSizeContainmentBox()
+             && !css::computed::SpecifiesColumns(style) && !TextControlOf(element) && !ListBoxOf(element)
+             && !SliderOf(element) && !MenuListOf(element) && !FileInputOf(element);
     }
 
     /// @brief Whether @p box is a table that's as high as its rows come to.
@@ -103,7 +111,7 @@ namespace krys::web::layout
              && !SliderOf(element) && !MenuListOf(element) && !FileInputOf(element) && !box.IsReplacedBox()
              && !box.IsMathBox() && !box.IsFieldset() && !box.IsScrollContainer()
              && !style.AspectRatio().HasRatio() && style.BlockStepSize().IsNone()
-             && !box.IsSizeContainmentBox();
+             && !box.IsSizeContainmentBox() && !HasWidthOfContent(style);
     }
 
     /// @brief Whether an item with the style @p style goes where one with @p other did in its grid or flex
@@ -798,6 +806,8 @@ namespace krys::web::layout
     }
     // What's kept of what it's in came from it.
     SmallList<Pair<const ElementBox *, UniquePtr<KeptLayout>>, 4> keptWithin;
+    const auto *lastOfChanged = isWithin ? tree.LastBlockOf(*changedBox) : &last;
+    const auto *lastFragment = lastOfChanged ? lastOfChanged->Fragment : nullptr;
     if (isWithin)
     {
       for (const auto *within = &changedBox->Parent();; within = &within->Parent())
@@ -812,6 +822,10 @@ namespace krys::web::layout
       box->ForgetLastBlocks();
     }
     auto old = tree.Replace(*changedBox, *replacement);
+    if (const auto *oldBox = DynamicDowncast<ElementBox>(old.get()); oldBox && lastFragment && !isRow)
+    {
+      layout->KeepLinesOf(*oldBox, *lastFragment, *madeBox);
+    }
     // What's kept on those around it came from it too.
     SmallList<UniquePtr<KeptLayout>, 16> keptAround;
     for (const auto *ancestor : around)

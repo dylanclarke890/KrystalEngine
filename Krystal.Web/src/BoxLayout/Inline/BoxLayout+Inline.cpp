@@ -11,7 +11,9 @@
 #include "Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
 #include "Krystal.Web/BoxLayout/Inline/CaretWidth.hpp"
+#include "Krystal.Web/BoxLayout/Inline/EditedLines.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
 #include "Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
@@ -543,7 +545,37 @@ namespace krys::web::layout
     auto flowBefore = flow;
     auto lineClampBefore = _lineClamp;
     auto columnFlowPosition = columnFlow ? columnFlow->CurrentPosition() : ColumnFlow::Position {};
-    auto result = layOutLines();
+    auto editedLines = columnFlow || _lineClamp || _textBoxTrim || !placedFloats.IsEmpty() || !_editedText
+                           || _editedText->Box != &container
+                         ? null
+                         : EditedLines::Find(*_editedText->OldBox, *_editedText->OldFragment, container,
+                                             width, contentTopLeft);
+    auto editedResult = Maybe<InlineLayoutResult> {};
+    if (editedLines)
+    {
+      auto marginState = BlockLayoutState::MarginState {};
+      marginState.CanCollapseMarginBeforeWithChildren = flow.TopAdjoins;
+      auto blockLayoutState =
+        BlockLayoutState {placedFloats, marginState, _lineClamp, trimSides, container.Style().TextBoxEdge()};
+      editedResult = editedLines->LayOut(
+        [&](const InlineLinesToLayOut &lines, bool &hasReachedKnownLines)
+        {
+          auto context = InlineFormattingContext {container, *_layoutState, blockLayoutState};
+          auto content = context.LayoutLines(constraints, lines);
+          hasReachedKnownLines = context.HasReachedKnownLines();
+          return content;
+        });
+    }
+    if (!editedResult)
+    {
+      editedLines = null;
+    }
+    else
+    {
+      editedLines->AddLinesBefore(fragment);
+    }
+    const auto linesBefore = editedLines ? editedLines->LinesBefore() : 0;
+    auto result = editedResult ? krys::move(*editedResult) : layOutLines();
     if (columnFlow)
     {
       columnLines->End();
@@ -596,6 +628,7 @@ namespace krys::web::layout
     {
       LineFragment lineFragment;
       lineFragment.LineBoxRect = logicalRect(line.LineBoxRect());
+      lineFragment.LogicalBottom = line.LineBoxLogicalRect().MaxY();
       lineFragment.IsFirst = fragment.Lines.empty();
       if (columnFlow)
       {
@@ -630,6 +663,7 @@ namespace krys::web::layout
           container.GetWritingMode().IsLineInverted()
             ? LayoutUnit(line.LineBoxLeft() + line.LineBoxWidth()) - snapped(line.Baseline())
             : snapped((vertical ? line.LineBoxLeft() : line.LineBoxTop()) + line.Baseline());
+        fragment.Lines.back().Baseline = baselines.first;
       }
     }
     laidOut.LineCount = displayContent.LineList.size();
@@ -684,7 +718,7 @@ namespace krys::web::layout
     for (size_t index = 0; index < displayContent.BoxList.size(); ++index)
     {
       const auto &displayBox = displayContent.BoxList[index];
-      auto &lineFragment = fragment.Lines[firstLine + displayBox.LineIndex()];
+      auto &lineFragment = fragment.Lines[firstLine + (displayBox.LineIndex() - linesBefore)];
       if (displayBox.IsRootInlineBox())
       {
         lineFragment.RootInlineBoxRect = logicalRect(displayBox.VisualRectIgnoringBlockDirection());
@@ -696,10 +730,10 @@ namespace krys::web::layout
         lineFragment.HeldBlock = ShareCheckedPtr<const Box>(&displayBox.LayoutBox());
         if (columnFlow)
         {
-          linePlacements[displayBox.LineIndex()].HeldBlock = &displayBox.LayoutBox();
+          linePlacements[(displayBox.LineIndex() - linesBefore)].HeldBlock = &displayBox.LayoutBox();
         }
         // Its baselines are the line's, if it has any.
-        auto &baselines = lineBaselines[displayBox.LineIndex()];
+        auto &baselines = lineBaselines[(displayBox.LineIndex() - linesBefore)];
         baselines = {};
         if (auto block = _inlineContentLayouts.find(&displayBox.LayoutBox());
             block != _inlineContentLayouts.end())
@@ -749,7 +783,7 @@ namespace krys::web::layout
         item.InkOverflow =
           EnclosingLayoutRect(vertical ? unflipped(inkOverflow.TransposedRect()) : inkOverflow);
         item.InkOverflow.Move(itemOffset);
-        const auto &line = displayContent.LineList[displayBox.LineIndex()];
+        const auto &line = displayContent.LineList[(displayBox.LineIndex() - linesBefore)];
         const auto &text = displayBox.GetText();
         auto expansion = displayBox.GetExpansion();
         const auto &textBox = Downcast<InlineTextBox>(displayBox.LayoutBox());
@@ -800,7 +834,7 @@ namespace krys::web::layout
           fragment.Children.push_back(krys::move(atomicFragment));
         }
       }
-      auto &items = fragment.Lines[firstLine + displayBox.LineIndex()].Items;
+      auto &items = fragment.Lines[firstLine + (displayBox.LineIndex() - linesBefore)].Items;
       items.push_back(krys::move(item));
       if (displayBox.IsText())
       {
@@ -830,6 +864,25 @@ namespace krys::web::layout
           shapedItems.clear();
         }
       }
+    }
+
+    if (editedLines)
+    {
+      editedLines->AddLinesAfter(fragment);
+      laidOut.LineCount = fragment.Lines.size();
+      for (const auto &line : fragment.Lines)
+      {
+        laidOut.FirstBaseline = laidOut.FirstBaseline ? laidOut.FirstBaseline : line.Baseline;
+        laidOut.Baseline = line.Baseline ? line.Baseline : laidOut.Baseline;
+        if (line.Baseline)
+        {
+          flow.MoveTo(line.LineBoxRect.MaxY() - contentTopLeft.Y());
+        }
+      }
+      _inlineContentTopLeft = previousInlineContentTopLeft;
+      _inlineContentFlow = previousFlow;
+      _inlineContentColumnLines = previousColumnLines;
+      return laidOut;
     }
 
     // The blocks moved the flow as they were laid out; the lines after them do if any has content, rather

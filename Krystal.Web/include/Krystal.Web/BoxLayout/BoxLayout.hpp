@@ -309,6 +309,17 @@ namespace krys::web::layout
     /// another.
     HashMap<const ElementBox *, List<KeptByHeight>> _keptByHeight;
 
+    /// @brief A block of text that's laid out again because that has changed, and what it was: another box,
+    /// and the fragment that still has its lines.
+    struct EditedText
+    {
+      const ElementBox *Box {nullptr};
+      const ElementBox *OldBox {nullptr};
+      const BoxFragment *OldFragment {nullptr};
+    };
+
+    Maybe<EditedText> _editedText {};
+
     /// @brief How many scroll containers, multi-column containers and text controls have been laid out, which
     /// leave more behind than what's laid out.
     size_t _laidOutWithState {0};
@@ -477,6 +488,13 @@ namespace krys::web::layout
     {
       _laysOutPage = true;
       _notesMeasuredBoxes = asksForOutdatedWidths;
+    }
+
+    /// @brief Has it keep the lines of @p oldBox in @p oldFragment that are the same in @p box, which has its
+    /// place but may have other text.
+    void KeepLinesOf(const ElementBox &oldBox, const BoxFragment &oldFragment, const ElementBox &box) noexcept
+    {
+      _editedText = EditedText {&box, &oldBox, &oldFragment};
     }
 
     /// @brief Whether anything may be of another width if it's all laid out again, as scrollbars have been

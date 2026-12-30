@@ -142,6 +142,14 @@ namespace krys::web::layout
     /// @brief Has it show @p text, which isn't its text box's content.
     void ShowText(utf8_stringview text) noexcept;
 
+    /// @brief Notes that what it shows of its text box's content starts @p offset bytes further on there.
+    void MoveInText(ptrdiff_t offset) noexcept
+    {
+      TextStart += offset;
+      TextEnd += offset;
+      _contentStart += static_cast<uint32>(offset);
+    }
+
     /// @brief The style it's painted with: its box's first-line style on the first formatted line, or else
     /// its own.
     KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept;
@@ -205,6 +213,13 @@ namespace krys::web::layout
 
     /// @brief How far its content reaches for scrolling, relative to the block container's border box.
     LayoutRect ScrollableOverflow;
+
+    /// @brief Where the next line starts along the block axis, before layout units round it.
+    float LogicalBottom {0.f};
+
+    /// @brief Its baseline, relative to the block container's border box, if it has content and holds no
+    /// block.
+    Maybe<LayoutUnit> Baseline {};
 
     /// @brief Where its ellipsis goes, if `text-overflow` truncated it, and the ellipsis's text.
     Maybe<LayoutRect> EllipsisRect;

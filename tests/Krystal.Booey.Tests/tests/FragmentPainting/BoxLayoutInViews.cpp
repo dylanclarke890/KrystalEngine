@@ -1066,6 +1066,156 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: text that's edited is laid out as if it were new", "[UI][GPU]")
+  {
+    const auto around = GENERATE(values<utf8_string>({
+      u8"display: block",
+      u8"display: flex",
+      u8"display: grid; grid-template-columns: auto 60px",
+      u8"display: table-cell",
+      u8"float: left",
+      u8"width: fit-content",
+      u8"display: flow-root; width: min-content",
+      u8"display: grid; width: min-content",
+      u8"max-width: max-content; min-width: min-content; width: 50px",
+    }));
+    const auto text = GENERATE(values<utf8_string>({
+      u8"",
+      u8"line-height: 1.37",
+      u8"white-space: pre-wrap; text-align: center",
+      u8"overflow-wrap: break-word; width: 42px",
+      u8"text-align: right; text-indent: 9px",
+      u8"text-wrap: balance",
+    }));
+    INFO(std::string(around.begin(), around.end()) << " / " << std::string(text.begin(), text.end()));
+    RepaintFixture fixture(260u, 400u);
+    View view({260, 400});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>html { overflow-y: scroll } body { margin: 3px; font: 11px 'Liberation "
+      u8"Sans' } p { margin: 0 }</style><div style='width: 170px'><div id=around style='"
+      + around + u8"'><p id=text style='" + text
+      + u8"'>One of the paragraphs that somebody is writing, with some words in it that are long "
+        u8"and\nsome that are not, and which goes on for a while so that it has a few lines<br>It "
+        u8"even has a line break in it, after which it says a little more than it did before</p>"
+        u8"</div></div><p>After it</p>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto paragraph = document.GetElementById(u8"text");
+    const auto show = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      view.UpdateRendering();
+      std::string rects;
+      for (auto *node = paragraph->FirstChild(); node; node = node->NextSibling())
+      {
+        const auto *characters = DynamicDowncast<web::Text>(*node);
+        const auto length = characters ? characters->Data().size() : 0;
+        for (size_t offset = 0; offset < length; offset += 3)
+        {
+          auto range = document.CreateRange();
+          REQUIRE_FALSE(range->SetStart(*node, static_cast<uint32>(offset)).HasException());
+          REQUIRE_FALSE(range->SetEnd(*node, static_cast<uint32>(offset + 1)).HasException());
+          const auto rect = range->GetBoundingClientRect();
+          rects += std::format("{} {} {} {}; ", rect->X(), rect->Y(), rect->Width(), rect->Height());
+        }
+      }
+      const auto rect = paragraph->GetBoundingClientRect();
+      rects += std::format("{} {} {} {}", rect->X(), rect->Y(), rect->Width(), rect->Height());
+      return Pair(rects, fixture.Painted(view).Pixels);
+    };
+    (void)show();
+    auto *first = &Downcast<web::Text>(*paragraph->FirstChild());
+    auto *last = &Downcast<web::Text>(*paragraph->LastChild());
+
+    struct Edit
+    {
+      web::Text *Node;
+      size_t Offset;
+      size_t Removed;
+      const char8_t *Added;
+    };
+
+    const auto edits = std::to_array<Edit>({
+      {last, 80, 0, u8"x"},
+      {last, 40, 0, u8" "},
+      {first, 0, 0, u8"A "},
+      {first, 60, 0, u8"q"},
+      {first, 61, 0, u8" "},
+      {first, 60, 2, u8""},
+      {first, 90, 9, u8"extraordinarilylongword"},
+      {first, 90, 23, u8""},
+      {first, 30, 0, u8"several more words than there were on this line, which move the rest of them down "},
+      {first, 30, 82, u8""},
+      {last, 0, 12, u8""},
+      {last, 20, 30, u8"-"},
+      {first, 100, 1, u8"\n"},
+      {first, 10, 90, u8""},
+      {last, 5, 0, u8"end"},
+    });
+    auto *around1 = paragraph->ParentElement();
+    for (size_t index = 0; index < edits.size(); ++index)
+    {
+      const auto &[node, offset, removed, added] = edits[index];
+      REQUIRE_FALSE(node->ReplaceData(std::min(offset, node->Data().size()), removed, added).HasException());
+      const auto edited = show();
+      REQUIRE_FALSE(around1->RemoveChild(*paragraph).HasException());
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      REQUIRE_FALSE(around1->AppendChild(*paragraph).HasException());
+      const auto fresh = show();
+      INFO("edit " << index);
+      CHECK(edited.first == fresh.first);
+      CHECK((edited.second == fresh.second));
+    }
+    for (const auto *added :
+         {u8" and then", u8"some", u8" more of it that goes on for more than a line of its own"})
+    {
+      REQUIRE_FALSE(paragraph->AppendChild(*document.CreateTextNode(added)).HasException());
+      const auto edited = show();
+      REQUIRE_FALSE(around1->RemoveChild(*paragraph).HasException());
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      REQUIRE_FALSE(around1->AppendChild(*paragraph).HasException());
+      const auto fresh = show();
+      CHECK(edited.first == fresh.first);
+      CHECK((edited.second == fresh.second));
+    }
+  }
+
+  TEST_CASE("View: lines past a float are as they'd be without one", "[UI][GPU]")
+  {
+    const auto style = GENERATE(values<utf8_string>({
+      u8"float: left; width: 60px; height: 45px",
+      u8"float: right; width: 70px; height: 60px; shape-outside: circle(50%)",
+      u8"float: left; width: 200px; height: 20px",
+    }));
+    RepaintFixture fixture(200u, 300u);
+    View view({200, 300});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    const auto pixels = [&](bool usesBoxLayout)
+    {
+      view.SetUsesBoxLayout(usesBoxLayout);
+      view.LoadHTML(
+        u8"<!DOCTYPE html><style>body { margin: 3px; font: 11px/14.3px 'Liberation Sans' } div { " + style
+        + u8" } p { margin: 0 0 5px }</style><div></div><p>A paragraph that starts beside a float "
+          u8"and goes on for some lines after it, where there's nothing beside them any more, so "
+          u8"that they're as wide as the page. This goes on for a few more lines still, with a "
+          u8"extraordinarilylongwordthatdoesnotfitonanyofthelines in it, and ends here.<p>Another");
+      WaitForLoad(view);
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      view.UpdateRendering();
+      return fixture.Painted(view).Pixels;
+    };
+    const auto actual = pixels(true);
+    CHECK((actual == pixels(false)));
+  }
+
   TEST_CASE("View: a page with a float at its top changes as if it were opened anew", "[UI][GPU]")
   {
     RepaintFixture fixture(300u, 300u);

@@ -24,6 +24,8 @@
  */
 
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContentBuilder.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLineBuilder.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
@@ -32,6 +34,7 @@
 #include "Krystal.Web/BoxLayout/Inline/InlineLineBox.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLineBoxBuilder.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineLineBuilder.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineSoftLineBreakItem.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineTextItem.hpp"
 #include "Krystal.Web/BoxLayout/Inline/IntrinsicWidthHandler.hpp"
 #include "Krystal.Web/BoxLayout/Inline/Invalidation/InlineInvalidation.hpp"
@@ -277,8 +280,46 @@ namespace krys::web::layout
     }
     auto lineBuilder = LineBuilder {*this, constraints.Horizontal(), inlineItemList,
                                     GetInlineContentCache().GetTextSpacingContext()};
+    // The lines past the last float are as they'd be without any.
+    auto builderPastFloats = Maybe<TextOnlySimpleLineBuilder> {};
+    if (isBesideFloats
+        && TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(inlineItems, false)
+        && TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(Root()))
+    {
+      builderPastFloats.emplace(*this, Root(), constraints.Horizontal(), inlineItemList);
+    }
     return LineLayout(lineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints, lineDamage,
-                      builderOfFirstLineText);
+                      builderOfFirstLineText, builderPastFloats ? &*builderPastFloats : nullptr);
+  }
+
+  Maybe<InlineLayoutResult>
+    InlineFormattingContext::LayoutLines(const ConstraintsForInlineContent &constraints,
+                                         const InlineLinesToLayOut &lines) noexcept
+  {
+    _hasReachedKnownLines = false;
+    auto &cache = GetInlineContentCache();
+    if (!cache.GetInlineItems().IsEmpty()
+        || !TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(Root()))
+    {
+      return null;
+    }
+    InlineItemsBuilder {cache, Root()}.BuildPart(*lines.First, lines.Offset, lines.End, lines.EndOffset);
+    // They aren't all of the content's, which is what anything else would take them for.
+    const auto forget = MakeScopeExit(
+      [&] { cache.GetInlineItems().Set({}, {}, InlineContentCache::InlineItems::IsPopulatedFromCache::No); });
+    const auto &items = cache.GetInlineItems();
+    if (!TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(items, false))
+    {
+      return null;
+    }
+    SetForScope linesToLayOut(_linesToLayOut, &lines);
+    GetLayoutState().SetLineCount(lines.LinesBefore);
+    GetLayoutState().SetLineCountWithInlineContentIncludingNestedBlocks(lines.LinesBefore);
+    auto builder = TextOnlySimpleLineBuilder {*this, Root(), constraints.Horizontal(), items.Content()};
+    auto previousLine =
+      lines.LinesBefore ? Maybe(PreviousLine {lines.LinesBefore - 1, {}, {}, {}, {}}) : null;
+    return LineLayout(builder, items.Content(), {{}, {items.Size(), {}}}, krys::move(previousLine),
+                      constraints, nullptr);
   }
 
   std::pair<LayoutUnit, LayoutUnit>
@@ -381,7 +422,8 @@ namespace krys::web::layout
   InlineLayoutResult InlineFormattingContext::LineLayout(
     AbstractLineBuilder &lineBuilder, const InlineItemList &inlineItemList, InlineItemRange needsLayoutRange,
     Maybe<PreviousLine> previousLine, const ConstraintsForInlineContent &constraints,
-    const InlineDamage *lineDamage, AbstractLineBuilder *firstLineTextBuilder) noexcept
+    const InlineDamage *lineDamage, AbstractLineBuilder *firstLineTextBuilder,
+    AbstractLineBuilder *builderPastFloats) noexcept
   {
     krys_debug_assert(!needsLayoutRange.IsEmpty());
     auto layoutResult = InlineLayoutResult {.DisplayContent = std::exchange(_lists.DisplayContent, {})};
@@ -389,12 +431,12 @@ namespace krys::web::layout
     auto &marginState = inlineLayoutState.ParentBlockLayoutState().GetMarginState();
 
     auto isPartialLayout = InlineInvalidation::MayOnlyNeedPartialLayout(lineDamage);
-    krys_debug_assert(isPartialLayout || !previousLine);
+    krys_debug_assert(isPartialLayout || _linesToLayOut || !previousLine);
 
     auto isFirstFormattedLineCandidate = !previousLine || !previousLine->LineIndex;
     SetIsOnFirstLine(isFirstFormattedLineCandidate);
     const auto &linePlacement = inlineLayoutState.ParentBlockLayoutState().GetLinePlacement();
-    if (!isPartialLayout
+    if (!isPartialLayout && !_linesToLayOut
         && ((!linePlacement && !firstLineTextBuilder
              && CreateDisplayContentForLineFromCachedContent(constraints, layoutResult))
             || CreateDisplayContentForEmptyInlineContent(constraints, inlineItemList, layoutResult)))
@@ -426,7 +468,7 @@ namespace krys::web::layout
     };
 
     auto &floatingContext = GetFloatingContext();
-    auto lineLogicalTop = constraints.LogicalTop().ToFloat();
+    auto lineLogicalTop = _linesToLayOut ? _linesToLayOut->Top : constraints.LogicalTop().ToFloat();
     // Where the first line with content goes: one that nothing fits on beside the floats is empty.
     auto contentLogicalTop = lineLogicalTop;
     auto previousLineEnd = Maybe<InlineItemPosition> {};
@@ -508,7 +550,8 @@ namespace krys::web::layout
                                    krys::move(lineLayoutResult.Floats.SuspendedFloats)};
       previousLineEnd = lineContentEnd;
       isFirstFormattedLineCandidate &= !lineLayoutResult.HasContentfulInFlowContent();
-      if (!isFirstFormattedLineCandidate && currentLineBuilder != &lineBuilder)
+      if (!isFirstFormattedLineCandidate && firstLineTextBuilder
+          && currentLineBuilder == firstLineTextBuilder)
       {
         leadingInlineItemPosition = positionInContent(leadingInlineItemPosition);
         previousLineEnd = positionInContent(*previousLineEnd);
@@ -520,6 +563,26 @@ namespace krys::web::layout
       lineLogicalTop = FormattingUtils().LogicalTopForNextLine(lineLayoutResult, lineLogicalRect,
                                                                floatingContext, marginState);
       marginState.ContentOffsetAfterSelfCollapsingBlock = LayoutUnit {};
+      if (_linesToLayOut && _linesToLayOut->IsKnownFrom)
+      {
+        const auto &item = inlineItemList[leadingInlineItemPosition.Index];
+        const auto *text = DynamicDowncast<InlineTextItem>(item);
+        const auto *lineBreak = DynamicDowncast<InlineSoftLineBreakItem>(item);
+        const auto start = text ? text->Start() : lineBreak ? lineBreak->Position() : 0u;
+        if (_linesToLayOut->IsKnownFrom(item.LayoutBox(), start + leadingInlineItemPosition.Offset,
+                                        lineLogicalTop))
+        {
+          _hasReachedKnownLines = true;
+          layoutResult.ContentRange = InlineLayoutResult::Range::PartialFromDamage;
+          break;
+        }
+      }
+      if (builderPastFloats && currentLineBuilder == &lineBuilder && !linePlacement
+          && previousLine->SuspendedFloats.empty()
+          && !floatingContext.HasFloatsBelow(LayoutUnit::FromFloatFloor(lineLogicalTop)))
+      {
+        currentLineBuilder = builderPastFloats;
+      }
     }
     HandleAfterSideMargin(marginState, layoutResult.DisplayContent);
 

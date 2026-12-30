@@ -588,6 +588,36 @@ namespace krys::web::layout
 #endif
   }
 
+  void InlineItemsBuilder::BuildPart(const Box &first, size_t offset, const Box *end,
+                                     size_t endOffset) noexcept
+  {
+    InlineItemList items;
+    for (const auto *box = &first; box; box = box->NextSibling())
+    {
+      if (box == end && !endOffset)
+      {
+        break;
+      }
+      if (const auto *text = DynamicDowncast<InlineTextBox>(*box))
+      {
+        _textEnd = box == end ? Maybe(endOffset) : null;
+        HandleTextContent(*text, items, box == &first ? offset : 0);
+        _textEnd = null;
+      }
+      else
+      {
+        HandleInlineLevelBox(*box, items);
+      }
+      if (box == end)
+      {
+        break;
+      }
+    }
+    const auto attributes = ComputeContentAttributesAndInlineTextItemWidths(items, {}, {});
+    GetInlineContentCache().GetInlineItems().Set(krys::move(items), attributes,
+                                                 InlineContentCache::InlineItems::IsPopulatedFromCache::No);
+  }
+
   void InlineItemsBuilder::ComputeInlineBoxBoundaryTextSpacings(const InlineItemList &inlineItemList) noexcept
   {
     krys_debug_assert(_hasTextAutospace);
@@ -1349,7 +1379,8 @@ namespace krys::web::layout
       currentPosition = endPosition;
       return true;
     };
-    while (currentPosition < contentLength)
+    const auto end = _textEnd.value_or(contentLength);
+    while (currentPosition < end)
     {
       if (handleSegmentBreak())
       {

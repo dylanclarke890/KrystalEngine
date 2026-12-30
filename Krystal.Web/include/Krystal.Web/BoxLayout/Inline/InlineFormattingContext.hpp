@@ -65,6 +65,27 @@ namespace krys::web::layout
     bool DidDiscardContent {false};
   };
 
+  /// @brief Which lines to lay out of content that's only text and line breaks, the others being known.
+  struct InlineLinesToLayOut
+  {
+    /// @brief Where the first starts: at @p Offset in @p First, one of the block container's children.
+    const Box *First {nullptr};
+    size_t Offset {0};
+
+    /// @brief How many lines there are before it, and where it goes along the block axis.
+    size_t LinesBefore {0};
+    float Top {0.f};
+
+    /// @brief How far to look at the content, or null for all of it. The lines go no further, and the last is
+    /// as if nothing followed.
+    const Box *End {nullptr};
+    size_t EndOffset {0};
+
+    /// @brief Whether the line that would start at an offset in a box, and go at a position along the block
+    /// axis, and those after it, are known.
+    Func<bool(const Box &, size_t, float)> IsKnownFrom;
+  };
+
   /// @brief Lists that laying out lines fills, which it can be given again so that they aren't made for each.
   struct InlineLayoutLists
   {
@@ -99,6 +120,11 @@ namespace krys::web::layout
 
     InlineLayoutLists _lists {};
 
+    const InlineLinesToLayOut *_linesToLayOut {nullptr};
+
+    /// @brief Whether the last lines laid out ended where the rest are known.
+    bool _hasReachedKnownLines {false};
+
   public:
     InlineFormattingContext(const ElementBox &rootBlockContainer, LayoutState &globalLayoutState,
                             BlockLayoutState &parentBlockLayoutState) noexcept;
@@ -117,6 +143,15 @@ namespace krys::web::layout
 
     KRYS_NODISCARD InlineLayoutResult Layout(const ConstraintsForInlineContent &constraints,
                                              InlineDamage *lineDamage = nullptr) noexcept;
+
+    /// @brief Lays out @p lines alone, if that's all that decides them.
+    KRYS_NODISCARD Maybe<InlineLayoutResult> LayoutLines(const ConstraintsForInlineContent &constraints,
+                                                         const InlineLinesToLayOut &lines) noexcept;
+
+    KRYS_NODISCARD bool HasReachedKnownLines() const noexcept
+    {
+      return _hasReachedKnownLines;
+    }
 
     KRYS_NODISCARD std::pair<LayoutUnit, LayoutUnit>
       MinimumMaximumContentSize(InlineDamage *lineDamage = nullptr) noexcept;
@@ -180,11 +215,14 @@ namespace krys::web::layout
     }
 
   private:
-    KRYS_NODISCARD InlineLayoutResult
-      LineLayout(AbstractLineBuilder &lineBuilder, const InlineItemList &inlineItemList,
-                 InlineItemRange needsLayoutRange, Maybe<PreviousLine> previousLine,
-                 const ConstraintsForInlineContent &constraints, const InlineDamage *lineDamage,
-                 AbstractLineBuilder *firstLineTextBuilder = nullptr) noexcept;
+    KRYS_NODISCARD InlineLayoutResult LineLayout(AbstractLineBuilder &lineBuilder,
+                                                 const InlineItemList &inlineItemList,
+                                                 InlineItemRange needsLayoutRange,
+                                                 Maybe<PreviousLine> previousLine,
+                                                 const ConstraintsForInlineContent &constraints,
+                                                 const InlineDamage *lineDamage,
+                                                 AbstractLineBuilder *firstLineTextBuilder = nullptr,
+                                                 AbstractLineBuilder *builderPastFloats = nullptr) noexcept;
 
     void LayoutFloatContentOnly(const ConstraintsForInlineContent &constraints) noexcept;
 

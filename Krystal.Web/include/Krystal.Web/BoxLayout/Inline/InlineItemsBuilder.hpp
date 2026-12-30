@@ -58,11 +58,19 @@ namespace krys::web::layout
 
     Maybe<bool> _textContentPopulatedFromCache;
 
+    /// @brief How much of the text box being looked at to make items of, if not all.
+    Maybe<size_t> _textEnd {};
+
   public:
     InlineItemsBuilder(InlineContentCache &inlineContentCache, const ElementBox &root,
                        bool isForFirstLine = false) noexcept;
 
     void Build(InlineItemPosition startPosition) noexcept;
+
+    /// @brief Builds only the items from @p offset in @p first, one of the root's children, up to @p
+    /// endOffset in @p end, or to the end if that's null: the root has only text and line breaks in it. The
+    /// last may go on past there.
+    void BuildPart(const Box &first, size_t offset, const Box *end, size_t endOffset) noexcept;
 
     static void PopulateBreakingPositionCache(const InlineItemList &inlineItemList) noexcept;
 

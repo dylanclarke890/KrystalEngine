@@ -130,9 +130,9 @@ namespace krys::web::layout
                                                                   bool isFirstFormattedLineCandidate) noexcept
   {
     if (auto lineLayoutResult =
-          PlaceSingleCharacterContentIfApplicable(lineInput, isFirstFormattedLineCandidate))
+          previousLine ? null
+                       : PlaceSingleCharacterContentIfApplicable(lineInput, isFirstFormattedLineCandidate))
     {
-      krys_debug_assert(!previousLine);
       return krys::move(*lineLayoutResult);
     }
 

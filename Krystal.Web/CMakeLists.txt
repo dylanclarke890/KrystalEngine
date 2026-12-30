@@ -3715,6 +3715,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContentBuilder.hpp
   include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLine.hpp
   include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/EditedLines.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineContentAligner.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineContentBreaker.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp
@@ -3864,6 +3865,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Inline/Display/InlineDisplayContent.cpp
   src/BoxLayout/Inline/Display/InlineDisplayContentBuilder.cpp
   src/BoxLayout/Inline/Display/InlineDisplayLineBuilder.cpp
+  src/BoxLayout/Inline/EditedLines.cpp
   src/BoxLayout/Inline/InlineContentAligner.cpp
   src/BoxLayout/Inline/InlineContentBreaker.cpp
   src/BoxLayout/Inline/InlineContentConstrainer.cpp
