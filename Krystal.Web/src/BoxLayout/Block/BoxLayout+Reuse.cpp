@@ -30,7 +30,16 @@ namespace krys::web::layout
              && (maximum.IsNone() || maximum.TryFixed());
     }
 
-    /// @brief What decides how @p box itself is laid out, whatever's in it.
+    /// @brief Whether @p box is a grid that shares tracks with the one it's in.
+    KRYS_NODISCARD bool IsSubgrid(const ElementBox &box) noexcept
+    {
+      return box.IsGridFormattingContext()
+             && (IsGridSubgrid(box, css::GridTrackSizingDirection::Columns)
+                 || IsGridSubgrid(box, css::GridTrackSizingDirection::Rows));
+    }
+
+    /// @brief What decides how @p box itself is laid out, whatever's in it and, if it's a subgrid, apart from
+    /// the grid that it's in.
     KRYS_NODISCARD HeightDependence OwnHeightDependence(const ElementBox &box) noexcept
     {
       const auto &style = box.Style();
@@ -38,12 +47,8 @@ namespace krys::web::layout
       const auto isMovedByHeight = box.IsRelativelyPositioned()
                                    && (!(style.Top().IsAuto() || style.Top().TryFixed())
                                        || !(style.Bottom().IsAuto() || style.Bottom().TryFixed()));
-      // A subgrid shares its tracks with the grid that it's in.
       if (BlockLayoutIsOrthogonal(box) || box.IsFieldset() || isMovedByHeight || box.IsSizeContainmentBox()
-          || css::computed::SpecifiesColumns(style) || !style.MarginTrim().IsNone()
-          || (box.IsGridFormattingContext()
-              && (IsGridSubgrid(box, css::GridTrackSizingDirection::Columns)
-                  || IsGridSubgrid(box, css::GridTrackSizingDirection::Rows))))
+          || css::computed::SpecifiesColumns(style) || !style.MarginTrim().IsNone())
       {
         return HeightDependence::OnSurroundings;
       }
@@ -176,7 +181,8 @@ namespace krys::web::layout
     {
       return *known;
     }
-    auto dependence = OwnHeightDependence(box);
+    // A subgrid shares its tracks with the grid that it's in.
+    auto dependence = IsSubgrid(box) ? HeightDependence::OnSurroundings : OwnHeightDependence(box);
     const auto *control = TextControlOf(_tree.GeneratingElement(box));
     if (control && IsSingleLineTextControl(*control))
     {
@@ -198,7 +204,8 @@ namespace krys::web::layout
     {
       if (const auto *element = DynamicDowncast<ElementBox>(*child))
       {
-        inIt = std::max(inIt, HeightDependenceOf(*element));
+        inIt = std::max(inIt, IsSubgrid(*element) ? SubgridHeightDependence(*element)
+                                                  : HeightDependenceOf(*element));
       }
     }
     if (inIt == HeightDependence::OnContainingBlock && !box.IsInlineBox()
@@ -210,6 +217,80 @@ namespace krys::web::layout
     dependence = std::max(dependence, inIt);
     box.SetKnownHeightDependence(dependence);
     return dependence;
+  }
+
+  HeightDependence BoxLayout::SubgridHeightDependence(const ElementBox &subgrid) const noexcept
+  {
+    auto dependence = OwnHeightDependence(subgrid);
+    for (const auto *child = subgrid.FirstChild(); child && dependence != HeightDependence::OnSurroundings;
+         child = child->NextSibling())
+    {
+      if (const auto *element = DynamicDowncast<ElementBox>(*child))
+      {
+        dependence = std::max(dependence, IsSubgrid(*element) ? SubgridHeightDependence(*element)
+                                                              : HeightDependenceOf(*element));
+      }
+    }
+    return dependence;
+  }
+
+  void BoxLayout::CollectNestedSubgridParents(
+    const ElementBox &subgrid, List<std::pair<const ElementBox *, GridSubgridParent>> &nested) const noexcept
+  {
+    for (const auto *child = subgrid.FirstChild(); child; child = child->NextSibling())
+    {
+      const auto *element = DynamicDowncast<ElementBox>(*child);
+      if (const auto *parent = element && IsSubgrid(*element) ? SubgridParentOf(*element) : nullptr)
+      {
+        nested.emplace_back(element, *parent);
+        CollectNestedSubgridParents(*element, nested);
+      }
+    }
+  }
+
+  template <typename TLayOut>
+  LaidOutBlockBox BoxLayout::LayoutSubgrid(const ElementBox &subgrid, LayoutUnit areaWidth,
+                                           Maybe<LayoutUnit> contentWidth, Maybe<LayoutUnit> contentHeight,
+                                           const TLayOut &layOut) noexcept
+  {
+    // It's measured before its rows' sizes are known, and again with its columns' or its rows' settled.
+    constexpr size_t MostKept = 4;
+    const auto &parent = *SubgridParentOf(subgrid);
+    SmallList<css::GridPlacementContainer, 2> outerPlacements;
+    for (const auto *outer = parent.Placement.Parent; outer; outer = outer->Parent)
+    {
+      outerPlacements.push_back(*outer);
+    }
+    for (const auto &kept : _keptSubgrids[&subgrid])
+    {
+      if (kept.AreaWidth == areaWidth && kept.ContentWidth == contentWidth
+          && kept.ContentHeight == contentHeight && kept.Parent == parent
+          && std::ranges::equal(kept.OuterPlacements, outerPlacements))
+      {
+        for (const auto &[box, taken] : kept.Nested)
+        {
+          _gridSubgridParents[box] = taken;
+        }
+        return kept.LaidOut;
+      }
+    }
+    auto &flags = subgrid.EnsureKeptLayout();
+    flags.IsItemTaken = false;
+    flags.AreMarginsRecorded = false;
+    auto kept = KeptSubgrid {areaWidth, contentWidth, contentHeight, parent, krys::move(outerPlacements)};
+    kept.LaidOut = layOut();
+    // As for other items, what's in it may not have the geometry it had here once it's taken.
+    RecordMargins(kept.LaidOut.Fragment);
+    flags.AreMarginsRecorded = true;
+    CollectNestedSubgridParents(subgrid, kept.Nested);
+    auto laidOut = kept.LaidOut;
+    auto &all = _keptSubgrids[&subgrid];
+    if (all.size() == MostKept)
+    {
+      all.erase(all.begin());
+    }
+    all.push_back(krys::move(kept));
+    return laidOut;
   }
 
   HeightDependence BoxLayout::HeightDependenceOf(const ElementBox &box) const noexcept
@@ -342,14 +423,35 @@ namespace krys::web::layout
 
   bool BoxLayout::IsKeptAsItem(const ElementBox &box) noexcept
   {
-    return box.IsFlexItem() || box.IsGridItem() || box.IsTableCell();
+    return box.IsFlexItem() || box.IsGridItem() || box.IsTableCell() || box.IsFloatingPositioned();
   }
 
   bool BoxLayout::IsKeptApartFromHeight(const ElementBox &box) const noexcept
   {
-    return IsKeptAsItem(box) && !box.IsPositioned() && !_columns && !_measuredMulticol && !_lineClamp
-           && !_textBoxTrim && !box.IsReplacedBox() && !box.IsMathBox()
+    if (box.IsFloatingPositioned()
+        && (box.IsScrollContainer() || TextControlOf(_tree.GeneratingElement(box))))
+    {
+      // Its scrollbars are part of its geometry.
+      return false;
+    }
+    // Columns that don't break it make no difference to it.
+    return IsKeptAsItem(box) && !box.IsPositioned() && !PaginatingColumns(box) && !_measuredMulticol
+           && !_lineClamp && !_textBoxTrim && !box.IsReplacedBox() && !box.IsMathBox()
            && !_textControlPartHeights.contains(&box);
+  }
+
+  void BoxLayout::SetKeptFloatGeometry(const ElementBox &box, LaidOutBlockBox &laidOut,
+                                       LayoutUnit containingBlockWidth, LayoutPoint contentTopLeft) noexcept
+  {
+    auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+    edges.Margin = laidOut.Margin;
+    const auto topLeft = LayoutPoint(contentTopLeft.X() + edges.Margin.Left, contentTopLeft.Y());
+    auto &geometry = _layoutState->EnsureGeometryForBox(box);
+    SetBlockLayoutGeometryEdges(geometry, edges);
+    geometry.SetSpaceForScrollbar({});
+    geometry.SetContentBoxSize(laidOut.Fragment.ContentBoxRect.Size());
+    geometry.SetTopLeft(topLeft);
+    laidOut.Fragment.BorderBoxRect.SetLocation(topLeft);
   }
 
   bool BoxLayout::KeepsItsLayout(const ElementBox &box) const noexcept
@@ -368,7 +470,7 @@ namespace krys::web::layout
   bool BoxLayout::RemembersContentWidths(const ElementBox &box) const noexcept
   {
     return (_laysOutPage || box.IsMathBox()) && !box.IsReplacedBox() && !box.IsTableBox()
-           && !box.IsScrollContainer() && !_columns && !_measuredMulticol && !_lineClamp && !_textBoxTrim
+           && !box.IsScrollContainer() && !_measuredMulticol && !_lineClamp && !_textBoxTrim
            && !MayDependOnHeight(box);
   }
 
@@ -414,8 +516,8 @@ namespace krys::web::layout
            || ((box.IsAtomicInlineBox() || box.IsFloatingPositioned()
                 || MathTypeOf(box) == MathLayoutType::Math)
                && !box.IsReplacedBox() && !box.IsScrollContainer()
-               && !TextControlOf(_tree.GeneratingElement(box)) && !_columns && !_measuredMulticol
-               && !_lineClamp && !_textBoxTrim && !MayDependOnHeight(box));
+               && !TextControlOf(_tree.GeneratingElement(box)) && !_measuredMulticol && !_lineClamp
+               && !_textBoxTrim && !MayDependOnHeight(box));
   }
 
   LaidOutBlockBox BoxLayout::LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
@@ -486,10 +588,31 @@ namespace krys::web::layout
                               || !style.LogicalMaxHeight().IsNone();
     const auto isItsOwnHeight =
       !insetContentHeight && HasSettledHeight(box) && !_autoHeightBoxes.contains(&box);
+    if (_columns && IsKeptAsItem(box) && PaginatingColumns(box))
+    {
+      // What's kept of it is how it is before it's broken, which it's measured by in each pass. This is where
+      // the margins of what's in it are now.
+      if (auto *kept = box.ExistingKeptLayout())
+      {
+        kept->IsItemTaken = false;
+        kept->AreMarginsRecorded = false;
+      }
+      return layOut();
+    }
+    if (IsSubgrid(box) && SubgridParentOf(box) && !borders && !borderBoxWidthBesideFloats && !contentLeft
+        && !top && (!hasOwnHeight || isItsOwnHeight) && !_trimmedGridItemMargins.contains(&box)
+        && !_trimmedTopMargins.contains(&box) && !_autoHeightBoxes.contains(&box)
+        && !_indefiniteFlexedHeights.contains(&box) && IsKeptApartFromHeight(box)
+        && SubgridHeightDependence(box) <= HeightDependence::OnOwnHeight)
+    {
+      forgetLast();
+      return LayoutSubgrid(box, containingBlockWidth, insetContentWidth, insetContentHeight, layOut);
+    }
     const auto isKeptByHeight = KeepsItsLayoutByHeight(box);
-    if ((borders && !box.IsTableCell()) || borderBoxWidthBesideFloats || contentLeft || top
-        || (hasOwnHeight && !isItsOwnHeight) || _trimmedTopMargins.contains(&box)
-        || _trimmedGridItemMargins.contains(&box) || (!isKeptByHeight && !KeepsItsLayout(box)))
+    if ((borders && !box.IsTableCell()) || borderBoxWidthBesideFloats
+        || (!box.IsFloatingPositioned() && (contentLeft || top)) || (hasOwnHeight && !isItsOwnHeight)
+        || _trimmedTopMargins.contains(&box) || _trimmedGridItemMargins.contains(&box)
+        || (!isKeptByHeight && !KeepsItsLayout(box)))
     {
       forgetLast();
       if (IsKeptAsItem(box))
@@ -528,8 +651,8 @@ namespace krys::web::layout
     // Its container only sizes and places it, and the lines of vertical text are turned after that.
     const auto writingMode = style.GetWritingMode();
     // What's in it is only updated in place where its height makes no difference to that.
-    const auto isMoved =
-      !isKeptByHeight && !box.IsTableCell() && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped();
+    const auto isMoved = !_columns && !isKeptByHeight && !box.IsTableCell() && !box.IsFloatingPositioned()
+                         && writingMode.IsHorizontal() && !writingMode.IsBlockFlipped();
     const auto setPlaced = [&](const LaidOutBlockBox &laidOut, bool isStretched)
     {
       if (isMoved && !measures)
@@ -547,6 +670,10 @@ namespace krys::web::layout
     };
     const auto take = [&](LaidOutBlockBox &laidOut, bool isStretched)
     {
+      if (box.IsFloatingPositioned())
+      {
+        SetKeptFloatGeometry(box, laidOut, containingBlockWidth, {contentLeft, top});
+      }
       if (box.IsTableCell())
       {
         // Tables don't set these, as flex and grid containers do.

@@ -141,8 +141,20 @@ namespace krys::web::layout
       End,
     };
 
+    /// @brief How far down the floats on each side reach, or as far up as can be if there are none.
+    struct Reach
+    {
+      LayoutUnit Start {LayoutUnit::Min()};
+      LayoutUnit End {LayoutUnit::Min()};
+    };
+
     CheckedRef<const ElementBox> _blockFormattingContextRoot;
     List _list;
+
+    /// @brief How far each float and those before it reach, so that looking back through them ends where none
+    /// further back can matter.
+    krys::List<Reach> _reaches;
+
     EnumSet<PositionType> _positionTypes;
     bool _isLeftToRight;
 
@@ -178,6 +190,9 @@ namespace krys::web::layout
     /// @brief Removes a float, with all its items; whether it was there.
     bool Remove(const Box &floatBox) noexcept;
 
+    /// @brief Removes all but the first @p count floats.
+    void RemoveAfter(size_t count) noexcept;
+
     void Clear() noexcept;
 
     KRYS_NODISCARD bool IsEmpty() const noexcept
@@ -195,11 +210,23 @@ namespace krys::web::layout
       return _positionTypes.contains(PositionType::End);
     }
 
+    /// @brief How far down the first @p count floats reach on the start side, or on the end side if not
+    /// @p isStart: as far up as can be if there are none.
+    KRYS_NODISCARD LayoutUnit ReachOfFirst(size_t count, bool isStart) const noexcept
+    {
+      const auto reach = count ? _reaches[count - 1] : Reach {};
+      return isStart ? reach.Start : reach.End;
+    }
+
     KRYS_NODISCARD Maybe<LayoutUnit> HighestPositionOnBlockAxis() const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>
       LowestPositionOnBlockAxis(css::computed::Clear type = css::computed::Clear::Both) const noexcept;
 
     void ShrinkToFit() noexcept;
+
+  private:
+    /// @brief Works out how far the floats from the one at @p index on reach.
+    void UpdateReachesFrom(size_t index) noexcept;
   };
 }

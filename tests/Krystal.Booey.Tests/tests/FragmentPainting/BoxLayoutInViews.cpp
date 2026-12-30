@@ -4,6 +4,7 @@
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
+#include "Krystal.Web/DOM/Collections/NodeList.hpp"
 #include "Krystal.Web/DOM/Nodes/CharacterData.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -927,6 +928,187 @@ namespace krys::boo::tests
     (void)fixture.Painted(view);
     CHECK(deepest->ParentElement()->ClientHeight() == 90);
     CHECK(view.Document().GetElementById(u8"beside")->OffsetHeight() == 70);
+  }
+
+  TEST_CASE("View: subgrids are laid out once for each size that the grid around them is given", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page =
+      u8"<!DOCTYPE html><style>body { margin: 0 } .in { display: grid; grid-template-columns: auto auto } "
+      u8".sub { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }</style><div id=all>";
+    for (auto depth = 0; depth < 14; ++depth)
+    {
+      page += u8"<div class=in><div class=sub>";
+    }
+    page +=
+      u8"<div id=first style='width: 30px; height: 40px'></div><div id=second style='width: 20px'></div>";
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto first = view.Document().GetElementById(u8"first");
+    const auto second = view.Document().GetElementById(u8"second");
+    const auto widthBetween = [&]
+    {
+      return second->GetBoundingClientRect()->X() - first->GetBoundingClientRect()->X();
+    };
+    const auto before = widthBetween();
+    CHECK(first->OffsetHeight() == 40);
+    first->SetAttribute(u8"style", u8"width: 90px; height: 60px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    // The columns that they all share are wider.
+    CHECK(widthBetween() > before);
+    CHECK(view.Document().GetElementById(u8"all")->OffsetHeight() == 60);
+  }
+
+  TEST_CASE("View: subgrids in subgrids are laid out once for each size and tracks they're given",
+            "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page =
+      u8"<!DOCTYPE html><style>body { margin: 0 } div { min-width: 0 } #all { display: grid; "
+      u8"grid-template-columns: auto auto } .sub { display: grid; grid-column: 1 / -1; "
+      u8"grid-template-columns: subgrid }</style><div id=all>";
+    constexpr auto Depth = 24;
+    for (auto depth = 0; depth < Depth; ++depth)
+    {
+      page += u8"<div class=sub>";
+    }
+    page +=
+      u8"<div id=first style='width: 30px; height: 40px'></div><div id=second style='width: 20px'></div>";
+    for (auto depth = 0; depth < Depth; ++depth)
+    {
+      page += u8"</div>";
+    }
+    page += u8"<div id=beside style='height: 10px'></div></div>";
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto first = view.Document().GetElementById(u8"first");
+    const auto second = view.Document().GetElementById(u8"second");
+    const auto widthBetween = [&]
+    {
+      return second->GetBoundingClientRect()->X() - first->GetBoundingClientRect()->X();
+    };
+    const auto before = widthBetween();
+    CHECK(first->OffsetHeight() == 40);
+    // The columns are the outermost grid's, so another of its items can make them wider.
+    const auto beside = view.Document().GetElementById(u8"beside");
+    beside->SetAttribute(u8"style", u8"width: 140px; height: 10px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(widthBetween() > before);
+    // They share the 40px that 140px and 20px leave.
+    CHECK(widthBetween() == 160.);
+    CHECK(view.Document().GetElementById(u8"all")->OffsetHeight() == 50);
+  }
+
+  TEST_CASE("View: what's in columns comes out as on a new page whatever width it was before", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    const auto styleOf = [](int width)
+    {
+      const auto style = std::format("width: {}px", width);
+      return utf8_string(style.begin(), style.end());
+    };
+    const auto open = [&](int width)
+    {
+      utf8_string page =
+        u8"<!DOCTYPE html><style>body { margin: 0 } #all { columns: 2; column-gap: 10px; font-size: 10px } "
+        u8"p { margin: 6px 0; widows: 2; orphans: 2 } td { padding: 1px } .f { display: flex } "
+        u8".f div { flex: 1 }</style>";
+      page += u8"<div id=all style='" + styleOf(width) + u8"'>";
+      page +=
+        u8"<p>Some text that goes on for <b>several lines</b> in columns<br>and then some more after it</p>";
+      page += u8"<table>";
+      for (auto row = 0; row < 8; ++row)
+      {
+        page += u8"<tr><td>a cell with a few words<td><p>another</p><p>with two</p>";
+      }
+      page += u8"</table><div class=f><div>one two three four five</div><div>six seven</div></div>";
+      page += u8"<p>The last of it, which is also a few lines long, to be broken</p></div>";
+      view.LoadHTML(page);
+      WaitForLoad(view);
+    };
+    const auto rects = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      std::string text;
+      auto found = view.Document().QuerySelectorAll(u8"#all *");
+      REQUIRE_FALSE(found.HasException());
+      const auto all = found.ReleaseValue();
+      for (uint32 index = 0; index < all->Length(); ++index)
+      {
+        const auto rect = Downcast<web::Element>(*all->Item(index)).GetBoundingClientRect();
+        text += std::format("{} {} {} {}; ", rect->X(), rect->Y(), rect->Width(), rect->Height());
+      }
+      return text;
+    };
+    List<std::string> fresh;
+    const auto widths = std::array {180, 120, 200, 150};
+    for (const auto width : widths)
+    {
+      open(width);
+      fresh.push_back(rects());
+    }
+    open(widths.front());
+    CHECK(rects() == fresh.front());
+    for (size_t index = 1; index < widths.size(); ++index)
+    {
+      view.Document().GetElementById(u8"all")->SetAttribute(u8"style", styleOf(widths[index]));
+      CHECK(rects() == fresh[index]);
+    }
+  }
+
+  TEST_CASE("View: floats that haven't changed are placed around one that has", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(u8R"html(<!DOCTYPE html><style>
+      body { margin: 0 } i { float: left; width: 50px; height: 20px; margin: 2px; padding: 3px; font-style: normal }
+      .r { float: right } p { margin: 0; clear: both }
+    </style><div><i id=a>a</i><i id=b>b</i><i id=c class=r>c</i><i id=d>d<b id=in style="float: right">in</b></i></div><p id=after>x</p>)html");
+    WaitForLoad(view);
+    const auto rects = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      std::string text;
+      for (const auto *id : {u8"a", u8"b", u8"c", u8"d", u8"in", u8"after"})
+      {
+        const auto rect = view.Document().GetElementById(id)->GetBoundingClientRect();
+        text += std::format("{} {} {} {}; ", rect->X(), rect->Y(), rect->Width(), rect->Height());
+      }
+      return text;
+    };
+    const auto first = rects();
+    const auto a = view.Document().GetElementById(u8"a");
+    // The next no longer fits beside it.
+    a->SetAttribute(u8"style", u8"width: 150px; height: 40px");
+    CHECK(rects() != first);
+    const auto b = view.Document().GetElementById(u8"b");
+    CHECK(b->OffsetTop() == 52);
+    CHECK(view.Document().GetElementById(u8"d")->OffsetTop() == b->OffsetTop());
+    a->RemoveAttribute(u8"style");
+    CHECK(rects() == first);
   }
 
   TEST_CASE("View: pages as deep as the parser makes them are laid out and painted", "[UI][GPU]")

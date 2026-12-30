@@ -72,6 +72,25 @@ namespace krys::web::layout
     /// @brief Those that aren't being filled, as what's in inline content may have its own.
     List<InlineLayoutLists> _spareInlineLists;
 
+    /// @brief The lines of a block with only text in it, as they came out in columns that are still being
+    /// balanced: laid out so wide again, they only go elsewhere.
+    struct LinesInColumns
+    {
+      struct Line
+      {
+        LayoutUnit Height;
+        bool HasContent {true};
+      };
+
+      LayoutUnit Left;
+      LayoutUnit Width;
+      inline_display::Content Content;
+      List<Line> Lines;
+    };
+
+    /// @brief Those of the blocks in the multi-column container being laid out, and any in it.
+    NodeHashMap<const Box *, LinesInColumns> _linesInColumns;
+
     /// @brief How much further out than their lines' list items' the outside markers on them that belong to
     /// items further up go, for the inline formatting context about to lay those lines out.
     HashMap<const ElementBox *, LayoutUnit> _nestedListMarkerOffsets;
@@ -248,6 +267,26 @@ namespace krys::web::layout
 
     /// @brief What each subgrid takes from its parent grid, which keeps it current as it sizes its tracks.
     NodeHashMap<const ElementBox *, GridSubgridParent> _gridSubgridParents;
+
+    /// @brief How a subgrid came out with what it took from its parent grid then, and with the size it was
+    /// given.
+    struct KeptSubgrid
+    {
+      LayoutUnit AreaWidth;
+      Maybe<LayoutUnit> ContentWidth;
+      Maybe<LayoutUnit> ContentHeight;
+      GridSubgridParent Parent;
+      /// @brief The placements of the grids that its parent is itself a subgrid in.
+      SmallList<css::GridPlacementContainer, 2> OuterPlacements;
+
+      LaidOutBlockBox LaidOut;
+      /// @brief What the subgrids in it had taken by the end.
+      List<std::pair<const ElementBox *, GridSubgridParent>> Nested;
+    };
+
+    /// @brief Those of this layout. A grid measures its subgrids and then places them, and so do they
+    /// theirs, which without these would take twice as long for each one that's in another.
+    HashMap<const ElementBox *, List<KeptSubgrid>> _keptSubgrids;
 
     /// @brief The flex items given heights their children's percentage heights don't resolve against: those
     /// flexed from an indefinite basis in a column with no definite height.
@@ -633,6 +672,22 @@ namespace krys::web::layout
     /// before the height its style gives it settles any of that.
     KRYS_NODISCARD HeightDependence ContentHeightDependence(const ElementBox &box) const noexcept;
 
+    /// @brief What decides how @p subgrid is laid out besides the grid whose tracks it shares, for that grid,
+    /// which holds all of those.
+    KRYS_NODISCARD HeightDependence SubgridHeightDependence(const ElementBox &subgrid) const noexcept;
+
+    /// @brief Lays out @p subgrid by @p layOut, unless this layout has already with the same size and tracks.
+    template <typename TLayOut>
+    KRYS_NODISCARD LaidOutBlockBox LayoutSubgrid(const ElementBox &subgrid, LayoutUnit areaWidth,
+                                                 Maybe<LayoutUnit> contentWidth,
+                                                 Maybe<LayoutUnit> contentHeight,
+                                                 const TLayOut &layOut) noexcept;
+
+    /// @brief Adds what each subgrid in @p subgrid, and in those, takes from the grid it's in to @p nested.
+    void CollectNestedSubgridParents(
+      const ElementBox &subgrid,
+      List<std::pair<const ElementBox *, GridSubgridParent>> &nested) const noexcept;
+
     /// @brief The same, but for what @p box's own height settles.
     KRYS_NODISCARD HeightDependence HeightDependenceOf(const ElementBox &box) const noexcept;
 
@@ -644,7 +699,7 @@ namespace krys::web::layout
     KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
 
     /// @brief Whether @p box is laid out by itself for what it's in to place: a flex or grid item, or a table
-    /// cell.
+    /// cell, or a float.
     KRYS_NODISCARD static bool IsKeptAsItem(const ElementBox &box) noexcept;
 
     /// @brief Whether what @p box's layout and content widths come from is all in it, so that they can be
@@ -655,6 +710,11 @@ namespace krys::web::layout
     /// @brief Whether that's so of @p box, a flex or grid item, for each height it's given: a grid in a grid
     /// would be laid out over and over for each one that it's in otherwise.
     KRYS_NODISCARD bool KeepsItsLayoutByHeight(const ElementBox &box) const noexcept;
+
+    /// @brief Gives @p box, a float that comes out as @p laidOut again, the geometry that laying it out
+    /// would.
+    void SetKeptFloatGeometry(const ElementBox &box, LaidOutBlockBox &laidOut,
+                              LayoutUnit containingBlockWidth, LayoutPoint contentTopLeft) noexcept;
 
     /// @brief Whether @p box can be kept as an item, but for how it depends on its height.
     KRYS_NODISCARD bool IsKeptApartFromHeight(const ElementBox &box) const noexcept;
@@ -1793,6 +1853,14 @@ namespace krys::web::layout
     /// it had a clamp of its own.
     void LeaveLineClamp(const BlockLayoutLineClampScope &scope, size_t lineCount) noexcept;
 
+    /// @brief Whether all that's in @p container is text and inline boxes, none of them positioned.
+    KRYS_NODISCARD static bool HasOnlyTextInFlow(const ElementBox &container) noexcept;
+
+    /// @brief Moves @p content, whose lines are @p lines, to where @p columnLines puts each of them, from
+    /// @p top on.
+    static void PlaceLinesAgain(inline_display::Content &content, const List<LinesInColumns::Line> &lines,
+                                BlockLayoutColumnLines &columnLines, LayoutUnit top) noexcept;
+
     KRYS_NODISCARD InlineContentLayout LayoutInlineContent(const ElementBox &container, LayoutUnit width,
                                                            Maybe<LayoutUnit> height,
                                                            LayoutPoint contentTopLeft,
@@ -1980,8 +2048,6 @@ namespace krys::web::layout
     /// to.
     KRYS_NODISCARD LayoutPoint
       OffsetInBlockFormattingContext(const ElementBox &box, const PlacedFloats &placedFloats) const noexcept;
-
-    static void RemoveFloatsAfter(PlacedFloats &placedFloats, size_t count) noexcept;
 
     /// @brief Gives the atomic inline-level boxes and floats in @p container's inline content one of their
     /// intrinsic widths, @p width, for the inline formatting context to measure the content with.

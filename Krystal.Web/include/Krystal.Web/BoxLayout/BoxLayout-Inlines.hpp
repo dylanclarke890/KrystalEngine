@@ -272,6 +272,10 @@ namespace krys::web::layout
     } while (columns.NeedsAnotherPass);
     scrollbarsChanged = columns.ScrollbarsChanged;
     _columns = previous;
+    if (!previous)
+    {
+      _linesInColumns.clear();
+    }
     return laidOut;
   }
 

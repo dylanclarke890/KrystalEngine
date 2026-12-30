@@ -330,6 +330,52 @@ namespace krys::web::layout
     return rect;
   }
 
+  bool BoxLayout::HasOnlyTextInFlow(const ElementBox &container) noexcept
+  {
+    for (const auto *child = container.FirstChild(); child; child = child->NextSibling())
+    {
+      const auto *element = DynamicDowncast<ElementBox>(*child);
+      if (Is<InlineTextBox>(*child) || (child->IsLineBreakBox() && !child->HasFloatClear()))
+      {
+        continue;
+      }
+      if (!element || !child->IsInlineBox() || child->IsPositioned() || child->IsRuby()
+          || !HasOnlyTextInFlow(*element))
+      {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void BoxLayout::PlaceLinesAgain(inline_display::Content &content, const List<LinesInColumns::Line> &lines,
+                                  BlockLayoutColumnLines &columnLines, LayoutUnit top) noexcept
+  {
+    auto lineTop = top.ToFloat();
+    auto box = content.BoxList.begin();
+    for (size_t index = 0; index < content.LineList.size(); ++index)
+    {
+      auto &line = content.LineList[index];
+      for (;;)
+      {
+        const auto here = LayoutUnit(lineTop);
+        const auto placed = columnLines.Place({here, lines[index].Height, 0_lu, lines[index].HasContent});
+        if (placed.value_or(here) == here)
+        {
+          break;
+        }
+        lineTop = placed->ToFloat();
+      }
+      const auto offset = lineTop - line.LineBoxLogicalRect().Y();
+      line.MoveInBlockDirection(offset);
+      for (; box != content.BoxList.end() && box->LineIndex() == index; ++box)
+      {
+        box->MoveVertically(offset);
+      }
+      lineTop = line.LineBoxLogicalRect().MaxY();
+    }
+  }
+
   InlineContentLayout BoxLayout::LayoutInlineContent(const ElementBox &container, LayoutUnit width,
                                                      Maybe<LayoutUnit> height, LayoutPoint contentTopLeft,
                                                      PlacedFloats &placedFloats, BlockFlow &flow,
@@ -385,8 +431,29 @@ namespace krys::web::layout
       lists = krys::move(_spareInlineLists.back());
       _spareInlineLists.pop_back();
     }
+    const auto keepsLines = columnFlow && !_textBoxTrim && !_lineClamp && placedFloats.IsEmpty()
+                            && container.Style().GetWritingMode().IsHorizontal()
+                            && !container.Style().GetWritingMode().IsBlockFlipped()
+                            && HasOnlyTextInFlow(container);
+    List<LinesInColumns::Line> keptLines;
+    auto areLinesKept = false;
     auto layOutLines = [&]
     {
+      if (auto kept = keepsLines ? _linesInColumns.find(&container) : _linesInColumns.end();
+          kept != _linesInColumns.end() && kept->second.Left == contentTopLeft.X()
+          && kept->second.Width == width)
+      {
+        // They go through the columns again as they came out.
+        columnLines.emplace(*columnFlow, placedFloats, columnFlowTop, container.Style());
+        auto content = krys::move(kept->second.Content);
+        keptLines = krys::move(kept->second.Lines);
+        _linesInColumns.erase(kept);
+        PlaceLinesAgain(content, keptLines, *columnLines, contentTopLeft.Y());
+        areLinesKept = true;
+        return InlineLayoutResult {.DisplayContent = krys::move(content)};
+      }
+      keptLines.clear();
+      areLinesKept = keepsLines;
       auto marginState = BlockLayoutState::MarginState {};
       marginState.CanCollapseMarginBeforeWithChildren = flow.TopAdjoins;
       auto parentBlockLayoutState =
@@ -395,8 +462,17 @@ namespace krys::web::layout
       {
         _inlineContentColumnLines =
           &columnLines.emplace(*columnFlow, placedFloats, columnFlowTop, container.Style());
-        parentBlockLayoutState.SetLinePlacement([&](const BlockLayoutState::LineExtent &line)
-                                                { return columnLines->Place(line); });
+        parentBlockLayoutState.SetLinePlacement(
+          [&](const BlockLayoutState::LineExtent &line)
+          {
+            auto placed = columnLines->Place(line);
+            if (keepsLines && placed == line.Top)
+            {
+              keptLines.push_back({line.Height, line.HasContent});
+              areLinesKept = areLinesKept && !line.MarginBefore;
+            }
+            return placed;
+          });
         if (_textBoxTrim)
         {
           // A multi-column container's own trims the lines of each column before its first spanner at
@@ -454,6 +530,16 @@ namespace krys::web::layout
       clearanceBelow = LayoutUnit(inlineFormattingContext.GetLayoutState().ClearGapAfterLastLine());
       return content;
     };
+    const auto keepLines = [&](InlineLayoutResult &laidOutLines)
+    {
+      if (areLinesKept && !laidOutLines.DidDiscardContent
+          && laidOutLines.DisplayContent.LineList.size() == keptLines.size())
+      {
+        _linesInColumns.insert_or_assign(&container, LinesInColumns {contentTopLeft.X(), width,
+                                                                     krys::move(laidOutLines.DisplayContent),
+                                                                     krys::move(keptLines)});
+      }
+    };
     auto flowBefore = flow;
     auto lineClampBefore = _lineClamp;
     auto columnFlowPosition = columnFlow ? columnFlow->CurrentPosition() : ColumnFlow::Position {};
@@ -465,9 +551,10 @@ namespace krys::web::layout
       {
         // The flow breaks before one of them.
         columnFlow->GoBackTo(columnFlowPosition);
-        RemoveFloatsAfter(placedFloats, floatsBefore);
+        placedFloats.RemoveAfter(floatsBefore);
         flow = flowBefore;
         _lineClamp = lineClampBefore;
+        keepLines(result);
         result = layOutLines();
         columnLines->End();
       }
@@ -476,6 +563,7 @@ namespace krys::web::layout
     auto keepLists = MakeScopeExit(
       [&]
       {
+        keepLines(result);
         result.DisplayContent.Clear();
         lists.DisplayContent = krys::move(result.DisplayContent);
         _spareInlineLists.push_back(krys::move(lists));

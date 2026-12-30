@@ -130,11 +130,12 @@ namespace krys::web::layout
     class Iterator
     {
     private:
+      const PlacedFloats &_placedFloats;
       const PlacedFloats::List &_floats;
       FloatPair _current;
 
     public:
-      Iterator(const PlacedFloats::List &floats, Maybe<PositionInContextRoot> blockStart) noexcept;
+      Iterator(const PlacedFloats &placedFloats, Maybe<PositionInContextRoot> blockStart) noexcept;
 
       KRYS_NODISCARD const FloatPair &operator*() const noexcept
       {
@@ -152,14 +153,14 @@ namespace krys::web::layout
       void Set(PositionInContextRoot blockAxisPosition) noexcept;
     };
 
-    KRYS_NODISCARD Iterator Begin(const PlacedFloats::List &floats,
+    KRYS_NODISCARD Iterator Begin(const PlacedFloats &floats,
                                   PositionInContextRoot initialBlockStart) noexcept
     {
       // Start with the inner-most floating pair for the initial vertical position.
       return Iterator(floats, initialBlockStart);
     }
 
-    KRYS_NODISCARD Iterator End(const PlacedFloats::List &floats) noexcept
+    KRYS_NODISCARD Iterator End(const PlacedFloats &floats) noexcept
     {
       return Iterator(floats, null);
     }
@@ -209,7 +210,7 @@ namespace krys::web::layout
 #endif
 
     FloatPair::InlineStartEndIndex
-      FindAvailablePosition(FloatAvoider &floatAvoider, const PlacedFloats::List &floats,
+      FindAvailablePosition(FloatAvoider &floatAvoider, const PlacedFloats &floats,
                             BoxGeometry::HorizontalEdges containingBlockContentBoxEdges) noexcept
     {
       auto lowestBlockAxisPosition = Maybe<PositionInContextRoot> {};
@@ -370,8 +371,7 @@ namespace krys::web::layout
                                   absoluteCoordinates.ContainingBlockContentBox,
                                   true,
                                   IsFloatingCandidateStartPositionedInBlockFormattingContext(layoutBox)};
-    (void)FindAvailablePosition(floatBox, GetPlacedFloats().GetList(),
-                                absoluteCoordinates.ContainingBlockContentBox);
+    (void)FindAvailablePosition(floatBox, GetPlacedFloats(), absoluteCoordinates.ContainingBlockContentBox);
 
     // Convert box coordinates from formatting root back to containing block.
     auto containingBlockTopLeft = absoluteCoordinates.ContainingBlockTopLeft;
@@ -711,7 +711,7 @@ namespace krys::web::layout
     while (true)
     {
       auto innerMostInlineStartAndEnd =
-        FindAvailablePosition(floatAvoider, floats, containingBlockContentBoxEdges);
+        FindAvailablePosition(floatAvoider, _placedFloats, containingBlockContentBoxEdges);
       if (innerMostInlineStartAndEnd.IsEmpty())
       {
         return;
@@ -1014,8 +1014,8 @@ namespace krys::web::layout
       return *lowestBlockAxisPositionAtInlineEnd;
     }
 
-    Iterator::Iterator(const PlacedFloats::List &floats, Maybe<PositionInContextRoot> blockStart) noexcept
-        : _floats(floats), _current(floats)
+    Iterator::Iterator(const PlacedFloats &placedFloats, Maybe<PositionInContextRoot> blockStart) noexcept
+        : _placedFloats(placedFloats), _floats(placedFloats.GetList()), _current(_floats)
     {
       if (blockStart)
       {
@@ -1023,19 +1023,22 @@ namespace krys::web::layout
       }
     }
 
+    /// @brief The last float of the type before the one at @p currentIndex, if any of those before it
+    /// reaches further down than @p bottom.
     KRYS_NODISCARD Maybe<size_t> PreviousFloatingIndex(css::computed::Float floatingType,
-                                                       const PlacedFloats::List &floats,
-                                                       size_t currentIndex) noexcept
+                                                       const PlacedFloats &placedFloats, size_t currentIndex,
+                                                       LayoutUnit bottom) noexcept
     {
+      const auto &floats = placedFloats.GetList();
+      const auto isStart = floatingType == css::computed::Float::InlineStart;
       krys_debug_assert(floatingType == css::computed::Float::InlineStart
                         || floatingType == css::computed::Float::InlineEnd);
       krys_assert(currentIndex <= floats.size());
 
-      while (currentIndex)
+      while (currentIndex && placedFloats.ReachOfFirst(currentIndex, isStart) > bottom)
       {
         auto &floating = floats[--currentIndex];
-        if ((floatingType == css::computed::Float::InlineStart && floating.IsStartPositioned())
-            || (floatingType == css::computed::Float::InlineEnd && !floating.IsStartPositioned()))
+        if (floating.IsStartPositioned() == isStart)
         {
           return currentIndex;
         }
@@ -1070,7 +1073,7 @@ namespace krys::web::layout
         Maybe<size_t> index = currentIndex;
         while (true)
         {
-          index = PreviousFloatingIndex(floatingType, _floats, *index);
+          index = PreviousFloatingIndex(floatingType, _placedFloats, *index, currentBlockAxisPosition);
           if (!index)
           {
             return null;
@@ -1157,7 +1160,7 @@ namespace krys::web::layout
         index = index.value_or(_floats.size());
         while (true)
         {
-          index = PreviousFloatingIndex(floatingType, _floats, *index);
+          index = PreviousFloatingIndex(floatingType, _placedFloats, *index, blockAxisPosition);
           if (!index)
           {
             return null;

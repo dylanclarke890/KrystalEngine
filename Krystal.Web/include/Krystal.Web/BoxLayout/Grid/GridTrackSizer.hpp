@@ -150,6 +150,8 @@ namespace krys::web::layout
     /// tracks move for it from the edge they're aligned at, along the subgrid's own columns and rows.
     HashMap<const ElementBox *, LayoutUnit> ColumnBaselineShims;
     HashMap<const ElementBox *, LayoutUnit> RowBaselineShims;
+
+    friend bool operator==(const GridSubgridParent &, const GridSubgridParent &) noexcept = default;
   };
 
   /// @brief A grid container's size containment, and the explicit intrinsic sizes it gives its content along

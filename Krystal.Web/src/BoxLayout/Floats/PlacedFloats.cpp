@@ -77,6 +77,7 @@ namespace krys::web::layout
     if (_list.empty())
     {
       _list.push_back(krys::move(newFloatItem));
+      UpdateReachesFrom(0);
       return;
     }
 
@@ -100,6 +101,7 @@ namespace krys::web::layout
     if (!hasNegativeInlineAxisMargin)
     {
       _list.push_back(krys::move(newFloatItem));
+      UpdateReachesFrom(_list.size() - 1);
       return;
     }
 
@@ -128,10 +130,12 @@ namespace krys::web::layout
       if (isInlineAxisOrdered())
       {
         _list.insert(_list.begin() + static_cast<ptrdiff_t>(i + 1), krys::move(newFloatItem));
+        UpdateReachesFrom(i + 1);
         return;
       }
     }
     _list.insert(_list.begin(), krys::move(newFloatItem));
+    UpdateReachesFrom(0);
   }
 
   bool PlacedFloats::Remove(const Box &floatBox) noexcept
@@ -140,7 +144,21 @@ namespace krys::web::layout
     {
       return false;
     }
+    UpdateReachesFrom(0);
     return true;
+  }
+
+  void PlacedFloats::UpdateReachesFrom(size_t index) noexcept
+  {
+    _reaches.resize(_list.size());
+    for (; index < _list.size(); ++index)
+    {
+      const auto &item = _list[index];
+      auto reach = index ? _reaches[index - 1] : Reach {};
+      auto &side = item.IsStartPositioned() ? reach.Start : reach.End;
+      side = std::max(side, item.AbsoluteRectWithMargin().Bottom());
+      _reaches[index] = reach;
+    }
   }
 
   bool PlacedFloats::Item::IsInFormattingContextOf(const ElementBox &formattingContextRoot) const noexcept
@@ -158,9 +176,19 @@ namespace krys::web::layout
     return false;
   }
 
+  void PlacedFloats::RemoveAfter(size_t count) noexcept
+  {
+    if (count < _list.size())
+    {
+      _list.erase(_list.begin() + static_cast<ptrdiff_t>(count), _list.end());
+      _reaches.resize(count);
+    }
+  }
+
   void PlacedFloats::Clear() noexcept
   {
     _list.clear();
+    _reaches.clear();
     _positionTypes = {};
   }
 
@@ -179,22 +207,12 @@ namespace krys::web::layout
 
   Maybe<LayoutUnit> PlacedFloats::LowestPositionOnBlockAxis(css::computed::Clear type) const noexcept
   {
-    // FIXME: Currently this is only called once for each formatting context root with floats per layout.
-    // Cache the value if we end up calling it more frequently (and update it at append/remove).
-    auto lowestBlockAxisPosition = Maybe<LayoutUnit> {};
-    for (auto &floatItem : _list)
-    {
-      if ((type == css::computed::Clear::InlineStart && !floatItem.IsStartPositioned())
-          || (type == css::computed::Clear::InlineEnd && floatItem.IsStartPositioned()))
-      {
-        continue;
-      }
-      lowestBlockAxisPosition =
-        !lowestBlockAxisPosition
-          ? floatItem.AbsoluteRectWithMargin().Bottom()
-          : std::max(*lowestBlockAxisPosition, floatItem.AbsoluteRectWithMargin().Bottom());
-    }
-    return lowestBlockAxisPosition;
+    const auto start =
+      type == css::computed::Clear::InlineEnd ? LayoutUnit::Min() : ReachOfFirst(_list.size(), true);
+    const auto end =
+      type == css::computed::Clear::InlineStart ? LayoutUnit::Min() : ReachOfFirst(_list.size(), false);
+    const auto lowest = std::max(start, end);
+    return lowest == LayoutUnit::Min() ? null : Maybe<LayoutUnit>(lowest);
   }
 
   void PlacedFloats::ShrinkToFit() noexcept

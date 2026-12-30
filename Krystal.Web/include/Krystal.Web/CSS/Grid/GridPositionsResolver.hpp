@@ -66,6 +66,8 @@ namespace krys::web::css
     uint32 RowEndInParent {0};
     uint32 ColumnStartInParent {0};
     uint32 ColumnEndInParent {0};
+
+    friend bool operator==(const GridPlacementContainer &, const GridPlacementContainer &) noexcept = default;
   };
 
   /// @brief Whether a grid's tracks in @p direction run from the right or bottom in @p writingMode.

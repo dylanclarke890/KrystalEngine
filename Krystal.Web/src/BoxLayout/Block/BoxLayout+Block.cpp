@@ -1482,7 +1482,7 @@ namespace krys::web::layout
     auto undo =
       [&, floatsBefore = floats.GetList().size(), lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
     {
-      RemoveFloatsAfter(floats, floatsBefore);
+      floats.RemoveAfter(floatsBefore);
       _lineClamp = lineClamp;
       _textBoxTrim = textBoxTrim;
     };

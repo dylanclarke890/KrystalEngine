@@ -407,18 +407,4 @@ namespace krys::web::layout
     }
     return offset;
   }
-
-  void BoxLayout::RemoveFloatsAfter(PlacedFloats &placedFloats, size_t count) noexcept
-  {
-    List<const Box *> boxes;
-    const auto &floats = placedFloats.GetList();
-    for (auto index = count; index < floats.size(); ++index)
-    {
-      boxes.push_back(floats[index].LayoutBox());
-    }
-    for (const auto *box : boxes)
-    {
-      (void)placedFloats.Remove(*box);
-    }
-  }
 }
