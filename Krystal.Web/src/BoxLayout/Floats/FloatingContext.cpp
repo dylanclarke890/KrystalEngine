@@ -581,11 +581,19 @@ namespace krys::web::layout
       return Pair<LayoutUnit, LayoutUnit> {edge, marginRect.Bottom()};
     };
 
+    // Neither the float at an index nor any before it may reach down to the candidate.
+    const auto isPastLast = [&](size_t index)
+    {
+      return std::max(placedFloats.ReachOfFirst(index + 1, true), placedFloats.ReachOfFirst(index + 1, false))
+             <= adjustedCandidateTop;
+    };
+    const auto &floats = placedFloats.GetList();
     auto constraints = Constraints {};
     if (mayBeAboveLastFloat == MayBeAboveLastFloat::No)
     {
-      for (auto &floatItem : placedFloats.GetList() | std::views::reverse)
+      for (auto index = floats.size(); index-- && !isPastLast(index);)
       {
+        const auto &floatItem = floats[index];
         if ((constraints.Start && floatItem.IsStartPositioned())
             || (constraints.End && !floatItem.IsStartPositioned()))
         {
@@ -617,8 +625,9 @@ namespace krys::web::layout
     }
     else
     {
-      for (auto &floatItem : placedFloats.GetList() | std::views::reverse)
+      for (auto index = floats.size(); index-- && !isPastLast(index);)
       {
+        const auto &floatItem = floats[index];
         auto edgeAndBottom = computeFloatEdgeAndBottom(floatItem);
         if (!edgeAndBottom)
         {
@@ -640,7 +649,6 @@ namespace krys::web::layout
             constraints.End = PointInContextRoot {edge, bottom};
           }
         }
-        // FIXME: Bail out when floats are way above.
       }
     }
 

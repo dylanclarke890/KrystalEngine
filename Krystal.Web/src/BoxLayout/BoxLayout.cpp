@@ -111,6 +111,8 @@ namespace krys::web::layout
                    + ResolveBlockLayoutBoxEdges(childBox, size.Width()).Margin.Bottom;
       fragment.Children.push_back(krys::move(laidOut.Fragment));
     }
+    // What's in those is only in the fragments now, which would be copied if they had it too.
+    _keptByHeight.clear();
     ReleaseKeptContent(fragment);
     PlaceOutOfFlowBoxes(root, fragment, LayoutRect(LayoutPoint {}, size));
     ReleaseKeptContent(fragment);

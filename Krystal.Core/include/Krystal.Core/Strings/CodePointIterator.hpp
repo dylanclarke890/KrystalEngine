@@ -19,21 +19,12 @@ namespace krys::text
     bool IsValid;
   };
 
-  /// @brief Decodes the UTF-8 sequence at the start of `data`, rejecting overlong forms, surrogates and code
-  /// points above U+10FFFF.
-  /// @param data Must not be empty.
-  KRYS_NODISCARD constexpr DecodedCodePoint DecodeUTF8(Span<const char8> data) noexcept
+  /// @brief DecodeUTF8(), for a sequence that doesn't start with an ASCII character.
+  KRYS_NODISCARD constexpr DecodedCodePoint DecodeNonASCIIUTF8(Span<const char8> data) noexcept
   {
-    krys_debug_assert(!data.empty());
-
     constexpr DecodedCodePoint invalid {UnicodeReplacementChar, 1, false};
 
     char8 lead = data[0];
-    if (lead < 0x80)
-    {
-      return {lead, 1, true};
-    }
-
     uint8 length;
     char32 codePoint;
     char32 minimum;
@@ -81,6 +72,15 @@ namespace krys::text
     }
 
     return {codePoint, length, true};
+  }
+
+  /// @brief Decodes the UTF-8 sequence at the start of `data`, rejecting overlong forms, surrogates and code
+  /// points above U+10FFFF.
+  /// @param data Must not be empty.
+  KRYS_NODISCARD constexpr KRYS_ALWAYS_INLINE DecodedCodePoint DecodeUTF8(Span<const char8> data) noexcept
+  {
+    krys_debug_assert(!data.empty());
+    return data[0] < 0x80 ? DecodedCodePoint {data[0], 1, true} : DecodeNonASCIIUTF8(data);
   }
 
   /// @brief Decodes the UTF-16 sequence at the start of @p data: a surrogate pair, or one code unit. An

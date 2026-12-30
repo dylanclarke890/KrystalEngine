@@ -150,6 +150,11 @@ namespace krys::web::layout
                                       placedFloats, insetContentWidth, insetContentHeight, borders);
     }
     const auto &style = box.Style();
+    if (box.IsScrollContainer() || css::computed::SpecifiesColumns(style)
+        || TextControlOf(_tree.GeneratingElement(box)))
+    {
+      ++_laidOutWithState;
+    }
     auto placedFloatCount = placedFloats.GetList().size();
     auto columnFlowPosition = _columns ? _columns->Flow.CurrentPosition() : ColumnFlow::Position {};
     auto layOutAgain = [&, borderBoxWidthBesideFloats, insetContentWidth, insetContentHeight, borders,

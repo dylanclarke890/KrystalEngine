@@ -861,9 +861,10 @@ namespace krys::web::layout
 
     // Each ASCII character is only asked about once.
     Array<bool, 128> isKnown {};
-    for (auto it = text::CodePointIterator(textContent); !it.AtEnd(); ++it)
+    for (size_t position = 0; position < textContent.size();)
     {
-      const auto character = *it;
+      const auto [character, length, isValid] = DecodeAt(textContent, position);
+      position += length;
       if (text::IsASCII(character) && std::exchange(isKnown[character], true))
       {
         continue;

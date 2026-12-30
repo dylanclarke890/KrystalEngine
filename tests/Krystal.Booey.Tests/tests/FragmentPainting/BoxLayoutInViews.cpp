@@ -1013,6 +1013,59 @@ namespace krys::boo::tests
     CHECK(view.Document().GetElementById(u8"all")->OffsetHeight() == 50);
   }
 
+  TEST_CASE("View: items whose heights are percentages are laid out once for each size they're given",
+            "[UI][GPU]")
+  {
+    const auto [outer, item] = GENERATE(values<Pair<utf8_string, utf8_string>>({
+      {u8"height: 150px", u8"flex: 1 0 100%"},
+      {u8"", u8"flex: 1 0 100%"},
+      {u8"height: 150px", u8"flex: 1 1 60%; padding-bottom: 1px"},
+      {u8"height: 150px", u8"height: 100%"},
+      {u8"height: 150px; align-items: start", u8"flex: 0 1 auto; height: 90%"},
+    }));
+    INFO(std::string(outer.begin(), outer.end()) << " / " << std::string(item.begin(), item.end()));
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    // Each level takes the render tree, which is laid out beside it, twice as long as what's in it.
+    constexpr auto Depth = 7;
+    auto page = u8"<!DOCTYPE html><style>body { margin: 0; font: 10px/12px Ahem } .f { display: flex; " + item
+                + u8" } .f:nth-child(odd) { flex-direction: column }</style><div style='display: flex; "
+                + outer + u8"'>";
+    for (auto depth = 0; depth < Depth; ++depth)
+    {
+      page += depth % 2 ? u8"<div class=f>" : u8"<div class=f style='flex-direction: column'>";
+    }
+    page += u8"<p id=text style='margin: 0'>a b c</p>";
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    const auto rects = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      std::string found;
+      auto result = view.Document().QuerySelectorAll(u8"body *");
+      REQUIRE_FALSE(result.HasException());
+      const auto all = result.ReleaseValue();
+      for (uint32 index = 0; index < all->Length(); ++index)
+      {
+        const auto rect = Downcast<web::Element>(*all->Item(index)).GetBoundingClientRect();
+        found += std::format("{} {} {} {}; ", rect->X(), rect->Y(), rect->Width(), rect->Height());
+      }
+      return found;
+    };
+    for (const auto *style : {u8"margin: 0", u8"margin: 0; height: 40px", u8"margin: 0; width: 30px"})
+    {
+      view.Document().GetElementById(u8"text")->SetAttribute(u8"style", style);
+      view.SetUsesBoxLayout(true);
+      const auto actual = rects();
+      view.SetUsesBoxLayout(false);
+      CHECK(actual == rects());
+    }
+  }
+
   TEST_CASE("View: a page with a float at its top changes as if it were opened anew", "[UI][GPU]")
   {
     RepaintFixture fixture(300u, 300u);

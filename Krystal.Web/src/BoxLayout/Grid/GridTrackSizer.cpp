@@ -29,6 +29,7 @@
 #include "Krystal.Web/BoxLayout/Grid/GridTrackSizer.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 
@@ -384,6 +385,10 @@ namespace krys::web::layout
       mutable HashMap<const ElementBox *, GridLaidOutItem> _lastLayouts;
       /// The column areas' widths that items were laid out in while sizing the tracks that are being sized.
       mutable HashMap<const ElementBox *, LayoutUnit> _areaWidthsLaidOutIn;
+
+      /// @brief The widths, in this pass, of the items whose widths don't depend on how high their row areas
+      /// are.
+      mutable HashMap<const ElementBox *, GridItemWidths> _widthsInAnyHeight;
       HashMap<const ElementBox *, bool> _baselineItemsColumns;
       HashMap<const ElementBox *, bool> _baselineItemsRows;
       HashMap<uint64, Pair<LayoutUnit, uint32>> _baselineGroupsColumns;
@@ -2030,8 +2035,7 @@ namespace krys::web::layout
         if (gridAreaIsIndefinite)
         {
           return direction == GridTrackSizingDirection::Columns && !IsInOrthogonalSubgrid(item)
-                   ? Maybe<LayoutUnit>(std::max(
-                       _measurer.PreferredWidths(item, RowAreaHeight(item, true)).Maximum, gridAreaSize))
+                   ? Maybe<LayoutUnit>(std::max(WidthsOf(item, true).Maximum, gridAreaSize))
                    : null;
         }
         return gridAreaSize;
@@ -2237,11 +2241,42 @@ namespace krys::web::layout
         return _lastLayouts.find(&item)->second;
       }
 
+      /// @brief @p item's minimum and maximum widths in its row area, as far as that's known; or as
+      /// @p isEstimate has it.
+      KRYS_NODISCARD GridItemWidths WidthsOf(const ElementBox &item, bool isEstimate = false) const noexcept
+      {
+        if (_measurer.WidthsMayDependOnHeight(item))
+        {
+          return _measurer.PreferredWidths(item, RowAreaHeight(item, isEstimate));
+        }
+        if (auto known = _widthsInAnyHeight.find(&item); known != _widthsInAnyHeight.end())
+        {
+          return known->second;
+        }
+        const auto widths = _measurer.PreferredWidths(item, null);
+        _widthsInAnyHeight.insert_or_assign(&item, widths);
+        return widths;
+      }
+
+      /// @brief Whether @p item is aligned by its baseline in either axis, which takes laying it out.
+      KRYS_NODISCARD bool HasBaselinePreference(const ElementBox &item) const noexcept
+      {
+        const auto isBaseline = [&](GridTrackSizingDirection direction)
+        {
+          const auto position = GridItemSelfAlignment(item.Parent(), item, direction).Position();
+          return position == css::used::SelfPosition::Baseline
+                 || position == css::used::SelfPosition::LastBaseline;
+        };
+        return isBaseline(GridTrackSizingDirection::Rows) || isBaseline(GridTrackSizingDirection::Columns);
+      }
+
       /// @brief @p item's height with its margins and baseline shim, laid out in its column area.
       KRYS_NODISCARD LayoutUnit LogicalHeightForItem(const ElementBox &item) const noexcept
       {
-        return LayOut(item, ColumnAreaWidth(item)).Height + ItemMargins(item, GridTrackSizingDirection::Rows)
-               + BaselineShim(item, _direction);
+        const auto areaWidth = ColumnAreaWidth(item);
+        const auto settled = HasBaselinePreference(item) ? null : _measurer.SettledHeight(item, areaWidth);
+        return (settled ? *settled : LayOut(item, areaWidth).Height)
+               + ItemMargins(item, GridTrackSizingDirection::Rows) + BaselineShim(item, _direction);
       }
 
       /// @brief Whether @p item contributes nothing along the axis being sized: its inline axis, while the
@@ -2275,17 +2310,14 @@ namespace krys::web::layout
           }
         }
         // And to the columns as wide as it is laid out in its row area, as sized so far.
-        if (direction == GridTrackSizingDirection::Columns)
+        if (direction == GridTrackSizingDirection::Columns && BlockLayoutIsOrthogonal(item))
         {
-          if (auto width = _measurer.OrthogonalWidth(item, RowAreaHeight(item)))
-          {
-            return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
-                   + BaselineShim(item, _direction);
-          }
+          return *_measurer.OrthogonalWidth(item, RowAreaHeight(item))
+                 + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
         }
         if (direction == GridTrackSizingDirection::Columns)
         {
-          auto widths = _measurer.PreferredWidths(item, RowAreaHeight(item));
+          auto widths = WidthsOf(item);
           // A fixed or max-content min width is at least the minimum.
           auto minLogicalWidth = 0_lu;
           const auto &minWidth =
@@ -2321,13 +2353,13 @@ namespace krys::web::layout
         }
         if (direction == GridTrackSizingDirection::Columns)
         {
-          if (auto width = _measurer.OrthogonalWidth(item, RowAreaHeight(item)))
+          if (BlockLayoutIsOrthogonal(item))
           {
-            return *width + ItemMargins(item, GridTrackSizingDirection::Columns)
-                   + BaselineShim(item, _direction);
+            return *_measurer.OrthogonalWidth(item, RowAreaHeight(item))
+                   + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
           }
-          return _measurer.PreferredWidths(item, RowAreaHeight(item)).Maximum
-                 + ItemMargins(item, GridTrackSizingDirection::Columns) + BaselineShim(item, _direction);
+          return WidthsOf(item).Maximum + ItemMargins(item, GridTrackSizingDirection::Columns)
+                 + BaselineShim(item, _direction);
         }
         return LogicalHeightForItem(item);
       }
@@ -3061,6 +3093,7 @@ namespace krys::web::layout
           available;
         _contentSizedTracks.clear();
         _areaWidthsLaidOutIn.clear();
+        _widthsInAnyHeight.clear();
         _flexibleSizedTracks.clear();
         _autoSizedTracksForStretch.clear();
         auto numTracks = _grid.NumTracks(direction);

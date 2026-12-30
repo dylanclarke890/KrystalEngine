@@ -202,6 +202,10 @@ namespace krys::web::layout
     KRYS_NODISCARD virtual GridLaidOutItem LaidOut(const ElementBox &item, LayoutUnit areaWidth,
                                                    Maybe<LayoutUnit> areaHeight) noexcept = 0;
 
+    /// @brief How high @p item's border box is in a grid area @p areaWidth wide, if its style alone says so.
+    KRYS_NODISCARD virtual Maybe<LayoutUnit> SettledHeight(const ElementBox &item,
+                                                           LayoutUnit areaWidth) noexcept = 0;
+
     /// @brief @p item's margins in @p direction that aren't auto, with percentages of @p areaWidth.
     KRYS_NODISCARD virtual LayoutUnit Margins(const ElementBox &item, css::GridTrackSizingDirection direction,
                                               LayoutUnit areaWidth) noexcept = 0;

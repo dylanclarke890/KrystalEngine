@@ -295,6 +295,52 @@ namespace krys::web::layout
     return laidOut;
   }
 
+  template <typename TLayOut>
+  LaidOutBlockBox
+    BoxLayout::LayoutItemByHeight(const ElementBox &item, LayoutUnit containingBlockWidth,
+                                  Maybe<LayoutUnit> containingBlockHeight, Maybe<LayoutUnit> contentWidth,
+                                  Maybe<LayoutUnit> contentHeight, const TLayOut &layOut) noexcept
+  {
+    // It's measured and then laid out, by a container that is itself.
+    constexpr size_t MostKept = 4;
+    const auto known = _knownHeights.find(&item);
+    auto kept = KeptByHeight {.ContainingBlockWidth = containingBlockWidth,
+                              .ContainingBlockHeight = containingBlockHeight,
+                              .ContentWidth = contentWidth,
+                              .ContentHeight = contentHeight,
+                              .KnownHeights = known == _knownHeights.end() ? null : Maybe(known->second),
+                              .IsAutoHeight = _autoHeightBoxes.contains(&item),
+                              .IsIndefinite = _indefiniteFlexedHeights.contains(&item)};
+    for (const auto &last : _keptByHeight[&item])
+    {
+      if (last.ContainingBlockWidth == kept.ContainingBlockWidth
+          && last.ContainingBlockHeight == kept.ContainingBlockHeight
+          && last.ContentWidth == kept.ContentWidth && last.ContentHeight == kept.ContentHeight
+          && last.KnownHeights == kept.KnownHeights && last.IsAutoHeight == kept.IsAutoHeight
+          && last.IsIndefinite == kept.IsIndefinite)
+      {
+        return last.LaidOut;
+      }
+    }
+    const auto laidOutWithState = _laidOutWithState;
+    auto laidOut = layOut();
+    if (laidOutWithState != _laidOutWithState)
+    {
+      return laidOut;
+    }
+    // As for other items, what's in it may not have the geometry it had here once it's taken.
+    RecordMargins(laidOut.Fragment);
+    item.EnsureKeptLayout().AreMarginsRecorded = true;
+    kept.LaidOut = laidOut;
+    auto &all = _keptByHeight[&item];
+    if (all.size() == MostKept)
+    {
+      all.erase(all.begin());
+    }
+    all.push_back(krys::move(kept));
+    return laidOut;
+  }
+
   HeightDependence BoxLayout::HeightDependenceOf(const ElementBox &box) const noexcept
   {
     auto dependence = ContentHeightDependence(box);
@@ -639,6 +685,15 @@ namespace krys::web::layout
         box.EnsureKeptLayout().AreMarginsRecorded = false;
         box.EnsureKeptLayout().LaidOutItem = nullptr;
         box.EnsureKeptLayout().StretchedItem = nullptr;
+      }
+      const auto isAsGiven = !borders && !borderBoxWidthBesideFloats && !contentLeft && !top
+                             && !_trimmedTopMargins.contains(&box) && !_trimmedGridItemMargins.contains(&box);
+      if (isAsGiven && (box.IsFlexItem() || box.IsGridItem()) && Is<ElementBox>(box.FirstChild())
+          && !IsSubgrid(box) && IsKeptApartFromHeight(box)
+          && HeightDependenceOf(box) <= HeightDependence::OnHeight)
+      {
+        return LayoutItemByHeight(box, containingBlockWidth, containingBlockHeight, insetContentWidth,
+                                  insetContentHeight, layOut);
       }
       return layOut();
     }

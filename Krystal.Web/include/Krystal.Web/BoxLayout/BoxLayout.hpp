@@ -109,6 +109,8 @@ namespace krys::web::layout
 
       /// @brief Whether its minimum and maximum heights don't limit it.
       bool IgnoresLimits {false};
+
+      KRYS_NODISCARD bool operator==(const BlockLayoutKnownHeights &) const noexcept = default;
     };
 
     HashMap<const Box *, BlockLayoutKnownHeights> _knownHeights;
@@ -286,6 +288,30 @@ namespace krys::web::layout
     /// @brief Those of this layout. A grid measures its subgrids and then places them, and so do they
     /// theirs, which without these would take twice as long for each one that's in another.
     HashMap<const ElementBox *, List<KeptSubgrid>> _keptSubgrids;
+
+    /// @brief How a flex or grid item whose layout depends on its containing block's height came out with
+    /// the sizes it was given, and with what those were for.
+    struct KeptByHeight
+    {
+      LayoutUnit ContainingBlockWidth;
+      Maybe<LayoutUnit> ContainingBlockHeight;
+      Maybe<LayoutUnit> ContentWidth;
+      Maybe<LayoutUnit> ContentHeight;
+      Maybe<BlockLayoutKnownHeights> KnownHeights;
+      bool IsAutoHeight {false};
+      bool IsIndefinite {false};
+
+      LaidOutBlockBox LaidOut {};
+    };
+
+    /// @brief Those of this layout. A container measures its items and then lays them out in what room they
+    /// get, and so do they theirs, which without these would take twice as long for each one that's in
+    /// another.
+    HashMap<const ElementBox *, List<KeptByHeight>> _keptByHeight;
+
+    /// @brief How many scroll containers, multi-column containers and text controls have been laid out, which
+    /// leave more behind than what's laid out.
+    size_t _laidOutWithState {0};
 
     /// @brief The flex items given heights their children's percentage heights don't resolve against: those
     /// flexed from an indefinite basis in a column with no definite height.
@@ -676,6 +702,15 @@ namespace krys::web::layout
                                                  Maybe<LayoutUnit> contentWidth,
                                                  Maybe<LayoutUnit> contentHeight,
                                                  const TLayOut &layOut) noexcept;
+
+    /// @brief Lays out @p item, a flex or grid item, by @p layOut, unless this layout has already with the
+    /// same sizes.
+    template <typename TLayOut>
+    KRYS_NODISCARD LaidOutBlockBox LayoutItemByHeight(const ElementBox &item, LayoutUnit containingBlockWidth,
+                                                      Maybe<LayoutUnit> containingBlockHeight,
+                                                      Maybe<LayoutUnit> contentWidth,
+                                                      Maybe<LayoutUnit> contentHeight,
+                                                      const TLayOut &layOut) noexcept;
 
     /// @brief Adds what each subgrid in @p subgrid, and in those, takes from the grid it's in to @p nested.
     void CollectNestedSubgridParents(

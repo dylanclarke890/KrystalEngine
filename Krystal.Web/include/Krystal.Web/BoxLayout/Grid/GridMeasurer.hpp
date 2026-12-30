@@ -114,6 +114,26 @@ namespace krys::web::layout
               laidOut.LastBaselineAcross};
     }
 
+    KRYS_NODISCARD Maybe<LayoutUnit> SettledHeight(const ElementBox &item,
+                                                   LayoutUnit areaWidth) noexcept override
+    {
+      const auto &style = item.Style();
+      if (!BoxLayout::HasSettledHeight(item) || item.IsReplacedBox() || item.IsTableBox() || item.IsFieldset()
+          || item.IsScrollContainer() || item.IsMathBox() || style.AspectRatio().HasRatio()
+          || BlockLayoutIsOrthogonal(item))
+      {
+        return null;
+      }
+      const auto borderAndPadding = ResolveBlockLayoutBoxEdges(item, areaWidth).VerticalBorderAndPadding();
+      const auto content = [&](const auto &size)
+      {
+        return BlockLayoutContentSize(size, null, borderAndPadding, style);
+      };
+      return BlockLayoutClamp(*content(style.LogicalHeight()), content(style.LogicalMinHeight()),
+                              content(style.LogicalMaxHeight()))
+             + borderAndPadding;
+    }
+
     KRYS_NODISCARD LayoutUnit StartMargin(const ElementBox &item, css::GridTrackSizingDirection direction,
                                           LayoutUnit areaWidth) noexcept override
     {

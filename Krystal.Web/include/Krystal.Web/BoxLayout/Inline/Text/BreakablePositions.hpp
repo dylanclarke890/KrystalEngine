@@ -230,10 +230,12 @@ namespace krys::web
     CharacterInfo after;
 
     Maybe<size_t> nextBreak;
-    for (size_t i = startPosition; i < string.size();
-         beforeBefore = before, before = after, i += CodePointLengthAt(string, i))
+    size_t length = 0;
+    for (size_t i = startPosition; i < string.size(); beforeBefore = before, before = after, i += length)
     {
-      after = {CodePointAt(string, i)};
+      const auto decoded = text::DecodeUTF8(Span<const char8>(string.data() + i, string.size() - i));
+      length = decoded.Length;
+      after = {decoded.CodePoint};
 
       // Breakable spaces.
       if (IsBreakableSpace<TSpaces>(after.Character))
