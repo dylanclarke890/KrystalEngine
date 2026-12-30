@@ -2893,6 +2893,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/DisplayLists/DisplayList.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp
+  include/Krystal.Web/Graphics/DisplayLists/DisplayListReach.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
   include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
@@ -2986,6 +2987,8 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
   include/Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp
+  include/Krystal.Web/Graphics/TextRuns/GlyphRun.hpp
+  include/Krystal.Web/Graphics/TextRuns/ShapedTextCache.hpp
   include/Krystal.Web/Graphics/TextRuns/StringTruncator.hpp
   include/Krystal.Web/Graphics/TextRuns/TabSize.hpp
   include/Krystal.Web/Graphics/TextRuns/TextRun.hpp
@@ -3023,6 +3026,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/DisplayLists/DisplayList.cpp
   src/Graphics/DisplayLists/DisplayListItem.cpp
   src/Graphics/DisplayLists/DisplayListItems.cpp
+  src/Graphics/DisplayLists/DisplayListReach.cpp
   src/Graphics/DisplayLists/DisplayListRecorder.cpp
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterOutsets.cpp
@@ -3087,6 +3091,8 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/SourceBrush.cpp
   src/Graphics/TextRuns/ComplexTextController.cpp
   src/Graphics/TextRuns/ComplexTextControllerHarfBuzz.cpp
+  src/Graphics/TextRuns/GlyphRun.cpp
+  src/Graphics/TextRuns/ShapedTextCache.cpp
   src/Graphics/TextRuns/StringTruncator.cpp
   src/Graphics/TextRuns/WidthIterator.cpp
   src/Graphics/Transforms/LayoutTransforms.cpp

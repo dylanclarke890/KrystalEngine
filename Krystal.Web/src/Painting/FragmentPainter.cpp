@@ -179,12 +179,9 @@ namespace krys::web::painting
       selectionStates = CollectFragmentSelectionStates(tree, range->first, range->second);
       CollectFragmentSelectionGeometry(*selectionStates, root, {});
     }
-    HashSet<const layout::Box *> isolatedBoxes;
-    FindIsolatedBoxes(root, isolatedBoxes);
-    HashMap<const layout::BoxFragment *, MotionPathData> motionPaths;
-    FragmentAncestors ancestors;
-    ancestors.push_back({&root, {}});
-    CollectMotionPaths(ancestors, motionPaths, deviceScaleFactor);
+    // Fragments that have stuck are copies.
+    auto ofCopies = KnownStackingContexts {};
+    const auto &effects = (known && !stuck ? *known : ofCopies).EffectsIn(root, deviceScaleFactor);
     auto scope = FragmentPaintScope {.CanvasBackgroundBox = CanvasBackgroundBox(root),
                                      .Viewport = root.BorderBoxRect,
                                      .Tree = &tree,
@@ -193,8 +190,8 @@ namespace krys::web::painting
                                      .SelectionStates = selectionStates ? &*selectionStates : nullptr,
                                      .Effects = root.RareData().BoxEffects.get(),
                                      .View = ViewRect(root),
-                                     .IsolatedBoxes = &isolatedBoxes,
-                                     .MotionPaths = &motionPaths,
+                                     .IsolatedBoxes = &effects.IsolatedBoxes,
+                                     .MotionPaths = &effects.MotionPaths,
                                      .Carets = &carets.Carets};
     auto isUsed = [](const HighlightRegistry *registry)
     {
@@ -228,7 +225,6 @@ namespace krys::web::painting
       pageScope.BackdropRoot = &backdropRoot;
       pageScope.Pieces = pieces;
       pageScope.Scrollers = scrollers;
-      // Fragments that have stuck are copies.
       pageScope.KnownContexts = stuck ? nullptr : known;
       pageScope.StickyOffsets = stickyOffsets ? &*stickyOffsets : nullptr;
       if (pieces && stuck)

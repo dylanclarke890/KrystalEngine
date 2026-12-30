@@ -461,8 +461,12 @@ namespace krys::web
   void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const text::Glyph> glyphs,
                                        Span<const SizeF> advances, const PointF &localAnchor) noexcept
   {
-    AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<text::Glyph>(glyphs.begin(), glyphs.end()),
-                                     List<SizeF>(advances.begin(), advances.end()), localAnchor));
+    AppendDrawingItem(dl::DrawGlyphs(GlyphRun::Create(font, glyphs, advances), localAnchor));
+  }
+
+  void DisplayListRecorder::DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept
+  {
+    AppendDrawingItem(dl::DrawGlyphs(ShareRef(glyphs), point));
   }
 
   void DisplayListRecorder::DrawDisplayList(const DisplayList &displayList) noexcept

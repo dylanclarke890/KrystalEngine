@@ -56,6 +56,7 @@ namespace krys::web
   class Gradient;
   class Path;
   struct ResolvedFilter;
+  class GlyphRun;
   struct TextRun;
 
   enum class RequiresClipToRect : bool
@@ -602,6 +603,9 @@ namespace krys::web
 
     virtual void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>,
                             const PointF &) noexcept = 0;
+
+    /// @brief Draws @p glyphs from @p point, through `DrawGlyphs` unless they can be shared.
+    virtual void DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept;
 
     virtual void DrawDisplayList(const DisplayList &) noexcept;
 

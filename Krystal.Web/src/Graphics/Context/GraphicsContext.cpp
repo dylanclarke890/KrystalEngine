@@ -125,6 +125,11 @@ namespace krys::web
     return font.DrawText(*this, run, point, from, to);
   }
 
+  void GraphicsContext::DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept
+  {
+    DrawGlyphs(*glyphs.GetFont(), glyphs.Glyphs(), glyphs.Advances(), point);
+  }
+
   void GraphicsContext::DrawBidiText(const FontCascade &font, const TextRun &run, const PointF &point,
                                      FontCascade::CustomFontNotReadyAction customFontNotReadyAction) noexcept
   {
@@ -434,9 +439,25 @@ namespace krys::web
 
   void GraphicsContext::DrawDisplayList(const DisplayList &displayList) noexcept
   {
-    for (auto &item : displayList.Items())
+    const auto items = displayList.Items();
+    const auto reaches = displayList.Reaches();
+    // Whatever's in it only narrows that.
+    const auto shown = reaches.empty() ? RectF {} : RectF(ClipBounds());
+    auto reach = reaches.begin();
+    for (size_t index = 0; index < items.size();)
     {
-      display_list::ApplyItem(*this, item);
+      while (reach != reaches.end() && reach->First < index)
+      {
+        // It's in a group that's been left out.
+        ++reach;
+      }
+      if (reach != reaches.end() && reach->First == index && !reach->Bounds.Intersects(shown))
+      {
+        index = reach->End;
+        continue;
+      }
+      display_list::ApplyItem(*this, items[index]);
+      ++index;
     }
   }
 

@@ -18,6 +18,7 @@
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Layers/StackingContexts.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 #include "Krystal.Web/Painting/Text/TextPainting.hpp"
 
@@ -461,6 +462,38 @@ namespace krys::web::painting
   void KnownStackingContexts::Forget() noexcept
   {
     _contexts.clear();
+    ForgetEffects();
+  }
+
+  void KnownStackingContexts::ForgetEffects() noexcept
+  {
+    _effects.reset();
+  }
+
+  namespace
+  {
+    KRYS_NODISCARD KnownStackingContexts::Effects FindEffects(const layout::BoxFragment &root,
+                                                              float deviceScaleFactor) noexcept
+    {
+      auto effects = KnownStackingContexts::Effects {.DeviceScaleFactor = deviceScaleFactor};
+      FindIsolatedBoxes(root, effects.IsolatedBoxes);
+      FragmentAncestors ancestors;
+      ancestors.push_back({&root, {}});
+      CollectMotionPaths(ancestors, effects.MotionPaths, deviceScaleFactor);
+      return effects;
+    }
+  }
+
+  const KnownStackingContexts::Effects &KnownStackingContexts::EffectsIn(const layout::BoxFragment &root,
+                                                                         float deviceScaleFactor) noexcept
+  {
+    if (!_effects || _effects->DeviceScaleFactor != deviceScaleFactor)
+    {
+      _effects = FindEffects(root, deviceScaleFactor);
+    }
+    krys_debug_assert_msg(_effects->IsolatedBoxes == FindEffects(root, deviceScaleFactor).IsolatedBoxes,
+                          "something that blends has changed without its being noted");
+    return *_effects;
   }
 
   void KnownStackingContexts::UpdateScrolled(const FragmentScrollStates &scrollStates) noexcept

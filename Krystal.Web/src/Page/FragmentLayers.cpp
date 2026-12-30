@@ -1630,8 +1630,15 @@ namespace krys::web
       }
       return;
     }
+    // Its other tiles show the rest, if there's more.
+    const auto isWhole =
+      inView.Contains(_recording->Rect.value_or(painted->ToView.MapRect(RectF(painted->Rect))));
     for (const auto &contents : piece->Contents)
     {
+      if (!isWhole)
+      {
+        contents->FindReaches();
+      }
       GraphicsContextStateSaver contentsStateSaver(context);
       context.DrawDisplayList(*contents);
     }

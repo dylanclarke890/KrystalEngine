@@ -3,6 +3,9 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphRun.hpp"
+#include "Krystal.Web/Graphics/TextRuns/ShapedTextCache.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -146,15 +149,39 @@ namespace krys::web
                               Maybe<uint32> to,
                               CustomFontNotReadyAction customFontNotReadyAction) const noexcept
   {
-    auto glyphs = LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length()));
-    glyphs.Flatten();
-    if (glyphs.IsEmpty())
+    auto key = ShapedTextCache::Key {run, from, to.value_or(run.Length()), _letterSpacing, _wordSpacing};
+    if (!run.AllowTabs())
+    {
+      // Only tabs depend on it.
+      key.Run.XPos = 0;
+    }
+    auto &cache = EnsureFonts().ShapedText();
+    const auto *shaped = cache.Find(key);
+    if (!shaped)
+    {
+      auto glyphs = LayoutText(GetCodePath(run, from, to), run, from, key.To);
+      glyphs.Flatten();
+      shaped = &cache.Add(key, glyphs);
+    }
+    if (shaped->Runs.empty())
     {
       return SizeF();
     }
-    PointF start = point + glyphs.InitialAdvance();
-    DrawGlyphBuffer(context, glyphs, start, customFontNotReadyAction);
-    return start - point;
+    // Each run of glyphs in one font is drawn from where its first glyph is.
+    auto pen = point + shaped->InitialAdvance;
+    const auto start = pen;
+    for (const auto &glyphs : shaped->Runs)
+    {
+      if (IsDrawn(*glyphs->GetFont(), customFontNotReadyAction))
+      {
+        context.DrawGlyphRun(*glyphs, pen);
+      }
+      for (const auto &advance : glyphs->Advances())
+      {
+        pen += advance;
+      }
+    }
+    return {pen.X() - point.X(), start.Y() - point.Y()};
   }
 
   void FontCascade::DrawGlyphBuffer(GraphicsContext &context, const GlyphBuffer &glyphs, PointF &point,

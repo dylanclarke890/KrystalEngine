@@ -580,6 +580,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Blending/BlendingContext.cpp
   tests/Graphics/Context/GraphicsContext.cpp
+  tests/Graphics/DisplayLists/DisplayListReach.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterFunctions.cpp
   tests/Graphics/Filters/FilterOutput.cpp
@@ -610,6 +611,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Layers/DepthOrder.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
+  tests/Graphics/TextRuns/ShapedTextCache.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp
   tests/Graphics/TextRuns/TabSize.cpp
   tests/Graphics/TextRuns/WidthIterator.cpp

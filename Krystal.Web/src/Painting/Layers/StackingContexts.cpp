@@ -341,13 +341,17 @@ namespace krys::web::painting
       const auto canHaveEffects =
         pieces && layerFilters && backdropFilters && !scope.IsClippedOrTransformed && pieces->IsOnlyMoved()
         && !(EstablishesStackingContext(box) && HasLayersOutsideClips(positioned.Clips, box));
+      auto knownBounds = Maybe<LayoutRect> {};
       const auto pieceBounds = [&]
       {
-        auto bounds = PositionedFragmentBounds(positioned, scope, deviceScaleFactor);
-        // Controls, selections and highlights may be drawn past them.
-        constexpr auto Reach = 16_lu;
-        bounds.Inflate(Reach + scope.HighlightReach);
-        return bounds;
+        if (!knownBounds)
+        {
+          knownBounds = PositionedFragmentBounds(positioned, outerScope, deviceScaleFactor);
+          // Controls, selections and highlights may be drawn past them.
+          constexpr auto Reach = 16_lu;
+          knownBounds->Inflate(Reach + outerScope.HighlightReach);
+        }
+        return *knownBounds;
       };
       const auto addStaying = [&]
       {

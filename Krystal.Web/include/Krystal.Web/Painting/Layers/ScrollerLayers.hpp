@@ -53,8 +53,15 @@ namespace krys::web::painting
     HashSet<const layout::Box *> Boxes;
     HashSet<const layout::Box *> BoxesAround;
 
+    /// @brief A rectangle around where something in the flow could be over one of those: what's painted
+    /// outside of it makes no difference.
+    LayoutRect Reach;
+
     /// @brief Forgets all of them, but keeps the memory for the next.
     void Clear() noexcept;
+
+    /// @brief Whether the same ones are found, in the same fragments. Only for assertions.
+    KRYS_NODISCARD bool IsSame(const LayeredScrollers &other) const noexcept;
   };
 
   /// @brief Finds those of @p scrollers, scroll containers in @p root, laid out from @p tree, whose content

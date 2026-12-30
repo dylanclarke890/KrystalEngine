@@ -180,6 +180,8 @@ namespace krys::web
     void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>,
                     const PointF &localAnchor) noexcept final;
 
+    void DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept final;
+
     void DrawDisplayList(const DisplayList &) noexcept final;
 
     void DrawControlPart(ControlPart &, const RoundedRect &borderRect, float deviceScaleFactor,

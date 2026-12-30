@@ -13,6 +13,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontRanges.hpp"
 #include "Krystal.Web/Graphics/Fonts/GlyphPage.hpp"
+#include "Krystal.Web/Graphics/TextRuns/ShapedTextCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthCache.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
@@ -54,6 +55,8 @@ namespace krys::web
     HashSet<RefPtr<Font>> _fallbackFonts;
 
     WidthCache _widthCache;
+
+    ShapedTextCache _shapedText;
 
     WeakPtr<const Font> _primaryFont;
 
@@ -111,6 +114,11 @@ namespace krys::web
     KRYS_NODISCARD const WidthCache &GetWidthCache() const noexcept
     {
       return _widthCache;
+    }
+
+    KRYS_NODISCARD ShapedTextCache &ShapedText() noexcept
+    {
+      return _shapedText;
     }
 
     /// @brief Lets go of the fallback fonts, and of the pages that use them.

@@ -43,6 +43,7 @@
 #include "Krystal.Web/Graphics/Gradient.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphRun.hpp"
 #include "Krystal.Web/Text/TextFlags.hpp"
 
 namespace krys::web
@@ -468,35 +469,37 @@ namespace krys::web::display_list
   class DrawGlyphs
   {
   private:
-    Ref<const web::Font> _font;
-    List<text::Glyph> _glyphs;
-    List<SizeF> _advances;
+    Ref<const GlyphRun> _run;
     PointF _localAnchor;
 
   public:
     constexpr static std::string_view Name = "draw-glyphs";
 
-    DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
-               const PointF &localAnchor) noexcept;
+    DrawGlyphs(Ref<const GlyphRun> run, const PointF &localAnchor) noexcept;
+
+    KRYS_NODISCARD const GlyphRun &Run() const noexcept
+    {
+      return *_run;
+    }
 
     KRYS_NODISCARD Ref<const web::Font> GetFont() const noexcept
     {
-      return _font;
+      return _run->GetFont();
     }
 
     KRYS_NODISCARD const List<text::Glyph> &Glyphs() const noexcept
     {
-      return _glyphs;
+      return _run->Glyphs();
     }
 
     KRYS_NODISCARD const List<SizeF> &Advances() const noexcept
     {
-      return _advances;
+      return _run->Advances();
     }
 
     KRYS_NODISCARD size_t Length() const noexcept
     {
-      return _glyphs.size();
+      return _run->Glyphs().size();
     }
 
     KRYS_NODISCARD PointF LocalAnchor() const noexcept

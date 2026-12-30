@@ -29,7 +29,9 @@
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Strings/String.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListReach.hpp"
 
 namespace krys::web
 {
@@ -42,6 +44,8 @@ namespace krys::web
 
   private:
     List<display_list::Item> _items;
+    /// @brief Null until it's drawn in parts.
+    mutable Maybe<List<display_list::Reach>> _reaches;
 
   public:
     KRYS_NODISCARD static Ref<const DisplayList> Create(List<display_list::Item> &&items) noexcept
@@ -54,6 +58,16 @@ namespace krys::web
     KRYS_NODISCARD Span<const display_list::Item> Items() const noexcept KRYS_LIFETIME_BOUND
     {
       return _items;
+    }
+
+    /// @brief Finds how far what's in it reaches, if that isn't known, so that drawing it where only some of
+    /// it shows leaves out the rest.
+    void FindReaches() const noexcept;
+
+    /// @brief How far what's in it reaches, or nothing if that hasn't been found.
+    KRYS_NODISCARD Span<const display_list::Reach> Reaches() const noexcept KRYS_LIFETIME_BOUND
+    {
+      return _reaches ? Span<const display_list::Reach>(*_reaches) : Span<const display_list::Reach> {};
     }
 
     KRYS_NODISCARD utf8_string AsText(EnumSet<display_list::AsTextFlag> flags) const noexcept;

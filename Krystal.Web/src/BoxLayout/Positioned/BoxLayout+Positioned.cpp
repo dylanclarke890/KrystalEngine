@@ -31,6 +31,7 @@
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"

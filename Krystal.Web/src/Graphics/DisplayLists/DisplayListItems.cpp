@@ -440,16 +440,14 @@ namespace krys::web::display_list
     ts << State();
   }
 
-  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
-                         const PointF &localAnchor) noexcept
-      : _font(krys::move(font)), _glyphs(krys::move(glyphs)), _advances(krys::move(advances)),
-        _localAnchor(localAnchor)
+  DrawGlyphs::DrawGlyphs(Ref<const GlyphRun> run, const PointF &localAnchor) noexcept
+      : _run(krys::move(run)), _localAnchor(localAnchor)
   {
   }
 
   void DrawGlyphs::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor);
+    context.DrawGlyphRun(*_run, _localAnchor);
   }
 
   void DrawGlyphs::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept

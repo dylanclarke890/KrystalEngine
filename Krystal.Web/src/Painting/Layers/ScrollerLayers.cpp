@@ -4,6 +4,8 @@
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/UI/Computed/UIQueries.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
@@ -223,8 +225,9 @@ namespace krys::web::painting
 
       /// @brief Whether anything in the flow that a scroll container at @p rect is in may be over it, or be
       /// painted after it if it's under it.
-      KRYS_NODISCARD bool IsOverlapped(LayoutRect rect) const noexcept
+      KRYS_NODISCARD bool IsOverlapped(LayoutRect rect) noexcept
       {
+        _found.Reach.Unite(rect);
         for (const auto &step : _steps | std::views::reverse)
         {
           const auto &fragment = *step.Fragment;
@@ -234,6 +237,7 @@ namespace krys::web::painting
           {
             // It may be anywhere in that, as it's scrolled.
             rect = FragmentOverflowClipRect(FragmentOverflowClipOf(*clip->first, clip->second));
+            _found.Reach.Unite(rect);
           }
           const auto *child = step.Child->GeneratingBox.get();
           if (fragment.RareData().LegendGap || !fragment.RareData().CollapsedBorders.empty()
@@ -279,6 +283,21 @@ namespace krys::web::painting
     Clips.clear();
     Boxes.clear();
     BoxesAround.clear();
+    Reach = {};
+  }
+
+  bool LayeredScrollers::IsSame(const LayeredScrollers &other) const noexcept
+  {
+    const auto isInOther = [&](const auto &clips)
+    {
+      const auto it = other.Clips.find(clips.first);
+      return it != other.Clips.end()
+             && std::ranges::equal(clips.second, it->second, [](const Clip &a, const Clip &b)
+                                   { return a.Fragment == b.Fragment && a.Distance == b.Distance; });
+    };
+    return Fragments == other.Fragments && Canvases == other.Canvases && Around == other.Around
+           && Parents == other.Parents && Boxes == other.Boxes && Clips.size() == other.Clips.size()
+           && std::ranges::all_of(Clips, isInOther);
   }
 
   void FindLayeredScrollers(const layout::BoxTree &tree, const layout::BoxFragment &root,

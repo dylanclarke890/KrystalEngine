@@ -2,8 +2,10 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -11,6 +13,7 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/Layers/OverflowClips.hpp"
 
@@ -63,6 +66,16 @@ namespace krys::web::painting
   /// finding them is a walk over all that has any in it.
   class KnownStackingContexts
   {
+  public:
+    /// @brief The boxes that what's blended in them is isolated by, and where what moves along a path is on
+    /// it.
+    struct Effects
+    {
+      HashSet<const layout::Box *> IsolatedBoxes;
+      HashMap<const layout::BoxFragment *, MotionPathData> MotionPaths;
+      float DeviceScaleFactor {0};
+    };
+
   private:
     struct Context
     {
@@ -74,10 +87,18 @@ namespace krys::web::painting
     NodeHashMap<Pair<const layout::BoxFragment *, const layout::Box *>, Context> _contexts;
     /// @brief How far things were scrolled as those were found.
     FragmentScrollStates _scrollStates;
+    Maybe<Effects> _effects;
 
   public:
     /// @brief Forgets them, as something that decides which there are, or where, has changed.
     void Forget() noexcept;
+
+    /// @brief Forgets only what's isolated and what moves along paths.
+    void ForgetEffects() noexcept;
+
+    /// @brief Those in @p root, found if they aren't known.
+    KRYS_NODISCARD const Effects &EffectsIn(const layout::BoxFragment &root,
+                                            float deviceScaleFactor) noexcept;
 
     /// @brief Forgets those that aren't as they were found if things are scrolled as @p scrollStates has it.
     void UpdateScrolled(const FragmentScrollStates &scrollStates) noexcept;

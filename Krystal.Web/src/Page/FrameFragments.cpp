@@ -121,7 +121,7 @@ namespace krys::web
 
   namespace
   {
-    /// @brief Gathers the boxes under @p fragment that show scrollbars or canvases, or could.
+    /// @brief Gathers the boxes in @p fragment, and its own, that show scrollbars or canvases, or could.
     void CollectScrollers(const layout::BoxFragment &fragment, const layout::BoxTree &tree,
                           List<const layout::Box *> &scrollers) noexcept
     {
@@ -130,16 +130,60 @@ namespace krys::web
       {
         return overflow == Overflow::Auto || overflow == Overflow::Scroll;
       };
+      const auto &box = *fragment.GeneratingBox;
+      if (const auto &style = box.Style(); scrolls(style.OverflowX()) || scrolls(style.OverflowY())
+                                           || Is<HTMLCanvasElement>(tree.GeneratingElement(box)))
+      {
+        scrollers.push_back(&box);
+      }
       for (const auto &child : fragment.Children)
       {
-        if (const auto &style = child.GeneratingBox->Style();
-            scrolls(style.OverflowX()) || scrolls(style.OverflowY())
-            || DynamicDowncast<HTMLCanvasElement>(tree.GeneratingElement(*child.GeneratingBox)))
-        {
-          scrollers.push_back(child.GeneratingBox.get());
-        }
         CollectScrollers(child, tree, scrollers);
       }
+    }
+
+    /// @brief Gathers those that are in @p root, the initial containing block's.
+    void CollectScrollersOnPage(const layout::BoxFragment &root, const layout::BoxTree &tree,
+                                List<const layout::Box *> &scrollers) noexcept
+    {
+      for (const auto &child : root.Children)
+      {
+        CollectScrollers(child, tree, scrollers);
+      }
+    }
+
+    KRYS_NODISCARD bool IsInOrIs(const layout::Box &box, const layout::Box &container) noexcept
+    {
+      const auto *around = &box;
+      while (around != &container && !Is<layout::InitialContainingBlock>(*around))
+      {
+        around = &around->Parent();
+      }
+      return around == &container;
+    }
+
+    /// @brief Only for assertions.
+    KRYS_MAYBE_UNUSED KRYS_NODISCARD bool AreScrollersOnPage(Span<const layout::Box *const> scrollers,
+                                                             const layout::BoxFragment &root,
+                                                             const layout::BoxTree &tree) noexcept
+    {
+      List<const layout::Box *> onPage;
+      CollectScrollersOnPage(root, tree, onPage);
+      return std::ranges::all_of(onPage, [&](const layout::Box *box)
+                                 { return std::ranges::contains(scrollers, box); })
+             && std::ranges::all_of(scrollers, [&](const layout::Box *box)
+                                    { return std::ranges::contains(onPage, box); });
+    }
+
+    /// @brief Only for assertions.
+    KRYS_MAYBE_UNUSED KRYS_NODISCARD bool AreLayeredScrollers(const painting::LayeredScrollers &found,
+                                                              Span<const layout::Box *const> scrollers,
+                                                              const layout::BoxFragment &root,
+                                                              const layout::BoxTree &tree) noexcept
+    {
+      auto now = painting::LayeredScrollers {};
+      painting::FindLayeredScrollers(tree, root, scrollers, now);
+      return found.IsSame(now);
     }
   }
 
@@ -283,6 +327,7 @@ namespace krys::web
       return isPlain(before) && isPlain(after) && before.UsedZIndex() == after.UsedZIndex()
              && css::computed::HasTransformRelatedProperty(before)
                   == css::computed::HasTransformRelatedProperty(after)
+             && before.MixBlendMode() == after.MixBlendMode() && before.OffsetPath() == after.OffsetPath()
              && before.Filter().IsNone() == after.Filter().IsNone();
     }
 
@@ -746,7 +791,6 @@ namespace krys::web
       return true;
     }
     changedArea.SetIsRestyled();
-    _hasFoundScrollers = false;
     const auto *view = document.View();
     List<Element *> onlyLayers;
     List<Element *> onlyThemselves;
@@ -805,12 +849,18 @@ namespace krys::web
     {
       return false;
     }
-    if (!keepsLayers
-        || std::ranges::any_of(
-          stackingBefore, [](const auto &before)
-          { return painting::EstablishesStackingContext(*before.first) != before.second; }))
+    keepsLayers = keepsLayers
+                  && std::ranges::none_of(
+                    stackingBefore, [](const auto &before)
+                    { return painting::EstablishesStackingContext(*before.first) != before.second; });
+    if (!keepsLayers)
     {
       _knownContexts.Forget();
+    }
+    if (!keepsLayers || !onlyThemselves.empty())
+    {
+      // What's painted of them otherwise may be over what scrolls.
+      _hasFoundScrollers = false;
     }
     // Outlines and shadows reach as far as their styles say.
     painting::RecordPaintedBounds(_root, restyled.Boxes);
@@ -1116,6 +1166,8 @@ namespace krys::web
   bool FrameFragments::UpdateSVGs(Span<Element *const> svgs, const Document &document,
                                   ChangedArea &changedArea) noexcept
   {
+    // Whether anything in them blends may have changed.
+    _knownContexts.ForgetEffects();
     const auto *view = document.View();
     const auto addAreas = [&]
     {
@@ -1204,6 +1256,19 @@ namespace krys::web
       auto change = layout::InPlaceChange {};
       const auto overflowBefore = _root.ScrollableOverflow;
       const auto shownScrolls = ShownScrolls();
+      SmallList<const layout::Box *, 8> scrollersIn;
+      auto isInScroller = false;
+      if (_hasScrollers)
+      {
+        for (const auto *scroller : _scrollers)
+        {
+          if (IsInOrIs(*scroller, *box))
+          {
+            scrollersIn.push_back(scroller);
+          }
+          isInScroller = isInScroller || IsInOrIs(*box, *scroller);
+        }
+      }
       switch (
         layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &change, &changedIn))
       {
@@ -1225,10 +1290,30 @@ namespace krys::web
       SetShownScrolls(shownScrolls);
       // What else is marked in the block was only laid out again as it was.
       (changedIn ? changedIn : element)->ClearLayoutMarks();
-      // They may be others now.
-      _layeredScrollers.clear();
-      _hasScrollers = false;
-      _hasFoundScrollers = false;
+      // Only those in it may be others now, and only what's in one or may be over one makes a difference to
+      // which layers can scroll.
+      auto keepsScrollers = _hasFoundScrollers && change.KeepsLayers && change.Area
+                            && !change.Area->Intersects(_foundScrollers.Reach) && !isInScroller
+                            && scrollersIn.empty();
+      if (_hasScrollers)
+      {
+        std::erase_if(_scrollers, [&](const layout::Box *scroller)
+                      { return std::ranges::contains(scrollersIn, scroller); });
+        const auto *updated = DynamicDowncast<layout::ElementBox>(_tree.BoxOf(*element));
+        const auto *block = updated ? _tree.LastBlockOf(*updated) : nullptr;
+        const auto others = _scrollers.size();
+        if (block)
+        {
+          CollectScrollers(*block->Fragment, _tree, _scrollers);
+        }
+        _hasScrollers = block != nullptr;
+        keepsScrollers = keepsScrollers && block && _scrollers.size() == others;
+      }
+      if (!keepsScrollers)
+      {
+        _layeredScrollers.clear();
+        _hasFoundScrollers = false;
+      }
       if (!change.KeepsLayers)
       {
         _knownContexts.Forget();
@@ -1576,12 +1661,16 @@ namespace krys::web
       if (!_hasScrollers)
       {
         _scrollers.clear();
-        CollectScrollers(_root, _tree, _scrollers);
+        CollectScrollersOnPage(_root, _tree, _scrollers);
         _hasScrollers = true;
       }
+      krys_debug_assert_msg(AreScrollersOnPage(_scrollers, _root, _tree),
+                            "a box that may scroll has been added or removed without its being noted");
       painting::FindLayeredScrollers(_tree, _root, _scrollers, _foundScrollers);
       _hasFoundScrollers = true;
     }
+    krys_debug_assert_msg(!pieces || AreLayeredScrollers(_foundScrollers, _scrollers, _root, _tree),
+                          "something that decides what layers scroll has changed without its being noted");
     _knownContexts.UpdateScrolled(scrollStates);
     // This may need where they are, as may what's known of that.
     auto carets = CaretsIn(view);

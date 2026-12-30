@@ -785,6 +785,63 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: what's known of the boxes that scroll keeps up with changes beside them", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; font: 16px/20px "Liberation Sans" } #scroller { width: 100px; height: 60px; overflow: auto; background: silver } #scroller div { height: 200px; background: linear-gradient(red, blue) } #beside { height: 40px; background: rgb(0 128 0 / .5) }</style>
+<div id=before>before it</div><div id=scroller><div></div></div><div id=beside>beside it</div><div id=after>after it</div>)html");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto check = [&](std::string_view what)
+    {
+      INFO(what);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      const auto comparison = CompareImages(kept, fixture.Painted(view), 1u);
+      INFO(comparison.PixelsOver << " pixels differ");
+      CHECK(comparison.PixelsOver == 0u);
+    };
+    const auto elementOf = [&](utf8_stringview id)
+    {
+      return view.Document().GetElementById(id);
+    };
+    (void)elementOf(u8"after")->TextContent(u8"something else");
+    check("text away from it");
+    elementOf(u8"scroller")->SetScrollTop(30);
+    check("scrolled");
+    elementOf(u8"before")->SetAttribute(u8"style", u8"color: red");
+    check("another colour");
+    elementOf(u8"beside")->SetAttribute(u8"style", u8"box-shadow: 0 -30px 5px red");
+    check("a shadow over it");
+    elementOf(u8"scroller")->SetScrollTop(60);
+    check("scrolled under that");
+    elementOf(u8"beside")->SetAttribute(u8"style", u8"");
+    check("no shadow");
+    (void)elementOf(u8"beside")
+      ->InnerHTML(
+        u8R"(<div style="width: 80px; height: 40px; overflow: auto"><p>one more<p>that scrolls</div>)");
+    check("another that scrolls");
+    elementOf(u8"scroller")->SetScrollTop(90);
+    check("scrolled beside that");
+    (void)elementOf(u8"beside")->TextContent(u8"no more");
+    check("only one again");
+    (void)elementOf(u8"scroller")->InnerHTML(u8"short");
+    check("nothing left to scroll");
+    (void)elementOf(u8"scroller")->InnerHTML(u8"<div></div>");
+    elementOf(u8"scroller")->SetScrollTop(50);
+    check("something to scroll again");
+  }
+
   TEST_CASE("View: a box that's animated keeps its layer, and only that changes", "[UI][GPU]")
   {
     const auto [name, keyframes] = GENERATE(values<std::tuple<std::string, utf8_string>>({

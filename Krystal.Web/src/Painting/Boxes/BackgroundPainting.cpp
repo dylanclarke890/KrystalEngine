@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Painting/Boxes/BackgroundPainting.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundLayers.hpp"
