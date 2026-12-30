@@ -652,6 +652,13 @@ namespace krys::web::layout
     /// trims lines.
     KRYS_NODISCARD bool KeepsItsLayout(const ElementBox &box) const noexcept;
 
+    /// @brief Whether that's so of @p box, a flex or grid item, for each height it's given: a grid in a grid
+    /// would be laid out over and over for each one that it's in otherwise.
+    KRYS_NODISCARD bool KeepsItsLayoutByHeight(const ElementBox &box) const noexcept;
+
+    /// @brief Whether @p box can be kept as an item, but for how it depends on its height.
+    KRYS_NODISCARD bool IsKeptApartFromHeight(const ElementBox &box) const noexcept;
+
     /// @brief Whether what @p box's content widths come from is all in it while its page is laid out, but for
     /// how operators are stretched and which scrollbars show.
     KRYS_NODISCARD bool RemembersContentWidths(const ElementBox &box) const noexcept;

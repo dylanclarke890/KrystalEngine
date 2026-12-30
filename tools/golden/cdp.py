@@ -111,15 +111,15 @@ class Chrome:
     """A headless Chrome showing one page, at a viewport of width by height CSS pixels, at a device pixel ratio of
     scale."""
 
-    def __init__(self, chrome, width, height, scale=1):
-        self.profile = tempfile.TemporaryDirectory()
+    def __init__(self, chrome, width, height, scale=1, hide_scrollbars=True):
+        self.profile = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.process = subprocess.Popen(
             [
                 str(chrome),
                 "--headless=new",
                 "--disable-gpu",
                 "--no-first-run",
-                "--hide-scrollbars",
+                *(["--hide-scrollbars"] if hide_scrollbars else []),
                 f"--force-device-scale-factor={scale:g}",
                 "--force-color-profile=srgb",
                 "--allow-file-access-from-files",
@@ -205,9 +205,14 @@ class Chrome:
                       nativeVirtualKeyCode=code, modifiers=modifiers)
 
     def close(self):
+        # Asked to, it takes its other processes with it, which would keep the profile's files open.
+        try:
+            self.call("Browser.close")
+            self.process.wait(10)
+        except (RuntimeError, OSError, subprocess.TimeoutExpired):
+            self.process.kill()
+            self.process.wait()
         self.socket.close()
-        self.process.kill()
-        self.process.wait()
         self.profile.cleanup()
 
 

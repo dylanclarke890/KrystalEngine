@@ -34,9 +34,10 @@ namespace krys::boo::tests
     uint32 _height;
 
   public:
-    RepaintFixture(uint32 width, uint32 height)
-        : _device(CreateTestDevice(gfx::DeviceDesc {}.TransientMemoryPerFrame)), _width(width),
-          _height(height)
+    /// @param transientMemoryPerFrame How much the frame may send the GPU: what's past it isn't drawn.
+    RepaintFixture(uint32 width, uint32 height,
+                   uint64 transientMemoryPerFrame = gfx::DeviceDesc {}.TransientMemoryPerFrame)
+        : _device(CreateTestDevice(transientMemoryPerFrame)), _width(width), _height(height)
     {
       auto renderer = gfx::Renderer2D::Create(*_device);
       REQUIRE(renderer.has_value());

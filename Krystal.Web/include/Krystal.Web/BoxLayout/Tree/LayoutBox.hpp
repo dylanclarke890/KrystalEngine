@@ -55,6 +55,8 @@ namespace krys::web::layout
   enum class HeightDependence : uint8
   {
     None,
+    /// @brief Only the height that it's given, or that it's left to its content.
+    OnOwnHeight,
     /// @brief Only its height, or its containing block's: a fixed height of its own settles it.
     OnHeight,
     /// @brief The box around it that an absolutely positioned box in it is placed in: that's settled once
@@ -157,7 +159,7 @@ namespace krys::web::layout
     bool _isTaken : 1 {false};
     /// @brief What `BoxLayout::ContentHeightDependence` found of what's in it, once it has.
     mutable bool _knowsHeightDependence : 1 {false};
-    mutable uint8 _heightDependence : 2 {0};
+    mutable uint8 _heightDependence : EnumBitWidth<HeightDependence> {0};
     /// @brief Whether its style groups what's in it, whatever it's in, once that's been asked.
     mutable bool _knowsStyleGroups : 1 {false};
     mutable bool _styleGroups : 1 {false};

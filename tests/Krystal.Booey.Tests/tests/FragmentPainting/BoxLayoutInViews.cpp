@@ -890,6 +890,68 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: grids in grids are laid out once for each size they're given", "[UI][GPU]")
+  {
+    // Laid out again for each time that what they're in is, these would take hours.
+    const auto isFlex = GENERATE(false, true);
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page = u8"<!DOCTYPE html><style>body { margin: 0 } .in { display: grid } .flex .in { "
+                       u8"display: flex; flex-wrap: wrap } "
+                       u8"#deepest { width: 30px; height: 40px }</style><div class='";
+    page += isFlex ? u8"flex" : u8"grid";
+    page += u8"' style='display: grid; grid-template-columns: auto auto'><div id=beside style='height: "
+            u8"50px'></div><div class=in>";
+    for (auto depth = 0; depth < 30; ++depth)
+    {
+      page += u8"<div class=in>";
+    }
+    page += u8"<div id=deepest></div>";
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    const auto deepest = view.Document().GetElementById(u8"deepest");
+    CHECK(deepest->OffsetHeight() == 40);
+    CHECK(deepest->ParentElement()->ClientHeight() == 50);
+    view.Document().GetElementById(u8"beside")->SetAttribute(u8"style", u8"height: 70px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(deepest->ParentElement()->ClientHeight() == 70);
+    CHECK(deepest->OffsetHeight() == 40);
+    deepest->SetAttribute(u8"style", u8"height: 90px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(deepest->ParentElement()->ClientHeight() == 90);
+    CHECK(view.Document().GetElementById(u8"beside")->OffsetHeight() == 70);
+  }
+
+  TEST_CASE("View: pages as deep as the parser makes them are laid out and painted", "[UI][GPU]")
+  {
+    const auto *display = GENERATE(u8"block", u8"flex", u8"grid");
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    utf8_string page = u8"<!DOCTYPE html><style>div { display: ";
+    page += display;
+    page += u8" } #deepest { width: 30px; height: 40px; background: blue }</style>";
+    for (auto depth = 0; depth < 500; ++depth)
+    {
+      page += u8"<div>";
+    }
+    page += u8"<div id=deepest>";
+    view.LoadHTML(page);
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(view.Document().GetElementById(u8"deepest")->OffsetHeight() == 40);
+  }
+
   TEST_CASE("View: a page that fits goes on without a scrollbar, though it wouldn't fit beside one",
             "[UI][GPU]")
   {

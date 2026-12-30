@@ -27,6 +27,13 @@ target_compile_features(Krystal.Web
     cxx_std_23
 )
 
+# Layout, painting and style go into a page as deep as its elements are nested, which the parser lets be 512 deep.
+# That's more than the 1 MB of stack that programs on Windows have for it by default; browsers have several too.
+target_link_options(Krystal.Web
+  INTERFACE
+    $<$<CXX_COMPILER_ID:MSVC>:/STACK:67108864>
+)
+
 target_compile_options(Krystal.Web
   PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/W4 /MP /utf-8 /bigobj>

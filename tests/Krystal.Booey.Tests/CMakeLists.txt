@@ -80,6 +80,7 @@ target_sources(Krystal.Booey.Tests
     tests/View.cpp
     tests/Repaint.cpp
     tests/SystemClipboard.cpp
+    tests/WebKitPerformanceTests.cpp
     tests/WebPlatformTests.cpp
     tests/BoxLayoutSettingListener.cpp
     tests/LayoutBenchmark.cpp
