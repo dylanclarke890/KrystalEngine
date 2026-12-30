@@ -130,6 +130,45 @@ namespace krys::web::painting::tests
     }
   }
 
+  TEST_CASE("Box layout hits the fills and strokes of shapes where the render tree does",
+            "[Painting][HitTesting]")
+  {
+    PageInFrameFixture fixture(
+      u8"<body style='margin:0'><svg width=200 height=160 style='display:block' fill=teal stroke=red "
+      u8"stroke-width=8><path d='M10 40 L40 20 L10 30' stroke-miterlimit=20 fill=none />"
+      u8"<path d='M60 10 v20' stroke-linecap=square /><path d='M80 20 h0' stroke-linecap=round />"
+      u8"<path d='M95.5 20.5 h0 M95 40 h10' stroke-linecap=square /><line x1=120 y1=10 x2=150 y2=30 />"
+      u8"<rect x=10 y=60 width=30 height=20 rx=8 /><rect x=55.5 y=60.5 width=20 height=20 stroke=none />"
+      u8"<circle cx=100 cy=70 r=14 stroke-dasharray='6 9' fill=none />"
+      u8"<ellipse cx=140 cy=70 rx=16 ry=9 pointer-events=stroke />"
+      u8"<g transform='scale(3 1)'><path d='M4 110 h12 v20' vector-effect=non-scaling-stroke fill=none /></g>"
+      u8"<path d='M70 100 h30 v30 h-30 z m10 10 h10 v10 h-10 z' fill-rule=evenodd stroke-width=1 />"
+      u8"<polygon points='120,130 135,100 150,130' transform='rotate(20 135 115)' stroke-linejoin=round />"
+      u8"<rect x=165 y=100 width=20 height=20 fill=none pointer-events=all /></svg>");
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    size_t hits = 0;
+    for (auto y = 0; y < 160; ++y)
+    {
+      for (auto x = 0; x < 200; ++x)
+      {
+        settings.UsesBoxLayout = false;
+        const auto expected = document.ElementFromPoint(x, y);
+        settings.UsesBoxLayout = true;
+        const auto actual = document.ElementFromPoint(x, y);
+        hits += actual && actual->TagName() != u8"svg" && actual->TagName() != u8"BODY"
+                && actual->TagName() != u8"HTML";
+        if (actual.get() != expected.get())
+        {
+          INFO(x << ", " << y);
+          CHECK(actual.get() == expected.get());
+        }
+      }
+    }
+    CHECK(hits > 3'000);
+  }
+
   TEST_CASE("Box layout hits boxes where they're drawn", "[Painting][HitTesting]")
   {
     PageInFrameFixture fixture(

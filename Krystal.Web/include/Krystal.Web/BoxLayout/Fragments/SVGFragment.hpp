@@ -245,6 +245,13 @@ namespace krys::web::layout
   public:
     SVGFragment Content;
 
+    /// @brief The size of its view box, or an empty one if it has none.
+    SizeF ViewBoxSize;
+
+    /// @brief Whether anything in it may come out another way where it's shown at another size, though it has
+    /// a view box: a stroke that doesn't scale, or a `<foreignObject>`.
+    bool GoesBySize {false};
+
     explicit SVGRootFragment(SVGFragment content) noexcept;
 
     ~SVGRootFragment() noexcept;

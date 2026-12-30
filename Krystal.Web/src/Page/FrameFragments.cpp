@@ -1492,6 +1492,13 @@ namespace krys::web
     _areaScroll = {};
     _viewportSize = viewportSize;
     _pageScale = document.View() ? document.View()->FrameScaleFactor() : 1.f;
+    const auto documentElement = document.DocumentElement();
+    if (const auto *element = DynamicDowncast<SVGElement>(documentElement.get());
+        const auto *svg = element ? DynamicDowncast<SVGSvgElement>(*element) : nullptr)
+    {
+      _tree.SizeImageRoot(*svg);
+    }
+    _tree.KeepSVGReferences(_root.RareData().BoxEffects);
     _tree.StartNextLayout();
     _root = {};
     _root = layout::LayoutBoxTree(_tree, viewportSize, _pageScale);

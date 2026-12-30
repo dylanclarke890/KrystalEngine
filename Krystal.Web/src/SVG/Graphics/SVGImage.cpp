@@ -115,26 +115,41 @@ namespace krys::web
     auto &root = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer());
     if (rootElement->ImageSize() != SizeI(size))
     {
+      auto &document = rootElement->NodeDocument();
+      const auto wasMarked = !document.LayoutMarks().empty();
       rootElement->SetImageSize(SizeI(size));
       root.SetContainerSize(SizeI(size));
       root.SetNeedsLayout();
-      rootElement->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+      if (view->Size() == SizeI(size))
+      {
+        // It isn't laid out again for another size, which would give its box this one.
+        rootElement->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+      }
+      else if (!wasMarked)
+      {
+        // Only the render tree has to have it marked for that.
+        document.ClearLayoutMarks();
+      }
     }
   }
 
   SizeI SVGImage::ContainerSize() const noexcept
   {
     RefPtr<SVGSvgElement> rootElement = RootElement();
+    // If a container size is available it has precedence. Laying the image out isn't needed for that, nor is
+    // it that size yet.
+    if (const auto *known = rootElement ? rootElement->ExistingComputedStyle() : nullptr;
+        known && known->Display() != css::computed::Display::None)
+    {
+      if (auto containerSize = rootElement->ImageSize(); !containerSize.IsEmpty())
+      {
+        return containerSize;
+      }
+    }
     const auto *style = rootElement ? RenderedStyleOf(*rootElement) : nullptr;
     if (!style)
     {
       return {};
-    }
-
-    // If a container size is available it has precedence.
-    if (auto containerSize = rootElement->ImageSize(); !containerSize.IsEmpty())
-    {
-      return containerSize;
     }
 
     // Assure that a container size is always given for a non-identity zoom level.
@@ -299,7 +314,14 @@ namespace krys::web
 
     if (view->LayoutContext().NeedsLayout())
     {
+      auto *document = view->Frame().Document();
+      const auto isUnchanged = document && document->LayoutMarks().empty() && !document->NeedsStyleRecalc();
       view->LayoutContext().Layout();
+      if (isUnchanged)
+      {
+        // What the render tree marks as it lays out what depends on the size.
+        document->ClearLayoutMarks();
+      }
     }
 
     if (view->Placement())

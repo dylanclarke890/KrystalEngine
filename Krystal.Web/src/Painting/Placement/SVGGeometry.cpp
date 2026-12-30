@@ -7,6 +7,7 @@
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/SVG/SVGInkBounds.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGPathData.hpp"
@@ -16,6 +17,18 @@
 
 namespace krys::web::painting
 {
+  namespace
+  {
+    /// @brief Whether @p point is so far from @p box that nothing in it can be there, whatever rounding took
+    /// off it.
+    KRYS_NODISCARD bool IsOutside(RectF box, PointF point) noexcept
+    {
+      constexpr auto Rounding = .01f;
+      box.Inflate(Rounding);
+      return point.X() < box.X() || point.X() > box.MaxX() || point.Y() < box.Y() || point.Y() > box.MaxY();
+    }
+  }
+
   const layout::SVGFragment *SVGFragmentOf(const FragmentPlacement &placement,
                                            const Element &element) noexcept
   {
@@ -51,8 +64,13 @@ namespace krys::web::painting
 
   bool IsPointInSVGFill(const layout::SVGFragment &fragment, const SVGElement &element, PointF point) noexcept
   {
-    return SVGShapePathOf(fragment, element)
-      .Contains(point, css::ConvertToPlatform(fragment.GeneratingBox->Style().FillRule()));
+    const auto rule = css::ConvertToPlatform(fragment.GeneratingBox->Style().FillRule());
+    if (!fragment.ObjectBoundingBox)
+    {
+      return SVGShapePathOf(fragment, element).Contains(point, rule);
+    }
+    return !IsOutside(*fragment.ObjectBoundingBox, point)
+           && layout::SVGShapePath(fragment).Contains(point, rule);
   }
 
   bool IsPointInSVGStroke(const layout::SVGFragment &fragment, const SVGElement &element, PointF point,
@@ -64,11 +82,28 @@ namespace krys::web::painting
     {
       return false;
     }
-    auto path = SVGShapePathOf(fragment, element);
+    if (stroke.NonScalingTransform)
+    {
+      point = stroke.NonScalingTransform->MapPoint(point);
+    }
+    // Dots aren't always in its bounding box.
+    if (fragment.ObjectBoundingBox && fragment.Shape.ZeroLengthSubpaths.empty())
+    {
+      auto bounds = stroke.NonScalingTransform
+                      ? stroke.NonScalingTransform->MapRect(*fragment.ObjectBoundingBox)
+                      : *fragment.ObjectBoundingBox;
+      bounds.Inflate(SVGShapeStrokeReach(fragment));
+      if (IsOutside(bounds, point))
+      {
+        return false;
+      }
+    }
+    // Dashes go by where it starts, which the shape's own path has.
+    auto path = fragment.ObjectBoundingBox && stroke.Dashes.empty() ? layout::SVGShapePath(fragment)
+                                                                    : SVGShapePathOf(fragment, element);
     if (stroke.NonScalingTransform)
     {
       path.Transform(*stroke.NonScalingTransform);
-      point = stroke.NonScalingTransform->MapPoint(point);
     }
     return path.StrokeContains(point, [&](GraphicsContext &context)
                                { layout::ApplySVGStroke(context, stroke, style); });

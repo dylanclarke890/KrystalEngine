@@ -460,6 +460,18 @@ namespace krys::web::layout
       return contentStyle;
     }
 
+    /// @brief Has an SVG image's root, whose box's style is @p style, fill the @p size it's shown at.
+    void SetImageRootSize(css::ComputedStyle &style, SizeI size) noexcept
+    {
+      style.SetWidth(css::computed::PreferredSize::Fixed {static_cast<float>(size.Width())});
+      style.SetHeight(css::computed::PreferredSize::Fixed {static_cast<float>(size.Height())});
+      style.SetMinWidth(css::keywords::Auto {});
+      style.SetMinHeight(css::keywords::Auto {});
+      style.SetMaxWidth(css::keywords::None {});
+      style.SetMaxHeight(css::keywords::None {});
+      style.SetBoxSizing(css::computed::BoxSizing::ContentBox);
+    }
+
     /// @brief Boxes on their way into the one they're in, which mostly holds a few.
     using BoxList = SmallList<UniquePtr<Box>, 8>;
 
@@ -1025,13 +1037,7 @@ namespace krys::web::layout
         // The root of an SVG image fills what shows the image, whatever its own sizes.
         if (auto size = svg.ImageSize(); !size.IsEmpty())
         {
-          boxStyle->SetWidth(css::computed::PreferredSize::Fixed {static_cast<float>(size.Width())});
-          boxStyle->SetHeight(css::computed::PreferredSize::Fixed {static_cast<float>(size.Height())});
-          boxStyle->SetMinWidth(css::keywords::Auto {});
-          boxStyle->SetMinHeight(css::keywords::Auto {});
-          boxStyle->SetMaxWidth(css::keywords::None {});
-          boxStyle->SetMaxHeight(css::keywords::None {});
-          boxStyle->SetBoxSizing(css::computed::BoxSizing::ContentBox);
+          SetImageRootSize(*boxStyle, size);
         }
         auto box = CreateReplacedBox(svg, Box::NodeType::ReplacedElement, krys::move(attributes), style,
                                      krys::move(*boxStyle));
@@ -3435,6 +3441,7 @@ namespace krys::web::layout
     _fragmentsId = NextFragmentsId();
     _hadBothScrollbars = root.HasVerticalScrollbar && root.HasHorizontalScrollbar;
     _hadNoVerticalScrollbar = !root.HasVerticalScrollbar;
+    _keptSVGReferences = null;
     KeepFragmentsUnder(root, _fragmentsId, false);
     DropOwnedFragments(*_root);
   }
@@ -3442,6 +3449,34 @@ namespace krys::web::layout
   void BoxTree::SetLastFragments(BoxFragment root) noexcept
   {
     _fragments = CreateUnique<BoxFragment>(krys::move(root));
+  }
+
+  void BoxTree::SizeImageRoot(const SVGSvgElement &root) noexcept
+  {
+    auto *box = DynamicDowncast<ElementBox>(const_cast<Box *>(BoxOf(root)));
+    if (!box || root.ImageSize().IsEmpty())
+    {
+      return;
+    }
+    auto style = css::ComputedStyle::Clone(box->Style());
+    SetImageRootSize(style, root.ImageSize());
+    box->UpdateStyle(krys::move(style), nullptr);
+    box->ForgetKeptLayouts();
+  }
+
+  void BoxTree::KeepSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept
+  {
+    _keptSVGReferences = krys::move(effects);
+  }
+
+  Maybe<RefPtr<const SVGBoxEffects>> BoxTree::KeptSVGReferences() const noexcept
+  {
+    return _keptSVGReferences;
+  }
+
+  void BoxTree::ForgetSVGReferences() const noexcept
+  {
+    _keptSVGReferences = null;
   }
 
   void BoxTree::StartNextLayout() noexcept

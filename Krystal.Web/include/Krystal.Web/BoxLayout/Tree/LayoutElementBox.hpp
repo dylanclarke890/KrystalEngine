@@ -278,6 +278,8 @@ namespace krys::web::layout
     /// @brief What an outermost `<svg>`'s content is laid out as in @p contentBox, on a page whose viewport
     /// is
     /// @p viewport in size, if that's how it was last; or null.
+    KRYS_NODISCARD RefPtr<SVGRootFragment> LastLaidOutSVG() const noexcept;
+
     KRYS_NODISCARD RefPtr<SVGRootFragment> LaidOutSVGIn(const LayoutRect &contentBox,
                                                         LayoutSize viewport) const noexcept;
 

@@ -34,6 +34,10 @@ namespace krys::web::painting
   /// @brief How far @p fragment's outline reaches past what it's around.
   KRYS_NODISCARD float SVGOutlineReach(const layout::SVGFragment &fragment) noexcept;
 
+  /// @brief How far the stroke of the shape @p fragment might reach from it, in the space it's stroked in: a
+  /// rectangle's or ellipse's has no mitres or caps that reach further than it.
+  KRYS_NODISCARD float SVGShapeStrokeReach(const layout::SVGFragment &fragment) noexcept;
+
   /// @brief A rectangle around everything @p fragment paints, in its user space, but for its own filter, clip
   /// path and masks.
   KRYS_NODISCARD RectF SVGContentInkBounds(const layout::SVGFragment &fragment,

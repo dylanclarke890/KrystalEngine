@@ -17,16 +17,6 @@ namespace krys::web::painting
 
   namespace
   {
-    /// @brief How far the stroke of @p shape, styled @p style, might reach from it: a rectangle's or
-    /// ellipse's has no miters or caps that reach further than it.
-    KRYS_NODISCARD float SVGShapeStrokeReach(const layout::SVGShape &shape,
-                                             const css::ComputedStyle &style) noexcept
-    {
-      return shape.Type == SVGShapeType::Path || shape.Type == SVGShapeType::Line
-               ? SVGStrokeReach(shape.Stroke, style)
-               : shape.Stroke.Width / 2;
-    }
-
     /// @brief @p bounds, of what @p fragment paints, less what its clip path and masks cut off.
     /// @see https://drafts.csswg.org/css-masking-1/#placement
     KRYS_NODISCARD RectF ClipSVGInkBounds(const SVGFragment &fragment, RectF bounds) noexcept
@@ -89,6 +79,16 @@ namespace krys::web::painting
                            + css::ToUsed<float>(style.OutlineOffset(), zoom));
   }
 
+  float SVGShapeStrokeReach(const SVGFragment &fragment) noexcept
+  {
+    const auto &shape = fragment.Shape;
+    // The corners of one that's turned are further out.
+    return shape.Type == SVGShapeType::Path || shape.Type == SVGShapeType::Line
+               || shape.Stroke.NonScalingTransform
+             ? SVGStrokeReach(shape.Stroke, fragment.GeneratingBox->Style())
+             : shape.Stroke.Width / 2;
+  }
+
   RectF SVGContentInkBounds(const SVGFragment &fragment, const FragmentPaintScope &scope,
                             float deviceScaleFactor, SVGInnerOutlines outlines) noexcept
   {
@@ -135,7 +135,7 @@ namespace krys::web::painting
         path.Transform(*shape.Stroke.NonScalingTransform);
         bounds = path.FastBoundingRect();
       }
-      bounds.Inflate(SVGShapeStrokeReach(shape, fragment.GeneratingBox->Style()));
+      bounds.Inflate(SVGShapeStrokeReach(fragment));
       bounds = UniteSVGStrokeBounds(fragment, bounds);
     }
     for (const auto &[marker, transform] : SVGMarkersOf(fragment))

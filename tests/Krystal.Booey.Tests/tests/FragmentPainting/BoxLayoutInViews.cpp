@@ -1097,6 +1097,78 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: an SVG image that's resized shows what a new one does", "[UI][GPU]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto [name, attributes, content] =
+      GENERATE(values<std::tuple<std::string, utf8_string, utf8_string>>({
+        {"view box", u8"viewBox='0 0 40 30'",
+         u8"<rect x='10%' y='4' width='50%' height='9' fill='teal' stroke='red' stroke-width='2'/>"
+         u8"<circle cx='30' cy='20' r='7' fill='url(#g)'/><defs><linearGradient id='g'>"
+         u8"<stop stop-color='blue'/><stop offset='1' stop-color='lime'/></linearGradient></defs>"},
+        {"no view box", u8"width='40' height='30'",
+         u8"<rect x='10%' y='4' width='50%' height='90%' fill='teal'/>"},
+        {"strokes that don't scale", u8"viewBox='0 0 40 30'",
+         u8"<path d='M4 4h30v20' fill='none' stroke='red' stroke-width='3' "
+         u8"vector-effect='non-scaling-stroke'/>"},
+        {"foreign content", u8"viewBox='0 0 40 30'",
+         u8"<foreignObject width='100%' height='100%'><div xmlns='http://www.w3.org/1999/xhtml' "
+         u8"style='width: 50%; height: 40%; background: teal'></div></foreignObject>"},
+        {"text", u8"viewBox='0 0 40 30'",
+         u8"<text x='2' y='20' font-size='12' font-family='Liberation Sans'>text</text>"},
+        {"stretched", u8"viewBox='0 0 40 30' preserveAspectRatio='none'",
+         u8"<svg x='5' y='5' width='50%' height='20' viewBox='0 0 10 10'><rect width='100%' height='8' "
+         u8"fill='teal'/></svg>"},
+      }));
+    INFO(name);
+    RepaintFixture fixture(200u, 200u);
+    View view({200, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    const auto open = [&](const utf8_string &style)
+    {
+      auto file = u8"<svg xmlns='http://www.w3.org/2000/svg' " + attributes + u8">" + content + u8"</svg>";
+      utf8_string escaped;
+      for (const auto character : file)
+      {
+        escaped += character == u8'#' ? u8"%23" : utf8_string(1, character);
+      }
+      view.LoadHTML(
+        u8"<!DOCTYPE html><style>body { margin: 0 }</style><img id=image src=\"data:image/svg+xml," + escaped
+        + u8"\" style='" + style + u8"'>");
+      WaitForLoad(view);
+    };
+    const auto pixels = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      view.UpdateRendering();
+      return fixture.Painted(view).Pixels;
+    };
+    const auto styles = std::array<utf8_string, 6> {u8"width: 80px; height: 60px",
+                                                    u8"width: 160px; height: 120px",
+                                                    u8"width: 160px; height: 90px",
+                                                    u8"width: 53px; height: 41px",
+                                                    u8"width: 700px; height: 525px; margin: -150px",
+                                                    u8"width: 80px; height: 60px"};
+    open(styles.front());
+    List<decltype(pixels())> resized;
+    for (const auto &style : styles)
+    {
+      view.Document().GetElementById(u8"image")->SetAttribute(u8"style", style);
+      resized.push_back(pixels());
+    }
+    CHECK(resized[0] != resized[1]);
+    for (size_t index = 0; index < styles.size(); ++index)
+    {
+      INFO("size " << index);
+      open(styles[index]);
+      CHECK((pixels() == resized[index]));
+    }
+  }
+
   TEST_CASE("View: what's in columns comes out as on a new page whatever width it was before", "[UI][GPU]")
   {
     RepaintFixture fixture(200u, 200u);

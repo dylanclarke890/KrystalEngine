@@ -324,6 +324,11 @@ namespace krys::web::layout
     }
   }
 
+  RefPtr<SVGRootFragment> ElementBox::LastLaidOutSVG() const noexcept
+  {
+    return _replacedData ? _replacedData->LaidOutSVG : nullptr;
+  }
+
   RefPtr<SVGRootFragment> ElementBox::LaidOutSVGIn(const LayoutRect &contentBox,
                                                    LayoutSize viewport) const noexcept
   {

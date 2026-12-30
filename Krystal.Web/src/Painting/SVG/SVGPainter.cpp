@@ -166,6 +166,31 @@ namespace krys::web::painting
       }
     }
 
+    /// @brief Whether nothing the shape @p fragment paints is in what @p context, which is in its parent's
+    /// user space, is clipped to, as far as that's known without working out its outline.
+    KRYS_NODISCARD bool IsSVGShapeClippedAway(const GraphicsContext &context,
+                                              const SVGFragment &fragment) noexcept
+    {
+      const auto &shape = fragment.Shape;
+      if (!fragment.ObjectBoundingBox || shape.Stroke.NonScalingTransform || !shape.ZeroLengthSubpaths.empty()
+          || !shape.MarkerPositions.empty())
+      {
+        return false;
+      }
+      const auto toDevice = context.GetTransform();
+      const auto scale = static_cast<float>(std::min(toDevice.XScale(), toDevice.YScale()));
+      if (!(scale > 0))
+      {
+        return false;
+      }
+      // Out past the pixels its edges are in.
+      auto reach = *fragment.ObjectBoundingBox;
+      reach.Inflate(SVGShapeStrokeReach(fragment));
+      reach = fragment.Transform.MapRect(reach);
+      reach.Inflate(1 / scale);
+      return !reach.Intersects(RectF(context.ClipBounds()));
+    }
+
     void PaintSVGShape(GraphicsContext &context, const SVGFragment &fragment, const FragmentPaintScope &scope,
                        float deviceScaleFactor) noexcept
     {
@@ -421,6 +446,11 @@ namespace krys::web::painting
       return;
     }
     const auto &style = fragment.GeneratingBox->Style();
+    if (isShape && filterEffect == layout::FilterEffect::None && !css::computed::HasOutline(style)
+        && IsSVGShapeClippedAway(context, fragment))
+    {
+      return;
+    }
     {
       GraphicsContextStateSaver stateSaver(context);
       if ((fragment.Type == SVGFragmentType::Viewport || fragment.Type == SVGFragmentType::Hidden)

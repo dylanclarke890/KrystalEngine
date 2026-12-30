@@ -24,6 +24,7 @@ namespace krys::web::layout
   class ElementBox;
   class InitialContainingBlock;
   struct KeptBlock;
+  class SVGBoxEffects;
 
   /// @brief What `BoxTree::Restyle` did.
   struct RestyledBoxes
@@ -70,6 +71,9 @@ namespace krys::web::layout
     /// @brief Whether the viewport had both scrollbars when it was last laid out, or the last tree was.
     bool _hadBothScrollbars {false};
     bool _hadNoVerticalScrollbar {false};
+
+    /// @brief What the effects of the boxes refer to, while that's what the next layout will find too.
+    mutable Maybe<RefPtr<const SVGBoxEffects>> _keptSVGReferences;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -107,6 +111,19 @@ namespace krys::web::layout
 
     /// @brief Has the next box tree take what it can of @p root, which KeepFragments was given.
     void SetLastFragments(BoxFragment root) noexcept;
+
+    /// @brief Gives the box of @p root, an SVG image's root, the size that the image is shown at.
+    void SizeImageRoot(const SVGSvgElement &root) noexcept;
+
+    /// @brief Has the next layout of the page leave what the SVG elements refer to as it is, unless it lays
+    /// one out: nothing has changed but the viewport. @p effects are the last one's, if it had any.
+    void KeepSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept;
+
+    /// @brief What KeepSVGReferences was given, or null if they have to be found again.
+    KRYS_NODISCARD Maybe<RefPtr<const SVGBoxEffects>> KeptSVGReferences() const noexcept;
+
+    /// @brief Notes that they do: an SVG element has been laid out.
+    void ForgetSVGReferences() const noexcept;
 
     /// @brief Readies its boxes to be laid out again in another viewport, nothing being marked on what
     /// they're of. What it can is taken out of the fragments that KeepFragments was given: the rest may go.

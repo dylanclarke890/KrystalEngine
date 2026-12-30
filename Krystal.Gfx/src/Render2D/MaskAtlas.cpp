@@ -143,6 +143,18 @@ namespace krys::gfx
       return {};
     }
 
+    // Nothing of one outside the clip is drawn, so it isn't made until some of it is.
+    const auto reachX = 1.f + static_cast<float>(detail::BlurExtent(blur[0]));
+    const auto reachY = 1.f + static_cast<float>(detail::BlurExtent(blur[1]));
+    const auto visible = Offset(clip, -offsetX, -offsetY);
+    if (bounds->MaxX() + reachX < static_cast<float>(visible.X())
+        || bounds->X() - reachX > static_cast<float>(visible.MaxX())
+        || bounds->MaxY() + reachY < static_cast<float>(visible.Y())
+        || bounds->Y() - reachY > static_cast<float>(visible.MaxY()))
+    {
+      return {};
+    }
+
     // Masks too large for a texture are rasterised within the clip (and as far around it as a blur reaches
     // into it) and kept for this frame only.
     const auto extentX = detail::BlurExtent(blur[0]);

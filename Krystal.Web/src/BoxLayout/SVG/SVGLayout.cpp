@@ -185,7 +185,17 @@ namespace krys::web::layout
               fragment.SVG = kept;
               return;
             }
+            if (const auto resized = _changed ? nullptr : ResizeRoot(svgBox, fragment.ContentBoxRect))
+            {
+              svgBox.KeepLaidOutSVG(*resized, fragment.ContentBoxRect, _viewportSize);
+              _roots.push_back(ShareRef(*resized));
+              fragment.SVG = resized;
+              return;
+            }
+            _tree.ForgetSVGReferences();
             auto root = CreateRef<SVGRootFragment>(LayOutRoot(svgBox, fragment.ContentBoxRect));
+            root->ViewBoxSize = Downcast<SVGSvgElement>(ElementOf(svgBox)).CurrentViewBoxRect().Size();
+            root->GoesBySize = GoesBySize(root->Content);
             svgBox.KeepLaidOutSVG(*root, fragment.ContentBoxRect, _viewportSize);
             _roots.push_back(root);
             fragment.SVG = root;
@@ -212,21 +222,60 @@ namespace krys::web::layout
         }
       }
 
-      KRYS_NODISCARD SVGFragment LayOutRoot(const ElementBox &box, const LayoutRect &contentBox) noexcept
+      /// @brief Whether anything in @p fragment goes by what takes its view box to where it's shown.
+      KRYS_NODISCARD static bool GoesBySize(const SVGFragment &fragment) noexcept
       {
+        const auto &text = fragment.Text;
+        return fragment.ForeignContent || fragment.Shape.Stroke.NonScalingTransform
+               || (text
+                   && std::ranges::any_of(text->Boxes, [](const auto &box)
+                                          { return box.Stroke.NonScalingTransform.has_value(); }))
+               || std::ranges::any_of(fragment.Children, GoesBySize);
+      }
+
+      /// @brief The content of the outermost `<svg>` that @p box is of as it was last laid out, now shown in
+      /// @p contentBox, if that only scales it and moves it and nothing else has it.
+      KRYS_NODISCARD RefPtr<SVGRootFragment> ResizeRoot(const ElementBox &box,
+                                                        const LayoutRect &contentBox) noexcept
+      {
+        constexpr uint32 OwnRefs = 2;
+        auto last = box.LastLaidOutSVG();
         auto &svg = Downcast<SVGSvgElement>(ElementOf(box));
-        auto zoom = box.Style().UsedZoom();
-        SVGFragment fragment;
-        fragment.GeneratingBox = ShareCheckedPtr(&box);
-        fragment.Type = SVGFragmentType::Root;
+        const auto viewBoxSize = svg.CurrentViewBoxRect().Size();
+        if (!last || last->GoesBySize || viewBoxSize.IsEmpty() || viewBoxSize != last->ViewBoxSize
+            || last->GetRefCount() != OwnRefs)
+        {
+          return nullptr;
+        }
+        (void)PlaceRoot(last->Content, svg, box.Style().UsedZoom(), contentBox);
+        return last;
+      }
+
+      /// @brief Gives @p fragment, of the outermost @p svg, its place in @p contentBox.
+      /// @return What takes its user space to its viewport's.
+      AffineTransform PlaceRoot(SVGFragment &fragment, const SVGSvgElement &svg, float zoom,
+                                const LayoutRect &contentBox) noexcept
+      {
         fragment.HasEmptyViewBox = svg.HasEmptyViewBox();
         fragment.Viewport = RectF(contentBox);
         fragment.Viewport.Scale(1 / zoom);
-        auto contentTransform = LayOutViewportContent(fragment, svg);
-        auto translation = svg.CurrentTranslateValue();
+        const auto contentTransform =
+          svg.ViewBoxToViewTransform(fragment.Viewport.Width(), fragment.Viewport.Height());
+        const auto translation = svg.CurrentTranslateValue();
         fragment.Transform = AffineTransform(zoom, 0, 0, zoom, contentBox.X() + translation.X(),
                                              contentBox.Y() + translation.Y())
                              * contentTransform;
+        return contentTransform;
+      }
+
+      KRYS_NODISCARD SVGFragment LayOutRoot(const ElementBox &box, const LayoutRect &contentBox) noexcept
+      {
+        auto &svg = Downcast<SVGSvgElement>(ElementOf(box));
+        SVGFragment fragment;
+        fragment.GeneratingBox = ShareCheckedPtr(&box);
+        fragment.Type = SVGFragmentType::Root;
+        const auto contentTransform = PlaceRoot(fragment, svg, box.Style().UsedZoom(), contentBox);
+        LayOutChildren(fragment, ViewportSizeIn(fragment, svg));
         LayOutPlaced(fragment, contentTransform);
         return fragment;
       }
@@ -966,17 +1015,20 @@ namespace krys::web::layout
         {
           effects.ClipPath = Find<SVGClipPath>(reference->Url(), treeScope);
         }
-        auto refersToElement = false;
-        for (const auto &layer : style.MaskLayers().UsedValues())
+        if (css::HasImageInAnyLayer(style.MaskLayers()))
         {
-          auto image = layer.GetImage().TryStyleImage();
-          auto url = image ? image->Url() : css::computed::Url {};
-          refersToElement |= !svg::FragmentIdentifier(url, _tree.GetDocument()).View().empty();
-          effects.Masks.push_back(Find<SVGMask>(url, treeScope));
-        }
-        if (!refersToElement)
-        {
-          effects.Masks.clear();
+          auto refersToElement = false;
+          for (const auto &layer : style.MaskLayers().UsedValues())
+          {
+            auto image = layer.GetImage().TryStyleImage();
+            auto url = image ? image->Url() : css::computed::Url {};
+            refersToElement |= !svg::FragmentIdentifier(url, _tree.GetDocument()).View().empty();
+            effects.Masks.push_back(Find<SVGMask>(url, treeScope));
+          }
+          if (!refersToElement)
+          {
+            effects.Masks.clear();
+          }
         }
         for (const auto &value : style.Filter())
         {
@@ -1322,6 +1374,14 @@ namespace krys::web::layout
   {
     auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size());
     layout.LayOutRoots(fragment);
+    if (auto kept = tree.KeptSVGReferences())
+    {
+      if (*kept)
+      {
+        fragment.EnsureRareData().BoxEffects = krys::move(*kept);
+      }
+      return;
+    }
     fragment.EnsureRareData().BoxEffects = SVGReferenceFinder(tree, layout.Roots()).Find();
   }
 
