@@ -1052,7 +1052,9 @@ namespace krys::boo::tests
                + u8"'>" + content + u8"</div>";
       };
       const utf8_string text = u8"<p>Some words that take a few lines, at least on a page this narrow</p>";
-      view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 4px; font-size: 10px } p { margin: 6px 0 } "
+      // With a scrollbar whether it fits or not, as one that fitted without goes on without.
+      view.LoadHTML(u8"<!DOCTYPE html><style>html { overflow-y: scroll } body { margin: 4px; font-size: 10px "
+                    u8"} p { margin: 6px 0 } "
                     u8"#float { float: left; width: 60px; height: 40px } #wide { height: 2px } "
                     u8"#columns { columns: 2 } .c { clear: both }</style>"
                     + element(u8"float", u8"") + element(u8"wide", u8"") + element(u8"early", u8"") + text
@@ -1238,6 +1240,11 @@ namespace krys::boo::tests
     REQUIRE(root->ClientWidth() == 200);
     // It's 90 high as it is, and would be 130 beside a scrollbar.
     view.Document().GetElementById(u8"changes")->SetAttribute(u8"style", u8"clear: both; height: 50px");
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    CHECK(root->ClientWidth() == 200);
+    // A float takes laying all of it out again.
+    view.Document().QuerySelector(u8"i").ReleaseValue()->SetAttribute(u8"style", u8"height: 41px");
     view.UpdateRendering();
     (void)fixture.Painted(view);
     CHECK(root->ClientWidth() == 200);

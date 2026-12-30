@@ -88,7 +88,9 @@ namespace krys::web::layout
     auto keepsGutter = takesRoom && root && root->IsDocumentBox() && !root->Style().ScrollbarGutter().IsAuto()
                        && root->Style().GetWritingMode().IsHorizontal();
     auto onBothEdges = keepsGutter && root->Style().ScrollbarGutter().IsStableBothEdges();
-    auto vertical = verticalMode != ViewportScrollbarMode::Off;
+    // If it had none last time, it goes on without, as long as it fits: most changes leave it as high.
+    auto vertical = verticalMode == ViewportScrollbarMode::On
+                    || (verticalMode == ViewportScrollbarMode::Auto && !tree.HadNoVerticalScrollbar());
     // If it needed both last time, it starts with them: unlike with one or none, it comes out the same.
     const auto startsWithBoth =
       horizontalMode == ViewportScrollbarMode::Auto && vertical && takesRoom && tree.HadBothScrollbars();
@@ -104,8 +106,6 @@ namespace krys::web::layout
       auto room =
         LayoutSize((vertical && takesRoom) || keepsGutter ? (onBothEdges ? thickness * 2 : thickness) : 0_lu,
                    horizontal && takesRoom ? thickness : 0_lu);
-      layout->SetIsLikelyLaidOutAgain(!pass && vertical && takesRoom && !keepsGutter
-                                      && tree.HadNoVerticalScrollbar());
       fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
       auto overflow = fragment.ScrollableOverflow;
       overflow.Scale(pageScale);

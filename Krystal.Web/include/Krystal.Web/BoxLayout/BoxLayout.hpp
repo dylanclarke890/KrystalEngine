@@ -203,10 +203,6 @@ namespace krys::web::layout
     /// still shown: none of those are taken for it.
     bool _leavesLastFragments {false};
 
-    /// @brief Whether the page is likely to be laid out once more, as wide as last time: what would only be
-    /// taken from the last layout in a container of another width is left for that, with what it's in.
-    bool _isLikelyLaidOutAgain {false};
-
     /// @brief Whether what's laid out alone has floats above it in the page.
     bool _hasFloatsAbove {false};
 
@@ -455,11 +451,6 @@ namespace krys::web::layout
     {
       _laysOutPage = true;
       _notesMeasuredBoxes = asksForOutdatedWidths;
-    }
-
-    void SetIsLikelyLaidOutAgain(bool isLikely) noexcept
-    {
-      _isLikelyLaidOutAgain = isLikely;
     }
 
     /// @brief Whether anything may be of another width if it's all laid out again, as scrollbars have been
