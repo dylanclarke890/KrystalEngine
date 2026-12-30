@@ -32,8 +32,6 @@
 
 namespace krys::web::layout
 {
-  class PlacedFloats;
-
   /// @brief A line builder for text-only content wrapped in a single inline box (or inline boxes alone): it
   /// runs the text-only builder on the content and adds the inline box runs around it.
   class RangeBasedLineBuilder final : public AbstractLineBuilder
@@ -53,6 +51,6 @@ namespace krys::web::layout
 
     KRYS_NODISCARD static bool IsEligibleForRangeInlineLayout(
       const InlineFormattingContext &inlineFormattingContext, InlineItemRange needsLayoutRange,
-      const InlineContentCache::InlineItems &inlineItems, const PlacedFloats &placedFloats) noexcept;
+      const InlineContentCache::InlineItems &inlineItems, bool isBesideFloats) noexcept;
   };
 }

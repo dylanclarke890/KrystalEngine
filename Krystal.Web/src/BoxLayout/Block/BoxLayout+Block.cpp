@@ -1539,11 +1539,14 @@ namespace krys::web::layout
                    - columnFlowTop
                : childTop;
     };
+    const auto floatCount = floats.GetList().size();
     auto laidOut = layOutAt(endOfMargin(estimatedTop), widthBesideFloats);
     auto marginsAbove = flow.PendingMargins;
     marginsAbove.Add(laidOut.TopMargins);
     auto top = hasClearance ? estimatedTop : topBelow(marginsAbove);
-    if (top != estimatedTop && (!floats.IsEmpty() || columnFlow))
+    if (top != estimatedTop
+        && (columnFlow || floats.GetList().size() != floatCount
+            || HasFloatsBelow(container, std::min(top, estimatedTop), floats)))
     {
       // Margins collapsing through it moved it, and floats (or columns) may sit differently there: lay it
       // out again where it is.

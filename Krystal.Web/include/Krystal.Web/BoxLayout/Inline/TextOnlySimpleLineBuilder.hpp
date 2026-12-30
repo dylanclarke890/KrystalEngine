@@ -33,7 +33,6 @@
 namespace krys::web::layout
 {
   struct CandidateTextContent;
-  class PlacedFloats;
   struct TextOnlyLineBreakResult;
 
   /// @brief A faster line builder for content that is only text and line breaks with simple style.
@@ -54,7 +53,7 @@ namespace krys::web::layout
 
     KRYS_NODISCARD static bool
       IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(const InlineContentCache::InlineItems &inlineItems,
-                                                           const PlacedFloats &placedFloats) noexcept;
+                                                           bool isBesideFloats) noexcept;
 
     KRYS_NODISCARD static bool IsEligibleForSimplifiedInlineLayoutByStyle(const Box &box) noexcept;
 

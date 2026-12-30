@@ -207,6 +207,9 @@ namespace krys::web::layout
     /// taken from the last layout in a container of another width is left for that, with what it's in.
     bool _isLikelyLaidOutAgain {false};
 
+    /// @brief Whether what's laid out alone has floats above it in the page.
+    bool _hasFloatsAbove {false};
+
     /// @brief Whether it lays the whole page out, in which much is measured again, and whether which boxes
     /// are measured before a scrollbar shows is asked after.
     bool _laysOutPage {false};
@@ -354,7 +357,7 @@ namespace krys::web::layout
     /// nothing around it but that decides how it comes out (`KeepsBlockLayout`), nor it what's around it but
     /// by its size and margins.
     KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                      LayoutSize viewportSize) noexcept;
+                                                      LayoutSize viewportSize, bool hasFloatsAbove) noexcept;
 
     /// @brief What a grid or flex item asks of the columns or line it's in, besides what its style says of
     /// its width.
@@ -735,8 +738,12 @@ namespace krys::web::layout
 
     /// @brief The same for a block in a flow, where @p placedFloats are the floats before it: that it has
     /// none beside it, and that its container leaves its fragment as it came out but for where it is.
-    KRYS_NODISCARD bool KeepsBlockLayout(const ElementBox &box,
+    KRYS_NODISCARD bool KeepsBlockLayout(const ElementBox &box, LayoutUnit top,
                                          const PlacedFloats &placedFloats) const noexcept;
+
+    /// @brief Whether any of @p placedFloats is beside or below what's at @p top in @p container.
+    KRYS_NODISCARD bool HasFloatsBelow(const ElementBox &container, LayoutUnit top,
+                                       const PlacedFloats &placedFloats) const noexcept;
 
     /// @brief Lays out @p child, an in-flow block-level box in @p container's content, which is @p width
     /// wide and starts at @p contentTopLeft in its border box, the percentages of heights in it being of

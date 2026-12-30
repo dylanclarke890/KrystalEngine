@@ -684,7 +684,7 @@ namespace krys::web::layout
   }
 
   bool TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(
-    const InlineContentCache::InlineItems &inlineItems, const PlacedFloats &placedFloats) noexcept
+    const InlineContentCache::InlineItems &inlineItems, bool isBesideFloats) noexcept
   {
     if (inlineItems.IsEmpty())
     {
@@ -695,7 +695,7 @@ namespace krys::web::layout
     {
       return false;
     }
-    if (!placedFloats.IsEmpty())
+    if (isBesideFloats)
     {
       return false;
     }

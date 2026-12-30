@@ -561,7 +561,7 @@ namespace krys::web::layout::tests
            {u8"<textarea style='height: 50%'>text</textarea>", true},
            {u8"<div style='position: relative; top: 10%'>moved</div>", false},
            {u8"<div style='position: absolute; bottom: 0'>placed</div>", false},
-           {u8"<div style='columns: 2'>one two three four</div>", false},
+           {u8"<div style='columns: 2'>one two three four</div>", true},
            {u8"<table><tr><td>cell</table>", true},
            {u8"<div style='position: relative; height: 50%'><i style='position: absolute; top: 5px; "
             u8"bottom: 0'>placed</i></div>",

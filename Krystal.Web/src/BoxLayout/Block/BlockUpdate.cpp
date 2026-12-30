@@ -847,7 +847,8 @@ namespace krys::web::layout
         newFragment = krys::move(itemRow->Items.front().second);
       }
     }
-    else if (auto laidOut = layout->LayOutAlone(*newBox, last.ContainingBlockWidth, viewportSize);
+    else if (auto laidOut =
+               layout->LayOutAlone(*newBox, last.ContainingBlockWidth, viewportSize, last.HasFloatsAbove);
              laidOut && !laidOut->CollapsesThrough && laidOut->Margin == last.Margin
              && AreSame(laidOut->TopMargins, last.TopMargins)
              && AreSame(laidOut->BottomMargins, last.BottomMargins))

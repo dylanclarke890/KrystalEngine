@@ -218,6 +218,12 @@ namespace krys::web::layout
       return isStart ? reach.Start : reach.End;
     }
 
+    /// @brief Whether any of them reaches further down than @p position.
+    KRYS_NODISCARD bool ReachBelow(LayoutUnit position) const noexcept
+    {
+      return !_reaches.empty() && std::max(_reaches.back().Start, _reaches.back().End) > position;
+    }
+
     KRYS_NODISCARD Maybe<LayoutUnit> HighestPositionOnBlockAxis() const noexcept;
 
     KRYS_NODISCARD Maybe<LayoutUnit>

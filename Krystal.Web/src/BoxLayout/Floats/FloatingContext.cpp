@@ -488,6 +488,13 @@ namespace krys::web::layout
     return null;
   }
 
+  bool FloatingContext::HasFloatsBelow(LayoutUnit top) const noexcept
+  {
+    return !IsEmpty()
+           && _placedFloats.ReachBelow(
+             MapPointFromFloatingContextRootToBlockFormattingContextRoot({0_lu, top}).Y);
+  }
+
   FloatingContext::Constraints FloatingContext::GetConstraints(LayoutUnit candidateTop,
                                                                LayoutUnit candidateBottom,
                                                                MayBeAboveLastFloat mayBeAboveLastFloat,

@@ -70,6 +70,10 @@ namespace krys::web::layout
     /// @brief Whether an item came out as StretchedItem has it, rather than LaidOutItem.
     bool IsStretchedItem {false};
 
+    /// @brief Whether there were floats above it, which ended before it did anything: it's as it would be
+    /// without them, as long as nothing in it starts further up than it does.
+    bool HasFloatsAbove {false};
+
     /// @brief Whether it was laid out since `LayoutPlaces` last noted where everything was.
     bool IsNew {true};
   };

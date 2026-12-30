@@ -48,13 +48,15 @@ namespace krys::web::layout
                                    && (!(style.Top().IsAuto() || style.Top().TryFixed())
                                        || !(style.Bottom().IsAuto() || style.Bottom().TryFixed()));
       if (BlockLayoutIsOrthogonal(box) || box.IsFieldset() || isMovedByHeight || box.IsSizeContainmentBox()
-          || css::computed::SpecifiesColumns(style) || !style.MarginTrim().IsNone())
+          || !style.MarginTrim().IsNone())
       {
         return HeightDependence::OnSurroundings;
       }
-      // Columns and rows of tables share their sizes, in the table.
-      if (!HasPlainHeight(style) || box.IsTableBox() || (box.IsInternalTableBox() && !box.IsTableCell())
-          || box.IsScrollContainer() || style.AspectRatio().HasRatio())
+      // Columns and rows of tables share their sizes, in the table. Those of a multi-column container are
+      // balanced within its height; where it's in columns itself, it isn't kept.
+      if (!HasPlainHeight(style) || css::computed::SpecifiesColumns(style) || box.IsTableBox()
+          || (box.IsInternalTableBox() && !box.IsTableCell()) || box.IsScrollContainer()
+          || style.AspectRatio().HasRatio())
       {
         return HeightDependence::OnHeight;
       }
@@ -325,16 +327,26 @@ namespace krys::web::layout
     return HeightDependenceOf(box) != HeightDependence::None;
   }
 
-  bool BoxLayout::KeepsBlockLayout(const ElementBox &box, const PlacedFloats &placedFloats) const noexcept
+  bool BoxLayout::HasFloatsBelow(const ElementBox &container, LayoutUnit top,
+                                 const PlacedFloats &placedFloats) const noexcept
+  {
+    // A fieldset isn't placed yet when its legend is laid out.
+    return !placedFloats.IsEmpty()
+           && (!_layoutState->HasBoxGeometry(container)
+               || placedFloats.ReachBelow(OffsetInBlockFormattingContext(container, placedFloats).Y() + top));
+  }
+
+  bool BoxLayout::KeepsBlockLayout(const ElementBox &box, LayoutUnit top,
+                                   const PlacedFloats &placedFloats) const noexcept
   {
     const auto writingMode = box.Style().GetWritingMode();
     if (!box.IsBlockLevelBox() || !box.IsInFlow() || box.IsPositioned() || box.IsTableBox()
         || box.IsFlexItem() || box.IsGridItem() || _columns || _measuredMulticol || _lineClamp || _textBoxTrim
-        || !placedFloats.IsEmpty() || box.IsReplacedBox() || box.IsMathBox()
-        || !box.Parent().IsBlockContainer() || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
+        || box.IsReplacedBox() || box.IsMathBox() || !box.Parent().IsBlockContainer()
+        || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
         || !box.Style().BlockStepSize().IsNone() || _trimmedTopMargins.contains(&box)
         || _textControlPartHeights.contains(&box) || _alignedContentOffsets.contains(&box)
-        || MayDependOnHeight(box))
+        || MayDependOnHeight(box) || HasFloatsBelow(box.Parent(), top, placedFloats))
     {
       return false;
     }
@@ -370,16 +382,17 @@ namespace krys::web::layout
   }
 
   Maybe<LaidOutBlockBox> BoxLayout::LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
-                                                LayoutSize viewportSize) noexcept
+                                                LayoutSize viewportSize, bool hasFloatsAbove) noexcept
   {
     EnterAlone(box, containingBlockWidth, viewportSize);
+    _hasFloatsAbove = hasFloatsAbove;
     auto placedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-    if (!KeepsBlockLayout(box, placedFloats))
+    if (!KeepsBlockLayout(box, 0_lu, placedFloats))
     {
       return null;
     }
     auto laidOut = LayoutBlockBox(box, containingBlockWidth, null, 0_lu, 0_lu, placedFloats);
-    if (!placedFloats.IsEmpty())
+    if (!placedFloats.IsEmpty() || (hasFloatsAbove && laidOut.Fragment.ScrollableOverflow.Y() < 0))
     {
       return null;
     }
@@ -535,7 +548,7 @@ namespace krys::web::layout
                                   insetContentHeight, borders);
     };
     if (!borders && !borderBoxWidthBesideFloats && !insetContentWidth && !insetContentHeight
-        && KeepsBlockLayout(box, placedFloats))
+        && KeepsBlockLayout(box, top, placedFloats))
     {
       auto &kept = box.EnsureKeptLayout();
       if (kept.IsTaken)
@@ -545,7 +558,8 @@ namespace krys::web::layout
         kept.IsTaken = false;
       }
       if (!_leavesLastFragments && kept.LastBlock && kept.LastBlock->Fragment
-          && kept.LastBlock->ContainingBlockWidth == containingBlockWidth)
+          && kept.LastBlock->ContainingBlockWidth == containingBlockWidth
+          && (kept.LastBlock->HasFloatsAbove || placedFloats.IsEmpty()))
       {
         auto fragment = TakeLastFragment(box);
         const auto &block = *kept.ThisBlock;
@@ -557,14 +571,18 @@ namespace krys::web::layout
                                 block.BottomMargins,  block.CollapsesThrough, block.Baseline,
                                 block.FirstBaseline,  block.ContentHeight,    block.LastBaseline};
       }
+      const auto floatCount = placedFloats.GetList().size();
       auto laidOut = layOut();
       kept.ThisBlock = null;
-      if (placedFloats.IsEmpty())
+      const auto hasFloatsAbove = floatCount || _hasFloatsAbove;
+      if (placedFloats.GetList().size() == floatCount
+          && (!hasFloatsAbove || laidOut.Fragment.ScrollableOverflow.Y() >= 0))
       {
         kept.ThisBlock.emplace(KeptLayout::Block {
           containingBlockWidth, laidOut.Fragment.BorderBoxRect.Size(), laidOut.Margin, laidOut.TopMargins,
           laidOut.BottomMargins, laidOut.CollapsesThrough, laidOut.Baseline, laidOut.FirstBaseline,
           laidOut.ContentHeight, laidOut.LastBaseline});
+        kept.ThisBlock->HasFloatsAbove = hasFloatsAbove;
       }
       return laidOut;
     }

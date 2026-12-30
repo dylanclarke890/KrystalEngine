@@ -96,6 +96,9 @@ namespace krys::web::layout
       return _placedFloats.GetList().empty();
     }
 
+    /// @brief Whether any float is beside or below what's at @p top and further down.
+    KRYS_NODISCARD bool HasFloatsBelow(LayoutUnit top) const noexcept;
+
     /// @brief What's kept clear of a float: its shape, for lines, or its margin box, for the boxes that
     /// establish formatting contexts.
     enum class FloatEdges : bool

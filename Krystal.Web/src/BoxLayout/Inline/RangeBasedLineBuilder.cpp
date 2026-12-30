@@ -147,7 +147,7 @@ namespace krys::web::layout
 
   bool RangeBasedLineBuilder::IsEligibleForRangeInlineLayout(
     const InlineFormattingContext &inlineFormattingContext, InlineItemRange needsLayoutRange,
-    const InlineContentCache::InlineItems &inlineItems, const PlacedFloats &placedFloats) noexcept
+    const InlineContentCache::InlineItems &inlineItems, bool isBesideFloats) noexcept
   {
     if (inlineItems.IsEmpty())
     {
@@ -209,7 +209,7 @@ namespace krys::web::layout
     {
       // Check the nested text content.
       if (!inlineItems.HasTextAndLineBreakOnlyContent() || inlineItems.RequiresVisualReordering()
-          || !placedFloats.IsEmpty() || inlineItems.HasTextAutospace())
+          || isBesideFloats || inlineItems.HasTextAutospace())
       {
         return false;
       }

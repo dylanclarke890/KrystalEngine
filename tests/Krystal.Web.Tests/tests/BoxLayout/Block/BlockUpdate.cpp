@@ -193,6 +193,8 @@ namespace krys::web::layout::tests
     // Its children too.
     CHECK(page.Style(u8"changed", u8"display: flex; gap: 4px"));
     CHECK(page.Style(u8"changed", u8"display: flow-root; overflow: clip"));
+    CHECK(page.Style(u8"changed", u8"columns: 2"));
+    CHECK(page.Style(u8"last", u8"padding-top: 7px"));
   }
 
   TEST_CASE("BlockUpdate: a block whose lines are kept still holds the layers on them",
@@ -218,8 +220,7 @@ namespace krys::web::layout::tests
     for (const auto *style :
          {u8"margin-top: 20px", u8"margin-bottom: 20px", u8"display: none", u8"display: inline",
           u8"float: left", u8"position: absolute", u8"position: relative", u8"opacity: 0.5",
-          u8"height: 0; margin: 0; overflow: hidden", u8"columns: 2", u8"height: 50%", u8"height: 900px",
-          u8"width: 900px"})
+          u8"height: 0; margin: 0; overflow: hidden", u8"height: 50%", u8"height: 900px", u8"width: 900px"})
     {
       CHECK_FALSE(page.Style(u8"changed", style));
       (void)page.Style(u8"changed", u8"");

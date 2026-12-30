@@ -257,8 +257,10 @@ namespace krys::web::layout
     }
     auto *builderOfFirstLineText = firstLineTextBuilder ? &*firstLineTextBuilder : nullptr;
 
-    if (TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(
-          inlineItems, inlineLayoutState.GetPlacedFloats())
+    // Those that end above it make no difference to it.
+    const auto isBesideFloats = GetFloatingContext().HasFloatsBelow(constraints.LogicalTop());
+    if (TextOnlySimpleLineBuilder::IsEligibleForSimplifiedTextOnlyInlineLayoutByContent(inlineItems,
+                                                                                        isBesideFloats)
         && TextOnlySimpleLineBuilder::IsEligibleForSimplifiedInlineLayoutByStyle(Root()))
     {
       auto simplifiedLineBuilder =
@@ -267,7 +269,7 @@ namespace krys::web::layout
                         lineDamage, builderOfFirstLineText);
     }
     if (RangeBasedLineBuilder::IsEligibleForRangeInlineLayout(*this, needsLayoutRange, inlineItems,
-                                                              inlineLayoutState.GetPlacedFloats()))
+                                                              isBesideFloats))
     {
       auto rangeBasedLineBuilder = RangeBasedLineBuilder {*this, constraints.Horizontal(), inlineItems};
       return LineLayout(rangeBasedLineBuilder, inlineItemList, needsLayoutRange, previousLine, constraints,
@@ -695,7 +697,7 @@ namespace krys::web::layout
       inlineContentCache.ClearMaximumIntrinsicWidthLineContent();
       return false;
     }
-    if (!GetLayoutState().GetPlacedFloats().IsEmpty())
+    if (GetFloatingContext().HasFloatsBelow(constraints.LogicalTop()))
     {
       inlineContentCache.ClearMaximumIntrinsicWidthLineContent();
       return false;

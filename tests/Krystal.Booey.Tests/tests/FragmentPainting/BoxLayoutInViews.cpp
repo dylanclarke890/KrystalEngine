@@ -1013,6 +1013,88 @@ namespace krys::boo::tests
     CHECK(view.Document().GetElementById(u8"all")->OffsetHeight() == 50);
   }
 
+  TEST_CASE("View: a page with a float at its top changes as if it were opened anew", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 300u);
+    View view({300, 300});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+
+    struct Change
+    {
+      const char8_t *Id;
+      const char8_t *Style;
+      SizeI Size;
+    };
+
+    const auto changes = std::array {
+      Change {u8"early", u8"height: 34px", {300, 300}},
+      Change {u8"early", u8"height: 5px", {300, 300}},
+      Change {u8"late", u8"height: 31px", {300, 300}},
+      Change {u8"up", u8"margin-top: -70px", {300, 300}},
+      Change {u8"up", u8"margin-top: -25px", {300, 300}},
+      Change {u8"inner", u8"margin-top: -90px", {300, 300}},
+      Change {u8"inner", u8"margin-top: 3px", {300, 300}},
+      Change {u8"float", u8"height: 120px", {300, 300}},
+      Change {u8"float", u8"height: 20px", {300, 300}},
+      Change {u8"wide", u8"width: 280px", {220, 300}},
+      Change {u8"wide", u8"width: 280px", {300, 260}},
+      Change {u8"columns", u8"columns: 3", {220, 260}},
+    };
+    HashMap<utf8_string, utf8_string> styles;
+    const auto open = [&]
+    {
+      const auto element = [&](const utf8_string &id, const utf8_string &content)
+      {
+        const auto style = styles.find(id);
+        return u8"<div id=" + id + u8" style='" + (style == styles.end() ? utf8_string() : style->second)
+               + u8"'>" + content + u8"</div>";
+      };
+      const utf8_string text = u8"<p>Some words that take a few lines, at least on a page this narrow</p>";
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 4px; font-size: 10px } p { margin: 6px 0 } "
+                    u8"#float { float: left; width: 60px; height: 40px } #wide { height: 2px } "
+                    u8"#columns { columns: 2 } .c { clear: both }</style>"
+                    + element(u8"float", u8"") + element(u8"wide", u8"") + element(u8"early", u8"") + text
+                    + text + u8"<div><section>" + element(u8"late", u8"") + text + u8"</section></div>"
+                    + element(u8"up", text) + u8"<div>" + element(u8"inner", text) + text
+                    + u8"</div><div class=c>x</div>" + element(u8"columns", text + text + text) + text);
+      WaitForLoad(view);
+    };
+    const auto rects = [&]
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      std::string found;
+      auto result = view.Document().QuerySelectorAll(u8"body *");
+      REQUIRE_FALSE(result.HasException());
+      const auto all = result.ReleaseValue();
+      for (uint32 index = 0; index < all->Length(); ++index)
+      {
+        const auto rect = Downcast<web::Element>(*all->Item(index)).GetBoundingClientRect();
+        found += std::format("{} {} {} {}; ", rect->X(), rect->Y(), rect->Width(), rect->Height());
+      }
+      return found;
+    };
+    open();
+    (void)rects();
+    List<std::string> updated;
+    for (const auto &[id, style, size] : changes)
+    {
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.Resize(size);
+      updated.push_back(rects());
+    }
+    for (size_t index = 0; index < changes.size(); ++index)
+    {
+      INFO("change " << index);
+      styles.insert_or_assign(changes[index].Id, changes[index].Style);
+      view.Resize(changes[index].Size);
+      open();
+      CHECK(rects() == updated[index]);
+    }
+  }
+
   TEST_CASE("View: what's in columns comes out as on a new page whatever width it was before", "[UI][GPU]")
   {
     RepaintFixture fixture(200u, 200u);
