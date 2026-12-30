@@ -184,6 +184,10 @@ namespace krys::web::layout
     /// still shown: none of those are taken for it.
     bool _leavesLastFragments {false};
 
+    /// @brief Whether the page is likely to be laid out once more, as wide as last time: what would only be
+    /// taken from the last layout in a container of another width is left for that, with what it's in.
+    bool _isLikelyLaidOutAgain {false};
+
     /// @brief The multi-column container whose columns' content is being measured, without its spanners.
     const ElementBox *_measuredMulticol {nullptr};
 
@@ -376,6 +380,11 @@ namespace krys::web::layout
     KRYS_NODISCARD BlockLayoutScrollbarAxes AutoScrollbars(const Box &box) const noexcept;
 
   public:
+    void SetIsLikelyLaidOutAgain(bool isLikely) noexcept
+    {
+      _isLikelyLaidOutAgain = isLikely;
+    }
+
     /// @brief Whether anything may be of another width if it's all laid out again, as scrollbars have been
     /// found since what they're in was measured.
     KRYS_NODISCARD bool HasOutdatedWidths() const noexcept

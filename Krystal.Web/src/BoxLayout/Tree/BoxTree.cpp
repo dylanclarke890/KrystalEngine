@@ -3434,6 +3434,7 @@ namespace krys::web::layout
   {
     _fragmentsId = NextFragmentsId();
     _hadBothScrollbars = root.HasVerticalScrollbar && root.HasHorizontalScrollbar;
+    _hadNoVerticalScrollbar = !root.HasVerticalScrollbar;
     KeepFragmentsUnder(root, _fragmentsId, false);
     DropOwnedFragments(*_root);
   }
@@ -3807,6 +3808,7 @@ namespace krys::web::layout
     if (previous)
     {
       tree._hadBothScrollbars = previous->_hadBothScrollbars;
+      tree._hadNoVerticalScrollbar = previous->_hadNoVerticalScrollbar;
       tree._boxes = krys::move(previous->_boxes);
       tree.UnlistBoxes(*previous->_root);
     }

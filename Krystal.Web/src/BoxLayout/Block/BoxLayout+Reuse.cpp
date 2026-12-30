@@ -496,9 +496,12 @@ namespace krys::web::layout
       return laidOut;
     }
     const auto containerDisplay = box.Parent().Style().Display();
+    // Given its width, an item only goes by its container's for the percentages of its margins and padding.
+    const auto isInAnyWidth = insetContentWidth && !_isLikelyLaidOutAgain && !box.IsTableCell()
+                              && !BlockLayoutEdgesDependOnWidth(style);
     const auto isFor = [&](const UniquePtr<KeptLayout::Item> &item)
     {
-      return item && item->ContainingBlockWidth == containingBlockWidth
+      return item && (isInAnyWidth || item->ContainingBlockWidth == containingBlockWidth)
              && item->ContentWidth == insetContentWidth && item->ContainerDisplay == containerDisplay
              && item->Borders == borders;
     };

@@ -186,6 +186,17 @@ namespace krys::web::layout
                                     writingMode)};
   }
 
+  bool BlockLayoutEdgesDependOnWidth(const css::ComputedStyle &style) noexcept
+  {
+    const auto dependOnWidth = [](const auto &...edges)
+    {
+      return (edges.IsPercentOrCalculated() || ...);
+    };
+    return dependOnWidth(style.MarginTop(), style.MarginRight(), style.MarginBottom(), style.MarginLeft(),
+                         style.PaddingTop(), style.PaddingRight(), style.PaddingBottom(),
+                         style.PaddingLeft());
+  }
+
   BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const Box &box, LayoutUnit containingBlockWidth) noexcept
   {
     const auto flowWritingMode = BlockLayoutFlowWritingMode(box);
@@ -212,14 +223,7 @@ namespace krys::web::layout
     {
       known.erase(known.begin());
     }
-    const auto &style = box.Style();
-    const auto dependOnWidth = [](const auto &...edges)
-    {
-      return (edges.IsPercentOrCalculated() || ...);
-    };
-    const auto dependsOnWidth =
-      dependOnWidth(style.MarginTop(), style.MarginRight(), style.MarginBottom(), style.MarginLeft(),
-                    style.PaddingTop(), style.PaddingRight(), style.PaddingBottom(), style.PaddingLeft());
+    const auto dependsOnWidth = BlockLayoutEdgesDependOnWidth(box.Style());
     return known
       .emplace_back(dependsOnWidth ? Maybe<LayoutUnit>(containingBlockWidth) : null, flowWritingMode,
                     ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode))

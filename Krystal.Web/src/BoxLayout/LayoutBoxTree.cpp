@@ -102,6 +102,8 @@ namespace krys::web::layout
       auto room =
         LayoutSize((vertical && takesRoom) || keepsGutter ? (onBothEdges ? thickness * 2 : thickness) : 0_lu,
                    horizontal && takesRoom ? thickness : 0_lu);
+      layout->SetIsLikelyLaidOutAgain(!pass && vertical && takesRoom && !keepsGutter
+                                      && tree.HadNoVerticalScrollbar());
       fragment = layout->Layout(tree.Root(), viewportSize - room, viewportSize - room);
       auto overflow = fragment.ScrollableOverflow;
       overflow.Scale(pageScale);

@@ -64,6 +64,7 @@ namespace krys::web::layout
     bool _hasVerticalText {false};
     /// @brief Whether the viewport had both scrollbars when it was last laid out, or the last tree was.
     bool _hadBothScrollbars {false};
+    bool _hadNoVerticalScrollbar {false};
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -134,6 +135,12 @@ namespace krys::web::layout
     KRYS_NODISCARD bool HadBothScrollbars() const noexcept
     {
       return _hadBothScrollbars;
+    }
+
+    /// @brief Whether there was a last layout, after which the viewport had no vertical scrollbar.
+    KRYS_NODISCARD bool HadNoVerticalScrollbar() const noexcept
+    {
+      return _hadNoVerticalScrollbar;
     }
 
     /// @brief Gives the boxes of what's in @p svg, an outermost `<svg>`, the styles their elements have now,

@@ -184,6 +184,9 @@ namespace krys::web::layout
                                                                 LayoutUnit containingBlockWidth,
                                                                 WritingMode flowWritingMode) noexcept;
 
+  /// @brief Whether any of a box's margins and padding go by how wide its containing block is.
+  KRYS_NODISCARD bool BlockLayoutEdgesDependOnWidth(const css::ComputedStyle &style) noexcept;
+
   /// @brief @p box's margins, borders and padding, its margins on the logical sides of the flow it's in.
   KRYS_NODISCARD BlockLayoutBoxEdges ResolveBlockLayoutBoxEdges(const Box &box,
                                                                 LayoutUnit containingBlockWidth) noexcept;

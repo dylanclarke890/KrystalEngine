@@ -507,6 +507,34 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: items as wide in a container of another width stay laid out", "[Layout][BoxTree]")
+  {
+    for (const utf8_stringview container : {u8"display: flex", u8"display: flex; flex-wrap: wrap",
+                                            u8"display: flex; align-items: center; justify-content: end",
+                                            u8"display: grid; grid-template-columns: 100px 120px 100px"})
+    {
+      for (const utf8_stringview item :
+           {u8"", u8"margin: auto", u8"padding: 5%", u8"margin-left: calc(10px + 1%)"})
+      {
+        const auto style = utf8_string(container);
+        const auto items = utf8_string(u8"<div class=item>one two three <i>four</i></div>");
+        ReuseFixture page {
+          u8"<!DOCTYPE html><style>body { height: 2000px } .item { flex: none; width: 100px; "
+          + utf8_string(item) + u8" }</style><body><div id=container style='" + style + u8"; width: 700px'>"
+          + items + items + items + u8"</div>"};
+        page.Rebuild();
+        page.Taken = 0;
+        (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8"; width: 640px");
+        page.Rebuild();
+        // The grid's columns stay as wide, which is what the items' percentages are of.
+        const auto isKept = !item.contains(u8'%') || container.contains(u8"grid");
+        CHECK((page.Taken >= 3) == isKept);
+        (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8"; width: 450px");
+        page.Rebuild();
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: items with heights of their own stay laid out", "[Layout][BoxTree]")
   {
     // What a card's height settles, and what it doesn't.
