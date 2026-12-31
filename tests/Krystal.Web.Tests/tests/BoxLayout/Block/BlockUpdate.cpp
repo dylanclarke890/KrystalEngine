@@ -92,13 +92,12 @@ namespace krys::web::layout::tests
         // A cell goes with its row.
         const auto *box = Tree->BoxOf(Page.ById(id));
         auto &element = box && box->IsTableCell() ? *Page.ById(id).ParentElement() : Page.ById(id);
-        const auto updates =
-          UpdateBlockInPlace(*Tree, Root, element, UpdateViewport, 1.f) == InPlaceUpdate::Done;
-        if (updates)
-        {
-          painting::RecordPaintedBounds(Root);
-        }
-        else
+        const auto overflowBefore = Root.ScrollableOverflow;
+        auto blocks = UpdatedBlocks {};
+        auto updates = UpdateBlockInPlace(*Tree, Root, element, UpdateViewport, blocks);
+        SettleUpdatedBlocks(*Tree, Root, blocks);
+        updates = updates && KeepsScrollbars(Root, overflowBefore, UpdateViewport, 1.f);
+        if (!updates)
         {
           Tree->SetLastFragments(krys::move(Root));
           Tree = CreateUnique<BoxTree>(BoxTree::Build(*Page.Document, krys::move(Tree)));
@@ -123,20 +122,25 @@ namespace krys::web::layout::tests
           (void)Page.ById(id).SetAttribute(u8"style", style);
         }
         (void)Page.Document->UpdateLayout();
+        const auto overflowBefore = Root.ScrollableOverflow;
+        auto blocks = UpdatedBlocks {};
         for (const auto *id : ids)
         {
           Element *changedIn = nullptr;
           auto isDone = false;
           for (auto *element = &Page.ById(id); element && !isDone; element = element->ParentElement())
           {
-            isDone = UpdateBlockInPlace(*Tree, Root, *element, UpdateViewport, 1.f, nullptr, &changedIn)
-                     == InPlaceUpdate::Done;
+            isDone = UpdateBlockInPlace(*Tree, Root, *element, UpdateViewport, blocks, nullptr, &changedIn);
           }
           if (!isDone)
           {
             return false;
           }
-          painting::RecordPaintedBounds(Root);
+        }
+        SettleUpdatedBlocks(*Tree, Root, blocks);
+        if (!KeepsScrollbars(Root, overflowBefore, UpdateViewport, 1.f))
+        {
+          return false;
         }
         Page.Document->ClearLayoutMarks();
         auto freshTree = BoxTree::Build(*Page.Document);
@@ -154,13 +158,19 @@ namespace krys::web::layout::tests
           (void)Page.ById(id).SetAttribute(u8"style", style);
         }
         (void)Page.Document->UpdateLayout();
+        const auto overflowBefore = Root.ScrollableOverflow;
+        auto blocks = UpdatedBlocks {};
         for (const auto *id : ids)
         {
-          if (UpdateBlockInPlace(*Tree, Root, Page.ById(id), UpdateViewport, 1.f) != InPlaceUpdate::Done)
+          if (!UpdateBlockInPlace(*Tree, Root, Page.ById(id), UpdateViewport, blocks))
           {
             return false;
           }
-          painting::RecordPaintedBounds(Root);
+        }
+        SettleUpdatedBlocks(*Tree, Root, blocks);
+        if (!KeepsScrollbars(Root, overflowBefore, UpdateViewport, 1.f))
+        {
+          return false;
         }
         Page.Document->ClearLayoutMarks();
         auto freshTree = BoxTree::Build(*Page.Document);
@@ -285,6 +295,46 @@ namespace krys::web::layout::tests
       CHECK(page.Update(u8"changed"));
       CHECK(page.Style(u8"after", u8"padding-top: 5px"));
     }
+  }
+
+  TEST_CASE("BlockUpdate: any number of blocks are updated together", "[Layout][BlockUpdate]")
+  {
+    size_t updated = 0;
+    for (const auto *container :
+         {u8"display: block", u8"display: block; padding: 5px; outline: 3px solid", u8"overflow: hidden",
+          u8"display: grid; grid-template-columns: 1fr 1fr", u8"display: flex; flex-direction: column",
+          u8"display: flex; flex-direction: column-reverse", u8"position: relative; left: 5px"})
+    {
+      INFO(std::string(reinterpret_cast<const char *>(container)));
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>p { margin: 3px } b { display: block; width: 900px }</style><body><p "
+        u8"id=a>one"
+        u8"</p><div style='"
+        + utf8_string(container)
+        + u8"'><div style='order: 2'><p id=b>two</p><p>three</p></div><div><p id=c>four</p><b>five</b></div>"
+          u8"<div style='order: 1'><p>six</p><p id=d>seven</p></div></div><table><tr><td><p "
+          u8"id=e>eight</p><tr><td>nine"
+          u8"</table><div><div><p id=f>ten</p></div><p id=g>eleven</p></div><p id=h>twelve</p>"
+          u8"<p id=i>thirteen</p><p id=j style='position: relative'>fourteen</p><p>fifteen</p>"};
+      for (const auto *style : {u8"padding-top: 9px", u8"padding-bottom: 2px", u8"box-shadow: 0 0 9px", u8""})
+      {
+        updated += page.UpdateAround({u8"a", u8"b", u8"c", u8"d", u8"e", u8"f", u8"g", u8"h", u8"i"}, style);
+        page.LayOut();
+        updated += page.UpdateAround({u8"i", u8"h", u8"g", u8"f", u8"e", u8"d", u8"c", u8"b", u8"a"}, style);
+        page.LayOut();
+      }
+    }
+    // Each is, rather than the page being laid out again.
+    CHECK(updated == 56);
+    // None of them needs more than its own block.
+    auto html = utf8_string(u8"<!DOCTYPE html><style>p { margin: 3px }</style><body><section>");
+    for (auto index = 0; index < 6; ++index)
+    {
+      html += u8"<div><p id=p" + utf8_string(1, static_cast<char8_t>(u8'0' + index)) + u8">text</p></div>";
+    }
+    UpdateFixture page {html + u8"</section><p>after</p>"};
+    CHECK(page.UpdateAll({u8"p0", u8"p1", u8"p2", u8"p3", u8"p4", u8"p5"}, u8"padding: 7px 0"));
+    CHECK(page.UpdateAll({u8"p5", u8"p0", u8"p4", u8"p1"}, u8"padding: 1px 0"));
   }
 
   TEST_CASE("BlockUpdate: a grid places the items that updates put in it", "[Layout][BlockUpdate]")
@@ -665,8 +715,8 @@ namespace krys::web::layout::tests
       ListBoxesInUpdate(page.Tree->Root(), boxes);
       List<Pair<const Box *, LayoutRect>> rects;
       ListRectsInUpdate(page.Root, rects);
-      CHECK(UpdateBlockInPlace(*page.Tree, page.Root, page.Page.ById(u8"block"), UpdateViewport, 1.f)
-            == InPlaceUpdate::NotDone);
+      auto blocks = UpdatedBlocks {};
+      CHECK(!UpdateBlockInPlace(*page.Tree, page.Root, page.Page.ById(u8"block"), UpdateViewport, blocks));
       List<const Box *> boxesAfter;
       ListBoxesInUpdate(page.Tree->Root(), boxesAfter);
       CHECK(boxesAfter == boxes);

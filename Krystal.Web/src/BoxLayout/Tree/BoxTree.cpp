@@ -2094,6 +2094,10 @@ namespace krys::web::layout
       KRYS_NODISCARD const Element *PreviousCounterSibling(const Element &element,
                                                            const Element *parent) const noexcept
       {
+        if (CounterSets.empty())
+        {
+          return nullptr;
+        }
         auto hasSet = [&](const Element *candidate)
         {
           return candidate && CounterSets.contains(candidate);

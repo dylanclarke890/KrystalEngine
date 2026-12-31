@@ -360,30 +360,6 @@ namespace krys::web::layout
       }
     };
 
-    /// @brief Whether the viewport, @p viewportSize in size, has the same scrollbars for a document that
-    /// overflows it by @p after as for @p before, which @p root has.
-    KRYS_NODISCARD bool KeepsScrollbars(const BoxFragment &root, LayoutRect before, LayoutRect after,
-                                        LayoutSize viewportSize, float pageScale) noexcept
-    {
-      if (before == after)
-      {
-        return true;
-      }
-      before.Scale(pageScale);
-      after.Scale(pageScale);
-      const auto visible = SnappedRectI(LayoutRect({}, root.BorderBoxRect.Size())).Size();
-      const auto full = SnappedRectI(LayoutRect({}, viewportSize)).Size();
-      const auto sizeBefore = SnappedRectI(before).Size();
-      const auto sizeAfter = SnappedRectI(after).Size();
-      if (root.HasHorizontalScrollbar && root.HasVerticalScrollbar)
-      {
-        return sizeAfter.Width() > visible.Width() && sizeAfter.Height() > full.Height();
-      }
-      return !root.HasHorizontalScrollbar && sizeBefore.Width() <= visible.Width()
-             && sizeAfter.Width() <= visible.Width()
-             && (sizeBefore.Height() > full.Height()) == (sizeAfter.Height() > full.Height());
-    }
-
     /// @brief Whether @p node is @p around or is in it, in the composed tree.
     KRYS_NODISCARD bool IsNodeIn(const Node &node, const Node &around) noexcept
     {
@@ -426,6 +402,20 @@ namespace krys::web::layout
           // The rest show what they did where they did.
           if (layer.IsNew || layer.HasMoved || IsNodeIn(changed, *layer.Owner)
               || IsNodeIn(*layer.Owner, changed))
+          {
+            change.Layers.push_back(layer.Owner);
+          }
+        }
+        return change;
+      }
+
+      /// @brief All of it, where nothing has but moved.
+      KRYS_NODISCARD InPlaceChange Change() const noexcept
+      {
+        auto change = InPlaceChange {.Area = _area};
+        for (const auto &layer : _layers)
+        {
+          if (layer.IsNew || layer.HasMoved)
           {
             change.Layers.push_back(layer.Owner);
           }
@@ -667,15 +657,108 @@ namespace krys::web::layout
     }
   }
 
-  InPlaceUpdate UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element,
-                                   LayoutSize viewportSize, float pageScale, InPlaceChange *change,
-                                   Element **changedIn) noexcept
+  namespace
+  {
+    /// @brief Finds how far @p fragment, in a containing block so wide, reaches, if something in it has been
+    /// updated in place since that was, as with those in it that have.
+    void SettleUnder(const BoxLayout &layout, BoxFragment &fragment, LayoutUnit containingBlockWidth) noexcept
+    {
+      if (fragment.HasPaintedBounds)
+      {
+        return;
+      }
+      for (auto &child : fragment.Children)
+      {
+        const auto *item = child.HasPaintedBounds || !child.GeneratingBox->IsGridItem()
+                             ? nullptr
+                             : Downcast<ElementBox>(*child.GeneratingBox).ExistingCachedLayout();
+        SettleUnder(layout, child,
+                    item && item->PlaceInRow ? item->PlaceInRow->Area.Width()
+                                             : fragment.ContentBoxRect.Width());
+      }
+      fragment.ScrollableOverflow = layout.ScrollableOverflowAfterMove(
+        Downcast<ElementBox>(*fragment.GeneratingBox), fragment, containingBlockWidth);
+    }
+
+    /// @brief Containers, and where each is in the root.
+    using PlacedContainers = SmallList<Pair<BoxFragment *, LayoutPoint>, 4>;
+
+    /// @brief Lists those in and under @p fragment, which is at @p location, with children that have grown.
+    void ListGrownContainers(BoxFragment &fragment, LayoutPoint location, const UpdatedBlocks &blocks,
+                             PlacedContainers &containers) noexcept
+    {
+      if (fragment.HasPaintedBounds)
+      {
+        return;
+      }
+      if (blocks.Growths.contains(&fragment))
+      {
+        containers.emplace_back(&fragment, location);
+      }
+      for (auto &child : fragment.Children)
+      {
+        ListGrownContainers(child, location + ToLayoutSize(child.BorderBoxRect.Location()), blocks,
+                            containers);
+      }
+    }
+
+    /// @brief Moves each child of @p container by how much those before it have grown, of @p growths, which
+    /// are in their order. What's positioned stays where it is.
+    void MoveAfterGrowths(BoxFragment &container, Span<const UpdatedBlocks::Growth> growths) noexcept
+    {
+      auto growth = growths.begin();
+      auto offset = 0_lu;
+      for (size_t index = growth->Index; index < container.Children.size(); ++index)
+      {
+        auto &child = container.Children[index];
+        if (offset && !child.GeneratingBox->IsOutOfFlowPositioned())
+        {
+          child.BorderBoxRect.Move(0_lu, offset);
+        }
+        for (; growth != growths.end() && growth->Index == index; ++growth)
+        {
+          offset += growth->Height;
+        }
+      }
+    }
+
+    /// @brief Whether what @p fragment, in @p around, or what may move with it paints isn't known, as
+    /// something in it has been updated. What comes before it stays, but for the rest of a row of items.
+    KRYS_NODISCARD bool NeedsSettled(const UpdatedBlocks &blocks, Span<BoxFragment *const> around,
+                                     const BoxFragment &fragment, bool isItem) noexcept
+    {
+      if (blocks.LastUnsettled.empty())
+      {
+        return false;
+      }
+      if (!fragment.HasPaintedBounds)
+      {
+        return true;
+      }
+      const auto *changed = &fragment;
+      for (const auto *container : around | std::views::reverse)
+      {
+        const auto last = blocks.LastUnsettled.find(container);
+        if (last != blocks.LastUnsettled.end()
+            && (isItem || last->second > static_cast<size_t>(changed - container->Children.data())))
+        {
+          return true;
+        }
+        changed = container;
+        isItem = false;
+      }
+      return false;
+    }
+  }
+
+  bool UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element, LayoutSize viewportSize,
+                          UpdatedBlocks &blocks, InPlaceChange *change, Element **changedIn) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(tree.BoxOf(element));
     const auto *lastBlock = box ? tree.LastBlockOf(*box) : nullptr;
     if (!lastBlock || tree.GetDocument().InQuirksMode() || lastBlock->CollapsesThrough)
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
     // It may be forgotten with what's in it.
     const auto last = *lastBlock;
@@ -683,7 +766,7 @@ namespace krys::web::layout
     const auto [around, firstGrowing, isSettled] = FragmentsAround(tree, root, *box);
     if (around.empty() || !IsPlacedWithin(fragment, *box) || painting::IsLayerFragment(fragment))
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
     auto placedBoxes = PlacedBoxes {};
     const auto mayChangeHeight = placedBoxes.Find(around, box->IsGridItem() || box->IsFlexItem())
@@ -691,13 +774,22 @@ namespace krys::web::layout
     auto &siblings = around.back()->Children;
     if (&fragment < siblings.data() || &fragment >= siblings.data() + siblings.size())
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
     const auto isItem = box->IsGridItem() || box->IsFlexItem();
     const auto place = isItem ? box->ExistingCachedLayout()->PlaceInRow : null;
     if (isItem && !place)
     {
-      return InPlaceUpdate::NotDone;
+      return false;
+    }
+    // What stays where it is in what moves is put back there as it does.
+    const auto movesLater = placedBoxes.IsEmpty();
+    // This needs all the boxes where they are: some are taken out for the replacement.
+    if ((!movesLater && !blocks.Growths.empty()) || NeedsSettled(blocks, around, fragment, isItem))
+    {
+      SettleUpdatedBlocks(tree, root, blocks);
+      placedBoxes = {};
+      (void)placedBoxes.Find(around, isItem);
     }
     const auto isRow = last.Row != nullptr;
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
@@ -711,7 +803,7 @@ namespace krys::web::layout
     const auto askedByCells = isRow ? BoxLayout::AskedByCells(*box) : null;
     if (isRow && !askedByCells)
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
     const auto asked =
       place ? Maybe<BoxLayout::ItemAsks>(layout->AskedOfColumns(*box, place->Area.Width(), viewportSize))
@@ -732,7 +824,7 @@ namespace krys::web::layout
       {
         if (!itemPlace)
         {
-          return InPlaceUpdate::NotDone;
+          return false;
         }
         areaWidth = itemPlace->Area.Width();
       }
@@ -757,7 +849,7 @@ namespace krys::web::layout
     }
     if (!isMadeAlike)
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
     const auto isWithin = changedBox != box;
     auto *newBox = isWithin ? const_cast<ElementBox *>(box) : madeBox;
@@ -767,7 +859,7 @@ namespace krys::web::layout
             || (box->IsFlexItem()
                 && !IsAcrossAlikeInFlex(box->Parent().Style(), newBox->Style(), box->Style()))))
     {
-      return InPlaceUpdate::NotDone;
+      return false;
     }
 
     // Where each of the fragments around it is in the root.
@@ -895,7 +987,7 @@ namespace krys::web::layout
           cached->IsTaken = false;
         }
       }
-      return InPlaceUpdate::NotDone;
+      return false;
     }
 
     const auto growth = itemRow ? itemRow->Height - place->Area.Height()
@@ -962,7 +1054,6 @@ namespace krys::web::layout
       }
     }
 
-    const auto overflowBefore = root.ScrollableOverflow;
     const auto *changed = &fragment;
     for (size_t index = around.size(); index--;)
     {
@@ -973,8 +1064,13 @@ namespace krys::web::layout
       {
         // Those of a grid or flex container are in no such order, and have been moved.
         const auto isMoved = itemRow && index + 1 == around.size();
+        if (!isMoved && movesLater)
+        {
+          blocks.Growths[&grown].push_back({static_cast<size_t>(changed - grown.Children.data()), growth});
+        }
         auto *end = grown.Children.data() + grown.Children.size();
-        for (auto *after = isMoved ? end : const_cast<BoxFragment *>(changed) + 1; after != end; ++after)
+        for (auto *after = isMoved || movesLater ? end : const_cast<BoxFragment *>(changed) + 1; after != end;
+             ++after)
         {
           if (after->GeneratingBox->IsOutOfFlowPositioned())
           {
@@ -1017,26 +1113,112 @@ namespace krys::web::layout
     {
       placedBoxes.Restore(root, growth);
     }
-    for (size_t index = around.size(); index--;)
+    // How far they reach, and paint, is up to SettleUpdatedBlocks.
+    for (size_t index = 0; index < around.size(); ++index)
     {
-      auto &grown = *around[index];
-      const auto &grownBox = Downcast<ElementBox>(*grown.GeneratingBox);
-      auto containingBlockWidth = index ? around[index - 1]->ContentBoxRect.Width() : 0_lu;
-      if (const auto item = std::ranges::find(itemsAround, &grownBox, &ItemAround::Box);
-          item != itemsAround.end())
+      around[index]->HasPaintedBounds = false;
+      if (index)
       {
-        containingBlockWidth = item->AreaWidth;
+        const auto childIndex = static_cast<size_t>(around[index] - around[index - 1]->Children.data());
+        auto &lastUnsettled = blocks.LastUnsettled[around[index - 1]];
+        lastUnsettled = std::max(lastUnsettled, childIndex);
       }
-      grown.ScrollableOverflow = layout->ScrollableOverflowAfterMove(grownBox, grown, containingBlockWidth);
-      grown.HasPaintedBounds = false;
     }
     if (change)
     {
       *change = moved.ChangeIn(*changedElement);
       change->KeepsLayers = keepsLayers;
     }
-    return KeepsScrollbars(root, overflowBefore, root.ScrollableOverflow, viewportSize, pageScale)
-             ? InPlaceUpdate::Done
-             : InPlaceUpdate::NeedsLayout;
+    return true;
+  }
+
+  void SettleUpdatedBlocks(const BoxTree &tree, BoxFragment &root, UpdatedBlocks &blocks) noexcept
+  {
+    if (root.HasPaintedBounds)
+    {
+      return;
+    }
+    blocks.LastUnsettled.clear();
+    auto moved = MovedArea {};
+    const auto addMoved = [&](const PlacedContainers &containers)
+    {
+      for (const auto &[container, location] : containers)
+      {
+        for (size_t index = blocks.Growths.find(container)->second.front().Index + 1;
+             index < container->Children.size(); ++index)
+        {
+          if (!container->Children[index].GeneratingBox->IsOutOfFlowPositioned())
+          {
+            moved.Add(container->Children[index], location);
+          }
+        }
+      }
+    };
+    const auto findContainers = [&]
+    {
+      auto containers = PlacedContainers {};
+      if (!blocks.Growths.empty())
+      {
+        ListGrownContainers(root, {}, blocks, containers);
+      }
+      return containers;
+    };
+    for (auto &[container, growths] : blocks.Growths)
+    {
+      std::ranges::sort(growths, {}, &UpdatedBlocks::Growth::Index);
+    }
+    addMoved(findContainers());
+    for (const auto &[container, growths] : blocks.Growths)
+    {
+      MoveAfterGrowths(*container, growths);
+    }
+    const auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
+    SettleUnder(*layout, root, 0_lu);
+    // Those with something that has changed in them are only found until their bounds are.
+    const auto containers = findContainers();
+    painting::RecordPaintedBounds(root);
+    if (containers.empty())
+    {
+      return;
+    }
+    addMoved(containers);
+    blocks.Growths.clear();
+    auto change = moved.Change();
+    if (blocks.Moved)
+    {
+      change.Layers.insert(change.Layers.end(), blocks.Moved->Layers.begin(), blocks.Moved->Layers.end());
+      if (change.Area && blocks.Moved->Area)
+      {
+        change.Area->Unite(*blocks.Moved->Area);
+      }
+      else
+      {
+        change.Area = null;
+      }
+    }
+    blocks.Moved = krys::move(change);
+  }
+
+  bool KeepsScrollbars(const BoxFragment &root, LayoutRect before, LayoutSize viewportSize,
+                       float pageScale) noexcept
+  {
+    auto after = root.ScrollableOverflow;
+    if (before == after)
+    {
+      return true;
+    }
+    before.Scale(pageScale);
+    after.Scale(pageScale);
+    const auto visible = SnappedRectI(LayoutRect({}, root.BorderBoxRect.Size())).Size();
+    const auto full = SnappedRectI(LayoutRect({}, viewportSize)).Size();
+    const auto sizeBefore = SnappedRectI(before).Size();
+    const auto sizeAfter = SnappedRectI(after).Size();
+    if (root.HasHorizontalScrollbar && root.HasVerticalScrollbar)
+    {
+      return sizeAfter.Width() > visible.Width() && sizeAfter.Height() > full.Height();
+    }
+    return !root.HasHorizontalScrollbar && sizeBefore.Width() <= visible.Width()
+           && sizeAfter.Width() <= visible.Width()
+           && (sizeBefore.Height() > full.Height()) == (sizeAfter.Height() > full.Height());
   }
 }

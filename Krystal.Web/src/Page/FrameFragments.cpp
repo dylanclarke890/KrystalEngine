@@ -892,44 +892,6 @@ namespace krys::web
 
   namespace
   {
-    /// @brief The innermost node in and under @p node that all that's marked there is in.
-    KRYS_NODISCARD Node &MarkedNodeUnder(Node &node) noexcept
-    {
-      auto *innermost = &node;
-      for (;;)
-      {
-        const auto marks = innermost->LayoutMarks();
-        const auto *element = DynamicDowncast<Element>(*innermost);
-        auto *container = DynamicDowncast<ContainerNode>(*innermost);
-        if (marks != dom::LayoutMarks {dom::LayoutMark::DescendantChanged} || !container
-            || (element && dom::TreeTraversal::GetShadowRoot(*element)))
-        {
-          return *innermost;
-        }
-        Node *marked = nullptr;
-        for (auto *child = container->FirstChild(); child; child = child->NextSibling())
-        {
-          if (child->LayoutMarks().empty())
-          {
-            continue;
-          }
-          if (marked)
-          {
-            return *innermost;
-          }
-          marked = child;
-        }
-        if (!marked)
-        {
-          return *innermost;
-        }
-        innermost = marked;
-      }
-    }
-  }
-
-  namespace
-  {
     /// @brief What's marked for more than its style.
     struct ChangedPlaces
     {
@@ -986,8 +948,6 @@ namespace krys::web
 
   bool FrameFragments::Update(Document &document, ChangedArea &changedArea) noexcept
   {
-    // Each is looked for on the page, and moves what's after it: past a few, one layout of it all is less.
-    constexpr size_t MostPlaces = 8;
     auto places = ChangedPlaces {};
     ListChangedPlaces(document, places);
     if (const auto *view = document.View())
@@ -1011,23 +971,9 @@ namespace krys::web
     {
       return false;
     }
-    if (places.Nodes.size() > MostPlaces)
+    if (!places.Nodes.empty() && !UpdateInPlace(places.Nodes, document, changedArea))
     {
-      if (!UpdateInPlace(MarkedNodeUnder(document), document, changedArea))
-      {
-        return false;
-      }
-    }
-    else
-    {
-      for (auto *node : places.Nodes)
-      {
-        // It may have been in the block of one before.
-        if (!node->LayoutMarks().empty() && !UpdateInPlace(*node, document, changedArea))
-        {
-          return false;
-        }
-      }
+      return false;
     }
     if (!Restyle(document, changedArea))
     {
@@ -1224,8 +1170,83 @@ namespace krys::web
     return isDone;
   }
 
-  bool FrameFragments::UpdateInPlace(Node &marked, const Document &document,
+  RectI FrameFragments::InViewOf(LayoutRect area, const FrameView &view) const noexcept
+  {
+    area.Move(-DocumentScrollIn(view).X(), -DocumentScrollIn(view).Y());
+    auto shown = ToView(view).MapRect(RectF(area));
+    shown.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+    shown.Inflate(HighlightReachIn(_tree.GetDocument()));
+    return EnclosingRectI(shown);
+  }
+
+  bool FrameFragments::UpdateInPlace(Span<Node *const> marked, const Document &document,
                                      ChangedArea &changedArea) noexcept
+  {
+    const auto overflowBefore = _root.ScrollableOverflow;
+    const auto shownScrolls = ShownScrolls();
+    List<InPlaceArea> areas;
+    auto blocks = layout::UpdatedBlocks {};
+    const auto areUpdated = std::ranges::all_of(marked,
+                                                [&](Node *node)
+                                                {
+                                                  // It may have been in the block of one before.
+                                                  return node->LayoutMarks().empty()
+                                                         || UpdateInPlace(*node, document, areas, blocks);
+                                                });
+    // Those that could be stay as they are now.
+    layout::SettleUpdatedBlocks(_tree, _root, blocks);
+    SetShownScrolls(shownScrolls);
+    const auto *view = document.View();
+    if (blocks.Moved)
+    {
+      if (_hasFoundScrollers
+          && (!blocks.Moved->Area || blocks.Moved->Area->Intersects(_foundScrollers.Reach)))
+      {
+        _layeredScrollers.clear();
+        _hasFoundScrollers = false;
+      }
+      // It's in the layers that those that have grown are in.
+      auto &moved = areas.emplace_back();
+      moved.Layers = krys::move(blocks.Moved->Layers);
+      moved.InView = view && blocks.Moved->Area ? Maybe<RectI>(InViewOf(*blocks.Moved->Area, *view)) : null;
+      for (const auto &area : areas)
+      {
+        for (auto *owner : area.Around)
+        {
+          if (area.HasGrown && !std::ranges::contains(moved.Around, owner))
+          {
+            moved.Around.push_back(owner);
+          }
+        }
+      }
+    }
+    if (!areas.empty() && (!view || !TakesAreas(*view, changedArea)))
+    {
+      changedArea.AddAll();
+    }
+    else
+    {
+      for (const auto &[inView, around, layers, hasGrown] : areas)
+      {
+        for (auto *owner : around)
+        {
+          inView ? changedArea.AddIn(*inView, owner) : changedArea.AddRepaintedLayer(owner);
+        }
+        for (auto *owner : layers)
+        {
+          changedArea.AddRepaintedLayer(owner);
+        }
+      }
+      if (view && _root.ScrollableOverflow != overflowBefore)
+      {
+        AddScrollbarsOf(*view, changedArea);
+      }
+    }
+    return areUpdated && layout::KeepsScrollbars(_root, overflowBefore, _viewportSize, _pageScale);
+  }
+
+  bool FrameFragments::UpdateInPlace(Node &marked, const Document &document, List<InPlaceArea> &areas,
+                                     layout::UpdatedBlocks &blocks) noexcept
   {
     // It's in the nearest block, whose lines it may be on; but that may do more than move what's after it,
     // and what it's in not.
@@ -1249,8 +1270,6 @@ namespace krys::web
       };
       const auto sizeBefore = sizeOf();
       auto change = layout::InPlaceChange {};
-      const auto overflowBefore = _root.ScrollableOverflow;
-      const auto shownScrolls = ShownScrolls();
       SmallList<const layout::Box *, 8> scrollersIn;
       auto isInScroller = false;
       if (_hasScrollers)
@@ -1264,12 +1283,9 @@ namespace krys::web
           isInScroller = isInScroller || IsInOrIs(*box, *scroller);
         }
       }
-      switch (
-        layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, _pageScale, &change, &changedIn))
+      if (!layout::UpdateBlockInPlace(_tree, _root, *element, _viewportSize, blocks, &change, &changedIn))
       {
-        case layout::InPlaceUpdate::NotDone:     continue;
-        case layout::InPlaceUpdate::NeedsLayout: return false;
-        case layout::InPlaceUpdate::Done:        break;
+        continue;
       }
       const auto isSameSize = sizeBefore && sizeBefore == sizeOf();
       if (scrollTree && isSameSize && scrollTree->IsApartFrom(*element))
@@ -1281,8 +1297,6 @@ namespace krys::web
       {
         _spareScrollTree = krys::move(scrollTree);
       }
-      painting::RecordPaintedBounds(_root);
-      SetShownScrolls(shownScrolls);
       // What else is marked in the block was only laid out again as it was.
       (changedIn ? changedIn : element)->ClearLayoutMarks();
       // Only those in it may be others now, and only what's in one or may be over one makes a difference to
@@ -1315,43 +1329,23 @@ namespace krys::web
       }
       _scrolledBoxes = null;
       const auto *view = document.View();
-      auto &area = change.Area;
-      if (!view || !TakesAreas(*view, changedArea))
-      {
-        changedArea.AddAll();
-        return true;
-      }
+      auto &shownArea = areas.emplace_back();
+      shownArea.Layers = krys::move(change.Layers);
+      shownArea.InView = view && change.Area ? Maybe<RectI>(InViewOf(*change.Area, *view)) : null;
       const auto sizeAfter = sizeOf();
       const auto isSameHeight = sizeBefore && sizeAfter && sizeBefore->Height() == sizeAfter->Height();
-      auto *owner = LayerOwnerOf(*_tree.BoxOf(*element));
-      auto inView = RectI {};
-      if (area)
-      {
-        area->Move(-DocumentScrollIn(*view).X(), -DocumentScrollIn(*view).Y());
-        auto shown = ToView(*view).MapRect(RectF(*area));
-        shown.Move(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
-        shown.Inflate(HighlightReachIn(document));
-        inView = EnclosingRectI(shown);
-      }
+      shownArea.HasGrown = !isSameHeight;
       // What's in it with layers is apart. What a box that grows moves may be outside the layer that it's in,
       // if there is one.
-      for (auto *around = owner;;)
+      for (auto *around = LayerOwnerOf(*_tree.BoxOf(*element));;)
       {
-        area ? changedArea.AddIn(inView, around) : changedArea.AddRepaintedLayer(around);
+        shownArea.Around.push_back(around);
         const auto *aroundBox = around && !isSameHeight ? _tree.BoxOf(*Downcast<Element>(around)) : nullptr;
         if (!aroundBox)
         {
           break;
         }
         around = LayerOwnerOf(aroundBox->Parent());
-      }
-      for (auto *layerOwner : change.Layers)
-      {
-        changedArea.AddRepaintedLayer(layerOwner);
-      }
-      if (_root.ScrollableOverflow != overflowBefore)
-      {
-        AddScrollbarsOf(*view, changedArea);
       }
       return true;
     }

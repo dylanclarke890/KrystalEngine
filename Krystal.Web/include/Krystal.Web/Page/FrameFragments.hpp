@@ -2,6 +2,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -23,6 +26,11 @@
 namespace krys::web::painting
 {
   class FragmentPlacement;
+}
+
+namespace krys::web::layout
+{
+  struct UpdatedBlocks;
 }
 
 namespace krys::web
@@ -227,11 +235,34 @@ namespace krys::web
     /// @brief Whether the box of @p svg is in @p view, or about half of that away from it.
     KRYS_NODISCARD bool IsCloseToView(const Element &svg, const FrameView &view) noexcept;
 
-    /// @brief Lays out @p marked again where it is, with the block that's in, which must only move what
-    /// comes after it, and takes that one's marks off.
-    /// @return Whether it could.
-    KRYS_NODISCARD bool UpdateInPlace(Node &marked, const Document &document,
+    /// @brief What an update in place has changed in what's shown.
+    struct InPlaceArea
+    {
+      /// @brief Where, in the view, or null if that's not known.
+      Maybe<RectI> InView;
+
+      /// @brief The nodes whose layers that's in, or null for what's in none.
+      SmallList<Node *, 2> Around;
+
+      /// @brief Those whose own layers have moved, or have something else in them.
+      SmallList<Node *, 4> Layers;
+
+      /// @brief Whether the block is of another height, so that what comes after it moves.
+      bool HasGrown {false};
+    };
+
+    /// @brief Where @p area, in the root's fragment, is in @p view, with what highlights reach past it.
+    KRYS_NODISCARD RectI InViewOf(LayoutRect area, const FrameView &view) const noexcept;
+
+    /// @brief Lays out each of @p marked again where it is, with the block that it's in, which must only move
+    /// what comes after it.
+    /// @return Whether all of them could be; if not, those before the first that couldn't are.
+    KRYS_NODISCARD bool UpdateInPlace(Span<Node *const> marked, const Document &document,
                                       ChangedArea &changedArea) noexcept;
+
+    /// @brief Does so with @p marked alone, but for what's around its block, and takes that one's marks off.
+    KRYS_NODISCARD bool UpdateInPlace(Node &marked, const Document &document, List<InPlaceArea> &areas,
+                                      layout::UpdatedBlocks &blocks) noexcept;
 
     /// @brief Gives what's still marked in @p document its new style, if none of it needs laying out.
     /// @return Whether it could; if not, it's all as it was.
