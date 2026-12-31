@@ -33,14 +33,6 @@ namespace krys::web::layout
                                          scrollbars, box.Style());
   }
 
-  auto BoxLayout::WithKnownHeights(const ElementBox &box, const BlockLayoutKnownHeights &heights,
-                                   const auto &measure) noexcept
-  {
-    auto previous = std::exchange(_knownHeights[&box], heights);
-    auto restore = MakeScopeExit([&] { _knownHeights.insert_or_assign(&box, previous); });
-    return measure();
-  }
-
   template <typename TLayOut, typename TUndo>
   LaidOutBlockBox BoxLayout::LayoutInColumns(ColumnFlow &columnFlow, const ElementBox &child,
                                              LayoutUnit width, LayoutUnit columnFlowTop, LayoutUnit top,
@@ -395,7 +387,8 @@ namespace krys::web::layout
 
   template <typename TSize>
   Maybe<LayoutUnit> BoxLayout::IntrinsicKeywordWidth(const ElementBox &box, const TSize &size,
-                                                     LayoutUnit available) noexcept
+                                                     LayoutUnit available,
+                                                     const KnownHeights &heights) noexcept
   {
     if (size.IsFillAvailable())
     {
@@ -405,7 +398,7 @@ namespace krys::web::layout
     {
       return null;
     }
-    auto widths = PreferredContentWidths(box);
+    auto widths = PreferredContentWidths(box, heights);
     if (size.IsMinContent())
     {
       return widths.Minimum;
@@ -420,14 +413,15 @@ namespace krys::web::layout
   IntrinsicWidths BoxLayout::LimitIntrinsicWidths(const ElementBox &box, const IntrinsicWidths &widths,
                                                   const css::computed::MinimumSize &minimum,
                                                   const css::computed::MaximumSize &maximum,
-                                                  const auto &contentWidthFromStyle) noexcept
+                                                  const auto &contentWidthFromStyle,
+                                                  const KnownHeights &heights) noexcept
   {
     auto limit = [&](LayoutUnit width, LayoutUnit available)
     {
       auto used = [&](const auto &size, Maybe<LayoutUnit> basis)
       {
         auto fixed = contentWidthFromStyle(size, basis);
-        return fixed || size.IsFillAvailable() ? fixed : IntrinsicKeywordWidth(box, size, available);
+        return fixed || size.IsFillAvailable() ? fixed : IntrinsicKeywordWidth(box, size, available, heights);
       };
       return BlockLayoutClamp(width, used(minimum, 0_lu), used(maximum, null));
     };
@@ -442,8 +436,7 @@ namespace krys::web::layout
     }
     _orthogonalEdges.insert_or_assign(
       &box, ResolveBlockLayoutBoxEdges(box.Style(), 0_lu, box.Style().GetWritingMode()));
-    // The heights known are along its flow's axes.
-    auto result = WithKnownHeights(box, {}, measure);
+    auto result = measure();
     _orthogonalEdges.erase(&box);
     return result;
   }

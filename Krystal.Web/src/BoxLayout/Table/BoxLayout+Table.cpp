@@ -51,8 +51,8 @@ namespace krys::web::layout
   LaidOutBlockBox BoxLayout::LayoutTableBox(const ElementBox &table, LayoutUnit containingBlockWidth,
                                             Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft,
                                             LayoutUnit top, Maybe<LayoutUnit> borderBoxWidthBesideFloats,
-                                            Maybe<LayoutUnit> givenWidth,
-                                            Maybe<LayoutUnit> givenHeight) noexcept
+                                            Maybe<LayoutUnit> givenWidth, Maybe<LayoutUnit> givenHeight,
+                                            bool measuresContentHeight) noexcept
   {
     // FIXME: visibility: collapse on columns and column groups, which the render tree ignores.
     const auto &style = table.Style();
@@ -486,7 +486,6 @@ namespace krys::web::layout
     auto isFlexedHeight = givenHeight && table.IsFlexItem()
                           && css::computed::IsColumnDirection(table.Parent().Style().FlexDirection())
                                != BlockLayoutIsOrthogonal(table);
-    auto measuresContentHeight = _autoHeightBoxes.contains(&table);
     auto specifiedHeight = measuresContentHeight ? 0_lu
                            : isFlexedHeight ? std::max(0_lu, *givenHeight - verticalBorderAndPadding)
                                             : std::max(heightFromStyle(style.LogicalHeight()).value_or(0_lu),

@@ -42,8 +42,7 @@ namespace krys::web::layout
       edges.Scrollbar = BlockLayoutEdgesOnFlowSides(item, _layout.ScrollbarSpace(item));
       auto stretchedHeight =
         BlockLayoutNonNegative(StretchedGridItemHeight(item.Parent(), item, edges, rowAreaHeight));
-      auto widths = _layout.WithKnownHeights(item, {rowAreaHeight, stretchedHeight},
-                                             [&] { return _layout.BorderBoxIntrinsicWidths(item); });
+      auto widths = _layout.BorderBoxIntrinsicWidths(item, {rowAreaHeight, stretchedHeight});
       return {widths.Minimum, widths.Maximum};
     }
 
@@ -72,7 +71,8 @@ namespace krys::web::layout
       // Its margins are the sizer's to add; its layout leaves them out of the row area.
       auto layOut = [&]
       {
-        return _layout.LayoutOrthogonalBlockBox(item, null, rowAreaHeight, 0_lu, 0_lu, _floats)
+        return _layout
+          .LayoutOrthogonalBlockBox(item, {.ContainingBlockHeight = rowAreaHeight}, _floats, false)
           .Fragment.BorderBoxRect.Width();
       };
       // A subgrid's comes from this grid's tracks too, which are being sized.

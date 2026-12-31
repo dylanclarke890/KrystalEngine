@@ -298,28 +298,16 @@ namespace krys::web::layout
   }
 
   template <typename TLayOut>
-  LaidOutBlockBox
-    BoxLayout::LayoutItemByHeight(const ElementBox &item, LayoutUnit containingBlockWidth,
-                                  Maybe<LayoutUnit> containingBlockHeight, Maybe<LayoutUnit> contentWidth,
-                                  Maybe<LayoutUnit> contentHeight, const TLayOut &layOut) noexcept
+  LaidOutBlockBox BoxLayout::LayoutItemByHeight(const ElementBox &item, const LayoutConstraints &constraints,
+                                                const TLayOut &layOut) noexcept
   {
     // It's measured and then laid out, by a container that is itself.
     constexpr size_t MostKept = 4;
-    const auto known = _knownHeights.find(&item);
-    auto cached = CachedByHeight {.ContainingBlockWidth = containingBlockWidth,
-                                  .ContainingBlockHeight = containingBlockHeight,
-                                  .ContentWidth = contentWidth,
-                                  .ContentHeight = contentHeight,
-                                  .KnownHeights = known == _knownHeights.end() ? null : Maybe(known->second),
-                                  .IsAutoHeight = _autoHeightBoxes.contains(&item),
-                                  .IsIndefinite = _indefiniteFlexedHeights.contains(&item)};
+    auto cached = CachedByHeight {.Constraints = constraints};
+    cached.Constraints.OnlyMeasures = false;
     for (const auto &last : _cachedByHeight[&item])
     {
-      if (last.ContainingBlockWidth == cached.ContainingBlockWidth
-          && last.ContainingBlockHeight == cached.ContainingBlockHeight
-          && last.ContentWidth == cached.ContentWidth && last.ContentHeight == cached.ContentHeight
-          && last.KnownHeights == cached.KnownHeights && last.IsAutoHeight == cached.IsAutoHeight
-          && last.IsIndefinite == cached.IsIndefinite)
+      if (last.Constraints == cached.Constraints)
       {
         return last.LaidOut;
       }
@@ -520,12 +508,12 @@ namespace krys::web::layout
     return IsCachedApartFromHeight(box) && !MayDependOnHeight(box);
   }
 
-  bool BoxLayout::CachesLayoutByHeight(const ElementBox &box) const noexcept
+  bool BoxLayout::CachesLayoutByHeight(const ElementBox &box, bool measuresContentHeight,
+                                       bool hasIndefiniteHeight) const noexcept
   {
     // Whether its height is one to take percentages of, or is only being measured, isn't kept with it.
-    return IsCachedApartFromHeight(box) && !box.IsTableCell() && !_autoHeightBoxes.contains(&box)
-           && !_indefiniteFlexedHeights.contains(&box)
-           && HeightDependenceOf(box) == HeightDependence::OnOwnHeight;
+    return IsCachedApartFromHeight(box) && !box.IsTableCell() && !measuresContentHeight
+           && !hasIndefiniteHeight && HeightDependenceOf(box) == HeightDependence::OnOwnHeight;
   }
 
   bool BoxLayout::RemembersContentWidths(const ElementBox &box) const noexcept
@@ -570,10 +558,12 @@ namespace krys::web::layout
     fragment.HasPaintedBounds = false;
   }
 
-  bool BoxLayout::CachesContentWidths(const ElementBox &box) const noexcept
+  bool BoxLayout::CachesContentWidths(const ElementBox &box, const KnownHeights &heights) const noexcept
   {
     // The scrollbars that a control or scroll container has take room from its widths.
-    return CachesLayout(box) || (CachesLayoutByHeight(box) && _sizedByContent.first != &box)
+    return CachesLayout(box)
+           || (CachesLayoutByHeight(box, heights.MeasuresContentHeight, heights.HasIndefiniteHeight)
+               && _sizedByContent.first != &box)
            || ((box.IsAtomicInlineBox() || box.IsFloatingPositioned()
                 || MathTypeOf(box) == MathLayoutType::Math)
                && !box.IsReplacedBox() && !box.IsScrollContainer()
@@ -646,7 +636,7 @@ namespace krys::web::layout
     const auto hasOwnHeight = !style.LogicalHeight().IsAuto() || !style.LogicalMinHeight().IsAuto()
                               || !style.LogicalMaxHeight().IsNone();
     const auto isItsOwnHeight =
-      !constraints.ContentHeight && HasSettledHeight(box) && !_autoHeightBoxes.contains(&box);
+      !constraints.ContentHeight && HasSettledHeight(box) && !constraints.MeasuresContentHeight;
     if (_columns && IsCachedAsItem(box) && PaginatingColumns(box))
     {
       // What's kept of it is how it is before it's broken, which it's measured by in each pass. This is where
@@ -661,15 +651,16 @@ namespace krys::web::layout
     if (IsSubgrid(box) && SubgridParentOf(box) && !constraints.Borders
         && !constraints.BorderBoxWidthBesideFloats && !constraints.Left && !constraints.Top
         && (!hasOwnHeight || isItsOwnHeight) && !_trimmedGridItemMargins.contains(&box)
-        && !_trimmedTopMargins.contains(&box) && !_autoHeightBoxes.contains(&box)
-        && !_indefiniteFlexedHeights.contains(&box) && IsCachedApartFromHeight(box)
+        && !_trimmedTopMargins.contains(&box) && !constraints.MeasuresContentHeight
+        && !constraints.HasIndefiniteHeight && IsCachedApartFromHeight(box)
         && SubgridHeightDependence(box) <= HeightDependence::OnOwnHeight)
     {
       forgetLast();
       return LayoutSubgrid(box, constraints.ContainingBlockWidth, constraints.ContentWidth,
                            constraints.ContentHeight, layOut);
     }
-    const auto isCachedByHeight = CachesLayoutByHeight(box);
+    const auto isCachedByHeight =
+      CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
     if ((constraints.Borders && !box.IsTableCell()) || constraints.BorderBoxWidthBesideFloats
         || (!box.IsFloatingPositioned() && (constraints.Left || constraints.Top))
         || (hasOwnHeight && !isItsOwnHeight) || _trimmedTopMargins.contains(&box)
@@ -690,8 +681,7 @@ namespace krys::web::layout
           && !IsSubgrid(box) && IsCachedApartFromHeight(box)
           && HeightDependenceOf(box) <= HeightDependence::OnHeight)
       {
-        return LayoutItemByHeight(box, constraints.ContainingBlockWidth, constraints.ContainingBlockHeight,
-                                  constraints.ContentWidth, constraints.ContentHeight, layOut);
+        return LayoutItemByHeight(box, constraints, layOut);
       }
       return layOut();
     }

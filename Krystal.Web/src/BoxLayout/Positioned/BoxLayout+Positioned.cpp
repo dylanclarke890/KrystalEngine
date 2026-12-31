@@ -600,8 +600,7 @@ namespace krys::web::layout
     auto restoreSizedByContent = MakeScopeExit([&] { _sizedByContent = outerSizedByContent; });
     auto contentIntrinsicWidths = [&]
     {
-      return WithKnownHeights(box, {containingBlockHeight, knownContentHeight},
-                              [&] { return ContentIntrinsicWidths(box); });
+      return ContentIntrinsicWidths(box, {containingBlockHeight, knownContentHeight});
     };
     auto shrinkToFit = [&](LayoutUnit available)
     {
@@ -738,8 +737,8 @@ namespace krys::web::layout
         return width;
       }
       auto available = space.Width() - horizontalBorderAndPadding - horizontalScrollbars;
-      auto keywordWidth = WithKnownHeights(box, {containingBlockHeight, knownContentHeight},
-                                           [&] { return IntrinsicKeywordWidth(box, size, available); });
+      auto keywordWidth =
+        IntrinsicKeywordWidth(box, size, available, {containingBlockHeight, knownContentHeight});
       return keywordWidth ? Maybe<LayoutUnit>(*keywordWidth + horizontalScrollbars) : null;
     };
     auto horizontal = solveHorizontal(replacedSize     ? Maybe<LayoutUnit>(replacedSize->Width())

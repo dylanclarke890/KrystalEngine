@@ -1,11 +1,30 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 
 namespace krys::web::layout
 {
+  /// @brief The heights that something other than its style says a box has while its widths are measured.
+  struct KnownHeights
+  {
+    /// @brief Its containing block's, if that's not the last one it was laid out with: a grid item's is its
+    /// grid area.
+    Maybe<LayoutUnit> ContainingBlock {};
+
+    /// @brief Its content's, which it may be stretched to.
+    Maybe<LayoutUnit> Content {};
+
+    /// @brief Whether its minimum and maximum heights don't limit it.
+    bool IgnoresLimits {false};
+
+    /// @brief These are as in LayoutConstraints.
+    bool MeasuresContentHeight {false};
+    bool HasIndefiniteHeight {false};
+  };
+
   /// @brief What a box is given to be laid out in: its style and what's in it decide the rest.
   struct LayoutConstraints
   {
@@ -30,7 +49,17 @@ namespace krys::web::layout
     /// @brief The borders that its table gives it, if it's a cell.
     Maybe<BlockLayoutEdges> Borders {};
 
+    /// @brief Whether it's laid out for its content's height, as if its height were auto and nothing limited
+    /// it.
+    bool MeasuresContentHeight {false};
+
+    /// @brief Whether percentages of the height it's given don't resolve: it was flexed to that from an
+    /// indefinite basis, in a column with no definite height.
+    bool HasIndefiniteHeight {false};
+
     /// @brief Whether only its sizes and baselines are asked for: its fragment may have nothing in it.
     bool OnlyMeasures {false};
+
+    KRYS_NODISCARD bool operator==(const LayoutConstraints &) const noexcept = default;
   };
 }

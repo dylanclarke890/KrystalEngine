@@ -141,47 +141,49 @@ namespace krys::web::layout
                                : maximum;
   }
 
-  IntrinsicWidths BoxLayout::ContentIntrinsicWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::ContentIntrinsicWidths(const ElementBox &box,
+                                                    const KnownHeights &heights) noexcept
   {
-    if (!CachesContentWidths(box))
+    if (!CachesContentWidths(box, heights))
     {
       if (!RemembersContentWidths(box))
       {
-        return MeasureContentIntrinsicWidths(box);
+        return MeasureContentIntrinsicWidths(box, heights);
       }
       if (const auto known = _measuredContentWidths.find(&box); known != _measuredContentWidths.end())
       {
         return known->second;
       }
-      const auto widths = MeasureContentIntrinsicWidths(box);
+      const auto widths = MeasureContentIntrinsicWidths(box, heights);
       _measuredContentWidths.insert_or_assign(&box, widths);
       return widths;
     }
     // A height of its own settles what's in it, but its container may give it another.
     const auto height =
-      ContentHeightDependence(box) == HeightDependence::None ? null : DefiniteContentHeight(box);
+      ContentHeightDependence(box) == HeightDependence::None ? null : DefiniteContentHeight(box, heights);
     if (const auto &cached = box.EnsureCachedLayout();
         !cached.ContentWidths || cached.ContentWidthsHeight != height)
     {
-      const auto widths = MeasureContentIntrinsicWidths(box);
+      const auto widths = MeasureContentIntrinsicWidths(box, heights);
       box.EnsureCachedLayout().ContentWidths = widths;
       box.EnsureCachedLayout().ContentWidthsHeight = height;
     }
     return *box.EnsureCachedLayout().ContentWidths;
   }
 
-  IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box,
+                                                           const KnownHeights &heights) noexcept
   {
     if (_notesMeasuredBoxes)
     {
       _measuredBoxes.insert(&box);
     }
     // What's in it with a percentage height may take its width from it.
-    auto height = DefiniteContentHeight(box);
+    auto height = DefiniteContentHeight(box, heights);
     auto laidOutHeight = std::exchange(_definiteContentHeights[&box], height);
     auto restoreHeight =
       MakeScopeExit([&] { _definiteContentHeights.insert_or_assign(&box, laidOutHeight); });
-    auto widths = InFlowContentIntrinsicWidths(box);
+    auto widths = InFlowContentIntrinsicWidths(box, heights);
     const auto *legend = RenderedLegendOf(box);
     auto [sizeContained, inlineSizeContained] = SizeContainment(box);
     if (!legend || sizeContained || inlineSizeContained
@@ -198,7 +200,8 @@ namespace krys::web::layout
             std::max(widths.Maximum, legendWidths.Maximum + outside)};
   }
 
-  IntrinsicWidths BoxLayout::InFlowContentIntrinsicWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::InFlowContentIntrinsicWidths(const ElementBox &box,
+                                                          const KnownHeights &heights) noexcept
   {
     // With size or inline-size containment, its content doesn't count: only its explicit intrinsic width,
     // or none, which multiple columns still widen. (A grid sizes its tracks for it, and controls keep the
@@ -254,7 +257,7 @@ namespace krys::web::layout
     }
     auto *outerMulticol =
       std::exchange(_measuredMulticol, IsBlockLayoutMulticol(box) ? &box : _measuredMulticol);
-    auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box);
+    auto widths = contained ? IntrinsicWidths {} : FlowContentIntrinsicWidths(box, heights);
     _measuredMulticol = outerMulticol;
     if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsGridFormattingContext() || box.IsReplacedBox()
         || box.IsMathBox() || !css::computed::SpecifiesColumns(style)
@@ -296,12 +299,13 @@ namespace krys::web::layout
     return widths;
   }
 
-  IntrinsicWidths BoxLayout::FlowContentIntrinsicWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::FlowContentIntrinsicWidths(const ElementBox &box,
+                                                        const KnownHeights &heights) noexcept
   {
     // A box in an orthogonal flow's is its content height, less its borders and padding in its flow.
     if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
     {
-      auto borderBox = BorderBoxIntrinsicWidths(box).Maximum;
+      auto borderBox = BorderBoxIntrinsicWidths(box, heights).Maximum;
       auto edges = ResolveBlockLayoutBoxEdges(box, 0_lu);
       auto horizontal = BlockLayoutPhysicalEdges(
         {edges.Border.Top + edges.Padding.Top, edges.Border.Right + edges.Padding.Right,
@@ -341,7 +345,7 @@ namespace krys::web::layout
       auto gridHeightFromStyle = [&](const auto &length)
       {
         return BlockLayoutNonNegative(BlockLayoutSizeLessScrollbars(
-          length, ContainingBlockHeight(box), gridEdges.VerticalBorderAndPadding(),
+          length, ContainingBlockHeight(box, heights), gridEdges.VerticalBorderAndPadding(),
           gridEdges.Scrollbar.Top + gridEdges.Scrollbar.Bottom, gridStyle));
       };
       // An automatic min width comes from the min height through the ratio.
@@ -362,7 +366,7 @@ namespace krys::web::layout
       }
       auto gridWidths = GridTrackSizer::IntrinsicWidths(
         box, measurer, SubgridParentOf(box), gridMinWidth, gridWidthFromStyle(gridStyle.LogicalMaxWidth()),
-        DefiniteContentHeight(box), gridHeightFromStyle(gridStyle.LogicalMinHeight()),
+        DefiniteContentHeight(box, heights), gridHeightFromStyle(gridStyle.LogicalMinHeight()),
         gridHeightFromStyle(gridStyle.LogicalMaxHeight()));
       return {gridWidths.Minimum, gridWidths.Maximum};
     }
@@ -372,9 +376,9 @@ namespace krys::web::layout
       auto width =
         ImageCollapsesToEmpty(box)
           ? 0_lu
-          : ReplacedBoxSizer(box, ReplacedSizeBasisOf(box, null, ContainingBlockHeight(box), edges), edges,
-                             _tree.MissingImage(box))
-              .ContentWidth(GivenContentHeight(box));
+          : ReplacedBoxSizer(box, ReplacedSizeBasisOf(box, null, ContainingBlockHeight(box, heights), edges),
+                             edges, _tree.MissingImage(box))
+              .ContentWidth(heights.Content);
       return {width, width};
     }
     if (box.IsTableBox())
@@ -487,7 +491,8 @@ namespace krys::web::layout
     return {std::max(0_lu, widths.Minimum), std::max(0_lu, widths.Maximum)};
   }
 
-  IntrinsicWidths BoxLayout::PreferredContentWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::PreferredContentWidths(const ElementBox &box,
+                                                    const KnownHeights &heights) noexcept
   {
     auto edges = ResolveBlockLayoutBoxEdges(box, 0_lu);
     edges.Scrollbar = ScrollbarSpace(box);
@@ -496,25 +501,25 @@ namespace krys::web::layout
     if (!aspectRatio || (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
         || box.IsTableBox())
     {
-      return ContentIntrinsicWidths(box);
+      return ContentIntrinsicWidths(box, heights);
     }
     auto borderAndPadding = edges.HorizontalBorderAndPadding();
     auto verticalBorderAndPadding = edges.VerticalBorderAndPadding();
-    auto containingBlockHeight = ContainingBlockHeight(box);
+    auto containingBlockHeight = ContainingBlockHeight(box, heights);
     auto minHeight = ContentHeightFromStyle(box, style.LogicalMinHeight(), containingBlockHeight, edges);
     auto maxHeight = ContentHeightFromStyle(box, style.LogicalMaxHeight(), containingBlockHeight, edges);
-    if (auto known = _knownHeights.find(&box); known != _knownHeights.end() && known->second.IgnoresLimits)
+    if (heights.IgnoresLimits)
     {
       minHeight = maxHeight = null;
     }
-    if (auto height = HeightBeforeContent(box, containingBlockHeight, edges))
+    if (auto height = HeightBeforeContent(box, containingBlockHeight, edges, heights))
     {
       auto width = std::max(0_lu, aspectRatio->WidthFor(BlockLayoutClamp(*height, minHeight, maxHeight)
                                                         + verticalBorderAndPadding)
                                     - borderAndPadding);
       return {width, width};
     }
-    auto widths = ContentIntrinsicWidths(box);
+    auto widths = ContentIntrinsicWidths(box, heights);
     auto transferred =
       TransferredAspectRatioLimits(*aspectRatio, minHeight, maxHeight, verticalBorderAndPadding, true);
     auto low = std::max(0_lu, transferred.Minimum - borderAndPadding);
@@ -526,29 +531,35 @@ namespace krys::web::layout
 
   Maybe<LayoutUnit> BoxLayout::HeightBeforeContent(const ElementBox &box,
                                                    Maybe<LayoutUnit> containingBlockHeight,
-                                                   const BlockLayoutBoxEdges &edges) const noexcept
+                                                   const BlockLayoutBoxEdges &edges,
+                                                   const KnownHeights &heights) const noexcept
   {
-    auto given = GivenContentHeight(box);
-    return given ? given
-                 : ContentHeightFromStyle(box, box.Style().LogicalHeight(), containingBlockHeight, edges);
+    return heights.Content
+             ? heights.Content
+             : ContentHeightFromStyle(box, box.Style().LogicalHeight(), containingBlockHeight, edges);
   }
 
-  IntrinsicWidths BoxLayout::BorderBoxIntrinsicWidths(const ElementBox &box) noexcept
+  IntrinsicWidths BoxLayout::BorderBoxIntrinsicWidths(const ElementBox &box,
+                                                      const KnownHeights &heights) noexcept
   {
     // A box in an orthogonal flow is as wide, in its flow, as it's high once laid out in its containing
     // block's height, if that's definite.
     // @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
     if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
     {
-      auto innerHeight = GivenContentHeight(box);
+      auto innerHeight = heights.Content;
       if (innerHeight)
       {
         auto scrollbars = BlockLayoutEdgesOnFlowSides(box, ScrollbarSpace(box));
         *innerHeight += scrollbars.Top + scrollbars.Bottom;
       }
       auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-      auto width = LayoutOrthogonalBlockBox(box, null, ContainingBlockHeight(box), 0_lu, 0_lu, unusedFloats,
-                                            null, innerHeight)
+      auto width = LayoutOrthogonalBlockBox(box,
+                                            {.ContainingBlockHeight = ContainingBlockHeight(box, heights),
+                                             .ContentHeight = innerHeight,
+                                             .MeasuresContentHeight = heights.MeasuresContentHeight,
+                                             .HasIndefiniteHeight = heights.HasIndefiniteHeight},
+                                            unusedFloats, false)
                      .Fragment.BorderBoxRect.Width();
       return {width, width};
     }
@@ -573,7 +584,7 @@ namespace krys::web::layout
     }
     else
     {
-      widths = PreferredContentWidths(box);
+      widths = PreferredContentWidths(box, heights);
       if (style.LogicalWidth().IsMinContent())
       {
         widths.Maximum = widths.Minimum;
@@ -587,9 +598,9 @@ namespace krys::web::layout
       if (style.LogicalMinWidth().IsAuto()
           && BlockLayoutInlineOverflow(style) == css::computed::Overflow::Visible && box.FirstChild()
           && BlockLayoutAspectRatioOf(box, edges)
-          && HeightBeforeContent(box, ContainingBlockHeight(box), edges))
+          && HeightBeforeContent(box, ContainingBlockHeight(box, heights), edges, heights))
       {
-        auto minimum = ContentIntrinsicWidths(box).Minimum;
+        auto minimum = ContentIntrinsicWidths(box, heights).Minimum;
         widths = {std::max(widths.Minimum, minimum), std::max(widths.Maximum, minimum)};
       }
     }
@@ -601,7 +612,7 @@ namespace krys::web::layout
       widths.Minimum = 0_lu;
     }
     widths = LimitIntrinsicWidths(box, widths, style.LogicalMinWidth(), style.LogicalMaxWidth(),
-                                  contentWidthFromStyle);
+                                  contentWidthFromStyle, heights);
     return {widths.Minimum + borderAndPadding, widths.Maximum + borderAndPadding};
   }
 }

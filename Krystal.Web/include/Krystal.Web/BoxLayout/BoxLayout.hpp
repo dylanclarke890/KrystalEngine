@@ -100,29 +100,9 @@ namespace krys::web::layout
     /// percentage heights of what's in it.
     HashMap<const Box *, Maybe<LayoutUnit>> _definiteContentHeights;
 
-    /// @brief The heights that something other than its style says a box has while it's measured: its
-    /// containing block's (a grid item's is its grid area), and its content's, which it may be stretched
-    /// to.
-    struct BlockLayoutKnownHeights
-    {
-      Maybe<LayoutUnit> ContainingBlock;
-      Maybe<LayoutUnit> Content;
-
-      /// @brief Whether its minimum and maximum heights don't limit it.
-      bool IgnoresLimits {false};
-
-      KRYS_NODISCARD bool operator==(const BlockLayoutKnownHeights &) const noexcept = default;
-    };
-
-    HashMap<const Box *, BlockLayoutKnownHeights> _knownHeights;
-
     /// @brief The definite height each block container was last measured with, which its inline content's
     /// widths, kept once they're measured, may come from.
     HashMap<const Box *, Maybe<LayoutUnit>> _measuredHeights;
-
-    /// @brief The boxes being laid out for their content's height, as if their heights were auto and
-    /// nothing limited them.
-    HashSet<const Box *> _autoHeightBoxes;
 
     /// @brief The root element's writing mode, which the viewport's sizes follow.
     WritingMode _rootWritingMode;
@@ -291,17 +271,10 @@ namespace krys::web::layout
     HashMap<const ElementBox *, List<CachedSubgrid>> _cachedSubgrids;
 
     /// @brief How a flex or grid item whose layout depends on its containing block's height came out with
-    /// the sizes it was given, and with what those were for.
+    /// what it was given.
     struct CachedByHeight
     {
-      LayoutUnit ContainingBlockWidth;
-      Maybe<LayoutUnit> ContainingBlockHeight;
-      Maybe<LayoutUnit> ContentWidth;
-      Maybe<LayoutUnit> ContentHeight;
-      Maybe<BlockLayoutKnownHeights> KnownHeights;
-      bool IsAutoHeight {false};
-      bool IsIndefinite {false};
-
+      LayoutConstraints Constraints;
       LaidOutBlockBox LaidOut {};
     };
 
@@ -324,10 +297,6 @@ namespace krys::web::layout
     /// @brief How many scroll containers, multi-column containers and text controls have been laid out, which
     /// leave more behind than what's laid out.
     size_t _laidOutWithState {0};
-
-    /// @brief The flex items given heights their children's percentage heights don't resolve against: those
-    /// flexed from an indefinite basis in a column with no definite height.
-    HashSet<const Box *> _indefiniteFlexedHeights;
 
     /// @brief What each stretchy operator is stretched to cover, by the row or script element it's in.
     HashMap<const Box *, MathStretch> _mathStretches;
@@ -357,9 +326,9 @@ namespace krys::web::layout
         static_assert(sizeof...(tables) == std::tuple_size_v<LayoutTableSizes>);
         (visit(tables, index++), ...);
       };
-      visitAll(_definiteContentHeights, _inlineContentLayouts, _knownHeights, _measuredHeights,
-               _autoHeightBoxes, _autoScrollbars, _measuredBoxes, _endsWithChildrensMargins,
-               _alignmentStartOverflows, _indefiniteFlexedHeights, _measuredContentWidths, _collapsedThrough);
+      visitAll(_definiteContentHeights, _inlineContentLayouts, _measuredHeights, _autoScrollbars,
+               _measuredBoxes, _endsWithChildrensMargins, _alignmentStartOverflows, _measuredContentWidths,
+               _collapsedThrough);
     }
 
   public:
@@ -420,7 +389,8 @@ namespace krys::web::layout
 
     /// @brief Whether how narrow and how wide @p box's content can be is kept on it, as only what's in it
     /// changes that.
-    KRYS_NODISCARD bool CachesContentWidths(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD bool CachesContentWidths(const ElementBox &box,
+                                            const KnownHeights &heights = {}) const noexcept;
 
     /// @brief Whether what's in @p container, a `<math>`, comes out the same in any width that it fits in.
     KRYS_NODISCARD bool CachesFormula(const ElementBox &container) const noexcept;
@@ -576,8 +546,9 @@ namespace krys::web::layout
     KRYS_NODISCARD bool PassesPercentageBasisThrough(const ElementBox &box) const noexcept;
 
     /// @brief The height of @p box's containing block that percentages of its heights are of, if that's
-    /// definite: past anonymous blocks, and as that's being laid out or measured.
-    KRYS_NODISCARD Maybe<LayoutUnit> ContainingBlockHeight(const ElementBox &box) const noexcept;
+    /// definite: the one in @p heights, or past anonymous blocks, as that's being laid out or measured.
+    KRYS_NODISCARD Maybe<LayoutUnit> ContainingBlockHeight(const ElementBox &box,
+                                                           const KnownHeights &heights = {}) const noexcept;
 
     /// @brief Whether @p box is a form control whose min-content height is 0, for a height or maximum
     /// height that's a percentage.
@@ -589,9 +560,6 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-align-3/#distribution-block
     KRYS_NODISCARD LayoutUnit BlockContentAlignmentOffset(const ElementBox &box,
                                                           LayoutUnit space) const noexcept;
-
-    /// @brief The content height @p box is given while it's measured, by what lays it out.
-    KRYS_NODISCARD Maybe<LayoutUnit> GivenContentHeight(const ElementBox &box) const noexcept;
 
     /// @brief The box whose content height percentages of @p box's heights are of: the one it's in, past
     /// inline boxes and anonymous blocks.
@@ -627,11 +595,8 @@ namespace krys::web::layout
 
     /// @brief @p box's content height, if that's definite before its content is laid out: the one it's
     /// given, or its style's.
-    KRYS_NODISCARD Maybe<LayoutUnit> DefiniteContentHeight(const ElementBox &box) const noexcept;
-
-    /// @brief What @p measure gives of @p box while its heights are @p heights.
-    KRYS_NODISCARD auto WithKnownHeights(const ElementBox &box, const BlockLayoutKnownHeights &heights,
-                                         const auto &measure) noexcept;
+    KRYS_NODISCARD Maybe<LayoutUnit> DefiniteContentHeight(const ElementBox &box,
+                                                           const KnownHeights &heights) const noexcept;
 
     /// @brief Whether the height of a box with @p style, or a limit on it, depends on its containing
     /// block's height: it's a percentage or `stretch`.
@@ -674,17 +639,16 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-auto
     KRYS_NODISCARD LayoutUnit AvailableOrthogonalSize(const ElementBox &box) const noexcept;
 
-    /// @brief Lays out @p box, whose writing mode is perpendicular to its flow's, as `LayoutBlockBox` does
-    /// (@p insetContentWidth and @p insetContentHeight along its flow's axes): in its own writing mode, as
-    /// wide (along its inline axis) as its containing block is high if that's definite, or else as
-    /// `AvailableOrthogonalSize` says; and places it in its flow, its border box
-    /// turned into the flow's axes. While it's measured, @p definiteContainingBlockWidth is null.
+    /// @brief Lays out @p box, whose writing mode is perpendicular to its flow's, as `LayoutBlockBox` does,
+    /// with @p constraints along its flow's axes: in its own writing mode, as wide (along its inline axis) as
+    /// its containing block is high if that's definite, or else as `AvailableOrthogonalSize` says; and places
+    /// it in its flow, its border box turned into the flow's axes. While it's measured, its containing
+    /// block's width isn't definite.
     /// @see https://drafts.csswg.org/css-writing-modes-4/#orthogonal-flows
-    KRYS_NODISCARD LaidOutBlockBox LayoutOrthogonalBlockBox(
-      const ElementBox &box, Maybe<LayoutUnit> definiteContainingBlockWidth,
-      Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft, LayoutUnit top,
-      PlacedFloats &placedFloats, Maybe<LayoutUnit> insetContentWidth = null,
-      Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept;
+    KRYS_NODISCARD LaidOutBlockBox LayoutOrthogonalBlockBox(const ElementBox &box,
+                                                            const LayoutConstraints &constraints,
+                                                            PlacedFloats &placedFloats,
+                                                            bool hasDefiniteWidth = true) noexcept;
 
     /// @brief Lays out a block box in what @p constraints give it. Floats are placed in @p placedFloats,
     /// those of the block formatting context it's in. The fragment comes back where it's expected.
@@ -715,10 +679,8 @@ namespace krys::web::layout
     /// @brief Lays out @p item, a flex or grid item, by @p layOut, unless this layout has already with the
     /// same sizes.
     template <typename TLayOut>
-    KRYS_NODISCARD LaidOutBlockBox LayoutItemByHeight(const ElementBox &item, LayoutUnit containingBlockWidth,
-                                                      Maybe<LayoutUnit> containingBlockHeight,
-                                                      Maybe<LayoutUnit> contentWidth,
-                                                      Maybe<LayoutUnit> contentHeight,
+    KRYS_NODISCARD LaidOutBlockBox LayoutItemByHeight(const ElementBox &item,
+                                                      const LayoutConstraints &constraints,
                                                       const TLayOut &layOut) noexcept;
 
     /// @brief Adds what each subgrid in @p subgrid, and in those, takes from the grid it's in to @p nested.
@@ -746,8 +708,10 @@ namespace krys::web::layout
     KRYS_NODISCARD bool CachesLayout(const ElementBox &box) const noexcept;
 
     /// @brief Whether that's so of @p box, a flex or grid item, for each height it's given: a grid in a grid
-    /// would be laid out over and over for each one that it's in otherwise.
-    KRYS_NODISCARD bool CachesLayoutByHeight(const ElementBox &box) const noexcept;
+    /// would be laid out over and over for each one that it's in otherwise. That isn't so of a height that's
+    /// only being measured, or that percentages aren't of.
+    KRYS_NODISCARD bool CachesLayoutByHeight(const ElementBox &box, bool measuresContentHeight,
+                                             bool hasIndefiniteHeight) const noexcept;
 
     /// @brief Gives @p box, a float that comes out as @p laidOut again, the geometry that laying it out
     /// would.
@@ -1512,7 +1476,8 @@ namespace krys::web::layout
 
     /// @brief A flex item's minimum and maximum widths with its margins, for its container's: its border
     /// box's, and its margins that don't depend on the container's width.
-    KRYS_NODISCARD IntrinsicWidths FlexItemOuterIntrinsicWidths(const ElementBox &item) noexcept;
+    KRYS_NODISCARD IntrinsicWidths FlexItemOuterIntrinsicWidths(const ElementBox &item,
+                                                                const KnownHeights &heights = {}) noexcept;
 
     /// @brief How the item of style @p itemStyle in a flex container of style @p style is aligned along the
     /// cross axis.
@@ -1537,12 +1502,11 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-flexbox-1/#intrinsic-cross-sizes
     KRYS_NODISCARD IntrinsicWidths FlexIntrinsicWidths(const ElementBox &container) noexcept;
 
-    /// @brief Has percentages of the height @p item is flexed to not resolve while what's returned lives,
-    /// if that isn't definite: only in a column of definite height, @p containerHeight, or from a definite
-    /// flex basis, is it.
+    /// @brief Whether percentages of the height @p item is flexed to don't resolve: only in a column of
+    /// definite height, @p containerHeight, or from a definite flex basis, is that definite.
     /// @see https://drafts.csswg.org/css-flexbox-1/#definite-sizes
-    KRYS_NODISCARD auto MarkIndefiniteFlexedHeight(const FlexItemLayout &item,
-                                                   Maybe<LayoutUnit> containerHeight) noexcept;
+    KRYS_NODISCARD static bool HasIndefiniteFlexedHeight(const FlexItemLayout &item,
+                                                         Maybe<LayoutUnit> containerHeight) noexcept;
 
     /// @brief Lays @p item out at its flexed size in a flex container @p width wide and @p containerHeight
     /// high, if that's definite; in a row, @p innerHeight high if it's given.
@@ -1558,9 +1522,9 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-flexbox-1/#layout-algorithm
     KRYS_NODISCARD FlexContentLayout LayoutFlexItems(const ElementBox &container, LayoutUnit width,
                                                      Maybe<LayoutUnit> definiteHeight,
-                                                     Maybe<LayoutUnit> minHeight, Maybe<LayoutUnit> maxHeight,
-                                                     LayoutPoint contentOrigin, PlacedFloats &floats,
-                                                     BoxFragment &fragment) noexcept;
+                                                     bool hasIndefiniteHeight, Maybe<LayoutUnit> minHeight,
+                                                     Maybe<LayoutUnit> maxHeight, LayoutPoint contentOrigin,
+                                                     PlacedFloats &floats, BoxFragment &fragment) noexcept;
 
     /// @brief Lays out a table, as the render tree does in the separated borders model: its columns sized
     /// by the automatic table layout, its rows as high as their highest cell, or their cells' baselines
@@ -1572,7 +1536,8 @@ namespace krys::web::layout
                                                   LayoutUnit contentLeft, LayoutUnit top,
                                                   Maybe<LayoutUnit> borderBoxWidthBesideFloats,
                                                   Maybe<LayoutUnit> givenWidth = null,
-                                                  Maybe<LayoutUnit> givenHeight = null) noexcept;
+                                                  Maybe<LayoutUnit> givenHeight = null,
+                                                  bool measuresContentHeight = false) noexcept;
 
     /// @brief How high a table's row is, how far below its top its baseline is, if its cells have one, and
     /// how far what's in them reaches below that.
@@ -2103,7 +2068,8 @@ namespace krys::web::layout
     /// @see https://drafts.csswg.org/css-sizing-3/#sizing-values
     template <typename TSize>
     KRYS_NODISCARD Maybe<LayoutUnit> IntrinsicKeywordWidth(const ElementBox &box, const TSize &size,
-                                                           LayoutUnit available) noexcept;
+                                                           LayoutUnit available,
+                                                           const KnownHeights &heights = {}) noexcept;
 
     /// @brief @p widths, the intrinsic widths of @p box's content, within what @p minimum and @p maximum,
     /// its minimum and maximum widths, allow: @p contentWidthFromStyle gives what one is with percentages
@@ -2115,7 +2081,8 @@ namespace krys::web::layout
     KRYS_NODISCARD IntrinsicWidths LimitIntrinsicWidths(const ElementBox &box, const IntrinsicWidths &widths,
                                                         const css::computed::MinimumSize &minimum,
                                                         const css::computed::MaximumSize &maximum,
-                                                        const auto &contentWidthFromStyle) noexcept;
+                                                        const auto &contentWidthFromStyle,
+                                                        const KnownHeights &heights = {}) noexcept;
 
     /// @brief What @p measure gives of @p box, measured along its own axes, in an orthogonal flow too.
     KRYS_NODISCARD auto InOwnAxes(const ElementBox &box, const auto &measure) noexcept;
@@ -2146,17 +2113,21 @@ namespace krys::web::layout
     /// container with columns, those its columns need, as the render tree takes them (one column, if their
     /// count is auto, rather than as many as layout would make).
     /// @see https://drafts.csswg.org/css-multicol-1/#cc
-    KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths ContentIntrinsicWidths(const ElementBox &box,
+                                                          const KnownHeights &heights = {}) noexcept;
 
     /// @brief The same, worked out whether or not they're kept.
-    KRYS_NODISCARD IntrinsicWidths MeasureContentIntrinsicWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths MeasureContentIntrinsicWidths(const ElementBox &box,
+                                                                 const KnownHeights &heights) noexcept;
 
     /// @brief The same, for its content but a fieldset's rendered legend.
-    KRYS_NODISCARD IntrinsicWidths InFlowContentIntrinsicWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths InFlowContentIntrinsicWidths(const ElementBox &box,
+                                                                const KnownHeights &heights) noexcept;
 
     /// @brief @p box's minimum and maximum content widths, along its flow's inline axis, laid out in one
     /// column.
-    KRYS_NODISCARD IntrinsicWidths FlowContentIntrinsicWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths FlowContentIntrinsicWidths(const ElementBox &box,
+                                                              const KnownHeights &heights) noexcept;
 
     /// @brief The same, for a block container's inline content or blocks.
     KRYS_NODISCARD IntrinsicWidths BlockContentIntrinsicWidths(const ElementBox &box) noexcept;
@@ -2165,16 +2136,19 @@ namespace krys::web::layout
     /// its content's; or with a ratio, what its height gives it through that, if it's definite, or else its
     /// content's within what the limits on its height give it.
     /// @see https://drafts.csswg.org/css-sizing-4/#aspect-ratio-size-transfers
-    KRYS_NODISCARD IntrinsicWidths PreferredContentWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths PreferredContentWidths(const ElementBox &box,
+                                                          const KnownHeights &heights = {}) noexcept;
 
     /// @brief The content height of @p box, with the edges @p edges, before what limits it applies: the one
-    /// it's given while it's measured, or its style's if that's definite.
+    /// in @p heights, or its style's if that's definite.
     KRYS_NODISCARD Maybe<LayoutUnit> HeightBeforeContent(const ElementBox &box,
                                                          Maybe<LayoutUnit> containingBlockHeight,
-                                                         const BlockLayoutBoxEdges &edges) const noexcept;
+                                                         const BlockLayoutBoxEdges &edges,
+                                                         const KnownHeights &heights) const noexcept;
 
     /// @brief @p box's minimum and maximum widths, with its borders and padding: its specified width if it
     /// isn't a percentage, or else its content's.
-    KRYS_NODISCARD IntrinsicWidths BorderBoxIntrinsicWidths(const ElementBox &box) noexcept;
+    KRYS_NODISCARD IntrinsicWidths BorderBoxIntrinsicWidths(const ElementBox &box,
+                                                            const KnownHeights &heights = {}) noexcept;
   };
 }

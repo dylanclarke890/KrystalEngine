@@ -48,11 +48,12 @@ namespace krys::web::layout
            && !box.IsOutOfFlowPositioned() && !box.IsInitialContainingBlock() && !box.Parent().IsTableCell();
   }
 
-  Maybe<LayoutUnit> BoxLayout::ContainingBlockHeight(const ElementBox &box) const noexcept
+  Maybe<LayoutUnit> BoxLayout::ContainingBlockHeight(const ElementBox &box,
+                                                     const KnownHeights &heights) const noexcept
   {
-    if (auto known = _knownHeights.find(&box); known != _knownHeights.end() && known->second.ContainingBlock)
+    if (heights.ContainingBlock)
     {
-      return known->second.ContainingBlock;
+      return heights.ContainingBlock;
     }
     // A grid item's is its grid area's; and along its own axes, a box in an orthogonal flow has its
     // containing block's width.
@@ -104,12 +105,6 @@ namespace krys::web::layout
       return 0_lu;
     }
     return alignment.IsCentered() ? space / 2 : space;
-  }
-
-  Maybe<LayoutUnit> BoxLayout::GivenContentHeight(const ElementBox &box) const noexcept
-  {
-    auto known = _knownHeights.find(&box);
-    return known == _knownHeights.end() ? null : known->second.Content;
   }
 
   const ElementBox &BoxLayout::PercentageHeightContainer(const ElementBox &box) noexcept
@@ -165,18 +160,19 @@ namespace krys::web::layout
                                               : margin.Left + margin.Right);
   }
 
-  Maybe<LayoutUnit> BoxLayout::DefiniteContentHeight(const ElementBox &box) const noexcept
+  Maybe<LayoutUnit> BoxLayout::DefiniteContentHeight(const ElementBox &box,
+                                                     const KnownHeights &heights) const noexcept
   {
     // A cell's is up to its row.
-    if (box.IsTableCell() || _indefiniteFlexedHeights.contains(&box))
+    if (box.IsTableCell() || heights.HasIndefiniteHeight)
     {
       return null;
     }
-    if (auto given = GivenContentHeight(box))
+    if (heights.Content)
     {
-      return given;
+      return heights.Content;
     }
-    auto basis = ContainingBlockHeight(box);
+    auto basis = ContainingBlockHeight(box, heights);
     auto orthogonal = _orthogonalEdges.find(&box);
     auto edges =
       orthogonal == _orthogonalEdges.end() ? ResolveBlockLayoutBoxEdges(box, 0_lu) : orthogonal->second;

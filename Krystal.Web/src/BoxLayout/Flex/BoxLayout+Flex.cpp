@@ -53,22 +53,10 @@
 
 namespace krys::web::layout
 {
-  auto BoxLayout::MarkIndefiniteFlexedHeight(const FlexItemLayout &item,
-                                             Maybe<LayoutUnit> containerHeight) noexcept
+  bool BoxLayout::HasIndefiniteFlexedHeight(const FlexItemLayout &item,
+                                            Maybe<LayoutUnit> containerHeight) noexcept
   {
-    const auto *box = item.InColumn && !containerHeight && !item.DefiniteBasis ? item.Box : nullptr;
-    if (box)
-    {
-      _indefiniteFlexedHeights.insert(box);
-    }
-    return MakeScopeExit(
-      [this, box]
-      {
-        if (box)
-        {
-          _indefiniteFlexedHeights.erase(box);
-        }
-      });
+    return item.InColumn && !containerHeight && !item.DefiniteBasis;
   }
 
   void BoxLayout::FreezeFlexItems(Span<FlexItemLayout *const> items, LayoutUnit &freeSpace, double &totalGrow,
@@ -191,9 +179,10 @@ namespace krys::web::layout
     }
   }
 
-  IntrinsicWidths BoxLayout::FlexItemOuterIntrinsicWidths(const ElementBox &item) noexcept
+  IntrinsicWidths BoxLayout::FlexItemOuterIntrinsicWidths(const ElementBox &item,
+                                                          const KnownHeights &heights) noexcept
   {
-    auto widths = BorderBoxIntrinsicWidths(item);
+    auto widths = BorderBoxIntrinsicWidths(item, heights);
     auto margin = ResolveBlockLayoutBoxEdges(item, 0_lu).Margin;
     return {widths.Minimum + margin.Left + margin.Right, widths.Maximum + margin.Left + margin.Right};
   }
@@ -271,8 +260,7 @@ namespace krys::web::layout
       ++count;
       auto stretchedHeight = StretchedFlexItemHeight(container, item, FlexItemEdges(item, 0_lu),
                                                      _definiteContentHeights[&container]);
-      auto itemWidths =
-        WithKnownHeights(item, {null, stretchedHeight}, [&] { return FlexItemOuterIntrinsicWidths(item); });
+      auto itemWidths = FlexItemOuterIntrinsicWidths(item, {.Content = stretchedHeight});
       auto margin = ResolveBlockLayoutBoxEdges(item, 0_lu).Margin;
       auto leftToRight = style.GetWritingMode().IsBidiLTR();
       auto trimmed = 0_lu;
@@ -313,12 +301,13 @@ namespace krys::web::layout
                                               Maybe<LayoutUnit> containerHeight,
                                               Maybe<LayoutUnit> innerHeight, PlacedFloats &floats) noexcept
   {
-    auto marksIndefinite = MarkIndefiniteFlexedHeight(item, containerHeight);
+    const auto hasIndefiniteHeight = HasIndefiniteFlexedHeight(item, containerHeight);
     return item.InColumn ? LayoutBlockBox(*item.Box,
                                           {.ContainingBlockWidth = width,
                                            .ContainingBlockHeight = containerHeight,
                                            .ContentWidth = item.CrossSize,
-                                           .ContentHeight = item.FlexedSize},
+                                           .ContentHeight = item.FlexedSize,
+                                           .HasIndefiniteHeight = hasIndefiniteHeight},
                                           floats)
                          : LayoutBlockBox(*item.Box,
                                           {.ContainingBlockWidth = width,
@@ -328,16 +317,14 @@ namespace krys::web::layout
                                           floats);
   }
 
-  BoxLayout::FlexContentLayout BoxLayout::LayoutFlexItems(const ElementBox &container, LayoutUnit width,
-                                                          Maybe<LayoutUnit> definiteHeight,
-                                                          Maybe<LayoutUnit> minHeight,
-                                                          Maybe<LayoutUnit> maxHeight,
-                                                          LayoutPoint contentOrigin, PlacedFloats &floats,
-                                                          BoxFragment &fragment) noexcept
+  BoxLayout::FlexContentLayout BoxLayout::LayoutFlexItems(
+    const ElementBox &container, LayoutUnit width, Maybe<LayoutUnit> definiteHeight, bool hasIndefiniteHeight,
+    Maybe<LayoutUnit> minHeight, Maybe<LayoutUnit> maxHeight, LayoutPoint contentOrigin, PlacedFloats &floats,
+    BoxFragment &fragment) noexcept
   {
     const auto &style = container.Style();
     // What percentages of its height are of: none if it's flexed to one that isn't definite.
-    auto percentageHeight = _indefiniteFlexedHeights.contains(&container) ? null : definiteHeight;
+    auto percentageHeight = hasIndefiniteHeight ? null : definiteHeight;
     auto direction = style.FlexDirection();
     auto isColumn = css::computed::IsColumnDirection(direction);
     auto reversed = direction == css::computed::FlexDirection::RowReverse
@@ -378,7 +365,8 @@ namespace krys::web::layout
                              [](const ElementBox *child) { return child->Style().Order().Value; });
 
     // The inner width a size of an item's style gives it.
-    auto innerWidthFromStyle = [&](const FlexItemLayout &item, const auto &size) -> Maybe<LayoutUnit>
+    auto innerWidthFromStyle = [&](const FlexItemLayout &item, const auto &size,
+                                   const KnownHeights &heights) -> Maybe<LayoutUnit>
     {
       const auto &[margin, border, padding, scrollbar] = item.Edges;
       auto borderAndPadding = item.Edges.HorizontalBorderAndPadding();
@@ -388,18 +376,18 @@ namespace krys::web::layout
       if (!content)
       {
         // An intrinsic sizing keyword's, with the container's width less the item's margins available.
-        content =
-          IntrinsicKeywordWidth(*item.Box, size, width - margin.Left - margin.Right - borderAndPadding);
+        content = IntrinsicKeywordWidth(*item.Box, size,
+                                        width - margin.Left - margin.Right - borderAndPadding, heights);
       }
       return content ? Maybe<LayoutUnit>(*content + scrollbars) : null;
     };
     // In a column, an item is as wide as its width says, or else, stretched in a single line, as its
     // container, or else as its content: within its min and max widths.
-    auto columnItemWidth = [&](const FlexItemLayout &item) -> LayoutUnit
+    auto columnItemWidth = [&](const FlexItemLayout &item, const KnownHeights &heights) -> LayoutUnit
     {
       const auto &child = *item.Box;
       const auto &margin = item.Edges.Margin;
-      auto crossWidth = innerWidthFromStyle(item, BlockLayoutFlowWidth(child));
+      auto crossWidth = innerWidthFromStyle(item, BlockLayoutFlowWidth(child), heights);
       if (!crossWidth)
       {
         auto borderAndPadding =
@@ -415,13 +403,12 @@ namespace krys::web::layout
         {
           crossWidth = std::max(0_lu, available - borderAndPadding);
         }
-        else if (auto known = _knownHeights.find(&child);
-                 child.IsReplacedBox() && !BlockLayoutIsOrthogonal(child)
+        else if (child.IsReplacedBox() && !BlockLayoutIsOrthogonal(child)
                  && ReplacedNaturalRatio(child, style.GetWritingMode()) && !child.HasNaturalWidth()
                  && !child.HasNaturalHeight())
         {
           // One with only a ratio fills the container, or is as wide as that makes its flexed height.
-          auto flexedHeight = known == _knownHeights.end() ? null : known->second.Content;
+          const auto &flexedHeight = heights.Content;
           crossWidth =
             flexedHeight
               ? LayoutUnit(flexedHeight->ToDouble() * *ReplacedNaturalRatio(child, style.GetWritingMode()))
@@ -429,15 +416,16 @@ namespace krys::web::layout
         }
         else
         {
-          auto intrinsic = BorderBoxIntrinsicWidths(child);
+          auto intrinsic = BorderBoxIntrinsicWidths(child, heights);
           crossWidth = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum) - borderAndPadding;
         }
       }
-      crossWidth = BlockLayoutClamp(*crossWidth, innerWidthFromStyle(item, BlockLayoutFlowMinWidth(child)),
-                                    innerWidthFromStyle(item, BlockLayoutFlowMaxWidth(child)));
+      crossWidth =
+        BlockLayoutClamp(*crossWidth, innerWidthFromStyle(item, BlockLayoutFlowMinWidth(child), heights),
+                         innerWidthFromStyle(item, BlockLayoutFlowMaxWidth(child), heights));
       // A table is never narrower than its content.
       return child.Style().Display() == css::computed::Display::Table
-               ? std::max(*crossWidth, ContentIntrinsicWidths(child).Minimum)
+               ? std::max(*crossWidth, ContentIntrinsicWidths(child, heights).Minimum)
                : *crossWidth;
     };
     // A row's height, if it's definite, which stretched items take.
@@ -461,10 +449,8 @@ namespace krys::web::layout
       auto verticalWithScrollbars = item.Edges.VerticalBorderAndPadding();
       auto verticalScrollbars = item.Edges.Scrollbar.Top + item.Edges.Scrollbar.Bottom;
       // It's measured with the height it's stretched to.
-      auto knownHeights = std::exchange(
-        _knownHeights[child],
-        BlockLayoutKnownHeights {null, StretchedFlexItemHeight(container, *child, item.Edges, rowHeight)});
-      auto restoreHeights = MakeScopeExit([&] { _knownHeights.insert_or_assign(child, knownHeights); });
+      const auto heights =
+        KnownHeights {.Content = StretchedFlexItemHeight(container, *child, item.Edges, rowHeight)};
       auto innerHeightFromStyle = [&](const auto &size) -> Maybe<LayoutUnit>
       {
         auto content = ContentHeightFromStyle(*child, size, percentageHeight, item.Edges);
@@ -477,9 +463,9 @@ namespace krys::web::layout
         }
         return content ? Maybe<LayoutUnit>(*content + verticalScrollbars) : null;
       };
-      auto innerFromStyle = [&](const auto &size)
+      auto innerFromStyle = [&](const auto &size, const KnownHeights &knownHeights)
       {
-        return isColumn ? innerHeightFromStyle(size) : innerWidthFromStyle(item, size);
+        return isColumn ? innerHeightFromStyle(size) : innerWidthFromStyle(item, size, knownHeights);
       };
       const auto &mainSizeStyle = isColumn ? BlockLayoutFlowHeight(*child) : BlockLayoutFlowWidth(*child);
       const auto &minSizeStyle =
@@ -493,17 +479,14 @@ namespace krys::web::layout
       if (isColumn)
       {
         // Its minimum and maximum heights don't limit its flex base size, through a ratio either.
-        item.CrossSize =
-          WithKnownHeights(*child, {.IgnoresLimits = true}, [&] { return columnItemWidth(item); });
+        item.CrossSize = columnItemWidth(item, {.IgnoresLimits = true});
         // Its content's height, whatever its own says, with percentages in it unresolved.
         auto isTable = itemStyle.Display() == css::computed::Display::Table;
-        auto measuresAuto = !child->IsReplacedBox() && _autoHeightBoxes.insert(child).second;
-        auto laidOut =
-          LayoutBlockBox(*child, {.ContainingBlockWidth = width, .ContentWidth = item.CrossSize}, floats);
-        if (measuresAuto)
-        {
-          _autoHeightBoxes.erase(child);
-        }
+        auto laidOut = LayoutBlockBox(*child,
+                                      {.ContainingBlockWidth = width,
+                                       .ContentWidth = item.CrossSize,
+                                       .MeasuresContentHeight = !child->IsReplacedBox()},
+                                      floats);
         if (isTable && !BlockLayoutIsOrthogonal(*child))
         {
           // Its sizes are its grid's, its captions beside them.
@@ -520,24 +503,15 @@ namespace krys::web::layout
       }
 
       // An orthogonal item's content is measured along its own blocks, whatever its size there says.
-      auto withAutoHeight = [&](const auto &measure)
-      {
-        auto measuresAuto =
-          !isColumn && BlockLayoutIsOrthogonal(*child) && _autoHeightBoxes.insert(child).second;
-        auto size = measure();
-        if (measuresAuto)
-        {
-          _autoHeightBoxes.erase(child);
-        }
-        return size;
-      };
+      auto measuredHeights = heights;
+      measuredHeights.MeasuresContentHeight = !isColumn && BlockLayoutIsOrthogonal(*child);
       const auto &basis = itemStyle.FlexBasis();
-      auto base = basis.IsAuto() ? innerFromStyle(mainSizeStyle) : null;
+      auto base = basis.IsAuto() ? innerFromStyle(mainSizeStyle, heights) : null;
       if (!basis.IsAuto())
       {
         if (auto preferred = basis.TryPreferredSize())
         {
-          base = withAutoHeight([&] { return innerFromStyle(*preferred); });
+          base = innerFromStyle(*preferred, measuredHeights);
         }
       }
       item.DefiniteBasis = base.has_value();
@@ -643,7 +617,7 @@ namespace krys::web::layout
         {
           return replaced->ContentWidth();
         }
-        return withAutoHeight([&] { return PreferredContentWidths(*child).Maximum; }) + horizontalScrollbars;
+        return PreferredContentWidths(*child, measuredHeights).Maximum + horizontalScrollbars;
       };
       if (!base && transferredCross)
       {
@@ -658,12 +632,12 @@ namespace krys::web::layout
       // In a row, its minimum content width.
       auto rowContentMinimum = [&]
       {
-        auto minimum = withAutoHeight([&] { return ContentIntrinsicWidths(*child).Minimum; });
+        auto minimum = ContentIntrinsicWidths(*child, measuredHeights).Minimum;
         return minimum;
       };
       auto limitFromStyle = [&](const auto &size)
       {
-        auto limit = innerFromStyle(size);
+        auto limit = innerFromStyle(size, heights);
         return !limit && isColumn && BlockLayoutIsContentSize(size) ? Maybe<LayoutUnit>(contentMainSize())
                                                                     : limit;
       };
@@ -682,7 +656,7 @@ namespace krys::web::layout
         // caps its minimum, as the render tree has it.
         // An orthogonal item's main axis in a column is its own inline axis, so its minimum content
         // width there.
-        const auto specifiedMain = innerFromStyle(mainSizeStyle);
+        const auto specifiedMain = innerFromStyle(mainSizeStyle, heights);
         if (!isColumn && !ratio && !replaced && !BlockLayoutIsOrthogonal(*child)
             && itemStyle.Display() != css::computed::Display::Table && specifiedMain
             && item.BaseSize >= *specifiedMain)
@@ -699,7 +673,7 @@ namespace krys::web::layout
           : isColumn     ? (replaced       ? replaced->ContentHeight()
                             : isStyleRatio ? std::max(contentMainSize(), *contentSize)
                                            : *contentSize)
-          : isStyleRatio ? BorderBoxIntrinsicWidths(*child).Minimum - item.MainBorderAndPadding
+          : isStyleRatio ? BorderBoxIntrinsicWidths(*child, heights).Minimum - item.MainBorderAndPadding
                          : rowContentMinimum() + horizontalScrollbars;
         if (ratio)
         {
@@ -906,8 +880,9 @@ namespace krys::web::layout
           }
           const auto &child = *item.Box;
           const auto minimum =
-            WithKnownHeights(child, {null, StretchedFlexItemHeight(container, child, item.Edges, rowHeight)},
-                             [&] { return ContentIntrinsicWidths(child).Minimum; });
+            ContentIntrinsicWidths(
+              child, {.Content = StretchedFlexItemHeight(container, child, item.Edges, rowHeight)})
+              .Minimum;
           item.MinSize = std::min(minimum + item.Edges.Scrollbar.Left + item.Edges.Scrollbar.Right,
                                   *item.UnmeasuredMinSize);
         }
@@ -939,13 +914,13 @@ namespace krys::web::layout
       {
         const auto &itemStyle = item.Box->Style();
         // Its content's width, and its own through a ratio, may come from its flexed height.
-        auto marksIndefinite = MarkIndefiniteFlexedHeight(item, percentageHeight);
         if (isColumn && WidthsMayDependOnHeight(*item.Box))
         {
           auto contentHeight =
             std::max(0_lu, item.FlexedSize - item.Edges.Scrollbar.Top - item.Edges.Scrollbar.Bottom);
           item.CrossSize =
-            WithKnownHeights(*item.Box, {null, contentHeight}, [&] { return columnItemWidth(item); });
+            columnItemWidth(item, {.Content = contentHeight,
+                                   .HasIndefiniteHeight = HasIndefiniteFlexedHeight(item, percentageHeight)});
         }
         auto laidOut = LayOutFlexedItem(item, width, percentageHeight, null, floats);
         auto &margin = item.Edges.Margin;
@@ -1105,7 +1080,7 @@ namespace krys::web::layout
           }
           if (isColumn)
           {
-            auto inner = innerWidthFromStyle(item, size);
+            auto inner = innerWidthFromStyle(item, size, {});
             return inner ? Maybe<LayoutUnit>(*inner - scrollbars) : null;
           }
           return BlockLayoutIsContentSize(size)

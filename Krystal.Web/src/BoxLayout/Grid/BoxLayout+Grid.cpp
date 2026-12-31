@@ -111,8 +111,7 @@ namespace krys::web::layout
       auto width = available;
       if (!stretchesWidth)
       {
-        auto intrinsic = WithKnownHeights(item, {areaHeight, BlockLayoutNonNegative(stretchedHeight)},
-                                          [&] { return PreferredContentWidths(item); });
+        auto intrinsic = PreferredContentWidths(item, {areaHeight, BlockLayoutNonNegative(stretchedHeight)});
         width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
       }
       auto contentWidthFromStyle = [&](const auto &size)
@@ -120,8 +119,8 @@ namespace krys::web::layout
         auto fixed = BlockLayoutSizeLessScrollbars(size, areaWidth, horizontalBorderAndPadding,
                                                    horizontalScrollbars, itemStyle);
         return fixed ? fixed
-                     : WithKnownHeights(item, {areaHeight, BlockLayoutNonNegative(stretchedHeight)},
-                                        [&] { return IntrinsicKeywordWidth(item, size, available); });
+                     : IntrinsicKeywordWidth(item, size, available,
+                                             {areaHeight, BlockLayoutNonNegative(stretchedHeight)});
       };
       insetWidth = BlockLayoutClamp(width, contentWidthFromStyle(BlockLayoutFlowMinWidth(item)),
                                     contentWidthFromStyle(BlockLayoutFlowMaxWidth(item)))

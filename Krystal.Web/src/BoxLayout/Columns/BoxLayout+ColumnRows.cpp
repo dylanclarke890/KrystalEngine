@@ -40,11 +40,6 @@ namespace krys::web::layout
   LaidOutBlockBox BoxLayout::LayOutRowItem(const ColumnRowItem &item, LayoutUnit top,
                                            Maybe<LayoutUnit> height) noexcept
   {
-    if (item.HasIndefiniteHeight)
-    {
-      _indefiniteFlexedHeights.insert(item.Box);
-    }
-    auto measuresAuto = item.HasContentHeight && !height && _autoHeightBoxes.insert(item.Box).second;
     auto edges = item.CellEdges ? *item.CellEdges : ItemBoxEdges(*item.Box, item.ContainingBlockWidth);
     if (item.ContentOffset)
     {
@@ -58,13 +53,10 @@ namespace krys::web::layout
        .Top = top,
        .ContentWidth = item.Fragment->BorderBoxRect.Width() - edges.HorizontalBorderAndPadding(),
        .ContentHeight = height ? Maybe<LayoutUnit>(*height - edges.VerticalBorderAndPadding()) : null,
-       .Borders = item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null},
+       .Borders = item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null,
+       .MeasuresContentHeight = item.HasContentHeight && !height,
+       .HasIndefiniteHeight = item.HasIndefiniteHeight},
       unusedFloats);
-    _indefiniteFlexedHeights.erase(item.Box);
-    if (measuresAuto)
-    {
-      _autoHeightBoxes.erase(item.Box);
-    }
     return laidOut;
   }
 
