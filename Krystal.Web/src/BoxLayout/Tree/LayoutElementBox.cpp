@@ -289,6 +289,25 @@ namespace krys::web::layout
     }
   }
 
+  void ElementBox::ForgetOtherBlocks(uint64 fragmentsId) const noexcept
+  {
+    if (_cachedLayout && _cachedLayout->LastBlock)
+    {
+      if (_cachedLayout->LastBlock->Fragment && _cachedLayout->LastBlock->FragmentsId == fragmentsId)
+      {
+        return;
+      }
+      _cachedLayout->LastBlock = null;
+    }
+    for (const auto *child = FirstChild(); child; child = child->NextSibling())
+    {
+      if (const auto *element = DynamicDowncast<ElementBox>(*child))
+      {
+        element->ForgetOtherBlocks(fragmentsId);
+      }
+    }
+  }
+
   void ElementBox::ForgetLastBlocks() const noexcept
   {
     if (_cachedLayout)

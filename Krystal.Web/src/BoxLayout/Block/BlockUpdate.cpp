@@ -37,22 +37,6 @@ namespace krys::web::layout
 {
   namespace
   {
-    /// @brief How many boxes there may be in one that's made again, before it's better to take those that
-    /// haven't changed.
-    constexpr size_t MaxRemadeBoxes = 200;
-
-    KRYS_NODISCARD size_t CountBoxes(const Box &box, size_t count = 0) noexcept
-    {
-      ++count;
-      const auto *element = DynamicDowncast<ElementBox>(box);
-      for (const auto *child = element ? element->FirstChild() : nullptr; child && count <= MaxRemadeBoxes;
-           child = child->NextSibling())
-      {
-        count = CountBoxes(*child, count);
-      }
-      return count;
-    }
-
     /// @brief Whether the height @p box's style gives it is what's in it comes to.
     KRYS_NODISCARD bool IsAsHighAsItsContent(const ElementBox &box) noexcept
     {
@@ -689,8 +673,7 @@ namespace krys::web::layout
   {
     const auto *box = DynamicDowncast<ElementBox>(tree.BoxOf(element));
     const auto *lastBlock = box ? tree.LastBlockOf(*box) : nullptr;
-    if (!lastBlock || tree.GetDocument().InQuirksMode() || lastBlock->CollapsesThrough
-        || CountBoxes(*box) > MaxRemadeBoxes)
+    if (!lastBlock || tree.GetDocument().InQuirksMode() || lastBlock->CollapsesThrough)
     {
       return InPlaceUpdate::NotDone;
     }
@@ -717,8 +700,46 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
     const auto isRow = last.Row != nullptr;
-    // Only what's changed is made again. A table's row is laid out by how its cells were, as they're
-    // replaced.
+    auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
+    // This may not be done.
+    layout->ShareLastFragments();
+    if (changedIn && isRow)
+    {
+      *changedIn = nullptr;
+    }
+    // What's asked of what it has now comes before anything is moved out of that.
+    const auto askedByCells = isRow ? BoxLayout::AskedByCells(*box) : null;
+    if (isRow && !askedByCells)
+    {
+      return InPlaceUpdate::NotDone;
+    }
+    const auto asked =
+      place ? Maybe<BoxLayout::ItemAsks>(layout->AskedOfColumns(*box, place->Area.Width(), viewportSize))
+            : null;
+
+    SmallList<ItemAround, 4> itemsAround;
+    for (size_t index = 1; index < around.size(); ++index)
+    {
+      const auto &item = Downcast<ElementBox>(*around[index]->GeneratingBox);
+      if (!item.IsGridItem() && !item.IsFlexItem())
+      {
+        continue;
+      }
+      const auto *cachedItem = item.ExistingCachedLayout();
+      const auto itemPlace = cachedItem ? cachedItem->PlaceInRow : null;
+      auto areaWidth = around[index - 1]->ContentBoxRect.Width();
+      if (item.IsGridItem())
+      {
+        if (!itemPlace)
+        {
+          return InPlaceUpdate::NotDone;
+        }
+        areaWidth = itemPlace->Area.Width();
+      }
+      itemsAround.push_back({&item, areaWidth, around[index]->BorderBoxRect.Width(), itemPlace,
+                             layout->AskedOfColumns(item, areaWidth, viewportSize)});
+    }
+    // Only what's changed is made again. A table's row is laid out with all of its cells.
     auto *changedElement = changedIn && *changedIn && !isRow ? *changedIn : &element;
     const auto *changedBox =
       changedElement == &element ? box : DynamicDowncast<ElementBox>(tree.BoxOf(*changedElement));
@@ -749,33 +770,6 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
 
-    auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
-    const auto asked =
-      place ? Maybe<BoxLayout::ItemAsks>(layout->AskedOfColumns(*box, place->Area.Width(), viewportSize))
-            : null;
-
-    SmallList<ItemAround, 4> itemsAround;
-    for (size_t index = 1; index < around.size(); ++index)
-    {
-      const auto &item = Downcast<ElementBox>(*around[index]->GeneratingBox);
-      if (!item.IsGridItem() && !item.IsFlexItem())
-      {
-        continue;
-      }
-      const auto *cachedItem = item.ExistingCachedLayout();
-      const auto itemPlace = cachedItem ? cachedItem->PlaceInRow : null;
-      auto areaWidth = around[index - 1]->ContentBoxRect.Width();
-      if (item.IsGridItem())
-      {
-        if (!itemPlace)
-        {
-          return InPlaceUpdate::NotDone;
-        }
-        areaWidth = itemPlace->Area.Width();
-      }
-      itemsAround.push_back({&item, areaWidth, around[index]->BorderBoxRect.Width(), itemPlace,
-                             layout->AskedOfColumns(item, areaWidth, viewportSize)});
-    }
     // Where each of the fragments around it is in the root.
     SmallList<LayoutPoint, 16> locations;
     for (const auto *ancestor : around)
@@ -818,10 +812,9 @@ namespace krys::web::layout
           break;
         }
       }
-      // The rest is laid out again, rather than taken from fragments that are still shown if this isn't done.
-      box->ForgetLastBlocks();
     }
     auto old = tree.Replace(*changedBox, *replacement);
+    tree.ForgetOtherBlocks(*newBox);
     if (const auto *oldBox = DynamicDowncast<ElementBox>(old.get()); oldBox && lastFragment && !isRow)
     {
       layout->KeepLinesOf(*oldBox, *lastFragment, *madeBox);
@@ -847,7 +840,7 @@ namespace krys::web::layout
     }
     else if (isRow)
     {
-      newFragment = layout->LayOutTableRowAlone(*newBox, *box, fragment, viewportSize);
+      newFragment = layout->LayOutTableRowAlone(*newBox, last, *askedByCells, fragment, viewportSize);
     }
     else if (place)
     {
@@ -878,6 +871,7 @@ namespace krys::web::layout
             && newFragment->BorderBoxRect.Height() != fragment.BorderBoxRect.Height()))
     {
       // It decides more than its height. The new one goes with the layout that has it.
+      const auto sharedBlocks = layout->TakeSharedLastBlocks();
       layout = nullptr;
       newFragment = null;
       // What was kept as it was tried goes before the boxes that it has fragments of.
@@ -890,7 +884,17 @@ namespace krys::web::layout
         (void)Downcast<ElementBox>(*around[index]->GeneratingBox)
           .ReplaceCachedLayout(krys::move(cachedAround[index]));
       }
-      tree.UndoReplace(*madeBox, krys::move(old));
+      tree.UndoReplace(*madeBox, krys::move(old), *replacement);
+      // What was taken is as it was again.
+      for (const auto &[shared, block] : sharedBlocks)
+      {
+        if (auto *cached = shared->ExistingCachedLayout())
+        {
+          cached->LastBlock = block;
+          cached->ThisBlock = null;
+          cached->IsTaken = false;
+        }
+      }
       return InPlaceUpdate::NotDone;
     }
 

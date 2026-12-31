@@ -150,24 +150,77 @@ namespace krys::web::layout
     /// @return Whether it could; if not, no box is different, and they must be built and laid out again.
     KRYS_NODISCARD bool Restyle(Span<Element *const> elements, RestyledBoxes *restyled = nullptr) noexcept;
 
+    /// @brief Boxes that are in others than they were, which go back where they were unless they're kept
+    /// there.
+    class MovedBoxes
+    {
+      KRYS_NON_COPYABLE(MovedBoxes);
+
+    private:
+      struct MovedBox
+      {
+        Box *Moved;
+        ElementBox *Parent;
+        Box *Previous;
+      };
+
+      List<MovedBox> _boxes {};
+
+    public:
+      MovedBoxes() noexcept = default;
+
+      MovedBoxes(MovedBoxes &&other) noexcept : _boxes(std::exchange(other._boxes, {}))
+      {
+      }
+
+      MovedBoxes &operator=(MovedBoxes &&) noexcept = delete;
+
+      ~MovedBoxes() noexcept
+      {
+        PutBack();
+      }
+
+      /// @brief Takes @p box out of what it's in.
+      KRYS_NODISCARD UniquePtr<Box> Take(Box &box) noexcept;
+
+      /// @brief Puts them all back, in what they were in, which has to be there still.
+      void PutBack() noexcept;
+
+      /// @brief Leaves them where they are.
+      void Keep() noexcept
+      {
+        _boxes.clear();
+      }
+    };
+
     /// @brief A box to go in place of the one its element has.
     struct Replacement
     {
       UniquePtr<Box> NewBox;
       HashMap<const Box *, MissingImageContent> MissingImages;
       HashMap<const Box *, utf8_string> LastCharacters;
+
+      /// @brief The boxes in it that are the last one's, as nothing about them has changed. They go back
+      /// before it goes.
+      MovedBoxes Moved;
     };
 
     /// @brief Makes the box of @p element again, for what's marked in it, if nothing but that depends on it,
-    /// nor it on what else is in the document but what it inherits.
+    /// nor it on what else is in the document but what it inherits. What isn't marked in it
+    /// is moved there from the one it has, which is without that until the replacement goes.
     KRYS_NODISCARD Maybe<Replacement> CreateReplacement(Element &element) const noexcept;
 
     /// @brief Puts the box of @p replacement in place of @p box, to be laid out.
     /// @return @p box, which the fragments may still refer to.
     KRYS_NODISCARD UniquePtr<Box> Replace(const Box &box, Replacement &replacement) noexcept;
 
-    /// @brief Puts @p old back in place of @p box, which Replace put there, and deletes that.
-    void UndoReplace(const Box &box, UniquePtr<Box> old) noexcept;
+    /// @brief Puts @p old back in place of @p box, which Replace put there of @p replacement, and deletes
+    /// that.
+    void UndoReplace(const Box &box, UniquePtr<Box> old, Replacement &replacement) noexcept;
+
+    /// @brief Has what's in @p box, which KeepFragments wasn't given all of, only have the fragments that it
+    /// was, to be laid out with.
+    void ForgetOtherBlocks(const ElementBox &box) const noexcept;
 
     /// @brief Forgets @p old, which @p box is in place of, and lists what's in that, laid out in
     /// @p fragment, one of those that KeepFragments was given. Then nothing may refer to @p old.

@@ -186,6 +186,11 @@ namespace krys::web::layout
     /// still shown: none of those are taken for it.
     bool _leavesLastFragments {false};
 
+    /// @brief Whether those that are taken stay with the last layout too, as it may still be shown if this
+    /// one isn't; and how what was taken came out in it.
+    bool _sharesLastFragments {false};
+    List<Pair<const ElementBox *, CachedBlock>> _sharedLastBlocks {};
+
     /// @brief Whether what's laid out alone has floats above it in the page.
     bool _hasFloatsAbove {false};
 
@@ -427,9 +432,18 @@ namespace krys::web::layout
                                                    BoxFragment &containerFragment, BoxFragment &itemFragment,
                                                    LayoutSize viewportSize, bool mayChangeHeight) noexcept;
 
-    /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
-    /// if its table's columns are as wide with it, and it was one that's kept (`CachedLayout::TableRow`).
-    KRYS_NODISCARD Maybe<BoxFragment> LayOutTableRowAlone(const ElementBox &row, const ElementBox &last,
+    /// @brief How wide each of a row's cells asked its column to be, where that's up to it alone.
+    using TableRowAsks = SmallList<Maybe<CachedLayout::CellWidths>, 8>;
+
+    /// @brief How wide each cell of @p row, which was laid out, asked its column to be, if that was up to it;
+    /// or nothing if it has anything but cells that @p row can be laid out by itself with.
+    KRYS_NODISCARD static Maybe<TableRowAsks> AskedByCells(const ElementBox &row) noexcept;
+
+    /// @brief Lays @p row out by itself in its place in its table, where it came out as @p last and
+    /// @p lastFragment with cells that asked for @p lastAsked. It's null if that would change more of the
+    /// table than its height.
+    KRYS_NODISCARD Maybe<BoxFragment> LayOutTableRowAlone(const ElementBox &row, const CachedBlock &last,
+                                                          const TableRowAsks &lastAsked,
                                                           const BoxFragment &lastFragment,
                                                           LayoutSize viewportSize) noexcept;
 
@@ -454,6 +468,18 @@ namespace krys::web::layout
     {
       _laysOutPage = true;
       _notesMeasuredBoxes = asksForOutdatedWidths;
+    }
+
+    /// @brief Has it leave the last layout's fragments as they are, and share those that it takes.
+    void ShareLastFragments() noexcept
+    {
+      _sharesLastFragments = true;
+    }
+
+    /// @brief How the boxes that it has taken the last layout's fragments of came out in that.
+    KRYS_NODISCARD List<Pair<const ElementBox *, CachedBlock>> TakeSharedLastBlocks() noexcept
+    {
+      return std::exchange(_sharedLastBlocks, {});
     }
 
     /// @brief Has it keep the lines of @p oldBox in @p oldFragment that are the same in @p box, which has its
@@ -690,7 +716,7 @@ namespace krys::web::layout
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
 
     /// @brief Takes the last layout's fragment of @p box, which `CachedLayout::LastBlock` has, for this one.
-    KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
+    KRYS_NODISCARD BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
 
     /// @brief Whether @p box is laid out by itself for what it's in to place: a flex or grid item, or a table
     /// cell, or a float.

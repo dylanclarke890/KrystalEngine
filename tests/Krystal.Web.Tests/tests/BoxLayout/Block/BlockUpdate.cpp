@@ -48,6 +48,8 @@ namespace krys::web::layout::tests
         Root = LayoutBoxTree(*Tree, UpdateViewport);
         painting::RecordPaintedBounds(Root);
         Tree->KeepFragments(Root);
+        // Only what changes from here on is marked.
+        Page.Document->ClearLayoutMarks();
       }
 
       static void CheckSame(const BoxFragment &fragment, const BoxFragment &fresh)
@@ -568,6 +570,103 @@ namespace krys::web::layout::tests
     }
   }
 
+  namespace
+  {
+    /// @brief The boxes in @p box, in their order.
+    void ListBoxesInUpdate(const ElementBox &box, List<const Box *> &boxes)
+    {
+      for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
+      {
+        boxes.push_back(child);
+        if (const auto *element = DynamicDowncast<ElementBox>(*child))
+        {
+          ListBoxesInUpdate(*element, boxes);
+        }
+      }
+    }
+
+    /// @brief Where everything in @p fragment is, and which box each is of.
+    void ListRectsInUpdate(const BoxFragment &fragment, List<Pair<const Box *, LayoutRect>> &rects)
+    {
+      rects.emplace_back(fragment.GeneratingBox.get(), fragment.BorderBoxRect);
+      for (const auto &child : fragment.Children)
+      {
+        ListRectsInUpdate(child, rects);
+      }
+    }
+  }
+
+  TEST_CASE("BlockUpdate: what hasn't changed in a block keeps its boxes, which go back if it isn't updated",
+            "[Layout][BlockUpdate]")
+  {
+    for (
+      const utf8_stringview unchanged :
+      {u8"<div class=kept>text <b>in it</b></div><p>more</p>",
+       u8"<div class=kept style='display: grid'><div style='display: grid'><p>one</p></div><p>two</p></div>",
+       u8"<div class=kept style='display: flex'><div style='height: 100%'><p>one</p></div><p>two</p></div>",
+       u8"<div><div class=kept><p>one</p><p>two</p></div></div>",
+       u8"<div style='display: flow-root'><div class=kept style='float: left'>floats</div><p>beside "
+       u8"it</p></div>",
+       u8"<table class=kept><tr><td>one<td><p>two</p></table>",
+       u8"text <span class=kept style='display: inline-block'><p>in</p></span> and<br>more",
+       u8"<div class=kept style='position: relative'><i style='position: absolute; top: "
+       u8"3px'>placed</i></div>",
+       u8"<div class=kept style='height: 20px; overflow: auto'><p>one</p><p>two</p><p>three</p></div>"})
+    {
+      INFO(std::string(unchanged.begin(), unchanged.end()));
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>body { margin: 0 } p { margin: 4px }</style><body><p>before</p>"
+        u8"<div id=block><div id=changed>changes</div>"
+        + utf8_string(unchanged) + u8"</div><p id=after>after</p>"};
+      auto kept = page.Page.Document->QuerySelector(u8".kept");
+      REQUIRE(!kept.HasException());
+      auto element = kept.ReleaseValue();
+      REQUIRE(element);
+      const auto *keptBox = page.Tree->BoxOf(*element);
+      REQUIRE(keptBox);
+      List<const Box *> inKept;
+      ListBoxesInUpdate(Downcast<ElementBox>(*keptBox), inKept);
+      const auto checkKept = [&]
+      {
+        REQUIRE(page.Tree->BoxOf(*element) == keptBox);
+        List<const Box *> now;
+        ListBoxesInUpdate(Downcast<ElementBox>(*keptBox), now);
+        CHECK(now == inKept);
+      };
+
+      for (const auto *style : {u8"height: 40px", u8"height: 60px; color: red", u8""})
+      {
+        (void)page.Page.ById(u8"changed").SetAttribute(u8"style", style);
+        CHECK(page.Update(u8"block"));
+        checkKept();
+      }
+
+      // The block's own margin comes from this one's, so what's around it moves too.
+      (void)page.Page.ById(u8"changed").SetAttribute(u8"style", u8"margin-top: 50px");
+      (void)page.Page.Document->UpdateLayout();
+      List<const Box *> boxes;
+      ListBoxesInUpdate(page.Tree->Root(), boxes);
+      List<Pair<const Box *, LayoutRect>> rects;
+      ListRectsInUpdate(page.Root, rects);
+      CHECK(UpdateBlockInPlace(*page.Tree, page.Root, page.Page.ById(u8"block"), UpdateViewport, 1.f)
+            == InPlaceUpdate::NotDone);
+      List<const Box *> boxesAfter;
+      ListBoxesInUpdate(page.Tree->Root(), boxesAfter);
+      CHECK(boxesAfter == boxes);
+      List<Pair<const Box *, LayoutRect>> rectsAfter;
+      ListRectsInUpdate(page.Root, rectsAfter);
+      CHECK(rectsAfter == rects);
+      checkKept();
+
+      // The page is then laid out with what went back, and updated as before.
+      CHECK_FALSE(page.Update(u8"block"));
+      checkKept();
+      (void)page.Page.ById(u8"changed").SetAttribute(u8"style", u8"margin-top: 50px; height: 30px");
+      CHECK(page.Update(u8"block"));
+      checkKept();
+    }
+  }
+
   TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")
   {
     UpdateFixture page {u8"<!DOCTYPE html><body><p id=changed><img alt='some text'> <input type=image "
@@ -687,6 +786,31 @@ namespace krys::web::layout::tests
       // The row it's in is the second in its row group.
       (void)page.Page.ById(u8"spanning").ParentElement()->SetAttribute(u8"id", u8"around");
       CHECK(page.Update(u8"around"));
+    }
+  }
+
+  TEST_CASE("BlockUpdate: the cells of a table row that haven't changed keep their boxes",
+            "[Layout][BlockUpdate]")
+  {
+    for (const auto *table : {u8"", u8"table-layout: fixed; width: 300px", u8"direction: rtl"})
+    {
+      UpdateFixture page {
+        u8"<!DOCTYPE html><body><table style='" + utf8_string(table)
+        + u8"'><tr><td>one<td>two<td>three<tr id=row><td id=cell>four<td id=kept><div "
+          u8"style='display: grid'><p id=in>five</p></div><p>six</p><td>seven<tr><td>eight<td>"
+          u8"nine<td>ten</table><p>after</p>"};
+      const auto *kept = page.Tree->BoxOf(page.Page.ById(u8"kept"));
+      const auto *in = page.Tree->BoxOf(page.Page.ById(u8"in"));
+      for (const auto *style : {u8"height: 90px", u8"padding-bottom: 7px", u8"vertical-align: bottom", u8""})
+      {
+        CHECK(page.Style(u8"cell", style));
+        CHECK(page.Tree->BoxOf(page.Page.ById(u8"kept")) == kept);
+        CHECK(page.Tree->BoxOf(page.Page.ById(u8"in")) == in);
+      }
+      // Its column gets wider if its table says nothing of that.
+      (void)page.Page.ById(u8"cell").SetAttribute(u8"style", u8"padding-right: 30px");
+      CHECK(page.Update(u8"cell") == utf8_string(table).contains(u8"fixed"));
+      CHECK(page.Tree->BoxOf(page.Page.ById(u8"kept")) == kept);
     }
   }
 

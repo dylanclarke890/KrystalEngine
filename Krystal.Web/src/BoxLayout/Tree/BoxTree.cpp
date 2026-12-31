@@ -435,7 +435,11 @@ namespace krys::web::layout
     struct PreviousBoxes
     {
       const HashMap<const Node *, const Box *> &Boxes;
+      const HashMap<const Box *, utf8_string> &LastCharacters;
       uint64 FragmentsId;
+
+      /// @brief What notes where they were, if they may go back.
+      BoxTree::MovedBoxes *Moved {nullptr};
     };
 
     /// @brief Has @p box and those it's in made again for the next box tree.
@@ -576,17 +580,32 @@ namespace krys::web::layout
         {
           return nullptr;
         }
-        // What it was in may have it among its inline content.
-        const_cast<ElementBox &>(it->second->Parent()).ForgetCachedLayouts();
-        auto box = const_cast<Box *>(it->second)->RemoveFromParent();
-        box->ForgetLayout();
-        if (auto *elementBox = DynamicDowncast<ElementBox>(*box))
+        auto &previousBox = const_cast<Box &>(*it->second);
+        auto box = UniquePtr<Box> {};
+        if (Previous->Moved)
         {
-          elementBox->TakeFragments(Previous->FragmentsId);
+          // The lines that the last one's are laid out by have its text's boxes, and those among them.
+          if (previousBox.IsInlineBox() || previousBox.IsLineBreakBox())
+          {
+            return nullptr;
+          }
+          box = Previous->Moved->Take(previousBox);
+          box->ForgetLayout();
+        }
+        else
+        {
+          // What it was in may have it among its inline content.
+          const_cast<ElementBox &>(previousBox.Parent()).ForgetCachedLayouts();
+          box = previousBox.RemoveFromParent();
+          box->ForgetLayout();
+          if (auto *elementBox = DynamicDowncast<ElementBox>(*box))
+          {
+            elementBox->TakeFragments(Previous->FragmentsId);
+          }
         }
         box->SetIsTaken(true);
-        auto last = LastCharacters.find(box.get());
-        if (last == LastCharacters.end())
+        auto last = Previous->LastCharacters.find(box.get());
+        if (last == Previous->LastCharacters.end())
         {
           SetPreviousCharacter(u8" ");
         }
@@ -3582,6 +3601,25 @@ namespace krys::web::layout
     return true;
   }
 
+  UniquePtr<Box> BoxTree::MovedBoxes::Take(Box &box) noexcept
+  {
+    _boxes.push_back(
+      {&box, &const_cast<ElementBox &>(box.Parent()), const_cast<Box *>(box.PreviousSibling())});
+    return box.RemoveFromParent();
+  }
+
+  void BoxTree::MovedBoxes::PutBack() noexcept
+  {
+    // Those taken after one had it before them no more.
+    for (const auto &[moved, parent, previous] : _boxes | std::views::reverse)
+    {
+      auto box = moved->RemoveFromParent();
+      box->SetIsTaken(false);
+      parent->InsertChild(krys::move(box), previous);
+    }
+    _boxes.clear();
+  }
+
   Maybe<BoxTree::Replacement> BoxTree::CreateReplacement(Element &element) const noexcept
   {
     const auto *box = BoxOf(element);
@@ -3597,6 +3635,7 @@ namespace krys::web::layout
     HashMap<const Box *, size_t> textOffsets;
     auto builder = BoxTreeBuilder {*_document,      markerTexts, replacement.MissingImages,
                                    generatedImages, textOffsets, replacement.LastCharacters};
+    builder.Previous.emplace(PreviousBoxes {_boxes, _lastCharacters, _fragmentsId, &replacement.Moved});
     if (const auto *style = element.ExistingComputedStyle())
     {
       builder.NotePseudoElements(*style);
@@ -3713,15 +3752,22 @@ namespace krys::web::layout
     return SwapBox(box, krys::move(replacement.NewBox));
   }
 
-  void BoxTree::UndoReplace(const Box &box, UniquePtr<Box> old) noexcept
+  void BoxTree::UndoReplace(const Box &box, UniquePtr<Box> old, Replacement &replacement) noexcept
   {
+    replacement.Moved.PutBack();
     const auto undone = SwapBox(box, krys::move(old));
     UnlistBoxes(*undone);
+  }
+
+  void BoxTree::ForgetOtherBlocks(const ElementBox &box) const noexcept
+  {
+    box.ForgetOtherBlocks(_fragmentsId);
   }
 
   void BoxTree::ListReplacement(const Box &old, Box &box, BoxFragment &fragment,
                                 Replacement &replacement) noexcept
   {
+    replacement.Moved.Keep();
     UnlistBoxes(old);
     for (auto &[ended, character] : replacement.LastCharacters)
     {
@@ -3805,7 +3851,8 @@ namespace krys::web::layout
       }
       if (previous)
       {
-        builder.Previous.emplace(PreviousBoxes {previous->_boxes, previous->_fragmentsId});
+        builder.Previous.emplace(
+          PreviousBoxes {previous->_boxes, tree._lastCharacters, previous->_fragmentsId});
         builder.HasFirstLetters = previous->_hasFirstLetters;
         builder.HasFirstLines = previous->_hasFirstLines;
         builder.HasVerticalText = previous->_hasVerticalText;

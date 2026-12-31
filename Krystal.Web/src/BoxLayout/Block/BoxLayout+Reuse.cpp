@@ -466,6 +466,13 @@ namespace krys::web::layout
   BoxFragment BoxLayout::TakeLastFragment(const ElementBox &box) noexcept
   {
     auto &cached = box.EnsureCachedLayout();
+    if (_sharesLastFragments)
+    {
+      _sharedLastBlocks.emplace_back(&box, *cached.LastBlock);
+      cached.ThisBlock = std::exchange(cached.LastBlock, null);
+      cached.IsTaken = true;
+      return *std::exchange(cached.ThisBlock->Fragment, nullptr);
+    }
     cached.ThisBlock = std::exchange(cached.LastBlock, null);
     cached.IsTaken = true;
     // What it's in is laid out without its last fragment, which this leaves a hole in.

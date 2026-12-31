@@ -1148,12 +1148,28 @@ namespace krys::web::layout
     fragment.BorderBoxRect.Move(RelativePositionOffset(cell, tableContentWidth, offsetsBasis));
   }
 
-  Maybe<BoxFragment> BoxLayout::LayOutTableRowAlone(const ElementBox &row, const ElementBox &last,
+  Maybe<BoxLayout::TableRowAsks> BoxLayout::AskedByCells(const ElementBox &row) noexcept
+  {
+    auto asked = TableRowAsks {};
+    for (const auto *child = row.FirstChild(); child; child = child->NextSibling())
+    {
+      const auto *cell = DynamicDowncast<ElementBox>(*child);
+      if (!cell || !cell->IsTableCell() || cell->IsPositioned() || !cell->FirstChild())
+      {
+        return null;
+      }
+      const auto *cached = cell->ExistingCachedLayout();
+      asked.push_back(cached ? cached->AskedCellWidths : null);
+    }
+    return asked;
+  }
+
+  Maybe<BoxFragment> BoxLayout::LayOutTableRowAlone(const ElementBox &row, const CachedBlock &last,
+                                                    const TableRowAsks &lastAsked,
                                                     const BoxFragment &lastFragment,
                                                     LayoutSize viewportSize) noexcept
   {
-    const auto &block = *last.ExistingCachedLayout()->LastBlock;
-    const auto contentWidth = block.ContainingBlockWidth;
+    const auto contentWidth = last.ContainingBlockWidth;
     const auto &table = row.Parent().Parent();
     const auto visibility = css::computed::Visibility::Collapse;
     if (row.IsPositioned() || row.IsContainingBlockForOutOfFlowPosition()
@@ -1165,36 +1181,35 @@ namespace krys::web::layout
     List<const ElementBox *> boxes;
     List<LaidOutBlockBox> cells;
     List<BlockLayoutBoxEdges> edges;
-    const auto *lastChild = last.FirstChild();
-    auto lastPlace = lastFragment.Children.begin();
+    if (lastAsked.size() != lastFragment.Children.size())
+    {
+      return null;
+    }
     for (const auto *child = row.FirstChild(); child; child = child->NextSibling())
     {
       const auto *cell = DynamicDowncast<ElementBox>(*child);
-      const auto *lastCell = lastChild ? DynamicDowncast<ElementBox>(*lastChild) : nullptr;
-      if (!cell || !lastCell || !cell->IsTableCell() || !lastCell->IsTableCell() || cell->IsPositioned()
-          || lastCell->IsPositioned() || lastPlace == lastFragment.Children.end() || !CachesLayout(*cell)
-          || !cell->FirstChild() || !lastCell->FirstChild()
-          || TableCellSpans(_tree, *cell)
-               != Pair<size_t, size_t> {block.Row->Row.ColumnSpans[boxes.size()], 1})
+      const auto index = boxes.size();
+      if (!cell || !cell->IsTableCell() || cell->IsPositioned() || index == lastAsked.size()
+          || !CachesLayout(*cell) || !cell->FirstChild()
+          || TableCellSpans(_tree, *cell) != Pair<size_t, size_t> {last.Row->Row.ColumnSpans[index], 1})
       {
         return null;
       }
       // Its table's columns are as wide as they were if it asks the same of them, or they don't ask it.
       if (!css::computed::IsFixedTableLayout(table.Style()))
       {
-        const auto *lastKept = lastCell->ExistingCachedLayout();
         auto askedEdges = TableCellBoxEdges(*cell, 0_lu, null, 0, 0);
         askedEdges.Scrollbar = ScrollbarSpace(*cell);
         const auto asked = AskedTableCellWidths(
           *cell, askedEdges,
           TableCellSpecifiedWidth({}, {.Box = cell}, askedEdges.HorizontalBorderAndPadding()));
-        if (!lastKept || !lastKept->AskedCellWidths || *lastKept->AskedCellWidths != asked)
+        if (!lastAsked[index] || *lastAsked[index] != asked)
         {
           return null;
         }
         cell->EnsureCachedLayout().AskedCellWidths = asked;
       }
-      const auto width = lastPlace->BorderBoxRect.Width();
+      const auto width = lastFragment.Children[index].BorderBoxRect.Width();
       const auto &cellEdges = edges.emplace_back(TableCellBoxEdges(*cell, contentWidth, null, 0, 0));
       auto floats = CreateBlockLayoutFloats(*cell);
       cells.push_back(
@@ -1205,10 +1220,8 @@ namespace krys::web::layout
                        floats));
       cells.back().Fragment.BorderBoxRect.SetWidth(width);
       boxes.push_back(cell);
-      lastChild = lastChild->NextSibling();
-      ++lastPlace;
     }
-    if (lastChild || lastPlace != lastFragment.Children.end() || boxes.empty())
+    if (boxes.size() != lastAsked.size() || boxes.empty())
     {
       return null;
     }
@@ -1221,7 +1234,7 @@ namespace krys::web::layout
     }
     auto fragment = StartTableRow(
       row, LayoutRect(lastFragment.BorderBoxRect.Location(), LayoutSize(contentWidth, size.Height)),
-      block.Row->Row.Spacing);
+      last.Row->Row.Spacing);
     for (size_t index = 0; index < boxes.size(); ++index)
     {
       const auto &cell = *boxes[index];
@@ -1241,7 +1254,7 @@ namespace krys::web::layout
     auto &cached = row.EnsureCachedLayout().ThisBlock.emplace();
     cached.ContainingBlockWidth = contentWidth;
     cached.Size = fragment.BorderBoxRect.Size();
-    auto cachedRow = block.Row->Row;
+    auto cachedRow = last.Row->Row;
     cachedRow.Baseline = size.Baseline;
     cached.Row = SharedTableRow::Create(krys::move(cachedRow));
     RecordMargins(fragment);

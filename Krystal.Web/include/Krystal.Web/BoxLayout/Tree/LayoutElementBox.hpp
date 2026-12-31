@@ -205,6 +205,10 @@ namespace krys::web::layout
     /// they may be used again, out of the rest of that layout's, to go with the box.
     void TakeFragments(uint64 fragmentsId) noexcept;
 
+    /// @brief Forgets how this box and what's in it came out in the last layout where that isn't in the
+    /// fragments of the layout @p fragmentsId, but for what's in one that is.
+    void ForgetOtherBlocks(uint64 fragmentsId) const noexcept;
+
     /// @brief Forgets how this box and what's in it came out as blocks in the last layout.
     void ForgetLastBlocks() const noexcept;
 
