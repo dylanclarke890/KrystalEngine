@@ -751,6 +751,35 @@ namespace krys::web::layout
     }
   }
 
+  namespace
+  {
+    /// @brief The margins that collapse with those above @p box, or below it if @p isAfter, as far as the
+    /// styles of it and what's first or last in it say: to compare, as what's in it may come to others.
+    KRYS_NODISCARD AdjoiningMargins MarginsFromStyles(const ElementBox &box, LayoutUnit width,
+                                                      bool isAfter) noexcept
+    {
+      auto margins = AdjoiningMargins {};
+      for (const auto *block = &box; block;)
+      {
+        const auto edges = ResolveBlockLayoutBoxEdges(*block, width);
+        margins.Add(isAfter ? edges.Margin.Bottom : edges.Margin.Top);
+        if ((isAfter ? edges.Border.Bottom || edges.Padding.Bottom || !block->Style().LogicalHeight().IsAuto()
+                     : edges.Border.Top || edges.Padding.Top)
+            || IsBlockFormattingContextRoot(*block))
+        {
+          break;
+        }
+        const auto *child = isAfter ? block->LastChild() : block->FirstChild();
+        while (child && (child->IsOutOfFlowPositioned() || child->IsFloatingPositioned()))
+        {
+          child = isAfter ? child->PreviousSibling() : child->NextSibling();
+        }
+        block = child && child->IsBlockLevelBox() ? DynamicDowncast<ElementBox>(*child) : nullptr;
+      }
+      return margins;
+    }
+  }
+
   bool UpdateBlockInPlace(BoxTree &tree, BoxFragment &root, Element &element, LayoutSize viewportSize,
                           UpdatedBlocks &blocks, InPlaceChange *change, Element **changedIn) noexcept
   {
@@ -832,6 +861,12 @@ namespace krys::web::layout
       itemsAround.push_back({&item, areaWidth, around[index]->BorderBoxRect.Width(), itemPlace,
                              layout->AskedOfColumns(item, areaWidth, viewportSize)});
     }
+    const auto marginsOf = [&](const ElementBox &block)
+    {
+      return Pair {MarginsFromStyles(block, last.ContainingBlockWidth, false),
+                   MarginsFromStyles(block, last.ContainingBlockWidth, true)};
+    };
+    const auto lastMargins = isRow || place ? null : Maybe(marginsOf(*box));
     // Only what's changed is made again. A table's row is laid out with all of its cells.
     auto *changedElement = changedIn && *changedIn && !isRow ? *changedIn : &element;
     const auto *changedBox =
@@ -925,11 +960,16 @@ namespace krys::web::layout
       asksTheSame =
         asksTheSame && KeepsItsWidth(item, layout->AskedOfColumns(*item.Box, item.AreaWidth, viewportSize));
     }
+    // With other margins it would only be found out once it's all laid out.
+    const auto margins = lastMargins ? Maybe(marginsOf(*newBox)) : null;
+    const auto hasSameMargins =
+      !lastMargins
+      || (AreSame(lastMargins->first, margins->first) && AreSame(lastMargins->second, margins->second));
     auto newFragment = Maybe<BoxFragment> {};
     auto itemRow = Maybe<BoxLayout::RowLayout> {};
-    if (!asksTheSame)
+    if (!asksTheSame || !hasSameMargins)
     {
-      // What's around it may be of other widths now.
+      // What's around it may be of other widths now, or in other places.
     }
     else if (isRow)
     {
