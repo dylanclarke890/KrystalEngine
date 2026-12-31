@@ -197,9 +197,6 @@ namespace krys::web::layout
     /// @brief The multi-column container whose columns' content is being measured, without its spanners.
     const ElementBox *_measuredMulticol {nullptr};
 
-    /// @brief The block boxes whose top margins their containers' `margin-trim` trims, as they're laid out.
-    HashSet<const Box *> _trimmedTopMargins;
-
     /// @brief The blocks whose margins collapsed through them, and those whose bottom margins have their
     /// last children's in them.
     HashSet<const Box *> _collapsedThrough;
@@ -223,9 +220,6 @@ namespace krys::web::layout
     /// @brief The edges of absolutely positioned boxes whose containing block's inline axis is their own
     /// flow's block axis, which their percentages are of.
     HashMap<const Box *, BlockLayoutBoxEdges> _outOfFlowEdges;
-
-    /// @brief How far down `align-content` has the content of each box being laid out again in columns.
-    HashMap<const Box *, LayoutUnit> _alignedContentOffsets;
 
     /// @brief The box whose own width is being found from its content, and how wide its containing block
     /// is.
@@ -737,7 +731,7 @@ namespace krys::web::layout
 
     /// @brief The same for a block in a flow, where @p placedFloats are the floats before it: that it has
     /// none beside it, and that its container leaves its fragment as it came out but for where it is.
-    KRYS_NODISCARD bool CachesBlockLayout(const ElementBox &box, LayoutUnit top,
+    KRYS_NODISCARD bool CachesBlockLayout(const ElementBox &box, const LayoutConstraints &constraints,
                                           const PlacedFloats &placedFloats) const noexcept;
 
     /// @brief Whether any of @p placedFloats is beside or below what's at @p top in @p container.

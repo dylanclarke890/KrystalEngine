@@ -372,7 +372,7 @@ namespace krys::web::layout
                || placedFloats.ReachBelow(OffsetInBlockFormattingContext(container, placedFloats).Y() + top));
   }
 
-  bool BoxLayout::CachesBlockLayout(const ElementBox &box, LayoutUnit top,
+  bool BoxLayout::CachesBlockLayout(const ElementBox &box, const LayoutConstraints &constraints,
                                     const PlacedFloats &placedFloats) const noexcept
   {
     const auto writingMode = box.Style().GetWritingMode();
@@ -380,9 +380,9 @@ namespace krys::web::layout
         || box.IsFlexItem() || box.IsGridItem() || _columns || _measuredMulticol || _lineClamp || _textBoxTrim
         || box.IsReplacedBox() || box.IsMathBox() || !box.Parent().IsBlockContainer()
         || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
-        || !box.Style().BlockStepSize().IsNone() || _trimmedTopMargins.contains(&box)
-        || _textControlPartHeights.contains(&box) || _alignedContentOffsets.contains(&box)
-        || MayDependOnHeight(box) || HasFloatsBelow(box.Parent(), top, placedFloats))
+        || !box.Style().BlockStepSize().IsNone() || constraints.TrimsTopMargin
+        || _textControlPartHeights.contains(&box) || constraints.AlignedContentOffset
+        || MayDependOnHeight(box) || HasFloatsBelow(box.Parent(), constraints.Top, placedFloats))
     {
       return false;
     }
@@ -423,7 +423,7 @@ namespace krys::web::layout
     EnterAlone(box, containingBlockWidth, viewportSize);
     _hasFloatsAbove = hasFloatsAbove;
     auto placedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
-    if (!CachesBlockLayout(box, 0_lu, placedFloats))
+    if (!CachesBlockLayout(box, {.ContainingBlockWidth = containingBlockWidth}, placedFloats))
     {
       return null;
     }
@@ -579,7 +579,7 @@ namespace krys::web::layout
       return LayOutBlockBoxAfresh(box, constraints, placedFloats);
     };
     if (!constraints.Borders && !constraints.BorderBoxWidthBesideFloats && !constraints.ContentWidth
-        && !constraints.ContentHeight && CachesBlockLayout(box, constraints.Top, placedFloats))
+        && !constraints.ContentHeight && CachesBlockLayout(box, constraints, placedFloats))
     {
       auto &cached = box.EnsureCachedLayout();
       if (cached.IsTaken)
@@ -650,8 +650,8 @@ namespace krys::web::layout
     }
     if (IsSubgrid(box) && SubgridParentOf(box) && !constraints.Borders
         && !constraints.BorderBoxWidthBesideFloats && !constraints.Left && !constraints.Top
-        && (!hasOwnHeight || isItsOwnHeight) && !_trimmedGridItemMargins.contains(&box)
-        && !_trimmedTopMargins.contains(&box) && !constraints.MeasuresContentHeight
+        && (!hasOwnHeight || isItsOwnHeight) && !constraints.HasMarginsTrimmedByGrid
+        && !constraints.TrimsTopMargin && !constraints.MeasuresContentHeight
         && !constraints.HasIndefiniteHeight && IsCachedApartFromHeight(box)
         && SubgridHeightDependence(box) <= HeightDependence::OnOwnHeight)
     {
@@ -663,8 +663,8 @@ namespace krys::web::layout
       CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
     if ((constraints.Borders && !box.IsTableCell()) || constraints.BorderBoxWidthBesideFloats
         || (!box.IsFloatingPositioned() && (constraints.Left || constraints.Top))
-        || (hasOwnHeight && !isItsOwnHeight) || _trimmedTopMargins.contains(&box)
-        || _trimmedGridItemMargins.contains(&box) || (!isCachedByHeight && !CachesLayout(box)))
+        || (hasOwnHeight && !isItsOwnHeight) || constraints.TrimsTopMargin
+        || constraints.HasMarginsTrimmedByGrid || (!isCachedByHeight && !CachesLayout(box)))
     {
       forgetLast();
       if (IsCachedAsItem(box))
@@ -675,8 +675,8 @@ namespace krys::web::layout
         box.EnsureCachedLayout().StretchedItem = nullptr;
       }
       const auto isAsGiven = !constraints.Borders && !constraints.BorderBoxWidthBesideFloats
-                             && !constraints.Left && !constraints.Top && !_trimmedTopMargins.contains(&box)
-                             && !_trimmedGridItemMargins.contains(&box);
+                             && !constraints.Left && !constraints.Top && !constraints.TrimsTopMargin
+                             && !constraints.HasMarginsTrimmedByGrid;
       if (isAsGiven && (box.IsFlexItem() || box.IsGridItem()) && Is<ElementBox>(box.FirstChild())
           && !IsSubgrid(box) && IsCachedApartFromHeight(box)
           && HeightDependenceOf(box) <= HeightDependence::OnHeight)

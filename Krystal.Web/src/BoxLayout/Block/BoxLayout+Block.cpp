@@ -87,6 +87,8 @@ namespace krys::web::layout
        .ContainingBlockHeight = hasDefiniteWidth ? Maybe<LayoutUnit>(containingBlockWidth) : null,
        .ContentWidth = constraints.ContentHeight,
        .ContentHeight = constraints.ContentWidth,
+       .TrimsTopMargin = constraints.TrimsTopMargin,
+       .HasMarginsTrimmedByGrid = constraints.HasMarginsTrimmedByGrid,
        .MeasuresContentHeight = constraints.MeasuresContentHeight,
        .HasIndefiniteHeight = constraints.HasIndefiniteHeight},
       placedFloats);
@@ -162,7 +164,8 @@ namespace krys::web::layout
     }
     auto placedFloatCount = placedFloats.GetList().size();
     auto columnFlowPosition = _columns ? _columns->Flow.CurrentPosition() : ColumnFlow::Position {};
-    auto layOutAgain = [&, columns = _columns, lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
+    auto layOutAgainIn = [&, columns = _columns, lineClamp = _lineClamp,
+                          textBoxTrim = _textBoxTrim](const LayoutConstraints &others)
     {
       if (columns)
       {
@@ -170,7 +173,11 @@ namespace krys::web::layout
       }
       _lineClamp = lineClamp;
       _textBoxTrim = textBoxTrim;
-      return LayoutBlockBox(box, constraints, placedFloats);
+      return LayoutBlockBox(box, others, placedFloats);
+    };
+    auto layOutAgain = [&]
+    {
+      return layOutAgainIn(constraints);
     };
     if (box.IsTableBox())
     {
@@ -211,7 +218,7 @@ namespace krys::web::layout
     edges.Scrollbar = ScrollbarSpace(box);
     auto &[margin, border, padding, scrollbar] = edges;
     // Its container's `margin-trim` may trim its top margin.
-    auto topIsTrimmed = _trimmedTopMargins.contains(&box);
+    const auto topIsTrimmed = constraints.TrimsTopMargin;
     if (topIsTrimmed)
     {
       margin.Top = 0_lu;
@@ -695,8 +702,7 @@ namespace krys::web::layout
                            ? columnFlowTop + contentTop - columnFlow->Continue(columnFlowTop + contentTop)
                            : 0_lu;
     // In a column flow its content is laid out where `align-content` has it, once that's known.
-    auto alignedContent = _alignedContentOffsets.find(&box);
-    auto alignmentOffset = alignedContent == _alignedContentOffsets.end() ? 0_lu : alignedContent->second;
+    const auto alignmentOffset = constraints.AlignedContentOffset.value_or(0_lu);
     flow.Height = alignmentOffset - overflowAbove;
     auto contentHeight = flow.Height;
     // A text control's placeholder is laid out over its text, once that is.
@@ -1174,7 +1180,7 @@ namespace krys::web::layout
       height = std::max(height, stretched - verticalBorderAndPadding);
     }
     if (columnFlow && !inColumnPass && !measuresContentHeight && !columnFlow->IsRestarting()
-        && !_alignedContentOffsets.contains(&box))
+        && !constraints.AlignedContentOffset)
     {
       // Content that isn't broken is aligned in the column that it starts in.
       auto contentStart = columnFlowTop + contentTop;
@@ -1184,10 +1190,9 @@ namespace krys::web::layout
           && columnFlow->EndOfColumnAt(contentStart + offset) == columnFlow->EndOfColumnAt(contentStart)
           && columnFlow->LowestBottom() <= columnFlow->EndOfColumnAt(contentStart))
       {
-        _alignedContentOffsets.insert_or_assign(&box, offset);
-        auto aligned = layOutAgain();
-        _alignedContentOffsets.erase(&box);
-        return aligned;
+        auto aligned = constraints;
+        aligned.AlignedContentOffset = offset;
+        return layOutAgainIn(aligned);
       }
     }
     if (columnFlow && !inColumnPass)
@@ -1453,15 +1458,7 @@ namespace krys::web::layout
         flow.MoveTo(*next - columnFlowTop - contentTopLeft.Y());
       }
     }
-    auto trimsTop = flow.IsAtTop && flow.TrimsTop;
-    if (trimsTop)
-    {
-      _trimmedTopMargins.insert(&child);
-    }
-    else
-    {
-      _trimmedTopMargins.erase(&child);
-    }
+    const auto trimsTop = flow.IsAtTop && flow.TrimsTop;
 
     // Where its border box goes: at the top of the content box if its margins collapse with the
     // container's top margin, and otherwise after the content so far and the margins between. Clearance
@@ -1533,7 +1530,8 @@ namespace krys::web::layout
                                             .ContainingBlockHeight = height,
                                             .Left = contentTopLeft.X(),
                                             .Top = boxTop,
-                                            .BorderBoxWidthBesideFloats = borderBoxWidth},
+                                            .BorderBoxWidthBesideFloats = borderBoxWidth,
+                                            .TrimsTopMargin = trimsTop},
                                            floats);
         AddBlockStep(child, laidOutThere);
         return laidOutThere;

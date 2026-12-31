@@ -54,6 +54,7 @@ namespace krys::web::layout
        .ContentWidth = item.Fragment->BorderBoxRect.Width() - edges.HorizontalBorderAndPadding(),
        .ContentHeight = height ? Maybe<LayoutUnit>(*height - edges.VerticalBorderAndPadding()) : null,
        .Borders = item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null,
+       .HasMarginsTrimmedByGrid = _trimmedGridItemMargins.contains(item.Box),
        .MeasuresContentHeight = item.HasContentHeight && !height,
        .HasIndefiniteHeight = item.HasIndefiniteHeight},
       unusedFloats);

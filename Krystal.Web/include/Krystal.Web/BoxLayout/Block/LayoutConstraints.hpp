@@ -49,6 +49,15 @@ namespace krys::web::layout
     /// @brief The borders that its table gives it, if it's a cell.
     Maybe<BlockLayoutEdges> Borders {};
 
+    /// @brief How far down `align-content` has its content, once that's known, if it's laid out again in
+    /// columns for that.
+    Maybe<LayoutUnit> AlignedContentOffset {};
+
+    /// @brief Whether its container's `margin-trim` trims its top margin, and whether it trims any of its
+    /// margins that its grid has taken into account.
+    bool TrimsTopMargin {false};
+    bool HasMarginsTrimmedByGrid {false};
+
     /// @brief Whether it's laid out for its content's height, as if its height were auto and nothing limited
     /// it.
     bool MeasuresContentHeight {false};

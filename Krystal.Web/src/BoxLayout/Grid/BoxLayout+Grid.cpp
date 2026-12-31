@@ -81,6 +81,7 @@ namespace krys::web::layout
   {
     const auto &itemStyle = item.Style();
     auto edges = GridItemEdges(item, areaWidth);
+    const auto hasTrimmedMargins = _trimmedGridItemMargins.contains(&item);
     edges.Scrollbar = BlockLayoutEdgesOnFlowSides(item, ScrollbarSpace(item));
     const auto &margin = edges.Margin;
     auto horizontalScrollbars = edges.Scrollbar.Left + edges.Scrollbar.Right;
@@ -136,6 +137,7 @@ namespace krys::web::layout
                                         {.ContainingBlockWidth = areaWidth,
                                          .ContainingBlockHeight = areaHeight,
                                          .ContentWidth = insetWidth,
+                                         .HasMarginsTrimmedByGrid = hasTrimmedMargins,
                                          .OnlyMeasures = true},
                                         floats);
       stretchedHeight = StretchedGridItemHeight(container, item, edges, areaHeight,
@@ -147,6 +149,7 @@ namespace krys::web::layout
                            .ContainingBlockHeight = areaHeight,
                            .ContentWidth = insetWidth,
                            .ContentHeight = insetHeight,
+                           .HasMarginsTrimmedByGrid = hasTrimmedMargins,
                            .OnlyMeasures = measures},
                           floats);
   }
