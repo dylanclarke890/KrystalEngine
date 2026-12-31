@@ -71,6 +71,18 @@ namespace krys::web::layout
       return isUpToHeight ? HeightDependence::OnOwnHeight : HeightDependence::None;
     }
 
+    /// @brief Whether @p box is a grid whose rows are each as high as what's in them, apart from what's left
+    /// of its height: then it's no different for being given the height it has.
+    KRYS_NODISCARD bool HasRowsOfContent(const ElementBox &box) noexcept
+    {
+      const auto &style = box.Style();
+      return box.IsGridFormattingContext() && !IsGridMasonry(box, css::GridTrackSizingDirection::Rows)
+             && !IsGridMasonry(box, css::GridTrackSizingDirection::Columns)
+             && style.GridTemplateRows().IsNone()
+             && style.GridAutoRows() == css::computed::InitialGridAutoRows()
+             && FlexGap(style.RowGap(), 0_lu, style) == FlexGap(style.RowGap(), 1'000_lu, style);
+    }
+
     /// @brief Whether @p box is laid out along a column by a flex container.
     KRYS_NODISCARD bool IsColumnFlexItem(const ElementBox &box) noexcept
     {
@@ -299,8 +311,10 @@ namespace krys::web::layout
     for (const auto &cached : _cachedSubgrids[&subgrid])
     {
       if (cached.AreaWidth == areaWidth && cached.ContentWidth == contentWidth
-          && cached.ContentHeight == contentHeight && cached.Parent == parent
-          && std::ranges::equal(cached.OuterPlacements, outerPlacements))
+          && (cached.ContentHeight == contentHeight
+              || (!cached.ContentHeight && contentHeight == cached.LaidOut.ContentHeight
+                  && HasRowsOfContent(subgrid)))
+          && cached.Parent == parent && std::ranges::equal(cached.OuterPlacements, outerPlacements))
       {
         for (const auto &[box, taken] : cached.Nested)
         {
@@ -652,12 +666,13 @@ namespace krys::web::layout
     // How high it is, or what's around it is, matters to it, so it's only the same if it's given the same.
     const auto isAnyItem = (box.IsFlexItem() || box.IsGridItem()) && !IsSubgrid(box);
     const auto dependence = HeightDependenceOf(box);
-    const auto goesByHeights = isAnyItem && Is<ElementBox>(box.FirstChild()) && IsCachedApartFromHeight(box)
-                               && dependence <= HeightDependence::OnHeight
-                               && (dependence != HeightDependence::None || (hasOwnHeight && !isItsOwnHeight));
-    const auto isCachedByHeight =
-      goesByHeights
-      || CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
+    const auto isOfOwnHeight =
+      CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
+    const auto goesByHeights =
+      isAnyItem && Is<ElementBox>(box.FirstChild()) && IsCachedApartFromHeight(box)
+      && dependence <= HeightDependence::OnHeight
+      && ((dependence != HeightDependence::None && !isOfOwnHeight) || (hasOwnHeight && !isItsOwnHeight));
+    const auto isCachedByHeight = goesByHeights || isOfOwnHeight;
     if ((constraints.Borders && !box.IsTableCell()) || constraints.BorderBoxWidthBesideFloats
         || (!box.IsFloatingPositioned() && (constraints.Left || constraints.Top))
         || (hasOwnHeight && !isItsOwnHeight && !goesByHeights) || constraints.TrimsTopMargin
@@ -821,7 +836,7 @@ namespace krys::web::layout
     if (isFor(cached.LaidOutItem)
         && (constraints.OnlyMeasures || cached.LaidOutItem->LaidOut.HasContent || isInLast(false))
         && (!constraints.ContentHeight
-            || (!isCachedByHeight
+            || ((!isCachedByHeight || (!goesByHeights && HasRowsOfContent(box)))
                 && *constraints.ContentHeight == cached.LaidOutItem->LaidOut.ContentHeight)))
     {
       return take(cached.LaidOutItem->LaidOut, false);

@@ -508,6 +508,46 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: a grid in a grid isn't laid out again for the height it has", "[Layout][BoxTree]")
+  {
+    struct Rows
+    {
+      utf8_stringview Style;
+      bool AreOfContent;
+    };
+
+    for (const auto &[style, areOfContent] :
+         std::initializer_list<Rows> {{u8"", true},
+                                      {u8"row-gap: 5px", true},
+                                      {u8"align-content: center", true},
+                                      {u8"grid-template-rows: 50% auto", false},
+                                      {u8"grid-template-rows: repeat(auto-fill, 20px)", false},
+                                      {u8"grid-auto-rows: 25%", false},
+                                      {u8"row-gap: 10%", false}})
+    {
+      INFO(std::string(style.begin(), style.end()));
+      ReuseFixture page {
+        u8"<!DOCTYPE html><body><div id=outer style='display: grid'><div id=inner style='display: "
+        u8"grid; "
+        + utf8_string(style) + u8"'><p id=one>one</p><p>two</p></div></div>"};
+      page.Rebuild();
+      const auto &kept = Downcast<ElementBox>(*page.BoxOf(u8"inner")).EnsureCachedLayout();
+      CHECK(kept.LaidOutItem);
+      CHECK(!kept.StretchedItem == areOfContent);
+      // Each is checked against a layout from scratch.
+      for (const utf8_stringview change : {u8"height: 60px", u8"height: 10px", u8"margin: 0", u8""})
+      {
+        (void)page.ElementOf(u8"one").SetAttribute(u8"style", utf8_string(change));
+        page.Rebuild();
+      }
+      for (const utf8_stringview change : {u8"height: 300px", u8"height: 40px", u8"width: 200px", u8""})
+      {
+        (void)page.ElementOf(u8"outer").SetAttribute(u8"style", u8"display: grid; " + utf8_string(change));
+        page.Rebuild();
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: items with percentage heights stay laid out until what those are of changes",
             "[Layout][BoxTree]")
   {
