@@ -5,10 +5,13 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/FileApi/FileList.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextAreaElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 
+#include <algorithm>
 #include <string>
 
 namespace krys::boo::tests
@@ -109,6 +112,67 @@ namespace krys::boo::tests
         document.Selection().SetFocused(true);
         SelectForFragmentPainting(document, u8"a", 0, u8"b", 8);
       });
+  }
+
+  TEST_CASE("FragmentPainting: selected text in a form control takes the control's selection style",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    auto selectIn = [](web::Document &document, bool isTextArea)
+    {
+      document.Selection().SetFocused(true);
+      if (isTextArea)
+      {
+        auto &area = Downcast<web::HTMLTextAreaElement>(*document.GetElementById(u8"field"));
+        area.Focus();
+        area.SetSelectionRange(2, 14);
+      }
+      else
+      {
+        auto &input = Downcast<web::HTMLInputElement>(*document.GetElementById(u8"field"));
+        input.Focus();
+        (void)input.SetSelectionRange(2, 6);
+      }
+      document.Selection().UpdateAppearance();
+    };
+    constexpr auto style =
+      u8R"html(<!DOCTYPE html><style>body { font: 16px "Liberation Sans"; margin: 6px } )html"
+      u8R"html(#field { font: inherit; outline: none } )html"
+      u8R"html(#field::selection { background-color: #06d6a0; color: navy }</style>)html";
+    const auto input = utf8_string(style) + u8"<input id=field value='Selected text'>";
+    const auto textArea = utf8_string(style) + u8"<textarea id=field>Two selected\nlines of text</textarea>";
+    CheckFragmentPaintingMatchesRenderTree("selection in an input", input, {},
+                                           [&](web::Document &document) { selectIn(document, false); });
+    CheckFragmentPaintingMatchesRenderTree("selection in a textarea", textArea, {},
+                                           [&](web::Document &document) { selectIn(document, true); });
+    auto [painted, renderTree] =
+      PaintFragmentsAndRenderTree(input, {}, [&](web::Document &document) { selectIn(document, false); });
+    (void)renderTree;
+    // The theme's selection is blue; this is green.
+    CHECK(
+      std::ranges::any_of(painted.Pixels, [](const Array<uint8, 4> &pixel)
+                          { return pixel[0] < 80 && pixel[1] > 200 && pixel[2] > 140 && pixel[2] < 190; }));
+  }
+
+  TEST_CASE("FragmentPainting: a selection past a preserved line feed fills the rest of its line",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // From in one line to in another, over an empty one; from right before a line feed; and up to one.
+    struct Selected
+    {
+      const char *Name;
+      uint32 Start;
+      uint32 End;
+    };
+
+    for (const auto &[name, start, end] :
+         {Selected {"line feeds", 2, 15}, {"from a line feed", 5, 15}, {"to a line feed", 2, 5}})
+    {
+      CheckFragmentPaintingMatchesRenderTree(
+        name,
+        u8"<!DOCTYPE html><style>body { font: 16px 'Liberation Sans'; margin: 6px } "
+        u8"pre { font: inherit; margin: 0 }</style><pre id=a>First\n\nThe third line\nand the last</pre>",
+        {}, [&](web::Document &document) { SelectForFragmentPainting(document, u8"a", start, u8"a", end); });
+    }
   }
 
   TEST_CASE("FragmentPainting: selection gaps match the render tree's",

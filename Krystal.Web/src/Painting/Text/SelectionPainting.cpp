@@ -253,7 +253,8 @@ namespace krys::web::painting
       return state;
     }
     auto start = item.TextStart + scope.Tree->TextOffset(box);
-    auto end = item.TextEnd + scope.Tree->TextOffset(box);
+    // A preserved line feed shows nothing, but is selected as the character it is.
+    auto end = std::max(item.TextEnd, item.TextStart + 1) + scope.Tree->TextOffset(box);
     auto containsStart = state != End && states.StartOffset >= start && states.StartOffset < end;
     auto containsEnd = state != Start && states.EndOffset > start && states.EndOffset <= end;
     if (containsStart && containsEnd)
@@ -348,9 +349,7 @@ namespace krys::web::painting
     {
       element = scope.Tree->GeneratingElement(*current);
     }
-    if (auto pseudoStyle = element ? FragmentPseudoElementStyle(
-                                       *element, css::PseudoElementRequest(css::PseudoElementType::Selection))
-                                   : nullptr)
+    if (auto pseudoStyle = element ? FragmentSelectionStyle(*element) : nullptr)
     {
       if (auto background = pseudoStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
           background.IsValid())

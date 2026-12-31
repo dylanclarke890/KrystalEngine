@@ -10,7 +10,8 @@
 namespace krys::web::painting
 {
   /// @brief Paints the outline of @p fragment, whose border box is @p borderBox, if it's visible and has
-  /// one: a focus ring around it and its content for `outline-style: auto`.
+  /// one: a focus ring around it and its content for `outline-style: auto`. An image also paints the focus
+  /// ring of an area of its map.
   /// @see https://drafts.csswg.org/css-ui-4/#outline-props
   void PaintBoxOutline(GraphicsContext &context, const layout::BoxFragment &fragment,
                        const LayoutRect &borderBox, const FragmentPaintScope &scope,

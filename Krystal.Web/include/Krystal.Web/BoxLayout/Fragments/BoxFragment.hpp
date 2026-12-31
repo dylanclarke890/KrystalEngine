@@ -76,7 +76,8 @@ namespace krys::web::layout
 
     float LineRight {0.f};
 
-    /// @brief For text, the range of the text box's content it shows.
+    /// @brief For text, the range of the text box's content it shows: none, where it is, for a preserved line
+    /// feed.
     size_t TextStart {0};
 
     size_t TextEnd {0};

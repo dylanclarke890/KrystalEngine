@@ -47,6 +47,7 @@
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
@@ -1942,6 +1943,11 @@ namespace krys::web
     if (auto *view = document->GetRenderView())
     {
       view->Selection().Repaint();
+    }
+    // An image map's area only shows its focus ring there.
+    if (auto *area = DynamicDowncast<HTMLAreaElement>(document->FocusedElement()))
+    {
+      area->RepaintFocusRing();
     }
 
     // Caret appears in the active frame.

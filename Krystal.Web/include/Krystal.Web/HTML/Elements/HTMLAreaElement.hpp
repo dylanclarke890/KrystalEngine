@@ -217,6 +217,9 @@ namespace krys::web
     void SetFocus(bool value,
                   html::FocusVisibility visibility = html::FocusVisibility::Invisible) noexcept override;
 
+    /// @brief Has the image, which paints the area's focus ring, painted again.
+    void RepaintFocusRing() noexcept;
+
     /// @brief The image, which shows that the area is focused.
     KRYS_NODISCARD RefPtr<Element> FocusAppearanceUpdateTarget() noexcept override;
 

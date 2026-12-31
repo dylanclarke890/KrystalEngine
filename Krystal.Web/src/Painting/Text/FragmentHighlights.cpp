@@ -12,9 +12,11 @@
 #include "Krystal.Web/CSS/UI/Used/UserSelect.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Ranges/BoundaryPoint.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
+#include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -94,6 +96,20 @@ namespace krys::web::painting
     return krys::move(resolution->Style);
   }
 
+  UniquePtr<css::ComputedStyle> FragmentSelectionStyle(Element &element) noexcept
+  {
+    const auto request = css::PseudoElementRequest(css::PseudoElementType::Selection);
+    if (auto style = FragmentPseudoElementStyle(element, request))
+    {
+      return style;
+    }
+    const auto *root = dom::TreeTraversal::ContainingShadowRoot(element);
+    auto *host = root && root->Mode() == dom::ShadowRootMode::UserAgent
+                   ? dom::TreeTraversal::ShadowHost(element)
+                   : nullptr;
+    return host ? FragmentPseudoElementStyle(*host, request) : nullptr;
+  }
+
   Maybe<FragmentSelection> CollectFragmentSelection(const layout::InlineFragment &item, uint32 runLength,
                                                     uint32 visibleStart, uint32 visibleEnd,
                                                     const FragmentPaintScope &scope) noexcept
@@ -125,10 +141,7 @@ namespace krys::web::painting
     {
       return selection;
     }
-    // FIXME: Text in a user agent shadow tree without a `::selection` of its own takes its host's, once
-    // form controls are painted.
-    selection.PseudoStyle =
-      FragmentPseudoElementStyle(*element, css::PseudoElementRequest(css::PseudoElementType::Selection));
+    selection.PseudoStyle = FragmentSelectionStyle(*element);
     auto &document = tree.GetDocument();
     auto options = document.StyleColorOptions(elementStyle);
     const auto &theme = RenderTheme::Singleton();

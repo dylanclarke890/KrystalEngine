@@ -4641,4 +4641,45 @@ namespace krys::boo::tests
     CheckPaintsAlikeFromBoxLayout(fixture, view, "caret-drag");
     dragCaret.Clear();
   }
+
+  TEST_CASE("View: a focused area of an image map has a focus ring", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 260u);
+    View view({200, 260});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.LoadHTML(
+      u8R"html(<!DOCTYPE html><style>body { margin: 8px } img { display: block; background: #eee; margin-bottom: 10px } )html"
+      u8R"html(area { outline: 3px solid red }</style>)html"
+      u8R"html(<img usemap="#m" width=160 height=100><map name=m><area id=rect href="#" shape=rect coords="10,10,60,50">)html"
+      u8R"html(<area id=circle href="#" shape=circle coords="110,50,30"><area id=poly href="#" shape=poly coords="20,90,60,60,90,95">)html"
+      u8R"html(<area id=all href="#" shape=default></map>)html"
+      u8R"html(<img usemap="#n" width=50 height=40 style="zoom: 2"><map name=n><area id=zoomed href="#" shape=rect coords="5,5,30,30"></map>)html");
+    WaitForLoad(view);
+    view.SetFocused(true);
+    auto &document = view.Document();
+    view.SetUsesBoxLayout(true);
+    view.UpdateRendering();
+    const auto unfocused = fixture.Painted(view);
+    for (const auto *id : {u8"rect", u8"circle", u8"poly", u8"all", u8"zoomed"})
+    {
+      Downcast<web::HTMLElement>(*document.GetElementById(id)).Focus();
+      view.UpdateRendering();
+      INFO(reinterpret_cast<const char *>(id));
+      // It's painted without anything else on the page changing.
+      CHECK(CompareImages(fixture.Painted(view), unfocused, 2u).PixelsOver > 0u);
+      CheckPaintsAlikeFromBoxLayout(fixture, view,
+                                    std::string("area-ring-") + reinterpret_cast<const char *>(id));
+    }
+    // It goes when the window isn't the one in use, and with the focus.
+    view.SetFocused(false);
+    view.UpdateRendering();
+    CHECK(CompareImages(fixture.Painted(view), unfocused, 2u).PixelsOver == 0u);
+    view.SetFocused(true);
+    view.UpdateRendering();
+    CHECK(CompareImages(fixture.Painted(view), unfocused, 2u).PixelsOver > 0u);
+    Downcast<web::HTMLElement>(*document.GetElementById(u8"zoomed")).Blur();
+    view.UpdateRendering();
+    CHECK(CompareImages(fixture.Painted(view), unfocused, 2u).PixelsOver == 0u);
+  }
 }

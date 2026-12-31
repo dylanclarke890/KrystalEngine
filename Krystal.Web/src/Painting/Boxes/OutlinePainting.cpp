@@ -1,8 +1,10 @@
 ﻿#include "Krystal.Web/Painting/Boxes/OutlinePainting.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
@@ -10,9 +12,12 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
@@ -86,10 +91,55 @@ namespace krys::web::painting
     }
   }
 
+  namespace
+  {
+    /// @brief Paints the focus ring of the area of an image map that's focused, if @p fragment, whose border
+    /// box is @p borderBox, is its image's.
+    void PaintFocusedAreaRing(GraphicsContext &context, const layout::BoxFragment &fragment,
+                              const LayoutRect &borderBox, const FragmentPaintScope &scope) noexcept
+    {
+      const auto &box = *fragment.GeneratingBox;
+      auto &document = scope.Tree->GetDocument();
+      auto *area =
+        box.IsReplacedBox() ? DynamicDowncast<HTMLAreaElement>(document.FocusedElement()) : nullptr;
+      if (!area || !IsFragmentVisible(box.Style()) || !document.Selection().IsFocusedAndActive()
+          || area->ImageElement().get() != scope.Tree->GeneratingElement(box))
+      {
+        return;
+      }
+      const auto *style = area->ComputedStyle();
+      if (!style || !css::computed::HasOutline(*style))
+      {
+        return;
+      }
+      // Its coordinates are in the image's CSS pixels.
+      const auto zoom = box.Style().UsedZoom();
+      auto content = fragment.ContentBoxRect;
+      content.MoveBy(borderBox.Location());
+      auto path = area->ComputePathForFocusRing(LayoutSize(SizeF(content.Size()).Scaled(1.f / zoom)));
+      if (path.IsEmpty())
+      {
+        return;
+      }
+      auto toContent = AffineTransform {};
+      toContent.Translate(PointF(content.Location()));
+      toContent.Scale(zoom);
+      path.Transform(toContent);
+      const auto width = css::ToUsed<float>(style->OutlineWidth(), style->UsedZoomForLength());
+      // A shape can go past its image, where it can't be clicked, and nothing knows it's painted.
+      auto around = content;
+      around.Inflate(LayoutUnit(width));
+      GraphicsContextStateSaver stateSaver(context);
+      context.Clip(RectF(around));
+      context.DrawFocusRing(path, width, style->ColorResolvingCurrentColor(css::PropertyId::OutlineColor));
+    }
+  }
+
   void PaintBoxOutline(GraphicsContext &context, const layout::BoxFragment &fragment,
                        const LayoutRect &borderBox, const FragmentPaintScope &scope,
                        float deviceScaleFactor) noexcept
   {
+    PaintFocusedAreaRing(context, fragment, borderBox, scope);
     const auto &style = fragment.GeneratingBox->Style();
     if (!css::computed::HasOutline(style) || !IsFragmentVisible(style))
     {

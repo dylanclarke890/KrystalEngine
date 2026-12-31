@@ -536,17 +536,6 @@ namespace krys::web
       path, outlineWidth, areaElementStyle->ColorResolvingCurrentColor(css::PropertyId::OutlineColor));
   }
 
-  void RenderImage::AreaElementFocusChanged(HTMLAreaElement &element) noexcept
-  {
-    krys_debug_assert(element.ImageElement().get() == GetElement());
-    (void)element;
-
-    // It would be more efficient to only repaint the focus ring rectangle
-    // for the passed-in area element. That would require adding functions
-    // to the area element class.
-    Repaint();
-  }
-
   HTMLMapElement *RenderImage::ImageMap() const noexcept
   {
     auto *imageElement = DynamicDowncast<HTMLImageElement>(GetElement());

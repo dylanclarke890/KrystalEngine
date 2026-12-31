@@ -20,7 +20,6 @@
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include <utility>
 
 namespace krys::web
@@ -478,16 +477,14 @@ namespace krys::web
     }
 
     HTMLElement::SetFocus(value, visibility);
+    RepaintFocusRing();
+  }
 
-    auto imageElement = ImageElement();
-    if (!imageElement)
+  void HTMLAreaElement::RepaintFocusRing() noexcept
+  {
+    if (auto image = ImageElement())
     {
-      return;
-    }
-
-    if (auto *renderer = DynamicDowncast<RenderImage>(imageElement->Renderer()))
-    {
-      renderer->AreaElementFocusChanged(*this);
+      image->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

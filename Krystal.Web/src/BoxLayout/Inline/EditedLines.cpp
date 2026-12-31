@@ -89,7 +89,7 @@ namespace krys::web::layout
         {
           continue;
         }
-        // A preserved line feed is part of its text box's, but doesn't say where.
+        // A preserved line feed shows none of its text box's text.
         const auto isText = item.GeneratingBox->IsInlineTextBox();
         if (!isText || item.TextEnd > item.TextStart)
         {

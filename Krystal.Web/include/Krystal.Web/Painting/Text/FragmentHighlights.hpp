@@ -76,6 +76,10 @@ namespace krys::web::painting
   KRYS_NODISCARD UniquePtr<css::ComputedStyle>
     FragmentPseudoElementStyle(Element &element, const css::PseudoElementRequest &request) noexcept;
 
+  /// @brief The style of @p element's `::selection`, or else of its host's if it's in a user agent shadow
+  /// tree, as the text of a form control is; null if neither has one.
+  KRYS_NODISCARD UniquePtr<css::ComputedStyle> FragmentSelectionStyle(Element &element) noexcept;
+
   /// @brief The selection over @p item, a text fragment showing @p runLength code units, of which it paints
   /// those from @p visibleStart to @p visibleEnd, styled by its parent element's `::selection`, or else
   /// in the theme's selection colours, as the

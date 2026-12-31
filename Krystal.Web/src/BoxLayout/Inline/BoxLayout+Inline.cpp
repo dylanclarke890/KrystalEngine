@@ -823,6 +823,13 @@ namespace krys::web::layout
         item.ExpansionBehavior = expansion.Behavior;
         item.Direction = displayBox.BidiLevel() % 2 ? text::TextDirection::RTL : text::TextDirection::LTR;
       }
+      else if (displayBox.IsSoftLineBreak())
+      {
+        // It shows none of the text, but says where in it it is.
+        item.TextStart =
+          Downcast<InlineTextBox>(displayBox.LayoutBox()).OffsetInTree(displayBox.GetText().Start());
+        item.TextEnd = item.TextStart;
+      }
       else if (const auto &box = displayBox.LayoutBox(); box.IsListMarkerBox())
       {
         // A list marker's fragment goes where the line put it.
