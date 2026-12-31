@@ -23,7 +23,7 @@ namespace krys::web::layout
   class Box;
   class ElementBox;
   class InitialContainingBlock;
-  struct KeptBlock;
+  struct CachedBlock;
   class SVGBoxEffects;
 
   /// @brief What `BoxTree::Restyle` did.
@@ -35,6 +35,9 @@ namespace krys::web::layout
     /// @brief Whether any of them clips what's in it, or puts it in perspective, so that where that shows may
     /// be different.
     bool MayMoveContent {false};
+
+    /// @brief Whether any of them is transformed, or was.
+    bool AreTransformed {false};
   };
 
   /// @brief How many boxes each of the tables that a layout fills as it goes has in it, in the order that
@@ -73,7 +76,7 @@ namespace krys::web::layout
     bool _hadNoVerticalScrollbar {false};
 
     /// @brief What the effects of the boxes refer to, while that's what the next layout will find too.
-    mutable Maybe<RefPtr<const SVGBoxEffects>> _keptSVGReferences;
+    mutable Maybe<RefPtr<const SVGBoxEffects>> _cachedSVGReferences;
     HashMap<const Box *, utf8_string> _markerTexts;
     HashMap<const Box *, MissingImageContent> _missingImages;
     HashMap<const Box *, const StyleImage *> _generatedImages;
@@ -117,10 +120,10 @@ namespace krys::web::layout
 
     /// @brief Has the next layout of the page leave what the SVG elements refer to as it is, unless it lays
     /// one out: nothing has changed but the viewport. @p effects are the last one's, if it had any.
-    void KeepSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept;
+    void CacheSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept;
 
-    /// @brief What KeepSVGReferences was given, or null if they have to be found again.
-    KRYS_NODISCARD Maybe<RefPtr<const SVGBoxEffects>> KeptSVGReferences() const noexcept;
+    /// @brief What CacheSVGReferences was given, or null if they have to be found again.
+    KRYS_NODISCARD Maybe<RefPtr<const SVGBoxEffects>> CachedSVGReferences() const noexcept;
 
     /// @brief Notes that they do: an SVG element has been laid out.
     void ForgetSVGReferences() const noexcept;
@@ -197,7 +200,7 @@ namespace krys::web::layout
 
     /// @brief How the block that @p box makes came out in the layout whose fragments the tree has, if one was
     /// kept: what's in it may have been updated since.
-    KRYS_NODISCARD const KeptBlock *LastBlockOf(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD const CachedBlock *LastBlockOf(const ElementBox &box) const noexcept;
 
     /// @brief Has what `content-visibility` skips laid out all the same, as measuring it needs.
     /// @see https://drafts.csswg.org/css-contain-2/#skips-its-contents

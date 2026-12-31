@@ -33,7 +33,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
@@ -314,10 +314,18 @@ namespace krys::web::layout
                                               Maybe<LayoutUnit> innerHeight, PlacedFloats &floats) noexcept
   {
     auto marksIndefinite = MarkIndefiniteFlexedHeight(item, containerHeight);
-    return item.InColumn ? LayoutBlockBox(*item.Box, width, containerHeight, 0_lu, 0_lu, floats, null,
-                                          item.CrossSize, item.FlexedSize)
-                         : LayoutBlockBox(*item.Box, width, containerHeight, 0_lu, 0_lu, floats, null,
-                                          item.FlexedSize, innerHeight);
+    return item.InColumn ? LayoutBlockBox(*item.Box,
+                                          {.ContainingBlockWidth = width,
+                                           .ContainingBlockHeight = containerHeight,
+                                           .ContentWidth = item.CrossSize,
+                                           .ContentHeight = item.FlexedSize},
+                                          floats)
+                         : LayoutBlockBox(*item.Box,
+                                          {.ContainingBlockWidth = width,
+                                           .ContainingBlockHeight = containerHeight,
+                                           .ContentWidth = item.FlexedSize,
+                                           .ContentHeight = innerHeight},
+                                          floats);
   }
 
   BoxLayout::FlexContentLayout BoxLayout::LayoutFlexItems(const ElementBox &container, LayoutUnit width,
@@ -490,7 +498,8 @@ namespace krys::web::layout
         // Its content's height, whatever its own says, with percentages in it unresolved.
         auto isTable = itemStyle.Display() == css::computed::Display::Table;
         auto measuresAuto = !child->IsReplacedBox() && _autoHeightBoxes.insert(child).second;
-        auto laidOut = LayoutBlockBox(*child, width, null, 0_lu, 0_lu, floats, null, item.CrossSize, null);
+        auto laidOut =
+          LayoutBlockBox(*child, {.ContainingBlockWidth = width, .ContentWidth = item.CrossSize}, floats);
         if (measuresAuto)
         {
           _autoHeightBoxes.erase(child);
@@ -1215,7 +1224,7 @@ namespace krys::web::layout
                                return std::ranges::none_of(line.Items, [](const FlexItemLayout &item)
                                                            { return item.Ascent.has_value(); });
                              });
-    uint32 keptRow = 0;
+    uint32 cachedRow = 0;
 
     // Each item goes where its line and its offsets along each axis say, measured from the end of an axis
     // that runs from it; `wrap-reverse` stacks the lines from the cross end.
@@ -1246,21 +1255,21 @@ namespace krys::web::layout
         item.Top = location.Y();
         if (keepsPlaces)
         {
-          item.Box->EnsureKeptLayout().PlaceInRow = KeptLayout::RowPlace {
-            keptRow, isColumn
-                       ? LayoutRect(cross, main - margin.Top, item.CrossSize, mainSize + item.MainMargins())
-                       : LayoutRect(main, lineOffset, item.FlexedSize, line.CrossSize)};
-          keptRow += isColumn;
+          item.Box->EnsureCachedLayout().PlaceInRow = CachedLayout::RowPlace {
+            cachedRow, isColumn
+                         ? LayoutRect(cross, main - margin.Top, item.CrossSize, mainSize + item.MainMargins())
+                         : LayoutRect(main, lineOffset, item.FlexedSize, line.CrossSize)};
+          cachedRow += isColumn;
         }
-        else if (auto *kept = item.Box->ExistingKeptLayout())
+        else if (auto *cached = item.Box->ExistingCachedLayout())
         {
-          kept->PlaceInRow = null;
+          cached->PlaceInRow = null;
         }
         // Relative positioning moves the item where it's painted.
         location.Move(RelativePositionOffset(*item.Box, width, definiteHeight));
         rect = LayoutRect(location, rect.Size());
       }
-      keptRow += !isColumn;
+      cachedRow += !isColumn;
     }
 
     if (auto *columns = PaginatingColumns(container); columns && !columns->Flow.IsRestarting())

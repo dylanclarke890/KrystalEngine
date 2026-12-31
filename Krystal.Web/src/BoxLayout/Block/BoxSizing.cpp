@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -201,16 +201,16 @@ namespace krys::web::layout
   {
     const auto flowWritingMode = BlockLayoutFlowWritingMode(box);
     const auto *element = DynamicDowncast<ElementBox>(box);
-    auto *kept = element ? element->ExistingKeptLayout() : nullptr;
-    if (element && !kept && (box.IsFlexItem() || box.IsGridItem() || box.IsTableCell()))
+    auto *cached = element ? element->ExistingCachedLayout() : nullptr;
+    if (element && !cached && (box.IsFlexItem() || box.IsGridItem() || box.IsTableCell()))
     {
-      kept = &element->EnsureKeptLayout();
+      cached = &element->EnsureCachedLayout();
     }
-    if (!kept)
+    if (!cached)
     {
       return ResolveBlockLayoutBoxEdges(box.Style(), containingBlockWidth, flowWritingMode);
     }
-    auto &known = kept->Edges;
+    auto &known = cached->Edges;
     for (const auto &item : known)
     {
       if (item.ContainingBlockWidth.value_or(containingBlockWidth) == containingBlockWidth

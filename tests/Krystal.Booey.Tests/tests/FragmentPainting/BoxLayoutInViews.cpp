@@ -3,6 +3,7 @@
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Collections/NodeList.hpp"
 #include "Krystal.Web/DOM/Nodes/CharacterData.hpp"
@@ -1234,6 +1235,50 @@ namespace krys::boo::tests
     };
     const auto actual = pixels(true);
     CHECK((actual == pixels(false)));
+  }
+
+  TEST_CASE("View: a pseudo-element that a transform moves is known to be where it shows", "[UI][GPU]")
+  {
+    const auto *pseudoElement = GENERATE(as<const char8_t *> {}, u8"before", u8"after");
+    RepaintFixture fixture(200u, 150u);
+    View view({200, 150});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      utf8_string(u8"<!DOCTYPE html><style>body { margin: 0 } #host { width: 0 } #host::") + pseudoElement
+      + u8" { content: ''; display: block; width: 30px; height: 30px; background: teal; transform: "
+        u8"translate(1px, 0) } "
+        u8"#host.moved::"
+      + pseudoElement + u8" { transform: translate(100px, 60px) }</style><div id=host></div>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto host = document.GetElementById(u8"host");
+    const auto isHit = [&](double x, double y)
+    {
+      view.UpdateRendering();
+      (void)fixture.Painted(view);
+      return document.ElementFromPoint(x, y).get() == host.get();
+    };
+    const auto left = [&]
+    {
+      const auto &placement = *document.View()->Placement();
+      const auto &box = Downcast<web::layout::ElementBox>(*placement.Tree().BoxOf(*host));
+      const auto placed = placement.FragmentsOf(*box.FirstChild());
+      REQUIRE(placed.size() == 1u);
+      return placement.ToView(placed.front(), placed.front().Rect).BoundingBox().X();
+    };
+    CHECK(isHit(10, 10));
+    CHECK_FALSE(isHit(110, 70));
+    CHECK(left() == 1.f);
+    host->SetAttribute(u8"class", u8"moved");
+    CHECK_FALSE(isHit(10, 10));
+    CHECK(isHit(110, 70));
+    CHECK(left() == 100.f);
+    host->SetAttribute(u8"class", u8"");
+    CHECK(isHit(10, 10));
+    CHECK_FALSE(isHit(110, 70));
+    CHECK(left() == 1.f);
   }
 
   TEST_CASE("View: a horizontal scrollbar in quirks mode doesn't make room for a vertical one", "[UI][GPU]")

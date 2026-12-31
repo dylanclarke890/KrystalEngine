@@ -9,8 +9,9 @@
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/LayoutConstraints.hpp"
 #include "Krystal.Web/BoxLayout/Block/ReplacedSizing.hpp"
 #include "Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp"
 #include "Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp"
@@ -271,7 +272,7 @@ namespace krys::web::layout
 
     /// @brief How a subgrid came out with what it took from its parent grid then, and with the size it was
     /// given.
-    struct KeptSubgrid
+    struct CachedSubgrid
     {
       LayoutUnit AreaWidth;
       Maybe<LayoutUnit> ContentWidth;
@@ -287,11 +288,11 @@ namespace krys::web::layout
 
     /// @brief Those of this layout. A grid measures its subgrids and then places them, and so do they
     /// theirs, which without these would take twice as long for each one that's in another.
-    HashMap<const ElementBox *, List<KeptSubgrid>> _keptSubgrids;
+    HashMap<const ElementBox *, List<CachedSubgrid>> _cachedSubgrids;
 
     /// @brief How a flex or grid item whose layout depends on its containing block's height came out with
     /// the sizes it was given, and with what those were for.
-    struct KeptByHeight
+    struct CachedByHeight
     {
       LayoutUnit ContainingBlockWidth;
       Maybe<LayoutUnit> ContainingBlockHeight;
@@ -307,7 +308,7 @@ namespace krys::web::layout
     /// @brief Those of this layout. A container measures its items and then lays them out in what room they
     /// get, and so do they theirs, which without these would take twice as long for each one that's in
     /// another.
-    HashMap<const ElementBox *, List<KeptByHeight>> _keptByHeight;
+    HashMap<const ElementBox *, List<CachedByHeight>> _cachedByHeight;
 
     /// @brief A block of text that's laid out again because that has changed, and what it was: another box,
     /// and the fragment that still has its lines.
@@ -384,10 +385,10 @@ namespace krys::web::layout
 
     /// @brief Has the items in @p fragment, which is laid out, let go of what they keep a share of, as it's
     /// there for the next layout to take: what's in it may be changed in place then.
-    static void ReleaseKeptContent(const BoxFragment &fragment) noexcept;
+    static void ReleaseCachedContent(const BoxFragment &fragment) noexcept;
 
     /// @brief Lays out @p box, a block in a containing block @p containingBlockWidth wide, by itself, if
-    /// nothing around it but that decides how it comes out (`KeepsBlockLayout`), nor it what's around it but
+    /// nothing around it but that decides how it comes out (`CachesBlockLayout`), nor it what's around it but
     /// by its size and margins.
     KRYS_NODISCARD Maybe<LaidOutBlockBox> LayOutAlone(const ElementBox &box, LayoutUnit containingBlockWidth,
                                                       LayoutSize viewportSize, bool hasFloatsAbove) noexcept;
@@ -419,10 +420,10 @@ namespace krys::web::layout
 
     /// @brief Whether how narrow and how wide @p box's content can be is kept on it, as only what's in it
     /// changes that.
-    KRYS_NODISCARD bool KeepsContentWidths(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD bool CachesContentWidths(const ElementBox &box) const noexcept;
 
     /// @brief Whether what's in @p container, a `<math>`, comes out the same in any width that it fits in.
-    KRYS_NODISCARD bool KeepsFormula(const ElementBox &container) const noexcept;
+    KRYS_NODISCARD bool CachesFormula(const ElementBox &container) const noexcept;
 
     /// @brief Whether @p item is aligned by its baseline with others in @p container, a grid or flex
     /// container.
@@ -447,7 +448,7 @@ namespace krys::web::layout
                                                PlacedFloats &floats) noexcept;
 
     /// @brief Lays out @p item in its row in @p container, whose content box is @p contentBox, and puts it at
-    /// @p area (`KeptLayout::RowPlace`). Its fragment was @p lastFragment.
+    /// @p area (`CachedLayout::RowPlace`). Its fragment was @p lastFragment.
     KRYS_NODISCARD LaidOutBlockBox LayOutInFlexRow(const ElementBox &container, const ElementBox &item,
                                                    const BoxFragment &lastFragment, const LayoutRect &area,
                                                    const LayoutRect &contentBox,
@@ -457,12 +458,13 @@ namespace krys::web::layout
     /// fragment is @p itemFragment, in @p containerFragment: it's where that was, at @p place, and must ask
     /// the same of its columns. If the row can't be laid out so, or has another height and @p mayChangeHeight
     /// is false, nothing is taken from the fragments.
-    KRYS_NODISCARD Maybe<RowLayout> LayOutRowAlone(const ElementBox &item, const KeptLayout::RowPlace &place,
+    KRYS_NODISCARD Maybe<RowLayout> LayOutRowAlone(const ElementBox &item,
+                                                   const CachedLayout::RowPlace &place,
                                                    BoxFragment &containerFragment, BoxFragment &itemFragment,
                                                    LayoutSize viewportSize, bool mayChangeHeight) noexcept;
 
     /// @brief Lays out @p row, a table's in place of @p last, whose fragment is @p lastFragment, by itself,
-    /// if its table's columns are as wide with it, and it was one that's kept (`KeptLayout::TableRow`).
+    /// if its table's columns are as wide with it, and it was one that's kept (`CachedLayout::TableRow`).
     KRYS_NODISCARD Maybe<BoxFragment> LayOutTableRowAlone(const ElementBox &row, const ElementBox &last,
                                                           const BoxFragment &lastFragment,
                                                           LayoutSize viewportSize) noexcept;
@@ -684,27 +686,16 @@ namespace krys::web::layout
       PlacedFloats &placedFloats, Maybe<LayoutUnit> insetContentWidth = null,
       Maybe<LayoutUnit> insetContentHeight = null, Maybe<BlockLayoutEdges> borders = null) noexcept;
 
-    /// @brief Lays out a block box in a containing block @p containingBlockWidth wide, and
-    /// @p containingBlockHeight high if that's definite, expecting it at @p top in its parent, whose
-    /// content box starts at @p contentLeft. Floats are placed in @p placedFloats, those of the block
-    /// formatting context it's in. The fragment comes back at that position. An absolutely positioned box's
-    /// @p insetContentWidth, and @p insetContentHeight if it's definite, come from its insets.
-    /// @note A flex or grid item or a table cell that comes out as it last did isn't laid out again. If
-    /// @p measures is set, only its sizes and baselines are asked for, and its fragment may have nothing in
-    /// it.
-    KRYS_NODISCARD LaidOutBlockBox
-      LayoutBlockBox(const ElementBox &box, LayoutUnit containingBlockWidth,
-                     Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft, LayoutUnit top,
-                     PlacedFloats &placedFloats, Maybe<LayoutUnit> borderBoxWidthBesideFloats = null,
-                     Maybe<LayoutUnit> insetContentWidth = null, Maybe<LayoutUnit> insetContentHeight = null,
-                     Maybe<BlockLayoutEdges> borders = null, bool measures = false) noexcept;
+    /// @brief Lays out a block box in what @p constraints give it. Floats are placed in @p placedFloats,
+    /// those of the block formatting context it's in. The fragment comes back where it's expected.
+    /// @note A flex or grid item or a table cell that comes out as it last did isn't laid out again.
+    KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(const ElementBox &box, const LayoutConstraints &constraints,
+                                                  PlacedFloats &placedFloats) noexcept;
 
     /// @brief `LayoutBlockBox`, whether or not it has been laid out before.
-    KRYS_NODISCARD LaidOutBlockBox LayOutBlockBoxAfresh(
-      const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
-      LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
-      Maybe<LayoutUnit> borderBoxWidthBesideFloats, Maybe<LayoutUnit> insetContentWidth,
-      Maybe<LayoutUnit> insetContentHeight, Maybe<BlockLayoutEdges> borders) noexcept;
+    KRYS_NODISCARD LaidOutBlockBox LayOutBlockBoxAfresh(const ElementBox &box,
+                                                        const LayoutConstraints &constraints,
+                                                        PlacedFloats &placedFloats) noexcept;
 
     /// @brief What decides how what's in @p box comes out, and @p box itself, besides the width it's given,
     /// before the height its style gives it settles any of that.
@@ -742,29 +733,29 @@ namespace krys::web::layout
     /// on a height given to it that's no different from what its content comes to.
     KRYS_NODISCARD bool MayDependOnHeight(const ElementBox &box) const noexcept;
 
-    /// @brief Takes the last layout's fragment of @p box, which `KeptLayout::LastBlock` has, for this one.
+    /// @brief Takes the last layout's fragment of @p box, which `CachedLayout::LastBlock` has, for this one.
     KRYS_NODISCARD static BoxFragment TakeLastFragment(const ElementBox &box) noexcept;
 
     /// @brief Whether @p box is laid out by itself for what it's in to place: a flex or grid item, or a table
     /// cell, or a float.
-    KRYS_NODISCARD static bool IsKeptAsItem(const ElementBox &box) noexcept;
+    KRYS_NODISCARD static bool IsCachedAsItem(const ElementBox &box) noexcept;
 
     /// @brief Whether what @p box's layout and content widths come from is all in it, so that they can be
     /// kept on it: it's a flex or grid item that doesn't depend on its height, not in columns or under what
     /// trims lines.
-    KRYS_NODISCARD bool KeepsItsLayout(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD bool CachesLayout(const ElementBox &box) const noexcept;
 
     /// @brief Whether that's so of @p box, a flex or grid item, for each height it's given: a grid in a grid
     /// would be laid out over and over for each one that it's in otherwise.
-    KRYS_NODISCARD bool KeepsItsLayoutByHeight(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD bool CachesLayoutByHeight(const ElementBox &box) const noexcept;
 
     /// @brief Gives @p box, a float that comes out as @p laidOut again, the geometry that laying it out
     /// would.
-    void SetKeptFloatGeometry(const ElementBox &box, LaidOutBlockBox &laidOut,
-                              LayoutUnit containingBlockWidth, LayoutPoint contentTopLeft) noexcept;
+    void SetCachedFloatGeometry(const ElementBox &box, LaidOutBlockBox &laidOut,
+                                LayoutUnit containingBlockWidth, LayoutPoint contentTopLeft) noexcept;
 
     /// @brief Whether @p box can be kept as an item, but for how it depends on its height.
-    KRYS_NODISCARD bool IsKeptApartFromHeight(const ElementBox &box) const noexcept;
+    KRYS_NODISCARD bool IsCachedApartFromHeight(const ElementBox &box) const noexcept;
 
     /// @brief Whether what @p box's content widths come from is all in it while its page is laid out, but for
     /// how operators are stretched and which scrollbars show.
@@ -782,8 +773,8 @@ namespace krys::web::layout
 
     /// @brief The same for a block in a flow, where @p placedFloats are the floats before it: that it has
     /// none beside it, and that its container leaves its fragment as it came out but for where it is.
-    KRYS_NODISCARD bool KeepsBlockLayout(const ElementBox &box, LayoutUnit top,
-                                         const PlacedFloats &placedFloats) const noexcept;
+    KRYS_NODISCARD bool CachesBlockLayout(const ElementBox &box, LayoutUnit top,
+                                          const PlacedFloats &placedFloats) const noexcept;
 
     /// @brief Whether any of @p placedFloats is beside or below what's at @p top in @p container.
     KRYS_NODISCARD bool HasFloatsBelow(const ElementBox &container, LayoutUnit top,
@@ -1617,9 +1608,9 @@ namespace krys::web::layout
 
     /// @brief What @p cell, whose edges are @p edges and which is given the width @p specified, asks of its
     /// columns.
-    KRYS_NODISCARD KeptLayout::CellWidths AskedTableCellWidths(const ElementBox &cell,
-                                                               const BlockLayoutBoxEdges &edges,
-                                                               const TableCellWidth &specified) noexcept;
+    KRYS_NODISCARD CachedLayout::CellWidths AskedTableCellWidths(const ElementBox &cell,
+                                                                 const BlockLayoutBoxEdges &edges,
+                                                                 const TableCellWidth &specified) noexcept;
 
     /// @brief Gives the boxes around @p box, which is laid out by itself, what laying it out asks of them.
     void EnterAlone(const ElementBox &box, LayoutUnit containingBlockWidth, LayoutSize viewportSize) noexcept;

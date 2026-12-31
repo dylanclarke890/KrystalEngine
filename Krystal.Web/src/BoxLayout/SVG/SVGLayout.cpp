@@ -171,23 +171,23 @@ namespace krys::web::layout
             if (_changed && fragment.SVG && !std::ranges::contains(*_changed, element))
             {
               // What it refers to may be new.
-              auto kept = ShareRef(const_cast<SVGRootFragment &>(*fragment.SVG));
-              LayOutRootsIn(kept->Content);
-              _roots.push_back(krys::move(kept));
+              auto cached = ShareRef(const_cast<SVGRootFragment &>(*fragment.SVG));
+              LayOutRootsIn(cached->Content);
+              _roots.push_back(krys::move(cached));
               return;
             }
             const auto &svgBox = Downcast<ElementBox>(box);
-            if (const auto kept =
+            if (const auto cached =
                   _changed ? nullptr : svgBox.LaidOutSVGIn(fragment.ContentBoxRect, _viewportSize))
             {
-              LayOutRootsIn(kept->Content);
-              _roots.push_back(ShareRef(*kept));
-              fragment.SVG = kept;
+              LayOutRootsIn(cached->Content);
+              _roots.push_back(ShareRef(*cached));
+              fragment.SVG = cached;
               return;
             }
             if (const auto resized = _changed ? nullptr : ResizeRoot(svgBox, fragment.ContentBoxRect))
             {
-              svgBox.KeepLaidOutSVG(*resized, fragment.ContentBoxRect, _viewportSize);
+              svgBox.CacheLaidOutSVG(*resized, fragment.ContentBoxRect, _viewportSize);
               _roots.push_back(ShareRef(*resized));
               fragment.SVG = resized;
               return;
@@ -196,7 +196,7 @@ namespace krys::web::layout
             auto root = CreateRef<SVGRootFragment>(LayOutRoot(svgBox, fragment.ContentBoxRect));
             root->ViewBoxSize = Downcast<SVGSvgElement>(ElementOf(svgBox)).CurrentViewBoxRect().Size();
             root->GoesBySize = GoesBySize(root->Content);
-            svgBox.KeepLaidOutSVG(*root, fragment.ContentBoxRect, _viewportSize);
+            svgBox.CacheLaidOutSVG(*root, fragment.ContentBoxRect, _viewportSize);
             _roots.push_back(root);
             fragment.SVG = root;
           }
@@ -1374,11 +1374,11 @@ namespace krys::web::layout
   {
     auto layout = SVGLayout(tree, fragment.BorderBoxRect.Size());
     layout.LayOutRoots(fragment);
-    if (auto kept = tree.KeptSVGReferences())
+    if (auto cached = tree.CachedSVGReferences())
     {
-      if (*kept)
+      if (*cached)
       {
-        fragment.EnsureRareData().BoxEffects = krys::move(*kept);
+        fragment.EnsureRareData().BoxEffects = krys::move(*cached);
       }
       return;
     }

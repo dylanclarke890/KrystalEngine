@@ -197,7 +197,12 @@ namespace krys::web::layout
             [&](LayoutUnit top)
             {
               _columns->DetachedTops.insert_or_assign(spanner, flowTop + top);
-              return LayoutBlockBox(*spanner, usedWidth, percentageBasis, contentLeft, top, spannerFloats);
+              return LayoutBlockBox(*spanner,
+                                    {.ContainingBlockWidth = usedWidth,
+                                     .ContainingBlockHeight = percentageBasis,
+                                     .Left = contentLeft,
+                                     .Top = top},
+                                    spannerFloats);
             },
             undo);
           _columns->DetachedTops.erase(spanner);
@@ -206,8 +211,12 @@ namespace krys::web::layout
         }
         else
         {
-          laidOut =
-            LayoutBlockBox(*spanner, usedWidth, percentageBasis, contentLeft, spannerTop, spannerFloats);
+          laidOut = LayoutBlockBox(*spanner,
+                                   {.ContainingBlockWidth = usedWidth,
+                                    .ContainingBlockHeight = percentageBasis,
+                                    .Left = contentLeft,
+                                    .Top = spannerTop},
+                                   spannerFloats);
         }
         _textBoxTrim = trimAround;
         if (_textBoxTrim)

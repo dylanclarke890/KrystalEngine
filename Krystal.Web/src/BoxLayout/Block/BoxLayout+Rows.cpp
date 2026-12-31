@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
@@ -60,8 +60,8 @@ namespace krys::web::layout
                                          LayoutUnit containerWidth, LayoutUnit width,
                                          PlacedFloats &floats) noexcept
   {
-    const auto laidOut =
-      LayoutBlockBox(item, containerWidth, null, 0_lu, 0_lu, floats, null, width, null, null, true);
+    const auto laidOut = LayoutBlockBox(
+      item, {.ContainingBlockWidth = containerWidth, .ContentWidth = width, .OnlyMeasures = true}, floats);
     const auto edges = FlexItemEdges(item, containerWidth);
     const auto height = css::computed::IsColumnDirection(container.Style().FlexDirection())
                           ? std::max(0_lu, laidOut.ContentHeight) + edges.VerticalBorderAndPadding()
@@ -96,8 +96,10 @@ namespace krys::web::layout
       height = BlockLayoutClamp(std::max(0_lu, room - borderAndPadding), limit(style.LogicalMinHeight()),
                                 limit(style.LogicalMaxHeight()));
     }
-    auto laidOut =
-      LayoutBlockBox(item, contentBox.Width(), null, 0_lu, 0_lu, floats, null, area.Width(), height);
+    auto laidOut = LayoutBlockBox(
+      item,
+      {.ContainingBlockWidth = contentBox.Width(), .ContentWidth = area.Width(), .ContentHeight = height},
+      floats);
     // Along its row, it is where it was.
     auto offset = 0_lu;
     const auto available = room - laidOut.Fragment.BorderBoxRect.Height();
@@ -123,7 +125,7 @@ namespace krys::web::layout
   }
 
   Maybe<BoxLayout::RowLayout> BoxLayout::LayOutRowAlone(const ElementBox &item,
-                                                        const KeptLayout::RowPlace &place,
+                                                        const CachedLayout::RowPlace &place,
                                                         BoxFragment &containerFragment,
                                                         BoxFragment &itemFragment, LayoutSize viewportSize,
                                                         bool mayChangeHeight) noexcept
@@ -149,23 +151,23 @@ namespace krys::web::layout
         continue;
       }
       const auto &box = Downcast<ElementBox>(*child.GeneratingBox);
-      const auto *kept = box.ExistingKeptLayout();
-      if (!kept || !kept->PlaceInRow)
+      const auto *cached = box.ExistingCachedLayout();
+      if (!cached || !cached->PlaceInRow)
       {
         return null;
       }
-      if (kept->PlaceInRow->Row == place.Row)
+      if (cached->PlaceInRow->Row == place.Row)
       {
         // Another that holds more than its flow is left alone, so the row must stay as high.
         mayChangeHeight =
           mayChangeHeight && child.HoldsOnlyFlow && !child.SVG && !painting::IsLayerFragment(child);
-        items.push_back({&box, &child, kept->PlaceInRow->Area});
+        items.push_back({&box, &child, cached->PlaceInRow->Area});
       }
     }
     auto result = RowLayout {};
     for (const auto &[box, fragment, area] : items)
     {
-      if (!KeepsItsLayout(*box) || WidthsMayDependOnHeight(*box)
+      if (!CachesLayout(*box) || WidthsMayDependOnHeight(*box)
           || (isFlex ? !IsSizedAsFlexRow(container, *box) : IsAlignedByBaseline(container, *box)))
       {
         return null;
@@ -208,7 +210,7 @@ namespace krys::web::layout
         // Nothing has been taken from the others yet.
         return null;
       }
-      box->EnsureKeptLayout().PlaceInRow = KeptLayout::RowPlace {place.Row, area};
+      box->EnsureCachedLayout().PlaceInRow = CachedLayout::RowPlace {place.Row, area};
       result.Items.push_back({fragment, krys::move(laidOut.Fragment)});
       if (result.Height == lastArea.Height())
       {

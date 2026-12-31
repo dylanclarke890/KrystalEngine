@@ -3,7 +3,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/SVG/SVGLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
@@ -794,7 +794,6 @@ namespace krys::web
     const auto *view = document.View();
     List<Element *> onlyLayers;
     List<Element *> onlyThemselves;
-    auto isTransformed = false;
     auto keepsLayers = true;
     // Only painted otherwise, they scroll as they did.
     auto keepsScrollTree = _scrollTree != nullptr;
@@ -811,10 +810,6 @@ namespace krys::web
       {
         stackingBefore.emplace_back(box, painting::EstablishesStackingContext(*box));
       }
-      isTransformed =
-        isTransformed
-        || (box && style
-            && (css::computed::AffectsTransform(box->Style()) || css::computed::AffectsTransform(*style)));
       if (box && style && painting::IsOwnFragmentPiece(*box) && LayerOwnerOf(*box) == element
           && OnlyChangesLayer(box->Style(), *style))
       {
@@ -867,7 +862,7 @@ namespace krys::web
     for (const auto *box : restyled.Boxes)
     {
       const auto *element = DynamicDowncast<layout::ElementBox>(*box);
-      auto *kept = element ? element->ExistingKeptLayout() : nullptr;
+      auto *kept = element ? element->ExistingCachedLayout() : nullptr;
       if (!kept)
       {
         continue;
@@ -883,7 +878,7 @@ namespace krys::web
       }
     }
     // Fragments that have stuck are copies, with the bounds they had.
-    if (restyled.MayMoveContent || isTransformed || (_placement && _placement->HasStuckFragments()))
+    if (restyled.MayMoveContent || restyled.AreTransformed || (_placement && _placement->HasStuckFragments()))
     {
       DropPlacement();
     }
@@ -1498,7 +1493,7 @@ namespace krys::web
     {
       _tree.SizeImageRoot(*svg);
     }
-    _tree.KeepSVGReferences(_root.RareData().BoxEffects);
+    _tree.CacheSVGReferences(_root.RareData().BoxEffects);
     _tree.StartNextLayout();
     _root = {};
     _root = layout::LayoutBoxTree(_tree, viewportSize, _pageScale);

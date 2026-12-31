@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BlockUpdate.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
@@ -146,7 +146,7 @@ namespace krys::web::layout
     {
       for (auto &child : container.Children)
       {
-        auto &place = Downcast<ElementBox>(*child.GeneratingBox).EnsureKeptLayout().PlaceInRow;
+        auto &place = Downcast<ElementBox>(*child.GeneratingBox).EnsureCachedLayout().PlaceInRow;
         if (place && place->Row > row)
         {
           child.BorderBoxRect.Move(0_lu, growth);
@@ -620,7 +620,7 @@ namespace krys::web::layout
       const ElementBox *Box;
       LayoutUnit AreaWidth;
       LayoutUnit Width;
-      Maybe<KeptLayout::RowPlace> Place;
+      Maybe<CachedLayout::RowPlace> Place;
       BoxLayout::ItemAsks Asked;
     };
 
@@ -711,7 +711,7 @@ namespace krys::web::layout
       return InPlaceUpdate::NotDone;
     }
     const auto isItem = box->IsGridItem() || box->IsFlexItem();
-    const auto place = isItem ? box->ExistingKeptLayout()->PlaceInRow : null;
+    const auto place = isItem ? box->ExistingCachedLayout()->PlaceInRow : null;
     if (isItem && !place)
     {
       return InPlaceUpdate::NotDone;
@@ -762,8 +762,8 @@ namespace krys::web::layout
       {
         continue;
       }
-      const auto *keptItem = item.ExistingKeptLayout();
-      const auto itemPlace = keptItem ? keptItem->PlaceInRow : null;
+      const auto *cachedItem = item.ExistingCachedLayout();
+      const auto itemPlace = cachedItem ? cachedItem->PlaceInRow : null;
       auto areaWidth = around[index - 1]->ContentBoxRect.Width();
       if (item.IsGridItem())
       {
@@ -796,23 +796,23 @@ namespace krys::web::layout
     {
       for (const auto &sibling : siblings)
       {
-        const auto *keptSibling = Downcast<ElementBox>(*sibling.GeneratingBox).ExistingKeptLayout();
-        if (&sibling != &fragment && keptSibling && keptSibling->PlaceInRow
-            && keptSibling->PlaceInRow->Row == place->Row)
+        const auto *cachedSibling = Downcast<ElementBox>(*sibling.GeneratingBox).ExistingCachedLayout();
+        if (&sibling != &fragment && cachedSibling && cachedSibling->PlaceInRow
+            && cachedSibling->PlaceInRow->Row == place->Row)
         {
           lastRow.Add(sibling, locations.back());
         }
       }
     }
     // What's kept of what it's in came from it.
-    SmallList<Pair<const ElementBox *, UniquePtr<KeptLayout>>, 4> keptWithin;
+    SmallList<Pair<const ElementBox *, UniquePtr<CachedLayout>>, 4> cachedWithin;
     const auto *lastOfChanged = isWithin ? tree.LastBlockOf(*changedBox) : &last;
     const auto *lastFragment = lastOfChanged ? lastOfChanged->Fragment : nullptr;
     if (isWithin)
     {
       for (const auto *within = &changedBox->Parent();; within = &within->Parent())
       {
-        keptWithin.emplace_back(within, within->ReplaceKeptLayout(nullptr));
+        cachedWithin.emplace_back(within, within->ReplaceCachedLayout(nullptr));
         if (within == box)
         {
           break;
@@ -827,15 +827,15 @@ namespace krys::web::layout
       layout->KeepLinesOf(*oldBox, *lastFragment, *madeBox);
     }
     // What's kept on those around it came from it too.
-    SmallList<UniquePtr<KeptLayout>, 16> keptAround;
+    SmallList<UniquePtr<CachedLayout>, 16> cachedAround;
     for (const auto *ancestor : around)
     {
-      keptAround.push_back(Downcast<ElementBox>(*ancestor->GeneratingBox).ReplaceKeptLayout(nullptr));
+      cachedAround.push_back(Downcast<ElementBox>(*ancestor->GeneratingBox).ReplaceCachedLayout(nullptr));
     }
     auto asksTheSame = true;
     for (const auto &item : itemsAround)
     {
-      item.Box->EnsureKeptLayout().PlaceInRow = item.Place;
+      item.Box->EnsureCachedLayout().PlaceInRow = item.Place;
       asksTheSame =
         asksTheSame && KeepsItsWidth(item, layout->AskedOfColumns(*item.Box, item.AreaWidth, viewportSize));
     }
@@ -881,14 +881,14 @@ namespace krys::web::layout
       layout = nullptr;
       newFragment = null;
       // What was kept as it was tried goes before the boxes that it has fragments of.
-      for (auto &[within, keptOfIt] : keptWithin)
+      for (auto &[within, cachedOfIt] : cachedWithin)
       {
-        (void)within->ReplaceKeptLayout(krys::move(keptOfIt));
+        (void)within->ReplaceCachedLayout(krys::move(cachedOfIt));
       }
       for (size_t index = 0; index < around.size(); ++index)
       {
         (void)Downcast<ElementBox>(*around[index]->GeneratingBox)
-          .ReplaceKeptLayout(krys::move(keptAround[index]));
+          .ReplaceCachedLayout(krys::move(cachedAround[index]));
       }
       tree.UndoReplace(*madeBox, krys::move(old));
       return InPlaceUpdate::NotDone;
@@ -907,25 +907,25 @@ namespace krys::web::layout
       locations.back().Y()
       + (place ? around.back()->ContentBoxRect.Y() + place->Area.Y() : fragment.BorderBoxRect.Y());
     // Only the page has what's in the items now, as after a layout of it all: the next update may take that.
-    BoxLayout::ReleaseKeptContent(fragment);
+    BoxLayout::ReleaseCachedContent(fragment);
     tree.ListReplacement(*old, *madeBox, fragment, *replacement);
     // Those have fragments of its boxes, but each is still a block that may be updated.
     for (size_t index = 1; index < around.size(); ++index)
     {
       const auto &updated = Downcast<ElementBox>(*around[index]->GeneratingBox);
-      const auto *keptOfIt = keptAround[index].get();
-      if (!keptOfIt)
+      const auto *cachedOfIt = cachedAround[index].get();
+      if (!cachedOfIt)
       {
         continue;
       }
-      const auto *block = keptOfIt->LastBlock ? &*keptOfIt->LastBlock : keptOfIt->UpdatedBlock.get();
+      const auto *block = cachedOfIt->LastBlock ? &*cachedOfIt->LastBlock : cachedOfIt->UpdatedBlock.get();
       if (block && !block->Row)
       {
-        updated.EnsureKeptLayout().UpdatedBlock = CreateUnique<KeptBlock>(*block);
+        updated.EnsureCachedLayout().UpdatedBlock = CreateUnique<CachedBlock>(*block);
       }
     }
-    keptAround.clear();
-    keptWithin.clear();
+    cachedAround.clear();
+    cachedWithin.clear();
     old = nullptr;
     if (itemRow)
     {
@@ -940,7 +940,7 @@ namespace krys::web::layout
         painting::RecordPaintedBounds(*changedFragment);
         keepsLayers = keepsLayers && !changedFragment->HoldsLayers;
         moved.Add(*changedFragment, locations.back());
-        BoxLayout::ReleaseKeptContent(*changedFragment);
+        BoxLayout::ReleaseCachedContent(*changedFragment);
         tree.KeepUpdatedFragment(*changedFragment);
       }
       if (growth)
@@ -948,8 +948,8 @@ namespace krys::web::layout
         MoveRowsAfter(*around.back(), place->Row, growth);
         for (const auto &child : around.back()->Children)
         {
-          const auto *keptChild = Downcast<ElementBox>(*child.GeneratingBox).ExistingKeptLayout();
-          if (keptChild && keptChild->PlaceInRow && keptChild->PlaceInRow->Row > place->Row)
+          const auto *cachedChild = Downcast<ElementBox>(*child.GeneratingBox).ExistingCachedLayout();
+          if (cachedChild && cachedChild->PlaceInRow && cachedChild->PlaceInRow->Row > place->Row)
           {
             moved.Add(child, locations.back());
             moved.Add(child, locations.back(), growth);

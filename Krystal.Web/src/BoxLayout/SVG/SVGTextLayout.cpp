@@ -915,25 +915,25 @@ namespace krys::web::layout
       /// @param end The index of the first placement after those of the line, where the ellipsis's goes.
       void EndWithEllipsis(Span<const size_t> shown, size_t end) noexcept
       {
-        auto kept = shown.size();
+        auto cached = shown.size();
         auto width = 0.f;
         auto fits = false;
-        while (kept > 1 && !fits)
+        while (cached > 1 && !fits)
         {
-          --kept;
-          const auto &run = _text->Runs[_placements[shown[kept]].Run];
+          --cached;
+          const auto &run = _text->Runs[_placements[shown[cached]].Run];
           width = _text->FragmentOf(run).Style().GetFontCascade().Width(Ellipsis) / _zoom;
-          fits = EndAlongLine(_placements[shown[kept - 1]]) + width <= WrappingLength() + 1 / 64.f;
+          fits = EndAlongLine(_placements[shown[cached - 1]]) + width <= WrappingLength() + 1 / 64.f;
         }
         if (!fits)
         {
           ClipLine(LineOf(_placements[shown.front()]));
         }
-        if (kept == shown.size())
+        if (cached == shown.size())
         {
           return;
         }
-        auto edge = EndAlongLine(_placements[shown[kept - 1]]);
+        auto edge = EndAlongLine(_placements[shown[cached - 1]]);
         for (auto index = end;
              index-- > 0 && LineOf(_placements[index]) == LineOf(_placements[shown.front()]);)
         {
@@ -943,7 +943,7 @@ namespace krys::web::layout
           }
         }
 
-        const auto &replaced = _placements[shown[kept]];
+        const auto &replaced = _placements[shown[cached]];
         auto &run = _text->Runs[replaced.Run];
         auto &fragment = _text->Block.Lines[run.Line].Items[run.Item];
         auto shownText = utf8_string(fragment.RenderedText());

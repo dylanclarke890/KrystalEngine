@@ -259,9 +259,12 @@ namespace krys::web::layout
                              Maybe<LayoutUnit> containingBlockHeight, LayoutUnit contentLeft,
                              LayoutUnit staticTop, PlacedFloats &placedFloats, BoxFragment &fragment) noexcept
   {
-    auto laidOut =
-      LayoutBlockBox(floatBox, width, containingBlockHeight, contentLeft,
-                     staticTop + ResolveBlockLayoutBoxEdges(floatBox, width).Margin.Top, placedFloats);
+    auto laidOut = LayoutBlockBox(floatBox,
+                                  {.ContainingBlockWidth = width,
+                                   .ContainingBlockHeight = containingBlockHeight,
+                                   .Left = contentLeft,
+                                   .Top = staticTop + ResolveBlockLayoutBoxEdges(floatBox, width).Margin.Top},
+                                  placedFloats);
     SetFloatShape(floatBox, laidOut, width);
     auto &geometry = _layoutState->EnsureGeometryForBox(floatBox);
     auto floatingContext = FloatingContext(parent, *_layoutState, placedFloats);
@@ -304,7 +307,11 @@ namespace krys::web::layout
     };
     auto layOut = [&](LayoutUnit top)
     {
-      return LayoutBlockBox(floatBox, containingBlockWidth, containingBlockHeight, 0_lu, top, unusedFloats);
+      return LayoutBlockBox(floatBox,
+                            {.ContainingBlockWidth = containingBlockWidth,
+                             .ContainingBlockHeight = containingBlockHeight,
+                             .Top = top},
+                            unusedFloats);
     };
     // It may have been placed already, on a line that it didn't stay on.
     (void)placedFloats.Remove(floatBox);

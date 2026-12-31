@@ -787,8 +787,12 @@ namespace krys::web::layout
     auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(box));
     auto layOut = [&](Maybe<LayoutUnit> usedHeight)
     {
-      return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, 0_lu, 0_lu, unusedFloats, null,
-                            horizontal.Width, usedHeight);
+      return LayoutBlockBox(box,
+                            {.ContainingBlockWidth = containingBlockWidth,
+                             .ContainingBlockHeight = containingBlockHeight,
+                             .ContentWidth = horizontal.Width,
+                             .ContentHeight = usedHeight},
+                            unusedFloats);
     };
     // A limit that's its content's height applies once that's known, to what it fills too.
     auto minIsContentHeight = !replacedSize && BlockLayoutIsContentSize(style.LogicalMinHeight());
@@ -827,14 +831,18 @@ namespace krys::web::layout
       laidOut.Fragment.BorderBoxRect = alignment->Align(laidOut.Fragment.BorderBoxRect);
       horizontal.Left = laidOut.Fragment.BorderBoxRect.X();
     }
-    auto broken = LayoutOutOfFlowBoxInColumns(box, containingBlockWidth, laidOut.Fragment.BorderBoxRect.Y(),
-                                              [&](LayoutUnit flowTop)
-                                              {
-                                                return LayoutBlockBox(
-                                                  box, containingBlockWidth, containingBlockHeight, 0_lu,
-                                                  flowTop, unusedFloats, null, horizontal.Width,
-                                                  isLimitedByContent && !fillsHeight ? null : contentHeight);
-                                              });
+    auto broken = LayoutOutOfFlowBoxInColumns(
+      box, containingBlockWidth, laidOut.Fragment.BorderBoxRect.Y(),
+      [&](LayoutUnit flowTop)
+      {
+        return LayoutBlockBox(box,
+                              {.ContainingBlockWidth = containingBlockWidth,
+                               .ContainingBlockHeight = containingBlockHeight,
+                               .Top = flowTop,
+                               .ContentWidth = horizontal.Width,
+                               .ContentHeight = isLimitedByContent && !fillsHeight ? null : contentHeight},
+                              unusedFloats);
+      });
     if (broken)
     {
       broken->BorderBoxRect.SetX(horizontal.Left);

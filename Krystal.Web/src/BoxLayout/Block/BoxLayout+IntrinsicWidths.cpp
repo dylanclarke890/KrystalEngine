@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -143,7 +143,7 @@ namespace krys::web::layout
 
   IntrinsicWidths BoxLayout::ContentIntrinsicWidths(const ElementBox &box) noexcept
   {
-    if (!KeepsContentWidths(box))
+    if (!CachesContentWidths(box))
     {
       if (!RemembersContentWidths(box))
       {
@@ -160,13 +160,14 @@ namespace krys::web::layout
     // A height of its own settles what's in it, but its container may give it another.
     const auto height =
       ContentHeightDependence(box) == HeightDependence::None ? null : DefiniteContentHeight(box);
-    if (const auto &kept = box.EnsureKeptLayout(); !kept.ContentWidths || kept.ContentWidthsHeight != height)
+    if (const auto &cached = box.EnsureCachedLayout();
+        !cached.ContentWidths || cached.ContentWidthsHeight != height)
     {
       const auto widths = MeasureContentIntrinsicWidths(box);
-      box.EnsureKeptLayout().ContentWidths = widths;
-      box.EnsureKeptLayout().ContentWidthsHeight = height;
+      box.EnsureCachedLayout().ContentWidths = widths;
+      box.EnsureCachedLayout().ContentWidthsHeight = height;
     }
-    return *box.EnsureKeptLayout().ContentWidths;
+    return *box.EnsureCachedLayout().ContentWidths;
   }
 
   IntrinsicWidths BoxLayout::MeasureContentIntrinsicWidths(const ElementBox &box) noexcept

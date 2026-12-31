@@ -52,10 +52,14 @@ namespace krys::web::layout
     }
     auto unusedFloats = CreateBlockLayoutFloats(BlockFormattingContextRootOf(*item.Box));
     auto laidOut = LayoutBlockBox(
-      *item.Box, item.ContainingBlockWidth, item.ContainingBlockHeight, 0_lu, top, unusedFloats, null,
-      item.Fragment->BorderBoxRect.Width() - edges.HorizontalBorderAndPadding(),
-      height ? Maybe<LayoutUnit>(*height - edges.VerticalBorderAndPadding()) : null,
-      item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null);
+      *item.Box,
+      {.ContainingBlockWidth = item.ContainingBlockWidth,
+       .ContainingBlockHeight = item.ContainingBlockHeight,
+       .Top = top,
+       .ContentWidth = item.Fragment->BorderBoxRect.Width() - edges.HorizontalBorderAndPadding(),
+       .ContentHeight = height ? Maybe<LayoutUnit>(*height - edges.VerticalBorderAndPadding()) : null,
+       .Borders = item.CellEdges ? Maybe<BlockLayoutEdges>(edges.Border) : null},
+      unusedFloats);
     _indefiniteFlexedHeights.erase(item.Box);
     if (measuresAuto)
     {

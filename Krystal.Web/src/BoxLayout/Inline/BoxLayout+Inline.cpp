@@ -49,8 +49,11 @@ namespace krys::web::layout
       insetContentWidth =
         std::max(0_lu, *borderBoxWidth - ResolveBlockLayoutBoxEdges(box, width).HorizontalBorderAndPadding());
     }
-    auto laidOut = LayoutBlockBox(box, width, ContainingBlockHeight(box), 0_lu, 0_lu, unusedFloats, null,
-                                  insetContentWidth);
+    auto laidOut = LayoutBlockBox(box,
+                                  {.ContainingBlockWidth = width,
+                                   .ContainingBlockHeight = ContainingBlockHeight(box),
+                                   .ContentWidth = insetContentWidth},
+                                  unusedFloats);
     SetFloatShape(box, laidOut, width);
     if (ListBoxOf(_tree.GeneratingElement(box)))
     {
@@ -437,24 +440,24 @@ namespace krys::web::layout
                             && container.Style().GetWritingMode().IsHorizontal()
                             && !container.Style().GetWritingMode().IsBlockFlipped()
                             && HasOnlyTextInFlow(container);
-    List<LinesInColumns::Line> keptLines;
+    List<LinesInColumns::Line> cachedLines;
     auto areLinesKept = false;
     auto layOutLines = [&]
     {
-      if (auto kept = keepsLines ? _linesInColumns.find(&container) : _linesInColumns.end();
-          kept != _linesInColumns.end() && kept->second.Left == contentTopLeft.X()
-          && kept->second.Width == width)
+      if (auto cached = keepsLines ? _linesInColumns.find(&container) : _linesInColumns.end();
+          cached != _linesInColumns.end() && cached->second.Left == contentTopLeft.X()
+          && cached->second.Width == width)
       {
         // They go through the columns again as they came out.
         columnLines.emplace(*columnFlow, placedFloats, columnFlowTop, container.Style());
-        auto content = krys::move(kept->second.Content);
-        keptLines = krys::move(kept->second.Lines);
-        _linesInColumns.erase(kept);
-        PlaceLinesAgain(content, keptLines, *columnLines, contentTopLeft.Y());
+        auto content = krys::move(cached->second.Content);
+        cachedLines = krys::move(cached->second.Lines);
+        _linesInColumns.erase(cached);
+        PlaceLinesAgain(content, cachedLines, *columnLines, contentTopLeft.Y());
         areLinesKept = true;
         return InlineLayoutResult {.DisplayContent = krys::move(content)};
       }
-      keptLines.clear();
+      cachedLines.clear();
       areLinesKept = keepsLines;
       auto marginState = BlockLayoutState::MarginState {};
       marginState.CanCollapseMarginBeforeWithChildren = flow.TopAdjoins;
@@ -470,7 +473,7 @@ namespace krys::web::layout
             auto placed = columnLines->Place(line);
             if (keepsLines && placed == line.Top)
             {
-              keptLines.push_back({line.Height, line.HasContent});
+              cachedLines.push_back({line.Height, line.HasContent});
               areLinesKept = areLinesKept && !line.MarginBefore;
             }
             return placed;
@@ -535,11 +538,11 @@ namespace krys::web::layout
     const auto keepLines = [&](InlineLayoutResult &laidOutLines)
     {
       if (areLinesKept && !laidOutLines.DidDiscardContent
-          && laidOutLines.DisplayContent.LineList.size() == keptLines.size())
+          && laidOutLines.DisplayContent.LineList.size() == cachedLines.size())
       {
         _linesInColumns.insert_or_assign(&container, LinesInColumns {contentTopLeft.X(), width,
                                                                      krys::move(laidOutLines.DisplayContent),
-                                                                     krys::move(keptLines)});
+                                                                     krys::move(cachedLines)});
       }
     };
     auto flowBefore = flow;

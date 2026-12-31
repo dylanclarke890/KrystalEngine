@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp"
@@ -133,14 +133,23 @@ namespace krys::web::layout
         && (BlockLayoutIsContentSize(BlockLayoutFlowMinHeight(item))
             || BlockLayoutIsContentSize(BlockLayoutFlowMaxHeight(item))))
     {
-      auto unstretched =
-        LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, null, null, true);
+      auto unstretched = LayoutBlockBox(item,
+                                        {.ContainingBlockWidth = areaWidth,
+                                         .ContainingBlockHeight = areaHeight,
+                                         .ContentWidth = insetWidth,
+                                         .OnlyMeasures = true},
+                                        floats);
       stretchedHeight = StretchedGridItemHeight(container, item, edges, areaHeight,
                                                 FlowContentHeight(item, unstretched, edges));
     }
     auto insetHeight = stretchedHeight ? Maybe<LayoutUnit>(*stretchedHeight + verticalScrollbars) : null;
-    return LayoutBlockBox(item, areaWidth, areaHeight, 0_lu, 0_lu, floats, null, insetWidth, insetHeight,
-                          null, measures);
+    return LayoutBlockBox(item,
+                          {.ContainingBlockWidth = areaWidth,
+                           .ContainingBlockHeight = areaHeight,
+                           .ContentWidth = insetWidth,
+                           .ContentHeight = insetHeight,
+                           .OnlyMeasures = measures},
+                          floats);
   }
 
   LayoutUnit BoxLayout::FlowContentHeight(const ElementBox &item, const LaidOutBlockBox &laidOut,
@@ -426,12 +435,12 @@ namespace krys::web::layout
         contentOrigin, width, {justifyGroupAscent, justifyShim}, {alignGroupAscent, alignShim});
       if (keepsPlaces)
       {
-        item->EnsureKeptLayout().PlaceInRow = KeptLayout::RowPlace {
+        item->EnsureCachedLayout().PlaceInRow = CachedLayout::RowPlace {
           area.Rows.StartLine(), LayoutRect(columnStart, rowStart, areaWidth, areaHeight)};
       }
-      else if (auto *kept = item->ExistingKeptLayout())
+      else if (auto *cached = item->ExistingCachedLayout())
       {
-        kept->PlaceInRow = null;
+        cached->PlaceInRow = null;
       }
       const auto &location = placed.Location;
       result.ItemsBottom = std::max(result.ItemsBottom, location.Y() + size.Height() + placed.MarginBottom);

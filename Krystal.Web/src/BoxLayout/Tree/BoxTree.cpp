@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
@@ -43,6 +43,7 @@
 #include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleResolver.hpp"
+#include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/ComposedTreeIterator.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -442,7 +443,7 @@ namespace krys::web::layout
     {
       if (auto *parent = Is<InitialContainingBlock>(box) ? nullptr : &const_cast<ElementBox &>(box.Parent()))
       {
-        parent->ForgetKeptLayouts();
+        parent->ForgetCachedLayouts();
       }
       for (auto *current = &box; !Is<InitialContainingBlock>(*current);
            current = &const_cast<ElementBox &>(current->Parent()))
@@ -576,7 +577,7 @@ namespace krys::web::layout
           return nullptr;
         }
         // What it was in may have it among its inline content.
-        const_cast<ElementBox &>(it->second->Parent()).ForgetKeptLayouts();
+        const_cast<ElementBox &>(it->second->Parent()).ForgetCachedLayouts();
         auto box = const_cast<Box *>(it->second)->RemoveFromParent();
         box->ForgetLayout();
         if (auto *elementBox = DynamicDowncast<ElementBox>(*box))
@@ -1459,7 +1460,7 @@ namespace krys::web::layout
           auto &markerParent = parent ? *parent : *fallback;
           markerParent.InsertChild(krys::move(marker), nullptr);
           // What it's in isn't up to that alone, and may have been taken from the last tree without it.
-          markerParent.ForgetKeptLayouts();
+          markerParent.ForgetCachedLayouts();
           for (auto *around = &markerParent; around != &box;
                around = &const_cast<ElementBox &>(around->Parent()))
           {
@@ -3376,25 +3377,25 @@ namespace krys::web::layout
     void KeepFragmentsUnder(BoxFragment &fragment, uint64 fragmentsId, bool isInTaken) noexcept
     {
       const auto *box = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
-      if (auto *kept = box ? box->ExistingKeptLayout() : nullptr)
+      if (auto *cached = box ? box->ExistingCachedLayout() : nullptr)
       {
         if (isInTaken)
         {
-          kept->ThisBlock = null;
+          cached->ThisBlock = null;
         }
-        isInTaken = isInTaken || kept->IsTaken;
-        if (kept->ThisBlock)
+        isInTaken = isInTaken || cached->IsTaken;
+        if (cached->ThisBlock)
         {
-          kept->LastBlock = std::exchange(kept->ThisBlock, null);
+          cached->LastBlock = std::exchange(cached->ThisBlock, null);
         }
-        if (kept->LastBlock)
+        if (cached->LastBlock)
         {
           auto isWhole = fragment.IsFirstForBox && fragment.IsLastForBox
-                         && fragment.BorderBoxRect.Size() == kept->LastBlock->Size;
-          kept->LastBlock->Fragment = isWhole ? &fragment : nullptr;
-          kept->LastBlock->FragmentsId = fragmentsId;
+                         && fragment.BorderBoxRect.Size() == cached->LastBlock->Size;
+          cached->LastBlock->Fragment = isWhole ? &fragment : nullptr;
+          cached->LastBlock->FragmentsId = fragmentsId;
         }
-        kept->IsTaken = false;
+        cached->IsTaken = false;
       }
       for (auto &child : fragment.Children)
       {
@@ -3405,9 +3406,9 @@ namespace krys::web::layout
     /// @brief Deletes the last layout's fragments that are still on @p box and what's in it.
     void DropOwnedFragments(const ElementBox &box) noexcept
     {
-      if (auto *kept = box.ExistingKeptLayout())
+      if (auto *cached = box.ExistingCachedLayout())
       {
-        kept->OwnedFragment = nullptr;
+        cached->OwnedFragment = nullptr;
       }
       for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
       {
@@ -3441,7 +3442,7 @@ namespace krys::web::layout
     _fragmentsId = NextFragmentsId();
     _hadBothScrollbars = root.HasVerticalScrollbar && root.HasHorizontalScrollbar;
     _hadNoVerticalScrollbar = !root.HasVerticalScrollbar;
-    _keptSVGReferences = null;
+    _cachedSVGReferences = null;
     KeepFragmentsUnder(root, _fragmentsId, false);
     DropOwnedFragments(*_root);
   }
@@ -3461,22 +3462,22 @@ namespace krys::web::layout
     auto style = css::ComputedStyle::Clone(box->Style());
     SetImageRootSize(style, root.ImageSize());
     box->UpdateStyle(krys::move(style), nullptr);
-    box->ForgetKeptLayouts();
+    box->ForgetCachedLayouts();
   }
 
-  void BoxTree::KeepSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept
+  void BoxTree::CacheSVGReferences(RefPtr<const SVGBoxEffects> effects) noexcept
   {
-    _keptSVGReferences = krys::move(effects);
+    _cachedSVGReferences = krys::move(effects);
   }
 
-  Maybe<RefPtr<const SVGBoxEffects>> BoxTree::KeptSVGReferences() const noexcept
+  Maybe<RefPtr<const SVGBoxEffects>> BoxTree::CachedSVGReferences() const noexcept
   {
-    return _keptSVGReferences;
+    return _cachedSVGReferences;
   }
 
   void BoxTree::ForgetSVGReferences() const noexcept
   {
-    _keptSVGReferences = null;
+    _cachedSVGReferences = null;
   }
 
   void BoxTree::StartNextLayout() noexcept
@@ -3561,12 +3562,15 @@ namespace krys::web::layout
     for (auto &[box, style] : restyled)
     {
       const auto movedContent = restyledBoxes && MovesItsContent(*box);
+      const auto wasTransformed = restyledBoxes && css::computed::AffectsTransform(box->Style());
       box->UpdateStyle(krys::move(style), nullptr);
       if (!restyledBoxes)
       {
         continue;
       }
       restyledBoxes->MayMoveContent = restyledBoxes->MayMoveContent || movedContent || MovesItsContent(*box);
+      restyledBoxes->AreTransformed =
+        restyledBoxes->AreTransformed || wasTransformed || css::computed::AffectsTransform(box->Style());
       for (const Box *around = box; restyledBoxes->Boxes.insert(around).second; around = &around->Parent())
       {
         if (Is<InitialContainingBlock>(*around))
@@ -3732,15 +3736,15 @@ namespace krys::web::layout
     KeepFragmentsUnder(fragment, _fragmentsId, false);
   }
 
-  const KeptBlock *BoxTree::LastBlockOf(const ElementBox &box) const noexcept
+  const CachedBlock *BoxTree::LastBlockOf(const ElementBox &box) const noexcept
   {
-    const auto *kept = box.ExistingKeptLayout();
-    if (!kept)
+    const auto *cached = box.ExistingCachedLayout();
+    if (!cached)
     {
       return nullptr;
     }
-    const KeptBlock *lastBlock = kept->LastBlock ? &*kept->LastBlock : nullptr;
-    for (const auto *block : {lastBlock, static_cast<const KeptBlock *>(kept->UpdatedBlock.get())})
+    const CachedBlock *lastBlock = cached->LastBlock ? &*cached->LastBlock : nullptr;
+    for (const auto *block : {lastBlock, static_cast<const CachedBlock *>(cached->UpdatedBlock.get())})
     {
       if (block && block->Fragment && block->FragmentsId == _fragmentsId)
       {

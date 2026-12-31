@@ -81,8 +81,12 @@ namespace krys::web::layout
     }
     _orthogonalEdges.insert_or_assign(&box, ownEdges);
     // The sizes a flex or grid container gives it are along its flow's axes.
-    auto laidOut = LayoutBlockBox(box, availableInlineSize, definiteContainingBlockWidth, 0_lu, 0_lu,
-                                  placedFloats, null, insetContentHeight, insetContentWidth);
+    auto laidOut = LayoutBlockBox(box,
+                                  {.ContainingBlockWidth = availableInlineSize,
+                                   .ContainingBlockHeight = definiteContainingBlockWidth,
+                                   .ContentWidth = insetContentHeight,
+                                   .ContentHeight = insetContentWidth},
+                                  placedFloats);
     _orthogonalEdges.erase(&box);
 
     // Its margins are on its flow's sides there, and its border box turned.
@@ -136,18 +140,18 @@ namespace krys::web::layout
     return laidOut;
   }
 
-  LaidOutBlockBox BoxLayout::LayOutBlockBoxAfresh(
-    const ElementBox &box, LayoutUnit containingBlockWidth, Maybe<LayoutUnit> containingBlockHeight,
-    LayoutUnit contentLeft, LayoutUnit top, PlacedFloats &placedFloats,
-    Maybe<LayoutUnit> borderBoxWidthBesideFloats, Maybe<LayoutUnit> insetContentWidth,
-    Maybe<LayoutUnit> insetContentHeight, Maybe<BlockLayoutEdges> borders) noexcept
+  LaidOutBlockBox BoxLayout::LayOutBlockBoxAfresh(const ElementBox &box, const LayoutConstraints &constraints,
+                                                  PlacedFloats &placedFloats) noexcept
   {
+    auto insetContentWidth = constraints.ContentWidth;
+    auto insetContentHeight = constraints.ContentHeight;
     // A box in an orthogonal flow is laid out in its own writing mode, its inline size from its flow's
     // block size.
     if (BlockLayoutIsOrthogonal(box) && !_orthogonalEdges.contains(&box))
     {
-      return LayoutOrthogonalBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                      placedFloats, insetContentWidth, insetContentHeight, borders);
+      return LayoutOrthogonalBlockBox(
+        box, constraints.ContainingBlockWidth, constraints.ContainingBlockHeight, constraints.Left,
+        constraints.Top, placedFloats, insetContentWidth, insetContentHeight, constraints.Borders);
     }
     const auto &style = box.Style();
     if (box.IsScrollContainer() || css::computed::SpecifiesColumns(style)
@@ -157,8 +161,7 @@ namespace krys::web::layout
     }
     auto placedFloatCount = placedFloats.GetList().size();
     auto columnFlowPosition = _columns ? _columns->Flow.CurrentPosition() : ColumnFlow::Position {};
-    auto layOutAgain = [&, borderBoxWidthBesideFloats, insetContentWidth, insetContentHeight, borders,
-                        columns = _columns, lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
+    auto layOutAgain = [&, columns = _columns, lineClamp = _lineClamp, textBoxTrim = _textBoxTrim]
     {
       if (columns)
       {
@@ -166,21 +169,21 @@ namespace krys::web::layout
       }
       _lineClamp = lineClamp;
       _textBoxTrim = textBoxTrim;
-      return LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top, placedFloats,
-                            borderBoxWidthBesideFloats, insetContentWidth, insetContentHeight, borders);
+      return LayoutBlockBox(box, constraints, placedFloats);
     };
     if (box.IsTableBox())
     {
       // A flex or grid item's sizes are its border box's, less its borders and padding.
-      auto itemEdges = ItemBoxEdges(box, containingBlockWidth);
+      auto itemEdges = ItemBoxEdges(box, constraints.ContainingBlockWidth);
       auto givenWidth = (box.IsFlexItem() || box.IsGridItem()) && insetContentWidth
                           ? Maybe<LayoutUnit>(*insetContentWidth + itemEdges.HorizontalBorderAndPadding())
                           : null;
       auto givenHeight = (box.IsFlexItem() || box.IsGridItem()) && insetContentHeight
                            ? Maybe<LayoutUnit>(*insetContentHeight + itemEdges.VerticalBorderAndPadding())
                            : null;
-      auto laidOut = LayoutTableBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                    borderBoxWidthBesideFloats, givenWidth, givenHeight);
+      auto laidOut = LayoutTableBox(box, constraints.ContainingBlockWidth, constraints.ContainingBlockHeight,
+                                    constraints.Left, constraints.Top, constraints.BorderBoxWidthBesideFloats,
+                                    givenWidth, givenHeight);
       if (IsMathTable(box))
       {
         // An `<mtable>` is centred on the math axis.
@@ -190,7 +193,7 @@ namespace krys::web::layout
       }
       return laidOut;
     }
-    auto edges = ResolveBlockLayoutBoxEdges(box, containingBlockWidth);
+    auto edges = ResolveBlockLayoutBoxEdges(box, constraints.ContainingBlockWidth);
     if (auto orthogonal = _orthogonalEdges.find(&box); orthogonal != _orthogonalEdges.end())
     {
       edges = orthogonal->second;
@@ -199,9 +202,9 @@ namespace krys::web::layout
     {
       edges = outOfFlow->second;
     }
-    if (borders)
+    if (constraints.Borders)
     {
-      edges.Border = *borders;
+      edges.Border = *constraints.Borders;
     }
     // Its scrollbars take room from its content: from a width or height its caller gives too.
     edges.Scrollbar = ScrollbarSpace(box);
@@ -256,10 +259,11 @@ namespace krys::web::layout
     // other from it.
     auto replacedSizer = [&]
     {
-      auto basis = ReplacedSizeBasisOf(box, containingBlockWidth, containingBlockHeight, edges);
-      if (borderBoxWidthBesideFloats)
+      auto basis =
+        ReplacedSizeBasisOf(box, constraints.ContainingBlockWidth, constraints.ContainingBlockHeight, edges);
+      if (constraints.BorderBoxWidthBesideFloats)
       {
-        basis.StretchedWidth = borderBoxWidthBesideFloats;
+        basis.StretchedWidth = constraints.BorderBoxWidthBesideFloats;
       }
       return ReplacedBoxSizer(box, basis, edges, _tree.MissingImage(box));
     };
@@ -286,31 +290,33 @@ namespace krys::web::layout
       {
         return insetContentHeight;
       }
-      auto height = contentHeightFromStyle(style.LogicalHeight(), containingBlockHeight);
+      auto height = contentHeightFromStyle(style.LogicalHeight(), constraints.ContainingBlockHeight);
       return height && !box.IsTableCell()
                ? Maybe<LayoutUnit>(BlockLayoutClamp(
-                   *height, contentHeightFromStyle(style.LogicalMinHeight(), containingBlockHeight),
-                   contentHeightFromStyle(style.LogicalMaxHeight(), containingBlockHeight)))
+                   *height,
+                   contentHeightFromStyle(style.LogicalMinHeight(), constraints.ContainingBlockHeight),
+                   contentHeightFromStyle(style.LogicalMaxHeight(), constraints.ContainingBlockHeight)))
                : null;
     };
     auto withKnownHeights = [&](const auto &measure)
     {
-      return WithKnownHeights(box, {containingBlockHeight, BlockLayoutNonNegative(heightBeforeContent())},
-                              measure);
+      return WithKnownHeights(
+        box, {constraints.ContainingBlockHeight, BlockLayoutNonNegative(heightBeforeContent())}, measure);
     };
 
     // Width: the specified one, or else what's left of the containing block (or for a float, as much as
     // its content needs of that), then clamped by min and max.
-    auto available = std::max(-horizontalScrollbars,
-                              containingBlockWidth - margin.Left - margin.Right - horizontalBorderAndPadding);
+    auto available = std::max(-horizontalScrollbars, constraints.ContainingBlockWidth - margin.Left
+                                                       - margin.Right - horizontalBorderAndPadding);
     // A percentage of an orthogonal cell's shares its table's height once its rows are sized; until then
     // it's auto.
-    auto widthBasis = box.IsTableCell() ? Maybe<LayoutUnit> {} : Maybe<LayoutUnit>(containingBlockWidth);
+    auto widthBasis =
+      box.IsTableCell() ? Maybe<LayoutUnit> {} : Maybe<LayoutUnit>(constraints.ContainingBlockWidth);
     auto width =
       insetContentWidth ? insetContentWidth : contentWidthFromStyle(style.LogicalWidth(), widthBasis);
     // A float avoider has what's beside the floats available.
     auto outerSizedByContent =
-      std::exchange(_sizedByContent, Pair<const Box *, LayoutUnit> {&box, containingBlockWidth});
+      std::exchange(_sizedByContent, Pair<const Box *, LayoutUnit> {&box, constraints.ContainingBlockWidth});
     auto restoreSizedByContent = MakeScopeExit([&] { _sizedByContent = outerSizedByContent; });
     auto keywordWidth = [&](const auto &size)
     {
@@ -319,10 +325,11 @@ namespace krys::web::layout
         return Maybe<LayoutUnit> {};
       }
       auto fillsWidth = size.IsFillAvailable();
-      auto keywordAvailable =
-        borderBoxWidthBesideFloats ? *borderBoxWidthBesideFloats - horizontalBorderAndPadding
-        : fillsWidth ? StretchedWidth(box, containingBlockWidth, margin) - horizontalBorderAndPadding
-                     : available;
+      auto keywordAvailable = constraints.BorderBoxWidthBesideFloats
+                                ? *constraints.BorderBoxWidthBesideFloats - horizontalBorderAndPadding
+                              : fillsWidth ? StretchedWidth(box, constraints.ContainingBlockWidth, margin)
+                                               - horizontalBorderAndPadding
+                                           : available;
       return withKnownHeights([&] { return IntrinsicKeywordWidth(box, size, keywordAvailable); });
     };
     // With a ratio, an auto width comes from a definite height, before the containing block or the
@@ -355,10 +362,11 @@ namespace krys::web::layout
       auto intrinsic = withKnownHeights([&] { return ContentIntrinsicWidths(box); });
       width = std::min(std::max(intrinsic.Minimum, available), intrinsic.Maximum);
     }
-    if (!width && borderBoxWidthBesideFloats)
+    if (!width && constraints.BorderBoxWidthBesideFloats)
     {
       // A float avoider narrowed to fit beside floats.
-      width = std::max(-horizontalScrollbars, *borderBoxWidthBesideFloats - horizontalBorderAndPadding);
+      width =
+        std::max(-horizontalScrollbars, *constraints.BorderBoxWidthBesideFloats - horizontalBorderAndPadding);
     }
     auto minWidth = contentWidthFromStyle(style.LogicalMinWidth(), widthBasis);
     auto maxWidth = contentWidthFromStyle(style.LogicalMaxWidth(), widthBasis);
@@ -387,10 +395,10 @@ namespace krys::web::layout
       }
       limits = ConstrainLimitsByAspectRatio(
         limits,
-        TransferredAspectRatioLimits(*aspectRatio,
-                                     contentHeightFromStyle(style.LogicalMinHeight(), containingBlockHeight),
-                                     contentHeightFromStyle(style.LogicalMaxHeight(), containingBlockHeight),
-                                     verticalBorderAndPadding, true),
+        TransferredAspectRatioLimits(
+          *aspectRatio, contentHeightFromStyle(style.LogicalMinHeight(), constraints.ContainingBlockHeight),
+          contentHeightFromStyle(style.LogicalMaxHeight(), constraints.ContainingBlockHeight),
+          verticalBorderAndPadding, true),
         width.value_or(available) + horizontalBorderAndPadding, isAutomatic, widthIsSpecified,
         minWidth.has_value(), maxWidth.has_value());
       minWidth = std::max(-horizontalScrollbars, limits.Minimum - horizontalBorderAndPadding);
@@ -418,7 +426,7 @@ namespace krys::web::layout
                          && (!insetContentWidth || replacedSize);
     if (solvesMargins)
     {
-      SolveBlockLayoutInlineMargins(box, margin, containingBlockWidth,
+      SolveBlockLayoutInlineMargins(box, margin, constraints.ContainingBlockWidth,
                                     horizontalBorderAndPadding + usedWidth);
     }
 
@@ -449,11 +457,11 @@ namespace krys::web::layout
     // else the children's.
     // In an orthogonal flow, its containing block's height along its axes is only unknown while it's
     // measured, when percentages in its minimum height are of zero.
-    auto minHeightBasis =
-      _orthogonalEdges.contains(&box) ? containingBlockHeight.value_or(0_lu) : containingBlockHeight;
+    auto minHeightBasis = _orthogonalEdges.contains(&box) ? constraints.ContainingBlockHeight.value_or(0_lu)
+                                                          : constraints.ContainingBlockHeight;
     auto minHeight = contentHeightFromStyle(style.LogicalMinHeight(), minHeightBasis);
-    auto maxHeight = contentHeightFromStyle(style.LogicalMaxHeight(), containingBlockHeight);
-    auto definiteHeight = contentHeightFromStyle(style.LogicalHeight(), containingBlockHeight);
+    auto maxHeight = contentHeightFromStyle(style.LogicalMaxHeight(), constraints.ContainingBlockHeight);
+    auto definiteHeight = contentHeightFromStyle(style.LogicalHeight(), constraints.ContainingBlockHeight);
     if (box.IsTableCell())
     {
       // A cell's height is its content's: its row sizes it, from its specified height too.
@@ -492,8 +500,14 @@ namespace krys::web::layout
     auto measureContentHeight = [&]
     {
       _autoHeightBoxes.insert(&box);
-      auto measured = LayoutBlockBox(box, containingBlockWidth, containingBlockHeight, contentLeft, top,
-                                     placedFloats, null, usedWidth + horizontalScrollbars, null, borders);
+      auto measured = LayoutBlockBox(box,
+                                     {.ContainingBlockWidth = constraints.ContainingBlockWidth,
+                                      .ContainingBlockHeight = constraints.ContainingBlockHeight,
+                                      .Left = constraints.Left,
+                                      .Top = constraints.Top,
+                                      .ContentWidth = usedWidth + horizontalScrollbars,
+                                      .Borders = constraints.Borders},
+                                     placedFloats);
       _autoHeightBoxes.erase(&box);
       return measured.ContentHeight;
     };
@@ -510,7 +524,7 @@ namespace krys::web::layout
     {
       definiteHeight = BlockLayoutClamp(*definiteHeight, minHeight, maxHeight);
     }
-    else if (!containingBlockHeight && !measuresContentHeight && LeavesTableRowUnsized(box))
+    else if (!constraints.ContainingBlockHeight && !measuresContentHeight && LeavesTableRowUnsized(box))
     {
       definiteHeight = minHeight.value_or(0_lu);
     }
@@ -557,16 +571,16 @@ namespace krys::web::layout
       }
       limits = ConstrainLimitsByAspectRatio(
         limits,
-        TransferredAspectRatioLimits(*aspectRatio,
-                                     contentWidthFromStyle(style.LogicalMinWidth(), containingBlockWidth),
-                                     contentWidthFromStyle(style.LogicalMaxWidth(), containingBlockWidth),
-                                     horizontalBorderAndPadding, false),
+        TransferredAspectRatioLimits(
+          *aspectRatio, contentWidthFromStyle(style.LogicalMinWidth(), constraints.ContainingBlockWidth),
+          contentWidthFromStyle(style.LogicalMaxWidth(), constraints.ContainingBlockWidth),
+          horizontalBorderAndPadding, false),
         *heightFromRatio, growsPastRatio, false, minHeight.has_value(), maxHeight.has_value());
       return std::max(std::min(*heightFromRatio, limits.Maximum), limits.Minimum) - verticalBorderAndPadding;
     };
-    if (!percentageBasis && containingBlockHeight && PassesPercentageBasisThrough(box))
+    if (!percentageBasis && constraints.ContainingBlockHeight && PassesPercentageBasisThrough(box))
     {
-      percentageBasis = *containingBlockHeight;
+      percentageBasis = *constraints.ContainingBlockHeight;
       if (box.IsBodyBox() || box.IsDocumentBox())
       {
         *percentageBasis =
@@ -610,7 +624,7 @@ namespace krys::web::layout
     geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
     geometry.SetContentBoxWidth(flowWidth);
     geometry.SetContentBoxHeight(definiteHeight.value_or(0_lu));
-    geometry.SetTopLeft({contentLeft + margin.Left, top});
+    geometry.SetTopLeft({constraints.Left + margin.Left, constraints.Top});
     _definiteContentHeights.insert_or_assign(&box, percentageBasis);
 
     // A block formatting context root contains its floats, and its children's margins don't collapse with
@@ -1056,8 +1070,13 @@ namespace krys::web::layout
         }
         auto placeholderEdges = ResolveBlockLayoutBoxEdges(*placeholderBox, placeholderWidth);
         placeholder = LayoutBlockBox(
-          *placeholderBox, placeholderWidth, percentageBasis, childContentLeft, contentTop, childFloats, null,
-          std::max(0_lu, placeholderWidth - placeholderEdges.HorizontalBorderAndPadding()));
+          *placeholderBox,
+          {.ContainingBlockWidth = placeholderWidth,
+           .ContainingBlockHeight = percentageBasis,
+           .Left = childContentLeft,
+           .Top = contentTop,
+           .ContentWidth = std::max(0_lu, placeholderWidth - placeholderEdges.HorizontalBorderAndPadding())},
+          childFloats);
       }
       if (style.FieldSizing() == css::computed::FieldSizing::Content)
       {
@@ -1283,7 +1302,7 @@ namespace krys::web::layout
     geometry.SetContentBoxWidth(usedWidth);
     geometry.SetContentBoxHeight(std::max(height, 0_lu));
     fragment.BorderBoxRect =
-      LayoutRect(contentLeft + margin.Left, top, usedWidth + horizontalBorderAndPadding,
+      LayoutRect(constraints.Left + margin.Left, constraints.Top, usedWidth + horizontalBorderAndPadding,
                  height + verticalBorderAndPadding);
     fragment.ContentBoxRect = LayoutRect(contentBoxLeft, contentTop, usedWidth, height);
     if (legend)
@@ -1510,8 +1529,13 @@ namespace krys::web::layout
       }
       auto layOut = [&](LayoutUnit boxTop)
       {
-        auto laidOutThere =
-          LayoutBlockBox(child, width, height, contentTopLeft.X(), boxTop, floats, borderBoxWidth);
+        auto laidOutThere = LayoutBlockBox(child,
+                                           {.ContainingBlockWidth = width,
+                                            .ContainingBlockHeight = height,
+                                            .Left = contentTopLeft.X(),
+                                            .Top = boxTop,
+                                            .BorderBoxWidthBesideFloats = borderBoxWidth},
+                                           floats);
         AddBlockStep(child, laidOutThere);
         return laidOutThere;
       };

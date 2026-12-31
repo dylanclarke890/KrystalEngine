@@ -45,7 +45,10 @@ namespace krys::web::layout
     auto contentLeft = edges.Border.Left + edges.Scrollbar.Left + edges.Padding.Left;
     // It isn't in the flow of a fieldset with columns.
     auto *columns = std::exchange(_columns, nullptr);
-    auto laidOut = LayoutBlockBox(legend, contentWidth, contentHeight, contentLeft, 0_lu, placedFloats);
+    auto laidOut = LayoutBlockBox(
+      legend,
+      {.ContainingBlockWidth = contentWidth, .ContainingBlockHeight = contentHeight, .Left = contentLeft},
+      placedFloats);
     _columns = columns;
 
     auto size = laidOut.Fragment.BorderBoxRect.Size();
@@ -245,8 +248,12 @@ namespace krys::web::layout
     auto location = laidOutContent.BorderBoxRect.Location();
     auto layOutContainer = [&]
     {
-      auto laidOut = LayoutBlockBox(*container, contentBox.Width(), percentageBasis, contentBox.X(),
-                                    location.Y(), placedFloats);
+      auto laidOut = LayoutBlockBox(*container,
+                                    {.ContainingBlockWidth = contentBox.Width(),
+                                     .ContainingBlockHeight = percentageBasis,
+                                     .Left = contentBox.X(),
+                                     .Top = location.Y()},
+                                    placedFloats);
       firstBaseline = laidOut.FirstBaseline ? Maybe<LayoutUnit>(location.Y() + *laidOut.FirstBaseline) : null;
       lastBaseline = laidOut.LastBaseline ? Maybe<LayoutUnit>(location.Y() + *laidOut.LastBaseline) : null;
       laidOutContent = krys::move(laidOut.Fragment);

@@ -90,16 +90,16 @@ namespace krys::web::layout
     }
   }
 
-  bool BoxLayout::KeepsFormula(const ElementBox &container) const noexcept
+  bool BoxLayout::CachesFormula(const ElementBox &container) const noexcept
   {
     const auto writingMode = container.Style().GetWritingMode();
     if (MathTypeOf(container) != MathLayoutType::Math || _columns || _measuredMulticol || _lineClamp
         || _textBoxTrim || !writingMode.IsHorizontal() || writingMode.IsBlockFlipped()
-        || !KeepsContentWidths(container))
+        || !CachesContentWidths(container))
     {
       return false;
     }
-    auto &isOfAnySize = container.EnsureKeptLayout().IsFormulaOfAnySize;
+    auto &isOfAnySize = container.EnsureCachedLayout().IsFormulaOfAnySize;
     if (!isOfAnySize)
     {
       isOfAnySize = !HoldsRelativeSizes(container);
@@ -158,8 +158,8 @@ namespace krys::web::layout
                                               : usedWidth - contentWidth;
       return contentOrigin + LayoutSize(shift, 0_lu);
     };
-    const auto isKept = KeepsFormula(container) && ContentIntrinsicWidths(container).Maximum <= width;
-    if (const auto *formula = isKept ? container.EnsureKeptLayout().LaidOutFormula.get() : nullptr)
+    const auto isKept = CachesFormula(container) && ContentIntrinsicWidths(container).Maximum <= width;
+    if (const auto *formula = isKept ? container.EnsureCachedLayout().LaidOutFormula.get() : nullptr)
     {
       const auto usedWidth = usedWidthFor(formula->Width);
       const auto offset = originIn(usedWidth, formula->Width, false) - formula->Origin;
@@ -180,7 +180,11 @@ namespace krys::web::layout
     auto layOut = [&](size_t index)
     {
       auto &laidOut = laidOutChildren[index];
-      laidOut = LayoutBlockBox(*children[index], width, percentageBasis, contentOrigin.X(), contentOrigin.Y(),
+      laidOut = LayoutBlockBox(*children[index],
+                               {.ContainingBlockWidth = width,
+                                .ContainingBlockHeight = percentageBasis,
+                                .Left = contentOrigin.X(),
+                                .Top = contentOrigin.Y()},
                                placedFloats);
       const auto &size = laidOut.Fragment.BorderBoxRect.Size();
       // One with no baseline sits on its bottom edge.
@@ -331,8 +335,8 @@ namespace krys::web::layout
       {
         RecordMargins(child);
       }
-      container.EnsureKeptLayout().LaidOutFormula = CreateUnique<KeptLayout::Formula>(
-        KeptLayout::Formula {content.Width, content.Height, origin, content.Baseline, fragment.Children});
+      container.EnsureCachedLayout().LaidOutFormula = CreateUnique<CachedLayout::Formula>(
+        CachedLayout::Formula {content.Width, content.Height, origin, content.Baseline, fragment.Children});
     }
     return {usedWidth, content.Height,
             content.Baseline ? Maybe<LayoutUnit>(contentOrigin.Y() + *content.Baseline) : null};

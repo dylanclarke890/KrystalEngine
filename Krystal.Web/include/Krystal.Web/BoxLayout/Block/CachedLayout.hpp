@@ -17,7 +17,7 @@ namespace krys::web::layout
 {
   /// @brief What decides where the cells of a table's row are in it, besides its size and how they came
   /// out.
-  struct KeptTableRow
+  struct CachedTableRow
   {
     SmallList<LayoutUnit, 8> ColumnPositions;
     /// @brief How many columns each of its cells says it spans.
@@ -26,19 +26,19 @@ namespace krys::web::layout
     LayoutUnit Baseline;
     bool IsLeftToRight {true};
 
-    KRYS_NODISCARD bool operator==(const KeptTableRow &) const noexcept = default;
+    KRYS_NODISCARD bool operator==(const CachedTableRow &) const noexcept = default;
   };
 
   /// @brief One that's shared by what's kept of its row, which most boxes aren't.
   struct SharedTableRow : RefCounted<SharedTableRow>
   {
-    KeptTableRow Row;
+    CachedTableRow Row;
 
-    explicit SharedTableRow(KeptTableRow row) noexcept : Row(krys::move(row))
+    explicit SharedTableRow(CachedTableRow row) noexcept : Row(krys::move(row))
     {
     }
 
-    KRYS_NODISCARD static RefPtr<const SharedTableRow> Create(KeptTableRow row) noexcept
+    KRYS_NODISCARD static RefPtr<const SharedTableRow> Create(CachedTableRow row) noexcept
     {
       return AdoptRef(*new SharedTableRow(krys::move(row)));
     }
@@ -47,7 +47,7 @@ namespace krys::web::layout
   /// @brief How a block in a flow, or a row in a table, or a flex or grid item came out in a containing
   /// block so wide, with no floats beside it or let out of it: a `LaidOutBlockBox`, but for its fragment,
   /// which is where the layout put it.
-  struct KeptBlock
+  struct CachedBlock
   {
     LayoutUnit ContainingBlockWidth;
     LayoutSize Size;
@@ -80,10 +80,10 @@ namespace krys::web::layout
 
   /// @brief What's kept on a box of how it was laid out, until something in it changes: nothing around it
   /// decides that but what's here with it.
-  struct KeptLayout
+  struct CachedLayout
   {
-    using TableRow = KeptTableRow;
-    using Block = KeptBlock;
+    using TableRow = CachedTableRow;
+    using Block = CachedBlock;
 
     /// @brief How a flex or grid item or a table cell came out when it was laid out so wide, in a container
     /// of that kind, and with those borders if its table gave it them.

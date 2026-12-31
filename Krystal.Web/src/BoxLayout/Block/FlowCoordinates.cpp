@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -115,7 +115,7 @@ namespace krys::web::layout
   {
     // What was moved from the last layout has been, and is all in horizontal text.
     const auto *element = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
-    if (const auto *kept = element ? element->ExistingKeptLayout() : nullptr; kept && kept->IsTaken)
+    if (const auto *cached = element ? element->ExistingCachedLayout() : nullptr; cached && cached->IsTaken)
     {
       return;
     }

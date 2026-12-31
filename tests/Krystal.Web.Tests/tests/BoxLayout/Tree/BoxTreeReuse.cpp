@@ -1,7 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -111,7 +111,7 @@ namespace krys::web::layout::tests
 
     size_t CountTaken(const ElementBox &box)
     {
-      auto *kept = box.ExistingKeptLayout();
+      auto *kept = box.ExistingCachedLayout();
       size_t count = kept && kept->IsTaken;
       for (const auto *child = box.FirstChild(); child; child = child->NextSibling())
       {
@@ -468,12 +468,12 @@ namespace krys::web::layout::tests
       u8"<div id=percent><div style='height: 50%'>eleven</div></div></div>"};
     auto keeps = [&](utf8_stringview id)
     {
-      return Downcast<ElementBox>(*page.BoxOf(id)).EnsureKeptLayout().LaidOutItem != nullptr;
+      return Downcast<ElementBox>(*page.BoxOf(id)).EnsureCachedLayout().LaidOutItem != nullptr;
     };
     page.Rebuild();
     CHECK(keeps(u8"first"));
     // It's as high as the one beside it, which nothing in it depends on: it isn't laid out for that too.
-    CHECK_FALSE(Downcast<ElementBox>(*page.BoxOf(u8"first")).EnsureKeptLayout().StretchedItem);
+    CHECK_FALSE(Downcast<ElementBox>(*page.BoxOf(u8"first")).EnsureCachedLayout().StretchedItem);
     CHECK(keeps(u8"second"));
     CHECK(keeps(u8"nested"));
     CHECK(keeps(u8"inner"));
@@ -588,7 +588,7 @@ namespace krys::web::layout::tests
         page.Rebuild();
         if (!style.contains(u8"column;") && !style.ends_with(u8"column"))
         {
-          CHECK((Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureKeptLayout().LaidOutItem != nullptr)
+          CHECK((Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureCachedLayout().LaidOutItem != nullptr)
                 == isKept);
         }
         for (const auto *change : {u8"height: 120px", u8"height: 50%", u8"min-height: 90px", u8"height: auto",
@@ -673,7 +673,7 @@ namespace krys::web::layout::tests
         page.Rebuild();
         if (!style.ends_with(u8"column"))
         {
-          const auto &kept = Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureKeptLayout();
+          const auto &kept = Downcast<ElementBox>(*page.BoxOf(u8"card")).EnsureCachedLayout();
           CHECK((kept.LaidOutItem || kept.StretchedItem) == isKept);
         }
         for (const auto *change : {u8"font-size: 24px", u8"height: 120px", u8"position: relative",
@@ -739,7 +739,7 @@ namespace krys::web::layout::tests
       page.Rebuild();
       const auto formula = [&]
       {
-        const auto *kept = Downcast<ElementBox>(*page.BoxOf(u8"math")).ExistingKeptLayout();
+        const auto *kept = Downcast<ElementBox>(*page.BoxOf(u8"math")).ExistingCachedLayout();
         return kept ? kept->LaidOutFormula.get() : nullptr;
       };
       CHECK((formula() != nullptr) == isKept);
@@ -1002,7 +1002,7 @@ namespace krys::web::layout::tests
       u8"colspan=2>five of them across<td id=percent style='width: 20%'>six</table>"};
     const auto keeps = [&](utf8_stringview id)
     {
-      const auto *kept = Downcast<ElementBox>(*page.BoxOf(id)).ExistingKeptLayout();
+      const auto *kept = Downcast<ElementBox>(*page.BoxOf(id)).ExistingCachedLayout();
       return kept && kept->AskedCellWidths;
     };
     page.Rebuild();

@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/Page/LayoutChanges.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -65,7 +65,7 @@ namespace krys::web
     KRYS_NODISCARD bool IsKept(const layout::BoxFragment &fragment) noexcept
     {
       const auto *box = DynamicDowncast<layout::ElementBox>(*fragment.GeneratingBox);
-      const auto *kept = box ? box->ExistingKeptLayout() : nullptr;
+      const auto *kept = box ? box->ExistingCachedLayout() : nullptr;
       return kept && kept->LastBlock && kept->LastBlock->Fragment == &fragment && !kept->LastBlock->IsNew;
     }
 
@@ -174,7 +174,7 @@ namespace krys::web
     }
     if (const auto *element = DynamicDowncast<layout::ElementBox>(box))
     {
-      if (auto *kept = element->ExistingKeptLayout(); kept && kept->LastBlock)
+      if (auto *kept = element->ExistingCachedLayout(); kept && kept->LastBlock)
       {
         kept->LastBlock->IsNew = false;
       }

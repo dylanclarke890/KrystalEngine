@@ -1,6 +1,6 @@
 ﻿#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/FloatQueries.hpp"
@@ -187,7 +187,7 @@ namespace krys::web::layout
         auto layOut = [&](LayoutUnit captionTop)
         {
           auto captionFloats = CreateBlockLayoutFloats(*caption);
-          return LayoutBlockBox(*caption, width, null, 0_lu, captionTop, captionFloats);
+          return LayoutBlockBox(*caption, {.ContainingBlockWidth = width, .Top = captionTop}, captionFloats);
         };
         auto relativeOffset = RelativePositionOffset(*caption, width, null);
         auto laidOut = LaidOutBlockBox {};
@@ -268,9 +268,13 @@ namespace krys::web::layout
         const auto &newCellEdges =
           cellEdges.emplace_back(TableCellBoxEdges(*cell.Box, contentWidth, collapsed, group, index));
         auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
-        cells.push_back(LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
-                                       std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding()),
-                                       null, newCellEdges.Border, keepsRows));
+        cells.push_back(LayoutBlockBox(
+          *cell.Box,
+          {.ContainingBlockWidth = contentWidth,
+           .ContentWidth = std::max(0_lu, cellWidth - newCellEdges.HorizontalBorderAndPadding()),
+           .Borders = newCellEdges.Border,
+           .OnlyMeasures = keepsRows},
+          unusedFloats));
         if (!BlockLayoutIsOrthogonal(*cell.Box))
         {
           // Its borders and padding don't widen a column of a fixed table layout.
@@ -462,7 +466,7 @@ namespace krys::web::layout
         if (caption->Style().CaptionSide() == css::computed::CaptionSide::Bottom)
         {
           auto captionFloats = CreateBlockLayoutFloats(*caption);
-          auto laidOut = LayoutBlockBox(*caption, width, null, 0_lu, 0_lu, captionFloats);
+          auto laidOut = LayoutBlockBox(*caption, {.ContainingBlockWidth = width}, captionFloats);
           captionsBelow +=
             laidOut.Margin.Top + laidOut.Fragment.BorderBoxRect.Height() + laidOut.Margin.Bottom;
         }
@@ -686,36 +690,36 @@ namespace krys::web::layout
           std::ranges::subrange(cells.begin() + static_cast<ptrdiff_t>(rowStarts[rowIndex]),
                                 cells.begin() + static_cast<ptrdiff_t>(rowStarts[rowIndex + 1]));
         const auto rowRect = LayoutRect(0_lu, rowPositions[rowIndex], contentWidth, rowHeight);
-        auto keptRow = KeptLayout::TableRow {.ColumnPositions = {},
-                                             .ColumnSpans = {},
-                                             .Spacing = spacing.Width(),
-                                             .Baseline = rowBaselines[rowIndex],
-                                             .IsLeftToRight = tableWritingMode.IsBidiLTR()};
-        if (auto *kept = keepsRow ? &row.EnsureKeptLayout() : row.ExistingKeptLayout())
+        auto cachedRow = CachedLayout::TableRow {.ColumnPositions = {},
+                                                 .ColumnSpans = {},
+                                                 .Spacing = spacing.Width(),
+                                                 .Baseline = rowBaselines[rowIndex],
+                                                 .IsLeftToRight = tableWritingMode.IsBidiLTR()};
+        if (auto *cached = keepsRow ? &row.EnsureCachedLayout() : row.ExistingCachedLayout())
         {
-          if (kept->IsTaken)
+          if (cached->IsTaken)
           {
             // It's laid out again, and where the last layout's fragment went may be gone.
             row.ForgetLastBlocks();
-            kept->IsTaken = false;
+            cached->IsTaken = false;
           }
-          kept->ThisBlock = null;
+          cached->ThisBlock = null;
           if (!keepsRow)
           {
-            kept->LastBlock = null;
+            cached->LastBlock = null;
           }
           else
           {
-            keptRow.ColumnPositions.append_range(columnPositions);
+            cachedRow.ColumnPositions.append_range(columnPositions);
             for (auto index = rowStarts[rowIndex]; index < rowStarts[rowIndex + 1]; ++index)
             {
-              keptRow.ColumnSpans.push_back(rowGroup.Cells[index].ColSpanAttribute);
+              cachedRow.ColumnSpans.push_back(rowGroup.Cells[index].ColSpanAttribute);
             }
           }
-          if (kept->LastBlock && kept->LastBlock->Fragment
-              && kept->LastBlock->ContainingBlockWidth == contentWidth
-              && kept->LastBlock->Size == rowRect.Size() && kept->LastBlock->Row
-              && kept->LastBlock->Row->Row == keptRow
+          if (cached->LastBlock && cached->LastBlock->Fragment
+              && cached->LastBlock->ContainingBlockWidth == contentWidth
+              && cached->LastBlock->Size == rowRect.Size() && cached->LastBlock->Row
+              && cached->LastBlock->Row->Row == cachedRow
               && std::ranges::none_of(rowCells, &LaidOutBlockBox::HasContent))
           {
             auto rowFragment = TakeLastFragment(row);
@@ -736,10 +740,12 @@ namespace krys::web::layout
           {
             auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
             const auto cellWidth = laidOut.Fragment.BorderBoxRect.Width();
-            laidOut =
-              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
-                             std::max(0_lu, cellWidth - cellEdges[index].HorizontalBorderAndPadding()), null,
-                             cellEdges[index].Border);
+            laidOut = LayoutBlockBox(
+              *cell.Box,
+              {.ContainingBlockWidth = contentWidth,
+               .ContentWidth = std::max(0_lu, cellWidth - cellEdges[index].HorizontalBorderAndPadding()),
+               .Borders = cellEdges[index].Border},
+              unusedFloats);
             laidOut.Fragment.BorderBoxRect.SetWidth(cellWidth);
           }
           // One that spans rows is only as high in a column flow as those were before it broke them, as
@@ -756,11 +762,13 @@ namespace krys::web::layout
             // An orthogonal cell's lines are as long as its row is high. The percentage heights in
             // another are of its row's: it's laid out again that high, and may move the row's baseline.
             auto unusedFloats = CreateBlockLayoutFloats(*cell.Box);
-            laidOut =
-              LayoutBlockBox(*cell.Box, contentWidth, null, 0_lu, 0_lu, unusedFloats, null,
-                             std::max(0_lu, spannedWidth - cellEdges[index].HorizontalBorderAndPadding()),
-                             std::max(0_lu, cellHeight - cellEdges[index].VerticalBorderAndPadding()),
-                             cellEdges[index].Border);
+            laidOut = LayoutBlockBox(
+              *cell.Box,
+              {.ContainingBlockWidth = contentWidth,
+               .ContentWidth = std::max(0_lu, spannedWidth - cellEdges[index].HorizontalBorderAndPadding()),
+               .ContentHeight = std::max(0_lu, cellHeight - cellEdges[index].VerticalBorderAndPadding()),
+               .Borders = cellEdges[index].Border},
+              unusedFloats);
             if (TableCellIsBaselineAligned(*cell.Box))
             {
               auto baseline = TableCellBaseline(laidOut, cellEdges[index]);
@@ -829,10 +837,10 @@ namespace krys::web::layout
         rowFragment.BorderBoxRect.Move(RelativePositionOffset(row, contentWidth, offsetsBasis));
         if (keepsRow)
         {
-          auto &block = row.EnsureKeptLayout().ThisBlock.emplace();
+          auto &block = row.EnsureCachedLayout().ThisBlock.emplace();
           block.ContainingBlockWidth = contentWidth;
           block.Size = rowRect.Size();
-          block.Row = SharedTableRow::Create(krys::move(keptRow));
+          block.Row = SharedTableRow::Create(krys::move(cachedRow));
         }
         rowGroupFragment.Children.push_back(krys::move(rowFragment));
       }
@@ -1145,7 +1153,7 @@ namespace krys::web::layout
                                                     const BoxFragment &lastFragment,
                                                     LayoutSize viewportSize) noexcept
   {
-    const auto &block = *last.ExistingKeptLayout()->LastBlock;
+    const auto &block = *last.ExistingCachedLayout()->LastBlock;
     const auto contentWidth = block.ContainingBlockWidth;
     const auto &table = row.Parent().Parent();
     const auto visibility = css::computed::Visibility::Collapse;
@@ -1165,7 +1173,7 @@ namespace krys::web::layout
       const auto *cell = DynamicDowncast<ElementBox>(*child);
       const auto *lastCell = lastChild ? DynamicDowncast<ElementBox>(*lastChild) : nullptr;
       if (!cell || !lastCell || !cell->IsTableCell() || !lastCell->IsTableCell() || cell->IsPositioned()
-          || lastCell->IsPositioned() || lastPlace == lastFragment.Children.end() || !KeepsItsLayout(*cell)
+          || lastCell->IsPositioned() || lastPlace == lastFragment.Children.end() || !CachesLayout(*cell)
           || !cell->FirstChild() || !lastCell->FirstChild()
           || TableCellSpans(_tree, *cell)
                != Pair<size_t, size_t> {block.Row->Row.ColumnSpans[boxes.size()], 1})
@@ -1175,7 +1183,7 @@ namespace krys::web::layout
       // Its table's columns are as wide as they were if it asks the same of them, or they don't ask it.
       if (!css::computed::IsFixedTableLayout(table.Style()))
       {
-        const auto *lastKept = lastCell->ExistingKeptLayout();
+        const auto *lastKept = lastCell->ExistingCachedLayout();
         auto askedEdges = TableCellBoxEdges(*cell, 0_lu, null, 0, 0);
         askedEdges.Scrollbar = ScrollbarSpace(*cell);
         const auto asked = AskedTableCellWidths(
@@ -1185,14 +1193,17 @@ namespace krys::web::layout
         {
           return null;
         }
-        cell->EnsureKeptLayout().AskedCellWidths = asked;
+        cell->EnsureCachedLayout().AskedCellWidths = asked;
       }
       const auto width = lastPlace->BorderBoxRect.Width();
       const auto &cellEdges = edges.emplace_back(TableCellBoxEdges(*cell, contentWidth, null, 0, 0));
       auto floats = CreateBlockLayoutFloats(*cell);
-      cells.push_back(LayoutBlockBox(*cell, contentWidth, null, 0_lu, 0_lu, floats, null,
-                                     std::max(0_lu, width - cellEdges.HorizontalBorderAndPadding()), null,
-                                     cellEdges.Border));
+      cells.push_back(
+        LayoutBlockBox(*cell,
+                       {.ContainingBlockWidth = contentWidth,
+                        .ContentWidth = std::max(0_lu, width - cellEdges.HorizontalBorderAndPadding()),
+                        .Borders = cellEdges.Border},
+                       floats));
       cells.back().Fragment.BorderBoxRect.SetWidth(width);
       boxes.push_back(cell);
       lastChild = lastChild->NextSibling();
@@ -1228,12 +1239,12 @@ namespace krys::web::layout
       fragment.Children.push_back(krys::move(laidOut.Fragment));
     }
     fragment.ScrollableOverflow = TablePartOverflow(fragment);
-    auto &kept = row.EnsureKeptLayout().ThisBlock.emplace();
-    kept.ContainingBlockWidth = contentWidth;
-    kept.Size = fragment.BorderBoxRect.Size();
-    auto keptRow = block.Row->Row;
-    keptRow.Baseline = size.Baseline;
-    kept.Row = SharedTableRow::Create(krys::move(keptRow));
+    auto &cached = row.EnsureCachedLayout().ThisBlock.emplace();
+    cached.ContainingBlockWidth = contentWidth;
+    cached.Size = fragment.BorderBoxRect.Size();
+    auto cachedRow = block.Row->Row;
+    cachedRow.Baseline = size.Baseline;
+    cached.Row = SharedTableRow::Create(krys::move(cachedRow));
     RecordMargins(fragment);
     ConvertBlockLayoutFragmentToPhysical(fragment, table.Style().GetWritingMode());
     return fragment;

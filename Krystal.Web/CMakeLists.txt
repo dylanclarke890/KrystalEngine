@@ -3657,10 +3657,10 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp
   include/Krystal.Web/Painting/Boxes/BleedAvoidance.hpp
   include/Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp
+  include/Krystal.Web/BoxLayout/Block/LayoutConstraints.hpp
   include/Krystal.Web/BoxLayout/Block/BoxSizing.hpp
   include/Krystal.Web/BoxLayout/Block/BlockFlow.hpp
   include/Krystal.Web/BoxLayout/Block/BlockUpdate.hpp
-  include/Krystal.Web/BoxLayout/Block/KeptLayout.hpp
   include/Krystal.Web/BoxLayout/Block/BoxQueries.hpp
   include/Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp
   include/Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp
@@ -3684,6 +3684,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Floats/PlacedFloats.hpp
   include/Krystal.Web/BoxLayout/Block/BlockFormattingState.hpp
   include/Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp
+  include/Krystal.Web/BoxLayout/Block/CachedLayout.hpp
   include/Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp
   include/Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp
   include/Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp

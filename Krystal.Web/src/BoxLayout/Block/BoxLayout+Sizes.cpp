@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp"
@@ -27,9 +27,10 @@ namespace krys::web::layout
     }
     // What's in one that was kept has its margins, and hasn't the geometry it was laid out with.
     const auto *element = DynamicDowncast<ElementBox>(*fragment.GeneratingBox);
-    if (const auto *kept = element ? element->ExistingKeptLayout() : nullptr;
-        kept
-        && (kept->IsTaken || (IsKeptAsItem(*element) && (kept->IsItemTaken || kept->AreMarginsRecorded))))
+    if (const auto *cached = element ? element->ExistingCachedLayout() : nullptr;
+        cached
+        && (cached->IsTaken
+            || (IsCachedAsItem(*element) && (cached->IsItemTaken || cached->AreMarginsRecorded))))
     {
       return;
     }
@@ -228,10 +229,10 @@ namespace krys::web::layout
     {
       return true;
     }
-    auto *kept = IsKeptAsItem(box) ? &box.EnsureKeptLayout() : nullptr;
-    if (kept && kept->ContentWidthsMayDependOnHeight)
+    auto *cached = IsCachedAsItem(box) ? &box.EnsureCachedLayout() : nullptr;
+    if (cached && cached->ContentWidthsMayDependOnHeight)
     {
-      return *kept->ContentWidthsMayDependOnHeight;
+      return *cached->ContentWidthsMayDependOnHeight;
     }
     auto depends = false;
     for (auto *child = box.FirstChild(); child && !depends; child = child->NextSibling())
@@ -239,9 +240,9 @@ namespace krys::web::layout
       const auto *childBox = DynamicDowncast<ElementBox>(*child);
       depends = childBox && !childBox->IsOutOfFlowPositioned() && WidthsMayDependOnHeight(*childBox);
     }
-    if (kept)
+    if (cached)
     {
-      kept->ContentWidthsMayDependOnHeight = depends;
+      cached->ContentWidthsMayDependOnHeight = depends;
     }
     return depends;
   }

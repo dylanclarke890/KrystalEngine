@@ -25,7 +25,7 @@
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Core/Memory/NeverDestroyed.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
@@ -130,11 +130,11 @@ namespace krys::web::layout
       return;
     }
     element->_baselineForIntegration = null;
-    if (element->_keptLayout)
+    if (element->_cachedLayout)
     {
-      element->_keptLayout->ThisBlock = null;
-      element->_keptLayout->IsTaken = false;
-      element->_keptLayout->IsItemTaken = true;
+      element->_cachedLayout->ThisBlock = null;
+      element->_cachedLayout->IsTaken = false;
+      element->_cachedLayout->IsItemTaken = true;
     }
     if (element->_inlineContent)
     {

@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Core/Containers/Span.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp"
 #include "Krystal.Web/BoxLayout/BoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
@@ -26,9 +26,9 @@ namespace krys::web::layout
     return htmlElement && Is<HTMLTableCellElement>(*htmlElement) && element->HasAttribute(u8"nowrap");
   }
 
-  KeptLayout::CellWidths BoxLayout::AskedTableCellWidths(const ElementBox &cell,
-                                                         const BlockLayoutBoxEdges &edges,
-                                                         const TableCellWidth &specified) noexcept
+  CachedLayout::CellWidths BoxLayout::AskedTableCellWidths(const ElementBox &cell,
+                                                           const BlockLayoutBoxEdges &edges,
+                                                           const TableCellWidth &specified) noexcept
   {
     const auto &style = cell.Style();
     auto content = ContentIntrinsicWidths(cell);
@@ -182,13 +182,14 @@ namespace krys::web::layout
         auto content = IntrinsicWidths {};
         auto borderAndPadding = 0_lu;
         auto width = TableCellWidth {};
-        const auto *kept = cellsAskAlone && cell.Box->FirstChild() ? cell.Box->ExistingKeptLayout() : nullptr;
-        if (kept && kept->AskedCellWidths)
+        const auto *cached =
+          cellsAskAlone && cell.Box->FirstChild() ? cell.Box->ExistingCachedLayout() : nullptr;
+        if (cached && cached->AskedCellWidths)
         {
           column.EmptyCellsOnly = false;
-          content = kept->AskedCellWidths->Content;
-          borderAndPadding = kept->AskedCellWidths->BorderAndPadding;
-          width = kept->AskedCellWidths->Specified;
+          content = cached->AskedCellWidths->Content;
+          borderAndPadding = cached->AskedCellWidths->BorderAndPadding;
+          width = cached->AskedCellWidths->Specified;
         }
         else
         {
@@ -208,9 +209,9 @@ namespace krys::web::layout
           content = asked.Content;
           borderAndPadding = asked.BorderAndPadding;
           width = asked.Specified;
-          if (cellsAskAlone && cell.Box->FirstChild() && KeepsItsLayout(*cell.Box))
+          if (cellsAskAlone && cell.Box->FirstChild() && CachesLayout(*cell.Box))
           {
-            cell.Box->EnsureKeptLayout().AskedCellWidths = asked;
+            cell.Box->EnsureCachedLayout().AskedCellWidths = asked;
           }
         }
         if (cell.ColSpanAttribute != 1)

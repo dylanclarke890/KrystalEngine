@@ -24,7 +24,7 @@
  */
 
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
-#include "Krystal.Web/BoxLayout/Block/KeptLayout.hpp"
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -232,13 +232,13 @@ namespace krys::web::layout
     return *_inlineContent;
   }
 
-  KeptLayout &ElementBox::EnsureKeptLayout() const noexcept
+  CachedLayout &ElementBox::EnsureCachedLayout() const noexcept
   {
-    if (!_keptLayout)
+    if (!_cachedLayout)
     {
-      _keptLayout = CreateUnique<KeptLayout>();
+      _cachedLayout = CreateUnique<CachedLayout>();
     }
-    return *_keptLayout;
+    return *_cachedLayout;
   }
 
   void ElementBox::ForgetInlineContent() const noexcept
@@ -246,39 +246,39 @@ namespace krys::web::layout
     _inlineContent = nullptr;
   }
 
-  void ElementBox::ForgetKeptLayouts() noexcept
+  void ElementBox::ForgetCachedLayouts() noexcept
   {
     for (auto *box = this; box; box = box->_parent.get())
     {
-      if (box->_keptLayout && box->_keptLayout->OwnedFragment)
+      if (box->_cachedLayout && box->_cachedLayout->OwnedFragment)
       {
         box->ForgetLastBlocks();
       }
       box->_inlineContent = nullptr;
-      box->_keptLayout = nullptr;
+      box->_cachedLayout = nullptr;
       box->_knowsHeightDependence = false;
     }
   }
 
-  UniquePtr<KeptLayout> ElementBox::ReplaceKeptLayout(UniquePtr<KeptLayout> kept) const noexcept
+  UniquePtr<CachedLayout> ElementBox::ReplaceCachedLayout(UniquePtr<CachedLayout> cached) const noexcept
   {
     _knowsHeightDependence = false;
-    return std::exchange(_keptLayout, krys::move(kept));
+    return std::exchange(_cachedLayout, krys::move(cached));
   }
 
   void ElementBox::TakeFragments(uint64 fragmentsId) noexcept
   {
-    if (_keptLayout && _keptLayout->LastBlock)
+    if (_cachedLayout && _cachedLayout->LastBlock)
     {
-      auto &block = *_keptLayout->LastBlock;
+      auto &block = *_cachedLayout->LastBlock;
       if (block.Fragment && block.FragmentsId == fragmentsId)
       {
         // Those of what's in it are in it, and stay where they are.
-        _keptLayout->OwnedFragment = CreateUnique<BoxFragment>(krys::move(*block.Fragment));
-        block.Fragment = _keptLayout->OwnedFragment.get();
+        _cachedLayout->OwnedFragment = CreateUnique<BoxFragment>(krys::move(*block.Fragment));
+        block.Fragment = _cachedLayout->OwnedFragment.get();
         return;
       }
-      _keptLayout->LastBlock = null;
+      _cachedLayout->LastBlock = null;
     }
     for (auto *child = _firstChild.get(); child; child = child->_nextSibling.get())
     {
@@ -291,9 +291,9 @@ namespace krys::web::layout
 
   void ElementBox::ForgetLastBlocks() const noexcept
   {
-    if (_keptLayout)
+    if (_cachedLayout)
     {
-      _keptLayout->LastBlock = null;
+      _cachedLayout->LastBlock = null;
     }
     for (const auto *child = FirstChild(); child; child = child->NextSibling())
     {
@@ -308,7 +308,7 @@ namespace krys::web::layout
   {
     // These point to them.
     _inlineContent = nullptr;
-    _keptLayout = nullptr;
+    _cachedLayout = nullptr;
     _lastChild = nullptr;
 
     auto childToDestroy = std::exchange(_firstChild, nullptr);
@@ -338,8 +338,8 @@ namespace krys::web::layout
              : nullptr;
   }
 
-  void ElementBox::KeepLaidOutSVG(SVGRootFragment &svg, const LayoutRect &contentBox,
-                                  LayoutSize viewport) const noexcept
+  void ElementBox::CacheLaidOutSVG(SVGRootFragment &svg, const LayoutRect &contentBox,
+                                   LayoutSize viewport) const noexcept
   {
     if (_replacedData)
     {
