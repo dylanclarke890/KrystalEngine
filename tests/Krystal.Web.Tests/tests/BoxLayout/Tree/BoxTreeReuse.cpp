@@ -477,7 +477,8 @@ namespace krys::web::layout::tests
     CHECK(keeps(u8"second"));
     CHECK(keeps(u8"nested"));
     CHECK(keeps(u8"inner"));
-    CHECK_FALSE(keeps(u8"percent"));
+    // How high it is matters to it, and is kept with it.
+    CHECK(Downcast<ElementBox>(*page.BoxOf(u8"percent")).EnsureCachedLayout().StretchedItem);
 
     // Each is checked against a layout from scratch.
     SECTION("one item changes")
@@ -507,11 +508,46 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: items with percentage heights stay laid out until what those are of changes",
+            "[Layout][BoxTree]")
+  {
+    for (const utf8_stringview item :
+         {u8"height: 100%", u8"height: 50%", u8"min-height: 40%", u8"max-height: 30%; overflow: hidden",
+          u8"height: 100%; display: flex; flex-direction: column", u8"height: 100%; display: grid"})
+    {
+      for (const utf8_stringview container :
+           {u8"display: flex", u8"display: flex; align-items: start",
+            u8"display: flex; flex-direction: column", u8"display: grid; grid-template-columns: 1fr 100px"})
+      {
+        const auto style = utf8_string(container);
+        INFO(std::string(item.begin(), item.end()) << " in " << std::string(style.begin(), style.end()));
+        ReuseFixture page {
+          u8"<!DOCTYPE html><style>body { margin: 0 }</style><body><div id=container style='" + style
+          + u8"; height: 200px'><div id=item style='" + utf8_string(item)
+          + u8"'><p>one</p><p style='height: 25%'>two</p></div><div id=other>three</div></div>"};
+        page.Rebuild();
+        // Each is checked against a layout from scratch.
+        for (const utf8_stringview change : {u8"width: 5px", u8"width: 9px", u8"height: 260px", u8""})
+        {
+          (void)page.ElementOf(u8"other").SetAttribute(u8"style", utf8_string(change));
+          page.Rebuild();
+        }
+        for (const utf8_stringview change :
+             {u8"height: 320px", u8"", u8"height: 90px", u8"height: 90px; width: 300px", u8"height: 200px"})
+        {
+          (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8"; " + utf8_string(change));
+          page.Rebuild();
+        }
+      }
+    }
+  }
+
   TEST_CASE("BoxTree: items as wide in a container of another width stay laid out", "[Layout][BoxTree]")
   {
     for (const utf8_stringview container : {u8"display: flex", u8"display: flex; flex-wrap: wrap",
                                             u8"display: flex; align-items: center; justify-content: end",
-                                            u8"display: grid; grid-template-columns: 100px 120px 100px"})
+                                            u8"display: grid; grid-template-columns: 100px 120px 100px",
+                                            u8"display: grid; grid-template-columns: 1fr 1fr 1fr"})
     {
       for (const utf8_stringview item :
            {u8"", u8"margin: auto", u8"padding: 5%", u8"margin-left: calc(10px + 1%)"})
@@ -526,8 +562,8 @@ namespace krys::web::layout::tests
         page.Taken = 0;
         (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8"; width: 640px");
         page.Rebuild();
-        // The grid's columns stay as wide, which is what the items' percentages are of.
-        const auto isKept = !item.contains(u8'%') || container.contains(u8"grid");
+        // Columns with widths stay as wide, which is what the items' percentages are of.
+        const auto isKept = !item.contains(u8'%') || container.contains(u8"120px");
         CHECK((page.Taken >= 3) == isKept);
         (void)page.ElementOf(u8"container").SetAttribute(u8"style", style + u8"; width: 450px");
         page.Rebuild();
@@ -654,7 +690,7 @@ namespace krys::web::layout::tests
          false},
         {u8"<div class=in style='position: relative; top: 10%'>moved</div>", false},
         {u8"<div class=in style='position: sticky; top: 0'>sticks</div>", true},
-        {u8"<div style='height: 50%'><i class=in>half</i></div>", false},
+        {u8"<div style='height: 50%'><i class=in>half</i></div>", true},
       })
     {
       for (const auto *container :

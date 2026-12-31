@@ -77,6 +77,15 @@ namespace krys::web::layout
       return box.IsFlexItem() && css::computed::IsColumnDirection(box.Parent().Style().FlexDirection());
     }
 
+    /// @brief Whether how wide @p box's content is is up to its style alone.
+    KRYS_NODISCARD bool HasSettledWidth(const ElementBox &box) noexcept
+    {
+      const auto &minimum = BlockLayoutFlowMinWidth(box);
+      const auto &maximum = BlockLayoutFlowMaxWidth(box);
+      return BlockLayoutFlowWidth(box).TryFixed() && (minimum.IsAuto() || minimum.TryFixed())
+             && (maximum.IsNone() || maximum.TryFixed());
+    }
+
     /// @brief @p laidOut's sizes and baselines, without copying what's in its fragment.
     KRYS_NODISCARD LaidOutBlockBox WithoutContent(const LaidOutBlockBox &laidOut) noexcept
     {
@@ -309,6 +318,7 @@ namespace krys::web::layout
     {
       if (last.Constraints == cached.Constraints)
       {
+        item.EnsureCachedLayout().AreMarginsRecorded = true;
         return last.LaidOut;
       }
     }
@@ -659,11 +669,18 @@ namespace krys::web::layout
       return LayoutSubgrid(box, constraints.ContainingBlockWidth, constraints.ContentWidth,
                            constraints.ContentHeight, layOut);
     }
+    // How high it is, or what's around it is, matters to it, so it's only the same if it's given the same.
+    const auto isAnyItem = (box.IsFlexItem() || box.IsGridItem()) && !IsSubgrid(box);
+    const auto dependence = HeightDependenceOf(box);
+    const auto goesByHeights = isAnyItem && Is<ElementBox>(box.FirstChild()) && IsCachedApartFromHeight(box)
+                               && dependence <= HeightDependence::OnHeight
+                               && (dependence != HeightDependence::None || (hasOwnHeight && !isItsOwnHeight));
     const auto isCachedByHeight =
-      CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
+      goesByHeights
+      || CachesLayoutByHeight(box, constraints.MeasuresContentHeight, constraints.HasIndefiniteHeight);
     if ((constraints.Borders && !box.IsTableCell()) || constraints.BorderBoxWidthBesideFloats
         || (!box.IsFloatingPositioned() && (constraints.Left || constraints.Top))
-        || (hasOwnHeight && !isItsOwnHeight) || constraints.TrimsTopMargin
+        || (hasOwnHeight && !isItsOwnHeight && !goesByHeights) || constraints.TrimsTopMargin
         || constraints.HasMarginsTrimmedByGrid || (!isCachedByHeight && !CachesLayout(box)))
     {
       forgetLast();
@@ -674,18 +691,9 @@ namespace krys::web::layout
         box.EnsureCachedLayout().LaidOutItem = nullptr;
         box.EnsureCachedLayout().StretchedItem = nullptr;
       }
-      const auto isAsGiven = !constraints.Borders && !constraints.BorderBoxWidthBesideFloats
-                             && !constraints.Left && !constraints.Top && !constraints.TrimsTopMargin
-                             && !constraints.HasMarginsTrimmedByGrid;
-      if (isAsGiven && (box.IsFlexItem() || box.IsGridItem()) && Is<ElementBox>(box.FirstChild())
-          && !IsSubgrid(box) && IsCachedApartFromHeight(box)
-          && HeightDependenceOf(box) <= HeightDependence::OnHeight)
-      {
-        return LayoutItemByHeight(box, constraints, layOut);
-      }
       return layOut();
     }
-    if (constraints.ContentHeight && HasContentApartFromHeight(box))
+    if (constraints.ContentHeight && !goesByHeights && HasContentApartFromHeight(box))
     {
       // As it is without that, but for how high it is.
       auto withoutHeight = constraints;
@@ -699,14 +707,25 @@ namespace krys::web::layout
       return laidOut;
     }
     const auto containerDisplay = box.Parent().Style().Display();
-    // Given its width, an item only goes by its container's for the percentages of its margins and padding.
-    const auto isInAnyWidth =
-      constraints.ContentWidth && !box.IsTableCell() && !BlockLayoutEdgesDependOnWidth(style);
+    // Given its width, or with one of its own, an item only goes by its container's for the percentages of
+    // its margins and padding.
+    const auto isInAnyWidth = !goesByHeights && !box.IsTableCell() && !BlockLayoutEdgesDependOnWidth(style)
+                              && (constraints.ContentWidth || (isAnyItem && HasSettledWidth(box)));
     const auto isFor = [&](const UniquePtr<CachedLayout::Item> &item)
     {
-      return item && (isInAnyWidth || item->ContainingBlockWidth == constraints.ContainingBlockWidth)
-             && item->ContentWidth == constraints.ContentWidth && item->ContainerDisplay == containerDisplay
-             && item->Borders == constraints.Borders;
+      if (!item || item->ContainerDisplay != containerDisplay)
+      {
+        return false;
+      }
+      const auto &given = item->Constraints;
+      if (goesByHeights)
+      {
+        auto measured = given;
+        measured.OnlyMeasures = constraints.OnlyMeasures;
+        return measured == constraints;
+      }
+      return (isInAnyWidth || given.ContainingBlockWidth == constraints.ContainingBlockWidth)
+             && given.ContentWidth == constraints.ContentWidth && given.Borders == constraints.Borders;
     };
     auto &cached = box.EnsureCachedLayout();
     // Its container only sizes and places it, and the lines of vertical text are turned after that.
@@ -770,7 +789,7 @@ namespace krys::web::layout
       return take(cached.LaidOutItem->LaidOut, false);
     }
     if (constraints.ContentHeight && isFor(cached.StretchedItem)
-        && *constraints.ContentHeight == cached.StretchedHeight
+        && constraints.ContentHeight == cached.StretchedItem->Constraints.ContentHeight
         && (constraints.OnlyMeasures || cached.StretchedItem->LaidOut.HasContent || isInLast(true)))
     {
       return take(cached.StretchedItem->LaidOut, true);
@@ -778,7 +797,15 @@ namespace krys::web::layout
     forgetLast();
     cached.IsItemTaken = false;
     cached.AreMarginsRecorded = false;
-    auto laidOut = layOut();
+    const auto laidOutWithState = _laidOutWithState;
+    auto laidOut = goesByHeights ? LayoutItemByHeight(box, constraints, layOut) : layOut();
+    if (goesByHeights && laidOutWithState != _laidOutWithState)
+    {
+      // It leaves more behind than what's laid out.
+      cached.LaidOutItem = nullptr;
+      cached.StretchedItem = nullptr;
+      return laidOut;
+    }
     // What's in it has no geometry to record them from in the next layout.
     RecordMargins(laidOut.Fragment);
     cached.AreMarginsRecorded = true;
@@ -792,21 +819,19 @@ namespace krys::web::layout
     }
     if (constraints.ContentHeight)
     {
-      cached.StretchedItem = CreateUnique<CachedLayout::Item>(
-        CachedLayout::Item {constraints.ContainingBlockWidth, constraints.ContentWidth, containerDisplay,
-                            constraints.Borders, laidOut});
-      cached.StretchedHeight = *constraints.ContentHeight;
+      cached.StretchedItem =
+        CreateUnique<CachedLayout::Item>(CachedLayout::Item {constraints, containerDisplay, laidOut});
       setPlaced(laidOut, true);
     }
-    else if (hasOwnHeight || laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
+    else if (goesByHeights || hasOwnHeight
+             || laidOut.ContentHeight == laidOut.Fragment.ContentBoxRect.Height())
     {
       // The next layout is likely to take the cell's row as it is, so its text isn't worth a copy; but boxes
       // in it are, as laying them out again for each layout of a table around it would add up.
       const auto keepsSizes =
         constraints.OnlyMeasures && box.IsTableCell() && laidOut.Fragment.Children.empty();
       cached.LaidOutItem = CreateUnique<CachedLayout::Item>(
-        CachedLayout::Item {constraints.ContainingBlockWidth, constraints.ContentWidth, containerDisplay,
-                            constraints.Borders, keepsSizes ? WithoutContent(laidOut) : laidOut});
+        CachedLayout::Item {constraints, containerDisplay, keepsSizes ? WithoutContent(laidOut) : laidOut});
       setPlaced(laidOut, false);
     }
     else

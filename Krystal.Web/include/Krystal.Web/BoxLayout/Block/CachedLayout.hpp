@@ -7,6 +7,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
+#include "Krystal.Web/BoxLayout/Block/LayoutConstraints.hpp"
 #include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -85,14 +86,12 @@ namespace krys::web::layout
     using TableRow = CachedTableRow;
     using Block = CachedBlock;
 
-    /// @brief How a flex or grid item or a table cell came out when it was laid out so wide, in a container
-    /// of that kind, and with those borders if its table gave it them.
+    /// @brief How a flex or grid item, a table cell or a float came out with what it was given, in a
+    /// container of that kind.
     struct Item
     {
-      LayoutUnit ContainingBlockWidth;
-      Maybe<LayoutUnit> ContentWidth;
+      LayoutConstraints Constraints;
       css::computed::Display ContainerDisplay;
-      Maybe<BlockLayoutEdges> Borders;
       LaidOutBlockBox LaidOut;
     };
 
@@ -100,10 +99,8 @@ namespace krys::web::layout
     /// may not have what's in it.
     UniquePtr<Item> LaidOutItem;
 
-    /// @brief How it last came out with a height it was given other than that, as when it's stretched, and
-    /// that height.
+    /// @brief How it last came out with a height it was given other than that, as when it's stretched.
     UniquePtr<Item> StretchedItem;
-    LayoutUnit StretchedHeight;
 
     /// @brief How narrow and how wide the item's content can be, and with what height, if that may change
     /// them.
