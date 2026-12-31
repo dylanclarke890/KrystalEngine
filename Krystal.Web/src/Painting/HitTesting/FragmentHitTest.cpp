@@ -624,19 +624,34 @@ namespace krys::web::painting
             return true;
           }
         }
+        auto children = ChildFragmentFinder(fragment);
+        const layout::Box *heldBlock = nullptr;
         for (const auto &line : fragment.Lines | std::views::reverse)
         {
-          if (HitLine(fragment, line, offset, layer))
+          if (HitLine(fragment, line, offset, children, layer))
           {
             return true;
           }
-          if (!line.HeldBlock)
+          // All its fragments, if columns break it, at the last of the lines for it: they're next to each
+          // other among those painted with lines.
+          if (!line.HeldBlock || std::exchange(heldBlock, line.HeldBlock.get()) == line.HeldBlock.get())
           {
             continue;
           }
-          for (const auto &child : fragment.Children | std::views::reverse)
+          const auto isOther = [&](const layout::BoxFragment &child)
           {
-            if (child.GeneratingBox.get() == line.HeldBlock.get() && hitChild(child))
+            return child.GeneratingBox.get() != heldBlock && isPaintedWithLines(*child.GeneratingBox);
+          };
+          const auto found = children.IndexOf(*heldBlock);
+          auto end = found;
+          while (end < fragment.Children.size() && !isOther(fragment.Children[end]))
+          {
+            ++end;
+          }
+          for (auto index = end; index > 0 && !isOther(fragment.Children[index - 1]); --index)
+          {
+            const auto &child = fragment.Children[index - 1];
+            if (child.GeneratingBox.get() == heldBlock && hitChild(child))
             {
               return true;
             }
@@ -662,7 +677,7 @@ namespace krys::web::painting
       /// inline-level boxes with what's in them. The inline boxes around a block, on a line of its own, are
       /// looked at behind it.
       bool HitLine(const layout::BoxFragment &fragment, const layout::LineFragment &line, LayoutPoint offset,
-                   const layout::Box *layer) noexcept
+                   ChildFragmentFinder &children, const layout::Box *layer) noexcept
       {
         for (const auto &item : line.Items | std::views::reverse)
         {
@@ -674,9 +689,8 @@ namespace krys::web::painting
           }
           if (box.IsAtomicInlineBox())
           {
-            auto it = std::ranges::find(fragment.Children, &box, [](const layout::BoxFragment &child)
-                                        { return child.GeneratingBox.get(); });
-            if (it != fragment.Children.end() && IsAtomicFragment(*it) && HitWhole(*it, BoxAt(*it, offset)))
+            if (const auto *child = children.Find(box);
+                child && IsAtomicFragment(*child) && HitWhole(*child, BoxAt(*child, offset)))
             {
               return true;
             }

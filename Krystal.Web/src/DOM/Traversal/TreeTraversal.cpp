@@ -18,6 +18,22 @@
 
 namespace krys::web::dom
 {
+  namespace
+  {
+    /// @brief The last child of @p node that's a @p T, looked for from the end: it's asked for each time a
+    /// child is added.
+    template <typename T, typename TContainer>
+    KRYS_NODISCARD auto *LastChildOfType(TContainer &node) noexcept
+    {
+      auto *child = node.LastChild();
+      while (child && !Is<T>(*child))
+      {
+        child = child->PreviousSibling();
+      }
+      return DynamicDowncast<T>(child);
+    }
+  }
+
 #pragma region Shadow Roots
 
   ShadowRoot *TreeTraversal::GetShadowRoot(const Element &element) noexcept
@@ -490,16 +506,12 @@ namespace krys::web::dom
 
   const Element *TreeTraversal::LastElementChild(const ContainerNode &node) noexcept
   {
-    auto children = ConstChildNodeRange(node);
-    auto it = LastOfType<Element>(children);
-    return it == std::ranges::end(children) ? nullptr : Downcast<Element>(&*it);
+    return LastChildOfType<Element>(node);
   }
 
   Element *TreeTraversal::LastElementChild(ContainerNode &node) noexcept
   {
-    auto children = ChildNodeRange(node);
-    auto it = LastOfType<Element>(children);
-    return it == std::ranges::end(children) ? nullptr : Downcast<Element>(&*it);
+    return LastChildOfType<Element>(node);
   }
 
   const HTMLElement *TreeTraversal::NextHTMLElementSibling(const Node &current) noexcept
@@ -546,16 +558,12 @@ namespace krys::web::dom
 
   const HTMLElement *TreeTraversal::LastHTMLElementChild(const ContainerNode &node) noexcept
   {
-    auto children = ConstChildNodeRange(node);
-    auto it = LastOfType<HTMLElement>(children);
-    return it == std::ranges::end(children) ? nullptr : Downcast<HTMLElement>(&*it);
+    return LastChildOfType<HTMLElement>(node);
   }
 
   HTMLElement *TreeTraversal::LastHTMLElementChild(ContainerNode &node) noexcept
   {
-    auto children = ChildNodeRange(node);
-    auto it = LastOfType<HTMLElement>(children);
-    return it == std::ranges::end(children) ? nullptr : Downcast<HTMLElement>(&*it);
+    return LastChildOfType<HTMLElement>(node);
   }
 
 #pragma endregion

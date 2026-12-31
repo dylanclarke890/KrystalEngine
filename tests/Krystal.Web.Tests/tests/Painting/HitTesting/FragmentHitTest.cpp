@@ -21,23 +21,30 @@ namespace krys::web::painting::tests
 
   TEST_CASE("Box layout answers what's at a point as the render tree does", "[Painting][HitTesting]")
   {
-    constexpr auto extraPages = std::to_array<PlacementPage>({
-      {u8"stacking order",
-       u8R"html(<div style='position:relative;z-index:1;width:60px;height:60px'><b style='position:absolute;inset:0 30px 0 0;z-index:-1'></b><i style='position:absolute;left:10px;top:20px;width:50px;height:30px'></i><u style='position:absolute;left:20px;top:10px;width:50px;height:30px;z-index:2'></u></div><p style='position:relative;top:-40px;width:80px;height:60px;opacity:.5'></p>)html"},
-      {u8"clips",
-       u8R"html(<div style='width:60px;height:40px;overflow:hidden'><p style='margin:0;width:90px;height:90px'></p></div><div style='clip-path:circle(20px at 30px 30px);width:60px;height:60px'><b>text</b></div><div style='position:absolute;left:90px;top:10px;clip:rect(5px,20px,30px,3px);width:50px;height:50px'><i>a</i></div>)html"},
-      {u8"pointer-events and visibility",
-       u8R"html(<div style='width:90px;height:90px'><p style='margin:0;height:20px;pointer-events:none'>through</p><p style='margin:0;height:20px;visibility:hidden'>hidden <b style='visibility:visible'>shown</b></p><p style='margin:0;height:20px;pointer-events:none'><b style='pointer-events:auto'>back</b> gone</p></div>)html"},
-      {u8"inline boxes in layers",
-       u8R"html(<div style='width:120px'>some <b style='position:relative;top:3px'>moved <i>text</i></b> and <u style='opacity:.5'>faded <s style='position:relative'>in it</s></u> then <q style='position:relative;z-index:-1'>under</q></div>)html"},
-      {u8"blocks in inline boxes",
-       u8R"html(<span style='padding:4px'>before<div style='height:20px;width:50px;margin:5px'>block</div>after</span>)html"},
-      {u8"overlapping floats and blocks",
-       u8R"html(<div style='float:left;width:40px;height:40px;margin-right:-20px'></div><p style='margin:0;height:30px'>text over</p><div style='height:20px;margin-top:-10px'></div>)html"},
-      {u8"SVG pointer events",
-       u8R"html(<svg width=160 height=100><g><rect x=5 y=5 width=30 height=30 fill=none stroke=red stroke-width=6 /><rect x=50 y=5 width=30 height=30 fill=none pointer-events=all /><circle cx=110 cy=20 r=15 /></g><g transform='translate(0 45)'><path d='M5 5h40v40h-40zM15 15v20h20v-20z' /><text x=60 y=30 font-size=20>text</text></g><defs><clipPath id=c><circle cx=140 cy=70 r=10 /></clipPath></defs><rect clip-path='url(#c)' x=120 y=50 width=40 height=40 /></svg>)html"},
-      {u8"list boxes and image maps", u8R"html(<select size=3><option id=x>one<option id=y>two<option id=z>three<option>four</select><map name=m><area shape=rect coords='5,5,20,20'></map><img usemap='#m' width=40 height=30>)html"},
-    });
+    constexpr auto
+      extraPages =
+        std::to_array<PlacementPage>(
+          {
+            {u8"stacking order",
+             u8R"html(<div style='position:relative;z-index:1;width:60px;height:60px'><b style='position:absolute;inset:0 30px 0 0;z-index:-1'></b><i style='position:absolute;left:10px;top:20px;width:50px;height:30px'></i><u style='position:absolute;left:20px;top:10px;width:50px;height:30px;z-index:2'></u></div><p style='position:relative;top:-40px;width:80px;height:60px;opacity:.5'></p>)html"},
+            {u8"clips",
+             u8R"html(<div style='width:60px;height:40px;overflow:hidden'><p style='margin:0;width:90px;height:90px'></p></div><div style='clip-path:circle(20px at 30px 30px);width:60px;height:60px'><b>text</b></div><div style='position:absolute;left:90px;top:10px;clip:rect(5px,20px,30px,3px);width:50px;height:50px'><i>a</i></div>)html"},
+            {u8"pointer-events and visibility",
+             u8R"html(<div style='width:90px;height:90px'><p style='margin:0;height:20px;pointer-events:none'>through</p><p style='margin:0;height:20px;visibility:hidden'>hidden <b style='visibility:visible'>shown</b></p><p style='margin:0;height:20px;pointer-events:none'><b style='pointer-events:auto'>back</b> gone</p></div>)html"},
+            {u8"inline boxes in layers",
+             u8R"html(<div style='width:120px'>some <b style='position:relative;top:3px'>moved <i>text</i></b> and <u style='opacity:.5'>faded <s style='position:relative'>in it</s></u> then <q style='position:relative;z-index:-1'>under</q></div>)html"},
+            {u8"blocks in inline boxes",
+             u8R"html(<span style='padding:4px'>before<div style='height:20px;width:50px;margin:5px'>block</div>after</span>)html"},
+            {u8"inline blocks out of order, between floats, blocks and text",
+             u8R"html(<style>.b{display:inline-block;width:14px;height:12px}</style><div style='width:70px'><b class=b></b><span><b class=b></b></span> a <b class=b></b><span dir=rtl><b class=b></b><b class=b></b> <s style='float:right;width:9px;height:9px'></s><b class=b></b></span><i>b<b class=b></b><p style='margin:0;height:8px'></p><b class=b></b><p style='margin:0;height:9px'><b class=b></b></p></i><b class=b></b><b class=b style='position:relative;left:-8px'></b></div>)html"},
+            {u8"blocks in inline boxes that columns break", u8R"html(<div style='columns:3;column-gap:4px;width:170px;height:40px;column-fill:auto'><span>a<div style='width:30px;height:70px'></div>b<s style='float:left;width:9px;height:9px'></s><div style='height:14px'>c</div><div style='height:12px;width:20px'></div></span></div>)html"},
+            {u8"overlapping floats and blocks",
+             u8R"html(<div style='float:left;width:40px;height:40px;margin-right:-20px'></div><p style='margin:0;height:30px'>text over</p><div style='height:20px;margin-top:-10px'></div>)html"},
+            {u8"SVG pointer events",
+             u8R"html(<svg width=160 height=100><g><rect x=5 y=5 width=30 height=30 fill=none stroke=red stroke-width=6 /><rect x=50 y=5 width=30 height=30 fill=none pointer-events=all /><circle cx=110 cy=20 r=15 /></g><g transform='translate(0 45)'><path d='M5 5h40v40h-40zM15 15v20h20v-20z' /><text x=60 y=30 font-size=20>text</text></g><defs><clipPath id=c><circle cx=140 cy=70 r=10 /></clipPath></defs><rect clip-path='url(#c)' x=120 y=50 width=40 height=40 /></svg>)html"},
+            {u8"list boxes and image maps",
+             u8R"html(<select size=3><option id=x>one<option id=y>two<option id=z>three<option>four</select><map name=m><area shape=rect coords='5,5,20,20'></map><img usemap='#m' width=40 height=30>)html"},
+          });
     auto pages = List<PlacementPage>(std::begin(PlacementPages), std::end(PlacementPages));
     pages.insert(pages.end(), extraPages.begin(), extraPages.end());
     for (const auto &page : pages)
@@ -79,10 +86,13 @@ namespace krys::web::painting::tests
       };
       // It hits inline boxes where they were before they moved, `<foreignObject>`'s content a unit away and
       // what's under a scaled scroller's scrollbar, and leaves list markers' items and what's behind a float
-      // out of everything at a point. There, what's hit has to be at the point at least.
+      // out of everything at a point. It has blocks in inline boxes there that end above it, and moves one
+      // that fits in a column to the next. There, what's hit has to be at the point at least.
       constexpr static auto wrongPages = std::to_array<utf8_stringview>(
         {u8"relative and absolute", u8"a transformed scroller", u8"SVG", u8"lists and generated content",
-         u8"inline boxes in layers", u8"overlapping floats and blocks"});
+         u8"inline boxes in layers", u8"overlapping floats and blocks",
+         u8"inline blocks out of order, between floats, blocks and text",
+         u8"blocks in inline boxes that columns break"});
       auto isRenderTreeWrong = std::ranges::contains(wrongPages, page.Name);
       auto isThere = [&](double x, double y)
       {

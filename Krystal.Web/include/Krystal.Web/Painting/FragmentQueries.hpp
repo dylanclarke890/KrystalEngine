@@ -16,6 +16,27 @@
 
 namespace krys::web::painting
 {
+  /// @brief Finds the fragments of boxes among a fragment's children, each from where the last one was, as
+  /// they're mostly asked for in the order they're in, or in reverse.
+  class ChildFragmentFinder final
+  {
+  private:
+    const layout::BoxFragment &_fragment;
+    size_t _last {0};
+
+  public:
+    explicit ChildFragmentFinder(const layout::BoxFragment &fragment) noexcept : _fragment(fragment)
+    {
+    }
+
+    /// @brief The index of the child for @p box, the one nearest to the last one found if there are several,
+    /// or how many children there are if it has none.
+    KRYS_NODISCARD size_t IndexOf(const layout::Box &box) noexcept;
+
+    /// @brief The child that `IndexOf` finds, or null.
+    KRYS_NODISCARD const layout::BoxFragment *Find(const layout::Box &box) noexcept;
+  };
+
   /// @brief Whether a box with @p style paints itself: its descendants may still, if they're visible.
   KRYS_NODISCARD bool IsFragmentVisible(const css::ComputedStyle &style) noexcept;
 

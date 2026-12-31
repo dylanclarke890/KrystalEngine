@@ -9,6 +9,34 @@
 
 namespace krys::web::painting
 {
+  size_t ChildFragmentFinder::IndexOf(const layout::Box &box) noexcept
+  {
+    const auto &children = _fragment.Children;
+    const auto count = children.size();
+    const auto isFor = [&](size_t index)
+    {
+      return children[index].GeneratingBox.get() == &box;
+    };
+    for (auto distance = 0uz; _last + distance < count || distance <= _last; ++distance)
+    {
+      if (_last + distance < count && isFor(_last + distance))
+      {
+        return _last += distance;
+      }
+      if (distance <= _last && _last - distance < count && isFor(_last - distance))
+      {
+        return _last -= distance;
+      }
+    }
+    return count;
+  }
+
+  const layout::BoxFragment *ChildFragmentFinder::Find(const layout::Box &box) noexcept
+  {
+    const auto index = IndexOf(box);
+    return index < _fragment.Children.size() ? &_fragment.Children[index] : nullptr;
+  }
+
   bool IsFragmentVisible(const css::ComputedStyle &style) noexcept
   {
     return css::used::Visibility(style) == css::computed::Visibility::Visible;

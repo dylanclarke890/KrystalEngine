@@ -157,7 +157,8 @@ namespace krys::web::painting
     /// inline box on it painted as a layer.
     void PaintLine(GraphicsContext &context, const layout::BoxFragment &fragment,
                    const layout::LineFragment &line, LayoutPoint offset, const FragmentPaintScope &scope,
-                   float deviceScaleFactor, const layout::Box *layer = nullptr) noexcept
+                   float deviceScaleFactor, ChildFragmentFinder &children,
+                   const layout::Box *layer = nullptr) noexcept
     {
       // The first line's root inline box paints the background its block container's `::first-line`
       // style gives it, as the render tree's does.
@@ -204,13 +205,11 @@ namespace krys::web::painting
         if (item.GeneratingBox->IsAtomicInlineBox())
         {
           // Painted whole, as if it established a stacking context.
-          auto it = std::ranges::find_if(fragment.Children, [&](const layout::BoxFragment &child)
-                                         { return child.GeneratingBox.get() == item.GeneratingBox.get(); });
-          if (it != fragment.Children.end() && IsAtomicFragment(*it))
+          if (const auto *child = children.Find(*item.GeneratingBox); child && IsAtomicFragment(*child))
           {
-            auto borderBox = it->BorderBoxRect;
+            auto borderBox = child->BorderBoxRect;
             borderBox.MoveBy(offset);
-            PaintWholeFragment(context, *it, borderBox, scope, deviceScaleFactor);
+            PaintWholeFragment(context, *child, borderBox, scope, deviceScaleFactor);
           }
           continue;
         }
@@ -375,6 +374,7 @@ namespace krys::web::painting
     };
     const layout::Box *heldBlock = nullptr;
     auto heldFragment = fragment.Children.begin();
+    auto children = ChildFragmentFinder(fragment);
     for (const auto &line : fragment.Lines)
     {
       // A block's on a line of its own is between those around it: one of its fragments, if columns break
@@ -382,9 +382,11 @@ namespace krys::web::painting
       if (line.HeldBlock)
       {
         auto isSameBlock = std::exchange(heldBlock, line.HeldBlock.get()) == line.HeldBlock.get();
-        heldFragment = std::ranges::find(
-          isSameBlock ? std::next(heldFragment) : fragment.Children.begin(), fragment.Children.end(),
-          heldBlock, [](const layout::BoxFragment &child) { return child.GeneratingBox.get(); });
+        heldFragment =
+          isSameBlock
+            ? std::ranges::find(std::next(heldFragment), fragment.Children.end(), heldBlock,
+                                [](const layout::BoxFragment &child) { return child.GeneratingBox.get(); })
+            : fragment.Children.begin() + static_cast<std::ptrdiff_t>(children.IndexOf(*heldBlock));
         if (heldFragment != fragment.Children.end())
         {
           paintChild(*heldFragment);
@@ -397,7 +399,7 @@ namespace krys::web::painting
       // What's in a layer isn't in its line's bounds.
       if (layer || !IsPaintedOutside(line, offset, visible))
       {
-        PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, layer);
+        PaintLine(context, fragment, line, offset, scope, deviceScaleFactor, children, layer);
       }
     }
     for (const auto &child : layer ? Span<const layout::BoxFragment>(fragment.Children)
