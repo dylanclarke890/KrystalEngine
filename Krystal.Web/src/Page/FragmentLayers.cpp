@@ -1,6 +1,9 @@
 ﻿#include "Krystal.Web/Page/FragmentLayers.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Hashing/FastHash.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web/Animation/Keyframes/BlendingKeyframes.hpp"
 #include "Krystal.Web/Animation/Keyframes/LayerKeyframes.hpp"
@@ -31,6 +34,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <ranges>
 #include <utility>
 
 namespace krys::web
@@ -100,6 +104,99 @@ namespace krys::web
     }
   }
 
+  class FragmentLayers::LayersAround final
+  {
+    KRYS_NON_COPY_MOVABLE(LayersAround);
+
+  public:
+    /// @brief The layers of what's painted in a box's own, or in the view: those whose own that is, as one in
+    /// columns may have several, and of those in them the ones that may show what's around others'.
+    struct Inside
+    {
+      SmallList<const PieceLayer *, 1> Holders;
+      List<const PieceLayer *> Around;
+    };
+
+  private:
+    /// @brief What a layer that's no box's is in, and over.
+    struct OverKey
+    {
+      const void *Container {nullptr};
+      bool IsInScroller {false};
+      const void *Over {nullptr};
+
+      KRYS_NODISCARD size_t Hash() const noexcept
+      {
+        return CombineFastHashes(Container, IsInScroller, Over);
+      }
+
+      KRYS_NODISCARD bool operator==(const OverKey &) const noexcept = default;
+    };
+
+    const List<PieceLayer> &_layers;
+    bool _isFound {false};
+    HashMap<Pair<const void *, bool>, Inside> _inside;
+    HashMap<OverKey, SmallList<const PieceLayer *, 1>> _over;
+
+  public:
+    explicit LayersAround(const List<PieceLayer> &layers) noexcept : _layers(layers)
+    {
+    }
+
+    /// @brief Those in what @p placed is in, or null if it has no layer.
+    KRYS_NODISCARD const Inside *In(const painting::PlacedInPiece &placed) noexcept
+    {
+      Find();
+      const auto it = _inside.find({placed.Container, placed.Container && placed.IsInScroller});
+      return it != _inside.end() ? &it->second : nullptr;
+    }
+
+    /// @brief Those there over the same box as @p placed.
+    KRYS_NODISCARD Span<const PieceLayer *const> Over(const painting::PlacedInPiece &placed) noexcept
+    {
+      Find();
+      const auto it =
+        _over.find({placed.Container, placed.Container && placed.IsInScroller, placed.Over.Node});
+      return it != _over.end() ? Span<const PieceLayer *const>(it->second) : Span<const PieceLayer *const> {};
+    }
+
+  private:
+    void Find() noexcept
+    {
+      if (std::exchange(_isFound, true))
+      {
+        return;
+      }
+      Add(_layers, nullptr, false);
+      VisitLayers(_layers,
+                  [&](const PieceLayer &layer)
+                  {
+                    const auto *node = layer.Box.get();
+                    if (node && layer.ToContainer && !layer.HasCanvas && !layer.IsScrollbars)
+                    {
+                      Add(layer.Children, node, layer.IsScroller).Holders.push_back(&layer);
+                    }
+                  });
+    }
+
+    Inside &Add(const List<PieceLayer> &layers, const void *container, bool isInScroller) noexcept
+    {
+      auto &inside = _inside[{container, isInScroller}];
+      for (const auto &layer : layers)
+      {
+        if (!layer.HasBox || !layer.ToContainer)
+        {
+          inside.Around.push_back(&layer);
+        }
+        if (!layer.HasBox)
+        {
+          _over[{container, isInScroller, layer.Over.Node}].push_back(&layer);
+        }
+      }
+      return inside;
+    }
+  };
+
   FragmentLayers::FragmentLayers(FrameView &view, GraphicsLayerFactory &factory) noexcept
       : _view(view), _root(GraphicsLayer::Create(&factory, *this))
   {
@@ -108,7 +205,7 @@ namespace krys::web
 
   FragmentLayers::~FragmentLayers() noexcept
   {
-    for (auto &piece : _layers)
+    for (auto &piece : _layers | std::views::reverse)
     {
       RemoveLayers(piece);
     }
@@ -263,7 +360,8 @@ namespace krys::web
 
   void FragmentLayers::RemoveLayers(PieceLayer &piece) noexcept
   {
-    for (auto &child : piece.Children)
+    // From the last, which moves none of those that are still to go.
+    for (auto &child : piece.Children | std::views::reverse)
     {
       RemoveLayers(child);
     }
@@ -444,14 +542,13 @@ namespace krys::web
                                                        const Container &container) noexcept
   {
     const auto scale = _recording->DeviceScaleFactor;
-    const auto isOf =
-      [](const PieceLayer &layer, const painting::FragmentPiece &piece, const painting::PieceUnderneath &over)
+    const auto isOf = [](const PieceLayer &layer, const painting::FragmentPiece &piece)
     {
       const auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
       return layer.Layer && layer.HasBox == (piece.Box != nullptr) && layer.IsScroller == piece.IsScroller
              && layer.IsScrollbars == piece.IsScrollbars && layer.HasCanvas == (piece.Canvas != nullptr)
              && layer.HasNode == (node != nullptr)
-             && layer.Over == over
+             && layer.Over == piece.Over
              // Those without a node keep their order, or all of it is painted again.
              && (!node || layer.Box.get() == node);
     };
@@ -459,27 +556,37 @@ namespace krys::web
     auto areSame = layers.size() == pieces.size();
     for (size_t index = 0; areSame && index < pieces.size(); ++index)
     {
-      areSame =
-        isOf(layers[index], pieces[index], painting::FragmentPieceRecorder::UnderPiece(pieces, index));
+      areSame = isOf(layers[index], pieces[index]);
     }
     auto last = areSame ? List<PieceLayer> {} : std::exchange(layers, {});
     layers.reserve(pieces.size());
+    // By their node's, or what they're over, in order.
+    HashMap<const void *, SmallList<size_t, 1>> lastOf;
+    for (size_t index = 0; index < last.size(); ++index)
+    {
+      const void *node = last[index].HasBox ? last[index].Box.get() : last[index].Over.Node;
+      lastOf[node].push_back(index);
+    }
     List<Ref<GraphicsLayer>> children;
     children.reserve(pieces.size());
     for (size_t index = 0; index < pieces.size(); ++index)
     {
       const auto &piece = pieces[index];
       auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
-      const auto over = painting::FragmentPieceRecorder::UnderPiece(pieces, index);
-      const auto it =
-        std::ranges::find_if(last, [&](const PieceLayer &layer) { return isOf(layer, piece, over); });
+      auto *found = static_cast<PieceLayer *>(nullptr);
+      if (const auto its = lastOf.find(piece.Box ? static_cast<const void *>(node) : piece.Over.Node);
+          its != lastOf.end())
+      {
+        const auto it = std::ranges::find_if(its->second, [&](size_t at) { return isOf(last[at], piece); });
+        found = it != its->second.end() ? &last[*it] : nullptr;
+      }
       auto &layer = areSame ? layers[index] : layers.emplace_back();
-      if (areSame || it != last.end())
+      if (areSame || found)
       {
         if (!areSame)
         {
-          layer = krys::move(*it);
-          *it = {};
+          layer = krys::move(*found);
+          *found = {};
         }
         if (piece.IsKept)
         {
@@ -521,7 +628,7 @@ namespace krys::web
       layer.IsInScroller = container.IsInScroller || piece.IsScroller;
 
       layer.Bounds = piece.Bounds;
-      layer.Over = over;
+      layer.Over = piece.Over;
 
       const auto *effects = piece.Effects.get();
       if (piece.IsPage && !effects->Clips.empty())
@@ -649,7 +756,8 @@ namespace krys::web
                   container.Rect);
       children.push_back(ShareRef(*layer.Outermost));
     }
-    for (auto &gone : last)
+    // From the last, which moves none of those that are still to go.
+    for (auto &gone : last | std::views::reverse)
     {
       RemoveLayers(gone);
     }
@@ -711,7 +819,8 @@ namespace krys::web
     add(_staying, _recording->Staying);
   }
 
-  Maybe<Region> FragmentLayers::AreaOf(const painting::PlacedInPiece &backdrop) const noexcept
+  Maybe<Region> FragmentLayers::AreaOf(LayersAround &around,
+                                       const painting::PlacedInPiece &backdrop) const noexcept
   {
     if (!backdrop.Bounds)
     {
@@ -720,7 +829,7 @@ namespace krys::web
     auto bounds = *backdrop.Bounds;
     bounds.Scale(1 / DeviceScaleFactor());
     auto area = Maybe<Region>(Region {});
-    VisitAround(backdrop,
+    VisitAround(around, backdrop,
                 [&](const PieceLayer &layer)
                 {
                   if (area && layer.IsFlat)
@@ -733,7 +842,8 @@ namespace krys::web
     return area;
   }
 
-  Region FragmentLayers::RepaintBackdrops(Region changed, bool isAnywhere) const noexcept
+  Region FragmentLayers::RepaintBackdrops(LayersAround &around, Region changed,
+                                          bool isAnywhere) const noexcept
   {
     auto repainted = Region {};
     SmallList<const painting::PlacedInPiece *, 8> left;
@@ -751,12 +861,12 @@ namespace krys::web
         {
           continue;
         }
-        const auto area = AreaOf(*backdrop);
+        const auto area = AreaOf(around, *backdrop);
         if (!isAnywhere && area && !area->Intersects(changed))
         {
           continue;
         }
-        const auto painted = RepaintPlaced({*std::exchange(backdrop, nullptr), true});
+        const auto painted = RepaintPlaced(around, {*std::exchange(backdrop, nullptr), true});
         changed.Unite(painted);
         repainted.Unite(painted);
         isAny = true;
@@ -767,25 +877,36 @@ namespace krys::web
 
   Region FragmentLayers::RepaintLayers(const ChangedArea &changed) const noexcept
   {
-    const auto hasLayer = [&](const auto &isIts)
+    if (changed.RepaintedLayers().empty() && changed.ChangedLayers().empty() && changed.Parts().empty()
+        && !changed.RepaintsUnlayered())
     {
-      auto has = false;
-      VisitLayers(_layers, [&](const PieceLayer &layer) { has = has || isIts(layer); });
-      return has;
-    };
+      return {};
+    }
+    HashSet<const Node *> layered;
+    HashSet<const Node *> withEffects;
+    VisitLayers(_layers,
+                [&](const PieceLayer &layer)
+                {
+                  if (const auto *owner = layer.HasOwner ? layer.Owner.get() : nullptr)
+                  {
+                    layered.insert(owner);
+                  }
+                  if (const auto *node = layer.ToContainer ? layer.Box.get() : nullptr)
+                  {
+                    withEffects.insert(node);
+                  }
+                });
     const auto owns = [&](const Node *node)
     {
-      return node
-             && hasLayer([&](const PieceLayer &layer)
-                         { return layer.HasOwner && layer.Owner.get() == node; });
+      return node && layered.contains(node);
     };
-    SmallList<const Node *, 8> owners;
+    HashSet<const Node *> owners;
     auto isUnlayered = changed.RepaintsUnlayered();
     const auto add = [&](const Node *node)
     {
       if (owns(node))
       {
-        owners.push_back(node);
+        owners.insert(node);
         return;
       }
       // It has none of its own after all, as it's in something painted as a whole, so it's in that of what's
@@ -798,7 +919,7 @@ namespace krys::web
       }
       if (node)
       {
-        owners.push_back(node);
+        owners.insert(node);
       }
     };
     for (const auto &owner : changed.RepaintedLayers())
@@ -808,7 +929,7 @@ namespace krys::web
     for (const auto &owner : changed.ChangedLayers())
     {
       const auto *node = owner.get();
-      if (!hasLayer([&](const PieceLayer &layer) { return layer.ToContainer && layer.Box.get() == node; }))
+      if (!node || !withEffects.contains(node))
       {
         add(node);
       }
@@ -828,7 +949,7 @@ namespace krys::web
     VisitLayers(_layers,
                 [&](const PieceLayer &layer)
                 {
-                  if (layer.HasOwner ? std::ranges::contains(owners, layer.Owner.get()) : isUnlayered)
+                  if (layer.HasOwner ? owners.contains(layer.Owner.get()) : isUnlayered)
                   {
                     SetNeedsDisplay(layer);
                     if (layer.IsFlat)
@@ -861,6 +982,19 @@ namespace krys::web
     const auto view = RectF({}, SizeF(_view.FrameRect().Size()));
     _kept.clear();
     HashSet<const Node *> repeated;
+    HashSet<const void *> others;
+    for (const auto &part : changed.Parts())
+    {
+      others.insert(part.Owner.get());
+    }
+    for (const auto &owner : changed.ChangedLayers())
+    {
+      others.insert(owner.get());
+    }
+    for (const auto &backdrop : _backdrops)
+    {
+      others.insert(backdrop.Container);
+    }
     VisitLayers(
       _layers,
       [&](const PieceLayer &piece)
@@ -879,21 +1013,16 @@ namespace krys::web
         {
           return;
         }
-        if (std::ranges::contains(_kept, node, &painting::KeptPiece::Box))
+        if (!others.contains(node) && !_kept.try_emplace(node, piece.Bounds).second)
         {
           // One in columns may have several.
           repeated.insert(node);
-          return;
-        }
-        if (std::ranges::none_of(changed.Parts(), [&](const ChangedArea::Part &part)
-                                 { return part.HasOwner && part.Owner.get() == node; })
-            && !std::ranges::contains(changed.ChangedLayers(), node, &WeakPtr<Node>::get)
-            && !std::ranges::contains(_backdrops, node, &painting::PlacedInPiece::Container))
-        {
-          _kept.push_back({node, piece.Bounds});
         }
       });
-    std::erase_if(_kept, [&](const painting::KeptPiece &kept) { return repeated.contains(kept.Box); });
+    for (const auto *node : repeated)
+    {
+      _kept.erase(node);
+    }
   }
 
   bool FragmentLayers::AreLayersOf(const List<PieceLayer> &layers,
@@ -933,6 +1062,30 @@ namespace krys::web
     {
       return piece.IsKept;
     };
+    HashMap<const Node *, SmallList<const PieceLayer *, 1>> layersOf;
+    if (std::ranges::any_of(pieces,
+                            [](const painting::FragmentPiece &piece) { return !piece.Children.empty(); }))
+    {
+      for (const auto &layer : layers)
+      {
+        if (const auto *node = layer.Box.get())
+        {
+          layersOf[node].push_back(&layer);
+        }
+      }
+    }
+    const auto layerOf = [&](const painting::FragmentPiece &piece) -> const PieceLayer *
+    {
+      const auto its = layersOf.find(piece.Box ? piece.Box->GeneratingNode() : nullptr);
+      if (its == layersOf.end())
+      {
+        return nullptr;
+      }
+      const auto it = std::ranges::find_if(
+        its->second, [&](const PieceLayer *layer)
+        { return layer->IsScroller == piece.IsScroller && layer->IsScrollbars == piece.IsScrollbars; });
+      return it != its->second.end() ? *it : nullptr;
+    };
     return std::ranges::all_of(pieces,
                                [&](const painting::FragmentPiece &piece)
                                {
@@ -940,16 +1093,8 @@ namespace krys::web
                                  {
                                    return true;
                                  }
-                                 const auto *node = piece.Box ? piece.Box->GeneratingNode() : nullptr;
-                                 const auto layer =
-                                   std::ranges::find_if(layers,
-                                                        [&](const PieceLayer &other)
-                                                        {
-                                                          return node && other.Box.get() == node
-                                                                 && other.IsScroller == piece.IsScroller
-                                                                 && other.IsScrollbars == piece.IsScrollbars;
-                                                        });
-                                 if (layer == layers.end())
+                                 const auto *layer = layerOf(piece);
+                                 if (!layer)
                                  {
                                    return std::ranges::none_of(piece.Children, isKept);
                                  }
@@ -971,6 +1116,47 @@ namespace krys::web
     List<PlacedOtherwise> otherwise;
     SmallList<bool, 64> isMatched;
     isMatched.resize(_placed.size(), false);
+
+    // Where the same things were, in order, and how many of those have been matched from the first on.
+    struct Places
+    {
+      SmallList<size_t, 1> Indices;
+      size_t First {0};
+    };
+
+    HashMap<size_t, Places> places;
+    const auto keyOf = [](const painting::PlacedInPiece &piece)
+    {
+      return CombineFastHashes(piece.Node, piece.Container, piece.IsOwn, piece.IsInScroller);
+    };
+    const auto findSame = [&](const painting::PlacedInPiece &now)
+    {
+      if (places.empty())
+      {
+        for (size_t last = 0; last < _placed.size(); ++last)
+        {
+          places[keyOf(_placed[last])].Indices.push_back(last);
+        }
+      }
+      const auto it = places.find(keyOf(now));
+      if (it == places.end())
+      {
+        return _placed.size();
+      }
+      auto &same = it->second;
+      while (same.First < same.Indices.size() && isMatched[same.Indices[same.First]])
+      {
+        ++same.First;
+      }
+      for (auto at = same.First; at < same.Indices.size(); ++at)
+      {
+        if (const auto last = same.Indices[at]; !isMatched[last] && _placed[last].IsSame(now))
+        {
+          return last;
+        }
+      }
+      return _placed.size();
+    };
     // The last that something painted before each was at: what was after that is over it now, or was under
     // it.
     size_t furthest = 0;
@@ -980,11 +1166,7 @@ namespace krys::web
       auto last = index;
       if (last >= _placed.size() || isMatched[last] || !_placed[last].IsSame(now))
       {
-        last = 0;
-        while (last < _placed.size() && (isMatched[last] || !_placed[last].IsSame(now)))
-        {
-          ++last;
-        }
+        last = findSame(now);
       }
       if (last == _placed.size())
       {
@@ -1011,55 +1193,40 @@ namespace krys::web
     return otherwise;
   }
 
-  Maybe<Region> FragmentLayers::AreaAroundOwn(const Node &node, const ChangedArea &changed) const noexcept
+  Maybe<Region> FragmentLayers::AreaAroundOwn(const Node &node, const Region &changed) const noexcept
   {
     const auto *element = DynamicDowncast<Element>(node);
     auto area = element ? _view.PaintedAreaOf(*element) : null;
     if (area)
     {
-      for (const auto &part : changed.Parts())
-      {
-        if (part.Owner.get() == &node)
-        {
-          area->Unite(part.Region);
-        }
-      }
+      area->Unite(changed);
     }
     return area;
   }
 
-  void FragmentLayers::VisitAround(const painting::PlacedInPiece &own, const auto &visit) const noexcept
+  void FragmentLayers::VisitAround(LayersAround &around, const painting::PlacedInPiece &own,
+                                   const auto &visit) noexcept
   {
-    const auto visitIn = [&](const List<PieceLayer> &layers)
+    const auto *inside = around.In(own);
+    if (!inside)
     {
-      for (const auto &layer : layers)
-      {
-        // A box's own that does nothing may show what's in it, which is in one that it isn't known to be in.
-        if (!layer.HasBox
-            || (!layer.ToContainer && (!own.Bounds || (own.Node && layer.Box.get() == own.Node))))
-        {
-          visit(layer);
-        }
-      }
-    };
-    if (!own.Container)
-    {
-      visitIn(_layers);
       return;
     }
-    VisitLayers(_layers,
-                [&](const PieceLayer &layer)
-                {
-                  if (layer.Box.get() == own.Container && layer.ToContainer && !layer.HasCanvas
-                      && !layer.IsScrollbars && layer.IsScroller == own.IsInScroller)
-                  {
-                    visit(layer);
-                    visitIn(layer.Children);
-                  }
-                });
+    for (const auto *holder : inside->Holders)
+    {
+      visit(*holder);
+    }
+    for (const auto *layer : inside->Around)
+    {
+      // A box's own that does nothing may show what's in it, which is in one that it isn't known to be in.
+      if (!layer->HasBox || !own.Bounds || (own.Node && layer->Box.get() == own.Node))
+      {
+        visit(*layer);
+      }
+    }
   }
 
-  Region FragmentLayers::RepaintPlaced(const PlacedOtherwise &otherwise) const noexcept
+  Region FragmentLayers::RepaintPlaced(LayersAround &around, const PlacedOtherwise &otherwise) const noexcept
   {
     const auto &placed = otherwise.Placed;
     auto inView = Region {};
@@ -1085,36 +1252,28 @@ namespace krys::web
     };
     if (otherwise.IsUnmatched)
     {
-      VisitAround(placed, repaint);
+      VisitAround(around, placed, repaint);
       return inView;
     }
-    const auto repaintIn = [&](const List<PieceLayer> &layers)
+    if (placed.Container && !placed.Index)
     {
-      for (const auto &layer : layers)
+      // The first of what's in it is painted into its own.
+      if (const auto *inside = around.In(placed))
       {
-        if (!layer.HasBox && layer.Over == placed.Over)
+        for (const auto *holder : inside->Holders)
         {
-          repaint(layer);
+          repaint(*holder);
         }
       }
-    };
-    if (!placed.Container)
-    {
-      repaintIn(_layers);
       return inView;
     }
-    // One in columns may have several.
-    VisitLayers(_layers,
-                [&](const PieceLayer &layer)
-                {
-                  if (layer.Box.get() != placed.Container || !layer.ToContainer || layer.HasCanvas
-                      || layer.IsScrollbars || layer.IsScroller != placed.IsInScroller)
-                  {
-                    return;
-                  }
-                  // The first of what's in it is painted into its own.
-                  placed.Index ? repaintIn(layer.Children) : repaint(layer);
-                });
+    for (const auto *layer : around.Over(placed))
+    {
+      if (layer->Over == placed.Over)
+      {
+        repaint(*layer);
+      }
+    }
     return inView;
   }
 
@@ -1166,24 +1325,38 @@ namespace krys::web
       addNodes();
     }
     _placed = _recording->Placed;
+    auto around = LayersAround(_layers);
+    HashMap<const Node *, Region> changedOf;
+    if (hasOtherLayers)
+    {
+      for (const auto &part : changed.Parts())
+      {
+        changedOf[part.Owner.get()].Unite(part.Region);
+      }
+    }
     auto repainted = Region {};
     for (const auto &piece : otherwise)
     {
       const auto &placed = piece.Placed;
       if (!placed.IsOwn)
       {
-        repainted.Unite(RepaintPlaced(piece));
+        repainted.Unite(RepaintPlaced(around, piece));
         continue;
       }
       // It was painted in what's around it, or is now.
       const auto node = nodes.find(placed.Node);
-      const auto area = node != nodes.end() ? AreaAroundOwn(*node->second, changed) : null;
+      auto area = Maybe<Region> {};
+      if (node != nodes.end())
+      {
+        const auto its = changedOf.find(node->second.get());
+        area = AreaAroundOwn(*node->second, its != changedOf.end() ? its->second : Region {});
+      }
       if (node == nodes.end() && placed.Node)
       {
         // It's gone, and what's changed is where it was.
         continue;
       }
-      VisitAround(placed,
+      VisitAround(around, placed,
                   [&](const PieceLayer &layer)
                   {
                     if (area)
@@ -1206,14 +1379,15 @@ namespace krys::web
       {
         for (const auto &placed : *staying)
         {
-          repainted.Unite(RepaintPlaced({placed, true}));
+          repainted.Unite(RepaintPlaced(around, {placed, true}));
         }
       }
     }
     auto under = changed.Region();
     under.Unite(repainted);
     // Where a layer that's shown otherwise was isn't known.
-    repainted.Unite(RepaintBackdrops(krys::move(under), hasScrolled || !changed.ChangedLayers().empty()));
+    repainted.Unite(
+      RepaintBackdrops(around, krys::move(under), hasScrolled || !changed.ChangedLayers().empty()));
     RecordWith(repainted, changedRect);
     return true;
   }
@@ -1311,9 +1485,10 @@ namespace krys::web
     VisitLayers(_layers, [&](const PieceLayer &piece)
                 { lastPlaces.insert_or_assign(piece.Layer.get(), piece.ToView); });
     // Nothing that shows has changed, nor has what has a layer. What has is painted once it's in the view.
+    auto around = LayersAround(_layers);
     const auto isUnderBackdrop = [&](const painting::PlacedInPiece &backdrop)
     {
-      const auto area = AreaOf(backdrop);
+      const auto area = AreaOf(around, backdrop);
       return !area || area->Intersects(changed.Region());
     };
     const auto isOutOfView =

@@ -16,6 +16,27 @@
 
 namespace krys::web::painting::tests
 {
+  namespace
+  {
+    /// @brief The piece of the box of @p node in @p pieces, or null.
+    KRYS_NODISCARD const FragmentPiece *PieceOfNode(Span<const FragmentPiece> pieces,
+                                                    const Node &node) noexcept
+    {
+      for (const auto &piece : pieces)
+      {
+        if (piece.Box && piece.Box->GeneratingNode() == &node)
+        {
+          return &piece;
+        }
+        if (const auto *inIt = PieceOfNode(piece.Children, node))
+        {
+          return inIt;
+        }
+      }
+      return nullptr;
+    }
+  }
+
   TEST_CASE("PaintStackingContext: positioned boxes outside what's recorded aren't painted",
             "[Painting][Layers]")
   {
@@ -66,7 +87,7 @@ namespace krys::web::painting::tests
     auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
     settings.UsesBoxLayout = true;
     (void)document.UpdateLayout();
-    const auto record = [&](Span<const KeptPiece> kept)
+    const auto record = [&](const KeptPieces &kept)
     {
       DisplayListRecorder recorder(SizeF(300, 200));
       FragmentPieceRecorder pieces(recorder, RectF(0, 0, 300, 200), 1);
@@ -74,40 +95,82 @@ namespace krys::web::painting::tests
       document.View()->PaintFragments(recorder, 1, &pieces);
       return pieces.Take();
     };
-    const auto pieceOf = [](const auto &self, Span<const FragmentPiece> pieces,
-                            const Node &node) -> const FragmentPiece *
-    {
-      for (const auto &piece : pieces)
-      {
-        if (piece.Box && piece.Box->GeneratingNode() == &node)
-        {
-          return &piece;
-        }
-        if (const auto *inIt = self(self, piece.Children, node))
-        {
-          return inIt;
-        }
-      }
-      return nullptr;
-    };
     const auto &plain = fixture.ById(u8"plain");
     const auto &other = fixture.ById(u8"other");
     const auto &around = fixture.ById(u8"around");
     const auto &inner = fixture.ById(u8"inner");
 
     const auto all = record({});
-    const auto kept = std::array<KeptPiece, 2> {KeptPiece {&plain, pieceOf(pieceOf, all, plain)->Bounds},
-                                                KeptPiece {&around, pieceOf(pieceOf, all, around)->Bounds}};
+    const auto kept =
+      KeptPieces {{&plain, PieceOfNode(all, plain)->Bounds}, {&around, PieceOfNode(all, around)->Bounds}};
     const auto rest = record(kept);
     REQUIRE(rest.size() == all.size());
-    const auto *counted = pieceOf(pieceOf, rest, plain);
+    const auto *counted = PieceOfNode(rest, plain);
     REQUIRE(counted);
     CHECK(counted->IsKept);
     CHECK_FALSE(counted->Effects);
     CHECK(counted->Contents.empty());
-    CHECK(counted->Bounds == pieceOf(pieceOf, all, plain)->Bounds);
-    CHECK_FALSE(pieceOf(pieceOf, rest, other)->Contents.empty());
-    CHECK_FALSE(pieceOf(pieceOf, rest, around)->IsKept);
-    CHECK_FALSE(pieceOf(pieceOf, rest, inner)->Contents.empty());
+    CHECK(counted->Bounds == PieceOfNode(all, plain)->Bounds);
+    CHECK_FALSE(PieceOfNode(rest, other)->Contents.empty());
+    CHECK_FALSE(PieceOfNode(rest, around)->IsKept);
+    CHECK_FALSE(PieceOfNode(rest, inner)->Contents.empty());
+  }
+
+  TEST_CASE("FragmentPieces: what's painted after a box in 3D is only over it if it overlaps it",
+            "[Painting][Layers]")
+  {
+    web::tests::PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body { margin: 0 } div { height: 50px; margin-bottom: 150px } section { "
+      u8"width: "
+      u8"80px; height: 50px; background: teal } p { position: relative; margin: 0; height: 10px; background: "
+      u8"red } @keyframes turn { to { transform: rotateY(90deg) } }</style>"
+      u8"<div style='perspective: 200px'><section id=near style='transform: "
+      u8"translateZ(120px)'></section></div>"
+      u8"<div style='perspective: 200px'><section id=turned style='transform: "
+      u8"rotateY(50deg)'></section></div>"
+      u8"<div><section id=flat style='transform: rotateX(60deg)'></section></div>"
+      u8"<div style='perspective: 200px'><section id=behind style='transform: "
+      u8"translateZ(300px)'></section></div>"
+      u8"<div style='perspective: 200px'><section id=space style='transform: rotateY(20deg); "
+      u8"transform-style: "
+      u8"preserve-3d'><section id=inside style='transform: rotateY(20deg)'></section></section></div>"
+      u8"<div><section id=animated style='animation: turn 9s'></section></div>",
+      {300, 1'200});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    (void)document.UpdateLayout();
+    const auto record = [&]
+    {
+      DisplayListRecorder recorder(SizeF(300, 1'200));
+      FragmentPieceRecorder pieces(recorder, RectF(0, 0, 300, 1'200), 1);
+      document.View()->PaintFragments(recorder, 1, &pieces);
+      return pieces.Take();
+    };
+    const auto all = record();
+    for (const auto *id : {u8"near", u8"turned", u8"flat"})
+    {
+      CAPTURE(std::string(reinterpret_cast<const char *>(id)));
+      const auto *piece = PieceOfNode(all, fixture.ById(id));
+      REQUIRE(piece);
+      REQUIRE(piece->Bounds);
+      const auto rect = fixture.ById(id).GetBoundingClientRect();
+      const auto shown = RectF(static_cast<float>(rect->X()), static_cast<float>(rect->Y()),
+                               static_cast<float>(rect->Width()), static_cast<float>(rect->Height()));
+      CHECK(piece->Bounds->Contains(shown));
+      // It has room around it, which is as near as it is.
+      auto around = shown;
+      around.Inflate(100);
+      CHECK(around.Contains(*piece->Bounds));
+    }
+    // Some of the first is behind the eye, and the others may be anywhere.
+    for (const auto *id : {u8"behind", u8"space", u8"inside", u8"animated"})
+    {
+      CAPTURE(std::string(reinterpret_cast<const char *>(id)));
+      const auto *piece = PieceOfNode(all, fixture.ById(id));
+      REQUIRE(piece);
+      CHECK_FALSE(piece->Bounds);
+    }
   }
 }

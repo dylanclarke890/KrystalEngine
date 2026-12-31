@@ -2619,6 +2619,11 @@ namespace krys::boo::tests
       {"not in a 3D space", u8"<div class=space style='transform-style: flat'><i id=red style='transform: "
                             u8"translateZ(30px)'></i><i id=blue "
                             u8"style='transform: translate(30px, 20px)'></i></div>"},
+      {"in perspective, reaching under what's after it",
+       u8"<div style='perspective: 200px; margin: 40px 100px; width: 80px; height: 50px'><b id=red "
+       u8"style='display: block; width: 80px; height: 50px; transform: translateZ(120px)'></b></div><p "
+       u8"id=blue "
+       u8"style='position: relative; margin: -20px 60px 0; width: 150px; height: 30px'></p>"},
       {"in perspective, beside a block",
        u8"<div style='perspective: 200px; margin: 40px 100px; width: 80px; height: 80px'><p style='margin: "
        u8"0'></p><b id=red style='display: inline-block; vertical-align: top; width: 80px; height: 80px; "

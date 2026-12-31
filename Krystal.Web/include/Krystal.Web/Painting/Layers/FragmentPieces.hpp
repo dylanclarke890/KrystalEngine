@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
@@ -87,7 +88,7 @@ namespace krys::web::painting
     /// @brief Whether that's only what's under it in this, for what's in this.
     bool IsBackdropRoot {false};
 
-    /// @brief Whether it's in perspective, which isn't drawn, so that it isn't where it should be.
+    /// @brief Whether it's in perspective or animated, so that what of the view is in it isn't known.
     bool IsInPerspective {false};
 
     /// @brief A rectangle around all of it, in the space it's painted in.
@@ -103,6 +104,16 @@ namespace krys::web::painting
     RefPtr<const DisplayList> Mask {};
   };
 
+  /// @brief What a piece that's no box's own is over: the box whose own is just under it, and how many that
+  /// has under that.
+  struct PieceUnderneath
+  {
+    const void *Node {nullptr};
+    size_t Before {0};
+
+    friend bool operator==(const PieceUnderneath &, const PieceUnderneath &) = default;
+  };
+
   /// @brief Part of what a fragment tree paints, which goes over the pieces before it: a box that may move or
   /// change by itself, or what's around those.
   struct FragmentPiece
@@ -113,6 +124,9 @@ namespace krys::web::painting
     /// @brief A rectangle around it, in the recorder's own coordinates, or null if it's everywhere, as the
     /// first is.
     Maybe<RectF> Bounds;
+
+    /// @brief What it's over, if it's no box's own.
+    PieceUnderneath Over;
 
     /// @brief What its layer does, if it's a box's own that no layer around it clips or transforms.
     /// On the heap, as they're most of it, and it's moved as others are added.
@@ -169,16 +183,6 @@ namespace krys::web::painting
   KRYS_NODISCARD Maybe<List<krys::FilterFunction>>
     LayerBackdropFiltersOf(const css::ComputedStyle &style) noexcept;
 
-  /// @brief What a piece that's no box's own is over: the box whose own is just under it, and how many that
-  /// has under that.
-  struct PieceUnderneath
-  {
-    const void *Node {nullptr};
-    size_t Before {0};
-
-    friend bool operator==(const PieceUnderneath &, const PieceUnderneath &) = default;
-  };
-
   /// @brief Which piece a box that's painted is in. The nodes may be gone, and are only compared.
   struct PlacedInPiece
   {
@@ -212,13 +216,9 @@ namespace krys::web::painting
   /// @brief Cuts what's painted into a recorder into pieces. What's painted after a box with one of its own
   /// goes over that, but only if it overlaps it: otherwise it's in a piece before.
   /// @note The pieces there are don't depend on what's clipped away of them.
-  /// @brief A box's own piece that needn't be found again, as its layer stays as it is.
-  struct KeptPiece
-  {
-    const Node *Box {nullptr};
-    /// @brief FragmentPiece::Bounds, which says what's painted next is over it.
-    Maybe<RectF> Bounds;
-  };
+  /// @brief The boxes whose own pieces needn't be found again, as their layers stay as they are, with each
+  /// one's FragmentPiece::Bounds, which say what's painted next is over it.
+  using KeptPieces = HashMap<const Node *, Maybe<RectF>>;
 
   class FragmentPieceRecorder
   {
@@ -239,6 +239,13 @@ namespace krys::web::painting
     UniquePtr<FragmentPieceRecorder> _ownPieces;
     List<FragmentPiece> _pieces;
     size_t _current {0};
+    /// @brief A rectangle around all the pieces but the first, or null if one of them is everywhere.
+    Maybe<RectF> _aroundPieces {RectF {}};
+    /// @brief How many pieces the box of each node has, and the last box's before its last.
+    HashMap<const void *, size_t> _ownCounts;
+    size_t _beforeLastOwn {0};
+    /// @brief Whether what it cuts is in a 3D space with what's around that, rather than flattened.
+    bool _isIn3D {false};
     /// @brief Which is painted into again after a scroll container's.
     size_t _aroundScroller {0};
     List<const layout::Box *> _scrollers;
@@ -253,7 +260,7 @@ namespace krys::web::painting
     List<PlacedInPiece> _placed;
     bool _skipsPage {false};
     /// @brief The pieces that are only counted.
-    Span<const KeptPiece> _kept;
+    const KeptPieces *_kept {nullptr};
     /// @brief Whether a box's own has ended, and nothing has said yet where what's next is.
     bool _isAfterOwn {false};
     List<PlacedInPiece> _backdrops;
@@ -283,9 +290,9 @@ namespace krys::web::painting
 
     /// @brief Has the pieces of @p kept only counted, which don't have others in them: neither what's in them
     /// nor what their layers do is found.
-    void Keep(Span<const KeptPiece> kept) noexcept
+    void Keep(const KeptPieces &kept) noexcept
     {
-      _kept = kept;
+      _kept = &kept;
     }
 
     /// @brief Counts the piece of @p box if it's kept, so that nothing of it is to be painted.
@@ -338,13 +345,13 @@ namespace krys::web::painting
     void StayInView() noexcept
     {
       _pieces.back().StaysInView = true;
-      _pieces.back().Bounds = null;
+      SetBounds(_pieces.back(), null);
     }
 
     /// @brief The same if a layer animates where it is.
     void MoveAnywhere() noexcept
     {
-      _pieces.back().Bounds = null;
+      SetBounds(_pieces.back(), null);
     }
 
     /// @brief The same if it's sticky, and moved by @p stuckBy.
@@ -352,7 +359,7 @@ namespace krys::web::painting
     {
       _pieces.back().IsSticky = true;
       _pieces.back().StuckBy = stuckBy;
-      _pieces.back().Bounds = null;
+      SetBounds(_pieces.back(), null);
     }
 
     /// @brief Whether any box has had its own, so that where what's painted next is matters.
@@ -450,12 +457,15 @@ namespace krys::web::painting
 
     KRYS_NODISCARD List<FragmentPiece> Take() noexcept;
 
-    /// @brief What the one of @p pieces at @p index is over, if it's no box's own.
-    KRYS_NODISCARD static PieceUnderneath UnderPiece(Span<const FragmentPiece> pieces, size_t index) noexcept;
-
   private:
     /// @brief From the context's current coordinates to the space that the pieces are in.
     KRYS_NODISCARD TransformationMatrix ToPieces() const noexcept;
+
+    /// @brief Adds the piece of the box of @p node.
+    FragmentPiece &AddOwn(const void *node, FragmentPiece piece) noexcept;
+
+    /// @brief Says where @p piece is, which isn't the first.
+    void SetBounds(FragmentPiece &piece, const Maybe<RectF> &bounds) noexcept;
 
     /// @brief Puts what's been painted in the piece that it's in.
     void Flush() noexcept;

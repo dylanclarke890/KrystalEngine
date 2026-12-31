@@ -145,7 +145,7 @@ namespace krys::web
     List<painting::PlacedInPiece> _placed;
     List<css::WeakStyleable> _unanimated;
     /// @brief The pieces whose layers stay as they are, while the rest are being updated.
-    List<painting::KeptPiece> _kept;
+    painting::KeptPieces _kept;
     /// @brief The backdrops that layers were painted with, which show what's under them. Some may be gone, if
     /// not all has been painted since.
     List<painting::PlacedInPiece> _backdrops;
@@ -217,13 +217,18 @@ namespace krys::web
     /// @brief Takes the backdrops and what stays in the recording into those that layers are painted with.
     void AddNoted() noexcept;
 
+    /// @brief The layers by what they're in, found once they're first asked for.
+    class LayersAround;
+
     /// @brief Finds where @p backdrop is in the view, or null if that isn't known.
-    KRYS_NODISCARD Maybe<Region> AreaOf(const painting::PlacedInPiece &backdrop) const noexcept;
+    KRYS_NODISCARD Maybe<Region> AreaOf(LayersAround &around,
+                                        const painting::PlacedInPiece &backdrop) const noexcept;
 
     /// @brief Has the backdrops painted again that what's in @p changed of the view may be under, or that
     /// those are; or all of them if @p isAnywhere.
     /// @return Where those are in the view.
-    KRYS_NODISCARD Region RepaintBackdrops(Region changed, bool isAnywhere) const noexcept;
+    KRYS_NODISCARD Region RepaintBackdrops(LayersAround &around, Region changed,
+                                           bool isAnywhere) const noexcept;
 
     /// @brief Has the layers painted again that @p changed says are to be.
     /// @return Where those are in the view.
@@ -256,15 +261,17 @@ namespace krys::web
     KRYS_NODISCARD List<PlacedOtherwise> FindPlacedOtherwise() const noexcept;
 
     /// @brief Finds where @p node 's box paints in the view, whose layer is new or is gone, or null if that
-    /// isn't known: with what's @p changed of it, as it's painted in what's around that or was.
-    KRYS_NODISCARD Maybe<Region> AreaAroundOwn(const Node &node, const ChangedArea &changed) const noexcept;
+    /// isn't known: with @p changed, the parts of it that have, as it's painted in what's around that or was.
+    KRYS_NODISCARD Maybe<Region> AreaAroundOwn(const Node &node, const Region &changed) const noexcept;
 
     /// @brief Visits the layers of what's painted around the box's own that @p own is.
-    void VisitAround(const painting::PlacedInPiece &own, const auto &visit) const noexcept;
+    static void VisitAround(LayersAround &around, const painting::PlacedInPiece &own,
+                            const auto &visit) noexcept;
 
     /// @brief Has what shows @p otherwise painted again, where that is in its layer.
     /// @return Where that is in the view.
-    KRYS_NODISCARD Region RepaintPlaced(const PlacedOtherwise &otherwise) const noexcept;
+    KRYS_NODISCARD Region RepaintPlaced(LayersAround &around,
+                                        const PlacedOtherwise &otherwise) const noexcept;
 
     /// @brief Whether the layers that those of @p pieces that are kept are in are where they were.
     KRYS_NODISCARD bool KeptStayInPlace(const List<PieceLayer> &layers,

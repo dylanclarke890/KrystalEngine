@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
@@ -31,8 +32,12 @@ namespace krys::web
     krys::Region _anywhere;
     krys::Region _scrollbars;
     List<Part> _parts;
+    /// @brief Where the part of each owner is in those. It may be gone, and another have its address since.
+    HashMap<const Node *, size_t> _partOf;
     List<WeakPtr<Node>> _changedLayers;
     List<WeakPtr<Node>> _repaintedLayers;
+    /// @brief Where each of them is in those, in the same way.
+    HashMap<const Node *, size_t> _repaintedLayerOf;
     bool _repaintsUnlayered {false};
     List<WeakPtr<Node>> _scrolled;
 
@@ -116,8 +121,10 @@ namespace krys::web
       _anywhere = {};
       _scrollbars = {};
       _parts.clear();
+      _partOf.clear();
       _changedLayers.clear();
       _repaintedLayers.clear();
+      _repaintedLayerOf.clear();
       _scrolled.clear();
     }
 

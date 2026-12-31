@@ -117,6 +117,26 @@ namespace krys::web::painting
     return css::ToFilterFunctions(style.BackdropFilter(), style).value_or(List<krys::FilterFunction> {});
   }
 
+  namespace
+  {
+    /// @brief A rectangle around where @p transform puts @p rect, or null if some of that is behind the eye.
+    KRYS_NODISCARD Maybe<RectF> PlaceOf(const RectF &rect, const TransformationMatrix &transform) noexcept
+    {
+      constexpr auto MinW = 1e-3;
+      for (const auto x : {rect.X(), rect.MaxX()})
+      {
+        for (const auto y : {rect.Y(), rect.MaxY()})
+        {
+          if (x * transform.M14() + y * transform.M24() + transform.M44() < MinW)
+          {
+            return null;
+          }
+        }
+      }
+      return transform.MapRect(rect);
+    }
+  }
+
   // They're moved, rather than copied, as there are more of them.
   static_assert(NoThrowMoveConstructible<FragmentPiece>);
 
@@ -175,8 +195,16 @@ namespace krys::web::painting
     const auto isFlat = effects.ToContainer.IsAffine() && !effects.IsInPerspective;
     if (!isFlat)
     {
-      // FIXME: Where it's in perspective.
-      _pieces.back().Bounds = null;
+      // It's flattened into what it's in, unless that's in 3D itself, as what's in it is if it's in that.
+      // What's animated may be anywhere.
+      auto place = _isIn3D || effects.Preserves3D || effects.Animated
+                     ? null
+                     : PlaceOf(effects.Contents, effects.ToContainer);
+      if (place)
+      {
+        place->Scale(_deviceScaleFactor);
+      }
+      SetBounds(_pieces.back(), place);
     }
     if (const auto fromContainer = _part && isFlat ? effects.ToContainer.ToAffineTransform().Inverse() : null)
     {
@@ -206,6 +234,7 @@ namespace krys::web::painting
     _ownPieces->_spares = _spares;
     _ownPieces->_isOutermost = false;
     _ownPieces->_container = box.GeneratingNode();
+    _ownPieces->_isIn3D = effects.Preserves3D;
     _ownPieces->_kept = _kept;
     _ownPieces->_contents = effects.Contents;
     _pieces.back().Effects = CreateUnique<FragmentPieceEffects>(krys::move(effects));
@@ -235,15 +264,19 @@ namespace krys::web::painting
 
   bool FragmentPieceRecorder::SkipKept(const layout::Box &box) noexcept
   {
-    const auto *node = _kept.empty() ? nullptr : box.GeneratingNode();
-    const auto kept = node ? std::ranges::find(_kept, node, &KeptPiece::Box) : _kept.end();
-    if (kept == _kept.end())
+    const auto *node = _kept && !_kept->empty() ? box.GeneratingNode() : nullptr;
+    if (!node)
+    {
+      return false;
+    }
+    const auto kept = _kept->find(node);
+    if (kept == _kept->end())
     {
       return false;
     }
     Flush();
     _current = _pieces.size();
-    _pieces.push_back({.Box = &box, .Bounds = kept->Bounds, .IsKept = true});
+    AddOwn(node, {.Box = &box, .Bounds = kept->second, .IsKept = true});
     _placed.push_back({.Node = node,
                        .Container = _container,
                        .IsInScroller = _isInScroller,
@@ -265,9 +298,8 @@ namespace krys::web::painting
                                         SmallList<RoundedRect, 2> around) noexcept
   {
     Flush();
-    auto &piece = _pieces.emplace_back();
-    piece.Box = &box;
-    piece.Bounds = ToRecorder(EnclosingLayoutRect(rect));
+    auto &piece = AddOwn(box.GeneratingNode(),
+                         {.Box = &box, .Bounds = ToRecorder(EnclosingLayoutRect(rect)), .Contents = {}});
     const auto toPieces = ToPieces();
     for (auto &shape : around)
     {
@@ -370,7 +402,7 @@ namespace krys::web::painting
     Flush();
     _isAfterOwn = false;
     _current = _pieces.size();
-    _pieces.push_back({.Box = &box, .Bounds = ToRecorder(bounds), .Contents = {}});
+    AddOwn(box.GeneratingNode(), {.Box = &box, .Bounds = ToRecorder(bounds), .Contents = {}});
     _placed.push_back({.Node = box.GeneratingNode(),
                        .Container = _container,
                        .IsInScroller = _isInScroller,
@@ -409,7 +441,7 @@ namespace krys::web::painting
       if (std::ranges::any_of(piece.Children,
                               [](const FragmentPiece &child) { return child.Box && !child.Bounds; }))
       {
-        piece.Bounds = null;
+        SetBounds(piece, null);
       }
       _ownPieces = nullptr;
       _spares->push_back(krys::move(_ownRecorder));
@@ -438,6 +470,10 @@ namespace krys::web::painting
 
   size_t FragmentPieceRecorder::PieceUnder(const Maybe<RectF> &rect) const noexcept
   {
+    if (rect && _aroundPieces && !_aroundPieces->Intersects(*rect))
+    {
+      return 0;
+    }
     // Over the last that it overlaps, and in that if it's not a box's own.
     auto index = _pieces.size() - 1;
     while (index && rect && _pieces[index].Bounds && !_pieces[index].Bounds->Intersects(*rect))
@@ -467,39 +503,50 @@ namespace krys::web::painting
     const auto index = PieceUnder(rect);
     if (index == _pieces.size())
     {
-      _pieces.push_back({.Box = nullptr, .Bounds = rect, .Contents = {}});
+      // It's over the box's own that's last.
+      const auto *lastOwn = _pieces.back().Box->GeneratingNode();
+      auto &piece = _pieces.emplace_back();
+      piece.Over = {lastOwn, _beforeLastOwn};
+      SetBounds(piece, rect);
     }
     else if (index)
     {
       auto &piece = _pieces[index];
-      if (rect && piece.Bounds)
+      auto around = rect && piece.Bounds ? piece.Bounds : null;
+      if (around)
       {
-        piece.Bounds->Unite(*rect);
+        around->Unite(*rect);
       }
-      else
-      {
-        piece.Bounds = null;
-      }
+      SetBounds(piece, around);
     }
     _current = index;
     _placed.push_back({.Node = box ? box->GeneratingNode() : nullptr,
                        .Container = _container,
                        .IsInScroller = _isInScroller,
                        .Index = index,
-                       .Over = UnderPiece(_pieces, index),
+                       .Over = _pieces[index].Over,
                        .Bounds = rect});
   }
 
-  PieceUnderneath FragmentPieceRecorder::UnderPiece(Span<const FragmentPiece> pieces, size_t index) noexcept
+  FragmentPiece &FragmentPieceRecorder::AddOwn(const void *node, FragmentPiece piece) noexcept
   {
-    if (!index || pieces[index].Box || !pieces[index - 1].Box)
+    _beforeLastOwn = _ownCounts[node]++;
+    auto &added = _pieces.emplace_back(krys::move(piece));
+    SetBounds(added, Maybe<RectF>(added.Bounds));
+    return added;
+  }
+
+  void FragmentPieceRecorder::SetBounds(FragmentPiece &piece, const Maybe<RectF> &bounds) noexcept
+  {
+    piece.Bounds = bounds;
+    if (!bounds)
     {
-      return {};
+      _aroundPieces = null;
     }
-    const auto *node = pieces[index - 1].Box->GeneratingNode();
-    const auto before = std::ranges::count_if(pieces.first(index - 1), [&](const FragmentPiece &piece)
-                                              { return piece.Box && piece.Box->GeneratingNode() == node; });
-    return {node, static_cast<size_t>(before)};
+    else if (_aroundPieces)
+    {
+      _aroundPieces->Unite(*bounds);
+    }
   }
 
   List<FragmentPiece> FragmentPieceRecorder::Take() noexcept

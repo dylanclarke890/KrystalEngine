@@ -12,14 +12,13 @@ namespace krys::web
       return;
     }
     _region.Unite(krys::Region(rect));
-    const auto it =
-      std::ranges::find_if(_parts, [&](const Part &part)
-                           { return part.HasOwner == (owner != nullptr) && part.Owner.get() == owner; });
-    if (it != _parts.end())
+    const auto [it, isNew] = _partOf.try_emplace(owner, _parts.size());
+    if (!isNew && _parts[it->second].Owner.get() == owner)
     {
-      it->Region.Unite(krys::Region(rect));
+      _parts[it->second].Region.Unite(krys::Region(rect));
       return;
     }
+    it->second = _parts.size();
     auto &part = _parts.emplace_back();
     part.HasOwner = owner != nullptr;
     part.Region = krys::Region(rect);
@@ -57,7 +56,7 @@ namespace krys::web
 
   void ChangedArea::AddRepaintedLayer(Node *owner) noexcept
   {
-    if (_isAll || (owner && std::ranges::contains(_repaintedLayers, owner, &WeakPtr<Node>::get)))
+    if (_isAll)
     {
       return;
     }
@@ -66,6 +65,12 @@ namespace krys::web
       _repaintsUnlayered = true;
       return;
     }
+    const auto [it, isNew] = _repaintedLayerOf.try_emplace(owner, _repaintedLayers.size());
+    if (!isNew && _repaintedLayers[it->second].get() == owner)
+    {
+      return;
+    }
+    it->second = _repaintedLayers.size();
     AddLayer(*owner);
     _repaintedLayers.push_back(CreateWeakPtr<Node>(owner));
   }
