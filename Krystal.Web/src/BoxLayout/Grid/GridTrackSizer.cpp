@@ -150,6 +150,10 @@ namespace krys::web::layout
       GridSubgridAxis(const ElementBox &container, const ElementBox &item,
                       GridTrackSizingDirection direction) noexcept
     {
+      if (!item.HasSubgridTracks())
+      {
+        return null;
+      }
       auto axis =
         css::GridDirectionAlong(item.Style().GetWritingMode(), container.Style().GetWritingMode(), direction);
       return IsGridSubgrid(item, axis) ? Maybe<GridTrackSizingDirection>(axis) : null;
@@ -382,6 +386,8 @@ namespace krys::web::layout
       // item's last layout, which its ascent comes from, and per direction, each item aligned by its baseline
       // whether it takes part, and each baseline-sharing group's largest ascent and size.
       bool _alignsBaselines {false};
+      /// Whether any item may be aligned by its baseline, once MeasureBaselines has looked.
+      bool _mayPreferBaselines {true};
       mutable HashMap<const ElementBox *, GridLaidOutItem> _lastLayouts;
       /// The column areas' widths that items were laid out in while sizing the tracks that are being sized.
       mutable HashMap<const ElementBox *, LayoutUnit> _areaWidthsLaidOutIn;
@@ -452,6 +458,7 @@ namespace krys::web::layout
       void MeasureBaselines() noexcept
       {
         _alignsBaselines = true;
+        _mayPreferBaselines = false;
         auto isAligned = [this](const ElementBox &item, GridTrackSizingDirection direction)
         {
           return _masonryAxis != direction && IsBaselineAligned(item, direction);
@@ -459,6 +466,11 @@ namespace krys::web::layout
         // And those in subgrids, in the axes whose tracks they're in.
         for (const auto &[item, nested] : _nestedItems)
         {
+          if (!HasBaselinePreference(*item))
+          {
+            continue;
+          }
+          _mayPreferBaselines = true;
           auto alignedInColumns = nested.InColumns && isAligned(*item, GridTrackSizingDirection::Columns);
           auto alignedInRows = nested.InRows && isAligned(*item, GridTrackSizingDirection::Rows);
           if (alignedInColumns)
@@ -481,6 +493,11 @@ namespace krys::web::layout
         }
         for (const auto *item : _items)
         {
+          if (!HasBaselinePreference(*item))
+          {
+            continue;
+          }
+          _mayPreferBaselines = true;
           auto alignedInColumns = isAligned(*item, GridTrackSizingDirection::Columns);
           auto alignedInRows = isAligned(*item, GridTrackSizingDirection::Rows);
           if (alignedInColumns)
@@ -2274,7 +2291,9 @@ namespace krys::web::layout
       KRYS_NODISCARD LayoutUnit LogicalHeightForItem(const ElementBox &item) const noexcept
       {
         const auto areaWidth = ColumnAreaWidth(item);
-        const auto settled = HasBaselinePreference(item) ? null : _measurer.SettledHeight(item, areaWidth);
+        const auto settled = _mayPreferBaselines && HasBaselinePreference(item)
+                               ? null
+                               : _measurer.SettledHeight(item, areaWidth);
         return (settled ? *settled : LayOut(item, areaWidth).Height)
                + ItemMargins(item, GridTrackSizingDirection::Rows) + BaselineShim(item, _direction);
       }
@@ -3969,6 +3988,10 @@ namespace krys::web::layout
 
   bool IsGridSubgrid(const ElementBox &box, GridTrackSizingDirection direction) noexcept
   {
+    if (!box.HasSubgridTracks())
+    {
+      return false;
+    }
     // One that establishes an independent formatting context isn't one.
     const auto &style = box.Style();
     if (!style.GridTemplateList(direction).Subgrid || !box.IsGridFormattingContext()

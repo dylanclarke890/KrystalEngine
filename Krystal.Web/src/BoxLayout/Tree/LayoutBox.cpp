@@ -58,6 +58,8 @@ namespace krys::web::layout
     _display = _style.Display();
     _position = _style.Position();
     _usedFloat = _style.UsedFloat();
+    _hasVerticalText = _style.GetWritingMode().IsVertical();
+    _hasSubgridTracks = _style.GridTemplateColumns().Subgrid || _style.GridTemplateRows().Subgrid;
   }
 
   Box::~Box() noexcept

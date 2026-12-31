@@ -224,7 +224,8 @@ namespace krys::web::layout
 
   bool BlockLayoutIsOrthogonal(const Box &box) noexcept
   {
-    return box.Style().GetWritingMode().IsVertical() != BlockLayoutFlowWritingMode(box).IsVertical();
+    return (box.HasVerticalText() || box.Parent().HasVerticalText())
+           && box.HasVerticalText() != BlockLayoutFlowWritingMode(box).IsVertical();
   }
 
   BlockLayoutEdges BlockLayoutEdgesInFlow(const BlockLayoutEdges &edges, WritingMode writingMode,

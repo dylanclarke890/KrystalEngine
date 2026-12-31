@@ -154,6 +154,11 @@ namespace krys::web::layout
     bool _isFieldset : 1 {false};
     bool _isRenderedLegend : 1 {false};
     bool _isMathBox : 1 {false};
+
+    /// @brief What of its style NoteStyle notes for what's asked of most boxes, more than once.
+    bool _hasVerticalText : 1 {false};
+    bool _hasSubgridTracks : 1 {false};
+
     bool _isReusable : 1 {false};
     /// @brief Whether it's from the last box tree, with all that's in it, until this one has noted it.
     bool _isTaken : 1 {false};
@@ -340,6 +345,18 @@ namespace krys::web::layout
     void SetIsTaken(bool isTaken) noexcept
     {
       _isTaken = isTaken;
+    }
+
+    /// @brief Whether its own writing mode is vertical.
+    KRYS_NODISCARD bool HasVerticalText() const noexcept
+    {
+      return _hasVerticalText;
+    }
+
+    /// @brief Whether its style has it share its rows or columns with a grid that it's in, if it may.
+    KRYS_NODISCARD bool HasSubgridTracks() const noexcept
+    {
+      return _hasSubgridTracks;
     }
 
     /// @brief Whether the next box tree may take the box with all that's in it, if its element hasn't
