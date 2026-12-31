@@ -146,8 +146,7 @@ namespace krys::boo::tests
           : _listing(listing), _scene(scene),
             // It has room for the page turned on its side.
             _fixture(static_cast<uint32>(std::max(scene.ViewSize.Width(), scene.ViewSize.Height())),
-                     static_cast<uint32>(std::max(scene.ViewSize.Width(), scene.ViewSize.Height())),
-                     256ull * 1'024 * 1'024)
+                     static_cast<uint32>(std::max(scene.ViewSize.Width(), scene.ViewSize.Height())))
       {
       }
 

@@ -394,6 +394,57 @@ void main()
     CHECK(Read(target, 2u, 2u)[3] == Blue);
   }
 
+  TEST_CASE_METHOD(DeviceFixture, "Device: gives a frame the transient memory it needs", "[Gfx][Device][GPU]")
+  {
+    constexpr auto width = 8u;
+    constexpr auto large = 40'000u;
+    auto target = Target(width, 1u);
+    auto pipeline = Pipeline(FullscreenVertexSource, UniformFragmentSource);
+    // It starts with 64 KB: some frames need a lot more than that, and some between them don't.
+    auto frame = 0u;
+    for (const auto count : {1u, 8u, 1u, 1u, 1u, 8u, 8u, 8u, 8u, 2u, 1u, 5u, 1u, 1u, 1u, 1u, 8u})
+    {
+      CAPTURE(frame, count);
+      Frame(
+        [&](CommandBuffer &commands)
+        {
+          auto allocations = List<TransientAllocation> {};
+          for (auto index = 0u; index < count; ++index)
+          {
+            // One needs more than all there is by then.
+            allocations.push_back(_device->AllocateTransient(index == 4u ? large * 30u : large));
+            REQUIRE(allocations.back().IsValid());
+            CHECK(allocations.back().Offset % 256u == 0u);
+          }
+          // Nothing that's added moves what's there already.
+          for (auto index = 0u; index < count; ++index)
+          {
+            const auto isRed = (index + frame) % 2u == 0u;
+            const Array<float, 4> colour {isRed ? 1.f : 0.f, 0.f, isRed ? 0.f : 1.f, 1.f};
+            std::memcpy(allocations[index].Data.data(), colour.data(), sizeof(colour));
+          }
+          commands.BeginRenderPass(Pass(target));
+          commands.BindPipeline(pipeline);
+          Bind(commands, DrawConstants {});
+          for (auto index = 0u; index < count; ++index)
+          {
+            commands.SetViewport(static_cast<float>(index), 0.f, 1.f, 1.f);
+            commands.BindUniformBuffer(0u, allocations[index].Buffer, allocations[index].Offset, 16u);
+            commands.Draw(3u);
+          }
+          commands.EndRenderPass();
+        });
+
+      const auto pixels = Read(target, width, 1u);
+      for (auto index = 0u; index < width; ++index)
+      {
+        CAPTURE(index);
+        CHECK(pixels[index] == (index >= count ? Clear : (index + frame) % 2u == 0u ? Red : Blue));
+      }
+      ++frame;
+    }
+  }
+
   TEST_CASE_METHOD(DeviceFixture, "Device: draws indexed geometry", "[Gfx][Device][GPU]")
   {
     constexpr Array<float, 8> corners {-1.f, -1.f, 1.f, -1.f, 1.f, 1.f, -1.f, 1.f};

@@ -10,7 +10,7 @@ namespace krys::gfx::tests
 {
   /// @brief Creates a validating device for GPU tests, failing the test if there's no OpenGL 4.5 device.
   /// The device logs its debug output and leaks through the global logger, which the first call sets up.
-  /// @param transientMemoryPerFrame Small by default, so tests notice drawing that uses more than it should.
+  /// @param transientMemoryPerFrame Small by default, so that tests go past what a frame starts with.
   KRYS_NODISCARD inline UniquePtr<Device> CreateTestDevice(uint64 transientMemoryPerFrame = 64u * 1'024u)
   {
     static const auto logger = []

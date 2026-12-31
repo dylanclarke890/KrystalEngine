@@ -22,7 +22,7 @@ namespace krys::gfx
   {
     /// @brief Enables the API's debug output, logged through the global logger.
     bool EnableValidation {false};
-    /// @brief The size of each frame's transient memory, in bytes.
+    /// @brief How much transient memory each frame starts with, in bytes: one that needs more is given it.
     uint64 TransientMemoryPerFrame {8ull * 1'024ull * 1'024ull};
   };
 
@@ -35,12 +35,12 @@ namespace krys::gfx
     float MaxSamplerAnisotropy {1.f};
   };
 
-  /// @brief Memory from the device's per-frame ring, valid until `EndFrame`.
+  /// @brief Memory of the current frame, valid until `EndFrame`.
   struct TransientAllocation
   {
     BufferHandle Buffer {};
     uint64 Offset {0u};
-    /// @brief Write here. Empty if the frame's transient memory is used up.
+    /// @brief Write here. Empty if the GPU has no more memory.
     Span<byte> Data;
 
     KRYS_NODISCARD bool IsValid() const noexcept
@@ -126,7 +126,8 @@ namespace krys::gfx
     /// @brief Fills every mip level below the base level from the base level.
     virtual void GenerateMipmaps(TextureHandle texture) noexcept = 0;
 
-    /// @brief Allocates memory from the current frame's transient ring.
+    /// @brief Allocates memory for the current frame. Past what it starts with, it's given as much again each
+    /// time, which the frames after it keep for as long as they need it too.
     KRYS_NODISCARD virtual TransientAllocation AllocateTransient(uint64 size,
                                                                  uint32 alignment = 256u) noexcept = 0;
 
