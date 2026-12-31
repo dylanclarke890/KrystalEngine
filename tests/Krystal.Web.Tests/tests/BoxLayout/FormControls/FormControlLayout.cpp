@@ -141,18 +141,18 @@ c</textarea><input id=c placeholder="holds a place" style="field-sizing: content
     }
   }
 
-  TEST_CASE("BlockLayout: a text field's parts don't keep the sizes the render tree gave them",
+  TEST_CASE("BlockLayout: a text field's parts don't take the sizes the render tree gives them",
             "[Layout][BlockLayout][html-text-fields]")
   {
-    // The render tree's layout sets them in the style they share, which would hide a wrong size here.
+    // Its layout sets them in its own copy of their style. The placeholder's width isn't the page's to set.
     ResolverFixture fixture {
-      u8R"html(<!DOCTYPE html><input id=a type=search placeholder="hold" style="height: 8px">)html"};
+      u8R"html(<!DOCTYPE html><input id=a type=search placeholder="hold" style="height: 8px"><style>::placeholder { width: 5px }</style>)html"};
     (void)fixture.Document->UpdateLayout();
     auto tree = BoxTree::Build(*fixture.Document);
     auto fragments = LayoutBoxTree(tree, BlockLayoutViewportSize);
     const auto &input =
       Downcast<HTMLInputElement>(static_cast<Element &>(*fixture.Document->GetElementById(u8"a")));
-    REQUIRE_FALSE(input.ContainerElement()->ExistingComputedStyle()->LogicalHeight().IsAuto());
+    CHECK(input.ContainerElement()->ExistingComputedStyle()->LogicalHeight().IsAuto());
     auto styleOf = [&](const Element &element) -> const css::ComputedStyle &
     {
       const auto *part = FindBlockLayoutFragment(fragments, tree, element);

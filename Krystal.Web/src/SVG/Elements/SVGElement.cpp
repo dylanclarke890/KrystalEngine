@@ -285,9 +285,9 @@ namespace krys::web
 
   const css::ComputedStyle *SVGElement::PaintedStyle() const noexcept
   {
-    if (auto *renderer = Renderer())
+    if (const auto *style = BoxStyle())
     {
-      return &renderer->Style();
+      return style;
     }
     return const_cast<SVGElement *>(this)->ComputedStyle(null);
   }
@@ -308,10 +308,7 @@ namespace krys::web
     const css::ComputedStyle *parentStyle = nullptr;
     if (RefPtr parent = ShareRefPtr(dom::TreeTraversal::ParentOrShadowHostElement(*this)))
     {
-      if (auto *renderer = parent->Renderer())
-      {
-        parentStyle = &renderer->Style();
-      }
+      parentStyle = parent->BoxStyle();
     }
     return _svgRareData->OverrideComputedStyle(*this, parentStyle);
   }

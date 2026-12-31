@@ -5,7 +5,6 @@
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Animation/SMILElement.hpp"
 
 namespace krys::web::css
@@ -84,20 +83,20 @@ namespace krys::web::css
         // It's never rendered, though it's restyled with what it animates.
         return;
       }
-      const auto *renderer = element.Renderer();
-      if (!renderer || !update.Style || update.Changes.contains(StyleChange::Renderer))
+      const auto *style = element.BoxStyle();
+      if (!style || !update.Style || update.Changes.contains(StyleChange::Renderer))
       {
         element.MarkForLayout(dom::LayoutMark::NeedsBoxes);
         return;
       }
-      if (auto mark = LayoutMarkFor(renderer->Style(), *update.Style))
+      if (auto mark = LayoutMarkFor(*style, *update.Style))
       {
         element.MarkForLayout(*mark);
       }
       using enum PseudoElementType;
       for (auto type : {FirstLine, FirstLetter, Marker, Before, After, Backdrop, Checkmark, PickerIcon})
       {
-        const auto *before = renderer->Style().GetCachedPseudoStyle(PseudoElementIdentifier {type});
+        const auto *before = style->GetCachedPseudoStyle(PseudoElementIdentifier {type});
         const auto *after = update.Style->GetCachedPseudoStyle(PseudoElementIdentifier {type});
         if (!before && !after)
         {

@@ -204,6 +204,9 @@ namespace krys::web
     QualifiedName _qualifiedName;
     /// @see https://dom.spec.whatwg.org/#concept-element-shadow-root
     RefPtr<ShadowRoot> _shadowRoot;
+
+    // The style of the box it generates.
+    UniquePtr<css::ComputedStyle> _boxStyle;
     /// @see https://dom.spec.whatwg.org/#element-custom-element-registry
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     /// @brief The associated `NamedNodeMap`, created on first use.
@@ -1016,6 +1019,23 @@ namespace krys::web
     /// @brief The element's computed style if it's known: the one resolved outside style resolution, or else
     /// the one it's rendered with.
     KRYS_NODISCARD const css::ComputedStyle *ExistingComputedStyle() const noexcept;
+
+    /// @brief The style of the box it generates, or null if it generates none.
+    KRYS_NODISCARD const css::ComputedStyle *BoxStyle() const noexcept
+    {
+      return _boxStyle.get();
+    }
+
+    /// @brief The same, for style resolution to note in it what selectors asked.
+    KRYS_NODISCARD css::ComputedStyle *MutableBoxStyle() noexcept
+    {
+      return _boxStyle.get();
+    }
+
+    /// @brief Gives the box it generates @p style, and loads the images in it.
+    void SetBoxStyle(css::ComputedStyle &&style) noexcept;
+
+    void ClearBoxStyle() noexcept;
 
     /// @brief The style the element is rendered with, including with `display: contents`.
     KRYS_NODISCARD const css::ComputedStyle *RenderOrDisplayContentsStyle() const noexcept;

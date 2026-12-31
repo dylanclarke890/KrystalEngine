@@ -94,7 +94,8 @@ namespace krys::web::tests
       CHECK(view->RenderName() == u8"RenderView");
       CHECK(&view->View() == view);
       CHECK(view->IsRooted());
-      CHECK(&document.RenderViewStyle() == &view->Style());
+      CHECK(document.BoxStyle() == &document.RenderViewStyle());
+      CHECK(document.RenderViewStyle() == view->Style());
 
       auto *html = document.DocumentElement()->Renderer();
       REQUIRE(html);

@@ -2163,7 +2163,9 @@ namespace krys::web
 
   void KeyframeEffect::GetAnimatedStyle(UniquePtr<css::ComputedStyle> &animatedStyle) noexcept
   {
-    if (!Renderer() || !Animation())
+    const auto target = TargetStyleable();
+    const auto *boxStyle = target ? target->BoxStyle() : nullptr;
+    if (!boxStyle || !Animation())
     {
       return;
     }
@@ -2176,13 +2178,13 @@ namespace krys::web
 
     if (!animatedStyle)
     {
-      if (auto *style = TargetStyleable()->LastStyleChangeEventStyle())
+      if (auto *style = target->LastStyleChangeEventStyle())
       {
         animatedStyle = css::ComputedStyle::ClonePtr(*style);
       }
       else
       {
-        animatedStyle = css::ComputedStyle::ClonePtr(Renderer()->Style());
+        animatedStyle = css::ComputedStyle::ClonePtr(*boxStyle);
       }
     }
 
@@ -3050,11 +3052,9 @@ namespace krys::web
 
   const css::ComputedStyle &KeyframeEffect::CurrentStyle() const noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      return renderer->Style();
-    }
-    return css::ComputedStyle::DefaultStyleSingleton();
+    const auto target = TargetStyleable();
+    const auto *style = target ? target->BoxStyle() : nullptr;
+    return style ? *style : css::ComputedStyle::DefaultStyleSingleton();
   }
 
   bool KeyframeEffect::ComputeExtentOfTransformAnimation(LayoutRect &bounds) const noexcept

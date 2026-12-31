@@ -576,13 +576,11 @@ namespace krys::web
     /// @brief The node's renderer if it's a box, or null.
     KRYS_NODISCARD web::RenderBox *GetRenderBox() const noexcept;
 
-    void SetRenderer(RenderObject *renderer) noexcept
-    {
-      _renderer = renderer;
-    }
+    /// @brief Sets what it's rendered as. An element that isn't rendered any more loses its box's style.
+    void SetRenderer(RenderObject *renderer) noexcept;
 
-    /// @brief The style of the box the node generates, or null if it generates none. Unlike `ComputedStyle`,
-    /// this doesn't resolve a style for a node without a box.
+    /// @brief The style of the box the node generates, or null if it generates none; a text node's is that of
+    /// the element it's in. Unlike `ComputedStyle`, this doesn't resolve a style for a node without a box.
     KRYS_NODISCARD const css::ComputedStyle *BoxStyle() const noexcept;
 
     /// @brief The computed style of the node: an element's own, or else its parent element's in the composed

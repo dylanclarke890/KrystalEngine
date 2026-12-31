@@ -226,9 +226,9 @@ namespace krys::web
     {
       if (RefPtr source = SourceIgnoringPendingStyle())
       {
-        if (auto *renderer = source->Renderer())
+        if (const auto *style = source->BoxStyle())
         {
-          return renderer->Style().GetWritingMode();
+          return style->GetWritingMode();
         }
       }
 
@@ -458,9 +458,9 @@ namespace krys::web
 
     // The offsets are used at the source's zoom.
     auto zoom = css::ZoomFactor {1.0f, 1.0f};
-    if (RefPtr source = SourceIgnoringPendingStyle(); source && source->Renderer())
+    if (RefPtr source = SourceIgnoringPendingStyle(); source && source->BoxStyle())
     {
-      zoom = source->Renderer()->Style().UsedZoomForLength();
+      zoom = source->BoxStyle()->UsedZoomForLength();
     }
 
     auto computedPercentageIfNecessary =

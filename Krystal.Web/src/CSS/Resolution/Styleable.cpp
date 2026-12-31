@@ -140,18 +140,18 @@ namespace krys::web::css
 
   bool Styleable::MayHaveNonZeroOpacity() const noexcept
   {
-    auto *renderer = Renderer();
-    if (!renderer)
+    const auto *style = BoxStyle();
+    if (!style)
     {
       return false;
     }
 
-    if (!renderer->Style().Opacity().IsTransparent())
+    if (!style->Opacity().IsTransparent())
     {
       return true;
     }
 
-    if (renderer->Style().WillChange().ContainsProperty(PropertyId::Opacity))
+    if (style->WillChange().ContainsProperty(PropertyId::Opacity))
     {
       return true;
     }
@@ -203,6 +203,34 @@ namespace krys::web::css
     }
 
     return false;
+  }
+
+  const ComputedStyle *Styleable::BoxStyle() const noexcept
+  {
+    if (!PseudoElementIdentifier)
+    {
+      return Element.BoxStyle();
+    }
+    switch (PseudoElementIdentifier->Type)
+    {
+      case css::PseudoElementType::After:
+      case css::PseudoElementType::Before:
+      {
+        const auto *pseudoElement = PseudoElementIdentifier->Type == css::PseudoElementType::After
+                                      ? Element.AfterPseudoElement()
+                                      : Element.BeforePseudoElement();
+        return pseudoElement ? pseudoElement->BoxStyle() : nullptr;
+      }
+      case css::PseudoElementType::Marker:
+      case css::PseudoElementType::Backdrop:
+      case css::PseudoElementType::Checkmark:
+      case css::PseudoElementType::PickerIcon:
+        // FIXME: Whether it generates a box is asked of its renderer.
+        return Renderer() && Element.BoxStyle()
+                 ? Element.BoxStyle()->GetCachedPseudoStyle(*PseudoElementIdentifier)
+                 : nullptr;
+      default: return nullptr;
+    }
   }
 
   RenderElement *Styleable::Renderer() const noexcept

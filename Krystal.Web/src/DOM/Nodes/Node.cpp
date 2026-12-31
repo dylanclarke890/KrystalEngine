@@ -544,14 +544,27 @@ namespace krys::web
     return DynamicDowncast<web::RenderBox>(_renderer);
   }
 
+  void Node::SetRenderer(RenderObject *renderer) noexcept
+  {
+    _renderer = renderer;
+    if (auto *element = renderer ? nullptr : DynamicDowncast<Element>(*this))
+    {
+      element->ClearBoxStyle();
+    }
+  }
+
   const css::ComputedStyle *Node::BoxStyle() const noexcept
   {
-    auto *renderer = Renderer();
-    if (!renderer)
+    if (const auto *element = DynamicDowncast<Element>(*this))
     {
-      return nullptr;
+      return element->BoxStyle();
     }
-    return &renderer->Style();
+    if (const auto *document = DynamicDowncast<Document>(*this))
+    {
+      return document->HasLivingRenderTree() ? &document->RenderViewStyle() : nullptr;
+    }
+    const auto *parent = Is<Text>(*this) ? ParentElementInComposedTree() : nullptr;
+    return parent ? parent->RenderOrDisplayContentsStyle() : nullptr;
   }
 
   const css::ComputedStyle *Node::ComputedStyle() noexcept
@@ -750,16 +763,11 @@ namespace krys::web
       return true;
     }
 
-    if (auto *renderer = Renderer())
+    // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
+    if (const auto *style = BoxStyle(); style && style->UserDrag() == css::computed::UserDrag::Element
+                                        && css::used::UserSelect(*style) == css::computed::UserSelect::None)
     {
-      const css::ComputedStyle &style = renderer->Style();
-
-      // A selection can start in `user-select: none` content, but on a draggable element, dragging wins.
-      if (style.UserDrag() == css::computed::UserDrag::Element
-          && css::used::UserSelect(style) == css::computed::UserSelect::None)
-      {
-        return false;
-      }
+      return false;
     }
     auto *parent = dom::TreeTraversal::ParentOrShadowHostNode(*this);
     return parent ? parent->CanStartSelection() : true;

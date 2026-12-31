@@ -40,7 +40,6 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
@@ -301,14 +300,8 @@ namespace krys::web
       return false;
     }
 
-    const auto &style = [&]() -> const css::ComputedStyle &
-    {
-      if (auto *renderer = target->Renderer())
-      {
-        return renderer->Style();
-      }
-      return css::ComputedStyle::DefaultStyleSingleton();
-    }();
+    const auto *boxStyle = target->BoxStyle();
+    const auto &style = boxStyle ? *boxStyle : css::ComputedStyle::DefaultStyleSingleton();
 
     auto resolvedProperty = [&](AnimatableCSSProperty property) -> AnimatableCSSProperty
     {

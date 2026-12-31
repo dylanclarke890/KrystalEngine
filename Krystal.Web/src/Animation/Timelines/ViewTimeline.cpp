@@ -757,8 +757,8 @@ namespace krys::web
   css::ZoomFactor ViewTimeline::SubjectZoom() const noexcept
   {
     auto subject = _subject.GetStyleable();
-    const auto *renderer = subject ? subject->Renderer() : nullptr;
-    return renderer ? renderer->Style().UsedZoomForLength() : css::ZoomFactor {1.0f, 1.0f};
+    const auto *style = subject ? subject->BoxStyle() : nullptr;
+    return style ? style->UsedZoomForLength() : css::ZoomFactor {1.0f, 1.0f};
   }
 
   const RenderBox *ViewTimeline::SourceScrollerRenderer() const noexcept

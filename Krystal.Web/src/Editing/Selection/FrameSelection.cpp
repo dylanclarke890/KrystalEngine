@@ -2428,8 +2428,7 @@ namespace krys::web
   Colour CaretBase::ComputeCaretColor(const css::ComputedStyle &elementStyle, const Node *node) noexcept
   {
     auto *parentElement = node ? node->ParentElement() : nullptr;
-    const css::ComputedStyle *parentStyle =
-      parentElement && parentElement->Renderer() ? &parentElement->Renderer()->Style() : nullptr;
+    const css::ComputedStyle *parentStyle = parentElement ? parentElement->BoxStyle() : nullptr;
     if (elementStyle.CaretColor().IsAuto() && parentStyle)
     {
       auto parentBackgroundColor = parentStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
@@ -2451,8 +2450,8 @@ namespace krys::web
     {
       element = node.ParentElement();
     }
-    return element && element->Renderer() ? ComputeCaretColor(element->Renderer()->Style(), &node)
-                                          : Colour(Colour::black);
+    const auto *style = element ? element->BoxStyle() : nullptr;
+    return style ? ComputeCaretColor(*style, &node) : Colour(Colour::black);
   }
 
   VisiblePosition FrameSelection::ShownCaret() const noexcept

@@ -597,6 +597,7 @@ namespace krys::web
 
     if (elementUpdate.RecompositeLayer)
     {
+      element.SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(elementUpdateStyle));
       UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle),
                           css::StyleDifferenceResult::RecompositeLayer);
       return;
@@ -609,6 +610,7 @@ namespace krys::web
       return;
     }
 
+    element.SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(elementUpdateStyle));
     UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), css::StyleDifferenceResult::Equal);
   }
 
@@ -632,6 +634,7 @@ namespace krys::web
 
     auto &insertionPosition = computeInsertionPosition();
     // FIXME: Pass the insertion position, once an override uses it.
+    auto boxStyle = css::ComputedStyle::CloneIncludingPseudoElements(style);
     auto newRenderer = element.CreateElementRenderer(krys::move(style));
     if (!newRenderer)
     {
@@ -644,6 +647,7 @@ namespace krys::web
     }
 
     element.SetRenderer(newRenderer.get());
+    element.SetBoxStyle(krys::move(boxStyle));
 
     newRenderer->InitializeStyle();
 
@@ -836,6 +840,8 @@ namespace krys::web
   {
     if (_styleUpdate->InitialContainingBlockUpdate())
     {
+      _document->_renderViewStyle =
+        css::ComputedStyle::ClonePtr(*_styleUpdate->InitialContainingBlockUpdate());
       GetRenderView().SetStyle(css::ComputedStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
     }
   }

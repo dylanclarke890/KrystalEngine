@@ -18,6 +18,7 @@
 #include "Krystal.Web/CSS/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp"
+#include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
@@ -2676,6 +2677,24 @@ namespace krys::web
     return RenderOrDisplayContentsStyle();
   }
 
+  void Element::SetBoxStyle(css::ComputedStyle &&style) noexcept
+  {
+    css::LoadPendingResources(style, NodeDocument());
+    if (_boxStyle)
+    {
+      *_boxStyle = krys::move(style);
+    }
+    else
+    {
+      _boxStyle = CreateUnique<css::ComputedStyle>(krys::move(style));
+    }
+  }
+
+  void Element::ClearBoxStyle() noexcept
+  {
+    _boxStyle = nullptr;
+  }
+
   const css::ComputedStyle *Element::RenderOrDisplayContentsStyle() const noexcept
   {
     return RenderOrDisplayContentsStyle(null);
@@ -4413,13 +4432,8 @@ namespace krys::web
       NodeDocument().UserActionElements().SetActive(*this, value);
     }
 
-    auto *renderer = Renderer();
-    if (!renderer)
-    {
-      return;
-    }
-
-    if (!IsDisabledFormControl() && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (const auto *style = BoxStyle();
+        style && !IsDisabledFormControl() && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
       ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }

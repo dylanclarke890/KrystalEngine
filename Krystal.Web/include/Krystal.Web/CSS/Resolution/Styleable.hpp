@@ -74,6 +74,9 @@ namespace krys::web::css
       return &Element == &other.Element && PseudoElementIdentifier == other.PseudoElementIdentifier;
     }
 
+    /// @brief The style of the box the element or its pseudo-element generates, or null if it generates none.
+    KRYS_NODISCARD const ComputedStyle *BoxStyle() const noexcept;
+
     /// @brief The renderer of the element or of its pseudo-element.
     KRYS_NODISCARD RenderElement *Renderer() const noexcept;
 

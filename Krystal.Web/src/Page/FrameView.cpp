@@ -629,15 +629,15 @@ namespace krys::web
 
     Colour htmlBackgroundColor;
     Colour bodyBackgroundColor;
-    if (htmlElement && htmlElement->Renderer())
+    if (htmlElement && htmlElement->BoxStyle())
     {
       htmlBackgroundColor =
-        htmlElement->Renderer()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+        htmlElement->BoxStyle()->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
-    if (bodyElement && bodyElement->Renderer())
+    if (bodyElement && bodyElement->BoxStyle())
     {
       bodyBackgroundColor =
-        bodyElement->Renderer()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+        bodyElement->BoxStyle()->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
 
     if (!bodyBackgroundColor.IsValid())
@@ -662,9 +662,9 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    if (auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr)
+    if (const auto *style = documentElement ? documentElement->BoxStyle() : nullptr)
     {
-      return scrollingObject->Style().ScrollbarGutter();
+      return style->ScrollbarGutter();
     }
     return css::keywords::Auto {};
   }
@@ -1603,10 +1603,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ToPlatform<css::computed::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
+      return css::ToPlatform<css::computed::ScrollbarWidth> {}(style->ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -1616,10 +1616,10 @@ namespace krys::web
     // The root element's scrollbar-color is the viewport's.
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::used::ScrollbarColor(scrollingObject->Style());
+      return css::used::ScrollbarColor(*style);
     }
     return null;
   }
@@ -1641,10 +1641,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *renderer = documentElement ? documentElement->Renderer() : nullptr;
-    if (renderer && renderer->Style().HasExplicitlySetColorScheme())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && style->HasExplicitlySetColorScheme())
     {
-      return renderer->UseDarkAppearance();
+      return document->UseDarkAppearance(style);
     }
     if (document && document->UseDarkAppearance(nullptr))
     {
@@ -1801,10 +1801,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorX());
+      return css::ConvertToPlatform(style->OverscrollBehaviorX());
     }
     return OverscrollBehavior::Auto;
   }
@@ -1813,10 +1813,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorY());
+      return css::ConvertToPlatform(style->OverscrollBehaviorY());
     }
     return OverscrollBehavior::Auto;
   }

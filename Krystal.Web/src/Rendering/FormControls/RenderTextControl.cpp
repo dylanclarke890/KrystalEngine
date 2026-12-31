@@ -71,6 +71,7 @@ namespace krys::web
       auto oldInnerTextStyle = TextFormControlElement().CreateInnerTextStyle(*oldStyle);
       if (newInnerTextStyle != oldInnerTextStyle)
       {
+        innerText->SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(newInnerTextStyle));
         innerTextRenderer->SetStyle(krys::move(newInnerTextStyle));
       }
       else if (diff == css::StyleDifferenceResult::RepaintIfText

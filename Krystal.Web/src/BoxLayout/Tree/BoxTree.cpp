@@ -798,7 +798,7 @@ namespace krys::web::layout
         {
           boxStyle.SetEffectiveDisplay(display);
         }
-        ResetTextControlPartSizes(*element, boxStyle);
+        ResetPlaceholderWidth(*element, boxStyle);
         if (isListBox)
         {
           // It scrolls its rows itself, whatever its overflow.
@@ -1806,25 +1806,14 @@ namespace krys::web::layout
         text.SetContent(krys::move(transformed), characteristics);
       }
 
-      /// @brief Makes the sizes of the parts of a text control's shadow tree that layout decides auto in
-      /// @p style, @p element's: the render tree's layout sets them in the style they share.
-      static void ResetTextControlPartSizes(const Element &element, css::ComputedStyle &style) noexcept
+      /// @brief Makes the width in @p style auto if @p element, whose it is, is a text control's placeholder:
+      /// it's as wide as the text would be, whatever `::placeholder` says.
+      static void ResetPlaceholderWidth(const Element &element, css::ComputedStyle &style) noexcept
       {
         const auto *control = TextControlOf(dom::TreeTraversal::ShadowHost(element));
-        if (!control)
-        {
-          return;
-        }
-        if (&element == control->PlaceholderElement())
+        if (control && &element == control->PlaceholderElement())
         {
           style.SetWidth(css::keywords::Auto {});
-          return;
-        }
-        auto *input = DynamicDowncast<HTMLInputElement>(*control);
-        if (&element == control->InnerTextElement().get()
-            || (input && (&element == input->ContainerElement() || &element == input->InnerBlockElement())))
-        {
-          style.SetLogicalHeight(css::keywords::Auto {});
         }
       }
 

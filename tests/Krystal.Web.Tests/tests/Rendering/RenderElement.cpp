@@ -39,7 +39,8 @@ namespace krys::web::tests
       CHECK_FALSE(renderer->IsAnonymous());
       CHECK(renderer->IsRenderElement());
       CHECK_FALSE(renderer->IsRenderText());
-      CHECK(p.BoxStyle() == &renderer->Style());
+      REQUIRE(p.BoxStyle());
+      CHECK(*p.BoxStyle() == renderer->Style());
       CHECK(renderer->Style().Display() == css::computed::Display::Block);
       CHECK(renderer->GetType() == RenderObject::Type::BlockFlow);
       CHECK(renderer->RenderName() == u8"RenderBlock");
@@ -80,7 +81,8 @@ namespace krys::web::tests
       REQUIRE(Is<Text>(text));
       REQUIRE(text->Renderer());
       CHECK(text->Renderer()->Parent() == p.Renderer());
-      CHECK(text->BoxStyle() == &p.Renderer()->Style());
+      CHECK(text->BoxStyle() == p.BoxStyle());
+      CHECK(*text->BoxStyle() == p.Renderer()->Style());
     }
 
     SECTION("A style change updates the renderer's style")
@@ -91,6 +93,8 @@ namespace krys::web::tests
       document.UpdateStyleIfNeeded();
       CHECK(span.Renderer() == renderer);
       CHECK(renderer->Style().Color() == RedColor);
+      REQUIRE(span.BoxStyle());
+      CHECK(span.BoxStyle()->Color() == RedColor);
     }
 
     SECTION("Changing display to none tears the renderer down, and back creates one")
@@ -99,6 +103,7 @@ namespace krys::web::tests
       REQUIRE_FALSE(span.SetAttribute(u8"style", u8"display: none").HasException());
       document.UpdateStyleIfNeeded();
       CHECK_FALSE(span.Renderer());
+      CHECK_FALSE(span.BoxStyle());
 
       REQUIRE_FALSE(span.SetAttribute(u8"style", u8"display: block").HasException());
       document.UpdateStyleIfNeeded();
@@ -113,6 +118,8 @@ namespace krys::web::tests
       REQUIRE_FALSE(p->ParentNode()->RemoveChild(*p).HasException());
       CHECK_FALSE(p->Renderer());
       CHECK_FALSE(span->Renderer());
+      CHECK_FALSE(p->BoxStyle());
+      CHECK_FALSE(span->BoxStyle());
     }
   }
 

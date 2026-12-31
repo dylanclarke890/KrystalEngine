@@ -49,9 +49,9 @@ namespace krys::web::html
 
   bool ProgressShadowElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
-    if (auto *progressRenderer = ProgressElement()->Renderer())
+    if (const auto *progressStyle = ProgressElement()->BoxStyle())
     {
-      return !css::computed::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
+      return !css::computed::IsNativeAppearance(progressStyle->UsedAppearance())
              && HTMLDivElement::RendererIsNeeded(style);
     }
     return false;
@@ -68,9 +68,9 @@ namespace krys::web::html
 
   bool ProgressInnerElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
   {
-    auto *progressRenderer = ProgressElement()->Renderer();
-    return progressRenderer
-           && !css::computed::IsNativeAppearance(progressRenderer->Style().UsedAppearance())
+    const auto *progressStyle = ProgressElement()->BoxStyle();
+    return progressStyle
+           && !css::computed::IsNativeAppearance(progressStyle->UsedAppearance())
            // NOLINTNEXTLINE(bugprone-parent-virtual-call): as WebKit.
            && HTMLDivElement::RendererIsNeeded(style);
   }

@@ -27,7 +27,6 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
@@ -46,16 +45,15 @@ namespace krys::web
       associatedElement = document.DocumentElement().get();
     }
 
-    if (!associatedElement || !associatedElement->Renderer())
+    const auto *style = associatedElement ? associatedElement->BoxStyle() : nullptr;
+    if (!style)
     {
       return false;
     }
 
     switch (behavior)
     {
-      case ScrollBehavior::Auto:
-        return associatedElement->Renderer()->Style().ScrollBehavior()
-               == css::computed::ScrollBehavior::Smooth;
+      case ScrollBehavior::Auto:    return style->ScrollBehavior() == css::computed::ScrollBehavior::Smooth;
       case ScrollBehavior::Instant: return false;
       case ScrollBehavior::Smooth:  return true;
     }

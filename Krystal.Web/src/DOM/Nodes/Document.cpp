@@ -3273,6 +3273,7 @@ namespace krys::web
     _initialContainingBlockStyle = nullptr;
 
     // The view gets a blank style here; the rebuild below gives it the document's.
+    _renderViewStyle = css::ComputedStyle::CreatePtr();
     _renderView = CreateRenderer<web::RenderView>(*this, css::ComputedStyle::Create());
     Node::SetRenderer(_renderView.get());
 
@@ -3298,6 +3299,7 @@ namespace krys::web
 
     _pendingRenderTreeUpdate = nullptr;
     _initialContainingBlockStyle = nullptr;
+    _renderViewStyle = nullptr;
 
     if (auto documentElement = DocumentElement())
     {
@@ -4581,10 +4583,6 @@ namespace krys::web
 
   const css::ComputedStyle &Document::RenderViewStyle() const noexcept
   {
-    if (_renderView)
-    {
-      return _renderView->Style();
-    }
     if (_renderViewStyle)
     {
       return *_renderViewStyle;
@@ -4639,13 +4637,10 @@ namespace krys::web
           _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(newStyle);
           // The used style may end up differing from the computed style due to propagation of properties from
           // elements.
+          _renderViewStyle = css::ComputedStyle::ClonePtr(newStyle);
           if (_renderView)
           {
             _renderView->SetStyle(krys::move(newStyle));
-          }
-          else
-          {
-            _renderViewStyle = css::ComputedStyle::ClonePtr(newStyle);
           }
         }
 
