@@ -9,8 +9,10 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
@@ -39,6 +41,21 @@ namespace krys::web::layout
   KRYS_NODISCARD LayoutSize RelativePositionOffset(const Box &box, LayoutUnit containingBlockWidth,
                                                    Maybe<LayoutUnit> containingBlockHeight,
                                                    bool isOnFirstLine = false) noexcept;
+
+  /// @brief The box whose fragment the containing block of @p box, which is out of flow, is in: its
+  /// containing block, or if that's an inline box, the block container holding its lines.
+  KRYS_NODISCARD const Box &ContainingFragmentBoxOf(const Box &box) noexcept;
+
+  /// @brief Where the track of a `position-area` puts a box along one axis of @p range, its containing block,
+  /// with its anchor at @p anchor.
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#resolving-spans
+  KRYS_NODISCARD LayoutRange PositionAreaRange(LayoutRange range, LayoutRange anchor,
+                                               css::computed::PositionAreaTrack track) noexcept;
+
+  /// @brief The track of @p area along @p axis, from the left or the top.
+  KRYS_NODISCARD css::computed::PositionAreaTrack
+    PhysicalPositionAreaTrack(const css::used::PositionArea &area, BoxAxis axis,
+                              WritingMode containingWritingMode) noexcept;
 
   /// @brief A fragment on the way down to a sticky box, with its border box in the view.
   struct StickyAncestor
@@ -93,7 +110,8 @@ namespace krys::web::layout
                           const LayoutRect &viewport,
                           const Func<LayoutSize(const Box &)> &scrollOffset) noexcept;
 
-  /// @brief How far each sticky box is moved, by its fragment, for boxes that aren't inline.
+  /// @brief How far scrolling moves each box that's sticky or follows its anchor, by its fragment, for boxes
+  /// that aren't inline.
   using StickyOffsets = HashMap<const BoxFragment *, LayoutSize>;
 
   /// @brief Finds how far ApplyStickyOffsets would move the sticky boxes under @p fragment into @p offsets,

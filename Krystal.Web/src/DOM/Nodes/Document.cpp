@@ -2289,8 +2289,7 @@ namespace krys::web
     {
       // Recorded where the resize observations are gathered, as the specification says.
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
-      auto lastSuccessfulPositionOptionMap =
-        css::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
+      auto lastSuccessfulPositionOptionMap = css::RecordLastSuccessfulPositionOptions(PositionTryElements());
       TreeScopeStyle().AnchorPositioning().SetLastSuccessfulPositionOptionIndexes(
         krys::move(lastSuccessfulPositionOptionMap));
     }
@@ -4586,16 +4585,41 @@ namespace krys::web
     return _queryContainers.Items();
   }
 
-  void Document::SetIsQueryContainer(Element &element, bool isContainer) noexcept
+  static void SetIsIn(WeakSet<Element> &elements, Element &element, bool isIn) noexcept
   {
-    if (isContainer)
+    if (isIn)
     {
-      _queryContainers.Add(element);
+      elements.Add(element);
     }
     else
     {
-      _queryContainers.Remove(element);
+      elements.Remove(element);
     }
+  }
+
+  void Document::SetIsQueryContainer(Element &element, bool isContainer) noexcept
+  {
+    SetIsIn(_queryContainers, element, isContainer);
+  }
+
+  List<Ref<Element>> Document::NamedAnchors() const noexcept
+  {
+    return _namedAnchors.Items();
+  }
+
+  void Document::SetIsNamedAnchor(Element &element, bool isAnchor) noexcept
+  {
+    SetIsIn(_namedAnchors, element, isAnchor);
+  }
+
+  List<Ref<Element>> Document::PositionTryElements() const noexcept
+  {
+    return _positionTryElements.Items();
+  }
+
+  void Document::SetHasPositionTryFallbacks(Element &element, bool hasFallbacks) noexcept
+  {
+    SetIsIn(_positionTryElements, element, hasFallbacks);
   }
 
   const css::ComputedStyle &Document::RenderViewStyle() const noexcept

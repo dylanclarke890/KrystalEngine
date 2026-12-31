@@ -121,6 +121,8 @@ namespace krys::web
 
     void ScrollDidEnd() noexcept override;
 
+    void UpdateAnchorPositionedAfterScroll() noexcept override;
+
   private:
     void SetScrollOffset(const ScrollOffset &offset) noexcept override;
 

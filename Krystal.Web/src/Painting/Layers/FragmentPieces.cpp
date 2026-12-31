@@ -2,6 +2,7 @@
 #include "Krystal.Core/Concepts.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -83,8 +84,9 @@ namespace krys::web::painting
     }
     const auto &style = box.Style();
     // A box that isn't turned faces away with one that it's in the 3D space of.
-    return IsFixedToViewport(box) || box.IsStickyPositioned() || style.WillChange().CanTriggerCompositing()
-           || Has3DTransform(style) || !style.Filter().IsNone() || !style.BackdropFilter().IsNone()
+    return IsFixedToViewport(box) || layout::IsMovedByScrolling(box)
+           || style.WillChange().CanTriggerCompositing() || Has3DTransform(style) || !style.Filter().IsNone()
+           || !style.BackdropFilter().IsNone()
            || (style.BackfaceVisibility() == css::computed::BackfaceVisibility::Hidden
                && css::used::Preserves3D(box.Parent().Style()))
            || AnimatesOwnPiece(box);

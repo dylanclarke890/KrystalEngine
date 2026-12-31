@@ -3,6 +3,7 @@
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
 #include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/BoxLayout/FormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
@@ -302,7 +303,14 @@ namespace krys::web::painting
       }
       if (staysBy)
       {
-        box.IsStickyPositioned() ? pieces->Stick(*staysBy) : pieces->StayInView();
+        if (IsFixedToViewport(box))
+        {
+          pieces->StayInView();
+        }
+        if (layout::IsMovedByScrolling(box))
+        {
+          pieces->Stick(*staysBy);
+        }
       }
       if (own)
       {
@@ -434,7 +442,8 @@ namespace krys::web::painting
         }
         return;
       }
-      if (scope.PageScroll && !isInOwnLayer && !positioned.InlineBox && IsFixedToViewport(box))
+      if (scope.PageScroll && !isInOwnLayer && !positioned.InlineBox && IsFixedToViewport(box)
+          && !layout::FollowsItsAnchor(box))
       {
         if (isOwnPiece && canHaveEffects && positioned.Clips.empty())
         {
@@ -453,7 +462,7 @@ namespace krys::web::painting
         }
         addStaying();
       }
-      if (scope.StickyOffsets && !isInOwnLayer && !positioned.InlineBox && box.IsStickyPositioned())
+      if (scope.StickyOffsets && !isInOwnLayer && !positioned.InlineBox && layout::IsMovedByScrolling(box))
       {
         if (isOwnPiece && canHaveEffects)
         {

@@ -1,4 +1,5 @@
-﻿#include "Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp"
+﻿#include "Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorPositioningTracker.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionTryOrder.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionFallbackSelection.hpp"
@@ -23,10 +24,26 @@ namespace krys::web::css
       return {ShareRefPtr<const web::Element>(&styleable.Element), styleable.PseudoElementIdentifier};
     }
 
+    /// @brief The element, or `::before` or `::after`, that @p styleable is, if it has a box.
+    KRYS_NODISCARD const web::Element *AnchoredElementOf(const Styleable &styleable) noexcept
+    {
+      const auto *element = &styleable.Element;
+      if (styleable.PseudoElementIdentifier)
+      {
+        element = element->PseudoElementIfExists(*styleable.PseudoElementIdentifier).get();
+      }
+      return element && element->BoxStyle() ? element : nullptr;
+    }
+
     /// @brief The content box size of the scroll container (or viewport) @p anchored is positioned in, if its
     /// scrollbars take space: their appearing or going changes what anchor() resolves to.
     KRYS_NODISCARD Maybe<LayoutSize> ScrollContainerSizeForPositionOptions(const Styleable &anchored) noexcept
     {
+      if (UsesBoxLayoutForAnchors(anchored.Element.NodeDocument()))
+      {
+        const auto *element = AnchoredElementOf(anchored);
+        return element ? ScrollbarSpaceAround(*element) : null;
+      }
       auto *renderer = anchored.Renderer();
       if (!renderer)
       {
@@ -263,8 +280,10 @@ namespace krys::web::css
     {
       return;
     }
-    auto *box = DynamicDowncast<RenderBox>(styleable.Renderer());
-    if (!box || !box->IsOutOfFlowPositioned())
+    const auto usesBoxLayout = UsesBoxLayoutForAnchors(*_document);
+    const auto *element = AnchoredElementOf(styleable);
+    auto *box = usesBoxLayout ? nullptr : DynamicDowncast<RenderBox>(styleable.Renderer());
+    if (!element || !computed::IsOutOfFlow(element->BoxStyle()->Position()) || (!usesBoxLayout && !box))
     {
       return;
     }
@@ -288,6 +307,14 @@ namespace krys::web::css
       sorting.reserve(options.OptionStyles.size() - 1);
       for (size_t i = 1; i < options.OptionStyles.size(); ++i)
       {
+        if (usesBoxLayout)
+        {
+          const auto &optionStyle = *options.OptionStyles[i].Style;
+          const auto size = InsetModifiedSizeWith(
+            *element, optionStyle, MapAxisLogicalToPhysical(optionStyle.GetWritingMode(), boxAxis));
+          sorting.push_back({krys::move(options.OptionStyles[i]), size});
+          continue;
+        }
         PositionedLayoutConstraints constraints {*box, *options.OptionStyles[i].Style, boxAxis};
         constraints.ComputeInsets();
         sorting.push_back({krys::move(options.OptionStyles[i]), constraints.InsetModifiedContainingSize()});
@@ -353,8 +380,10 @@ namespace krys::web::css
       return ResolvedStyle {options.CurrentOption()};
     };
 
-    auto *renderer = DynamicDowncast<RenderBox>(styleable.Renderer());
-    if (!renderer)
+    const auto usesBoxLayout = UsesBoxLayoutForAnchors(*_document);
+    const auto *element = AnchoredElementOf(styleable);
+    auto *renderer = usesBoxLayout ? nullptr : DynamicDowncast<RenderBox>(styleable.Renderer());
+    if (!element || (!usesBoxLayout && !renderer))
     {
       resumeQueryContainer();
       options.Chosen = true;
@@ -395,7 +424,7 @@ namespace krys::web::css
     {
       return currentOption();
     }
-    if (!OverflowsInsetModifiedContainingBlock(*renderer))
+    if (!(usesBoxLayout ? OverflowsItsArea(*element) : OverflowsInsetModifiedContainingBlock(*renderer)))
     {
       options.Chosen = true;
       return currentOption();
@@ -419,9 +448,11 @@ namespace krys::web::css
   void StyleTreeResolver::UpdateForPositionVisibility(ComputedStyle &style,
                                                       const Styleable &styleable) noexcept
   {
-    auto *anchored =
-      HasResolvedAnchorPosition(styleable) ? DynamicDowncast<RenderBox>(styleable.Renderer()) : nullptr;
-    if (!anchored)
+    const auto usesBoxLayout = UsesBoxLayoutForAnchors(*_document);
+    const auto *element = HasResolvedAnchorPosition(styleable) ? AnchoredElementOf(styleable) : nullptr;
+    const auto *anchored =
+      element && !usesBoxLayout ? DynamicDowncast<RenderBox>(styleable.Renderer()) : nullptr;
+    if (!element || (!usesBoxLayout && !anchored))
     {
       return;
     }
@@ -429,10 +460,12 @@ namespace krys::web::css
     // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening boxes,
     // the box’s visibility property computes to force-hidden."
     bool hide = visibility.Contains(computed::PositionVisibilityValue::AnchorsVisible)
-                && IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored);
+                && (usesBoxLayout ? IsDefaultAnchorHidden(*element)
+                                  : IsDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored));
     hide = hide
            || (visibility.Contains(computed::PositionVisibilityValue::NoOverflow)
-               && OverflowsInsetModifiedContainingBlock(*anchored));
+               && (usesBoxLayout ? OverflowsItsArea(*element) || HasFollowedOutOfContainingBlock(*element)
+                                 : OverflowsInsetModifiedContainingBlock(*anchored)));
     if (!hide && visibility.Contains(computed::PositionVisibilityValue::AnchorsValid))
     {
       auto state = _treeResolutionState.AnchorPositionedStates.find(AnchorPositionedKeyFor(styleable));

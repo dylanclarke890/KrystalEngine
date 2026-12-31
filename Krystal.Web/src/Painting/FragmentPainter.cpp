@@ -51,7 +51,7 @@ namespace krys::web::painting
     {
       auto viewport = scope.Viewport;
       viewport.MoveBy(-LayoutPoint(fragment.Viewport.Location()));
-      return WithStuckFragments(*fragment.ForeignContent, *scope.ScrollStates, viewport);
+      return WithStuckFragments(*scope.Tree, *fragment.ForeignContent, *scope.ScrollStates, viewport);
     }
 
     /// @brief The fragment in the tree under @p copy that's where @p fragment is in the one under @p root, of
@@ -153,10 +153,11 @@ namespace krys::web::painting
   {
     // Layers move the sticky boxes, unless what's worked out from where they are is painted too.
     const auto isMovedByLayers = pieces && !tree.GetDocument().Selection().PaintedRange();
-    const auto found = isMovedByLayers && !knownSticky ? StickyOffsetsIn(laidOut, scrollStates)
+    const auto found = isMovedByLayers && !knownSticky ? StickyOffsetsIn(tree, laidOut, scrollStates)
                                                        : Maybe<layout::StickyOffsets> {};
     const auto &stickyOffsets = isMovedByLayers && knownSticky ? *knownSticky : found;
-    auto stuck = stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, scrollStates);
+    auto stuck =
+      stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(tree, laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
     if (carets.Root && carets.Root != &root)
     {

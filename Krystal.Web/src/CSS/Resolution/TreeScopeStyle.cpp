@@ -3,6 +3,7 @@
 #include "Krystal.Core/Hashing/FastHash.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CounterStyles/CounterStyleRegistry.hpp"
 #include "Krystal.Web/CSS/CSSOM/CSSStyleSheet.hpp"
@@ -716,12 +717,18 @@ namespace krys::web::css
     {
       return false;
     }
-    if (_document->HasQueryContainers())
+    const auto hasAnchored = !_anchorPositioning.AnchorPositionedToAnchorMap().empty();
+    if (_document->HasQueryContainers() || hasAnchored || !_document->PositionTryElements().empty())
     {
       _document->View()->UpdateFragmentsForStyle();
     }
     bool didInvalidate =
       _containerSizes.InvalidateResizedContainers(*_document, context.InvalidatedContainers);
+    if (UsesBoxLayoutForAnchors(*_document))
+    {
+      return _anchorPositioning.InvalidateAnchored(*_document, context.InvalidatedAnchorPositioned)
+             || didInvalidate;
+    }
     didInvalidate |=
       _anchorPositioning.InvalidateForMovedAnchors(*renderView, context.InvalidatedAnchorPositioned);
     didInvalidate |= AnchorPositioningTracker::InvalidateForOverflowingBoxes(

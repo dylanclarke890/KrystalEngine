@@ -1138,6 +1138,41 @@ namespace krys::boo::tests
     }
   }
 
+  TEST_CASE("View: boxes that follow a scrolled anchor leave no stale pixels", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 160u);
+    View view({200, 160});
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; background: #f4f4f4 }"
+      u8"#scroller { width: 120px; height: 100px; overflow: auto; background: white }"
+      u8".row { height: 30px; border-bottom: 1px solid #888 }"
+      u8"#anchor { width: 40px; height: 20px; background: gold; anchor-name: --a }"
+      u8".follows { position: absolute; position-anchor: --a; width: 30px; height: 14px }</style>"
+      u8"<div id=scroller><div class=row></div><div class=row></div><div id=anchor></div><div "
+      u8"class=row></div>"
+      u8"<div class=row></div><div class=row></div><div class=row></div></div>"
+      u8"<div class=follows style='left: anchor(right); top: anchor(top); background: teal'></div>"
+      u8"<div class=follows style='position-area: bottom right; background: coral'></div>");
+    WaitForLoad(view);
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    auto frame = [&]
+    {
+      time += 16ms;
+      (void)view.Update(time);
+      (void)fixture.Painted(view);
+    };
+    frame();
+    frame();
+    CheckNoStalePixels(fixture, view, "anchored-first");
+    auto scroller = view.Document().GetElementById(u8"scroller");
+    for (int32 y : {10, 40, 5})
+    {
+      scroller->SetScrollTop(y);
+      frame();
+      CheckNoStalePixels(fixture, view, "anchored-" + std::to_string(y));
+    }
+  }
+
   TEST_CASE("View: scrolling under a fixed backdrop repaints nothing", "[UI][GPU]")
   {
     const utf8_string page =

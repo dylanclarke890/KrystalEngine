@@ -4107,6 +4107,16 @@ namespace krys::boo::tests
        u8"green'></div></div>"},
       {"sticky", true,
        u8"<div style='position: sticky; top: 0; width: 80px; height: 30px; background: red'></div>"},
+      {"fixed by an anchor on the page", true,
+       u8"<div style='width: 60px; height: 30px; background: gold; anchor-name: --a'></div><div "
+       u8"style='position: fixed; position-anchor: --a; left: anchor(right); top: anchor(bottom); width: "
+       u8"50px; "
+       u8"height: 20px; background: green'></div>"},
+      {"by a sticky anchor", true,
+       u8"<div style='position: sticky; top: 5px; width: 60px; height: 30px; background: gold; anchor-name: "
+       u8"--a'></div><div style='position: absolute; position-anchor: --a; position-area: bottom right; "
+       u8"width: "
+       u8"50px; height: 20px; background: green'></div>"},
       {"layers that move", true,
        u8"<style>p:nth-of-type(3n) { position: relative; left: 9px; background: rgb(0 128 0 / .3) } "
        u8"p:nth-of-type(4n)::after { "

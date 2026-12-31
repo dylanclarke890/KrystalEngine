@@ -2,6 +2,7 @@
 #include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -38,7 +39,7 @@ namespace krys::web::painting
 {
   namespace
   {
-    /// @brief Whether there's a sticky box under @p fragment, or on its lines.
+    /// @brief Whether scrolling moves a box under @p fragment, or on its lines.
     KRYS_NODISCARD bool HasStickyFragments(const layout::BoxFragment &fragment) noexcept
     {
       if (fragment.HoldsOnlyFlow)
@@ -57,11 +58,24 @@ namespace krys::web::painting
       }
       return std::ranges::any_of(
         fragment.Children, [](const layout::BoxFragment &child)
-        { return child.GeneratingBox->IsStickyPositioned() || HasStickyFragments(child); });
+        { return layout::IsMovedByScrolling(*child.GeneratingBox) || HasStickyFragments(child); });
+    }
+
+    /// @brief How far @p scrollStates have the content of a box scrolled.
+    KRYS_NODISCARD layout::BoxScrollOffset
+      ScrollOffsetsFrom(const FragmentScrollStates &scrollStates) noexcept
+    {
+      return [&scrollStates](const layout::Box &box)
+      {
+        const auto it = scrollStates.find(&box);
+        return it == scrollStates.end()
+                 ? LayoutSize {}
+                 : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
+      };
     }
   }
 
-  Maybe<layout::BoxFragment> WithStuckFragments(const layout::BoxFragment &root,
+  Maybe<layout::BoxFragment> WithStuckFragments(const layout::BoxTree &tree, const layout::BoxFragment &root,
                                                 const FragmentScrollStates &scrollStates,
                                                 const Maybe<LayoutRect> &viewport) noexcept
   {
@@ -70,34 +84,24 @@ namespace krys::web::painting
       return null;
     }
     auto stuck = root;
-    layout::ApplyStickyPositions(
-      stuck,
-      [&](const layout::Box &box)
-      {
-        auto it = scrollStates.find(&box);
-        return it == scrollStates.end()
-                 ? LayoutSize {}
-                 : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
-      },
-      viewport);
+    const auto scrollOffset = ScrollOffsetsFrom(scrollStates);
+    layout::ApplyStickyPositions(stuck, scrollOffset, viewport);
+    layout::ApplyAnchoredOffsets(tree, stuck, scrollOffset);
     return stuck;
   }
 
-  Maybe<layout::StickyOffsets> StickyOffsetsIn(const layout::BoxFragment &root,
+  Maybe<layout::StickyOffsets> StickyOffsetsIn(const layout::BoxTree &tree, const layout::BoxFragment &root,
                                                const FragmentScrollStates &scrollStates) noexcept
   {
     layout::StickyOffsets offsets;
     layout::StickyAncestors ancestors;
-    const auto isAll = layout::FindStickyOffsets(
-      root, root.BorderBoxRect, ancestors, root.BorderBoxRect,
-      [&](const layout::Box &box)
-      {
-        const auto it = scrollStates.find(&box);
-        return it == scrollStates.end()
-                 ? LayoutSize {}
-                 : LayoutSize(LayoutUnit(it->second.Position.X()), LayoutUnit(it->second.Position.Y()));
-      },
-      offsets);
+    const auto scrollOffset = ScrollOffsetsFrom(scrollStates);
+    const auto isAll = layout::FindStickyOffsets(root, root.BorderBoxRect, ancestors, root.BorderBoxRect,
+                                                 scrollOffset, offsets);
+    if (isAll)
+    {
+      layout::AddAnchoredOffsets(tree, root, scrollOffset, offsets);
+    }
     return isAll ? Maybe<layout::StickyOffsets>(krys::move(offsets)) : null;
   }
 
@@ -425,7 +429,7 @@ namespace krys::web::painting
         auto viewport = Viewport;
         viewport.MoveBy(-LayoutPoint(svg.Viewport.Location()));
         const auto *foreign = svg.ForeignContent.get();
-        if (auto stuck = WithStuckFragments(*foreign, Placement._scrollStates, viewport))
+        if (auto stuck = WithStuckFragments(Placement._tree, *foreign, Placement._scrollStates, viewport))
         {
           Placement._stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
           foreign = Placement._stuck.back().get();
@@ -514,7 +518,7 @@ namespace krys::web::painting
         }
         auto stuckBy = child.StickyOffset;
         auto borderBox = child.BorderBoxRect;
-        if (Placement._stickyOffsets && box.IsStickyPositioned())
+        if (Placement._stickyOffsets && layout::IsMovedByScrolling(box))
         {
           if (const auto it = Placement._stickyOffsets->find(&child); it != Placement._stickyOffsets->end())
           {
@@ -635,9 +639,9 @@ namespace krys::web::painting
     Forget();
     _root = &laidOut;
     _scrollStates = krys::move(scrollStates);
-    _stickyOffsets = StickyOffsetsIn(laidOut, _scrollStates);
+    _stickyOffsets = StickyOffsetsIn(_tree, laidOut, _scrollStates);
     if (auto stuck =
-          _stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(laidOut, _scrollStates))
+          _stickyOffsets ? Maybe<layout::BoxFragment> {} : WithStuckFragments(_tree, laidOut, _scrollStates))
     {
       _stuck.push_back(CreateUnique<layout::BoxFragment>(krys::move(*stuck)));
       _root = _stuck.back().get();

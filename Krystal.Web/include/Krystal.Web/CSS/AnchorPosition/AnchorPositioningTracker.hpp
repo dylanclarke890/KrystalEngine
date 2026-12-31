@@ -8,6 +8,7 @@
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
@@ -45,6 +46,8 @@ namespace krys::web::css
     /// @brief Each anchor's position at the last layout, by address; the weak pointer tells a destroyed
     /// renderer from a new one at the same address.
     HashMap<const RenderBoxModelObject *, Pair<WeakPtr<const RenderObject>, AnchorPosition>> _anchorPositions;
+    /// @brief The same of the box layout's.
+    HashMap<const Element *, Pair<WeakPtr<const Element>, AnchorPlace>> _anchorPlaces;
     HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> _lastSuccessfulPositionOptionIndexes;
 
   public:
@@ -73,6 +76,13 @@ namespace krys::web::css
     /// @return Whether any was invalidated.
     static bool InvalidateForOverflowingBoxes(RenderView &renderView,
                                               HashSet<const Element *> &invalidated) noexcept;
+
+    /// @brief Notes where the anchors of @p anchored are, once they're found, so that those that move from
+    /// there are known.
+    void NoteAnchorPlaces(const Element &anchored) noexcept;
+
+    /// @brief InvalidateForMovedAnchors and InvalidateForOverflowingBoxes, going by the box layout.
+    bool InvalidateAnchored(const Document &document, HashSet<const Element *> &invalidated) noexcept;
 
     /// @brief Updates the scroll adjustments, and forgets the elements that no longer use anchors.
     void DidResolveStyle(RenderView *renderView) noexcept;

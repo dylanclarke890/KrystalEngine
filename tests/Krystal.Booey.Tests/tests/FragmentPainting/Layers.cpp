@@ -209,6 +209,23 @@ namespace krys::boo::tests
       {{u8"", {0, 60}}, {u8"c", {0, 50}}});
   }
 
+  TEST_CASE("FragmentPainting: boxes that follow scrolled anchors match the render tree's",
+            "[FragmentPainting][css-anchor-position-1:scroll]")
+  {
+    CheckFragmentPaintingMatchesRenderTree(
+      "anchored-scrolled",
+      u8R"html(<!DOCTYPE html><style>body { margin: 0; height: 600px } .a { background: gold; width: 40px; height: 20px } )html"
+      u8R"html(.t { position: absolute; width: 30px; height: 12px; background: teal }</style>)html"
+      u8R"html(<div id=c style="overflow: auto; width: 140px; height: 90px; background: #eee"><div style="height: 50px"></div>)html"
+      u8R"html(<div class=a style="anchor-name: --a"></div><div style="height: 200px"></div></div>)html"
+      u8R"html(<div class=t style="position-anchor: --a; left: anchor(right); top: anchor(bottom); anchor-name: --b"></div>)html"
+      u8R"html(<div class=t style="position-anchor: --a; position-area: top right; background: coral"></div>)html"
+      u8R"html(<div class=t style="position-anchor: --b; left: anchor(right); top: anchor(top); background: plum"></div>)html"
+      u8R"html(<div class=a style="margin: 10px; anchor-name: --p"></div><div class=t style="position: fixed; )html"
+      u8R"html(position-anchor: --p; left: anchor(right); top: anchor(top)"></div>)html",
+      {{u8"", {0, 15}}, {u8"c", {0, 20}}});
+  }
+
   TEST_CASE("FragmentPainting: absolutely positioned children of flex and grid containers paint in order",
             "[FragmentPainting][css-flexbox-1:order-modified-document-order]")
   {

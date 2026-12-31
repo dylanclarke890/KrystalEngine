@@ -354,7 +354,8 @@ namespace krys::web::painting
       SetBounds(_pieces.back(), null);
     }
 
-    /// @brief The same if it's sticky, and moved by @p stuckBy.
+    /// @brief The same if it's sticky or follows its anchor, and moved by @p stuckBy: if it stays in the view
+    /// too, from where it's on the page.
     void Stick(const SizeF &stuckBy) noexcept
     {
       _pieces.back().IsSticky = true;

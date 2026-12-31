@@ -82,6 +82,15 @@ namespace krys::web::layout
 {
   namespace
   {
+    /// @brief The style that boxes of @p element are laid out with: its box's, or if it has none, what's
+    /// known of its style. While it's to be restyled, what's asked for its computed style gives it another to
+    /// answer that with, which has no anchors resolved.
+    KRYS_NODISCARD const css::ComputedStyle *StyleToLayOut(const Element &element) noexcept
+    {
+      const auto *style = element.BoxStyle();
+      return style ? style : element.ExistingComputedStyle();
+    }
+
     KRYS_NODISCARD Box::NodeType BoxTreeNodeType(const Document &document, const Element &element) noexcept
     {
       if (&element == document.DocumentElement().get())
@@ -236,7 +245,7 @@ namespace krys::web::layout
           return ancestor;
         }
         // Its style applies once it generates a box.
-        if (const auto *style = ancestor->ExistingComputedStyle();
+        if (const auto *style = StyleToLayOut(*ancestor);
             style && style->Display() != css::computed::Display::None
             && css::used::ShouldApplyStyleContainment(*style, *ancestor))
         {
@@ -1340,7 +1349,7 @@ namespace krys::web::layout
         {
           previous = it->second;
         }
-        else if (auto *ownerStyle = owner ? owner->ExistingComputedStyle() : nullptr;
+        else if (auto *ownerStyle = owner ? StyleToLayOut(*owner) : nullptr;
                  ownerStyle && ownerStyle->GetCounters().EffectsOn(u8"list-item").Reset)
         {
           previous = *ownerStyle->GetCounters().EffectsOn(u8"list-item").Reset;
@@ -1758,7 +1767,7 @@ namespace krys::web::layout
           styleBox = &styleBox->Parent();
         }
         const auto *element = DynamicDowncast<Element>(styleBox->GeneratingNode());
-        const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
+        const auto *elementStyle = element ? StyleToLayOut(*element) : nullptr;
         const auto *pseudoStyle = elementStyle
                                     ? elementStyle->GetCachedPseudoStyle(
                                         css::PseudoElementIdentifier {css::PseudoElementType::FirstLetter})
@@ -1824,12 +1833,12 @@ namespace krys::web::layout
         if (auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
         {
           auto *host = pseudoElement->HostElement();
-          auto *hostStyle = host ? host->ExistingComputedStyle() : nullptr;
+          auto *hostStyle = host ? StyleToLayOut(*host) : nullptr;
           return hostStyle ? hostStyle->GetCachedPseudoStyle(
                                css::PseudoElementIdentifier {pseudoElement->GetPseudoElementType()})
                            : nullptr;
         }
-        return element.ExistingComputedStyle();
+        return StyleToLayOut(element);
       }
 
       /// @brief Appends the box @p host's `::before` or `::after` pseudo-element (@p type) generates, if it
@@ -1853,7 +1862,7 @@ namespace krys::web::layout
         {
           return;
         }
-        auto *hostStyle = host.ExistingComputedStyle();
+        auto *hostStyle = StyleToLayOut(host);
         auto *style =
           hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
         if (!style || style->Display() == css::computed::Display::None || !style->Content().IsData())
@@ -2638,7 +2647,7 @@ namespace krys::web::layout
               children.push_back(krys::move(previous));
               continue;
             }
-            const auto *style = element->ExistingComputedStyle();
+            const auto *style = StyleToLayOut(*element);
             if (style && style->Display() != css::computed::Display::None)
             {
               NotePseudoElements(*style);
@@ -2700,7 +2709,7 @@ namespace krys::web::layout
       /// @see https://drafts.csswg.org/css-forms-1/#picker-icon
       void AppendSelectPartBox(const Element &host, css::PseudoElementType type, BoxList &children) noexcept
       {
-        const auto *hostStyle = host.ExistingComputedStyle();
+        const auto *hostStyle = StyleToLayOut(host);
         const auto *style =
           hostStyle ? hostStyle->GetCachedPseudoStyle(css::PseudoElementIdentifier {type}) : nullptr;
         if (!style || style->Display() == css::computed::Display::None || !style->Content().IsData())
@@ -3018,7 +3027,7 @@ namespace krys::web::layout
                                                                        bool isFirstInFlow) noexcept
     {
       const auto *element = box.IsAnonymous() ? nullptr : tree.GeneratingElement(box);
-      const auto *elementStyle = element ? element->ExistingComputedStyle() : nullptr;
+      const auto *elementStyle = element ? StyleToLayOut(*element) : nullptr;
       const auto *style = elementStyle ? elementStyle->GetCachedPseudoStyle(
                                            css::PseudoElementIdentifier {css::PseudoElementType::FirstLine})
                                        : nullptr;
@@ -3545,7 +3554,7 @@ namespace krys::web::layout
     for (auto *element : elements)
     {
       const auto *box = BoxOf(*element);
-      const auto *style = element->ExistingComputedStyle();
+      const auto *style = StyleToLayOut(*element);
       if (!box && !Is<SVGElement>(*element)
           && (!style || style->Display() != css::computed::Display::Contents))
       {
@@ -3629,7 +3638,7 @@ namespace krys::web::layout
     auto builder = BoxTreeBuilder {*_document,      markerTexts, replacement.MissingImages,
                                    generatedImages, textOffsets, replacement.LastCharacters};
     builder.Previous.emplace(PreviousBoxes {_boxes, _lastCharacters, _fragmentsId, &replacement.Moved});
-    if (const auto *style = element.ExistingComputedStyle())
+    if (const auto *style = StyleToLayOut(element))
     {
       builder.NotePseudoElements(*style);
       builder.InstantiateCounters(element, *style);
@@ -3668,7 +3677,7 @@ namespace krys::web::layout
       {
         const auto *box = DynamicDowncast<ElementBox>(*child);
         const auto *element = box ? DynamicDowncast<SVGElement>(box->GeneratingNode()) : nullptr;
-        if (!element || Is<InitialContainingBlock>(*box) || !element->ExistingComputedStyle())
+        if (!element || Is<InitialContainingBlock>(*box) || !StyleToLayOut(*element))
         {
           return false;
         }
@@ -3685,7 +3694,7 @@ namespace krys::web::layout
   bool BoxTree::RestyleSVGContent(SVGSvgElement &svg) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(BoxOf(svg));
-    const auto *style = svg.ExistingComputedStyle();
+    const auto *style = StyleToLayOut(svg);
     List<Pair<const ElementBox *, const Element *>> boxes;
     if (!box || !box->ReplacedContent() || !style || !ListSVGContentBoxes(*box->ReplacedContent(), boxes))
     {
@@ -3694,8 +3703,8 @@ namespace krys::web::layout
     const_cast<ElementBox &>(*box->ReplacedContent()).UpdateStyle(SVGContentStyle(*style), nullptr);
     for (const auto &[content, element] : boxes)
     {
-      const_cast<ElementBox &>(*content).UpdateStyle(
-        css::ComputedStyle::Clone(*element->ExistingComputedStyle()), nullptr);
+      const_cast<ElementBox &>(*content).UpdateStyle(css::ComputedStyle::Clone(*StyleToLayOut(*element)),
+                                                     nullptr);
     }
     return true;
   }
@@ -3703,7 +3712,7 @@ namespace krys::web::layout
   UniquePtr<ElementBox> BoxTree::ReplaceSVGContent(SVGSvgElement &svg) noexcept
   {
     const auto *box = DynamicDowncast<ElementBox>(BoxOf(svg));
-    const auto *style = svg.ExistingComputedStyle();
+    const auto *style = StyleToLayOut(svg);
     if (!box || !box->ReplacedContent() || !style || _hasFirstLetters || _hasFirstLines || _hasVerticalText)
     {
       return nullptr;
@@ -3850,7 +3859,7 @@ namespace krys::web::layout
         builder.HasFirstLines = previous->_hasFirstLines;
         builder.HasVerticalText = previous->_hasVerticalText;
       }
-      if (const auto *style = documentElement->ExistingComputedStyle();
+      if (const auto *style = StyleToLayOut(*documentElement);
           style && style->Display() != css::computed::Display::None)
       {
         builder.NotePseudoElements(*style);
@@ -3870,7 +3879,7 @@ namespace krys::web::layout
         }
         const auto identifier = css::PseudoElementIdentifier {css::PseudoElementType::Backdrop};
         // The one that's been resolved has its animations.
-        const auto *elementStyle = element->ExistingComputedStyle();
+        const auto *elementStyle = StyleToLayOut(*element);
         const auto *resolved = elementStyle ? elementStyle->GetCachedPseudoStyle(identifier) : nullptr;
         auto backdropStyle = resolved ? css::ComputedStyle::ClonePtr(*resolved) : nullptr;
         if (!backdropStyle)

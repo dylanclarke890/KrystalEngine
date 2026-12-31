@@ -9,6 +9,7 @@
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
@@ -1023,6 +1024,8 @@ namespace krys::web
     if (document && document->GetSettings().UsesBoxLayout && document->HasLivingRenderTree()
         && !_isBuildingFragments && !_layoutContext.IsInLayout() && !document->InRenderTreeUpdate())
     {
+      // Others' styles are still to come, but what has been marked has its.
+      _fragmentsNeedStyles = _fragmentsNeedStyles || !document->LayoutMarks().empty();
       UpdateFragments(*document);
     }
   }
@@ -3325,6 +3328,10 @@ namespace krys::web
 
   void FrameView::UpdateAnchorPositionedAfterScroll() noexcept
   {
+    if (const auto *document = Frame().Document())
+    {
+      css::InvalidateAnchoredAfterScroll(*document);
+    }
     if (auto *view = GetRenderViewForUpdate())
     {
       css::UpdateScrollAdjustments(*view);

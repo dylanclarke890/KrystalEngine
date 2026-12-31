@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxQueries.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -259,11 +260,13 @@ namespace krys::web::painting
           auto layerBorderBox = borderBox;
           layerBorderBox.Move(UnscrolledOffsetFor(clips, box) + ViewportUnscrolledOffsetFor(box, scope));
           auto stuckBy = LayoutSize {};
-          if (scope.StickyOffsets && box.IsStickyPositioned())
+          if (scope.StickyOffsets && layout::IsMovedByScrolling(box))
           {
             const auto it = scope.StickyOffsets->find(&child);
             stuckBy = it == scope.StickyOffsets->end() ? LayoutSize {} : it->second;
             layerBorderBox.Move(stuckBy);
+            // Its layer keeps one that's fixed to the viewport there too.
+            stuckBy += ViewportUnscrolledOffsetFor(box, scope);
           }
           positioned.push_back(
             {&child, layerBorderBox, nullptr, LayerZIndex(box), OverflowClipsFor(clips, box), stuckBy});
@@ -531,7 +534,7 @@ namespace krys::web::painting
                                [](const PositionedFragment &layer)
                                {
                                  const auto &box = *layer.Fragment->GeneratingBox;
-                                 return IsFixedToViewport(box) || box.IsStickyPositioned()
+                                 return IsFixedToViewport(box) || layout::IsMovedByScrolling(box)
                                         || (layer.InlineBox && layer.InlineBox->IsStickyPositioned());
                                });
                     });

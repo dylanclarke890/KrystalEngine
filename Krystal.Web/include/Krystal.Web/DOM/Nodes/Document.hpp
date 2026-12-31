@@ -482,6 +482,10 @@ namespace krys::web
 
     // The elements whose boxes are query containers.
     WeakSet<Element> _queryContainers;
+
+    // Those with an `anchor-name`, and those with `position-try-fallbacks`.
+    WeakSet<Element> _namedAnchors;
+    WeakSet<Element> _positionTryElements;
     bool _autofocusProcessed {false};
     bool _designModeEnabled {false};
     bool _isRunningExecCommand {false};
@@ -2112,6 +2116,16 @@ namespace krys::web
 
     /// @brief Notes whether @p element 's box is a query container.
     void SetIsQueryContainer(Element &element, bool isContainer) noexcept;
+
+    /// @brief The elements with boxes that have an `anchor-name`.
+    KRYS_NODISCARD List<Ref<Element>> NamedAnchors() const noexcept;
+
+    void SetIsNamedAnchor(Element &element, bool isAnchor) noexcept;
+
+    /// @brief The elements with absolutely positioned boxes that have `position-try-fallbacks`.
+    KRYS_NODISCARD List<Ref<Element>> PositionTryElements() const noexcept;
+
+    void SetHasPositionTryFallbacks(Element &element, bool hasFallbacks) noexcept;
 
     KRYS_NODISCARD bool IsInStyleInterleavedLayout() const noexcept
     {

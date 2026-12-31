@@ -19,6 +19,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include <utility>
 

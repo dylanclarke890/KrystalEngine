@@ -528,6 +528,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/CSS/Align/Used/SelfPosition.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp
+  include/Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp
@@ -548,6 +549,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/CSSPositionTryDescriptors.hpp
   include/Krystal.Web/CSS/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp
+  include/Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp
   include/Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionFallbackSelection.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionTryTactics.hpp
@@ -1995,6 +1997,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Align/Used/Internals/LeftOrRightIsStart.cpp
   src/CSS/Align/Used/SelfAlignment.cpp
   src/CSS/AnchorPosition/AnchorFunctions.cpp
+  src/CSS/AnchorPosition/AnchorGeometry.cpp
   src/CSS/AnchorPosition/AnchorResolution.cpp
   src/CSS/AnchorPosition/AnchorScrollAdjuster.cpp
   src/CSS/AnchorPosition/AnchorPositionParsing.cpp
@@ -2013,6 +2016,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/CSS/AnchorPosition/CSSPositionTryRule.cpp
   src/CSS/AnchorPosition/DefaultAnchor.cpp
+  src/CSS/AnchorPosition/RememberedAnchorScroll.cpp
   src/CSS/AnchorPosition/PositionFallbackSelection.cpp
   src/CSS/AnchorPosition/PositionTryTactics.cpp
   src/CSS/AnchorPosition/PositionVisibilityChecks.cpp
@@ -3666,6 +3670,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Block/BlockUpdate.hpp
   include/Krystal.Web/BoxLayout/Block/BoxQueries.hpp
   include/Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp
+  include/Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp
   include/Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp
   include/Krystal.Web/BoxLayout/Block/ReplacedSizing.hpp
   include/Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp
@@ -3829,6 +3834,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Block/BlockFlow.cpp
   src/BoxLayout/Block/BoxQueries.cpp
   src/BoxLayout/Flex/FlexAlignment.cpp
+  src/BoxLayout/Positioned/AnchorScroll.cpp
   src/BoxLayout/Positioned/RelativePosition.cpp
   src/BoxLayout/Block/ReplacedSizing.cpp
   src/BoxLayout/Inline/ListMarkerBounds.cpp

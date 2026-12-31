@@ -2043,12 +2043,6 @@ namespace krys::web::layout
     KRYS_NODISCARD Maybe<LayoutRect> BoundsOfElementIn(const BoxFragment &fragment, LayoutPoint offset,
                                                        const web::Element &element) const noexcept;
 
-    /// @brief Where the track of a `position-area` puts a box along one axis of @p range, its containing
-    /// block, with its anchor at @p anchor.
-    /// @see https://drafts.csswg.org/css-anchor-position-1/#resolving-spans
-    KRYS_NODISCARD static LayoutRange PositionAreaRange(LayoutRange range, LayoutRange anchor,
-                                                        css::computed::PositionAreaTrack track) noexcept;
-
     /// @brief How @p box, absolutely positioned in @p containingBlock, whose fragment is @p fragment, is
     /// aligned in @p area, that being its containing block's padding box @p paddingBox or its grid area,
     /// which its `position-area` changes. All of them are in the containing block's writing mode. Null if

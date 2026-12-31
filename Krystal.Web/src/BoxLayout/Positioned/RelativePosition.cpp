@@ -32,19 +32,57 @@ namespace krys::web::layout
     return {left ? *left : right ? -*right : 0_lu, top ? *top : bottom ? -*bottom : 0_lu};
   }
 
-  namespace
+  const Box &ContainingFragmentBoxOf(const Box &box) noexcept
   {
-    /// @brief The box whose fragment the containing block of @p box, which is out of flow, is in: its
-    /// containing block, or if that's an inline box, the block container holding its lines.
-    KRYS_NODISCARD const Box &ContainingFragmentBoxOf(const Box &box) noexcept
+    const Box *containing = &box.OutOfFlowContainingBlock();
+    while (containing->IsInlineBox() && !Is<InitialContainingBlock>(*containing))
     {
-      const Box *containing = &box.OutOfFlowContainingBlock();
-      while (containing->IsInlineBox() && !Is<InitialContainingBlock>(*containing))
-      {
-        containing = &containing->Parent();
-      }
-      return *containing;
+      containing = &containing->Parent();
     }
+    return *containing;
+  }
+
+  LayoutRange PositionAreaRange(LayoutRange range, LayoutRange anchor,
+                                css::computed::PositionAreaTrack track) noexcept
+  {
+    switch (track)
+    {
+      case css::computed::PositionAreaTrack::Start: range.ShiftMaxEdgeTo(anchor.Min()); break;
+      case css::computed::PositionAreaTrack::SpanStart:
+        range.ShiftMaxEdgeTo(anchor.Max());
+        range.CapMinEdgeTo(anchor.Min());
+        break;
+      case css::computed::PositionAreaTrack::End: range.ShiftMinEdgeTo(anchor.Max()); break;
+      case css::computed::PositionAreaTrack::SpanEnd:
+        range.ShiftMinEdgeTo(anchor.Min());
+        range.FloorMaxEdgeTo(anchor.Max());
+        break;
+      case css::computed::PositionAreaTrack::Center: return anchor;
+      case css::computed::PositionAreaTrack::SpanAll:
+        range.CapMinEdgeTo(anchor.Min());
+        range.FloorMaxEdgeTo(anchor.Max());
+        break;
+    }
+    return range;
+  }
+
+  css::computed::PositionAreaTrack PhysicalPositionAreaTrack(const css::used::PositionArea &area,
+                                                             BoxAxis axis,
+                                                             WritingMode containingWritingMode) noexcept
+  {
+    const auto track = area.Track(axis);
+    if (axis != BoxAxis::Horizontal || !containingWritingMode.IsVertical()
+        || !containingWritingMode.IsBlockFlipped())
+    {
+      return track;
+    }
+    // It's from where the containing block's blocks start.
+    using enum css::computed::PositionAreaTrack;
+    return track == Start       ? End
+           : track == End       ? Start
+           : track == SpanStart ? SpanEnd
+           : track == SpanEnd   ? SpanStart
+                                : track;
   }
 
   bool IsStickyScrollContainer(const Box &box) noexcept

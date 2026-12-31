@@ -28,6 +28,7 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Computed/PositionArea.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Used/PositionArea.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToUsed.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
@@ -110,30 +111,6 @@ namespace krys::web::layout
     return bounds;
   }
 
-  LayoutRange BoxLayout::PositionAreaRange(LayoutRange range, LayoutRange anchor,
-                                           css::computed::PositionAreaTrack track) noexcept
-  {
-    switch (track)
-    {
-      case css::computed::PositionAreaTrack::Start: range.ShiftMaxEdgeTo(anchor.Min()); break;
-      case css::computed::PositionAreaTrack::SpanStart:
-        range.ShiftMaxEdgeTo(anchor.Max());
-        range.CapMinEdgeTo(anchor.Min());
-        break;
-      case css::computed::PositionAreaTrack::End: range.ShiftMinEdgeTo(anchor.Max()); break;
-      case css::computed::PositionAreaTrack::SpanEnd:
-        range.ShiftMinEdgeTo(anchor.Min());
-        range.FloorMaxEdgeTo(anchor.Max());
-        break;
-      case css::computed::PositionAreaTrack::Center: return anchor;
-      case css::computed::PositionAreaTrack::SpanAll:
-        range.CapMinEdgeTo(anchor.Min());
-        range.FloorMaxEdgeTo(anchor.Max());
-        break;
-    }
-    return range;
-  }
-
   Maybe<BoxLayout::OutOfFlowAlignment> BoxLayout::OutOfFlowAlignmentOf(const ElementBox &containingBlock,
                                                                        const BoxFragment &fragment,
                                                                        const ElementBox &box,
@@ -183,6 +160,13 @@ namespace krys::web::layout
     {
       return BlockLayoutPhysicalRect(rect, writingMode, physicalSize);
     };
+    if (anchor)
+    {
+      // It's laid out where its anchor was when that was found, and moves on with it from there.
+      auto scrolled = physical(*anchor);
+      scrolled.Move(-css::RememberedAnchorScrollOf(*_tree.GeneratingElement(box)));
+      anchor = BlockLayoutLogicalRect(scrolled, writingMode, physicalSize);
+    }
     auto rangeOf = [](const LayoutRect &rect, bool isHorizontal)
     {
       auto range = LayoutRange {};
@@ -231,17 +215,8 @@ namespace krys::web::layout
         {
           range = expandedToScrolled(range, isHorizontal);
         }
-        auto track = usedArea->Track(isHorizontal ? BoxAxis::Horizontal : BoxAxis::Vertical);
-        if (isHorizontal && writingMode.IsVertical() && writingMode.IsBlockFlipped())
-        {
-          // It's from where the containing block's blocks start.
-          using enum css::computed::PositionAreaTrack;
-          track = track == Start       ? End
-                  : track == End       ? Start
-                  : track == SpanStart ? SpanEnd
-                  : track == SpanEnd   ? SpanStart
-                                       : track;
-        }
+        const auto track = PhysicalPositionAreaTrack(
+          *usedArea, isHorizontal ? BoxAxis::Horizontal : BoxAxis::Vertical, writingMode);
         return PositionAreaRange(range, rangeOf(physical(*anchor), isHorizontal), track);
       };
       auto across = areaRange(true);

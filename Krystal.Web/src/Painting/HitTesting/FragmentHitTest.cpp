@@ -1033,7 +1033,8 @@ namespace krys::web::painting
         auto viewport = _scope.Viewport;
         viewport.MoveBy(-LayoutPoint(fragment.Viewport.Location()));
         _scope.OuterClips = nullptr;
-        auto stuck = WithStuckFragments(*fragment.ForeignContent, *_scope.ScrollStates, viewport);
+        auto stuck =
+          WithStuckFragments(*_scope.Tree, *fragment.ForeignContent, *_scope.ScrollStates, viewport);
         const auto &root = stuck ? *stuck : *fragment.ForeignContent;
         auto motionPaths = HashMap<const layout::BoxFragment *, MotionPathData> {};
         FragmentAncestors ancestors;
@@ -1112,7 +1113,7 @@ namespace krys::web::painting
                            const HitTestRequest &request, const HitTestLocation &location, PointF pointInView,
                            HitTestResult &result) noexcept
   {
-    auto stuck = WithStuckFragments(laidOut, scrollStates);
+    auto stuck = WithStuckFragments(tree, laidOut, scrollStates);
     const auto &root = stuck ? *stuck : laidOut;
     auto motionPaths = HashMap<const layout::BoxFragment *, MotionPathData> {};
     FragmentAncestors ancestors;

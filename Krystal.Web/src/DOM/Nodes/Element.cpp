@@ -2688,6 +2688,19 @@ namespace krys::web
     {
       NodeDocument().SetIsQueryContainer(*this, is);
     }
+    if (const auto is = !style.AnchorNames().IsNone();
+        is != (_boxStyle && !_boxStyle->AnchorNames().IsNone()))
+    {
+      NodeDocument().SetIsNamedAnchor(*this, is);
+    }
+    const auto hasFallbacks = [](const css::ComputedStyle &boxStyle)
+    {
+      return !boxStyle.PositionTryFallbacks().IsNone() && css::computed::IsOutOfFlow(boxStyle.Position());
+    };
+    if (const auto has = hasFallbacks(style); has != (_boxStyle && hasFallbacks(*_boxStyle)))
+    {
+      NodeDocument().SetHasPositionTryFallbacks(*this, has);
+    }
     if (_boxStyle)
     {
       *_boxStyle = krys::move(style);
@@ -2703,6 +2716,14 @@ namespace krys::web
     if (_boxStyle && _boxStyle->ContainerType() != css::computed::ContainerType::Normal)
     {
       NodeDocument().SetIsQueryContainer(*this, false);
+    }
+    if (_boxStyle && !_boxStyle->AnchorNames().IsNone())
+    {
+      NodeDocument().SetIsNamedAnchor(*this, false);
+    }
+    if (_boxStyle && !_boxStyle->PositionTryFallbacks().IsNone())
+    {
+      NodeDocument().SetHasPositionTryFallbacks(*this, false);
     }
     _boxStyle = nullptr;
   }

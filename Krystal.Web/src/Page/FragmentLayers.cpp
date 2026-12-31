@@ -258,7 +258,7 @@ namespace krys::web
     VisitLayers(page->Children,
                 [&](PieceLayer &layer)
                 {
-                  if (layer.StaysInView)
+                  if (layer.StaysInView && !layer.IsSticky)
                   {
                     MoveLayer(layer, -distance);
                   }
@@ -316,17 +316,22 @@ namespace krys::web
         {
           inIt = _view.LayeredScrollOffset(*layer.Box).value_or(LayoutSize {});
         }
-        else if (layer.StaysInView)
-        {
-          inIt = {};
-        }
         else if (layer.IsSticky)
         {
           const auto it = offsets.find(layer.Box.get());
-          const auto stuckBy = painting::LayerStickyOffset(it == offsets.end() ? LayoutSize {} : it->second,
-                                                           scrolled, DeviceScaleFactor());
+          auto offset = it == offsets.end() ? LayoutSize {} : it->second;
+          if (layer.StaysInView)
+          {
+            // It's kept in the view, and moved from there with its anchor.
+            offset += scrolled;
+          }
+          const auto stuckBy = painting::LayerStickyOffset(offset, scrolled, DeviceScaleFactor());
           MoveLayer(layer, stuckBy - layer.StuckBy);
           layer.StuckBy = stuckBy;
+        }
+        if (layer.StaysInView)
+        {
+          inIt = {};
         }
         self(layer.Children, inIt);
       }

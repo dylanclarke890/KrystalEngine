@@ -547,8 +547,8 @@ namespace krys::web
   HashMap<const Node *, LayoutSize> FrameFragments::StickyOffsetsIn(const FrameView &view) const noexcept
   {
     HashMap<const Node *, LayoutSize> byNode;
-    const auto found =
-      _placement ? Maybe<layout::StickyOffsets> {} : painting::StickyOffsetsIn(_root, ScrollStatesIn(view));
+    const auto found = _placement ? Maybe<layout::StickyOffsets> {}
+                                  : painting::StickyOffsetsIn(_tree, _root, ScrollStatesIn(view));
     if (const auto &offsets = _placement ? _placement->KnownStickyOffsets() : found)
     {
       for (const auto &[fragment, offset] : *offsets)
@@ -801,7 +801,7 @@ namespace krys::web
     for (auto *element : elements)
     {
       const auto *box = _tree.BoxOf(*element);
-      const auto *style = element->ExistingComputedStyle();
+      const auto *style = element->BoxStyle() ? element->BoxStyle() : element->ExistingComputedStyle();
       keepsLayers = keepsLayers && box && style && KeepsPlaceInLayers(box->Style(), *style);
       keepsScrollTree = keepsScrollTree && box && style
                         && box->Style().ScrollSnapAlign() == style->ScrollSnapAlign()

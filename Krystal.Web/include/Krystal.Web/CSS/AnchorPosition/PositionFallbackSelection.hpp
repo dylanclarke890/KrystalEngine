@@ -26,7 +26,8 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
-#include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 
 namespace krys::web
@@ -41,8 +42,8 @@ namespace krys::web::css
   /// @see https://drafts.csswg.org/css-anchor-position-1/#fallback-apply
   KRYS_NODISCARD bool OverflowsInsetModifiedContainingBlock(const RenderBox &anchoredBox) noexcept;
 
-  /// @brief The index of the position option each of @p positionTryBoxes is using.
+  /// @brief The index of the position option each of @p positionTryElements is using.
   /// @see https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
   KRYS_NODISCARD HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash>
-    RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept;
+    RecordLastSuccessfulPositionOptions(const List<Ref<web::Element>> &positionTryElements) noexcept;
 }

@@ -3,6 +3,7 @@
 #include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -331,6 +332,11 @@ namespace krys::web
     {
       layerScroller->NotifyScrollPositionChanged(position);
     }
+  }
+
+  void ElementScroller::UpdateAnchorPositionedAfterScroll() noexcept
+  {
+    css::InvalidateAnchoredAfterScroll(_element.NodeDocument());
   }
 
   void ElementScroller::ScrollDidEnd() noexcept

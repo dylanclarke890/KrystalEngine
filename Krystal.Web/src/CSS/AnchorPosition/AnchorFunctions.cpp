@@ -26,6 +26,7 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -442,6 +443,76 @@ namespace krys::web::css
     return insetValue;
   }
 
+  /// @brief The value of the inset property @p property that puts that edge of a box, whose writing mode is
+  /// @p writingMode, at @p side of the anchor in @p geometry.
+  /// @see https://drafts.csswg.org/css-anchor-position-1/#anchor-pos
+  static LayoutUnit InsetToAnchorSide(PropertyId property, const AnchoredGeometry &geometry,
+                                      WritingMode writingMode, const AnchorFunctionSide &side,
+                                      const Maybe<ComputedStyleBuilderPositionTryFallback> &fallback) noexcept
+  {
+    auto isFlipped = false;
+    if (fallback)
+    {
+      std::tie(property, isFlipped) = ApplyTryTacticsToInset(property, writingMode, *fallback);
+    }
+    const auto isHorizontal = MapInsetPropertyToPhysicalAxis(property, writingMode) == BoxAxis::Horizontal;
+    const auto startsAtMinimum = [=](WritingMode mode)
+    {
+      return isHorizontal ? mode.IsAnyLeftToRight() : mode.IsAnyTopToBottom();
+    };
+    const auto containerStartsAtMinimum = startsAtMinimum(geometry.ContainingWritingMode);
+    const auto selfStartsAtMinimum = startsAtMinimum(writingMode);
+    // Whether the property is that of the left or top edge.
+    const auto isMinimumEdge = [&]
+    {
+      switch (property)
+      {
+        case PropertyId::Left:
+        case PropertyId::Top:              return true;
+        case PropertyId::Right:
+        case PropertyId::Bottom:           return false;
+        case PropertyId::InsetInlineStart:
+        case PropertyId::InsetBlockStart:  return selfStartsAtMinimum;
+        default:                           return !selfStartsAtMinimum;
+      }
+    }();
+    // How far along the anchor it is, from the side the containing block starts at.
+    auto fraction = [&]
+    {
+      const auto *keyword = std::get_if<KeywordId>(&side);
+      if (!keyword)
+      {
+        return std::get<double>(side);
+      }
+      const auto isAtStartEdge = (isMinimumEdge == containerStartsAtMinimum) != isFlipped;
+      switch (*keyword)
+      {
+        case KeywordId::Center:    return 0.5;
+        case KeywordId::Start:     return 0.;
+        case KeywordId::End:       return 1.;
+        case KeywordId::SelfStart: return selfStartsAtMinimum == containerStartsAtMinimum ? 0. : 1.;
+        case KeywordId::SelfEnd:   return selfStartsAtMinimum == containerStartsAtMinimum ? 1. : 0.;
+        case KeywordId::Left:
+        case KeywordId::Top:       return containerStartsAtMinimum ? 0. : 1.;
+        case KeywordId::Right:
+        case KeywordId::Bottom:    return containerStartsAtMinimum ? 1. : 0.;
+        case KeywordId::Inside:    return isAtStartEdge ? 0. : 1.;
+        case KeywordId::Outside:   return isAtStartEdge ? 1. : 0.;
+        default:                   krys_debug_assert(false); return 0.;
+      }
+    }();
+    if (isFlipped == containerStartsAtMinimum)
+    {
+      fraction = 1 - fraction;
+    }
+    const auto &area = geometry.Area;
+    const auto &anchor = geometry.Anchor;
+    const auto size = isHorizontal ? anchor.Width() : anchor.Height();
+    const auto position = (isHorizontal ? anchor.X() : anchor.Y()) + LayoutUnit(size.ToDouble() * fraction);
+    return isMinimumEdge ? position - (isHorizontal ? area.X() : area.Y())
+                         : (isHorizontal ? area.MaxX() : area.MaxY()) - position;
+  }
+
   // FIXME: The code should operate fully on host/pseudoElementIdentifier pairs and not use PseudoElements to
   // support pseudo-elements other than ::before/::after.
   static RefPtr<const web::Element>
@@ -454,16 +525,6 @@ namespace krys::web::css
       return pseudoElement;
     }
     return ShareRefPtr(element);
-  }
-
-  static AnchorPositionedKey KeyForElementOrPseudoElement(const web::Element &element) noexcept
-  {
-    if (const auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
-    {
-      return {ShareRefPtr<const web::Element>(pseudoElement->HostElement()),
-              PseudoElementIdentifier {pseudoElement->GetPseudoElementType()}};
-    }
-    return {ShareRefPtr(&element), null};
   }
 
   static void AddAnchorFunctionScrollCompensatedAxis(ComputedStyle &style, const RenderBox &anchored,
@@ -494,7 +555,7 @@ namespace krys::web::css
     style.SetAnchorFunctionScrollCompensatedAxes(axes);
   }
 
-  static RenderBoxModelObject *
+  static RefPtr<web::Element>
     FindAnchorForAnchorFunctionAndAttemptResolution(ComputationContext &context,
                                                     Maybe<computed::ScopedName> anchorNameArgument) noexcept
   {
@@ -572,10 +633,9 @@ namespace krys::web::css
 
     auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
 
-    auto *anchorPositionedRenderer = anchorPositionedElement ? anchorPositionedElement->Renderer() : nullptr;
-    if (!anchorPositionedRenderer)
+    if (!anchorPositionedElement || !anchorPositionedElement->BoxStyle())
     {
-      // If no render tree information is present, the procedure is finished.
+      // Without a box, the procedure is finished.
       anchorPositionedState.Stage = AnchorPositionResolutionStage::Resolved;
       return nullptr;
     }
@@ -596,7 +656,7 @@ namespace krys::web::css
       return nullptr;
     }
 
-    if (auto it = anchorPositionedStates.find(KeyForElementOrPseudoElement(*anchorElement));
+    if (auto it = anchorPositionedStates.find(AnchorPositionedKeyOf(*anchorElement));
         it != anchorPositionedStates.end())
     {
       // Check if the anchor is itself anchor-positioned but hasn't been positioned yet.
@@ -608,7 +668,7 @@ namespace krys::web::css
 
     anchorPositionedState.Stage = AnchorPositionResolutionStage::Resolved;
 
-    return DynamicDowncast<RenderBoxModelObject>(anchorElement->Renderer());
+    return anchorElement;
   }
 
   Maybe<double> EvaluateAnchorFunction(ComputationContext &context, Maybe<computed::ScopedName> elementName,
@@ -652,14 +712,39 @@ namespace krys::web::css
       return null;
     }
 
-    auto *anchorRenderer = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
-    if (!anchorRenderer)
+    const auto anchor = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
+    const auto anchorPositionedElement =
+      anchor ? AnchorPositionedElementOrPseudoElement(context) : RefPtr<const web::Element> {};
+    if (!anchorPositionedElement)
     {
       return null;
     }
 
-    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
-    if (!anchorPositionedElement)
+    if (UsesBoxLayoutForAnchors(anchor->NodeDocument()))
+    {
+      const auto geometry = AnchoredGeometryOf(*anchorPositionedElement, *anchor);
+      if (!geometry)
+      {
+        return null;
+      }
+      // It follows its default anchor in an axis if this is positioned by that, or one that scrolls with it.
+      // @see https://drafts.csswg.org/css-anchor-position-1/#compensate-for-scroll
+      const auto &anchoredStyle = *anchorPositionedElement->BoxStyle();
+      const auto *defaultAnchor = DefaultAnchorElementFor(*anchorPositionedElement, anchoredStyle);
+      if (defaultAnchor && (defaultAnchor == anchor.get() || AreInSameScroller(*defaultAnchor, *anchor)))
+      {
+        auto axes = style.AnchorFunctionScrollCompensatedAxes();
+        axes.Add(MapInsetPropertyToPhysicalAxis(propertyID, style.GetWritingMode()));
+        style.SetAnchorFunctionScrollCompensatedAxes(axes);
+      }
+      return InsetToAnchorSide(propertyID, *geometry, anchoredStyle.GetWritingMode(), side,
+                               context.GetPositionTryFallback())
+               .ToDouble()
+             / style.UsedZoom();
+    }
+
+    auto *anchorRenderer = DynamicDowncast<RenderBoxModelObject>(anchor->Renderer());
+    if (!anchorRenderer)
     {
       return null;
     }
@@ -729,19 +814,17 @@ namespace krys::web::css
 
   // The physical axis of @p size: logical sizes map through the containing block's writing mode, and the
   // self- ones through the box's own.
-  static BoxAxis PhysicalAxisOfAnchorSize(const specified::AnchorSize &size, const ComputedStyle &style,
-                                          const ComputedStyle &containerStyle) noexcept
+  static BoxAxis PhysicalAxisOfAnchorSize(const specified::AnchorSize &size, WritingMode writingMode,
+                                          WritingMode containingWritingMode) noexcept
   {
     return krys::SwitchOn(
       size, [](keywords::Width) { return BoxAxis::Horizontal; },
-      [](keywords::Height) { return BoxAxis::Vertical; }, [&](keywords::Block)
-      { return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Block); },
+      [](keywords::Height) { return BoxAxis::Vertical; },
+      [&](keywords::Block) { return MapAxisLogicalToPhysical(containingWritingMode, LogicalBoxAxis::Block); },
       [&](keywords::Inline)
-      { return MapAxisLogicalToPhysical(containerStyle.GetWritingMode(), LogicalBoxAxis::Inline); },
-      [&](keywords::SelfBlock)
-      { return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Block); },
-      [&](keywords::SelfInline)
-      { return MapAxisLogicalToPhysical(style.GetWritingMode(), LogicalBoxAxis::Inline); });
+      { return MapAxisLogicalToPhysical(containingWritingMode, LogicalBoxAxis::Inline); },
+      [&](keywords::SelfBlock) { return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Block); },
+      [&](keywords::SelfInline) { return MapAxisLogicalToPhysical(writingMode, LogicalBoxAxis::Inline); });
   }
 
   Maybe<double> EvaluateAnchorSizeFunction(ComputationContext &context,
@@ -773,15 +856,42 @@ namespace krys::web::css
       return null;
     }
 
-    auto *anchorRenderer = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
-    if (!anchorRenderer)
+    const auto anchor = FindAnchorForAnchorFunctionAndAttemptResolution(context, krys::move(elementName));
+    const auto anchorPositionedElement =
+      anchor ? AnchorPositionedElementOrPseudoElement(context) : RefPtr<const web::Element> {};
+    if (!anchorPositionedElement)
     {
       return null;
     }
 
-    // Resolve the dimension (width or height) to return from the anchor positioned element.
-    auto anchorPositionedElement = AnchorPositionedElementOrPseudoElement(context);
-    if (!anchorPositionedElement)
+    const auto resolvedDimension = dimension.value_or(DefaultAnchorSizeForProperty(propertyID));
+    const auto axisIn = [&](WritingMode containingWritingMode)
+    {
+      const auto axis = PhysicalAxisOfAnchorSize(
+        resolvedDimension, anchorPositionedElement->BoxStyle()->GetWritingMode(), containingWritingMode);
+      // "For sizing properties, change the specified axis in anchor-size() functions to maintain the same
+      // relative relationship to the new direction that they had to the old."
+      const auto &fallback = context.GetPositionTryFallback();
+      const auto isSwapped =
+        fallback && css::IsSizingProperty(propertyID)
+        && std::ranges::contains(fallback->Tactics, computed::PositionTryFallbackTactic::FlipStart);
+      return isSwapped ? OppositeAxis(axis) : axis;
+    };
+    if (UsesBoxLayoutForAnchors(anchor->NodeDocument()))
+    {
+      const auto geometry = AnchoredGeometryOf(*anchorPositionedElement, *anchor);
+      if (!geometry)
+      {
+        return null;
+      }
+      const auto size = axisIn(geometry->ContainingWritingMode) == BoxAxis::Horizontal
+                          ? geometry->Anchor.Width()
+                          : geometry->Anchor.Height();
+      return size.ToDouble() / style.UsedZoom();
+    }
+
+    auto *anchorRenderer = DynamicDowncast<RenderBoxModelObject>(anchor->Renderer());
+    if (!anchorRenderer)
     {
       return null;
     }
@@ -792,24 +902,7 @@ namespace krys::web::css
     const auto *anchorPositionedContainerRenderer = anchorPositionedRenderer->Container();
     krys_debug_assert(anchorPositionedContainerRenderer);
 
-    auto resolvedDimension = dimension.value_or(DefaultAnchorSizeForProperty(propertyID));
-    auto physicalDimension = PhysicalAxisOfAnchorSize(resolvedDimension, anchorPositionedRenderer->Style(),
-                                                      anchorPositionedContainerRenderer->Style());
-
-    if (const auto &fallback = context.GetPositionTryFallback())
-    {
-      // "For sizing properties, change the specified axis in anchor-size() functions to maintain the same
-      // relative relationship to the new direction that they had to the old."
-      if (css::IsSizingProperty(propertyID))
-      {
-        auto swapDimensions =
-          std::ranges::contains(fallback->Tactics, computed::PositionTryFallbackTactic::FlipStart);
-        if (swapDimensions)
-        {
-          physicalDimension = OppositeAxis(physicalDimension);
-        }
-      }
-    }
+    const auto physicalDimension = axisIn(anchorPositionedContainerRenderer->Style().GetWritingMode());
 
     auto anchorBorderBoundingBox = anchorRenderer->BorderBoundingBox();
     if (auto *fragmentedFlow = anchorRenderer->EnclosingFragmentedFlow())

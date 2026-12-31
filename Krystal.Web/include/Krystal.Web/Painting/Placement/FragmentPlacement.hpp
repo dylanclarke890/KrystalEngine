@@ -31,16 +31,19 @@ namespace krys::web::layout
 
 namespace krys::web::painting
 {
-  /// @brief @p root, an initial containing block's fragment, with its sticky boxes where scrolling has moved
-  /// them to, or null if it has none. @p viewport is where the viewport is, if not where it is.
+  /// @brief @p root, an initial containing block's fragment in @p tree, with the boxes that
+  /// scrolling moves, sticky ones and those that follow their anchors, where it has moved them to, or null if
+  /// it has none. @p viewport is where the viewport is, if not where it is.
   KRYS_NODISCARD Maybe<layout::BoxFragment>
-    WithStuckFragments(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates,
+    WithStuckFragments(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                       const FragmentScrollStates &scrollStates,
                        const Maybe<LayoutRect> &viewport = null) noexcept;
 
-  /// @brief How far scrolling moves the sticky boxes in @p root, an initial containing block's fragment, or
+  /// @brief How far scrolling moves the boxes it does in @p root, an initial containing block's fragment, or
   /// null if some are inline, which take WithStuckFragments.
   KRYS_NODISCARD Maybe<layout::StickyOffsets>
-    StickyOffsetsIn(const layout::BoxFragment &root, const FragmentScrollStates &scrollStates) noexcept;
+    StickyOffsetsIn(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                    const FragmentScrollStates &scrollStates) noexcept;
 
   /// @brief What takes the space of @p fragment, from its border box's top left, to the one its border box is
   /// @p borderBox in: its transform, along @p motionPath if that depends on its containing block, and the
