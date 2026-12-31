@@ -143,14 +143,11 @@ namespace krys::web
     // the id to wait for when it's a missing element of this document.
     KRYS_NODISCARD RefPtr<SVGElement> ReferencedElement(DOMStringAtom *pendingId = nullptr) const noexcept;
 
-    // Appends the instances of @p referenced to @p parent.
+    // Appends the instances of @p referenced to @p parent, with an `<svg>` for a `<symbol>`.
     void AppendInstances(ContainerNode &parent, SVGElement &referenced) const noexcept;
 
-    // Replaces each `<use>` in the shadow tree with a `<g>` holding its own instances.
-    void ExpandUseInstances() const noexcept;
-
-    // Replaces each `<symbol>` in the shadow tree with an `<svg>`.
-    void ExpandSymbolInstances() const noexcept;
+    // Replaces each `<use>` in @p instances with a `<g>` holding its own instances.
+    void ExpandUseInstances(ContainerNode &instances) const noexcept;
 
     // Gives each instance its corresponding element's event listeners.
     void CopyEventListenersToInstances() const noexcept;

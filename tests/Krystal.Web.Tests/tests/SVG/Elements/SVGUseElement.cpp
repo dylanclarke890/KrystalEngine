@@ -167,6 +167,54 @@ layer at (0,0) size 800x104
     }
   }
 
+  TEST_CASE("SVGUseElement: symbols of uses of symbols", "[SVG][SVGUseElement]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><body><svg>)html"
+      u8R"html(<symbol id=s0 viewBox="0 0 3 3"><rect id=r width=1 height=1 /></symbol>)html"
+      u8R"html(<symbol id=s1><use href="#s0" width=9 /><use href="#s0" height=8 /><use href="#s0" /></symbol>)html"
+      u8R"html(<symbol id=s2><use href="#s1" /><use href="#s1" /><use href="#s1" /></symbol>)html"
+      u8R"html(<symbol id=s3><use href="#s2" /><use href="#s2" /><use href="#s2" /></symbol>)html"
+      u8R"html(<use id=u href="#s3" /></svg></body>)html"};
+    auto &use = ById<SVGUseElement>(*fixture.Document, u8"u");
+    auto &rect = ById<SVGRectElement>(*fixture.Document, u8"r");
+
+    // Each symbol down from the use's is an <svg>, in the <g> of the use that instances it.
+    auto *clone = TargetClone(fixture, use);
+    for (const auto *id : {u8"s3", u8"s2", u8"s1", u8"s0"})
+    {
+      REQUIRE(clone);
+      CHECK(Is<SVGSvgElement>(*clone));
+      CHECK(clone->CorrespondingElement() == &ById<SVGElement>(*fixture.Document, id));
+      CHECK(clone->CorrespondingUseElement() == &use);
+      if (clone->CorrespondingElement() == rect.ParentNode())
+      {
+        break;
+      }
+      CHECK(clone->ChildElementCount() == 3);
+      auto *group = DynamicDowncast<SVGElement>(clone->FirstChild());
+      REQUIRE(group);
+      CHECK(Is<SVGGElement>(*group));
+      CHECK(group->ChildElementCount() == 1);
+      clone = DynamicDowncast<SVGElement>(group->FirstChild());
+    }
+    REQUIRE(clone);
+    CHECK(clone->GetAttribute(u8"width") == DOMString(u8"9"));
+    CHECK(clone->GetAttribute(u8"viewBox") == DOMString(u8"0 0 3 3"));
+    REQUIRE(clone->ChildElementCount() == 1);
+    CHECK(Downcast<SVGElement>(*clone->FirstChild()).CorrespondingElement() == &rect);
+
+    // 27 for the use, and those of the ones in the symbols: 3 of 9, 3 of 3 and 3 of 1.
+    CHECK(rect.Instances().size() == 66);
+    (void)rect.SetAttribute(u8"height", u8"2");
+    (void)TargetClone(fixture, use);
+    REQUIRE(rect.Instances().size() == 66);
+    for (const auto &instance : rect.Instances())
+    {
+      CHECK(instance->GetAttribute(u8"height") == DOMString(u8"2"));
+    }
+  }
+
   TEST_CASE("SVGUseElement: style and events", "[SVG][SVGUseElement]")
   {
     ResolverFixture fixture {

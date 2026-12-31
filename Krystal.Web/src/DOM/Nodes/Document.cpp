@@ -3052,7 +3052,7 @@ namespace krys::web
       return;
     }
 
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    for (auto &weakElement : _documentSuspensionCallbackElements.WeakItems())
     {
       if (RefPtr element = ShareRefPtr(weakElement.get()))
       {
@@ -3094,7 +3094,7 @@ namespace krys::web
       return;
     }
 
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    for (auto &weakElement : _documentSuspensionCallbackElements.WeakItems())
     {
       if (RefPtr element = ShareRefPtr(weakElement.get()))
       {
@@ -3120,18 +3120,12 @@ namespace krys::web
 
   void Document::RegisterForDocumentSuspensionCallbacks(Element &element) noexcept
   {
-    std::erase_if(_documentSuspensionCallbackElements, [](const auto &weakElement) { return !weakElement; });
-    if (std::ranges::none_of(_documentSuspensionCallbackElements,
-                             [&](const auto &weakElement) { return weakElement.get() == &element; }))
-    {
-      _documentSuspensionCallbackElements.push_back(CreateWeakPtr(&element));
-    }
+    _documentSuspensionCallbackElements.Add(element);
   }
 
   void Document::UnregisterForDocumentSuspensionCallbacks(Element &element) noexcept
   {
-    std::erase_if(_documentSuspensionCallbackElements,
-                  [&](const auto &weakElement) { return !weakElement || weakElement.get() == &element; });
+    _documentSuspensionCallbackElements.Remove(element);
   }
 
   void Document::SuspendScheduledTasks(dom::ReasonForSuspension reason) noexcept
@@ -4605,7 +4599,7 @@ namespace krys::web
       return;
     }
 
-    auto pendingUserAgentShadowTreeUpdates = _elementsWithPendingUserAgentShadowTreeUpdates;
+    auto pendingUserAgentShadowTreeUpdates = _elementsWithPendingUserAgentShadowTreeUpdates.WeakItems();
     for (auto &weakElement : pendingUserAgentShadowTreeUpdates)
     {
       if (RefPtr<Element> element = ShareRefPtr(weakElement.get()))
@@ -4802,20 +4796,18 @@ namespace krys::web
   {
     krys_debug_assert(&element.NodeDocument() == this);
     krys_debug_assert(!HasElementWithPendingUserAgentShadowTreeUpdate(element));
-    _elementsWithPendingUserAgentShadowTreeUpdates.push_back(CreateWeakPtr(&element));
+    _elementsWithPendingUserAgentShadowTreeUpdates.Add(element);
   }
 
   void Document::RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
   {
     krys_debug_assert(&element.NodeDocument() == this);
-    std::erase_if(_elementsWithPendingUserAgentShadowTreeUpdates,
-                  [&](const auto &entry) { return !entry || entry.get() == &element; });
+    _elementsWithPendingUserAgentShadowTreeUpdates.Remove(element);
   }
 
   bool Document::HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept
   {
-    return std::ranges::any_of(_elementsWithPendingUserAgentShadowTreeUpdates,
-                               [&](const auto &entry) { return entry.get() == &element; });
+    return _elementsWithPendingUserAgentShadowTreeUpdates.Contains(element);
   }
 
   UniquePtr<css::ComputedStyle> Document::StyleForElementIgnoringPendingStylesheets(

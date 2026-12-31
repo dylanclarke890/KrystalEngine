@@ -7,6 +7,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Core/Containers/WeakSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -358,7 +359,7 @@ namespace krys::web
     bool _clipboardChangePending {false};
     Maybe<dom::ReasonForSuspension> _reasonForSuspendingActiveDOMObjects;
     bool _isSuspended {false};
-    List<WeakPtr<Element>> _documentSuspensionCallbackElements;
+    WeakSet<Element> _documentSuspensionCallbackElements;
     bool _scheduledTasksAreSuspended {false};
     bool _activeDOMObjectsAreSuspended {false};
     bool _activeDOMObjectsAreStopped {false};
@@ -477,7 +478,7 @@ namespace krys::web
     List<WeakPtr<Element>> _autofocusCandidates;
     mutable HashMap<utf8_string, UniquePtr<i18n::Locale>> _localeCache;
     // The inputs inserted without their user agent shadow tree, which the next style resolution creates.
-    List<WeakPtr<Element>> _elementsWithPendingUserAgentShadowTreeUpdates;
+    WeakSet<Element> _elementsWithPendingUserAgentShadowTreeUpdates;
     bool _autofocusProcessed {false};
     bool _designModeEnabled {false};
     bool _isRunningExecCommand {false};

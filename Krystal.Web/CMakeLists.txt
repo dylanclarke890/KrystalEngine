@@ -4842,7 +4842,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimator.hpp
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimatorImpl.hpp
   include/Krystal.Web/SVG/ViewSpecification.hpp
-  include/Krystal.Web/SVG/WeakSet.hpp
 )
 
 set(KRYSTAL_WEB_TEXT_HEADERS

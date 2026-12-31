@@ -4,6 +4,7 @@
 #include "Krystal.Web/DOM/Nodes/Algorithms/NodeAlgorithms.hpp"
 #include "Krystal.Web/DOM/Nodes/Attr.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/DOM/Nodes/ElementFactory.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
@@ -134,11 +135,11 @@ namespace krys::web
       }
     }
 
-    // Calls @p function with each SVG element of @p clone and the element in the same place in @p original,
-    // which has the same shape.
-    template <typename TFunction>
-    void ForEachUseClonePair(SVGElement &clone, SVGElement &original, TFunction function) noexcept
+    // Makes @p clone, a fresh deep clone of @p original, and its descendants instances of @p original's.
+    void MakeUseInstances(SVGElement &clone, SVGElement &original) noexcept
     {
+      krys_debug_assert(!clone.ParentNode());
+      clone.SetCorrespondingElement(&original);
       Node *cloneNode = clone.FirstChild();
       Node *originalNode = original.FirstChild();
       while (cloneNode && originalNode)
@@ -147,57 +148,32 @@ namespace krys::web
         auto *originalElement = DynamicDowncast<SVGElement>(originalNode);
         if (cloneElement && originalElement)
         {
-          function(*cloneElement, *originalElement);
+          cloneElement->SetCorrespondingElement(originalElement);
         }
         cloneNode = dom::TreeQueries::Next(*cloneNode, &clone);
         originalNode = dom::TreeQueries::Next(*originalNode, &original);
       }
     }
 
-    // Makes @p clone, a fresh deep clone of @p original, and its descendants instances of @p original's.
-    void MakeUseInstances(SVGElement &clone, SVGElement &original) noexcept
+    // Copies the attributes of the instance @p replaced to the new element @p replacement, which takes its
+    // children, and its place as an instance.
+    void TakeUseInstance(SVGElement &replacement, SVGElement &replaced) noexcept
     {
-      krys_debug_assert(!clone.ParentNode());
-      clone.SetCorrespondingElement(&original);
-      ForEachUseClonePair(clone, original, [](SVGElement &cloneElement, SVGElement &originalElement)
-                          { cloneElement.SetCorrespondingElement(&originalElement); });
-    }
-
-    // Makes @p replacement, a fresh copy of the instance @p replaced, and its descendants instances in their
-    // place.
-    void MoveUseInstances(SVGElement &replacement, SVGElement &replaced) noexcept
-    {
-      krys_debug_assert(!replacement.ParentNode());
-      auto move = [](SVGElement &to, SVGElement &from)
-      {
-        RefPtr<SVGElement> corresponding = ShareRefPtr(from.CorrespondingElement());
-        krys_debug_assert(corresponding);
-        from.SetCorrespondingElement(nullptr);
-        to.SetCorrespondingElement(corresponding.get());
-      };
-      move(replacement, replaced);
-      ForEachUseClonePair(replacement, replaced, move);
-    }
-
-    // Copies the attributes and children of the instance @p replaced to the new element @p replacement, which
-    // takes its place as an instance.
-    void CopyUseInstance(SVGElement &replacement, SVGElement &replaced) noexcept
-    {
-      krys_debug_assert(!replacement.ParentNode());
+      krys_debug_assert(!replacement.ParentNode() && !replaced.IsConnected());
       replaced.SynchronizeAllAttributes();
       for (const auto &attribute : replaced.AttributeList())
       {
         (void)replacement.SetAttributeNS(attribute->NamespaceURI(), DOMStringAtom(attribute->Name()),
                                          DOMString(attribute->Value()));
       }
-      for (auto *child = replaced.FirstChild(); child; child = child->NextSibling())
+      while (RefPtr<Node> child = ShareRefPtr(replaced.FirstChild()))
       {
-        krys_assert(!dom::NodeAlgorithms::CloneNode(*child, &replacement.NodeDocument(), true, &replacement)
-                       .HasException());
+        krys_assert(!replacement.AppendChild(*child).HasException());
       }
-      MoveUseInstances(replacement, replaced);
-      RemoveUseInstances(UseInstancesMatching(replacement, [](const Element &element)
-                                              { return !IsUseTemplateElement(element); }));
+      RefPtr<SVGElement> corresponding = ShareRefPtr(replaced.CorrespondingElement());
+      krys_debug_assert(corresponding);
+      replaced.SetCorrespondingElement(nullptr);
+      replacement.SetCorrespondingElement(corresponding.get());
     }
 
     // The SVG element @p localName in @p document.
@@ -554,9 +530,11 @@ namespace krys::web
     }
 
     krys_assert(!dom::TreeQueries::IsDescendant(*this, *referenced));
-    AppendInstances(EnsureUserAgentShadowRoot(), *referenced);
-    ExpandUseInstances();
-    ExpandSymbolInstances();
+    // They're put in the document once they're all there.
+    auto instances = CreateRef<DocumentFragment>(NodeDocument());
+    AppendInstances(*instances, *referenced);
+    ExpandUseInstances(*instances);
+    (void)EnsureUserAgentShadowRoot().AppendChild(*instances);
     UpdateRelativeLengthsInformation();
     CopyEventListenersToInstances();
 
@@ -584,22 +562,29 @@ namespace krys::web
                                               auto *svgElement = DynamicDowncast<SVGElement>(element);
                                               return svgElement && Is<SVGSymbolElement>(*svgElement);
                                             }));
+    // A symbol's instance is an <svg>, sized by the use.
+    if (Is<SVGSymbolElement>(*instanceRoot))
+    {
+      auto svg = CreateUseReplacement(NodeDocument(), u8"svg", TagName::svg);
+      TakeUseInstance(*svg, *instanceRoot);
+      instanceRoot = krys::move(svg);
+    }
     TransferSizeToInstanceRoot(*instanceRoot);
     (void)parent.AppendChild(*instanceRoot);
   }
 
-  void SVGUseElement::ExpandUseInstances() const noexcept
+  void SVGUseElement::ExpandUseInstances(ContainerNode &instances) const noexcept
   {
     // Each use in the tree becomes a <g> with its attributes but x, y, width, height and href, holding its
     // own referenced element's instances.
     ForEachUseInstanceOfType<SVGUseElement>(
-      *UserAgentShadowRoot(),
+      instances,
       [&](SVGUseElement &element) -> Node &
       {
         Ref<SVGUseElement> use = ShareRef(element);
         auto referenced = use->ReferencedElement();
         auto group = CreateUseReplacement(NodeDocument(), u8"g", TagName::g);
-        CopyUseInstance(*group, *use);
+        TakeUseInstance(*group, *use);
         for (const auto *name : {&SVGNames::XAttr(), &SVGNames::YAttr(), &SVGNames::WidthAttr(),
                                  &SVGNames::HeightAttr(), &SVGNames::HrefAttr()})
         {
@@ -614,21 +599,6 @@ namespace krys::web
         (void)use->ParentNode()->ReplaceChild(*group, *use);
         return *group;
       });
-  }
-
-  void SVGUseElement::ExpandSymbolInstances() const noexcept
-  {
-    // A symbol's instance is an <svg>, sized by the use (see TransferSizeToInstanceRoot).
-    ForEachUseInstanceOfType<SVGSymbolElement>(*UserAgentShadowRoot(),
-                                               [&](SVGSymbolElement &element) -> Node &
-                                               {
-                                                 Ref<SVGSymbolElement> symbol = ShareRef(element);
-                                                 auto svg = CreateUseReplacement(NodeDocument(), u8"svg",
-                                                                                 TagName::svg);
-                                                 CopyUseInstance(*svg, *symbol);
-                                                 (void)symbol->ParentNode()->ReplaceChild(*svg, *symbol);
-                                                 return *svg;
-                                               });
   }
 
   void SVGUseElement::CopyEventListenersToInstances() const noexcept
@@ -652,9 +622,9 @@ namespace krys::web
 
   void SVGUseElement::TransferSizeToInstanceRoot(SVGElement &instanceRoot) const noexcept
   {
-    // The width and height on the use override those on a referenced <svg> or <symbol>, unless they're auto;
-    // the instance root is checked, as a <symbol>'s may already be an <svg>.
-    if (!Is<SVGSymbolElement>(instanceRoot) && !Is<SVGSvgElement>(instanceRoot))
+    // The width and height on the use override those on a referenced <svg> or <symbol>, whose instance is an
+    // <svg> too, unless they're auto.
+    if (!Is<SVGSvgElement>(instanceRoot))
     {
       return;
     }

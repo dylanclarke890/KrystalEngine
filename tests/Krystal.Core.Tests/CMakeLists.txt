@@ -83,6 +83,7 @@ target_sources(Krystal.Core.Tests
 	PRIVATE tests/Containers/SharedList.cpp
 	PRIVATE tests/Containers/SmallHashMap.cpp
 	PRIVATE tests/Containers/SmallList.cpp
+	PRIVATE tests/Containers/WeakSet.cpp
 	PRIVATE tests/Types/SharedBuffer.cpp
 	PRIVATE tests/Types/TypeList.cpp
 

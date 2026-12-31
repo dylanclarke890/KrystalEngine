@@ -112,6 +112,7 @@ target_sources(Krystal.Core
       include/Krystal.Core/Containers/Span.hpp
       include/Krystal.Core/Containers/Stack.hpp
       include/Krystal.Core/Containers/TinyLRUCache.hpp
+      include/Krystal.Core/Containers/WeakSet.hpp
 
       # Detection
       include/Krystal.Core/Detection/AddressSpaceBitSize.hpp
