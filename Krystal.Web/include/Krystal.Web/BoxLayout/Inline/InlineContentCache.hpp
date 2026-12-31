@@ -85,6 +85,17 @@ namespace krys::web::layout
         _isPopulatedFromCache = isPopulatedFromCache == IsPopulatedFromCache::Yes;
       }
 
+      /// @brief Makes these the same as @p others, but of the boxes that @p boxFor gives for theirs.
+      template <typename TBoxFor>
+      void Copy(const InlineItems &others, const TBoxFor &boxFor) noexcept
+      {
+        *this = others;
+        for (auto &item : _inlineItemList)
+        {
+          item.SetLayoutBox(boxFor(item.LayoutBox()));
+        }
+      }
+
       void Replace(size_t insertionPosition, InlineItemList inlineItemList,
                    ContentAttributes contentAttributes, IsPopulatedFromCache isPopulatedFromCache) noexcept
       {

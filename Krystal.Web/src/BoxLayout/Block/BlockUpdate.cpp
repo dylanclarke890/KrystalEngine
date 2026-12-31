@@ -795,6 +795,7 @@ namespace krys::web::layout
     auto layout = CreateUnique<BoxLayout>(tree, tree.Root(), LayoutState::Type::Secondary);
     // This may not be done.
     layout->ShareLastFragments();
+    layout->UseInlineContentOfBoxes();
     if (changedIn && isRow)
     {
       *changedIn = nullptr;

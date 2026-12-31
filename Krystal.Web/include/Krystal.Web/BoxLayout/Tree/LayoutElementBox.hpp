@@ -215,6 +215,12 @@ namespace krys::web::layout
     /// @brief Forgets the inline content kept of this box alone.
     void ForgetInlineContent() const noexcept;
 
+    /// @brief What's cached of its inline content, or null if nothing is.
+    KRYS_NODISCARD const InlineContentCache *ExistingInlineContent() const noexcept
+    {
+      return _inlineContent.get();
+    }
+
     /// @brief Forgets the inline content and layouts kept of this box and those it's in, as what's in them is
     /// different.
     void ForgetCachedLayouts() noexcept;

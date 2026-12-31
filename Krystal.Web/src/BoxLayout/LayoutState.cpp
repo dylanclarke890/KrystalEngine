@@ -160,6 +160,16 @@ namespace krys::web::layout
     {
       return formattingContextRoot.EnsureInlineContent();
     }
+    if (_boxesWithInlineContent)
+    {
+      auto &content = formattingContextRoot.EnsureInlineContent();
+      if (_boxesWithInlineContent->insert(&formattingContextRoot).second)
+      {
+        // Its text is as wide as it was, but how wide all of it is can depend on what's around it.
+        content.ResetMinimumMaximumContentSizes();
+      }
+      return content;
+    }
     auto &inlineContentCache = _inlineContentCaches[&formattingContextRoot];
     if (!inlineContentCache)
     {
@@ -190,7 +200,7 @@ namespace krys::web::layout
   void LayoutState::DestroyInlineContentCache(const ElementBox &formattingContextRoot) noexcept
   {
     krys_debug_assert(formattingContextRoot.EstablishesInlineFormattingContext());
-    if (_type == Type::Primary)
+    if (_type == Type::Primary || _boxesWithInlineContent)
     {
       // Only its own: the render tree holds on to that of what it's in.
       formattingContextRoot.ForgetInlineContent();

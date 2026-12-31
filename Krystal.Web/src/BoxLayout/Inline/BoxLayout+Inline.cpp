@@ -14,6 +14,7 @@
 #include "Krystal.Web/BoxLayout/Inline/EditedLines.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp"
 #include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineItemCopy.hpp"
 #include "Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp"
 #include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
@@ -32,6 +33,11 @@
 
 namespace krys::web::layout
 {
+  void BoxLayout::UseInlineContentOfBoxes() noexcept
+  {
+    _layoutState->UseInlineContentOfBoxes();
+  }
+
   void BoxLayout::LayoutBoxInInlineContent(const ElementBox &box, Maybe<LayoutUnit> borderBoxWidth) noexcept
   {
     // A list marker's geometry is set with the inline boxes'.
@@ -576,6 +582,10 @@ namespace krys::web::layout
     else
     {
       editedLines->AddLinesBefore(fragment);
+    }
+    if (!editedResult && _editedText && _editedText->Box == &container)
+    {
+      CopyInlineItems(*_editedText->OldBox, container, _layoutState->GetInlineContentCache(container));
     }
     const auto linesBefore = editedLines ? editedLines->LinesBefore() : 0;
     auto result = editedResult ? krys::move(*editedResult) : layOutLines();

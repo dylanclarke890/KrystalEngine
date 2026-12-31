@@ -3727,6 +3727,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineFormattingUtils.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItemCopy.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineItemsBuilder.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineLayoutState.hpp
   include/Krystal.Web/BoxLayout/Inline/InlineLevelBox.hpp
@@ -3874,6 +3875,7 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/BoxLayout/Inline/InlineFormattingContext.cpp
   src/BoxLayout/Inline/InlineFormattingUtils.cpp
   src/BoxLayout/Inline/InlineItem.cpp
+  src/BoxLayout/Inline/InlineItemCopy.cpp
   src/BoxLayout/Inline/InlineItemsBuilder.cpp
   src/BoxLayout/Inline/InlineLevelBox.cpp
   src/BoxLayout/Inline/InlineLine.cpp

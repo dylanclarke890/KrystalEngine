@@ -473,6 +473,10 @@ namespace krys::web::layout
       _editedText = EditedText {&box, &oldBox, &oldFragment};
     }
 
+    /// @brief Has it go by the inline items that are on the boxes, and leave those that it finds on them,
+    /// though its state is a secondary one: they're the same whatever comes of it.
+    void UseInlineContentOfBoxes() noexcept;
+
     /// @brief Whether anything may be of another width if it's all laid out again, as scrollbars have been
     /// found since what they're in was measured.
     KRYS_NODISCARD bool HasOutdatedWidths() const noexcept

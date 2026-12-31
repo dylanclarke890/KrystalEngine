@@ -2,6 +2,8 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/GridFragment.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineItemCopy.hpp"
 #include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
@@ -294,6 +296,59 @@ namespace krys::web::layout::tests
       (void)page.Page.ById(u8"inside").SetAttribute(u8"style", u8"padding-top: 90px");
       CHECK(page.Update(u8"changed"));
       CHECK(page.Style(u8"after", u8"padding-top: 5px"));
+    }
+  }
+
+  TEST_CASE("BlockUpdate: a paragraph's words stay as it gets another width", "[Layout][BlockUpdate]")
+  {
+    struct Paragraph
+    {
+      const char8_t *Html;
+      bool KeepsWords;
+    };
+
+    for (const auto &[html, keepsWords] : std::initializer_list<Paragraph> {
+           {u8"Some words that go onto a few lines,<br>and some more after that", true},
+           {u8"Some <b>words in bold</b> and <a href=x>a <i>link</i></a> that go onto a few lines", true},
+           {u8"Words \u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd of both <b>directions "
+            u8"\u05e9\u05dc\u05d5\u05dd</b> on a few lines",
+            true},
+           {u8"<span style='white-space: pre-wrap'>words  and\ttabs\nand   lines</span> after them", true},
+           {u8"Averyveryverylongwordwithoutanyspaces and so<wbr>me<wbr>more<wbr>words", true},
+           {u8"Words with <span style='display: inline-block'>something else</span> among them", false},
+           {u8"<i style='float: left'>beside</i>Words that go onto a few lines beside that", false}})
+    {
+      INFO(std::string(reinterpret_cast<const char *>(html)));
+      UpdateFixture page {u8"<!DOCTYPE html><style>p { margin: 10px }</style><body><p id=changed>"
+                          + utf8_string(html) + u8"</p><p>after</p>"};
+      const auto checkText = [&]
+      {
+        auto freshTree = BoxTree::Build(*page.Page.Document);
+        const auto fresh = LayoutBoxTree(freshTree, UpdateViewport);
+        CHECK(DumpFragmentTree(page.Root, *page.Tree) == DumpFragmentTree(fresh, freshTree));
+      };
+      for (const auto *style : {u8"width: 150px", u8"width: 90px", u8"width: 250px; padding: 3px",
+                                u8"width: 250px; padding: 5px", u8"width: 120px; text-align: right",
+                                u8"width: 130px; font-size: 20px", u8"width: 200px; font-size: 20px",
+                                u8"width: 200px; direction: rtl", u8"width: 110px; direction: rtl",
+                                u8"width: 110px; white-space: pre", u8"width: 90px; word-break: break-all"})
+      {
+        INFO(std::string(reinterpret_cast<const char *>(style)));
+        // Text that runs out of the page has it all laid out.
+        (void)page.Style(u8"changed", style);
+        checkText();
+      }
+      // Those of the last update are there for this one.
+      CHECK((page.Style(u8"changed", u8"width: 140px") || !keepsWords));
+      CHECK((page.Style(u8"changed", u8"width: 170px") || !keepsWords));
+      const auto *words =
+        Downcast<ElementBox>(*page.Tree->BoxOf(page.Page.ById(u8"changed"))).ExistingInlineContent();
+      CHECK((words && !words->GetInlineItems().IsEmpty()));
+      checkText();
+      auto copied = InlineContentCache {};
+      const auto &box = Downcast<ElementBox>(*page.Tree->BoxOf(page.Page.ById(u8"changed")));
+      CopyInlineItems(box, box, copied);
+      CHECK(copied.GetInlineItems().IsEmpty() != keepsWords);
     }
   }
 

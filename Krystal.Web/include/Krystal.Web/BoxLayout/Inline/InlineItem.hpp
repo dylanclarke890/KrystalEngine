@@ -112,6 +112,12 @@ namespace krys::web::layout
       return *_layoutBox;
     }
 
+    /// @brief Has it be of @p layoutBox, which is no different from its own.
+    void SetLayoutBox(const Box &layoutBox) noexcept
+    {
+      _layoutBox = &layoutBox;
+    }
+
     KRYS_NODISCARD const css::ComputedStyle &Style() const noexcept
     {
       return LayoutBox().Style();

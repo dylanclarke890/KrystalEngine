@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Core/Containers/HashSet.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeCheckedPtr.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
@@ -94,6 +95,9 @@ namespace krys::web::layout
     /// @brief A secondary state's inline content; the primary's is kept on the boxes.
     HashMap<const ElementBox *, UniquePtr<InlineContentCache>> _inlineContentCaches;
 
+    /// @brief If this one uses that on the boxes though it's secondary, those whose it has so far.
+    Maybe<HashSet<const ElementBox *>> _boxesWithInlineContent;
+
     HashMap<const Box *, UniquePtr<BoxGeometry>> _layoutBoxToBoxGeometry;
     HashMap<const Box *, UniquePtr<BoxGeometry>> _firstLineGeometries;
     QuirksMode _quirksMode {QuirksMode::No};
@@ -134,6 +138,12 @@ namespace krys::web::layout
       FormattingStateForFormattingContext(const ElementBox &formattingRoot) const noexcept;
 
     void DestroyBlockFormattingState(const ElementBox &formattingContextRoot) noexcept;
+
+    /// @brief Has it use the inline content that's kept on the boxes, as the primary one does.
+    void UseInlineContentOfBoxes() noexcept
+    {
+      _boxesWithInlineContent.emplace();
+    }
 
     void DestroyInlineContentCache(const ElementBox &formattingContextRoot) noexcept;
 
