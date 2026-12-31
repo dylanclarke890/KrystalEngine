@@ -1038,6 +1038,10 @@ namespace krys::web::layout
 
   void LineBoxBuilder::AdjustOutsideListMarkersPosition(LineBox &lineBox) noexcept
   {
+    if (_outsideListMarkers.empty())
+    {
+      return;
+    }
     auto lineBoxRect = lineBox.LogicalRect();
     auto floatConstraints = GetFormattingContext().GetFloatingContext().GetConstraints(
       LayoutUnit {lineBoxRect.Top()}, LayoutUnit {lineBoxRect.Bottom()},
