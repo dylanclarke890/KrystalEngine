@@ -367,6 +367,15 @@ namespace krys::web::layout
     /// @brief For an absolutely positioned box, where it is in what it's positioned in.
     Maybe<OutOfFlowPlacement> OutOfFlow;
 
+    /// @brief How far content alignment pushes what's in it past its start edges, which its scrollable
+    /// overflow takes in: along a flex container's main axis and across its lines, along a grid's rows and
+    /// down its columns, or down a block.
+    LayoutSize AlignmentStartOverflow;
+
+    /// @brief For a grid container whose scrollable overflow takes its tracks in, where the last column and
+    /// row end, from its content box's top left.
+    Maybe<LayoutSize> TrackExtents;
+
     /// @brief For a grid container, its tracks.
     RefPtr<const GridFragment> Grid;
 
@@ -409,6 +418,11 @@ namespace krys::web::layout
     bool IsFirstForBox {true};
 
     bool IsLastForBox {true};
+
+    /// @brief Whether its margins collapsed through it, and whether its bottom margin has its last
+    /// children's in it.
+    bool IsCollapsedThrough {false};
+    bool EndsWithChildrensMargins {false};
 
     /// @brief The content box, relative to the border box.
     LayoutRect ContentBoxRect;

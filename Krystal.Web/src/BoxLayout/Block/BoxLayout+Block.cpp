@@ -1157,14 +1157,7 @@ namespace krys::web::layout
     if (!definiteHeight && !heightFromRatio && height == contentHeight)
     {
       bottomMargins.Add(flow.PendingMargins);
-      if (bottomAdjoinsChildren)
-      {
-        _endsWithChildrensMargins.insert(&box);
-      }
-    }
-    else
-    {
-      _endsWithChildrensMargins.erase(&box);
+      fragment.EndsWithChildrensMargins = bottomAdjoinsChildren;
     }
     // In quirks mode, the root and the body fill the viewport, less their margins, and the body's less
     // the root's margins, borders and padding.
@@ -1300,7 +1293,10 @@ namespace krys::web::layout
         }
       }
       clientBottom += offset;
-      _alignmentStartOverflows.insert_or_assign(&box, LayoutSize(0_lu, std::max(0_lu, -offset)));
+      if (offset < 0)
+      {
+        fragment.EnsureRareData().AlignmentStartOverflow = {0_lu, -offset};
+      }
     }
     geometry.SetSpaceForScrollbar(LayoutSize(horizontalScrollbars, verticalScrollbars));
     geometry.SetContentBoxWidth(usedWidth);
@@ -1636,9 +1632,9 @@ namespace krys::web::layout
       }
     }
     laidOut.Fragment.BorderBoxRect.SetLocation({left, top});
-    if (hasClearance || !laidOut.CollapsesThrough)
+    laidOut.Fragment.IsCollapsedThrough = !hasClearance && laidOut.CollapsesThrough;
+    if (!laidOut.Fragment.IsCollapsedThrough)
     {
-      _collapsedThrough.erase(&child);
       // Clearance separates it from the margins above it.
       if (!hasClearance)
       {
@@ -1653,7 +1649,6 @@ namespace krys::web::layout
     }
     else
     {
-      _collapsedThrough.insert(&child);
       if (!trimsTop)
       {
         flow.PendingMargins = marginsAbove;
@@ -1706,7 +1701,7 @@ namespace krys::web::layout
       {
         continue;
       }
-      if (!_collapsedThrough.contains(&box))
+      if (!child.IsCollapsedThrough)
       {
         if (holdsLines && child.BorderBoxRect.MaxY() < contentBottom)
         {
@@ -1714,7 +1709,7 @@ namespace krys::web::layout
         }
         auto &geometry = _layoutState->EnsureGeometryForBox(box);
         geometry.SetVerticalMargin({geometry.MarginBefore(), 0_lu});
-        if (_endsWithChildrensMargins.contains(&box))
+        if (child.EndsWithChildrensMargins)
         {
           MoveToTrimmedEnd(child, child.BorderBoxRect.Height());
         }

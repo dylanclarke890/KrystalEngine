@@ -667,6 +667,31 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BlockUpdate: what's around an updated block scrolls as far as its tracks and alignment go",
+            "[Layout][BlockUpdate]")
+  {
+    for (const auto *container :
+         {u8"display: grid; grid-template-columns: 500px",
+          u8"display: grid; grid-template-columns: 150px 450px",
+          u8"display: grid; grid-template-columns: 500px; justify-content: center",
+          u8"display: flex; justify-content: center", u8"display: flex; justify-content: end",
+          u8"display: flex; flex-direction: column; align-items: center"})
+    {
+      const auto style = utf8_string(container);
+      INFO(std::string(style.begin(), style.end()));
+      UpdateFixture page {
+        u8"<!DOCTYPE html><style>body { margin: 0 } .item { flex: none; width: 420px }</style>"
+        u8"<body><div style='overflow: auto; width: 200px; padding: 12px; "
+        + style
+        + u8"'><div class=item><p>before</p><p id=in>in it</p><p>after</p></div></div>"
+          u8"<p>after</p>"};
+      for (const auto *change : {u8"height: 40px", u8"height: 70px", u8"height: 10px"})
+      {
+        CHECK(page.UpdateAround({u8"in"}, change));
+      }
+    }
+  }
+
   TEST_CASE("BlockUpdate: images without a file keep showing their text", "[Layout][BlockUpdate]")
   {
     UpdateFixture page {u8"<!DOCTYPE html><body><p id=changed><img alt='some text'> <input type=image "

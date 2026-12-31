@@ -151,11 +151,7 @@ namespace krys::web::layout
     auto limited = box.IsScrollContainer() || Is<InitialContainingBlock>(box);
     // A flex or grid container's reaches past its start edges as far as its content alignment pushes it,
     // as the render tree has it.
-    auto startOverflow = LayoutSize {};
-    if (auto found = _alignmentStartOverflows.find(&box); found != _alignmentStartOverflows.end())
-    {
-      startOverflow = found->second;
-    }
+    const auto startOverflow = fragment.RareData().AlignmentStartOverflow;
     auto isColumn = box.IsFlexBox() && css::computed::IsColumnDirection(style.FlexDirection());
     auto topAllowance = isColumn ? startOverflow.Width() : startOverflow.Height();
     auto inlineAllowance = isColumn ? startOverflow.Height() : startOverflow.Width();
@@ -191,13 +187,11 @@ namespace krys::web::layout
     };
 
     // A left-to-right grid's tracks, with its end padding after them, as the render tree has it.
-    if (auto extents = _gridTrackExtents.find(&box);
-        extents != _gridTrackExtents.end() && limited && writingMode.IsBidiLTR())
+    if (const auto &extents = fragment.RareData().TrackExtents; extents && limited && writingMode.IsBidiLTR())
     {
-      add(LayoutRect(
-        LayoutPoint {},
-        LayoutSize(fragment.ContentBoxRect.X() + extents->second.Width() + edges.Padding.Right,
-                   fragment.ContentBoxRect.Y() + extents->second.Height() + edges.Padding.Bottom)));
+      add(LayoutRect(LayoutPoint {},
+                     LayoutSize(fragment.ContentBoxRect.X() + extents->Width() + edges.Padding.Right,
+                                fragment.ContentBoxRect.Y() + extents->Height() + edges.Padding.Bottom)));
     }
 
     // A multi-column container's columns, as far as each set's last.

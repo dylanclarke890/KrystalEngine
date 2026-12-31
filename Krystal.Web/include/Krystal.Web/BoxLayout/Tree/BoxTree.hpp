@@ -42,7 +42,7 @@ namespace krys::web::layout
 
   /// @brief How many boxes each of the tables that a layout fills as it goes has in it, in the order that
   /// `BoxLayout::ForEachTable` has them.
-  using LayoutTableSizes = Array<uint32, 9>;
+  using LayoutTableSizes = Array<uint32, 6>;
 
   /// @brief The box tree a document generates, built straight from its nodes and their computed styles, with
   /// no render tree in between.

@@ -202,12 +202,6 @@ namespace krys::web::layout
     /// @brief The multi-column container whose columns' content is being measured, without its spanners.
     const ElementBox *_measuredMulticol {nullptr};
 
-    /// @brief The blocks whose margins collapsed through them, and those whose bottom margins have their
-    /// last children's in them.
-    HashSet<const Box *> _collapsedThrough;
-
-    HashSet<const Box *> _endsWithChildrensMargins;
-
     /// @brief What the last row of each flex container and grid in a column flow asks for after it.
     HashMap<const Box *, ColumnBreak> _breaksAfterRows;
 
@@ -229,15 +223,6 @@ namespace krys::web::layout
     /// @brief The box whose own width is being found from its content, and how wide its containing block
     /// is.
     Pair<const Box *, LayoutUnit> _sizedByContent {nullptr, 0_lu};
-
-    /// @brief How far each flex or grid container's content alignment pushes its content past its start
-    /// edges: a flex container's along its main axis and across its lines, a grid's along its rows and
-    /// down its columns, which its scrollable overflow takes in.
-    HashMap<const Box *, LayoutSize> _alignmentStartOverflows;
-
-    /// @brief Where each grid container's last column and row end, from its content box's top left, which
-    /// with its end padding its scrollable overflow takes in.
-    HashMap<const Box *, LayoutSize> _gridTrackExtents;
 
     /// @brief The grid items whose margins their containers' `margin-trim` trims, and which.
     HashMap<const Box *, GridItemTrimmedMargins> _trimmedGridItemMargins;
@@ -326,8 +311,7 @@ namespace krys::web::layout
         (visit(tables, index++), ...);
       };
       visitAll(_definiteContentHeights, _inlineContentLayouts, _measuredHeights, _autoScrollbars,
-               _measuredBoxes, _endsWithChildrensMargins, _alignmentStartOverflows, _measuredContentWidths,
-               _collapsedThrough);
+               _measuredBoxes, _measuredContentWidths);
     }
 
   public:
@@ -675,6 +659,29 @@ namespace krys::web::layout
     /// @note A flex or grid item or a table cell that comes out as it last did isn't laid out again.
     KRYS_NODISCARD LaidOutBlockBox LayoutBlockBox(const ElementBox &box, const LayoutConstraints &constraints,
                                                   PlacedFloats &placedFloats) noexcept;
+
+    /// @brief The same of a block that `CachesBlockLayout` says is only up to what's in it, in a containing
+    /// block so wide: if it was in the last layout, its fragment is taken from there.
+    KRYS_NODISCARD LaidOutBlockBox LayoutCachedBlock(const ElementBox &box,
+                                                     const LayoutConstraints &constraints,
+                                                     PlacedFloats &placedFloats) noexcept;
+
+    /// @brief When a flex or grid item, table cell or float comes out as it did before.
+    enum class ItemReuse : uint8
+    {
+      /// @brief At the same width, whatever's said of its height, if its content comes to that.
+      AtAnyHeight,
+      /// @brief At the same width, and height if it was given one.
+      AtSameHeight,
+      /// @brief Given all the same.
+      AsGiven,
+    };
+
+    /// @brief The same of a flex or grid item, table cell or float, which what's kept on its box is given
+    /// back for as @p reuse says.
+    KRYS_NODISCARD LaidOutBlockBox LayoutCachedItem(const ElementBox &box,
+                                                    const LayoutConstraints &constraints,
+                                                    PlacedFloats &placedFloats, ItemReuse reuse) noexcept;
 
     /// @brief `LayoutBlockBox`, whether or not it has been laid out before.
     KRYS_NODISCARD LaidOutBlockBox LayOutBlockBoxAfresh(const ElementBox &box,

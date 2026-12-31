@@ -357,17 +357,16 @@ namespace krys::web::layout
     };
     recordAxis(grid->Columns, tracks.Columns, css::GridTrackSizingDirection::Columns);
     recordAxis(grid->Rows, tracks.Rows, css::GridTrackSizingDirection::Rows);
-    fragment.EnsureRareData().Grid = krys::move(grid);
-    _alignmentStartOverflows.insert_or_assign(&container,
-                                              LayoutSize(std::max(0_lu, -tracks.Columns.Positions.front()),
-                                                         std::max(0_lu, -tracks.Rows.Positions.front())));
+    auto &rare = fragment.EnsureRareData();
+    rare.Grid = krys::move(grid);
+    rare.AlignmentStartOverflow = {std::max(0_lu, -tracks.Columns.Positions.front()),
+                                   std::max(0_lu, -tracks.Rows.Positions.front())};
     // A masonry container's or a subgrid's scrollable overflow doesn't take its tracks in, as the render
     // tree has it.
     if (!tracks.MasonryAxis && !IsGridSubgrid(container, css::GridTrackSizingDirection::Columns)
         && !IsGridSubgrid(container, css::GridTrackSizingDirection::Rows))
     {
-      _gridTrackExtents.insert_or_assign(
-        &container, LayoutSize(tracks.Columns.Positions.back(), tracks.Rows.Positions.back()));
+      rare.TrackExtents = {tracks.Columns.Positions.back(), tracks.Rows.Positions.back()};
     }
     for (const auto &outOfFlow : tracks.OutOfFlowItems)
     {

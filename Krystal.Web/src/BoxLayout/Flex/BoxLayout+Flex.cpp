@@ -1444,7 +1444,11 @@ namespace krys::web::layout
       }
     }
     SortByOrder(container, fragment);
-    _alignmentStartOverflows.insert_or_assign(&container, LayoutSize(mainStartOverflow, crossStartOverflow));
+    if (const auto startOverflow = LayoutSize(mainStartOverflow, crossStartOverflow);
+        startOverflow != LayoutSize {})
+    {
+      fragment.EnsureRareData().AlignmentStartOverflow = startOverflow;
+    }
     return result;
   }
 }
