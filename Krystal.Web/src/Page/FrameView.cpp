@@ -1030,6 +1030,17 @@ namespace krys::web
     }
   }
 
+  void FrameView::LayOutFragments() noexcept
+  {
+    auto *document = Frame().Document();
+    if (document && document->GetSettings().UsesBoxLayout && document->HasLivingRenderTree()
+        && !_isBuildingFragments)
+    {
+      _fragmentsNeedStyles = _fragmentsNeedStyles || !document->LayoutMarks().empty();
+      UpdateFragments(*document);
+    }
+  }
+
   const painting::FragmentPlacement *FrameView::Placement() noexcept
   {
     return UpdateFragmentsIfPossible() ? &_fragments->PlacementIn(*this) : nullptr;
@@ -2747,7 +2758,8 @@ namespace krys::web
       return;
     }
 
-    const RectI rect = renderView->DocumentRect();
+    const auto usesBoxLayout = _fragments && renderView->GetDocument().GetSettings().UsesBoxLayout;
+    const RectI rect = usesBoxLayout ? _fragments->DocumentRect() : renderView->DocumentRect();
     const SizeI &size = rect.Size();
 
     // A new scroll origin moves the scroll position at once if the contents size isn't changing too.
@@ -2762,6 +2774,16 @@ namespace krys::web
     }
 
     SetContentsSize(size);
+
+    // The layout may have been for other scrollbars, though it's as large.
+    if (usesBoxLayout && !_scrollbarsSuppressed && !_prohibitsScrollingWhenChangingContentSizeCount
+        && ((_verticalScrollbarMode == ScrollbarMode::Auto
+             && _fragments->HasVerticalScrollbar() != static_cast<bool>(_verticalScrollbar))
+            || (_horizontalScrollbarMode == ScrollbarMode::Auto
+                && _fragments->HasHorizontalScrollbar() != static_cast<bool>(_horizontalScrollbar))))
+    {
+      UpdateScrollbars(GetScrollPosition());
+    }
   }
 
   void FrameView::SetScrollPosition(const ScrollPosition &scrollPosition,
@@ -2912,7 +2934,16 @@ namespace krys::web
       }
 
       bool needAnotherPass = false;
-      if (scrollbarCanTakeSpace)
+      const auto *document = Frame().Document();
+      if (_fragments && document && document->GetSettings().UsesBoxLayout)
+      {
+        // The layout has made room for those that it needs.
+        newHasHorizontalScrollbar =
+          hScroll == ScrollbarMode::Auto ? _fragments->HasHorizontalScrollbar() : newHasHorizontalScrollbar;
+        newHasVerticalScrollbar =
+          vScroll == ScrollbarMode::Auto ? _fragments->HasVerticalScrollbar() : newHasVerticalScrollbar;
+      }
+      else if (scrollbarCanTakeSpace)
       {
         // Once one scrollbar goes, the other doesn't come; and no pass both adds and removes one.
         if (!_updateScrollbarsPass && docSize.Width() <= fullVisibleSize.Width()
@@ -3600,8 +3631,7 @@ namespace krys::web
     // The anchor's position is only known once style and layout are up to date.
     auto &document = *Frame().Document();
     document.UpdateStyleIfNeeded();
-    auto *renderView = GetRenderView();
-    if (renderView && renderView->NeedsLayout())
+    if (GetRenderView() && LayoutContext().NeedsLayout())
     {
       LayoutContext().Layout();
     }

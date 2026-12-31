@@ -10,6 +10,7 @@
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Web/Animation/Timing/WebAnimationTime.hpp"
 #include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
@@ -66,6 +67,9 @@ namespace krys::web
     UniquePtr<ScrollTree> _spareScrollTree;
     LayoutSize _viewportSize;
     float _pageScale {1};
+
+    /// @brief The size that the root `<svg>` of an SVG image is shown at.
+    SizeI _imageSize;
 
     /// @brief What painting goes by besides the fragments.
     struct ShownHighlight
@@ -133,10 +137,22 @@ namespace krys::web
 
     ~FrameFragments() noexcept;
 
-    /// @brief Whether they were laid out in a viewport of @p viewportSize at the page scale @p pageScale.
-    KRYS_NODISCARD bool IsFor(LayoutSize viewportSize, float pageScale) const noexcept
+    /// @brief Whether they were laid out in a viewport of @p viewportSize at the page scale @p pageScale, and
+    /// if they're an SVG image's, at the size that it's shown at.
+    KRYS_NODISCARD bool IsFor(LayoutSize viewportSize, float pageScale) const noexcept;
+
+    /// @brief What of the page can be scrolled to, from the view's top left when it isn't scrolled.
+    /// @see https://drafts.csswg.org/cssom-view/#scrolling-area
+    KRYS_NODISCARD RectI DocumentRect() const noexcept;
+
+    KRYS_NODISCARD bool HasVerticalScrollbar() const noexcept
     {
-      return _viewportSize == viewportSize && _pageScale == pageScale;
+      return _root.HasVerticalScrollbar;
+    }
+
+    KRYS_NODISCARD bool HasHorizontalScrollbar() const noexcept
+    {
+      return _root.HasHorizontalScrollbar;
     }
 
     /// @brief Lays the same boxes out again in a viewport of @p viewportSize, once Update has dealt with all

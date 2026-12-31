@@ -920,9 +920,10 @@ namespace krys::web
     {
       UpdateSelectedState(OptionToListIndex(optionIndex), allowMultipleSelection, false);
       UpdateValidity();
+      // The selection is drawn in rows that stay as they are.
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       if (auto *renderer = Renderer())
       {
-        MarkForLayout(dom::LayoutMark::NeedsBoxes);
         renderer->UpdateFromElement();
       }
       if (dispatchChangeEvent)
@@ -1577,9 +1578,9 @@ namespace krys::web
     UpdateValidity();
 
     // The renderer shows the new selection (a menu list's text).
+    MarkForLayout(UsesMenuList() ? dom::LayoutMark::NeedsBoxes : dom::LayoutMark::NeedsRepaint);
     if (auto *renderer = Renderer())
     {
-      MarkForLayout(dom::LayoutMark::NeedsBoxes);
       renderer->UpdateFromElement();
     }
 

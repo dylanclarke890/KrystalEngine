@@ -27,13 +27,16 @@ namespace krys::web::layout
       return ViewportScrollbarMode::Auto;
     }
 
-    /// @brief The viewport's scrollbar mode for @p overflow, the overflow propagated to it along an axis.
-    KRYS_NODISCARD ViewportScrollbarMode ViewportScrollbarModeFor(css::computed::Overflow overflow) noexcept
+    /// @brief The viewport's scrollbar mode for @p overflow, the overflow propagated to it along an axis. A
+    /// page that's scaled up still scrolls to what that pushes out of the view.
+    KRYS_NODISCARD ViewportScrollbarMode ViewportScrollbarModeFor(css::computed::Overflow overflow,
+                                                                  float pageScale) noexcept
     {
       switch (overflow)
       {
         case css::computed::Overflow::Hidden:
-        case css::computed::Overflow::Clip:   return ViewportScrollbarMode::Off;
+        case css::computed::Overflow::Clip:
+          return pageScale > 1 ? ViewportScrollbarMode::Auto : ViewportScrollbarMode::Off;
         case css::computed::Overflow::Scroll: return ViewportScrollbarMode::On;
         default:                              return ViewportScrollbarMode::Auto;
       }
@@ -73,10 +76,10 @@ namespace krys::web::layout
     // with a layout each time, at most three times. Classic scrollbars take room from the initial
     // containing block, from the root element's `scrollbar-width`; overlay ones take none.
     const auto *overflowBox = ViewportOverflowBox(tree);
-    auto horizontalMode =
-      overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowX()) : ViewportScrollbarMode::Auto;
-    auto verticalMode =
-      overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowY()) : ViewportScrollbarMode::Auto;
+    auto horizontalMode = overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowX(), pageScale)
+                                      : ViewportScrollbarMode::Auto;
+    auto verticalMode = overflowBox ? ViewportScrollbarModeFor(overflowBox->Style().OverflowY(), pageScale)
+                                    : ViewportScrollbarMode::Auto;
     const auto *root = tree.Root().FirstChild();
     auto thickness = root && root->IsDocumentBox() ? BlockLayoutScrollbarThickness(root->Style())
                                                    : LayoutUnit(ScrollbarTheme::Theme().ScrollbarThickness());
@@ -120,9 +123,12 @@ namespace krys::web::layout
                            : verticalMode == ViewportScrollbarMode::On;
       if (takesRoom)
       {
-        // A document that fits without them has none; once one goes, the other doesn't come.
-        if (!pass && document.Width() <= (keepsGutter ? visible : full).Width()
-            && document.Height() <= full.Height())
+        // A document that fits without them has none, but one that's always there takes its room all the
+        // same; once one goes, the other doesn't come.
+        const auto keepsVerticalRoom = keepsGutter || verticalMode == ViewportScrollbarMode::On;
+        const auto keepsHorizontalRoom = horizontalMode == ViewportScrollbarMode::On;
+        if (!pass && document.Width() <= (keepsVerticalRoom ? visible : full).Width()
+            && document.Height() <= (keepsHorizontalRoom ? visible : full).Height())
         {
           newHorizontal = horizontalMode == ViewportScrollbarMode::On;
           newVertical = verticalMode == ViewportScrollbarMode::On;
@@ -165,6 +171,8 @@ namespace krys::web::layout
   BoxFragment LayoutForeignContent(const BoxTree &tree, const InitialContainingBlock &root, LayoutSize size,
                                    LayoutSize viewportSize) noexcept
   {
+    // Its boxes may be those it was laid out with before.
+    const_cast<InitialContainingBlock &>(root).ForgetLayout();
     return CreateUnique<BoxLayout>(tree, root)->Layout(root, size, viewportSize);
   }
 

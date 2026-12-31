@@ -2495,9 +2495,7 @@ namespace krys::web
       return;
     }
 
-    bool needsLayout =
-      frameView->LayoutContext().IsLayoutPending() || (GetRenderView() && GetRenderView()->NeedsLayout());
-    if (needsLayout || HasPendingStyleRecalc())
+    if (frameView->LayoutContext().NeedsLayout() || HasPendingStyleRecalc())
     {
       if (!intersectionObservers.empty())
       {
@@ -2836,7 +2834,7 @@ namespace krys::web
 
     // The view is laid out after loading if it's empty or out of date.
     RefPtr<FrameView> view = ShareRefPtr(View());
-    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || GetRenderView()->NeedsLayout()))
+    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || view->LayoutContext().NeedsLayout()))
     {
       view->LayoutContext().Layout();
       (void)view->LayoutContext().UpdateCompositingLayersAfterLayoutIfNeeded();
@@ -4733,7 +4731,7 @@ namespace krys::web
       {
         (void)frameView->LayoutContext().UpdateCompositingLayersAfterStyleChange();
 
-        if (_renderView && _renderView->NeedsLayout())
+        if (frameView->LayoutContext().NeedsLayout())
         {
           frameView->LayoutContext().ScheduleLayout();
         }

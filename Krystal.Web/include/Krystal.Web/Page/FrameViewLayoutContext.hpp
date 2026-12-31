@@ -121,6 +121,8 @@ namespace krys::web
     Timer _layoutTimer;
     bool _layoutSchedulingIsEnabled {true};
     bool _firstLayout {true};
+    /// @brief Whether the box layout is out of date.
+    bool _needsBoxLayout {false};
     WeakPtr<RenderElement> _subtreeLayoutRoot;
     bool _needsFullRepaint {true};
     bool _updateCompositingLayersIsPending {false};
@@ -161,6 +163,9 @@ namespace krys::web
     void SetNeedsLayoutAfterViewConfigurationChange() noexcept;
 
     void ScheduleLayout() noexcept;
+
+    /// @brief Notes that something has changed that the box layout depends on, if that's in use.
+    void SetNeedsBoxLayout() noexcept;
 
     void UnscheduleLayout() noexcept;
 

@@ -1781,9 +1781,10 @@ namespace krys::boo::tests
         ->Placement()
         ->FragmentsOf(*view.Document().GetElementById(u8"svg"))
         .front()
-        .Fragment->SVG.get();
+        .Fragment->SVG->Content.ObjectBoundingBox;
     };
-    const auto *const before = laidOut();
+    const auto before = laidOut();
+    REQUIRE(before);
     resize(u8"70");
     load(reference, u8"70");
     checkShown("changed out of view");

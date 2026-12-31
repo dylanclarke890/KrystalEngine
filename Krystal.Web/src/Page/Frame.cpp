@@ -330,7 +330,7 @@ namespace krys::web
       }
 
       if (frameView && frameView->GetScrollPosition() != origin && document->GetRenderView()
-          && document->GetRenderView()->NeedsLayout() && frameView->LayoutContext().DidFirstLayout())
+          && frameView->LayoutContext().NeedsLayout() && frameView->LayoutContext().DidFirstLayout())
       {
         auto &layoutContext = frameView->LayoutContext();
         layoutContext.Layout();

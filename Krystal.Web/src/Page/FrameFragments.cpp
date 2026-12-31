@@ -199,6 +199,19 @@ namespace krys::web
       }
       return tree;
     }
+
+    /// @brief The root element of @p document if it's an `<svg>`.
+    KRYS_NODISCARD const SVGSvgElement *SVGRootOf(const Document &document) noexcept
+    {
+      const auto *element = DynamicDowncast<SVGElement>(document.DocumentElement().get());
+      return element ? DynamicDowncast<SVGSvgElement>(*element) : nullptr;
+    }
+
+    KRYS_NODISCARD SizeI ImageSizeOf(const Document &document) noexcept
+    {
+      const auto *svg = SVGRootOf(document);
+      return svg ? svg->ImageSize() : SizeI {};
+    }
   }
 
   FrameFragments::FrameFragments(Document &document, LayoutSize viewportSize,
@@ -206,7 +219,8 @@ namespace krys::web
       : _tree(BuildBoxTree(document, krys::move(previous), laysOutSkippedContent)),
         _root(layout::LayoutBoxTree(_tree, viewportSize,
                                     document.View() ? document.View()->FrameScaleFactor() : 1.f)),
-        _viewportSize(viewportSize), _pageScale(document.View() ? document.View()->FrameScaleFactor() : 1.f)
+        _viewportSize(viewportSize), _pageScale(document.View() ? document.View()->FrameScaleFactor() : 1.f),
+        _imageSize(ImageSizeOf(document))
   {
     painting::RecordPaintedBounds(_root);
     _tree.KeepFragments(_root);
@@ -1452,6 +1466,12 @@ namespace krys::web
     }
   }
 
+  bool FrameFragments::IsFor(LayoutSize viewportSize, float pageScale) const noexcept
+  {
+    return _viewportSize == viewportSize && _pageScale == pageScale
+           && _imageSize == ImageSizeOf(_tree.GetDocument());
+  }
+
   bool FrameFragments::LayOutIn(LayoutSize viewportSize, const Document &document,
                                 ChangedArea &changedArea) noexcept
   {
@@ -1481,10 +1501,9 @@ namespace krys::web
     _areaScroll = {};
     _viewportSize = viewportSize;
     _pageScale = document.View() ? document.View()->FrameScaleFactor() : 1.f;
-    const auto documentElement = document.DocumentElement();
-    if (const auto *element = DynamicDowncast<SVGElement>(documentElement.get());
-        const auto *svg = element ? DynamicDowncast<SVGSvgElement>(*element) : nullptr)
+    if (const auto *svg = SVGRootOf(document))
     {
+      _imageSize = svg->ImageSize();
       _tree.SizeImageRoot(*svg);
     }
     _tree.CacheSVGReferences(_root.RareData().BoxEffects);
@@ -1605,6 +1624,19 @@ namespace krys::web
       _root.GeneratingBox.get(),
       painting::FragmentScrollState {DocumentScrollIn(view), OverlayOpacityOf(scrollbar)});
     return scrollStates;
+  }
+
+  RectI FrameFragments::DocumentRect() const noexcept
+  {
+    auto rect = _root.ScrollableOverflow;
+    auto view = LayoutRect(LayoutPoint {}, _root.BorderBoxRect.Size());
+    const auto &scrollbars = _root.ScrollbarSpace;
+    view.Move(scrollbars.Left(), scrollbars.Top());
+    view.Contract({scrollbars.Left() + scrollbars.Right(), scrollbars.Top() + scrollbars.Bottom()});
+    rect.UniteEvenIfEmpty(view);
+    auto scaled = RectF(SnappedRectI(rect));
+    scaled.Scale(_pageScale);
+    return RectI(scaled);
   }
 
   ScrollPosition FrameFragments::DocumentScrollIn(const FrameView &view) const noexcept

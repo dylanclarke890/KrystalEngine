@@ -806,6 +806,9 @@ namespace krys::web
     /// on: what hasn't got one yet isn't laid out.
     void UpdateFragmentsForStyle() noexcept;
 
+    /// @brief Brings the box layout up to date with all that's marked, if it's in use, as part of a layout.
+    void LayOutFragments() noexcept;
+
     /// @brief `Placement`, or for a node whose rendering is skipped but which is being measured
     /// (`MeasureSkippedContent`), where it would be.
     KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Node &node) noexcept;

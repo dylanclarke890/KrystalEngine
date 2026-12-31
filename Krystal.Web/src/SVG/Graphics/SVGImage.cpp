@@ -120,16 +120,14 @@ namespace krys::web
       rootElement->SetImageSize(SizeI(size));
       root.SetContainerSize(SizeI(size));
       root.SetNeedsLayout();
-      if (view->Size() == SizeI(size))
-      {
-        // It isn't laid out again for another size, which would give its box this one.
-        rootElement->MarkForLayout(dom::LayoutMark::NeedsBoxes);
-      }
-      else if (!wasMarked)
+      if (!wasMarked)
       {
         // Only the render tree has to have it marked for that.
         document.ClearLayoutMarks();
       }
+      // The box layout knows which size it's for.
+      view->LayoutContext().SetNeedsBoxLayout();
+      view->OutdateFragmentStyles();
     }
   }
 

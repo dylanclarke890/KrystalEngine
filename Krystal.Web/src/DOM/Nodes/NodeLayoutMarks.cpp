@@ -5,6 +5,8 @@
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
@@ -20,6 +22,10 @@ namespace krys::web
       return;
     }
     _layoutMarks.Add(mark);
+    if (auto *view = mark == dom::LayoutMark::NeedsRepaint ? nullptr : NodeDocument().View())
+    {
+      view->LayoutContext().SetNeedsBoxLayout();
+    }
     // All the way up: one that's marked may have been moved since, under others that aren't.
     for (auto *ancestor = ParentInComposedTree(); ancestor; ancestor = ancestor->ParentInComposedTree())
     {
@@ -40,6 +46,10 @@ namespace krys::web
       {
         renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
       }
+    }
+    if (auto *view = mark == dom::LayoutMark::NeedsRepaint ? nullptr : NodeDocument().View())
+    {
+      view->LayoutContext().ScheduleLayout();
     }
   }
 

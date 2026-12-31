@@ -4,6 +4,7 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Web.Tests/CSS/ValueTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
@@ -578,6 +579,75 @@ namespace krys::web::tests
     CHECK(view.ContentsSize() == SizeI(179, 400));
     CHECK(view.GetScrollPosition() == PointI());
     CHECK(hit(50, 75) == "b");
+  }
+
+  TEST_CASE("Frame: the layout in use gives the page its size and scrollbars", "[Page]")
+  {
+    // Documents share their settings.
+    auto &settings = web::Settings::Default();
+    auto restore = MakeScopeExit([&settings, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = GENERATE(false, true);
+    CAPTURE(settings.UsesBoxLayout);
+    FrameFixture fixture(
+      u8"<!DOCTYPE html><style>body { margin: 0 } #a { height: 50px }</style><div id=a></div>");
+    auto &view = fixture.View();
+    auto style = [&](DOMStringView id, DOMStringView value)
+    {
+      REQUIRE_FALSE(fixture.ById(id).SetAttribute(u8"style", DOMString(value)).HasException());
+      fixture.Frame();
+    };
+
+    SECTION("As what's in it changes")
+    {
+      // The view is 200x100.
+      CHECK(view.ContentsSize() == SizeI(200, 100));
+      CHECK_FALSE(view.VerticalScrollbar());
+      style(u8"a", u8"height: 300px");
+      CHECK(view.ContentsSize() == SizeI(179, 300));
+      CHECK(view.VerticalScrollbar());
+      CHECK_FALSE(view.HorizontalScrollbar());
+      style(u8"a", u8"height: 300px; width: 500px");
+      CHECK(view.ContentsSize() == SizeI(500, 300));
+      CHECK(view.HorizontalScrollbar());
+      style(u8"a", u8"height: 20px");
+      CHECK(view.ContentsSize() == SizeI(200, 100));
+      CHECK_FALSE(view.VerticalScrollbar());
+      CHECK_FALSE(view.HorizontalScrollbar());
+    }
+
+    SECTION("What's under a scrollbar that's always there is scrolled to")
+    {
+      // The render tree counts that scrollbar's room as free.
+      if (settings.UsesBoxLayout)
+      {
+        const auto isBeside = GENERATE(true, false);
+        CAPTURE(isBeside);
+        REQUIRE_FALSE(
+          fixture.Document->DocumentElement()
+            ->SetAttribute(u8"style", DOMString(isBeside ? u8"overflow-y: scroll" : u8"overflow-x: scroll"))
+            .HasException());
+        style(u8"a", isBeside ? u8"width: 190px; height: 20px" : u8"width: 20px; height: 90px");
+        CHECK(view.HorizontalScrollbar());
+        CHECK(view.VerticalScrollbar());
+        style(u8"a", u8"width: 20px; height: 20px");
+        CHECK(static_cast<bool>(view.HorizontalScrollbar()) == !isBeside);
+        CHECK(static_cast<bool>(view.VerticalScrollbar()) == isBeside);
+      }
+    }
+
+    SECTION("What a scale pushes out of view is scrolled to, though its overflow is hidden")
+    {
+      REQUIRE_FALSE(fixture.Document->DocumentElement()
+                      ->SetAttribute(u8"style", DOMString(u8"overflow: hidden"))
+                      .HasException());
+      style(u8"a", u8"height: 300px");
+      CHECK_FALSE(view.VerticalScrollbar());
+      fixture.TestFrame->SetPageScaleFactor(2, PointI(0, 40));
+      fixture.Frame();
+      CHECK(view.VerticalScrollbar());
+      CHECK(view.ContentsSize().Height() == 600);
+      CHECK(view.GetScrollPosition().Y() == 40);
+    }
   }
 
   TEST_CASE("Frame: page scale paints the content scaled", "[Page]")
