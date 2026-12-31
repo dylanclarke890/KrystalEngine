@@ -5,8 +5,12 @@
 
 namespace krys::web
 {
-  class ElementBox;
   class RenderBlock;
+}
+
+namespace krys::web::layout
+{
+  class ElementBox;
 }
 
 namespace krys::web::layout::tests

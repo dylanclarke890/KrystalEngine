@@ -61,6 +61,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool HasClient(RenderElement &) const noexcept final;
 
+    void AddClient(CachedImageClient &) noexcept final;
+
+    void RemoveClient(CachedImageClient &) noexcept final;
+
     KRYS_NODISCARD bool UsesImageContainerSize() const noexcept final;
 
     KRYS_NODISCARD bool ImageHasRelativeWidth() const noexcept final;

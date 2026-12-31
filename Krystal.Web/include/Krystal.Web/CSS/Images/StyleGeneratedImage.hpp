@@ -28,6 +28,7 @@ namespace krys::web
     SizeF _containerSize;
     /// @brief How many times each renderer uses the image.
     HashMap<RenderElement *, uint32> _clients;
+    HashMap<CachedImageClient *, uint32> _imageClients;
     /// @brief Few sizes are drawn at once, so a list is enough.
     List<DrawnImage> _drawnImages;
     /// @brief Drops the drawn images that weren't asked for between two sweeps.
@@ -46,6 +47,10 @@ namespace krys::web
     void RemoveClient(RenderElement &) noexcept final;
 
     KRYS_NODISCARD bool HasClient(RenderElement &) const noexcept final;
+
+    void AddClient(CachedImageClient &) noexcept final;
+
+    void RemoveClient(CachedImageClient &) noexcept final;
 
     KRYS_NODISCARD bool UsesImageContainerSize() const noexcept final
     {
@@ -87,6 +92,9 @@ namespace krys::web
     {
       return _clients;
     }
+
+    /// @brief Tells what uses the image that it's changed.
+    void NotifyClients() noexcept;
 
     /// @brief The image drawn at @p size, if it's still kept.
     KRYS_NODISCARD GeneratedImage *CachedImageForSize(SizeF size) noexcept;

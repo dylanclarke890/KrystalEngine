@@ -245,10 +245,7 @@ namespace krys::web
     {
       return;
     }
-    for (const auto &[client, count] : Clients())
-    {
-      client->ImageChanged(static_cast<WrappedImagePtr>(this));
-    }
+    NotifyClients();
   }
 
   bool StyleCrossfadeImage::IsPending() const noexcept

@@ -69,6 +69,17 @@ namespace krys::web
     LazyImageLoadState _lazyImageLoadState {LazyImageLoadState::None};
     List<DecodePromise> _decodingPromises;
 
+    /// @brief The image that its element's box was last laid out with, once it had loaded.
+    struct ShownImage
+    {
+      const CachedImage *Image {nullptr};
+      SizeF Size;
+
+      KRYS_NODISCARD bool operator==(const ShownImage &) const noexcept = default;
+    };
+
+    Maybe<ShownImage> _shownImage;
+
   public:
     ~ImageLoader() noexcept override;
 
@@ -149,6 +160,19 @@ namespace krys::web
 
     void NotifyFinished(CachedResource &resource) noexcept override;
 
+    void ImageChanged(CachedImage *, const RectI * = nullptr) noexcept override;
+
+    VisibleInViewportState ImageFrameAvailable(CachedImage &, ImageAnimatingState,
+                                               const RectI *) noexcept override;
+
+    void DidRemoveCachedImageClient(CachedImage &) noexcept override;
+
+    void ScheduleRenderingUpdateForImage(CachedImage &) noexcept override;
+
+    KRYS_NODISCARD bool AllowsAnimation() const noexcept override;
+
+    KRYS_NODISCARD bool UseSystemDarkAppearance() const noexcept override;
+
   private:
     /// @brief Fires the element's `load` event.
     virtual void DispatchLoadEvent() noexcept = 0;
@@ -177,6 +201,9 @@ namespace krys::web
 
     /// @brief The image resource of the element's renderer, if it shows the element's image.
     KRYS_NODISCARD RenderImageResource *GetRenderImageResource() noexcept;
+
+    /// @brief Has the element's box take in how the image is now.
+    void UpdateBox() noexcept;
 
     /// @brief Gives the renderer the image, once it's complete.
     void UpdateRenderer() noexcept;

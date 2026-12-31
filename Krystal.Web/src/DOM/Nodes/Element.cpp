@@ -14,6 +14,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
+#include "Krystal.Web/CSS/Images/ElementImages.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
@@ -103,6 +104,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -2709,6 +2711,10 @@ namespace krys::web
     {
       _boxStyle = CreateUnique<css::ComputedStyle>(krys::move(style));
     }
+    if (NodeDocument().GetSettings().UsesBoxLayout)
+    {
+      ElementImages::Update(_boxImages, *this, *_boxStyle);
+    }
   }
 
   void Element::ClearBoxStyle() noexcept
@@ -2725,6 +2731,7 @@ namespace krys::web
     {
       NodeDocument().SetHasPositionTryFallbacks(*this, false);
     }
+    _boxImages = nullptr;
     _boxStyle = nullptr;
   }
 

@@ -144,6 +144,22 @@ namespace krys::web
     return _resource && _resource->HasClient(renderer.GetCachedImageClient());
   }
 
+  void StyleCachedImage::AddClient(CachedImageClient &client) noexcept
+  {
+    if (_resource)
+    {
+      _resource->AddClient(client);
+    }
+  }
+
+  void StyleCachedImage::RemoveClient(CachedImageClient &client) noexcept
+  {
+    if (_resource)
+    {
+      _resource->RemoveClient(client);
+    }
+  }
+
 #pragma endregion
 
 #pragma region Sizing

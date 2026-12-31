@@ -13,6 +13,7 @@
 #include "Krystal.Web/HTML/Parser/DocumentParser.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
@@ -80,7 +81,9 @@ namespace krys::web::tests
     REQUIRE(a);
     REQUIRE(b);
     CHECK(a->GetCachedImage() == b->GetCachedImage());
-    CHECK(a->GetCachedImage()->NumberOfClients() == 2u);
+    // Each element's renderer, and with the box layout, the element too.
+    CHECK(a->GetCachedImage()->NumberOfClients()
+          == (fixture.Document->GetSettings().UsesBoxLayout ? 4u : 2u));
     CHECK(MemoryCache::Singleton().ResourceForRequest(
             net::ResourceRequest(net::Url(u8"file:///images/shared.png")))
           == a->GetCachedImage());

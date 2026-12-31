@@ -146,6 +146,7 @@ namespace krys::web::dom
 
 namespace krys::web
 {
+  class ElementImages;
   class ElementScroller;
   class DOMRectList;
   class DOMStringMap;
@@ -207,6 +208,8 @@ namespace krys::web
 
     // The style of the box it generates.
     UniquePtr<css::ComputedStyle> _boxStyle;
+    // The images in that, which have it laid out or painted again.
+    UniquePtr<ElementImages> _boxImages;
     /// @see https://dom.spec.whatwg.org/#element-custom-element-registry
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     /// @brief The associated `NamedNodeMap`, created on first use.

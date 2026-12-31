@@ -77,6 +77,22 @@ namespace krys::web
     return _chosen && _chosen->HasClient(renderer);
   }
 
+  void StyleSelectingImage::AddClient(CachedImageClient &client) noexcept
+  {
+    if (_chosen)
+    {
+      _chosen->AddClient(client);
+    }
+  }
+
+  void StyleSelectingImage::RemoveClient(CachedImageClient &client) noexcept
+  {
+    if (_chosen)
+    {
+      _chosen->RemoveClient(client);
+    }
+  }
+
   bool StyleSelectingImage::UsesImageContainerSize() const noexcept
   {
     return _chosen && _chosen->UsesImageContainerSize();

@@ -127,6 +127,7 @@ set(KRYSTAL_WEB_TESTS_ANIMATION_SOURCES
   tests/Animation/Keyframes/BlendingKeyframes.cpp
   tests/Animation/Keyframes/KeyframeInterpolation.cpp
   tests/Animation/Timelines/ScrollTimeline.cpp
+  tests/CSS/Images/ElementImages.cpp
   tests/CSS/ScrollAnimations/StyleOriginatedTimelinesController.cpp
   tests/Animation/Timelines/ViewTimeline.cpp
   tests/Animation/Timing/AnimationEffectTiming.cpp

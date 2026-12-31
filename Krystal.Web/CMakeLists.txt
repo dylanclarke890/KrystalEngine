@@ -4359,6 +4359,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/BoxLayout/Grid/GridArea.hpp
   include/Krystal.Web/BoxLayout/Grid/GridSpan.hpp
   include/Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp
+  include/Krystal.Web/CSS/Images/ElementImages.hpp
   include/Krystal.Web/CSS/Images/StyleCachedImage.hpp
   include/Krystal.Web/CSS/Images/StyleCrossfadeImage.hpp
   include/Krystal.Web/CSS/Images/StyleCursorImage.hpp
@@ -4572,6 +4573,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/BoxLayout/Floats/RectangleLayoutShape.cpp
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
   src/BoxLayout/Grid/GridSpan.cpp
+  src/CSS/Images/ElementImages.cpp
   src/CSS/Images/StyleCachedImage.cpp
   src/CSS/Images/StyleCrossfadeImage.cpp
   src/CSS/Images/StyleCursorImage.cpp

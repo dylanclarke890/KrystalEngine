@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/CSS/Images/StyleGeneratedImage.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
+#include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>
 #include <chrono>
@@ -38,6 +39,33 @@ namespace krys::web
   bool StyleGeneratedImage::HasClient(RenderElement &renderer) const noexcept
   {
     return _clients.contains(&renderer);
+  }
+
+  void StyleGeneratedImage::AddClient(CachedImageClient &client) noexcept
+  {
+    _imageClients[&client]++;
+  }
+
+  void StyleGeneratedImage::RemoveClient(CachedImageClient &client) noexcept
+  {
+    auto found = _imageClients.find(&client);
+    krys_debug_assert_msg(found != _imageClients.end(), "Removing what isn't a client.");
+    if (found != _imageClients.end() && --found->second == 0)
+    {
+      _imageClients.erase(found);
+    }
+  }
+
+  void StyleGeneratedImage::NotifyClients() noexcept
+  {
+    for (const auto &[client, count] : _clients)
+    {
+      client->ImageChanged(static_cast<WrappedImagePtr>(this));
+    }
+    for (const auto &[client, count] : _imageClients)
+    {
+      client->ImageChanged(nullptr);
+    }
   }
 
   SizeF StyleGeneratedImage::ImageSize(const RenderElement *renderer, float multiplier,

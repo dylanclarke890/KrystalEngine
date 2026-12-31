@@ -230,6 +230,7 @@ namespace krys::web
 
     PointF patternPhase(dstRect.X() - hPhase, dstRect.Y() - vPhase);
     DrawPattern(ctxt, dstRect, srcRect, patternTransform, patternPhase, spacing, options);
+    StartAnimation();
     return ImageDrawResult::DidDraw;
   }
 
@@ -359,6 +360,7 @@ namespace krys::web
     AffineTransform patternTransform = AffineTransform().ScaleNonUniform(scale.Width(), scale.Height());
     RectF tileRect(PointF(), intrinsicTileSize);
     DrawPattern(ctxt, destinationRect, tileRect, patternTransform, oneTileRect.Location(), spacing, options);
+    StartAnimation();
     return ImageDrawResult::DidDraw;
   }
 

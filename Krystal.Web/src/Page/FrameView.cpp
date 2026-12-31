@@ -12,6 +12,7 @@
 #include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/CSS/Images/ElementImages.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
@@ -3203,6 +3204,15 @@ namespace krys::web
     ResumeVisibleImageAnimations(VisibleContentRect());
   }
 
+  PausedImages &FrameView::EnsurePausedImages() noexcept
+  {
+    if (!_pausedImages)
+    {
+      _pausedImages = CreateUnique<PausedImages>();
+    }
+    return *_pausedImages;
+  }
+
   void FrameView::ResumeVisibleImageAnimations() noexcept
   {
     ResumeVisibleImageAnimations(VisibleContentRect());
@@ -3219,6 +3229,10 @@ namespace krys::web
     if (auto *renderView = document ? document->GetRenderView() : nullptr)
     {
       renderView->ResumePausedImageAnimationsIfNeeded(visibleRect);
+    }
+    if (_pausedImages)
+    {
+      _pausedImages->ResumeVisible();
     }
   }
 

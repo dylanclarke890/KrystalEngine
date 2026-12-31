@@ -22,6 +22,7 @@ namespace krys::web::css::specified
 namespace krys::web
 {
   class CachedImage;
+  class CachedImageClient;
   class CachedResourceLoader;
   class GraphicsContext;
   class RenderElement;
@@ -130,6 +131,12 @@ namespace krys::web
     virtual void RemoveClient(RenderElement &renderer) noexcept = 0;
 
     KRYS_NODISCARD virtual bool HasClient(RenderElement &renderer) const noexcept = 0;
+
+    /// @brief Starts telling @p client when the image changes. A generated one doesn't say which cached image
+    /// it was.
+    virtual void AddClient(CachedImageClient &client) noexcept = 0;
+
+    virtual void RemoveClient(CachedImageClient &client) noexcept = 0;
 
 #pragma endregion
 

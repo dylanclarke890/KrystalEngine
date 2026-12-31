@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Loader/ImageLoader.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/CSS/Images/ElementImages.hpp"
 #include "Krystal.Web/DOM/Events/EventDispatcher.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -12,6 +13,9 @@
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceRequest.hpp"
 #include "Krystal.Web/Loader/Cache/MemoryCache.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
 #include <algorithm>
@@ -108,6 +112,11 @@ namespace krys::web
     {
       imageResource->ResetAnimation();
     }
+    if (_image && GetDocument().GetSettings().UsesBoxLayout)
+    {
+      _image->GetImage()->ResetAnimation();
+    }
+    UpdateBox();
   }
 
   void ImageLoader::UpdateFromElement(RelevantMutation relevantMutation) noexcept
@@ -274,6 +283,11 @@ namespace krys::web
     {
       imageResource->ResetAnimation();
     }
+    if (_image && GetDocument().GetSettings().UsesBoxLayout)
+    {
+      _image->GetImage()->ResetAnimation();
+    }
+    UpdateBox();
 
     // Last, as letting the element go may destroy this loader.
     UpdatedHasPendingEvent();
@@ -464,6 +478,62 @@ namespace krys::web
     return nullptr;
   }
 
+  void ImageLoader::UpdateBox() noexcept
+  {
+    if (!GetDocument().GetSettings().UsesBoxLayout || !_element.BoxStyle())
+    {
+      return;
+    }
+    // Another frame of one that's loaded only looks different.
+    const auto isLoaded = _image && !_image->IsLoading() && !_image->ErrorOccurred();
+    const auto shown = isLoaded
+                         ? Maybe<ShownImage>({.Image = _image.get(),
+                                              .Size = SizeF(_image->ImageSizeForRenderer(nullptr, 1.f))})
+                         : null;
+    const auto isOtherFrame = shown && shown == _shownImage;
+    _shownImage = shown;
+    _element.MarkForLayout(isOtherFrame ? dom::LayoutMark::NeedsRepaint : dom::LayoutMark::NeedsBoxes);
+  }
+
+  void ImageLoader::ImageChanged(CachedImage *, const RectI *) noexcept
+  {
+    UpdateBox();
+  }
+
+  VisibleInViewportState ImageLoader::ImageFrameAvailable(CachedImage &image,
+                                                          ImageAnimatingState animatingState,
+                                                          const RectI *) noexcept
+  {
+    return ShowImageFrame(_element, image, animatingState);
+  }
+
+  void ImageLoader::DidRemoveCachedImageClient(CachedImage &image) noexcept
+  {
+    if (auto *view = GetDocument().View(); view && view->ExistingPausedImages())
+    {
+      view->ExistingPausedImages()->Remove(_element, image);
+    }
+  }
+
+  void ImageLoader::ScheduleRenderingUpdateForImage(CachedImage &) noexcept
+  {
+    if (auto *frame = GetDocument().Frame(); frame && _element.BoxStyle())
+    {
+      frame->ScheduleRenderingUpdate({RenderingUpdateStep::Images});
+    }
+  }
+
+  bool ImageLoader::AllowsAnimation() const noexcept
+  {
+    return AllowsImageAnimation(_element);
+  }
+
+  bool ImageLoader::UseSystemDarkAppearance() const noexcept
+  {
+    const auto *frame = _element.NodeDocument().Frame();
+    return frame && frame->UseDarkAppearance();
+  }
+
   void ImageLoader::UpdateRenderer() noexcept
   {
     auto *imageResource = GetRenderImageResource();
@@ -490,6 +560,7 @@ namespace krys::web
   {
     _imageComplete = true;
     UpdateRenderer();
+    UpdateBox();
     // Whether an image is left out of the accessibility tree can depend on its size.
     if (auto *cache = GetDocument().ExistingAXObjectCache())
     {

@@ -52,6 +52,7 @@ namespace krys::web
   class HitTestResult;
   class HitTestRequest;
   class HitTestLocation;
+  class PausedImages;
   class GraphicsContext;
   class GraphicsLayer;
   class FrameView;
@@ -135,6 +136,8 @@ namespace krys::web
     UniquePtr<FragmentLayers> _fragmentLayers;
     /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
     UniquePtr<FrameFragments> _measuredFragments;
+
+    UniquePtr<PausedImages> _pausedImages;
     bool _measuresSkippedContent {false};
     bool _isBuildingFragments {false};
     EnumSet<PaintBehavior> _paintBehavior;
@@ -733,6 +736,14 @@ namespace krys::web
     void ResumeVisibleImageAnimations(const RectI &visibleRect) noexcept;
 
     void ResumeVisibleImageAnimations() noexcept;
+
+    /// @brief The animated images in it that stopped as they were out of view.
+    KRYS_NODISCARD PausedImages &EnsurePausedImages() noexcept;
+
+    KRYS_NODISCARD PausedImages *ExistingPausedImages() noexcept
+    {
+      return _pausedImages.get();
+    }
 
     // Conversions between the view's coordinates (its frame's, at the origin, as there's no widget tree) and
     // the contents'.
