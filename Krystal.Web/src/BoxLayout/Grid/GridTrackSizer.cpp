@@ -33,6 +33,8 @@
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 
+#include "Krystal.Web/BoxLayout/Block/CachedLayout.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridPlacement.hpp"
 #include "Krystal.Web/BoxLayout/Grid/GridTrack.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
@@ -43,6 +45,7 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include <algorithm>
 #include <map>
+#include <utility>
 
 namespace krys::web::layout
 {
@@ -178,106 +181,18 @@ namespace krys::web::layout
       return length.IsPercentOrCalculated() && !availableSpace;
     }
 
-    /// @brief A grid's cells and the items occupying them, as placement fills them in.
-    class GridSizerGrid
-    {
-    private:
-      List<List<List<const ElementBox *>>> _cells;
-      uint32 _columnCount {0};
-      HashMap<const ElementBox *, GridArea> _areas;
-
-    public:
-      uint32 ExplicitRowStart {0};
-      uint32 ExplicitColumnStart {0};
-      /// @brief In a subgrid's subgridded axes, how many tracks its areas are clamped to, or else 0.
-      uint32 MaxRows {0};
-      uint32 MaxColumns {0};
-
-      /// @brief @p area clamped to the subgridded axes' tracks.
-      void Clamp(GridArea &area) const noexcept
-      {
-        if (MaxRows && !area.Rows.IsIndefinite())
-        {
-          area.Rows.Clamp(static_cast<int>(MaxRows));
-        }
-        if (MaxColumns && !area.Columns.IsIndefinite())
-        {
-          area.Columns.Clamp(static_cast<int>(MaxColumns));
-        }
-      }
-
-      KRYS_NODISCARD uint32 NumTracks(GridTrackSizingDirection direction) const noexcept
-      {
-        return direction == GridTrackSizingDirection::Rows ? static_cast<uint32>(_cells.size())
-                                                           : _columnCount;
-      }
-
-      KRYS_NODISCARD uint32 ExplicitGridStart(GridTrackSizingDirection direction) const noexcept
-      {
-        return direction == GridTrackSizingDirection::Rows ? ExplicitRowStart : ExplicitColumnStart;
-      }
-
-      KRYS_NODISCARD bool HasGridItems() const noexcept
-      {
-        return !_areas.empty();
-      }
-
-      void EnsureGridSize(uint32 rows, uint32 columns) noexcept
-      {
-        _columnCount = std::max(_columnCount, columns);
-        if (rows > _cells.size())
-        {
-          _cells.resize(rows);
-        }
-        for (auto &row : _cells)
-        {
-          row.resize(_columnCount);
-        }
-      }
-
-      KRYS_NODISCARD const List<const ElementBox *> &Cell(uint32 row, uint32 column) const noexcept
-      {
-        return _cells[row][column];
-      }
-
-      GridArea Insert(const ElementBox &item, GridArea area) noexcept
-      {
-        Clamp(area);
-        EnsureGridSize(area.Rows.EndLine(), area.Columns.EndLine());
-        for (auto row : area.Rows)
-        {
-          for (auto column : area.Columns)
-          {
-            _cells[row][column].push_back(&item);
-          }
-        }
-        _areas.insert_or_assign(&item, area);
-        return area;
-      }
-
-      KRYS_NODISCARD GridArea Area(const ElementBox &item) const noexcept
-      {
-        return _areas.at(&item);
-      }
-
-      void SetArea(const ElementBox &item, const GridArea &area) noexcept
-      {
-        _areas.insert_or_assign(&item, area);
-      }
-    };
-
     /// @brief Walks a grid's cells along one track, for the items in it or an empty area to place one in.
     class GridSizerIterator
     {
     private:
-      const GridSizerGrid &_grid;
+      const GridCells &_grid;
       GridTrackSizingDirection _direction;
       uint32 _rowIndex;
       uint32 _columnIndex;
       size_t _itemIndex {0};
 
     public:
-      GridSizerIterator(const GridSizerGrid &grid, GridTrackSizingDirection direction, uint32 fixedTrackIndex,
+      GridSizerIterator(const GridCells &grid, GridTrackSizingDirection direction, uint32 fixedTrackIndex,
                         uint32 varyingTrackIndex = 0) noexcept
           : _grid(grid), _direction(direction),
             _rowIndex(direction == GridTrackSizingDirection::Columns ? varyingTrackIndex : fixedTrackIndex),
@@ -291,7 +206,7 @@ namespace krys::web::layout
         auto endOfVaryingTrackIndex = _grid.NumTracks(GridSizerOrthogonal(_direction));
         for (; varyingTrackIndex < endOfVaryingTrackIndex; ++varyingTrackIndex)
         {
-          const auto &items = _grid.Cell(_rowIndex, _columnIndex);
+          const auto &items = _grid.ItemsIn(_rowIndex, _columnIndex);
           if (_itemIndex < items.size())
           {
             return items[_itemIndex++];
@@ -311,7 +226,7 @@ namespace krys::web::layout
         {
           for (auto column = _columnIndex; column < maxColumns; ++column)
           {
-            if (!_grid.Cell(row, column).empty())
+            if (!_grid.ItemsIn(row, column).empty())
             {
               return false;
             }
@@ -358,8 +273,10 @@ namespace krys::web::layout
       const ElementBox &_container;
       const css::ComputedStyle &_style;
       GridItemMeasurer &_measurer;
-      GridSizerGrid _grid;
+      GridCells _grid;
       List<const ElementBox *> _items;
+      /// Whether where they are is kept on the container for the next time.
+      bool _keepsPlacement {false};
 
       GridTrackSizingDirection _direction {GridTrackSizingDirection::Columns};
       bool _isDefinite {false};
@@ -449,6 +366,16 @@ namespace krys::web::layout
         else if (IsGridMasonry(container, GridTrackSizingDirection::Columns))
         {
           _masonryAxis = GridTrackSizingDirection::Columns;
+        }
+      }
+
+      ~GridSizerAlgorithm() noexcept
+      {
+        if (_keepsPlacement && !_items.empty())
+        {
+          _container.EnsureCachedLayout().Placement = CreateUnique<GridPlacement>(
+            GridPlacement {krys::move(_items), krys::move(_grid), _autoRepeatRows, _autoRepeatColumns,
+                           krys::move(_emptyRows), krys::move(_emptyColumns)});
         }
       }
 
@@ -830,6 +757,38 @@ namespace krys::web::layout
         _autoRepeatRows = ClampAutoRepeatTracks(
           GridTrackSizingDirection::Rows,
           AutoRepeatTracksCount(GridTrackSizingDirection::Rows, availableHeight, _minHeight, _maxHeight));
+        // In a subgrid it's up to the grid that it's in too, and masonry places items by their sizes.
+        _keepsPlacement = !_subgridRows && !_subgridColumns && !_masonryAxis;
+        _placement = PlacementContainer();
+        if (!_keepsPlacement || !TakePlacement())
+        {
+          FindPlacement();
+        }
+        TrimMargins();
+        PlaceSubgrids();
+      }
+
+      /// @brief Takes where the items were the last time that the tracks were sized, unless they repeat
+      /// another number of times.
+      KRYS_NODISCARD bool TakePlacement() noexcept
+      {
+        auto *cached = _container.ExistingCachedLayout();
+        if (!cached || !cached->Placement || cached->Placement->AutoRepeatRows != _autoRepeatRows
+            || cached->Placement->AutoRepeatColumns != _autoRepeatColumns)
+        {
+          return false;
+        }
+        const auto known = std::exchange(cached->Placement, nullptr);
+        _items = krys::move(known->Items);
+        _grid = krys::move(known->Cells);
+        _emptyRows = krys::move(known->EmptyRows);
+        _emptyColumns = krys::move(known->EmptyColumns);
+        return true;
+      }
+
+      /// @brief Finds where the items go.
+      void FindPlacement() noexcept
+      {
         for (const auto *child = _container.FirstChild(); child; child = child->NextSibling())
         {
           if (child->IsGridItem())
@@ -841,7 +800,6 @@ namespace krys::web::layout
                                  [](const ElementBox *item) { return item->Style().Order().Value; });
 
         // The explicit grid, grown for items placed outside it, except in a subgrid's subgridded axes.
-        _placement = PlacementContainer();
         const auto &container = _placement;
         uint32 explicitRowStart = 0;
         uint32 explicitColumnStart = 0;
@@ -925,8 +883,6 @@ namespace krys::web::layout
         PlaceAutoMajorAxisItems(autoMajorAxisAutoItems);
         _emptyColumns = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Columns);
         _emptyRows = EmptyTracksForAutoRepeat(GridTrackSizingDirection::Rows);
-        TrimMargins();
-        PlaceSubgrids();
       }
 
       /// @brief This subgrid's column area's width in its parent once the parent's columns are sized, or else

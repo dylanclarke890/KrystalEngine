@@ -287,6 +287,23 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BlockUpdate: a grid places the items that updates put in it", "[Layout][BlockUpdate]")
+  {
+    UpdateFixture page {
+      u8"<!DOCTYPE html><body><div id=outer><div style='display: grid; grid-template-columns: 1fr 1fr'>"
+      u8"<div>one</div><div id=changed>two</div><div><p "
+      u8"id=within>three</p></div><div>four</div></div></div>"};
+    for (const auto *width : {u8"width: 300px", u8"width: 200px", u8""})
+    {
+      CHECK(page.Style(u8"changed", u8"padding-top: 9px"));
+      (void)page.Style(u8"within", u8"padding-top: 5px");
+      (void)page.Style(u8"outer", width);
+      CHECK(page.Style(u8"changed", u8""));
+      (void)page.Style(u8"within", u8"");
+      (void)page.Style(u8"outer", u8"width: 250px");
+    }
+  }
+
   TEST_CASE("BlockUpdate: a grid's row that does more than move those after it is laid out again",
             "[Layout][BlockUpdate]")
   {

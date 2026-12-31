@@ -8,6 +8,7 @@
 #include "Krystal.Web/BoxLayout/Block/BlockFlow.hpp"
 #include "Krystal.Web/BoxLayout/Block/BoxSizing.hpp"
 #include "Krystal.Web/BoxLayout/Block/LayoutConstraints.hpp"
+#include "Krystal.Web/BoxLayout/Grid/GridPlacement.hpp"
 #include "Krystal.Web/BoxLayout/Table/TableGrid.hpp"
 #include "Krystal.Web/CSS/Display/Computed/Display.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
@@ -161,6 +162,9 @@ namespace krys::web::layout
 
     /// @brief Whether nothing in a `<math>` goes by how wide or high that is, once it's been asked.
     Maybe<bool> IsFormulaOfAnySize;
+
+    /// @brief Where a grid's items are in it.
+    UniquePtr<GridPlacement> Placement;
 
     /// @brief What `BoxLayout::WidthsMayDependOnHeight` found of what's in the item.
     Maybe<bool> ContentWidthsMayDependOnHeight;

@@ -508,6 +508,52 @@ namespace krys::web::layout::tests
     }
   }
 
+  TEST_CASE("BoxTree: a grid's items stay where they are until something moves them", "[Layout][BoxTree]")
+  {
+    for (const utf8_stringview grid :
+         {u8"grid-template-columns: 1fr 1fr 1fr", u8"grid-template-columns: repeat(auto-fill, 90px)",
+          u8"grid-template-columns: repeat(auto-fit, 90px)", u8"grid-auto-flow: column",
+          u8"grid-template-columns: 50px 50px; grid-auto-flow: dense",
+          u8"grid-template: 'a b' 'c c' / 1fr 2fr",
+          u8"grid-template-columns: repeat(auto-fill, 90px); grid-template-rows: repeat(auto-fill, 30px)"})
+    {
+      INFO(std::string(grid.begin(), grid.end()));
+      const auto style = u8"display: grid; " + utf8_string(grid);
+      ReuseFixture page {
+        u8"<!DOCTYPE html><body><div id=outer><div id=grid style='" + style
+        + u8"'><p id=one>one</p><p id=two style='grid-column: 2'>two</p><p id=three>three</p>"
+          u8"<p>four</p><p>five</p></div></div>"};
+      page.Rebuild();
+      // What's around it leaves its box as it is, and they're where they were unless more or fewer tracks
+      // fit.
+      const auto *box = page.BoxOf(u8"grid");
+      for (const utf8_stringview change :
+           {u8"width: 200px", u8"width: 380px", u8"width: 100px", u8"direction: rtl; width: 290px", u8""})
+      {
+        (void)page.ElementOf(u8"outer").SetAttribute(u8"style", utf8_string(change));
+        page.Rebuild();
+        CHECK((page.BoxOf(u8"grid") == box || change.contains(u8"rtl") || change.empty()));
+        CHECK(Downcast<ElementBox>(*page.BoxOf(u8"grid")).EnsureCachedLayout().Placement);
+        box = page.BoxOf(u8"grid");
+      }
+      // Each is checked against a layout from scratch.
+      for (const utf8_stringview change : {u8"width: 200px", u8"width: 380px", u8"height: 200px",
+                                           u8"width: 100px; height: 90px", u8"direction: rtl", u8""})
+      {
+        (void)page.ElementOf(u8"grid").SetAttribute(u8"style", style + u8"; " + utf8_string(change));
+        page.Rebuild();
+      }
+      for (const utf8_stringview change : {u8"order: 3", u8"grid-column: span 2", u8"grid-area: 3 / 2",
+                                           u8"grid-area: b", u8"position: absolute", u8"display: none", u8""})
+      {
+        (void)page.ElementOf(u8"one").SetAttribute(u8"style", utf8_string(change));
+        page.Rebuild();
+      }
+      page.ElementOf(u8"two").Remove();
+      page.Rebuild();
+    }
+  }
+
   TEST_CASE("BoxTree: a grid in a grid isn't laid out again for the height it has", "[Layout][BoxTree]")
   {
     struct Rows

@@ -3645,6 +3645,7 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp
   include/Krystal.Web/BoxLayout/BoxLayout.hpp
   include/Krystal.Web/BoxLayout/Grid/GridMeasurer.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridPlacement.hpp
   include/Krystal.Web/BoxLayout/LayoutBoxTree.hpp
   include/Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp
   include/Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp
