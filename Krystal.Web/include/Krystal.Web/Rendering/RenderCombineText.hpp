@@ -23,6 +23,7 @@
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Web/BoxLayout/Inline/CombinedText.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web

@@ -25,6 +25,7 @@
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthResolution.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputationContext.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Conditional/ContainerBox.hpp"
 #include "Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -36,8 +37,6 @@
 #include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
-#include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include <algorithm>
 
@@ -287,13 +286,12 @@ namespace krys::web::css
       // queries on that axis."
       while ((element = ContainerQueryEvaluator::SelectContainer(physicalAxis, {}, *element, mode)))
       {
-        auto *containerRenderer = DynamicDowncast<RenderBox>(element->Renderer());
-        if (containerRenderer && containerRenderer->HasEligibleContainmentForSizeQuery())
+        if (const auto box = ContainerBoxOf(*element))
         {
           // The container's size in its own CSS pixels.
-          auto widthOrHeight = physicalAxis == cq::Axis::Width ? containerRenderer->ContentBoxWidth()
-                                                               : containerRenderer->ContentBoxHeight();
-          return widthOrHeight / containerRenderer->Style().UsedZoom() * value / 100;
+          auto widthOrHeight =
+            physicalAxis == cq::Axis::Width ? box->ContentSize.Width() : box->ContentSize.Height();
+          return widthOrHeight / box->Style->UsedZoom() * value / 100;
         }
         // For pseudo-elements the element itself can be the container. Avoid looping forever.
         mode = ContainerQueryEvaluator::SelectionMode::Element;

@@ -754,6 +754,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQuery.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryAxis.hpp
+  include/Krystal.Web/CSS/Conditional/ContainerBox.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryFeatures.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryParser.hpp
@@ -2089,6 +2090,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/CSS/ColorHDR/Computed/DynamicRangeLimitMix.cpp
   src/CSS/Conditional/ContainerQuery.cpp
+  src/CSS/Conditional/ContainerBox.cpp
   src/CSS/Conditional/ContainerQueryEvaluator.cpp
   src/CSS/Conditional/ContainerQueryFeatures.cpp
   src/CSS/Conditional/ContainerQueryParser.cpp

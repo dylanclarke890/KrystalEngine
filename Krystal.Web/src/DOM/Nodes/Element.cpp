@@ -2680,6 +2680,14 @@ namespace krys::web
   void Element::SetBoxStyle(css::ComputedStyle &&style) noexcept
   {
     css::LoadPendingResources(style, NodeDocument());
+    const auto isContainer = [](const css::ComputedStyle &boxStyle)
+    {
+      return boxStyle.ContainerType() != css::computed::ContainerType::Normal;
+    };
+    if (const auto is = isContainer(style); is != (_boxStyle && isContainer(*_boxStyle)))
+    {
+      NodeDocument().SetIsQueryContainer(*this, is);
+    }
     if (_boxStyle)
     {
       *_boxStyle = krys::move(style);
@@ -2692,6 +2700,10 @@ namespace krys::web
 
   void Element::ClearBoxStyle() noexcept
   {
+    if (_boxStyle && _boxStyle->ContainerType() != css::computed::ContainerType::Normal)
+    {
+      NodeDocument().SetIsQueryContainer(*this, false);
+    }
     _boxStyle = nullptr;
   }
 

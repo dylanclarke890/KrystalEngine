@@ -716,8 +716,12 @@ namespace krys::web::css
     {
       return false;
     }
+    if (_document->HasQueryContainers())
+    {
+      _document->View()->UpdateFragmentsForStyle();
+    }
     bool didInvalidate =
-      _containerSizes.InvalidateResizedContainers(*renderView, context.InvalidatedContainers);
+      _containerSizes.InvalidateResizedContainers(*_document, context.InvalidatedContainers);
     didInvalidate |=
       _anchorPositioning.InvalidateForMovedAnchors(*renderView, context.InvalidatedAnchorPositioned);
     didInvalidate |= AnchorPositioningTracker::InvalidateForOverflowingBoxes(

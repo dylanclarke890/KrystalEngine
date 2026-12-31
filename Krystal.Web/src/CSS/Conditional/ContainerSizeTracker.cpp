@@ -2,10 +2,10 @@
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Conditional/ContainerBox.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/RenderView.hpp"
 
 namespace krys::web::css
 {
@@ -13,16 +13,21 @@ namespace krys::web::css
 
   ContainerSizeTracker::~ContainerSizeTracker() noexcept = default;
 
-  bool ContainerSizeTracker::InvalidateResizedContainers(const RenderView &renderView,
+  bool ContainerSizeTracker::InvalidateResizedContainers(const Document &document,
                                                          HashSet<const Element *> &invalidated) noexcept
   {
     auto previousSizes = krys::move(_sizes);
     _sizes.clear();
     List<Element *> resized;
-    for (const auto *box : renderView.ContainerQueryBoxes())
+    for (const auto &item : document.QueryContainers())
     {
+      const auto box = ContainerBoxOf(*item);
+      if (!box)
+      {
+        continue;
+      }
       // A ::before or ::after container restyles through its host, as invalidation works on elements.
-      auto *container = box->GetElement();
+      auto *container = item.get();
       if (auto *pseudoElement = DynamicDowncast<PseudoElement>(container))
       {
         container = pseudoElement->HostElement();
@@ -33,14 +38,16 @@ namespace krys::web::css
       }
 
       // Only the axes the container type makes queryable count.
-      auto size = box->LogicalSize();
+      const auto size = box->ContentSize;
       auto queriedSizeChanged = [&](LayoutSize previous)
       {
-        switch (box->Style().ContainerType())
+        switch (box->Style->ContainerType())
         {
-          case computed::ContainerType::InlineSize: return size.Width() != previous.Width();
-          case computed::ContainerType::Size:       return size != previous;
-          case computed::ContainerType::Normal:     break;
+          case computed::ContainerType::InlineSize:
+            return box->Style->GetWritingMode().IsHorizontal() ? size.Width() != previous.Width()
+                                                               : size.Height() != previous.Height();
+          case computed::ContainerType::Size:   return size != previous;
+          case computed::ContainerType::Normal: break;
         }
         krys_unreachable();
       };

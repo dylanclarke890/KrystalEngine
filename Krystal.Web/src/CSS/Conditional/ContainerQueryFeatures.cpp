@@ -27,6 +27,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Builder/ComputedStyleBuilder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/MatchResult.hpp"
+#include "Krystal.Web/CSS/Conditional/ContainerBox.hpp"
 #include "Krystal.Web/CSS/MediaQueries/GenericMediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Syntax/ParserContext.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
@@ -38,9 +39,6 @@
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
-#include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/RenderInline.hpp"
 
 namespace krys::web::css::cq
 {
@@ -71,6 +69,15 @@ namespace krys::web::css::cq
     }
   }
 
+  namespace
+  {
+    /// @brief The size of @p box's content box, its inline size the width.
+    KRYS_NODISCARD LayoutSize LogicalContentSize(const ContainerBox &box) noexcept
+    {
+      return box.Style->GetWritingMode().IsHorizontal() ? box.ContentSize : box.ContentSize.TransposedSize();
+    }
+  }
+
   struct SizeFeatureSchema : public mq::FeatureSchema
   {
     SizeFeatureSchema(const CSSOMStringAtom &name, Type type, ValueType valueType,
@@ -88,21 +95,11 @@ namespace krys::web::css::cq
       // containment box, or the query container does not support container size queries on the relevant axes,
       // then the result of evaluating the size feature is unknown."
       // @see https://drafts.csswg.org/css-conditional-5/#size-container
-      auto *renderer = DynamicDowncast<RenderBox>(context.Renderer.get());
-      if (!renderer)
-      {
-        return mq::EvaluationResult::Unknown;
-      }
-
-      if (!renderer->HasEligibleContainmentForSizeQuery())
-      {
-        return mq::EvaluationResult::Unknown;
-      }
-
-      return Evaluate(feature, *renderer, context.ConversionData);
+      const auto box = context.Container ? ContainerBoxOf(*context.Container) : null;
+      return box ? Evaluate(feature, *box, context.ConversionData) : mq::EvaluationResult::Unknown;
     }
 
-    KRYS_NODISCARD virtual mq::EvaluationResult Evaluate(const mq::Feature &, const RenderBox &,
+    KRYS_NODISCARD virtual mq::EvaluationResult Evaluate(const mq::Feature &, const ContainerBox &,
                                                          const ToLengthConversionData &) const noexcept = 0;
   };
 
@@ -123,12 +120,11 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        const auto &renderStyle = renderer.Style();
-        auto width = UnscaledSizeForPrincipleBox(renderer.ContentBoxWidth(), UsesSVGZoomRules(renderStyle),
-                                                 renderStyle.UsedZoom());
+        auto width = UnscaledSizeForPrincipleBox(box.ContentSize.Width(), UsesSVGZoomRules(*box.Style),
+                                                 box.Style->UsedZoom());
         return mq::EvaluateLengthFeature(feature, width, conversionData);
       }
     };
@@ -146,12 +142,11 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        const auto &renderStyle = renderer.Style();
-        auto height = UnscaledSizeForPrincipleBox(renderer.ContentBoxHeight(), UsesSVGZoomRules(renderStyle),
-                                                  renderStyle.UsedZoom());
+        auto height = UnscaledSizeForPrincipleBox(box.ContentSize.Height(), UsesSVGZoomRules(*box.Style),
+                                                  box.Style->UsedZoom());
         return mq::EvaluateLengthFeature(feature, height, conversionData);
       }
     };
@@ -169,12 +164,11 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        const auto &renderStyle = renderer.Style();
-        auto logicalWidth = UnscaledSizeForPrincipleBox(
-          renderer.ContentBoxLogicalWidth(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalWidth = UnscaledSizeForPrincipleBox(LogicalContentSize(box).Width(),
+                                                        UsesSVGZoomRules(*box.Style), box.Style->UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalWidth, conversionData);
       }
     };
@@ -192,12 +186,11 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        const auto &renderStyle = renderer.Style();
-        auto logicalHeight = UnscaledSizeForPrincipleBox(
-          renderer.ContentBoxLogicalHeight(), UsesSVGZoomRules(renderStyle), renderStyle.UsedZoom());
+        auto logicalHeight = UnscaledSizeForPrincipleBox(LogicalContentSize(box).Height(),
+                                                         UsesSVGZoomRules(*box.Style), box.Style->UsedZoom());
         return mq::EvaluateLengthFeature(feature, logicalHeight, conversionData);
       }
     };
@@ -215,10 +208,10 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        return mq::EvaluateRatioFeature(feature, SizeF(renderer.ContentBoxSize()), conversionData);
+        return mq::EvaluateRatioFeature(feature, SizeF(box.ContentSize), conversionData);
       }
     };
 
@@ -236,10 +229,10 @@ namespace krys::web::css::cq
       using SizeFeatureSchema::Evaluate;
 
       KRYS_NODISCARD mq::EvaluationResult
-        Evaluate(const mq::Feature &feature, const RenderBox &renderer,
+        Evaluate(const mq::Feature &feature, const ContainerBox &box,
                  const ToLengthConversionData &conversionData) const noexcept override
       {
-        bool isPortrait = renderer.ContentBoxHeight() >= renderer.ContentBoxWidth();
+        bool isPortrait = box.ContentSize.Height() >= box.ContentSize.Width();
         return mq::EvaluateIdentifierFeature(feature, isPortrait ? KeywordId::Portrait : KeywordId::Landscape,
                                              conversionData);
       }

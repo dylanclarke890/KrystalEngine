@@ -479,6 +479,9 @@ namespace krys::web
     mutable HashMap<utf8_string, UniquePtr<i18n::Locale>> _localeCache;
     // The inputs inserted without their user agent shadow tree, which the next style resolution creates.
     WeakSet<Element> _elementsWithPendingUserAgentShadowTreeUpdates;
+
+    // The elements whose boxes are query containers.
+    WeakSet<Element> _queryContainers;
     bool _autofocusProcessed {false};
     bool _designModeEnabled {false};
     bool _isRunningExecCommand {false};
@@ -2099,6 +2102,17 @@ namespace krys::web
     KRYS_NODISCARD bool HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept;
 
     /// @brief Whether the document is laid out in the middle of a style update, for container queries.
+    /// @brief The elements with boxes whose `container-type` isn't `normal`.
+    KRYS_NODISCARD List<Ref<Element>> QueryContainers() const noexcept;
+
+    KRYS_NODISCARD bool HasQueryContainers() const noexcept
+    {
+      return !_queryContainers.IsEmpty();
+    }
+
+    /// @brief Notes whether @p element 's box is a query container.
+    void SetIsQueryContainer(Element &element, bool isContainer) noexcept;
+
     KRYS_NODISCARD bool IsInStyleInterleavedLayout() const noexcept
     {
       return _isInStyleInterleavedLayout;

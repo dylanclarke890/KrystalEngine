@@ -4581,6 +4581,23 @@ namespace krys::web
     return _initialContainingBlockStyle.get();
   }
 
+  List<Ref<Element>> Document::QueryContainers() const noexcept
+  {
+    return _queryContainers.Items();
+  }
+
+  void Document::SetIsQueryContainer(Element &element, bool isContainer) noexcept
+  {
+    if (isContainer)
+    {
+      _queryContainers.Add(element);
+    }
+    else
+    {
+      _queryContainers.Remove(element);
+    }
+  }
+
   const css::ComputedStyle &Document::RenderViewStyle() const noexcept
   {
     if (_renderViewStyle)

@@ -802,6 +802,10 @@ namespace krys::web
     /// styles or layout are updated.
     KRYS_NODISCARD bool UpdateFragmentsIfPossible() noexcept;
 
+    /// @brief Has the box layout, if it's in use, take in the styles there are so far, for the rest to depend
+    /// on: what hasn't got one yet isn't laid out.
+    void UpdateFragmentsForStyle() noexcept;
+
     /// @brief `Placement`, or for a node whose rendering is skipped but which is being measured
     /// (`MeasureSkippedContent`), where it would be.
     KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Node &node) noexcept;

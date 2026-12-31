@@ -1017,6 +1017,16 @@ namespace krys::web
     return true;
   }
 
+  void FrameView::UpdateFragmentsForStyle() noexcept
+  {
+    auto *document = Frame().Document();
+    if (document && document->GetSettings().UsesBoxLayout && document->HasLivingRenderTree()
+        && !_isBuildingFragments && !_layoutContext.IsInLayout() && !document->InRenderTreeUpdate())
+    {
+      UpdateFragments(*document);
+    }
+  }
+
   const painting::FragmentPlacement *FrameView::Placement() noexcept
   {
     return UpdateFragmentsIfPossible() ? &_fragments->PlacementIn(*this) : nullptr;
