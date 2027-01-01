@@ -1,14 +1,36 @@
 ﻿#include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/FragmentPaintScope.hpp"
 #include "Krystal.Web/Painting/Text/StyledMarkedText.hpp"
 
 #include <algorithm>
 
 namespace krys::web::painting
 {
+  bool FragmentPaintScope::PaintsText(const layout::Box &box) const noexcept
+  {
+    if (!Part || !Part->Within)
+    {
+      return true;
+    }
+    const auto *ancestor = &box;
+    while (ancestor != Part->Within && !Is<layout::InitialContainingBlock>(*ancestor))
+    {
+      ancestor = &ancestor->Parent();
+    }
+    return ancestor == Part->Within;
+  }
+
+  bool FragmentPaintScope::Paints(const layout::Box &box) const noexcept
+  {
+    return !PaintsSelectionOnly() && PaintsText(box);
+  }
+
   size_t ChildFragmentFinder::IndexOf(const layout::Box &box) noexcept
   {
     const auto &children = _fragment.Children;

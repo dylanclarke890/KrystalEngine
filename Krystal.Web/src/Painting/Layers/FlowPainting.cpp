@@ -114,10 +114,10 @@ namespace krys::web::painting
     else
     {
       GraphicsContextStateSaver clipStateSaver(context, clips);
-      if (clips)
+      if (const auto clip = FragmentOverflowClipOf(fragment, borderBox.Location());
+          clips && ClipsPainting(clip, scope))
       {
-        ApplyFragmentOverflowClip(context, FragmentOverflowClipOf(fragment, borderBox.Location()),
-                                  deviceScaleFactor);
+        ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
       }
       PaintBlockContents(context, fragment, contentOffset, scope, deviceScaleFactor);
     }

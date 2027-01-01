@@ -64,6 +64,10 @@ namespace krys::web::painting
   void ApplyFragmentOverflowClip(GraphicsContext &context, const FragmentOverflowClip &clip,
                                  float deviceScaleFactor) noexcept;
 
+  /// @brief Whether @p clip clips what's painted in @p scope: the viewport doesn't clip part of a page.
+  KRYS_NODISCARD bool ClipsPainting(const FragmentOverflowClip &clip,
+                                    const FragmentPaintScope &scope) noexcept;
+
   /// @brief Whether the overflow clip of @p clipping, an ancestor of @p box, clips @p box: unless @p box is
   /// absolutely positioned in a box outside it.
   KRYS_NODISCARD bool OverflowClipApplies(const FragmentOverflowClip &clip, const layout::Box &box) noexcept;

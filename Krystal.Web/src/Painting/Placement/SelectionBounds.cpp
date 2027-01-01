@@ -56,6 +56,25 @@ namespace krys::web::painting
         bounds = bounds ? UnionRect(*bounds, *inView) : *inView;
       }
     };
+    const auto addSVGText = [&](const Text &text, const PlacedFragment &placed, uint64 from, uint64 to)
+    {
+      auto inView = RectF {};
+      for (const auto &quad : placement.QuadsOfText(text, from, to))
+      {
+        inView.Unite(quad.BoundingBox());
+      }
+      if (isClipped)
+      {
+        const auto visible =
+          placement.ClippedRectOf(placed, placed.Rect, nullptr, [](const FragmentOverflowClip &clip)
+                                  { return RectF(FragmentOverflowClipRect(clip)); });
+        inView = visible ? Intersection(inView, *visible) : RectF {};
+      }
+      if (!inView.IsEmpty())
+      {
+        bounds = bounds ? UnionRect(*bounds, inView) : inView;
+      }
+    };
     for (const auto &[box, state] : states.States)
     {
       if (state == FragmentSelectionState::None)
@@ -73,6 +92,16 @@ namespace krys::web::painting
         auto isEnd = state == FragmentSelectionState::End || state == FragmentSelectionState::Both;
         for (const auto &run : placement.TextRunsOf(*text))
         {
+          if (run.Placed && run.Placed->SVG)
+          {
+            const auto from = isStart ? std::max<uint64>(states.StartOffset, run.Start) : run.Start;
+            const auto to = isEnd ? std::min<uint64>(states.EndOffset, run.End) : run.End;
+            if (from < to)
+            {
+              addSVGText(*text, *run.Placed, from, to);
+            }
+            continue;
+          }
           if (!run.Line || !run.Placed || !run.Placed->Item || run.Placed->Item->GeneratingBox.get() != box)
           {
             continue;

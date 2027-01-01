@@ -524,7 +524,10 @@ namespace krys::web::painting
       {
         for (const auto &overflowClip : positioned.Clips)
         {
-          ApplyFragmentOverflowClip(clipped, overflowClip, deviceScaleFactor);
+          if (ClipsPainting(overflowClip, scope))
+          {
+            ApplyFragmentOverflowClip(clipped, overflowClip, deviceScaleFactor);
+          }
         }
       };
       auto keepsLayersOutside =
@@ -850,7 +853,10 @@ namespace krys::web::painting
       {
         for (const auto &clip : *scope.OuterClips)
         {
-          ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+          if (ClipsPainting(clip, scope))
+          {
+            ApplyFragmentOverflowClip(context, clip, deviceScaleFactor);
+          }
         }
       }
       if (inlineBox)

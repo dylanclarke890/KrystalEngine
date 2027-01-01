@@ -22,6 +22,7 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Painting/FragmentPaintScope.hpp"
+#include "Krystal.Web/Painting/Text/SelectionPainting.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -129,6 +130,13 @@ namespace krys::web::painting
     }
     const auto &[start, end] = **scope.Selection;
     auto [from, to] = FragmentHighlightRangeInNode(start, end, *node);
+    if (from >= to && scope.SelectionStates
+        && scope.SelectionStates->Of(*item.GeneratingBox) == FragmentSelectionState::Inside)
+    {
+      // It's in a control's shadow tree, which the boundary points aren't in.
+      from = 0;
+      to = std::numeric_limits<decltype(to)>::max();
+    }
     auto selectionStart = FragmentTextOffset(tree, item, from, runLength, visibleStart, visibleEnd);
     auto selectionEnd = FragmentTextOffset(tree, item, to, runLength, visibleStart, visibleEnd);
     if (selectionStart >= selectionEnd)

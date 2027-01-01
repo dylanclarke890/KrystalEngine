@@ -214,6 +214,11 @@ namespace krys::web::painting
     return clipRect;
   }
 
+  bool ClipsPainting(const FragmentOverflowClip &clip, const FragmentPaintScope &scope) noexcept
+  {
+    return !scope.Part || !Is<layout::InitialContainingBlock>(*clip.Box);
+  }
+
   void EnterFragmentFlow(GraphicsContext &context, GraphicsContextStateSaver &stateSaver,
                          const layout::BoxFragment &fragment, LayoutPoint &offset,
                          const FragmentPaintScope &scope, float deviceScaleFactor) noexcept

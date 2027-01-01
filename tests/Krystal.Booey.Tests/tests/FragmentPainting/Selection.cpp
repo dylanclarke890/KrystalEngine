@@ -1,4 +1,5 @@
-﻿#include "Krystal.Booey.Tests/FragmentSceneTestUtils.hpp"
+﻿#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Booey.Tests/FragmentSceneTestUtils.hpp"
 #include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Ranges/StaticRange.hpp"
@@ -151,6 +152,27 @@ namespace krys::boo::tests
     CHECK(
       std::ranges::any_of(painted.Pixels, [](const Array<uint8, 4> &pixel)
                           { return pixel[0] < 80 && pixel[1] > 200 && pixel[2] > 140 && pixel[2] < 190; }));
+  }
+
+  TEST_CASE("FragmentPainting: a selection over a form control covers its text",
+            "[FragmentPainting][css-pseudo-4:selectordef-selection]")
+  {
+    // From before it, in the same block or another, where its text isn't in the same tree.
+    const auto from = GENERATE(values<const char8_t *>({u8"first", u8"around"}));
+    CheckFragmentPaintingMatchesRenderTree(
+      "selection over an input",
+      u8R"html(<!DOCTYPE html><style>body { font: 16px "Liberation Sans"; margin: 6px }</style>)html"
+      u8"<p id=first>first</p><p id=around><input value='a field'><button>press</button> text</p><p "
+      u8"id=last>last</p>",
+      {},
+      [&](web::Document &document)
+      {
+        document.Selection().SetFocused(true);
+        document.Selection().MoveTo(web::PositionInParentBeforeNode(document.GetElementById(from).get()),
+                                    web::PositionInParentAfterNode(document.GetElementById(u8"last").get()),
+                                    web::Affinity::Downstream);
+        document.Selection().UpdateAppearance();
+      });
   }
 
   TEST_CASE("FragmentPainting: a selection past a preserved line feed fills the rest of its line",

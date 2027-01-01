@@ -39,7 +39,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
@@ -188,7 +187,8 @@ namespace krys::web
 
       if (node)
       {
-        if (!DynamicDowncast<RenderElement>(node->Renderer()))
+        // Text on its own isn't dragged.
+        if (!Is<Element>(*node))
         {
           return nullptr;
         }

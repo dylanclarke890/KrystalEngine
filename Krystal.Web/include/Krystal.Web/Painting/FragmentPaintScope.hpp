@@ -170,6 +170,20 @@ namespace krys::web::painting
     /// and highlights' styles have it draw past its own bounds, such as shadows.
     LayoutUnit HighlightReach;
 
+    /// @brief The part that's painted, if it isn't all of it.
+    const PaintedPart *Part {nullptr};
+
+    /// @brief Whether what @p box paints itself is painted: its decorations, lines and replaced content.
+    KRYS_NODISCARD bool Paints(const layout::Box &box) const noexcept;
+
+    /// @brief Whether the text in @p box is painted, or what of it is selected.
+    KRYS_NODISCARD bool PaintsText(const layout::Box &box) const noexcept;
+
+    KRYS_NODISCARD bool PaintsSelectionOnly() const noexcept
+    {
+      return Part && Part->IsSelectionOnly;
+    }
+
     /// @brief This for something else that what's painted refers to, which isn't in its context.
     KRYS_NODISCARD FragmentPaintScope WithoutPaintContext() const noexcept
     {

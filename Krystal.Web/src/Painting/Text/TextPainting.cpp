@@ -374,6 +374,10 @@ namespace krys::web::painting
                          ? Maybe<FragmentSelection> {}
                          : CollectFragmentSelection(item, static_cast<uint32>(run.Length()), paintedStart,
                                                     paintedStart + paintedLength, scope);
+      if (scope.PaintsSelectionOnly() && !selection)
+      {
+        return;
+      }
       auto hasDecoration = !textDecorations.empty() || highlights.HasDecoration;
       const auto &parentBox = textBox.Parent();
       const auto *parent =
@@ -600,6 +604,18 @@ namespace krys::web::painting
         }
         return resolved;
       };
+
+      if (scope.PaintsSelectionOnly())
+      {
+        for (const auto &markedText : StyledMarkedText::SubdivideAndResolve(
+               List<MarkedText> {MarkedText(selection->Text.StartOffset, selection->Text.EndOffset,
+                                            MarkedText::Type::Unmarked)},
+               baseStyle, resolve))
+        {
+          paintMarkedText(markedText);
+        }
+        return;
+      }
 
       // The highlights' and the selection's backgrounds, across the line's content and out to the line
       // before it.

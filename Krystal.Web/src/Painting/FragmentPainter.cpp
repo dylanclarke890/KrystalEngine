@@ -94,6 +94,14 @@ namespace krys::web::painting
     // As in the render tree, there are none in SVG content.
     scope.BackdropRoot = nullptr;
     scope.Pieces = nullptr;
+    auto wholePart = PaintedPart {};
+    if (scope.Part && scope.Part->Within && scope.PaintsText(*fragment.GeneratingBox))
+    {
+      // The boxes in it are in a tree of their own.
+      wholePart = *scope.Part;
+      wholePart.Within = nullptr;
+      scope.Part = &wholePart;
+    }
     auto stuck = WithStuckFragments(fragment, scope);
     const auto &root = stuck ? *stuck : *fragment.ForeignContent;
     Maybe<FragmentSelectionStates> selectionStates;
@@ -149,7 +157,7 @@ namespace krys::web::painting
                          float deviceScaleFactor, const AffineTransform &toView, const Colour &base,
                          FragmentCarets carets, FragmentPieceRecorder *pieces,
                          const LayeredScrollers *scrollers, KnownStackingContexts *known,
-                         const Maybe<layout::StickyOffsets> *knownSticky) noexcept
+                         const Maybe<layout::StickyOffsets> *knownSticky, const PaintedPart *part) noexcept
   {
     // Layers move the sticky boxes, unless what's worked out from where they are is painted too.
     const auto isMovedByLayers = pieces && !tree.GetDocument().Selection().PaintedRange();
@@ -174,7 +182,8 @@ namespace krys::web::painting
     }
     Maybe<Pair<dom::BoundaryPoint, dom::BoundaryPoint>> selection;
     Maybe<FragmentSelectionStates> selectionStates;
-    if (auto range = tree.GetDocument().Selection().PaintedRange())
+    const auto showsSelection = !part || !part->IsWithoutSelection;
+    if (auto range = showsSelection ? tree.GetDocument().Selection().PaintedRange() : null)
     {
       selection.emplace(FragmentBoundaryPoint(range->first), FragmentBoundaryPoint(range->second));
       selectionStates = CollectFragmentSelectionStates(tree, range->first, range->second);
@@ -193,7 +202,8 @@ namespace krys::web::painting
                                      .View = ViewRect(root),
                                      .IsolatedBoxes = &effects.IsolatedBoxes,
                                      .MotionPaths = &effects.MotionPaths,
-                                     .Carets = &carets.Carets};
+                                     .Carets = &carets.Carets,
+                                     .Part = part};
     auto isUsed = [](const HighlightRegistry *registry)
     {
       return registry && !registry->IsEmpty();
@@ -208,7 +218,10 @@ namespace krys::web::painting
       GraphicsContextStateSaver stateSaver(context, !toView.IsIdentity());
       if (!toView.IsIdentity())
       {
-        context.Clip(RectF(root.BorderBoxRect));
+        if (!part)
+        {
+          context.Clip(RectF(root.BorderBoxRect));
+        }
         context.ConcatTransform(toView);
       }
       auto backdropRoot = FragmentBackdropRoot {
@@ -252,6 +265,10 @@ namespace krys::web::painting
       {
         // The scrollbars are over all of it.
         pieces->EnterShared();
+      }
+      if (part)
+      {
+        return;
       }
       auto viewportScroll = FragmentScrollOffset(*root.GeneratingBox, scope);
       if (ScrollbarTheme::Theme().UsesOverlayScrollbars())

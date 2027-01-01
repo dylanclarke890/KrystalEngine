@@ -347,6 +347,10 @@ namespace krys::web::painting
                              const LayoutRect &borderBox, const LayoutRect &canvas,
                              const FragmentPaintScope &scope, float deviceScaleFactor) noexcept
   {
+    if (!scope.Paints(*scope.CanvasBackgroundBox))
+    {
+      return;
+    }
     auto area = FragmentBackgroundArea {};
     area.LayersStyle = &scope.CanvasBackgroundBox->Style();
     area.BoxStyle = &fragment.GeneratingBox->Style();

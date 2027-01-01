@@ -155,6 +155,11 @@ namespace krys::web::painting
         {
           texts.push_back(selection->Text);
         }
+        if (_scope.PaintsSelectionOnly())
+        {
+          AddSelectedParts(parts, piece, selection);
+          return;
+        }
         if (texts.empty())
         {
           parts.push_back({piece, {}});
@@ -201,6 +206,32 @@ namespace krys::web::painting
           }
           parts.push_back(krys::move(part));
           first = last;
+        }
+      }
+
+      /// @brief Adds what of @p piece is in @p selection, painted as it is unselected.
+      static void AddSelectedParts(List<Part> &parts, const SVGTextPiece &piece,
+                                   const Maybe<FragmentSelection> &selection) noexcept
+      {
+        const auto isSelected = [&](size_t index)
+        {
+          const auto start = piece.Run->Characters[index].Start;
+          return selection && selection->Text.StartOffset <= start && start < selection->Text.EndOffset;
+        };
+        for (auto first = piece.First; first < piece.End; ++first)
+        {
+          if (!isSelected(first))
+          {
+            continue;
+          }
+          auto part = Part {piece, {}};
+          part.Piece.First = first;
+          while (first < piece.End && isSelected(first))
+          {
+            ++first;
+          }
+          part.Piece.End = first;
+          parts.push_back(krys::move(part));
         }
       }
 
@@ -673,6 +704,10 @@ namespace krys::web::painting
       void PaintHighlighted(Span<const SVGTextPiece> pieces, SVGTextHighlights &highlights) noexcept
       {
         auto parts = highlights.Split(pieces);
+        if (parts.empty())
+        {
+          return;
+        }
         List<SVGTextPiece> painted;
         for (const auto &part : parts)
         {
@@ -1082,6 +1117,11 @@ namespace krys::web::painting
   void PaintSVGText(GraphicsContext &context, const SVGFragment &fragment, const FragmentPaintScope &scope,
                     float deviceScaleFactor) noexcept
   {
+    // Its lines are of boxes of their own.
+    if (!scope.PaintsText(*fragment.GeneratingBox))
+    {
+      return;
+    }
     auto painter =
       SVGTextPainter(context, *fragment.TextPart.Text, &scope, deviceScaleFactor, SVGTextInk::Paint);
     auto highlights = SVGTextHighlights(*fragment.TextPart.Text, scope, fragment.NearestViewport);
@@ -1089,9 +1129,15 @@ namespace krys::web::painting
       fragment, IsSVGStackingContext,
       [&](Span<const SVGTextPiece> pieces) { painter.PaintHighlighted(pieces, highlights); },
       [&](const SVGFragment &group) { PaintSVGFragment(context, group, scope, deviceScaleFactor); });
-    ForEachOutlined(fragment, [&](const SVGFragment &element)
-                    { PaintSVGOutline(context, element, *element.ObjectBoundingBox, deviceScaleFactor); });
-    if (scope.Carets && fragment.Type == layout::SVGFragmentType::Text)
+    ForEachOutlined(fragment,
+                    [&](const SVGFragment &element)
+                    {
+                      if (scope.Paints(*element.GeneratingBox))
+                      {
+                        PaintSVGOutline(context, element, *element.ObjectBoundingBox, deviceScaleFactor);
+                      }
+                    });
+    if (scope.Carets && !scope.Part && fragment.Type == layout::SVGFragmentType::Text)
     {
       for (const auto &caret : *scope.Carets)
       {

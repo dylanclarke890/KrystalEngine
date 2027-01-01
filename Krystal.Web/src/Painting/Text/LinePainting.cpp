@@ -164,7 +164,8 @@ namespace krys::web::painting
       // style gives it, as the render tree's does.
       if (const auto &container = *fragment.GeneratingBox;
           !layer && line.IsFirst && &container.FirstLineStyle() != &container.Style()
-          && IsFragmentVisible(container.Style()) && HasFragmentBackground(container.FirstLineStyle()))
+          && IsFragmentVisible(container.Style()) && HasFragmentBackground(container.FirstLineStyle())
+          && scope.Paints(container))
       {
         auto rootRect = line.RootInlineBoxRect;
         rootRect.MoveBy(offset);
@@ -194,6 +195,10 @@ namespace krys::web::painting
         itemRect.MoveBy(offset);
         if (Is<layout::InlineTextBox>(*item.GeneratingBox))
         {
+          if (!scope.PaintsText(*item.GeneratingBox))
+          {
+            continue;
+          }
           // From its exact position, as the render tree paints text from its display boxes.
           PaintDecoratedFragmentText(context, fragment, line, item,
                                      RectF(offset.X().ToFloat() + item.TextLeft,
@@ -219,7 +224,7 @@ namespace krys::web::painting
           continue;
         }
         const auto &style = item.Style();
-        if (!IsFragmentVisible(style))
+        if (!IsFragmentVisible(style) || !scope.Paints(*item.GeneratingBox))
         {
           continue;
         }
@@ -254,7 +259,8 @@ namespace krys::web::painting
         }
         PaintFragmentBorders(context, style, itemRect, deviceScaleFactor, InlineFragmentClosedEdges(item));
       }
-      if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style()))
+      if (!layer && line.EllipsisRect && IsFragmentVisible(fragment.GeneratingBox->Style())
+          && scope.Paints(*fragment.GeneratingBox))
       {
         PaintFragmentEllipsis(context, fragment, line, offset, scope, deviceScaleFactor);
       }
@@ -274,7 +280,8 @@ namespace krys::web::painting
     auto paintMath = [&]
     {
       const auto &mathStyle = fragment.GeneratingBox->Style();
-      if (layer || !fragment.RareData().Math || !IsFragmentVisible(mathStyle))
+      if (layer || !fragment.RareData().Math || !IsFragmentVisible(mathStyle)
+          || !scope.Paints(*fragment.GeneratingBox))
       {
         return;
       }
@@ -295,7 +302,7 @@ namespace krys::web::painting
       paintMath();
       return;
     }
-    if (!layer && IsFragmentVisible(fragment.GeneratingBox->Style()))
+    if (!layer && IsFragmentVisible(fragment.GeneratingBox->Style()) && scope.Paints(*fragment.GeneratingBox))
     {
       WithListBoxPainter(context, fragment, offset, scope,
                          [&](const ListBoxPainter &painter, const LayoutRect &paddingBox)
@@ -314,12 +321,29 @@ namespace krys::web::painting
     const auto &box = *fragment.GeneratingBox;
     auto selectionState = scope.SelectionStates && !scope.ForceBlackText ? scope.SelectionStates->Of(box)
                                                                          : FragmentSelectionState::None;
-    if (!layer && box.IsListMarkerBox())
+    const auto paintsBox = scope.Paints(box);
+    if (!layer && box.IsListMarkerBox() && paintsBox)
     {
       PaintListMarker(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), deviceScaleFactor,
                       selectionState != FragmentSelectionState::None
                         ? Maybe<Colour>(FragmentSelectionBackgroundColour(box.Parent(), scope))
                         : Maybe<Colour> {});
+    }
+    else if (!layer && box.IsReplacedBox() && !paintsBox)
+    {
+      // Selected, it's painted whole; otherwise, parts of SVG may still be.
+      auto ownScope = scope;
+      const auto isSelected =
+        scope.PaintsSelectionOnly() && IsFragmentReplacedSelected(selectionState, scope);
+      if (isSelected)
+      {
+        ownScope.Part = nullptr;
+      }
+      if (isSelected || fragment.SVG)
+      {
+        PaintReplacedContent(context, fragment, LayoutRect(offset, fragment.BorderBoxRect.Size()), ownScope,
+                             deviceScaleFactor);
+      }
     }
     else if (!layer && box.IsReplacedBox())
     {
@@ -413,7 +437,7 @@ namespace krys::web::painting
     }
     paintMath();
     // A selection root fills the gaps in the selection over its content.
-    if (!layer)
+    if (!layer && paintsBox)
     {
       PaintFragmentSelectionGaps(context, fragment, offset, scope, deviceScaleFactor);
       if (scope.Carets && !scope.ForceBlackText)

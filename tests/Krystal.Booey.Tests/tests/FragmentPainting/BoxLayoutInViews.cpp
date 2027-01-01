@@ -15,6 +15,7 @@
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
+#include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
@@ -26,6 +27,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Platform/Pasteboard/DragImage.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarThemeAdwaita.hpp"
 #include <algorithm>
@@ -4692,5 +4694,160 @@ namespace krys::boo::tests
     Downcast<web::HTMLElement>(*document.GetElementById(u8"zoomed")).Blur();
     view.UpdateRendering();
     CHECK(CompareImages(fixture.Painted(view), unfocused, 2u).PixelsOver == 0u);
+  }
+
+  TEST_CASE("View: pictures of part of a page show what the page does", "[UI][GPU][Snapshots]")
+  {
+    static const auto fonts = View::AddFontDirectory(std::filesystem::path {KRYS_BOOEY_TESTS_FONTS_DIR});
+    (void)fonts;
+    const auto [name, markup] = GENERATE(values<std::pair<std::string, utf8_string>>({
+      {"a block with layers in it",
+       u8"<p>before</p><div id=it style='width: 120px; border: 2px solid; background: gold'>some text<i "
+       u8"style='position: absolute; left: 90px; top: 50px; background: lime'>in a layer</i><div "
+       u8"style='opacity: .5; background: red'>faded</div></div><p style='margin-top: -20px; background: "
+       u8"aqua'>over it</p>"},
+      {"on a line", u8"<p>some <b id=it style='background: gold; border: 1px solid'>bold</b> text</p>"},
+      {"a link around an image",
+       u8"<p>some <a id=it href=x>link <span style='display: inline-block; width: 20px; height: 20px; "
+       u8"background: teal'></span></a> text</p>"},
+      {"off to the side",
+       u8"<p>a page</p><div id=it style='position: absolute; left: -900px; top: -300px; width: 90px; "
+       u8"background: gold'>hidden away</div>"},
+      {"further down", u8"<div style='height: 700px'></div><div id=it style='width: 90px; background: "
+                       u8"gold'>further down</div>"},
+      {"in a group around it",
+       u8"<div style='opacity: .6; transform: translate(20px, 9px); background: silver'>around<div id=it "
+       u8"style='width: 90px; background: gold'>in it</div></div>"},
+      {"in a scroller",
+       u8"<div style='width: 120px; height: 50px; overflow: hidden; background: silver'><div id=it "
+       u8"style='height: 90px; background: gold'>clipped</div></div>"},
+      {"a list item", u8"<ul><li>one<li id=it style='background: gold'>two<li>three</ul>"},
+      {"a table's cell",
+       u8"<table border=1 style='background: silver'><tr><td>one<td id=it style='background: "
+       u8"gold'>two<tr><td>three<td>four</table>"},
+      {"controls", u8"<div id=it style='width: 160px'><input value=text size=5><button>press</button></div>"},
+      {"SVG",
+       u8"<svg id=it width=90 height=40><rect width=60 height=30 fill=gold /><text x=5 y=20>text</text></svg>"
+       u8"<svg width=40 height=40><circle cx=20 cy=20 r=15 /></svg>"},
+      {"HTML in SVG",
+       u8"<svg id=it width=90 height=40><foreignObject width=80 height=30><p style='margin: 2px; "
+       u8"background: gold'>in it</p></foreignObject></svg>"},
+      {"SVG in a selection",
+       u8"<p>before<svg id=it width=90 height=40><rect width=60 height=30 fill=gold /></svg>after</p>"},
+      {"several lines",
+       u8"<p id=it style='width: 110px; text-shadow: 1px 1px red'>some <u>words</u> that take <b>several</b> "
+       u8"lines of this page</p>"},
+    }));
+    INFO(name);
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    const auto open = [&](bool usesBoxLayout, utf8_stringview style)
+    {
+      view.SetUsesBoxLayout(usesBoxLayout);
+      view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 8px; font: 14px/18px 'Liberation Sans' } "
+                    u8"::selection { background: blue; color: white } "
+                    + utf8_string(style) + u8"</style>" + markup);
+      WaitForLoad(view);
+      view.UpdateRendering();
+    };
+    const auto take = [&](bool usesBoxLayout, bool ofSelection) -> Pair<SizeI, GoldenImage>
+    {
+      open(usesBoxLayout, {});
+      auto &document = view.Document();
+      auto &element = *document.GetElementById(u8"it");
+      if (ofSelection)
+      {
+        document.Selection().MoveTo(web::PositionInParentBeforeNode(&element),
+                                    web::PositionInParentAfterNode(&element), web::Affinity::Downstream);
+      }
+      const auto image = ofSelection ? web::CreateDragImageForSelection(view.Frame()).DragImage
+                                     : web::CreateDragImageForNode(view.Frame(), element);
+      web::DisplayListRecorder recorder(SizeF(300, 200));
+      recorder.FillRect(RectF(0, 0, 300, 200), Colour::white);
+      if (image)
+      {
+        static_cast<web::GraphicsContext &>(recorder).DrawImageBuffer(*image,
+                                                                      RectF(PointF(), image->LogicalSize()));
+      }
+      return {web::DragImageSize(image), fixture.Replayed(view, *recorder.TakeDisplayList())};
+    };
+    const auto save = [&](const GoldenImage &actual, const GoldenImage &expected, const char *of)
+    {
+      (void)SavePng(GoldenOutputDirectory() / ("snapshot." + name + of + ".png"), actual);
+      (void)SavePng(GoldenOutputDirectory() / ("snapshot." + name + of + ".old.png"), expected);
+    };
+
+    SECTION("An element, as the page shows it with the rest hidden")
+    {
+      const auto [size, actual] = take(true, false);
+      REQUIRE_FALSE(size.IsEmpty());
+      open(true, u8"body * { visibility: hidden } #it, #it * { visibility: visible }");
+      // Its top left is its own, in these.
+      auto rect = view.Document().GetElementById(u8"it")->GetBoundingClientRect();
+      for (auto child = view.Document().GetElementById(u8"it")->FirstElementChild(); child;
+           child = child->NextElementSibling())
+      {
+        const auto other = child->GetBoundingClientRect();
+        rect = other->Top() < rect->Top() ? other : rect;
+      }
+      const auto left = static_cast<int32>(
+        std::round(view.Document().GetElementById(u8"it")->GetBoundingClientRect()->Left()));
+      const auto top = static_cast<int32>(std::round(rect->Top()));
+      const auto isInView = left >= 0 && top >= 0 && top < 200;
+      // What's out of view is as the render tree has it.
+      auto expected = isInView ? fixture.Painted(view) : take(false, false).second;
+      if (isInView)
+      {
+        auto moved = expected;
+        for (int32 y = 0; y < 200; ++y)
+        {
+          for (int32 x = 0; x < 300; ++x)
+          {
+            const auto isIn = x < size.Width() && y < size.Height() && x + left < 300 && y + top < 200;
+            moved.Pixels[static_cast<size_t>(y * 300 + x)] =
+              isIn ? expected.Pixels[static_cast<size_t>((y + top) * 300 + x + left)]
+                   : Array<uint8, 4> {255, 255, 255, 255};
+          }
+        }
+        expected = krys::move(moved);
+      }
+      const auto comparison = CompareImages(actual, expected, 3u);
+      INFO(size.Width() << "x" << size.Height() << " from " << left << ", " << top << ": "
+                        << comparison.PixelsOver << " pixels differ, by up to "
+                        << comparison.LargestDifference);
+      CHECK(comparison.PixelsOver == 0u);
+      if (comparison.PixelsOver)
+      {
+        save(actual, expected, "");
+      }
+    }
+
+    SECTION("The selection")
+    {
+      const auto [oldSize, expected] = take(false, true);
+      const auto [newSize, actual] = take(true, true);
+      const auto comparison = CompareImages(actual, expected, 3u);
+      INFO(oldSize.Width() << "x" << oldSize.Height() << ", now " << newSize.Width() << "x"
+                           << newSize.Height() << ": " << comparison.PixelsOver << " pixels differ, by up to "
+                           << comparison.LargestDifference);
+      // The render tree draws none of what's selected in SVG, no lines on text, and not where a transform has
+      // it.
+      const auto isSameAsRenderTree =
+        !std::ranges::contains(Array<std::string_view, 5> {"a link around an image", "in a group around it",
+                                                           "SVG", "HTML in SVG", "several lines"},
+                               std::string_view(name));
+      const auto isBlank =
+        std::ranges::all_of(actual.Pixels, [](const Array<uint8, 4> &pixel) { return pixel[0] == 255; });
+      // What's out of view has none.
+      CHECK(newSize.IsEmpty() == oldSize.IsEmpty());
+      CHECK(isBlank == newSize.IsEmpty());
+      CHECK((comparison.PixelsOver == 0u || !isSameAsRenderTree));
+      if (comparison.PixelsOver && isSameAsRenderTree)
+      {
+        save(actual, expected, " selected");
+      }
+    }
   }
 }

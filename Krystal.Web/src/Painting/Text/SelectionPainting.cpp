@@ -642,7 +642,9 @@ namespace krys::web::painting
             _context->ClipOut(RectF(SnappedRectI(rect)));
           }
         }
-        if (!box.IsBlockContainer() || box.IsFlexItem() || box.IsGridItem())
+        // A button is laid out as a flexbox, though it's a block container.
+        if (!box.IsBlockContainer() || box.IsFlexBox() || box.IsImplicitFlexBox() || box.IsFlexItem()
+            || box.IsGridItem())
         {
           return;
         }

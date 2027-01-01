@@ -495,6 +495,10 @@ namespace krys::web::painting
       {
         auto ownScope = scope;
         ownScope.PaintContext = PaintContextIn(fragment, scope.PaintContext);
+        if ((isShape || isImage) && !scope.Paints(*fragment.GeneratingBox))
+        {
+          return;
+        }
         if (isShape)
         {
           PaintSVGShape(contentContext, fragment, ownScope, deviceScaleFactor);
@@ -551,7 +555,7 @@ namespace krys::web::painting
     // Its outline is around what it paints, past its clips: a shape's or image's in its own user space, and
     // a group's in its parent's. Text's is around its cells, as in Chrome. A foreign object's box paints its
     // own.
-    if (isForeign || !css::computed::HasOutline(style))
+    if (isForeign || !css::computed::HasOutline(style) || !scope.Paints(*fragment.GeneratingBox))
     {
       return;
     }

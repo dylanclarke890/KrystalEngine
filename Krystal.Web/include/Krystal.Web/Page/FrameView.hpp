@@ -34,6 +34,7 @@ namespace krys::web::painting
 {
   class FragmentPieceRecorder;
   class FragmentPlacement;
+  struct PaintedPart;
 }
 
 namespace krys::web::layout
@@ -771,6 +772,10 @@ namespace krys::web
     /// dropped. Styles and the render tree's layout must be up to date. @p pieces, if it's given, cuts it.
     void PaintFragments(GraphicsContext &context, float deviceScaleFactor,
                         painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
+
+    /// @brief The same for @p part of it, in the view's coordinates but wherever it is, over nothing.
+    void PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                        const painting::PaintedPart &part) noexcept;
 
     /// @brief Brings the layers that the document's box layout is painted into up to date, with what's
     /// changed painted when the host draws them.

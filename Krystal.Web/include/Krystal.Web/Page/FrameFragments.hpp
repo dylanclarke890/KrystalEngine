@@ -235,6 +235,10 @@ namespace krys::web
     void Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor = 1,
                painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
 
+    /// @brief Paints @p part of them where @p view has them, past its edges too, over nothing.
+    void PaintPart(GraphicsContext &context, const FrameView &view, float deviceScaleFactor,
+                   const painting::PaintedPart &part) noexcept;
+
   private:
     /// @brief Forgets what scrolls, as that may be something else now.
     void DropScrollTree() noexcept;

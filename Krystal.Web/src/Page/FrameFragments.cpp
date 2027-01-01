@@ -1708,6 +1708,15 @@ namespace krys::web
     return carets;
   }
 
+  void FrameFragments::PaintPart(GraphicsContext &context, const FrameView &view, float deviceScaleFactor,
+                                 const painting::PaintedPart &part) noexcept
+  {
+    GraphicsContextStateSaver stateSaver(context);
+    context.Translate(_root.ScrollbarSpace.Left().ToFloat(), 0.f);
+    painting::PaintFragmentTree(_tree, _root, context, ScrollStatesIn(view), deviceScaleFactor, ToView(view),
+                                {}, {}, nullptr, nullptr, nullptr, nullptr, &part);
+  }
+
   void FrameFragments::Paint(GraphicsContext &context, const FrameView &view, float deviceScaleFactor,
                              painting::FragmentPieceRecorder *pieces) noexcept
   {

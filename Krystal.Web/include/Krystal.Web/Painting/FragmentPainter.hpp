@@ -65,22 +65,38 @@ namespace krys::web::painting
     List<FragmentCaret> Carets;
   };
 
+  /// @brief The part of a fragment tree that a picture shows, wherever it is: nothing is cut to the viewport.
+  /// What's around it still clips, transforms and blends it.
+  struct PaintedPart
+  {
+    /// @brief The box that only it and what's in it are painted of, or null for all of them.
+    const layout::Box *Within {nullptr};
+
+    /// @brief Whether only the text and images that are selected are painted, as they are unselected.
+    bool IsSelectionOnly {false};
+
+    /// @brief Whether everything is painted as if nothing were selected.
+    bool IsWithoutSelection {false};
+  };
+
   /// @brief Paints a fragment tree, from the initial containing block's fragment @p root laid out from
   /// @p tree, into @p context, snapping to the pixels of a device with @p deviceScaleFactor.
   /// @p toView takes the scrolled document to the view, if the page is scaled. @p base is what's been painted
   /// under it, which shows through `backdrop-filter`. @p carets are painted over the content they're in.
   /// @p pieces, if it's given, cuts what's painted into @p context, also around the content of @p scrollers.
-  /// @p knownSticky is what StickyOffsetsIn gives for these, if that's known.
+  /// @p knownSticky is what StickyOffsetsIn gives for these, if that's known. Only @p part is painted, if
+  /// it's given, without the viewport's scrollbars.
   /// @note In the order CSS 2's Appendix E gives: the canvas background (the root element's, or the body's),
   /// then each stacking context's layers with negative z-indices, its block flow (in-flow blocks'
   /// backgrounds and borders, floats whole, then each line's inline content), the boxes clipping their
   /// overflow, and its other layers, each layer within its clips, transform, clip path, filter and mask.
   /// @see https://www.w3.org/TR/CSS2/zindex.html
-  void PaintFragmentTree(
-    const layout::BoxTree &tree, const layout::BoxFragment &root, GraphicsContext &context,
-    const FragmentScrollStates &scrollStates = {}, float deviceScaleFactor = 1,
-    const AffineTransform &toView = {}, const Colour &base = {}, FragmentCarets carets = {},
-    FragmentPieceRecorder *pieces = nullptr, const LayeredScrollers *scrollers = nullptr,
-    KnownStackingContexts *known = nullptr,
-    const Maybe<HashMap<const layout::BoxFragment *, LayoutSize>> *knownSticky = nullptr) noexcept;
+  void PaintFragmentTree(const layout::BoxTree &tree, const layout::BoxFragment &root,
+                         GraphicsContext &context, const FragmentScrollStates &scrollStates = {},
+                         float deviceScaleFactor = 1, const AffineTransform &toView = {},
+                         const Colour &base = {}, FragmentCarets carets = {},
+                         FragmentPieceRecorder *pieces = nullptr, const LayeredScrollers *scrollers = nullptr,
+                         KnownStackingContexts *known = nullptr,
+                         const Maybe<HashMap<const layout::BoxFragment *, LayoutSize>> *knownSticky = nullptr,
+                         const PaintedPart *part = nullptr) noexcept;
 }

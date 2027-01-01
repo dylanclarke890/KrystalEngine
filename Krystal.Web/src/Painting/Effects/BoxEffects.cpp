@@ -130,7 +130,7 @@ namespace krys::web::painting
   {
     const auto &box = *fragment.GeneratingBox;
     const auto &style = box.Style();
-    if (style.BackdropFilter().IsNone() || !scope.BackdropRoot || scope.BackdropStop)
+    if (style.BackdropFilter().IsNone() || !scope.BackdropRoot || scope.BackdropStop || scope.Part)
     {
       return;
     }

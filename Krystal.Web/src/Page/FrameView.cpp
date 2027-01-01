@@ -940,6 +940,16 @@ namespace krys::web
     _fragments->Paint(context, *this, deviceScaleFactor, pieces);
   }
 
+  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                                 const painting::PaintedPart &part) noexcept
+  {
+    if (auto *document = Frame().Document())
+    {
+      UpdateFragments(*document);
+      _fragments->PaintPart(context, *this, deviceScaleFactor, part);
+    }
+  }
+
   GraphicsLayer *FrameView::UpdateFragmentLayers() noexcept
   {
     if (!Frame().Document())

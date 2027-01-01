@@ -163,7 +163,7 @@ namespace krys::web::painting
       decorationRect.MoveBy(borderBox.Location());
     }
     const auto &style = fragment.GeneratingBox->Style();
-    if (!IsFragmentVisible(style))
+    if (!IsFragmentVisible(style) || !scope.Paints(*fragment.GeneratingBox))
     {
       PaintRenderedLegend(context, fragment, borderBox.Location(), scope, deviceScaleFactor);
       return;

@@ -139,6 +139,10 @@ namespace krys::web::painting
                        const LayoutRect &borderBox, const FragmentPaintScope &scope,
                        float deviceScaleFactor) noexcept
   {
+    if (!scope.Paints(*fragment.GeneratingBox))
+    {
+      return;
+    }
     PaintFocusedAreaRing(context, fragment, borderBox, scope);
     const auto &style = fragment.GeneratingBox->Style();
     if (!css::computed::HasOutline(style) || !IsFragmentVisible(style))
@@ -164,7 +168,7 @@ namespace krys::web::painting
     /// painted as a layer are its to paint. A line of its own for a block breaks an outline in two. An
     /// outline is in its box's style on the line of its first piece.
     void PaintInlineOutlines(GraphicsContext &context, const layout::BoxFragment &fragment,
-                             LayoutPoint offset, float deviceScaleFactor,
+                             LayoutPoint offset, const FragmentPaintScope &scope, float deviceScaleFactor,
                              const layout::Box *layer = nullptr) noexcept
     {
       List<Pair<const layout::Box *, const css::ComputedStyle *>> boxes;
@@ -175,7 +179,7 @@ namespace krys::web::painting
           const auto &box = *item.GeneratingBox;
           const auto &style = item.Style();
           if (box.IsInlineBox() && !Is<layout::InlineTextBox>(box) && css::computed::HasOutline(style)
-              && IsFragmentVisible(style) && (!layer || IsInInlineBox(box, *layer))
+              && IsFragmentVisible(style) && scope.Paints(box) && (!layer || IsInInlineBox(box, *layer))
               && !OutermostLayerInlineBox(box, *fragment.GeneratingBox, layer)
               && std::ranges::none_of(boxes, [&](const auto &outlined) { return outlined.first == &box; }))
           {
@@ -244,7 +248,7 @@ namespace krys::web::painting
     {
       EnterFragmentFlow(context, clipSaver, fragment, offset, scope, deviceScaleFactor);
     }
-    PaintInlineOutlines(context, fragment, offset, deviceScaleFactor, layer);
+    PaintInlineOutlines(context, fragment, offset, scope, deviceScaleFactor, layer);
     auto visible = LayoutRect(context.ClipBounds());
     visible.Inflate(scope.HighlightReach);
     for (const auto &child : layer ? Span<const layout::BoxFragment>(fragment.Children)
