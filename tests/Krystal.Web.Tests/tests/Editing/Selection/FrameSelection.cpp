@@ -1,22 +1,31 @@
 ﻿#include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
+#include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Events/Event.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Selection/CaretRectComputation.hpp"
+#include <cstdlib>
+#include <format>
+#include <string>
 
 namespace krys::web::tests
 {
@@ -612,5 +621,94 @@ namespace krys::web::tests
     CHECK(padding(u8"padded") == LayoutUnit(0));
     CHECK(padding(u8"visible") == LayoutUnit(0));
     CHECK(padding(u8"plain") == LayoutUnit(0));
+  }
+
+  TEST_CASE("FrameSelection: bounds are the same from the box layout", "[Editing][FrameSelection]")
+  {
+    // Each selects from the start of #a to the end of #b.
+    auto page = GENERATE(
+      as<utf8_string> {}, u8"<p>some <b id=a>bold</b> text and <b id=b>more</b></p>",
+      u8"<p>one <b id=a>two</b></p><p>three</p><p>four <b id=b>five</b> six</p>",
+      u8"<div style='width:90px'>some <b id=a>text</b> that wraps on to <b id=b>lines</b> and goes on</div>",
+      u8"<div style='height:40px;width:100px;overflow:hidden'><b id=a>one</b><br>two<br>three<br><b "
+      u8"id=b>four",
+      u8"<div style='padding:10px'>a<img width=30 height=40><b id=a>c</b><img width=30 height=50><b "
+      u8"id=b>d</b>",
+      u8"<table><tr><td id=a>one</td><td>two</td></tr><tr><td>three</td><td id=b>four</td></tr></table>",
+      u8"<div style='float:left;width:50px;height:30px'></div><p id=a>one</p><p>two</p><p id=b>three</p>",
+      u8"<div style='writing-mode:vertical-rl;height:90px'><b id=a>some</b> text that <b id=b>wraps</b> "
+      u8"on</div>",
+      u8"<div style='position:relative;left:20px'><b id=a>one</b> <span>two</span></div><b id=b>three</b>");
+    PageInFrameFixture fixture(
+      u8"<!DOCTYPE html><style>body{font:16px/20px 'Liberation Sans'}</style>" + page, {400, 300});
+    auto &document = *fixture.Document;
+    auto &settings = document.GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    INFO(std::string(page.begin(), page.end()));
+    // The render tree rounds parts of pixels down.
+    auto checkClose = [](const RectI &rect, const RectI &expected)
+    {
+      INFO(std::format("{} {} {} {} for {} {} {} {}", rect.X(), rect.Y(), rect.Width(), rect.Height(),
+                       expected.X(), expected.Y(), expected.Width(), expected.Height()));
+      CHECK(std::abs(rect.X() - expected.X()) <= 1);
+      CHECK(std::abs(rect.Y() - expected.Y()) <= 1);
+      CHECK(std::abs(rect.MaxX() - expected.MaxX()) <= 1);
+      CHECK(std::abs(rect.MaxY() - expected.MaxY()) <= 1);
+    };
+    using Clip = FrameSelection::ClipToVisibleContent;
+    auto measure = [&](Clip clip)
+    {
+      (void)document.UpdateLayout();
+      document.Selection().MoveTo(FirstPositionInNode(&fixture.ById(u8"a")),
+                                  LastPositionInNode(&fixture.ById(u8"b")), Affinity::Downstream);
+      return EnclosingRectI(document.Selection().SelectionBounds(clip));
+    };
+    for (auto clip : {Clip::No, Clip::Yes})
+    {
+      settings.UsesBoxLayout = false;
+      auto expected = measure(clip);
+      settings.UsesBoxLayout = true;
+      auto bounds = measure(clip);
+      CHECK(!bounds.IsEmpty());
+      checkClose(bounds, expected);
+    }
+
+    // Where an input method's window goes: beside the start, one piece of text, and all of it.
+    auto rectsOfRanges = [&]
+    {
+      (void)document.UpdateLayout();
+      auto start = dom::BoundaryPoint {ShareRef<Node>(*fixture.ById(u8"a").FirstChild()), 0};
+      auto inText = dom::BoundaryPoint {start.Container, 2};
+      auto end = dom::BoundaryPoint {ShareRef<Node>(*fixture.ById(u8"b").FirstChild()), 2};
+      return List<RectI> {Editor::FirstRectForRange({start, start}),
+                          Editor::FirstRectForRange({start, inText}),
+                          Editor::FirstRectForRange({start, end})};
+    };
+    settings.UsesBoxLayout = false;
+    auto expectedRects = rectsOfRanges();
+    settings.UsesBoxLayout = true;
+    auto rects = rectsOfRanges();
+    for (size_t index = 0; index < rects.size(); ++index)
+    {
+      INFO("range " << index);
+      checkClose(rects[index], expectedRects[index]);
+    }
+  }
+
+  TEST_CASE("FrameSelection: focus() leaves a text field's caret at its start", "[Editing][FrameSelection]")
+  {
+    PageInFrameFixture fixture(u8"<!DOCTYPE html><input id=i value=text><input id=j>", {400, 300});
+    (void)fixture.Document->UpdateLayout();
+    auto &field = Downcast<HTMLInputElement>(fixture.ById(u8"i"));
+    field.Focus();
+    CHECK(field.HTMLTextFormControlElement::SelectionStart() == 0);
+    CHECK(field.HTMLTextFormControlElement::SelectionEnd() == 0);
+
+    // It gets back what it had.
+    (void)field.SetSelectionRange(1, 3);
+    Downcast<HTMLInputElement>(fixture.ById(u8"j")).Focus();
+    field.Focus();
+    CHECK(field.HTMLTextFormControlElement::SelectionStart() == 1);
+    CHECK(field.HTMLTextFormControlElement::SelectionEnd() == 3);
   }
 }

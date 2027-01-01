@@ -30,7 +30,6 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 
 namespace krys::web::css
@@ -86,12 +85,7 @@ namespace krys::web::css
     {
       return update->Style.get();
     }
-    auto *renderer = element.Renderer();
-    if (!renderer)
-    {
-      return nullptr;
-    }
-    return &renderer->MutableStyle();
+    return const_cast<Element &>(element).MutableBoxStyle();
   }
 
   void StyleUpdate::AddElement(Element &element, Element *parent, ElementStyleUpdate &&elementUpdate) noexcept

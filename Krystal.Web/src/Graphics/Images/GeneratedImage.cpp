@@ -29,13 +29,12 @@
  */
 
 #include "Krystal.Web/Graphics/Images/GeneratedImage.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 
 namespace krys::web
 {
-  void GeneratedImage::ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                                  SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions GeneratedImage::NaturalDimensions() const noexcept
   {
-    Image::ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-    intrinsicRatio = SizeF();
+    return {.Width = Size().Width(), .Height = Size().Height()};
   }
 }

@@ -176,7 +176,7 @@ namespace krys::web::tests
     RenderedPosition rendered(VisiblePosition(At(text, 4)));
     CHECK(!rendered.IsNull());
     CHECK(rendered.Offset() == 4);
-    CHECK(rendered.LineBox());
+    CHECK(rendered.Line());
     CHECK(rendered.AbsoluteRect() == absolute);
   }
 }

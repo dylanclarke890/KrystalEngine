@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/MathML/RenderMathMLRow.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMath.hpp"
 
 namespace krys::web::tests
@@ -16,7 +16,7 @@ namespace krys::web::tests
     KRYS_NODISCARD ResolverFixture LaidOutRow(utf8_stringview body, utf8_stringview style = u8"") noexcept
     {
       ResolverFixture fixture {layout::tests::AhemDocument(style, body)};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       return fixture;
     }
 

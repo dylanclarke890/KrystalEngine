@@ -90,7 +90,7 @@ namespace krys::web::tests
         u8"<mo id=o lspace=0 rspace=0>&#x295A;</mo></mover>"
         u8"<munder><mo id=a lspace=0 rspace=0>&#x295A;</mo><mo id=c lspace=0 rspace=0>&#x295A;</mo></munder>"
         u8"</math>")};
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       CHECK(MathMLBoxOf(fixture, u8"o").Width() == 30);
       auto &op = Downcast<RenderMathMLOperator>(*fixture.ById(u8"o").Renderer());
       CHECK(op.StretchSize() == 30_lu);
@@ -106,7 +106,7 @@ namespace krys::web::tests
       auto fixture = AhemMathDocument(
         u8"<math><munder><mspace id=a width=1em height=1em></mspace><mspace id=b width=1em height=1em>"
         u8"</mspace><mspace width=1em height=1em></mspace></munder></math>");
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       CHECK(MathMLBoxOf(fixture, u8"b").Y() == MathMLBoxOf(fixture, u8"a").Y());
       CHECK(MathMLBoxOf(fixture, u8"b").X() == MathMLBoxOf(fixture, u8"a").MaxX());
     }

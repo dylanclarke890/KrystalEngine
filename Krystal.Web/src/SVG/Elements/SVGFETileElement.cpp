@@ -38,8 +38,7 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFETileElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFETileElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Tile {};
   }

@@ -1,17 +1,21 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
 #include "Krystal.Web/CSS/Transforms/TransformResolver.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGPath.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGMatrix.hpp"
 #include "Krystal.Web/SVG/SVGNames.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 #include "Krystal.Web/SVG/SVGRect.hpp"
 
 namespace krys::web
@@ -86,6 +90,10 @@ namespace krys::web
     }
     // FIXME: A non-rendered element has a bounding box too, computed from its geometry as if it were
     // rendered.
+    if (painting::PlacementOf(*this))
+    {
+      return GetBoundingBox().value_or(RectF {});
+    }
     auto *renderer = Renderer();
     return renderer ? renderer->ObjectBoundingBox() : RectF {};
   }
@@ -127,27 +135,44 @@ namespace krys::web
 
   AffineTransform SVGGraphicsElement::AnimatedLocalTransform() const noexcept
   {
+    const auto *placement = painting::PlacementOf(*this);
+    if (const auto *fragment = placement ? painting::SVGFragmentOf(*placement, *this) : nullptr)
+    {
+      // An outermost `<svg>`'s is its box's.
+      if (fragment->Type == layout::SVGFragmentType::Root)
+      {
+        const auto &style = fragment->GeneratingBox->Style();
+        const auto &box = placement->FragmentsOf(*this).front().Rect;
+        auto data = TransformOperationData(RectF({}, box.Size()));
+        data.Zoom = style.UsedZoomForLength();
+        return AnimatedLocalTransform(style, data);
+      }
+      return painting::SVGLocalTransformOf(*fragment);
+    }
     auto *renderer = Renderer();
     if (!renderer)
     {
       return _supplementalTransform ? *_supplementalTransform : AffineTransform {};
     }
-    const auto &style = renderer->Style();
-    auto referenceBox = renderer->TransformReferenceBoxRect();
+    return AnimatedLocalTransform(renderer->Style(),
+                                  TransformDataForRenderer(renderer->TransformReferenceBoxRect(), renderer));
+  }
 
+  AffineTransform
+    SVGGraphicsElement::AnimatedLocalTransform(const css::ComputedStyle &style,
+                                               const TransformOperationData &data) const noexcept
+  {
     // The transform properties, if any is set; the transform attribute counts only if `transform` isn't.
     AffineTransform transform;
     bool hasTransformProperty = css::computed::HasTransform(style);
     if (hasTransformProperty || !style.Translate().IsNone() || !style.Scale().IsNone()
         || !style.Rotate().IsNone())
     {
-      transform =
-        css::TransformResolver::ComputeTransform(style, TransformOperationData(referenceBox, renderer))
-          .ToAffineTransform();
+      transform = css::TransformResolver::ComputeTransform(style, data).ToAffineTransform();
     }
     if (!hasTransformProperty && !Transform().IsEmpty())
     {
-      auto origin = css::TransformResolver::ComputeTransformOrigin(style, referenceBox).XY();
+      auto origin = css::TransformResolver::ComputeTransformOrigin(style, data.BoundingBox).XY();
       transform.Translate(origin);
       transform *= Transform().Concatenate();
       transform.Translate(-origin.X(), -origin.Y());

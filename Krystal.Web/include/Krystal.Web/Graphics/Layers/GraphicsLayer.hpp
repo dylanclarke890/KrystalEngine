@@ -109,6 +109,7 @@ namespace krys::web
     List<krys::FilterFunction> _backdropFilters;
 
     BlendMode _blendMode {BlendMode::Normal};
+    bool _isolatesBlending {false};
 
     const Type _type;
 
@@ -250,6 +251,17 @@ namespace krys::web
     virtual void SetIsBackdropRoot(bool isBackdropRoot) noexcept
     {
       _isBackdropRoot = isBackdropRoot;
+    }
+
+    /// @brief Whether what's in it blends with what's under that in this alone.
+    void SetIsolatesBlending(bool isolatesBlending) noexcept
+    {
+      _isolatesBlending = isolatesBlending;
+    }
+
+    KRYS_NODISCARD bool IsolatesBlending() const noexcept
+    {
+      return _isolatesBlending;
     }
 
     KRYS_NODISCARD bool IsBackdropRoot() const noexcept

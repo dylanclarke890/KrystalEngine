@@ -1,7 +1,9 @@
 ﻿#pragma once
 
+#include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Variant.hpp"
+#include "Krystal.Maths/Geometry/Point.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
@@ -13,6 +15,12 @@ namespace krys::web
   class HTMLOptGroupElement;
   class HTMLOptionsCollection;
   class KeyboardEvent;
+  enum class ScrollIsAnimated : bool;
+
+  namespace html
+  {
+    class SelectPopup;
+  }
 
   /// @see https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element
   class HTMLSelectElement : public HTMLFormControlElement, private html::TypeAheadDataSource
@@ -63,6 +71,8 @@ namespace krys::web
     List<bool> _lastOnChangeSelection;
     List<bool> _cachedStateForActiveSelection;
     html::TypeAhead _typeAhead;
+    /// @brief Its menu, once it's been shown.
+    UniquePtr<html::SelectPopup> _popup;
     uint32 _size {0};
     int32 _lastOnChangeIndex {-1};
     int32 _activeSelectionAnchorIndex {-1};
@@ -77,6 +87,8 @@ namespace krys::web
 
   public:
     explicit HTMLSelectElement(Document &document) noexcept;
+
+    ~HTMLSelectElement() noexcept override;
 
     KRYS_NODISCARD static Ref<HTMLSelectElement> Create(Document &document) noexcept;
 
@@ -279,8 +291,29 @@ namespace krys::web
     /// @brief Focuses the select and toggles the option at @p index, as an access key does.
     void AccessKeySetSelectedIndex(int32 index) noexcept;
 
+    /// @brief Shows the menu list's popup, if the select is drawn as a menu list.
+    void ShowPopup() noexcept;
+
+    void HidePopup() noexcept;
+
+    KRYS_NODISCARD bool IsPopupVisible() const noexcept;
+
+    /// @brief Has the popup read the items again.
+    void PopupItemsChanged() noexcept;
+
+    /// @brief Forgets the popup, as the select is no longer rendered as a menu list.
+    void DiscardPopup() noexcept;
+
     /// @brief Scrolls a list box to its selection.
     void ScrollToSelection() noexcept;
+
+    /// @brief Scrolls a list box so the list item at @p index is in view, smoothly if @p animated, unless it
+    /// is or will be once a smooth scroll ends.
+    /// @return Whether it scrolled.
+    bool RevealListItem(int32 index, ScrollIsAnimated animated) noexcept;
+
+    /// @brief Selects up to where the mouse is over a list box, whose rows go by while it's past its ends.
+    void AutoscrollListBox() noexcept;
 
     /// @brief Whether Select All applies (a list box), and selects all its options.
     KRYS_NODISCARD bool CanSelectAll() const noexcept;
@@ -449,8 +482,11 @@ namespace krys::web
     /// @brief Tells the renderer the options changed.
     void SetOptionsChangedOnRenderer() noexcept;
 
-    /// @brief Shows the menu list's popup, if the select is drawn as a menu list.
-    void ShowPopup() noexcept;
+    /// @brief The index of a list box's list item at @p point, in the document, or -1 if there's none.
+    KRYS_NODISCARD int32 ListIndexAt(PointF point) const noexcept;
+
+    /// @brief How many of a list box's rows its size gives room for.
+    KRYS_NODISCARD int32 VisibleRowCount() const noexcept;
 
     /// @brief The list index of the enabled option @p skip options from @p listIndex in @p direction, or the
     /// last one found.

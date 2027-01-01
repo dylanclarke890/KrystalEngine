@@ -260,3 +260,7 @@ discard
 // CSS_PROP_VECTOR_EFFECT
 // none
 non-scaling-stroke
+
+// fill, stroke
+context-fill
+context-stroke

@@ -45,11 +45,13 @@
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/SmartReplace.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/HTML/Interaction/DragAndDrop/DataTransfer.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
@@ -211,11 +213,6 @@ namespace krys::web
         default:                  break;
       }
       return false;
-    }
-
-    KRYS_NODISCARD bool HasRenderedText(const Text &text) noexcept
-    {
-      return text.Renderer() && text.Renderer()->HasRenderedText();
     }
 
     KRYS_NODISCARD RefPtr<web::Node> EnclosingInline(web::Node *node) noexcept
@@ -441,7 +438,7 @@ namespace krys::web
     }
 
     auto *shadowHost = dom::TreeTraversal::ShadowHost(*editableRoot);
-    if (!(shadowHost && shadowHost->Renderer() && shadowHost->Renderer()->IsRenderTextControl())
+    if (!(Is<HTMLTextFormControlElement>(shadowHost) && RenderedStyleOf(*shadowHost))
         && editableRoot->HasRichlyEditableStyle())
     {
       RemoveInterchangeNodes(fragment.get());
@@ -1144,11 +1141,11 @@ namespace krys::web
     }
 
     // We can skip matching the style if the selection is plain text.
-    if ((selection.Start().DeprecatedNode()->Renderer()
-         && css::used::UserModify(selection.Start().DeprecatedNode()->Renderer()->Style())
+    if ((RenderedStyleOf(*selection.Start().DeprecatedNode())
+         && css::used::UserModify(*RenderedStyleOf(*selection.Start().DeprecatedNode()))
               == css::computed::UserModify::ReadWritePlaintextOnly)
-        && (selection.End().DeprecatedNode()->Renderer()
-            && css::used::UserModify(selection.End().DeprecatedNode()->Renderer()->Style())
+        && (RenderedStyleOf(*selection.End().DeprecatedNode())
+            && css::used::UserModify(*RenderedStyleOf(*selection.End().DeprecatedNode()))
                  == css::computed::UserModify::ReadWritePlaintextOnly))
     {
       _matchStyle = false;
@@ -1356,7 +1353,7 @@ namespace krys::web
 
     auto blockStart = EnclosingBlock(ShareRefPtr(insertionPos.DeprecatedNode()));
     bool isInsertingIntoList = IsListHTMLElement(refNode.get()) && blockStart
-                               && blockStart->Renderer()->IsRenderListItem()
+                               && IsRenderedAsListItem(*blockStart)
                                && blockStart->ParentNode()->HasEditableStyle();
     if (isInsertingIntoList)
     {
@@ -1751,16 +1748,17 @@ namespace krys::web
     if (needsTrailingSpace && endNode)
     {
       bool collapseWhiteSpace =
-        !endNode->Renderer()
-        || css::computed::CollapsesWhiteSpace(endNode->Renderer()->Style().WhiteSpaceCollapse());
+        !RenderedStyleOf(*endNode)
+        || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*endNode)->WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*endNode))
       {
-        InsertTextIntoNode(*text, endOffset,
-                           collapseWhiteSpace ? NonBreakingSpaceString() : utf8_stringview(u8" "));
+        auto space = collapseWhiteSpace ? NonBreakingSpaceString() : utf8_stringview(u8" ");
+        InsertTextIntoNode(*text, endOffset, space);
         if (_endOfInsertedContent.GetContainerNode() == endNode)
         {
           _endOfInsertedContent.MoveToOffset(
-            static_cast<uint32>(_endOfInsertedContent.OffsetInContainerNode() + 1));
+            static_cast<uint32>(_endOfInsertedContent.OffsetInContainerNode())
+            + static_cast<uint32>(space.size()));
         }
       }
       else
@@ -1790,17 +1788,18 @@ namespace krys::web
     if (needsLeadingSpace && startNode)
     {
       bool collapseWhiteSpace =
-        !startNode->Renderer()
-        || css::computed::CollapsesWhiteSpace(startNode->Renderer()->Style().WhiteSpaceCollapse());
+        !RenderedStyleOf(*startNode)
+        || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*startNode)->WhiteSpaceCollapse());
       if (auto *text = DynamicDowncast<Text>(*startNode))
       {
-        InsertTextIntoNode(*text, startOffset,
-                           collapseWhiteSpace ? NonBreakingSpaceString() : utf8_stringview(u8" "));
+        auto space = collapseWhiteSpace ? NonBreakingSpaceString() : utf8_stringview(u8" ");
+        InsertTextIntoNode(*text, startOffset, space);
         if (_endOfInsertedContent.GetContainerNode() == startNode
             && _endOfInsertedContent.OffsetInContainerNode())
         {
           _endOfInsertedContent.MoveToOffset(
-            static_cast<uint32>(_endOfInsertedContent.OffsetInContainerNode() + 1));
+            static_cast<uint32>(_endOfInsertedContent.OffsetInContainerNode())
+            + static_cast<uint32>(space.size()));
         }
       }
       else

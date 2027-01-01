@@ -168,6 +168,39 @@ namespace krys::web::css::tests
     });
   }
 
+  TEST_CASE("SerialiseShorthandValue: masks", "[CSS][Properties][ShorthandSerialiser][css-masking:the-mask]")
+  {
+    // One box is both the origin and the clip; an origin that's the initial one is left out with its clip, or
+    // when the clip is `no-clip`.
+    CheckShorthands({
+      {u8"mask: none", PropertyId::Mask, "none"},
+      {u8"mask: none alpha", PropertyId::Mask, "alpha"},
+      {u8"mask: repeat-y", PropertyId::Mask, "repeat-y"},
+      {u8"mask: subtract", PropertyId::Mask, "subtract"},
+      {u8"mask: url(a.svg) add", PropertyId::Mask, "url(\"a.svg\")"},
+      {u8"mask: url(a.svg) 1px 2px / contain", PropertyId::Mask, "url(\"a.svg\") 1px 2px / contain"},
+      {u8"mask: border-box", PropertyId::Mask, "none"},
+      {u8"mask: content-box", PropertyId::Mask, "content-box"},
+      {u8"mask: url(a.svg) fill-box", PropertyId::Mask, "url(\"a.svg\") fill-box"},
+      {u8"mask: url(a.svg) stroke-box", PropertyId::Mask, "url(\"a.svg\") stroke-box"},
+      {u8"mask: view-box", PropertyId::Mask, "view-box"},
+      {u8"mask: no-clip", PropertyId::Mask, "no-clip"},
+      {u8"mask: border-box border-box", PropertyId::Mask, "none"},
+      {u8"mask: content-box content-box", PropertyId::Mask, "content-box"},
+      {u8"mask: border-box content-box", PropertyId::Mask, "border-box content-box"},
+      {u8"mask: fill-box view-box", PropertyId::Mask, "fill-box view-box"},
+      {u8"mask: border-box no-clip", PropertyId::Mask, "no-clip"},
+      {u8"mask: intersect no-clip space round 1px 2px / contain stroke-box url(a.svg) luminance",
+       PropertyId::Mask,
+       "url(\"a.svg\") 1px 2px / contain space round stroke-box no-clip intersect luminance"},
+      {u8"mask: intersect no-clip space round 1px 2px / contain view-box, stroke-box url(a.svg) luminance",
+       PropertyId::Mask,
+       "1px 2px / contain space round view-box no-clip intersect, url(\"a.svg\") stroke-box luminance"},
+      {u8"mask: url(a.svg) fill-box, none", PropertyId::MaskClip, "fill-box, border-box"},
+      {u8"mask: url(a.svg) view-box no-clip, none", PropertyId::MaskOrigin, "view-box, border-box"},
+    });
+  }
+
   TEST_CASE("SerialiseShorthandValue: fonts", "[CSS][Properties][ShorthandSerialiser]")
   {
     CheckShorthands({
@@ -243,6 +276,8 @@ namespace krys::web::css::tests
       {u8"white-space: nowrap", PropertyId::WhiteSpace, "nowrap"},
       {u8"white-space: break-spaces", PropertyId::WhiteSpace, "break-spaces"},
       {u8"white-space: break-spaces nowrap", PropertyId::WhiteSpace, "break-spaces nowrap"},
+      {u8"white-space: preserve-spaces", PropertyId::WhiteSpace, "preserve-spaces"},
+      {u8"white-space: nowrap preserve-spaces", PropertyId::WhiteSpace, "preserve-spaces nowrap"},
       {u8"text-wrap: wrap", PropertyId::TextWrap, "wrap"},
       {u8"text-wrap: nowrap", PropertyId::TextWrap, "nowrap"},
       {u8"text-wrap: balance", PropertyId::TextWrap, "balance"},

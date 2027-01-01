@@ -2,6 +2,7 @@
 
 #include "Krystal.Core/Containers/EnumSet.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
@@ -145,6 +146,8 @@ namespace krys::web::dom
 
 namespace krys::web
 {
+  class ElementImages;
+  class ElementScroller;
   class DOMRectList;
   class DOMStringMap;
   class DOMTokenList;
@@ -202,6 +205,11 @@ namespace krys::web
     QualifiedName _qualifiedName;
     /// @see https://dom.spec.whatwg.org/#concept-element-shadow-root
     RefPtr<ShadowRoot> _shadowRoot;
+
+    // The style of the box it generates.
+    UniquePtr<css::ComputedStyle> _boxStyle;
+    // The images in that, which have it laid out or painted again.
+    UniquePtr<ElementImages> _boxImages;
     /// @see https://dom.spec.whatwg.org/#element-custom-element-registry
     RefPtr<html::CustomElementRegistry> _customElementRegistry;
     /// @brief The associated `NamedNodeMap`, created on first use.
@@ -1015,6 +1023,23 @@ namespace krys::web
     /// the one it's rendered with.
     KRYS_NODISCARD const css::ComputedStyle *ExistingComputedStyle() const noexcept;
 
+    /// @brief The style of the box it generates, or null if it generates none.
+    KRYS_NODISCARD const css::ComputedStyle *BoxStyle() const noexcept
+    {
+      return _boxStyle.get();
+    }
+
+    /// @brief The same, for style resolution to note in it what selectors asked.
+    KRYS_NODISCARD css::ComputedStyle *MutableBoxStyle() noexcept
+    {
+      return _boxStyle.get();
+    }
+
+    /// @brief Gives the box it generates @p style, and loads the images in it.
+    void SetBoxStyle(css::ComputedStyle &&style) noexcept;
+
+    void ClearBoxStyle() noexcept;
+
     /// @brief The style the element is rendered with, including with `display: contents`.
     KRYS_NODISCARD const css::ComputedStyle *RenderOrDisplayContentsStyle() const noexcept;
 
@@ -1186,11 +1211,18 @@ namespace krys::web
     /// @brief The element's `::before` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *BeforePseudoElement() const noexcept;
 
-    /// @brief The scroll position of the element's layer, kept while the element has no renderer.
-    KRYS_NODISCARD PointI SavedLayerScrollPosition() const noexcept;
+    /// @brief How far the element's box is scrolled, if that's a scroll container. It's kept while the
+    /// element has no such box, for the next.
+    KRYS_NODISCARD PointI BoxScrollPosition() const noexcept;
 
-    /// @brief Keeps the layer's scroll position while the element has no renderer.
-    void SetSavedLayerScrollPosition(const PointI &position) noexcept;
+    /// @brief Notes how far its box is scrolled, which the box's scroller does.
+    void SetBoxScrollPosition(const PointI &position) noexcept;
+
+    /// @brief What scrolls its box, made if there's none yet. `FrameView::ScrollerOf` gives it its limits.
+    KRYS_NODISCARD ElementScroller &EnsureScroller() noexcept;
+
+    /// @brief What scrolls its box, or null if nothing has yet.
+    KRYS_NODISCARD const ElementScroller *ExistingScroller() const noexcept;
 
     /// @brief The element's `::after` pseudo-element, or null if it has none.
     KRYS_NODISCARD PseudoElement *AfterPseudoElement() const noexcept;
@@ -1861,11 +1893,11 @@ namespace krys::web
 
     /// @brief The element's classes in order, without duplicates, ASCII-lowercased in quirks mode.
     /// @see https://dom.spec.whatwg.org/#concept-class
-    KRYS_NODISCARD List<DOMStringAtom> ClassNames() const noexcept;
+    KRYS_NODISCARD SmallList<DOMStringAtom, 4> ClassNames() const noexcept;
 
     /// @brief The classes a `class` attribute with @p value would give the element (none for null), as
     /// `ClassNames` gives them.
-    KRYS_NODISCARD List<DOMStringAtom> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
+    KRYS_NODISCARD SmallList<DOMStringAtom, 4> ClassNamesForValue(Maybe<DOMStringView> value) const noexcept;
 
     /// @brief The element's ID, ASCII-lowercased in quirks mode; empty if it has none.
     KRYS_NODISCARD DOMString IdForStyleResolution() const noexcept;

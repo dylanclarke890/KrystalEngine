@@ -20,12 +20,12 @@
 #include "Krystal.Web/Rendering/SVG/SVGTextMetricsBuilder.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Types/Tuple.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCache.hpp"
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
 #include "Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp"
 #include "Krystal.Web/Graphics/TextRuns/WidthIterator.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInline.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGInlineText.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGText.hpp"
@@ -209,8 +209,7 @@ namespace krys::web
         auto characterData = data.AllCharactersMap->at(defaultPosition);
 
         auto [valueListPosition, lastCharacter] = state;
-        bool preserveWhiteSpace =
-          text.Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve;
+        bool preserveWhiteSpace = !css::computed::CollapsesWhiteSpace(text.Style().WhiteSpaceCollapse());
         auto view = _run.Text;
         auto length = static_cast<uint32>(view.size());
         uint32 characterIndex = 0;
@@ -269,8 +268,7 @@ namespace krys::web
                                                            Tuple<uint32, char32> state) noexcept
   {
     auto [valueListPosition, lastCharacter] = state;
-    bool preserveWhiteSpace =
-      text.Style().WhiteSpaceCollapse() == css::computed::WhiteSpaceCollapse::Preserve;
+    bool preserveWhiteSpace = !css::computed::CollapsesWhiteSpace(text.Style().WhiteSpaceCollapse());
     auto *attributes = text.LayoutAttributes();
     auto &textMetricsValues = attributes->TextMetricsValues();
     // The positioning data is indexed by character, while the metrics cover byte ranges.

@@ -1,6 +1,9 @@
 ﻿#pragma once
 
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -46,9 +49,14 @@ namespace krys::web::tests
     return LaidOutBoxOf(fixture, id).FrameRect();
   }
 
-  /// @brief The scrollable area of @p element's box, which must have one.
+  /// @brief What scrolls @p element's box, which must be a scroll container: its scroller if its box layout
+  /// is in use, or else its layer's.
   KRYS_NODISCARD inline ScrollableArea &ScrollableAreaOf(Element &element) noexcept
   {
+    if (auto *scroller = element.NodeDocument().View()->ScrollerOf(element))
+    {
+      return *scroller;
+    }
     auto *area = Downcast<RenderBox>(*element.Renderer()).Layer()->GetScrollableArea();
     REQUIRE(area);
     return *area;

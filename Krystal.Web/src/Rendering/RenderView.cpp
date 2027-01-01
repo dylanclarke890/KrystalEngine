@@ -21,6 +21,8 @@
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Region.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Backgrounds/FillLayers.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -34,8 +36,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
@@ -81,6 +81,8 @@ namespace krys::web
   RenderView::~RenderView() noexcept
   {
     krys_debug_assert_msg(!_rendererCount, "All renderers should be in the process of being deleted.");
+    // Its line layout (it has one for a root element that isn't in flow) uses the layout state it owns.
+    SetChildrenInline(false);
   }
 
   bool RenderView::IsChildAllowed(const RenderObject &child, const css::ComputedStyle &) const noexcept

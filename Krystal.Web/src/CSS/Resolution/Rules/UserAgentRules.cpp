@@ -14,7 +14,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 
 namespace krys::web::css

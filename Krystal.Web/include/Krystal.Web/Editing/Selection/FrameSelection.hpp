@@ -152,6 +152,9 @@ namespace krys::web
     CaretVisibility _caretVisibility;
 
   public:
+    /// @brief The colour of the caret in or beside @p node.
+    KRYS_NODISCARD static Colour CaretColourIn(const Node &node) noexcept;
+
     KRYS_NODISCARD static Colour ComputeCaretColor(const css::ComputedStyle &elementStyle,
                                                    const Node *node) noexcept;
 
@@ -219,6 +222,9 @@ namespace krys::web
 
     void PaintDragCaret(Frame *frame, GraphicsContext &context,
                         const LayoutPoint &paintOffset) const noexcept;
+
+    /// @brief Where the caret shows in @p frame, if it does.
+    KRYS_NODISCARD VisiblePosition ShownCaretIn(const Frame &frame) const noexcept;
 
     KRYS_NODISCARD bool IsContentEditable() const noexcept;
 
@@ -464,6 +470,11 @@ namespace krys::web
     /// @brief Sets the render tree's selection from the selection.
     void UpdateAppearance() noexcept;
 
+    /// @brief Where the selection's painted highlight starts and ends: its start moved to the rightmost and
+    /// its end to the leftmost of their candidates, so a highlight starting at the end of a line doesn't fill
+    /// the gap after it; or nothing if it isn't a range.
+    KRYS_NODISCARD Maybe<Pair<Position, Position>> PaintedRange() const noexcept;
+
     /// @brief Scrolls the selection (its caret, extent or bounds) into view.
     void RevealSelection(const RevealSelectionOptions &revealSelectionOptions = {}) noexcept;
 
@@ -501,6 +512,9 @@ namespace krys::web
     }
 
     void PaintCaret(GraphicsContext &context, const LayoutPoint &paintOffset) noexcept;
+
+    /// @brief Where the caret shows now, if it does: it's somewhere editable, and hasn't blinked off.
+    KRYS_NODISCARD VisiblePosition ShownCaret() const noexcept;
 
     /// @brief Used to suspend caret blinking while the mouse is down.
     void SetCaretBlinkingSuspended(bool suspended) noexcept;

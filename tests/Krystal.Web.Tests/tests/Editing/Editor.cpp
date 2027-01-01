@@ -1,5 +1,7 @@
 ﻿#include "Krystal.Web/Editing/Editor.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardEvent.hpp"
@@ -8,9 +10,11 @@
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/DocumentFragment.hpp"
 #include "Krystal.Web/DOM/Nodes/DOMImplementation.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Nodes/XMLDocument.hpp"
+#include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Commands/UndoStep.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
@@ -29,9 +33,14 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/PasteboardCustomData.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
+#include <format>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace krys::web::tests
 {
@@ -699,6 +708,159 @@ namespace krys::web::tests
       CHECK(threw(svg->QueryCommandState(u8"selectAll")));
       CHECK(threw(svg->QueryCommandSupported(u8"selectAll")));
       CHECK(threw(svg->QueryCommandValue(u8"selectAll")));
+    }
+  }
+
+  namespace
+  {
+    /// @brief What @p run does to @p markup, whose text has the selection's ends marked by `[` and `]` (or
+    /// just a caret by `[`): the markup after it, with them marked again.
+    template <typename TRun>
+    KRYS_NODISCARD std::string MarkupAfter(utf8_stringview markup, bool usesBoxLayout, TRun &&run) noexcept
+    {
+      EditorFixture fixture(markup);
+      auto &document = *fixture.Document;
+      // Other tests' pages share these.
+      auto &settings = document.GetSettings();
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+      settings.UsesBoxLayout = usesBoxLayout;
+      auto ends = List<Position> {};
+      for (Node *node = document.Body()->FirstChild(); node; node = dom::TreeQueries::Next(*node))
+      {
+        auto *text = DynamicDowncast<Text>(*node);
+        for (auto mark : {u8'[', u8']'})
+        {
+          auto at = text ? utf8_stringview(text->Data()).find(mark) : utf8_stringview::npos;
+          if (at != utf8_stringview::npos)
+          {
+            (void)text->DeleteData(static_cast<uint32>(at), 1);
+            ends.push_back(CreateContainerOffsetPosition(ShareRefPtr<Node>(text), static_cast<uint32>(at)));
+          }
+        }
+      }
+      (void)document.UpdateLayout();
+      REQUIRE((painting::PlacementOf(fixture.Body()) != nullptr) == usesBoxLayout);
+      fixture.Selection().MoveTo(ends.front(), ends.back(), Affinity::Downstream);
+      run(fixture);
+      (void)document.UpdateLayout();
+      auto describe = [](const Position &position)
+      {
+        auto *node = position.DeprecatedNode();
+        auto name = node ? node->NodeName() : DOMString {};
+        return node ? std::format("{}#{} {}", std::string(name.begin(), name.end()),
+                                  dom::TreeQueries::Index(*node), position.DeprecatedEditingOffset())
+                    : std::string("none");
+      };
+      auto after = EditorFixture::InnerHTML(fixture.Body());
+      const auto &selection = fixture.Selection().Selection();
+      return std::format("{} | {} to {}", std::string(after.begin(), after.end()),
+                         describe(selection.Start()), describe(selection.End()));
+    }
+  }
+
+  TEST_CASE("Editor: a new paragraph keeps the spaces before it where they don't collapse",
+            "[Editing][Editor]")
+  {
+    for (auto usesBoxLayout : {false, true})
+    {
+      auto after = [&](utf8_stringview markup)
+      {
+        return MarkupAfter(markup, usesBoxLayout,
+                           [](EditorFixture &fixture) { fixture.Run(u8"InsertNewline"); });
+      };
+      auto kept = after(u8"<div contenteditable><div style='white-space:pre-wrap'>one [two</div></div>");
+      CHECK(kept.contains(">one </div>"));
+      auto collapsed = after(u8"<div contenteditable><div>one [two</div></div>");
+      INFO(collapsed);
+      CHECK(collapsed.contains(">one&nbsp;</div><div>two</div>"));
+
+      // Content inserted beside spaces, and with spaces added around it.
+      auto insert = [](EditorFixture &fixture)
+      {
+        auto fragment = CreateFragmentFromMarkup(*fixture.Document, u8"<b>new</b>", {});
+        fixture.GetEditor().ReplaceSelectionWithFragment(*fragment, false, true, false);
+        fixture.Run(u8"InsertText", u8"!");
+      };
+      for (auto markup : {u8"<div contenteditable>one [two</div>", u8"<div contenteditable>one[ two</div>",
+                          u8"<div contenteditable>one[two</div>"})
+      {
+        auto inserted = MarkupAfter(markup, usesBoxLayout, insert);
+        INFO(inserted);
+        CHECK(!inserted.contains("\xEF\xBF\xBD"));
+        CHECK(inserted.contains("new"));
+      }
+    }
+  }
+
+  TEST_CASE("Editor: commands do the same from the box layout", "[Editing][Editor]")
+  {
+    auto page = GENERATE(
+      as<utf8_string> {}, u8"<div contenteditable>one  two[ three </div>",
+      u8"<div contenteditable><p>one t[wo</p><p>three f]our</p><p>five</p></div>",
+      u8"<div contenteditable><p>[one</p> <p>two</p></div>",
+      u8"<div contenteditable><p>one[</p><p><br></p></div>",
+      u8"<div contenteditable>a <b>b[old</b> and <i>it]alic</i> text</div>",
+      u8"<ul contenteditable><li>one</li><li>[two</li><li>three]</li></ul>",
+      u8"<div "
+      u8"contenteditable><table><tr><td>[a]</td><td>b</td></tr><tr><td>c</td><td></td></tr></table>x</div>",
+      u8"<div contenteditable>x[<table><tr><td>a</td><td>b</td></tr></table>]y</div>",
+      u8"<pre contenteditable>one\ntw[o\n\nthree</pre>",
+      u8"<div contenteditable style='white-space:pre-wrap'>one  [ two]\nthree</div>",
+      u8"<div contenteditable>one<br>[two<br>three<img width=9 height=9>]four</div>",
+      u8"<div contenteditable><h1>head[</h1><blockquote>quo]te</blockquote></div>");
+
+    struct Edit
+    {
+      const char *Name;
+      std::function<void(EditorFixture &)> Run;
+    };
+
+    auto command = [](const char *name, utf8_stringview value = {})
+    {
+      return Edit {name, [name, value](EditorFixture &fixture)
+                   { fixture.Run(utf8_stringview(reinterpret_cast<const char8 *>(name)), value); }};
+    };
+    auto insert = [](const char *name, utf8_stringview markup, bool matchesStyle)
+    {
+      return Edit {name, [markup, matchesStyle](EditorFixture &fixture)
+                   {
+                     auto fragment = CreateFragmentFromMarkup(*fixture.Document, markup, {});
+                     fixture.GetEditor().ReplaceSelectionWithFragment(*fragment, false, true, matchesStyle);
+                   }};
+    };
+    auto edits = std::vector<Edit> {command("DeleteBackward"),
+                                    command("DeleteForward"),
+                                    command("DeleteWordBackward"),
+                                    command("DeleteWordForward"),
+                                    command("DeleteToBeginningOfLine"),
+                                    command("DeleteToEndOfParagraph"),
+                                    command("InsertNewline"),
+                                    command("InsertLineBreak"),
+                                    command("InsertTab"),
+                                    command("InsertText", u8" new "),
+                                    {"type and delete it all",
+                                     [](EditorFixture &fixture)
+                                     {
+                                       fixture.Run(u8"InsertText", u8"x ");
+                                       fixture.Run(u8"InsertNewline");
+                                       fixture.Run(u8"SelectAll");
+                                       fixture.Run(u8"DeleteBackward");
+                                       fixture.Run(u8"InsertText", u8"y");
+                                     }},
+                                    {"undo",
+                                     [](EditorFixture &fixture)
+                                     {
+                                       fixture.Run(u8"InsertNewline");
+                                       fixture.Run(u8"Undo");
+                                     }},
+                                    insert("insert inline", u8"<b>new</b> text", false),
+                                    insert("insert blocks", u8"<p>new</p><p>text</p>", false),
+                                    insert("insert a list", u8"<ul><li>new<li>text</ul>", true)};
+    for (const auto &edit : edits)
+    {
+      INFO(std::string(page.begin(), page.end()) << "\n" << edit.Name);
+      auto expected = MarkupAfter(page, false, edit.Run);
+      CHECK(MarkupAfter(page, true, edit.Run) == expected);
     }
   }
 }

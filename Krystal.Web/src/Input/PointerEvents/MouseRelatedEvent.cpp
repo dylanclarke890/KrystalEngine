@@ -1,11 +1,17 @@
 ﻿#include "Krystal.Web/Input/PointerEvents/MouseRelatedEvent.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Node.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
@@ -154,6 +160,53 @@ namespace krys::web
     // The target's boxes have to be where they'll be drawn.
     (void)targetNode->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
+    _relativePositionTarget = target.get();
+    if (const auto *placement = painting::PlacementOf(*targetNode))
+    {
+      auto scrollPosition = PointF(targetNode->NodeDocument().View()->GetScrollPosition());
+      auto inView =
+        PointF(static_cast<float>(_absoluteLocation.X()), static_cast<float>(_absoluteLocation.Y()))
+        - ToSizeF(scrollPosition);
+      // Shapes and text in an <svg> have no padding boxes: the outermost <svg>'s is used, as in Chrome.
+      const auto *measured = targetNode.get();
+      auto fragments = placement->FragmentsOf(*measured);
+      while (!fragments.empty() && fragments.front().SVG && measured->ParentNode())
+      {
+        measured = measured->ParentNode();
+        fragments = placement->FragmentsOf(*measured);
+      }
+      if (auto point = fragments.empty() ? Maybe<PointF> {} : placement->FromView(fragments.front(), inView))
+      {
+        const auto &placed = fragments.front();
+        auto border = Is<Element>(*measured) ? painting::FragmentBorderWidths(placed.GeneratingBox().Style())
+                                             : RectEdges<LayoutUnit> {};
+        _offsetLocation = PointD(point->X() - placed.Rect.X() - border.Left().ToFloat(),
+                                 point->Y() - placed.Rect.Y() - border.Top().ToFloat());
+        if (auto scaleFactor = 1 / DocumentToAbsoluteScaleFactor(); scaleFactor != 1.0f)
+        {
+          _offsetLocation = _offsetLocation.Scaled(scaleFactor);
+        }
+      }
+
+      // The layer location is from the nearest box that's positioned or a stacking context.
+      const Node *layered = targetNode.get();
+      while (layered && placement->FragmentsOf(*layered).empty())
+      {
+        layered = layered->ParentNode();
+      }
+      const auto *box = layered ? &placement->FragmentsOf(*layered).front().GeneratingBox() : nullptr;
+      while (box && !Is<layout::InitialContainingBlock>(*box) && !box->IsPositioned()
+             && !painting::EstablishesStackingContext(*box))
+      {
+        box = &box->Parent();
+      }
+      if (box && !Is<layout::InitialContainingBlock>(*box) && !placement->FragmentsOf(*box).empty())
+      {
+        _layerLocation -= ToLayoutSize(placement->FragmentsOf(*box).front().LayoutLocation);
+      }
+      return;
+    }
+
     // The offset is from the target's padding box, in the document's (unzoomed) coordinates.
     // https://drafts.csswg.org/cssom-view/#dom-mouseevent-offsetx
     if (auto *renderer = targetNode->Renderer())
@@ -189,8 +242,6 @@ namespace krys::web
         _layerLocation -= ToLayoutSize(layer->Location());
       }
     }
-
-    _relativePositionTarget = target.get();
   }
 
   int32 MouseRelatedEvent::LayerX() const noexcept

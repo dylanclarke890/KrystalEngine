@@ -473,6 +473,12 @@ namespace krys::boo
     const bool isVertical = font.Instance().Orientation == web::FontOrientation::Vertical;
     if (isVertical)
     {
+      // The line runs down, and is turned back for its glyphs to be drawn upright.
+      for (size_t i = 0; i < glyphs.size(); ++i)
+      {
+        const auto origin = font.UprightGlyphOrigin(glyphs[i]);
+        positions[i] = {origin.X() - positions[i].y, origin.Y() + positions[i].x};
+      }
       _renderer.Save();
       _renderer.Translate(position.X(), position.Y());
       _renderer.Rotate(-std::numbers::pi_v<float> / 2.f);
@@ -480,15 +486,38 @@ namespace krys::boo
     }
 
     PrepareDraw();
+    if (isVertical && HasDropShadow() && !ShadowsIgnoreTransforms())
+    {
+      // Its shadow is offset along the line.
+      auto shadow = *DropShadow();
+      shadow.Offset = {-shadow.Offset.Height(), shadow.Offset.Width()};
+      _renderer.SetDropShadow(shadow);
+    }
+    // Its gradients and patterns aren't turned back with it.
+    auto paintOf = [&](Brush brush)
+    {
+      if (isVertical)
+      {
+        auto turned = AffineTransform::CreateTranslation(ToSizeF(position));
+        turned.Rotate(90);
+        turned.Translate(-ToSizeF(position));
+        brush.GradientSpace = turned * brush.GradientSpace;
+        if (brush.Pattern)
+        {
+          brush.Pattern->Tiling.PatternSpace = turned * brush.Pattern->Tiling.PatternSpace;
+        }
+      }
+      return brush.Paint();
+    };
     const float size = font.Instance().Size;
     if (fill)
     {
-      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), FillBrushPaint().Paint());
+      _renderer.DrawGlyphs(*face, size, glyphs, positions, position.ToVec2f(), paintOf(FillBrushPaint()));
     }
     if (stroke)
     {
       _renderer.StrokeGlyphs(*face, size, glyphs, positions, position.ToVec2f(),
-                             CurrentStrokeStyle(StrokeThickness()), StrokeBrushPaint().Paint());
+                             CurrentStrokeStyle(StrokeThickness()), paintOf(StrokeBrushPaint()));
     }
 
     if (isVertical)
@@ -503,9 +532,25 @@ namespace krys::boo
   {
     auto [rects, strokeColor] = ComputeRectsAndStrokeColorForLinesForText(
       origin, thickness, lineSegments, printing, doubleUnderlines, lineStyle);
+    // Thin dots are square, as in Chrome.
+    constexpr auto thinDot = 3.f;
+    auto hasRoundDots = lineStyle == web::LineStyle::Dotted && thickness > thinDot;
+    web::GraphicsContextStateSaver stateSaver(*this, hasRoundDots);
+    if (hasRoundDots)
+    {
+      SetFillColor(strokeColor);
+    }
     for (auto &rect : rects)
     {
-      FillRect(rect, strokeColor);
+      if (!hasRoundDots)
+      {
+        FillRect(rect, strokeColor);
+      }
+      else if (rect.Width() >= rect.Height())
+      {
+        // One that's cut short isn't drawn.
+        FillEllipse(rect);
+      }
     }
   }
 
@@ -543,6 +588,7 @@ namespace krys::boo
     filter->Shadow.Offset = transform.MapSize(filter->Shadow.Offset);
     filter->Shadow.BlurRadius = MapBlurRadius(transform, filter->Shadow.BlurRadius);
     _renderer.BeginLayer(opacity, _renderer.GetBlendMode(), *filter);
+    _clipBounds = RectF(_renderer.GetClip().Bounds);
     SetLayerFilter(null);
   }
 
@@ -726,9 +772,13 @@ namespace krys::boo
     {
       return;
     }
-    if (orientation.UsesWidthAsHeight())
+    if (orientation != img::ImageOrientation::Orientation::None)
     {
-      normalizedSrcRect = normalizedSrcRect.TransposedRect();
+      // It's a part of the image as the orientation shows it: find the pixels that are drawn there.
+      normalizedSrcRect = orientation.TransformFromDefault(imageSize)
+                            .Inverse()
+                            .value_or(AffineTransform {})
+                            .MapRect(normalizedSrcRect);
     }
 
     const auto texture = _imageBuffers->Upload(image);

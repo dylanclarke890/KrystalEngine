@@ -86,6 +86,16 @@ namespace krys::web::css::tests
       CHECK(ParseToText(u8"10px 20px red", PropertyId::Gap) == "<fail>");
     }
 
+    SECTION("More of a mask layer's components than it takes")
+    {
+      for (auto css : {u8"margin-box", u8"stroke-box no-clip view-box", u8"border-box view-box padding-box",
+                       u8"no-clip border-box content-box", u8"add intersect", u8"none alpha luminance"})
+      {
+        CAPTURE(ToNarrow(css));
+        CHECK(ParseToText(css, PropertyId::Mask) == "<fail>");
+      }
+    }
+
     SECTION("CSS-wide keywords")
     {
       CHECK(ParseToText(u8"inherit", PropertyId::Color) == "color: inherit");

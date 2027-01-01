@@ -83,22 +83,16 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEDiffuseLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEDiffuseLightingElement::CreateFilterPrimitive() const noexcept
   {
     auto *light = svg::LightSourceElement::FindLightElement(*this);
-    auto *renderer = Renderer();
-    if (!light || !renderer)
-    {
-      return null;
-    }
-    const auto &style = renderer->Style();
+    const auto &style = *PaintedStyle();
     return FilterPrimitive::Lighting {.Specular = false,
                                       .LightingColour =
                                         style.ColorResolvingCurrentColor(style.LightingColor()),
                                       .SurfaceScale = SurfaceScale(),
                                       .DiffuseConstant = DiffuseConstant(),
                                       .KernelUnitLength = {KernelUnitLengthX(), KernelUnitLengthY()},
-                                      .Light = light->Light()};
+                                      .Light = light ? Maybe {light->Light()} : null};
   }
 }

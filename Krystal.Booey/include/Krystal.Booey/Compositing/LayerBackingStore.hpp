@@ -30,10 +30,11 @@ namespace krys::boo
     constexpr static int32 MaxTileSize = 512;
 
     /// @brief Brings the tiles up to date for @p layer, of @p size and drawn at @p scale: tiles over
-    /// @p visibleRect and its margin, painted where @p dirtyRect (both in the layer's coordinates) or
-    /// they're new.
+    /// @p visibleRect and its margin, painted where any of @p dirtyRects is (both in the layer's coordinates)
+    /// or they're new. Only what's visible is, and the rest once it is, unless @p paintsMargin, for what's
+    /// around it to show in it, as when it's blurred.
     void Update(TextureMapper &textureMapper, const web::GraphicsLayer &layer, const SizeF &size, float scale,
-                const RectF &dirtyRect, const RectI &visibleRect) noexcept;
+                Span<const RectF> dirtyRects, const RectI &visibleRect, bool paintsMargin) noexcept;
 
     /// @brief Draws the tiles over @p rect (the layer's bounds).
     void Draw(TextureMapper &textureMapper, const RectF &rect, const TransformationMatrix &transform,
@@ -55,7 +56,8 @@ namespace krys::boo
   private:
     /// @brief Fits the tiles to @p visibleRect (in the layer's pixels): drops those beyond its margin,
     /// refits those the layer's new size cuts, and adds those it lacks.
-    void Cover(const RectI &visibleRect) noexcept;
+    /// @return What they cover: those further away are kept, but aren't painted until they're in it.
+    KRYS_NODISCARD RectI Cover(const RectI &visibleRect) noexcept;
 
     KRYS_NODISCARD RectI TileRect(int32 column, int32 row) const noexcept;
   };

@@ -102,4 +102,22 @@ layer at (0,0) size 800x104
     CAPTURE(css::tests::ToNarrow(painted));
     CHECK(Contains(painted, u8"(transform {m=((1.00,0.00)(0.00,1.00)) t=(8.00,8.00)})"));
   }
+
+  TEST_CASE("LegacyRenderSVGResourceMarker: one with no viewport or view box isn't drawn",
+            "[Rendering][SVG][LegacyRenderSVGResourceMarker][svg:MarkerWidthAttribute]")
+  {
+    auto draws = [](utf8_stringview attributes)
+    {
+      auto painted =
+        Painted(u8R"html(<body style="margin: 0"><svg width=100 height=50><marker id=k overflow=visible )html"
+                + utf8_string(attributes)
+                + u8R"html(><rect width=4 height=4 /></marker>)html"
+                  u8R"html(<path d="M10 10h40" stroke=black marker-start="url(#k)" /></svg></body>)html");
+      return Contains(painted, u8"(rect at (0,0) size 4x4)");
+    };
+    CHECK(draws(u8""));
+    CHECK_FALSE(draws(u8"markerWidth=0"));
+    CHECK_FALSE(draws(u8"markerHeight=0"));
+    CHECK_FALSE(draws(u8R"(viewBox="0 0 0 4")"));
+  }
 }

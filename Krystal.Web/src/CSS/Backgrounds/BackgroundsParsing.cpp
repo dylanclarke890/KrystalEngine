@@ -38,6 +38,7 @@
 #include "Krystal.Web/CSS/Masking/Specified/MaskClip.hpp"
 #include "Krystal.Web/CSS/Masking/Specified/MaskComposite.hpp"
 #include "Krystal.Web/CSS/Masking/Specified/MaskMode.hpp"
+#include "Krystal.Web/CSS/Masking/Specified/MaskOrigin.hpp"
 #include "Krystal.Web/CSS/Masking/Specified/MaskSize.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandParsing.hpp"
 #include "Krystal.Web/CSS/Properties/ShorthandResult.hpp"
@@ -59,6 +60,7 @@ namespace krys::web::css::parse_property
 
     // The box of the layer's origin, which is also its clip when that's left out.
     Maybe<specified::VisualBox> origin;
+    Maybe<specified::MaskOrigin> maskOrigin;
     // The layer's clip, whose `border-area` makes its origin the border box when that's left out.
     Maybe<specified::BackgroundClip> clip;
     auto ConsumeBackgroundComponent = [&](PropertyId property) -> Maybe<Property>
@@ -117,8 +119,8 @@ namespace krys::web::css::parse_property
         }
         case PropertyId::MaskOrigin:
         {
-          origin = Parse<specified::VisualBox>(tokens, state);
-          return CreateItemProperty(property, origin);
+          maskOrigin = Parse<specified::MaskOrigin>(tokens, state);
+          return CreateItemProperty(property, maskOrigin);
         }
         case PropertyId::MaskClip:
         {
@@ -177,6 +179,7 @@ namespace krys::web::css::parse_property
 
       Array<bool, 10uz> parsedLonghand = {};
       origin = null;
+      maskOrigin = null;
       clip = null;
       do
       {
@@ -291,15 +294,18 @@ namespace krys::web::css::parse_property
           continue;
         }
 
-        if ((property == PropertyId::BackgroundClip || property == PropertyId::MaskClip) && !parsedLonghand[i]
-            && origin)
+        if (property == PropertyId::BackgroundClip && !parsedLonghand[i] && origin)
         {
-          auto clipFromOrigin =
-            property == PropertyId::BackgroundClip
-              ? CreateItemProperty(property, Maybe {specified::BackgroundClip {*origin}})
-              : krys::SwitchOn(*origin, [&](auto box)
-                               { return CreateItemProperty(property, Maybe {specified::MaskClip {box}}); });
-          AppendItems(longhands[i], krys::move(*clipFromOrigin));
+          AppendItems(longhands[i],
+                      *CreateItemProperty(property, Maybe {specified::BackgroundClip {*origin}}));
+          continue;
+        }
+        if (property == PropertyId::MaskClip && !parsedLonghand[i] && maskOrigin)
+        {
+          AppendItems(
+            longhands[i],
+            *krys::SwitchOn(*maskOrigin, [&](auto box)
+                            { return CreateItemProperty(property, Maybe {specified::MaskClip {box}}); }));
           continue;
         }
 

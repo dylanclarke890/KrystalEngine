@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/MathML/RenderMathMLSpace.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 
 namespace krys::web::tests
 {
@@ -11,7 +11,7 @@ namespace krys::web::tests
   {
     KRYS_NODISCARD RenderBox &SpaceBox(ResolverFixture &fixture) noexcept
     {
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       auto *renderer = fixture.ById(u8"s").Renderer();
       REQUIRE(renderer);
       return Downcast<RenderMathMLSpace>(*renderer);

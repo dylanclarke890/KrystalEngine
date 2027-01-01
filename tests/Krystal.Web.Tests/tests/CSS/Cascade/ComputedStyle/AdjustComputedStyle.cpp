@@ -174,12 +174,10 @@ namespace krys::web::css::tests
 
     SECTION("Table parts")
     {
-      auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
-      CHECK(row->Position() == css::computed::PositionType::Static);
       // writing-mode doesn't apply to rows.
+      auto row = Adjusted(u8"display: table-row; position: relative; writing-mode: vertical-rl", &div);
       CHECK(row->GetWritingMode().ComputedWritingMode() == StyleWritingMode::HorizontalTb);
-      CHECK(Adjusted(u8"display: table-cell; position: relative", &div)->Position()
-            == css::computed::PositionType::Relative);
+      CHECK(row->Position() == css::computed::PositionType::Relative);
 
       // Tables reset the internal text-align values, which only the user agent's style sheets set.
       Mode = css::ParserMode::UASheet;
@@ -345,11 +343,11 @@ namespace krys::web::css::tests
 
     SECTION("The used values follow the final computed ones")
     {
-      // A flex item isn't a table row, so it can be offset.
+      // A flex item isn't a table row, so it has its own writing mode.
       auto flex = Adjusted(u8"display: flex");
-      auto item = Adjusted(u8"display: table-row; position: relative", &div, flex.get());
+      auto item = Adjusted(u8"display: table-row; writing-mode: vertical-rl", &div, flex.get());
       CHECK(item->Display() == css::computed::Display::Block);
-      CHECK(item->Position() == css::computed::PositionType::Relative);
+      CHECK(item->GetWritingMode().ComputedWritingMode() == StyleWritingMode::VerticalRl);
 
       // The theme makes an inline control an inline block, which its parent's underline doesn't reach.
       auto underlined = Adjusted(u8"text-decoration-line: underline", &div);
@@ -411,6 +409,13 @@ namespace krys::web::css::tests
       auto foreignObject = Adjusted(u8"display: inline; zoom: 2", &ById(u8"foreignObject"));
       CHECK(foreignObject->Display() == css::computed::Display::Block);
       CHECK(foreignObject->UsedZoom() == 1.0f);
+      // So text in it isn't either: neither by its size, nor by an inherited one.
+      CHECK(Adjusted(u8"font-size: 10px; zoom: 2", &ById(u8"div"))->ComputedFontSize() == 20);
+      CHECK(Adjusted(u8"font-size: 10px; zoom: 2", &ById(u8"foreignObject"))->ComputedFontSize() == 10);
+      auto zoomed = Build(u8"font-size: 10px; zoom: 2");
+      CHECK(zoomed->ComputedFontSize() == 20);
+      CHECK(Adjusted(u8"", &ById(u8"foreignObject"), zoomed.get())->ComputedFontSize() == 10);
+      CHECK(Adjusted(u8"font-size: 2em", &ById(u8"foreignObject"), zoomed.get())->ComputedFontSize() == 20);
     }
   }
 

@@ -24,7 +24,8 @@
 
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp"
+#include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/CSS/Align/Used/OverflowAlignment.hpp"
@@ -46,14 +47,12 @@
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LineSelection.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
-#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/BlockStepSizing.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -2166,12 +2165,14 @@ namespace krys::web
       // the adjoining margins of following siblings but that resulting margin does not collapse with the
       // bottom margin of the parent block." So the parent's bottom margin cannot collapse through this block
       // or any subsequent self-collapsing blocks. Check subsequent siblings for a block with height - if none
-      // is found then don't allow the margins to collapse with the parent.
+      // is found then don't allow the margins to collapse with the parent. A child inside an inline box may
+      // have text beside it.
       bool wouldCollapseMarginsWithParent = marginInfo.CanCollapseMarginAfterWithChildren();
-      for (RenderBox *curr = child.NextSiblingBox(); curr && wouldCollapseMarginsWithParent;
-           curr = curr->NextSiblingBox())
+      for (auto *curr = child.NextSibling(); curr && wouldCollapseMarginsWithParent;
+           curr = curr->NextSibling())
       {
-        if (!curr->IsFloatingOrOutOfFlowPositioned() && !curr->IsSelfCollapsingBlock())
+        auto *box = DynamicDowncast<RenderBox>(*curr);
+        if (!box || (!box->IsFloatingOrOutOfFlowPositioned() && !box->IsSelfCollapsingBlock()))
         {
           wouldCollapseMarginsWithParent = false;
         }
@@ -3773,12 +3774,7 @@ namespace krys::web
 
     switch (invalidationReason)
     {
-      case InvalidationReason::InternalMove:
-        if (auto *cache = GetDocument().ExistingAXObjectCache())
-        {
-          cache->DeferRecomputeIsIgnored(GetElement());
-        }
-        break;
+      case InvalidationReason::InternalMove: break;
       case InvalidationReason::ContentChange:
       {
         // Since we eagerly remove the display content here, repaints issued between this invalidation
@@ -5408,9 +5404,7 @@ namespace krys::web
     {
       // We may require a certain minimum number of lines per page in order to satisfy orphans and widows, and
       // that may affect the minimum page height.
-      auto orphans = renderStyle.Orphans().TryValue();
-      auto widows = renderStyle.Widows().TryValue();
-      uint32 lineCount = std::max<uint32>(orphans ? orphans->Value : 1, widows ? widows->Value : 1);
+      uint32 lineCount = std::max(renderStyle.Orphans().Value, renderStyle.Widows().Value);
       if (lineCount > 1)
       {
         auto line = lastLine;
@@ -5545,8 +5539,7 @@ namespace krys::web
 
       bool avoidFirstLinePageBreak =
         lineBox->IsFirst() && totalLogicalHeight < pageLogicalHeightAtNewOffset && !floatMinimumBottom;
-      auto orphansValue = Style().Orphans().TryValue();
-      bool affectedByOrphans = orphansValue && static_cast<int32>(orphansValue->Value) >= lineNumber;
+      bool affectedByOrphans = static_cast<int32>(Style().Orphans().Value) >= lineNumber;
 
       if ((avoidFirstLinePageBreak || affectedByOrphans) && !IsOutOfFlowPositioned() && !IsRenderTableCell())
       {

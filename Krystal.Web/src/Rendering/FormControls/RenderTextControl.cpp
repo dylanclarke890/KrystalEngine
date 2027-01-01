@@ -25,10 +25,10 @@
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControlSingleLine.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -71,6 +71,7 @@ namespace krys::web
       auto oldInnerTextStyle = TextFormControlElement().CreateInnerTextStyle(*oldStyle);
       if (newInnerTextStyle != oldInnerTextStyle)
       {
+        innerText->SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(newInnerTextStyle));
         innerTextRenderer->SetStyle(krys::move(newInnerTextStyle));
       }
       else if (diff == css::StyleDifferenceResult::RepaintIfText

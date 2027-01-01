@@ -38,6 +38,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Markup/HTMLInterchange.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
@@ -825,7 +826,7 @@ namespace krys::web
     {
       next = ShareRefPtr(TreeQueries::Next(*node));
 
-      if (!node->Renderer() || !node->HasEditableStyle())
+      if (!RenderedStyleOf(*node) || !node->HasEditableStyle())
       {
         continue;
       }
@@ -1171,7 +1172,7 @@ namespace krys::web
   {
     node.NodeDocument().UpdateStyleIfNeeded();
 
-    if (!style || style->IsEmpty() || !node.Renderer() || IsHTMLElementOfType(&node, TagName::iframe))
+    if (!style || style->IsEmpty() || !RenderedStyleOf(node) || IsHTMLElementOfType(&node, TagName::iframe))
     {
       return;
     }
@@ -1187,7 +1188,7 @@ namespace krys::web
     // Since addInlineStyleIfNeeded can't add styles to block-flow render objects, add style attribute
     // instead.
     // FIXME: applyInlineStyleToRange should be used here instead.
-    if (node.Renderer()->IsRenderBlockFlow() || node.HasChildNodes())
+    if (IsRenderedAsBlockContainer(node) || node.HasChildNodes())
     {
       if (auto *htmlElement = DynamicDowncast<HTMLElement>(node))
       {
@@ -1196,13 +1197,12 @@ namespace krys::web
       }
     }
 
-    if (auto *textRenderer = DynamicDowncast<RenderText>(*node.Renderer());
-        textRenderer && textRenderer->ContainsOnlyCollapsibleWhitespace())
+    if (const auto *text = DynamicDowncast<Text>(node); text && IsOnlyCollapsibleWhiteSpace(*text))
     {
       return;
     }
-    if (auto *lineBreak = DynamicDowncast<RenderLineBreak>(*node.Renderer());
-        lineBreak && !css::computed::PreservesNewlines(lineBreak->Style().WhiteSpaceCollapse()))
+    if ((IsRenderedLineBreak(node) || IsHTMLElementOfType(&node, TagName::wbr))
+        && !css::computed::PreservesNewlines(RenderedStyleOf(node)->WhiteSpaceCollapse()))
     {
       return;
     }

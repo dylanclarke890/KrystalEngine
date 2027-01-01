@@ -56,6 +56,7 @@ namespace krys::web
     // Whether the alt text is an attribute's (`alt` or `title`), rather than the `content` property's.
     bool _altTextIsFromAttribute {false};
     UniquePtr<RenderImageResource> _imageResource;
+
     bool _needsToSetSizeForAltText {false};
     bool _isGeneratedContent {false};
     float _imageDevicePixelRatio {1};
@@ -123,9 +124,6 @@ namespace krys::web
     KRYS_NODISCARD bool IsShowingAltText() const noexcept;
 
     KRYS_NODISCARD virtual bool ShouldDisplayBrokenImageIcon() const noexcept;
-
-    /// @brief Repaints the focus ring of @p element, an area of the image's map, as it gains or loses focus.
-    void AreaElementFocusChanged(HTMLAreaElement &element) noexcept;
 
     /// @brief The image map the image uses, if any.
     KRYS_NODISCARD HTMLMapElement *ImageMap() const noexcept;

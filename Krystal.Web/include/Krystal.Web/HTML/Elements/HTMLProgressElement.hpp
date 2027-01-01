@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Krystal.Core/Memory/WeakPtr.hpp"
+#include "Krystal.Core/Time/Timer.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 
 namespace krys::web::html
@@ -24,6 +25,9 @@ namespace krys::web
   private:
     WeakPtr<html::ProgressValueElement> _valueElement;
     bool _isDeterminate {false};
+    MonotonicTime::duration _animationStartTime {MonotonicTime::Now()};
+    // Paints the next frame of an indeterminate one.
+    Timer _animationTimer;
 
   public:
     explicit HTMLProgressElement(Document &document) noexcept;
@@ -67,6 +71,16 @@ namespace krys::web
       return _isDeterminate;
     }
 
+    /// @brief When the bar last became indeterminate, which its animation starts from.
+    KRYS_NODISCARD MonotonicTime::duration AnimationStartTime() const noexcept
+    {
+      return _animationStartTime;
+    }
+
+    /// @brief Has the next frame of its animation painted, if it has one, as this one is. While it isn't
+    /// painted, as it's out of view or hidden, it doesn't animate.
+    void ScheduleAnimationFrame() noexcept;
+
   protected:
     void OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                             Maybe<DOMStringView> value, const DOMStringAtom &namespaceURI) noexcept override;
@@ -88,6 +102,8 @@ namespace krys::web
 
     /// @brief The progress bar's renderer, if it's a progress one.
     KRYS_NODISCARD RenderProgress *GetRenderProgress() const noexcept;
+
+    void AnimationTimerFired() noexcept;
   };
 }
 

@@ -20,14 +20,16 @@
 #include "Krystal.Web/SVG/Graphics/SVGImageForContainer.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Graphics/Images/NativeImage.hpp"
 
 namespace krys::web
 {
   SVGImageForContainer::SVGImageForContainer(SVGImage *image, const SizeF &containerSize, float containerZoom,
-                                             net::Url initialFragmentUrl) noexcept
+                                             net::Url initialFragmentUrl,
+                                             Maybe<svg::PreserveAspectRatio> preserveAspectRatio) noexcept
       : _image(CreateWeakPtr(image)), _containerSize(containerSize), _containerZoom(containerZoom),
-        _initialFragmentUrl(krys::move(initialFragmentUrl))
+        _initialFragmentUrl(krys::move(initialFragmentUrl)), _preserveAspectRatio(preserveAspectRatio)
   {
   }
 
@@ -38,12 +40,17 @@ namespace krys::web
     return SizeF(RoundedSizeI(scaledContainerSize));
   }
 
+  ImageNaturalDimensions SVGImageForContainer::NaturalDimensions() const noexcept
+  {
+    return _image->NaturalDimensionsFor(_initialFragmentUrl);
+  }
+
   ImageDrawResult SVGImageForContainer::Draw(GraphicsContext &context, const RectF &dstRect,
                                              const RectF &srcRect, ImagePaintingOptions options) noexcept
   {
     RefPtr<SVGImage> image = ShareRefPtr(_image.get());
-    return image->DrawForContainer(context, _containerSize, _containerZoom, _initialFragmentUrl, dstRect,
-                                   srcRect, options);
+    return image->DrawForContainer(context, _containerSize, _containerZoom, _initialFragmentUrl,
+                                   _preserveAspectRatio, dstRect, srcRect, options);
   }
 
   void SVGImageForContainer::DrawPattern(GraphicsContext &context, const RectF &dstRect, const RectF &srcRect,
@@ -51,8 +58,9 @@ namespace krys::web
                                          const SizeF &spacing, ImagePaintingOptions options) noexcept
   {
     RefPtr<SVGImage> image = ShareRefPtr(_image.get());
-    image->DrawPatternForContainer(context, _containerSize, _containerZoom, _initialFragmentUrl, srcRect,
-                                   patternTransform, phase, spacing, dstRect, options);
+    image->DrawPatternForContainer(context, _containerSize, _containerZoom, _initialFragmentUrl,
+                                   _preserveAspectRatio, srcRect, patternTransform, phase, spacing, dstRect,
+                                   options);
   }
 
   RefPtr<NativeImage> SVGImageForContainer::CurrentNativeImage() noexcept

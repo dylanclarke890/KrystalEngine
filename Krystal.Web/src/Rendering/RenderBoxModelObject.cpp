@@ -30,6 +30,7 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/ImageObserver.hpp"
@@ -40,17 +41,16 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderEdge.hpp"
+#include "Krystal.Web/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderEdge.hpp"
-#include "Krystal.Web/Rendering/Painting/ImageQualityController.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/Painting/TextBoxPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderTextFragment.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 
@@ -182,7 +182,7 @@ namespace krys::web
     const auto &styleToUse = Style();
     SetHasVisibleBoxDecorations(HasVisibleBoxDecorationStyle());
     SetInline(css::computed::IsInlineType(styleToUse.Display()));
-    SetPositionState(styleToUse.Position());
+    SetPositionState(PositionIn(styleToUse));
     SetHorizontalWritingMode(styleToUse.GetWritingMode().IsHorizontal());
     SetPaintContainmentApplies(ShouldApplyPaintContainment());
     if (Style().GetWritingMode().IsBlockFlipped())
@@ -1203,19 +1203,27 @@ namespace krys::web
   LayoutSize RenderBoxModelObject::CalculateImageIntrinsicDimensions(
     StyleImage *image, const LayoutSize &positioningAreaSize, ScaleByUsedZoom scaleByUsedZoom) const noexcept
   {
+    return CalculateImageIntrinsicDimensions(
+      *image, positioningAreaSize, this, scaleByUsedZoom == ScaleByUsedZoom::Yes ? Style().UsedZoom() : 1.f);
+  }
+
+  LayoutSize RenderBoxModelObject::CalculateImageIntrinsicDimensions(
+    StyleImage &image, const LayoutSize &positioningAreaSize, const RenderElement *renderer, float usedZoom,
+    img::ImageOrientation orientation) noexcept
+  {
     // A generated image without a fixed size, will always return the container size as intrinsic size.
-    if (!image->ImageHasNaturalDimensions())
+    if (!image.ImageHasNaturalDimensions())
     {
       return LayoutSize(positioningAreaSize.Width(), positioningAreaSize.Height());
     }
 
-    auto natural = image->NaturalDimensions(this);
-    LayoutSize resolvedSize {LayoutUnit(natural.Width), LayoutUnit(natural.Height)};
+    auto natural = image.NaturalDimensions(renderer, orientation);
+    LayoutSize resolvedSize {LayoutUnit(natural.Width.value_or(0)), LayoutUnit(natural.Height.value_or(0))};
     LayoutSize minimumSize(resolvedSize.Width() > 0 ? 1 : 0, resolvedSize.Height() > 0 ? 1 : 0);
 
-    if (scaleByUsedZoom == ScaleByUsedZoom::Yes)
+    if (usedZoom != 1.f)
     {
-      resolvedSize.Scale(Style().UsedZoom());
+      resolvedSize.Scale(usedZoom);
     }
     resolvedSize.ClampToMinimumSize(minimumSize);
 
@@ -1369,11 +1377,11 @@ namespace krys::web
     Paint(maskInfo, scrolledPaintRect.Location() - localOffset);
   }
 
-  InterpolationQuality RenderBoxModelObject::ChooseInterpolationQuality(GraphicsContext &context,
-                                                                        Image &image, const void *,
+  InterpolationQuality RenderBoxModelObject::ChooseInterpolationQuality(GraphicsContext &, Image &image,
+                                                                        const void *,
                                                                         const LayoutSize &) const noexcept
   {
-    return ImageQualityController::ChooseInterpolationQuality(context, *this, image);
+    return ImageQualityController::InterpolationQualityFor(image, Style());
   }
 
   bool RenderBoxModelObject::BorderObscuresBackgroundEdge(const SizeF &contextScale) const noexcept

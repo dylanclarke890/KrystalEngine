@@ -3,6 +3,7 @@
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/CSSOMView/MediaQueryList.hpp"
+#include "Krystal.Web/CSS/Images/StyleImageSet.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/HTML/Canvas/CanvasRenderingContext2D.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
@@ -11,7 +12,6 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImageSet.hpp"
 
 namespace krys::web::tests
 {

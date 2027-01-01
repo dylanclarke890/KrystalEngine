@@ -648,6 +648,21 @@ namespace krys::boo::tests
     const auto displayList = view.Record();
     // The view's base colour, the root's background over the canvas and the box's background, clipped to the
     // visible contents.
+    if (view.Document().GetSettings().UsesBoxLayout)
+    {
+      // It paints no background the root doesn't have, and clips each part of the page.
+      CHECK(displayList->AsText({}).starts_with(u8R"(
+(fill-rect-with-color
+  (rect at (0,0) size 200x100)
+  (color #FFFFFF)))"));
+      CHECK(displayList->AsText({}).contains(u8R"((clip
+  (rect at (0,0) size 200x100))
+(fill-rect-with-color
+  (rect at (0,0) size 40x20)
+  (color #FF0000))
+(restore))"));
+      return;
+    }
     REQUIRE(displayList->Items().size() == 8u);
     CHECK(displayList->AsText({}).starts_with(u8R"(
 (save)
@@ -1895,7 +1910,8 @@ namespace krys::boo::tests
   TEST_CASE("View: scrolling", "[UI]")
   {
     View view({200, 100});
-    view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 0 }</style><div style='height: 500px'></div>");
+    view.LoadHTML(u8"<!DOCTYPE html><style>body { margin: 0 }</style><div style='height: 470px'></div>"
+                  u8"<div style='width: 40px; height: 30px; background: red'></div>");
     WaitForLoad(view);
     view.UpdateRendering();
 
@@ -1923,6 +1939,13 @@ namespace krys::boo::tests
     CHECK(counter->Count == 1);
 
     // The recording is scrolled.
+    if (view.Document().GetSettings().UsesBoxLayout)
+    {
+      // It's made where the page is, with only what shows: the end of the last box.
+      CHECK(view.Record()->AsText({}).contains(u8R"((rect at (0,70) size 40x30)
+  (color #FF0000))"));
+      return;
+    }
     CHECK(view.Record()->AsText({}).contains(u8R"((translate
   (x 0.00)
   (y -400.00)))"));
@@ -2804,6 +2827,11 @@ namespace krys::boo::tests
     {
       time += frame;
       (void)view.Update(time);
+      if (view.Document().GetSettings().UsesBoxLayout)
+      {
+        // As painting it does, which this doesn't.
+        (void)view.Document().View()->UpdateFragmentLayers();
+      }
     }
     auto &animation = *view.Document().GetElementById(u8"box")->Animations(null)->front();
     CHECK_FALSE(animation.Pending());

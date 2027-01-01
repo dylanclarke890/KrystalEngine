@@ -27,6 +27,11 @@ namespace krys::web::css::tests
         return nullptr;
       }
 
+      KRYS_NODISCARD LayoutSize BoxSize() const noexcept override
+      {
+        return {};
+      }
+
       KRYS_NODISCARD const ComputedStyle &CurrentStyle() const noexcept override
       {
         return *Style;

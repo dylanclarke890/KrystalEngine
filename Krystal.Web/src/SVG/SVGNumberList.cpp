@@ -40,13 +40,12 @@ namespace krys::web
       auto number = svg::ParseNumber(buffer);
       if (!number)
       {
-        break;
+        ClearItems();
+        return false;
       }
       Append(SVGNumber::Create(*number));
     }
-
-    // FIXME: Should this ClearItems() on failure like SVGTransformList does?
-    return buffer.empty();
+    return true;
   }
 
   DOMString SVGNumberList::ValueAsString() const noexcept

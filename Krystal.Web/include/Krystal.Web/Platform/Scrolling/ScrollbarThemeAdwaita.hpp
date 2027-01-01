@@ -58,7 +58,12 @@ namespace krys::web
 
     bool Paint(Scrollbar &, GraphicsContext &, const RectI &) noexcept override;
 
+    void PaintScrollbar(GraphicsContext &, const ScrollbarPaintState &, const RectI &) noexcept override;
+
     void PaintScrollCorner(ScrollableArea &, GraphicsContext &, const RectI &) noexcept override;
+
+    void PaintScrollCornerRect(GraphicsContext &, const RectI &,
+                               const Maybe<ScrollbarColor> &) noexcept override;
 
     KRYS_NODISCARD ScrollbarButtonPressAction HandleMousePressEvent(Scrollbar &, const PlatformMouseEvent &,
                                                                     ScrollbarPart) noexcept override;
@@ -68,6 +73,8 @@ namespace krys::web
                         OverlayScrollbarSizeRelevancy::IncludeOverlayScrollbarSize) const noexcept override;
 
     KRYS_NODISCARD int32 MinimumThumbLength(Scrollbar &) noexcept override;
+
+    KRYS_NODISCARD int32 MinimumThumbLength(ScrollbarWidth) noexcept override;
 
     KRYS_NODISCARD bool HasButtons(Scrollbar &) noexcept override;
 

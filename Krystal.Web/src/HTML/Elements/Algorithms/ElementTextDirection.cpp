@@ -333,8 +333,8 @@ namespace krys::web::html
         }
       }
 
-      if (element.Renderer()
-          && element.Renderer()->GetWritingMode().ComputedTextDirection() != effectiveDirection)
+      if (const auto *style = element.ExistingComputedStyle();
+          style && style->GetWritingMode().ComputedTextDirection() != effectiveDirection)
       {
         element.InvalidateStyleForSubtree();
       }

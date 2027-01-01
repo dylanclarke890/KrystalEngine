@@ -84,12 +84,11 @@ namespace krys::web
   class Frame;
   class FrameView;
   class Node;
-  class RenderObject;
 
   /// @brief An <mmultiscripts> element's scripts, as subscript and superscript pairs.
   using AXMathMultiscriptPairs = List<Pair<AXObject *, AXObject *>>;
 
-  /// @brief An object in the accessibility tree: what assistive technology sees of a node or renderer.
+  /// @brief An object in the accessibility tree: what assistive technology sees of a node, or of part of one.
   /// Objects are created and owned by an `AXObjectCache`; an object's children are the unignored objects
   /// below it, with each ignored object replaced by its own children.
   /// @note WebKit's `AXCoreObject` and `AccessibilityObject` are one class here (`AXObject`): there's no
@@ -143,7 +142,7 @@ namespace krys::web
       return _axObjectCache;
     }
 
-    /// @brief Removes the object from the tree: clears its children, lets go of its node and renderer and
+    /// @brief Removes the object from the tree: clears its children, lets go of its node and
     /// tells the platform its wrapper is gone.
     void Detach(AXDetachmentType detachmentType) noexcept;
 
@@ -154,34 +153,14 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD virtual bool IsAccessibilityRenderObject() const noexcept
+    /// @brief Whether it's a part of a control or a view that has no node (`AXPart`).
+    KRYS_NODISCARD virtual bool IsPart() const noexcept
     {
       return false;
     }
 
-    /// @brief Whether the object stands for no node or renderer of its own (a slider's thumb, a menu list's
-    /// pop-up), its parent being set by whoever made it.
-    KRYS_NODISCARD virtual bool IsMockObject() const noexcept
-    {
-      return false;
-    }
-
+    /// @brief Whether it's a drop-down `<select>`.
     KRYS_NODISCARD virtual bool IsMenuList() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool IsMenuListPopup() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool IsMenuListOption() const noexcept
-    {
-      return false;
-    }
-
-    KRYS_NODISCARD virtual bool IsListBoxOption() const noexcept
     {
       return false;
     }
@@ -208,7 +187,7 @@ namespace krys::web
       return false;
     }
 
-    /// @brief A description for debugging: the role, ID, and the renderer or node.
+    /// @brief A description for debugging: the role, ID and node.
     KRYS_NODISCARD utf8_string DebugDescription() const noexcept;
 
     // The DOM and the render tree.
@@ -220,9 +199,10 @@ namespace krys::web
 
     KRYS_NODISCARD Element *GetElement() const noexcept;
 
-    KRYS_NODISCARD virtual RenderObject *Renderer() const noexcept
+    /// @brief Whether it stands for something that's rendered.
+    KRYS_NODISCARD virtual bool IsRendered() const noexcept
     {
-      return nullptr;
+      return false;
     }
 
     KRYS_NODISCARD virtual Document *GetDocument() const noexcept;
@@ -231,7 +211,7 @@ namespace krys::web
 
     KRYS_NODISCARD FrameView *DocumentFrameView() const noexcept;
 
-    /// @brief The style of the object's renderer, or else its element's computed style.
+    /// @brief The style its node is rendered with, or would be.
     KRYS_NODISCARD const css::ComputedStyle *Style() const noexcept;
 
     // The tree.
@@ -930,8 +910,8 @@ namespace krys::web
 
     // Tables, rows and cells.
 
-    /// @brief Whether the object is a table (a `table` element, a table renderer or a table role), whether
-    /// or not it's exposed as one.
+    /// @brief Whether the object is a table (a `table` element, something displayed as one or a table role),
+    /// whether or not it's exposed as one.
     KRYS_NODISCARD virtual bool IsTable() const noexcept
     {
       return false;
@@ -988,11 +968,6 @@ namespace krys::web
       return false;
     }
 
-    KRYS_NODISCARD bool IsTableColumn() const noexcept
-    {
-      return _role == AXRole::Column;
-    }
-
     KRYS_NODISCARD bool IsTreeGrid() const noexcept
     {
       return _role == AXRole::TreeGrid;
@@ -1028,12 +1003,6 @@ namespace krys::web
       return {};
     }
 
-    /// @brief A table's columns (which aren't in the tree).
-    KRYS_NODISCARD virtual AXChildrenVector Columns() noexcept
-    {
-      return {};
-    }
-
     /// @brief A table's cells, row by row.
     KRYS_NODISCARD virtual AXChildrenVector Cells() noexcept
     {
@@ -1058,12 +1027,6 @@ namespace krys::web
       return nullptr;
     }
 
-    /// @brief A table's column headers, together in an object that isn't in the tree.
-    KRYS_NODISCARD virtual AXObject *TableHeaderContainer() noexcept
-    {
-      return nullptr;
-    }
-
     /// @brief A cell's column headers (the headers above it in its column), or a table's (each column's).
     KRYS_NODISCARD AXChildrenVector ColumnHeaders() noexcept;
 
@@ -1072,9 +1035,6 @@ namespace krys::web
     {
       return {};
     }
-
-    /// @brief A column's header cell.
-    KRYS_NODISCARD AXObject *ColumnHeader() noexcept;
 
     /// @brief A row's header cell: its first cell, if that's a `th` and the rest aren't; for a grid row, its
     /// first row header.
@@ -1112,12 +1072,6 @@ namespace krys::web
     KRYS_NODISCARD virtual DOMString AxColumnIndexText() const noexcept
     {
       return {};
-    }
-
-    /// @brief A column's index in its table.
-    KRYS_NODISCARD virtual uint32 ColumnIndex() const noexcept
-    {
-      return 0;
     }
 
     /// @brief A cell's first row and the number of rows it spans.
@@ -1397,7 +1351,7 @@ namespace krys::web
       return true;
     }
 
-    /// @brief Lets go of the node and renderer, and of the children.
+    /// @brief Lets go of the node and the children.
     virtual void DetachRemoteParts(AXDetachmentType detachmentType) noexcept;
 
     /// @brief The role a `button` (or a button-like input) takes: toggle button if `aria-pressed` is set,
@@ -1407,13 +1361,6 @@ namespace krys::web
     KRYS_NODISCARD bool HasPopup() const noexcept;
 
     void ResetChildrenIndexInParent() noexcept;
-
-    /// @brief Whether the object's children are its own: a column's and a table header container's cells
-    /// are their rows', which set their index.
-    KRYS_NODISCARD bool ShouldSetChildIndexInParent() const noexcept
-    {
-      return _role != AXRole::Column && _role != AXRole::TableHeaderContainer;
-    }
 
   private:
     KRYS_NODISCARD bool IsIgnoredWithoutCache() const noexcept;

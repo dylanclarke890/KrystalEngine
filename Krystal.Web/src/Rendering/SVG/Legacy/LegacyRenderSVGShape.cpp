@@ -42,11 +42,11 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGPathData.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGraphicsElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/SVGPathData.hpp"
 
 namespace krys::web
 {
@@ -486,6 +486,9 @@ namespace krys::web
       auto strokeStyleApplier = [this](GraphicsContext &context)
       {
         SVGRenderSupport::ApplyStrokeStyleToContext(context, Style(), *this);
+        // As if it had no dashes.
+        // https://svgwg.org/svg2-draft/coords.html#TermStrokeBoundingBox
+        context.SetLineDash({}, 0);
       };
 
       if (HasNonScalingStroke())

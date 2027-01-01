@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/Graphics/Filters/FilterFunctions.hpp"
+#include "Krystal.Colour/ColourMatrix.hpp"
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
@@ -31,6 +32,73 @@ namespace krys::web
         default:               return amount;
       }
     }
+
+    /// @brief A matrix as `feColorMatrix`'s values: four rows of five.
+    template <size_t ColumnCount, size_t RowCount>
+    KRYS_NODISCARD FilterPrimitive::ColourMatrix
+      ColourMatrixPrimitive(const ColourMatrix<ColumnCount, RowCount> &matrix) noexcept
+    {
+      if constexpr (ColumnCount == 3 && RowCount == 3)
+      {
+        // Alpha kept.
+        return {ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX,
+                {matrix.at(0, 0),
+                 matrix.at(0, 1),
+                 matrix.at(0, 2),
+                 0,
+                 0,
+                 matrix.at(1, 0),
+                 matrix.at(1, 1),
+                 matrix.at(1, 2),
+                 0,
+                 0,
+                 matrix.at(2, 0),
+                 matrix.at(2, 1),
+                 matrix.at(2, 2),
+                 0,
+                 0,
+                 0,
+                 0,
+                 0,
+                 1,
+                 0}};
+      }
+      else
+      {
+        const auto &data = ColourMatrix<5, 4>(matrix).data();
+        return {ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, List<float>(data.begin(), data.end())};
+      }
+    }
+  }
+
+  FilterPrimitive::Effect ToFilterPrimitive(const krys::FilterFunction &function) noexcept
+  {
+    using Kind = krys::FilterFunction::Kind;
+    const auto amount = static_cast<float>(function.Amount);
+    switch (function.Type)
+    {
+      case Kind::Blur:       return FilterPrimitive::GaussianBlur {{amount, amount}, EdgeModeType::None};
+      case Kind::Brightness: return ColourMatrixPrimitive(BrightnessColourMatrix(amount));
+      case Kind::Contrast:   return ColourMatrixPrimitive(ContrastColourMatrix(amount));
+      case Kind::Grayscale:  return ColourMatrixPrimitive(GrayscaleColourMatrix(amount));
+      case Kind::Sepia:      return ColourMatrixPrimitive(SepiaColourMatrix(amount));
+      case Kind::Invert:     return ColourMatrixPrimitive(InvertColourMatrix(amount));
+      case Kind::Opacity:    return ColourMatrixPrimitive(OpacityColourMatrix(amount));
+      case Kind::HueRotate:
+        return FilterPrimitive::ColourMatrix {ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE, {amount}};
+      case Kind::Saturate:
+        return FilterPrimitive::ColourMatrix {ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE, {amount}};
+      case Kind::DropShadow:
+      {
+        const auto deviation = static_cast<float>(function.ShadowStandardDeviation());
+        return FilterPrimitive::DropShadow {
+          {deviation, deviation},
+          {static_cast<float>(function.Offset.X()), static_cast<float>(function.Offset.Y())},
+          function.ShadowColour,
+          1};
+      }
+    }
+    krys_unreachable();
   }
 
   IntOutsets Outsets(const krys::FilterFunction &function) noexcept

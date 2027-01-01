@@ -12,6 +12,8 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderAncestorIterator.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceContainer.hpp"
@@ -206,6 +208,12 @@ namespace krys::web
 
   Maybe<RectF> SVGElement::GetBoundingBox() const noexcept
   {
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      const auto *fragment =
+        Is<SVGGraphicsElement>(*this) ? painting::SVGFragmentOf(*placement, *this) : nullptr;
+      return fragment ? Maybe<RectF>(fragment->ObjectBoundingBox.value_or(RectF {})) : null;
+    }
     auto *renderer = Renderer();
     if (!renderer || !Is<SVGGraphicsElement>(*this))
     {
@@ -216,6 +224,11 @@ namespace krys::web
 
   bool SVGElement::HasAssociatedSVGLayoutBox() const noexcept
   {
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      const auto *fragment = painting::SVGFragmentOf(*placement, *this);
+      return fragment && fragment->Type != layout::SVGFragmentType::Root;
+    }
     auto *renderer = Renderer();
     return renderer && !renderer->IsLegacyRenderSVGRoot();
   }
@@ -270,17 +283,19 @@ namespace krys::web
 
 #pragma region Style
 
+  const css::ComputedStyle *SVGElement::PaintedStyle() const noexcept
+  {
+    if (const auto *style = BoxStyle())
+    {
+      return style;
+    }
+    return const_cast<SVGElement *>(this)->ComputedStyle(null);
+  }
+
   css::computed::ColorInterpolation SVGElement::GetColorInterpolation() const noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      return renderer->Style().ColorInterpolationFilters();
-    }
-    if (const auto *style = const_cast<SVGElement *>(this)->ComputedStyle(null))
-    {
-      return style->ColorInterpolationFilters();
-    }
-    return css::computed::ColorInterpolation::Auto;
+    const auto *style = PaintedStyle();
+    return style ? style->ColorInterpolationFilters() : css::computed::ColorInterpolation::Auto;
   }
 
   const css::ComputedStyle *
@@ -293,10 +308,7 @@ namespace krys::web
     const css::ComputedStyle *parentStyle = nullptr;
     if (RefPtr parent = ShareRefPtr(dom::TreeTraversal::ParentOrShadowHostElement(*this)))
     {
-      if (auto *renderer = parent->Renderer())
-      {
-        parentStyle = &renderer->Style();
-      }
+      parentStyle = parent->BoxStyle();
     }
     return _svgRareData->OverrideComputedStyle(*this, parentStyle);
   }
@@ -368,6 +380,12 @@ namespace krys::web
     return (!parent || Is<SVGElement>(*parent)) && StyledElement::RendererIsNeeded(style);
   }
 
+  bool SVGElement::HasSVGParent() const noexcept
+  {
+    auto *parent = dom::TreeTraversal::ParentOrShadowHostElement(*this);
+    return parent && Is<SVGElement>(*parent);
+  }
+
   bool SVGElement::ChildShouldCreateRenderer(const Node &child) const noexcept
   {
     auto *svgChild = DynamicDowncast<SVGElement>(child);
@@ -402,6 +420,8 @@ namespace krys::web
     if (name == SVGNames::IdAttr())
     {
       svg::DocumentExtensions::RebuildReferencesTo(*this);
+      // What's drawn with it is found by its id.
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
     else if (name == SVGNames::ClassAttr())
     {
@@ -874,6 +894,10 @@ namespace krys::web
         continue;
       }
       client->BuildPendingResource();
+      if (client->BoxStyle())
+      {
+        client->MarkForLayout(dom::LayoutMark::NeedsLayout);
+      }
       if (auto *renderer = client->Renderer())
       {
         for (auto &container : AncestorsOfType<LegacyRenderSVGResourceContainer>(*renderer))

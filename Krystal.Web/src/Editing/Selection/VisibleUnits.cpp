@@ -36,16 +36,14 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
-#include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
-#include "Krystal.Web/Rendering/HitTesting/HitTestSource.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
+#include <algorithm>
 
 namespace krys::web
 {
@@ -102,7 +100,7 @@ namespace krys::web
 
       while (
         previousNode
-        && (!previousNode->Renderer()
+        && (!RenderedStyleOf(*previousNode)
             || InSameLine(VisiblePosition(FirstPositionInOrBeforeNode(previousNode.get())), visiblePosition)))
       {
         previousNode = PreviousLeafWithSameEditability(previousNode.get(), editableType);
@@ -137,7 +135,7 @@ namespace krys::web
       auto nextNode = NextLeafWithSameEditability(node, editableType);
       while (
         nextNode
-        && (!nextNode->Renderer()
+        && (!RenderedStyleOf(*nextNode)
             || InSameLine(VisiblePosition(FirstPositionInOrBeforeNode(nextNode.get())), visiblePosition)))
       {
         nextNode = NextLeafWithSameEditability(nextNode.get(), EditableType::ContentIsEditable);
@@ -164,230 +162,116 @@ namespace krys::web
       return Position();
     }
 
-    KRYS_NODISCARD bool IsTextOrLineBreakBox(const inline_iterator::LeafBoxIterator &box) noexcept
+    KRYS_NODISCARD bool IsTextOrLineBreak(const RenderedLeaf &leaf) noexcept
     {
-      return box && (box->IsText() || box->Renderer().IsBR());
+      return leaf && (leaf.IsText() || leaf.IsBR());
     }
 
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      PreviousTextOrLineBreakBox(inline_iterator::LeafBoxIterator box,
-                                 inline_iterator::LineLogicalOrderCache &orderCache) noexcept
+    /// @brief The text or line break before (or if @p isNext, after) @p leaf on its line, in the order of the
+    /// document, or at @p leaf itself if it's @p inclusive.
+    KRYS_NODISCARD RenderedLeaf TextOrLineBreakFrom(RenderedLeaf leaf, bool isNext, bool inclusive) noexcept
     {
-      while (box)
+      auto advance = [&](const RenderedLeaf &from)
       {
-        box = inline_iterator::PreviousLeafOnLineInLogicalOrder(box, orderCache);
-        if (IsTextOrLineBreakBox(box))
+        return isNext ? from.NextInOrder() : from.PreviousInOrder();
+      };
+      if (leaf && !inclusive)
+      {
+        leaf = advance(leaf);
+      }
+      while (leaf && !IsTextOrLineBreak(leaf))
+      {
+        leaf = advance(leaf);
+      }
+      return leaf;
+    }
+
+    /// @brief The text or line break before (or if @p isNext, after) @p start in the order of the document,
+    /// among what's as editable as @p visiblePosition, and whether it's on another block's line.
+    KRYS_NODISCARD RenderedLeaf LogicallyAdjacentLeaf(const VisiblePosition &visiblePosition,
+                                                      RenderedLeaf start, bool isNext,
+                                                      bool &isOnDifferentLine) noexcept
+    {
+      if (auto adjacent = TextOrLineBreakFrom(start, isNext, false))
+      {
+        return adjacent;
+      }
+      if (auto line = isNext ? start.Line().Next() : start.Line().Previous())
+      {
+        // FIXME: Why isn't isOnDifferentLine set here?
+        if (auto adjacent = TextOrLineBreakFrom(isNext ? line->First() : line->Last(), isNext, true))
         {
-          return box;
+          return adjacent;
         }
       }
-      return {};
-    }
-
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      NextTextOrLineBreakBox(inline_iterator::LeafBoxIterator box,
-                             inline_iterator::LineLogicalOrderCache &orderCache) noexcept
-    {
-      while (box)
+      while (start && start.GetNode())
       {
-        box = inline_iterator::NextLeafOnLineInLogicalOrder(box, orderCache);
-        if (IsTextOrLineBreakBox(box))
-        {
-          return box;
-        }
-      }
-      return {};
-    }
-
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      StartTextOrLineBreakBox(const inline_iterator::LineBoxIterator &lineBox,
-                              inline_iterator::LineLogicalOrderCache &orderCache) noexcept
-    {
-      auto box = inline_iterator::FirstLeafOnLineInLogicalOrder(lineBox, orderCache);
-      if (IsTextOrLineBreakBox(box))
-      {
-        return box;
-      }
-      return NextTextOrLineBreakBox(box, orderCache);
-    }
-
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      EndTextOrLineBreakBox(const inline_iterator::LineBoxIterator &lineBox,
-                            inline_iterator::LineLogicalOrderCache &orderCache) noexcept
-    {
-      auto box = inline_iterator::LastLeafOnLineInLogicalOrder(lineBox, orderCache);
-      if (IsTextOrLineBreakBox(box))
-      {
-        return box;
-      }
-      return PreviousTextOrLineBreakBox(box, orderCache);
-    }
-
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      LogicallyPreviousBox(const VisiblePosition &visiblePosition, inline_iterator::LeafBoxIterator startBox,
-                           inline_iterator::LineLogicalOrderCache &orderCache,
-                           bool &previousBoxInDifferentLine) noexcept
-    {
-      if (auto previousBox = PreviousTextOrLineBreakBox(startBox, orderCache))
-      {
-        return previousBox;
-      }
-
-      if (auto previousLineBox = startBox->GetLineBox()->Previous())
-      {
-        // FIXME: Why isn't previousBoxInDifferentLine set here?
-        if (auto previousBox = EndTextOrLineBreakBox(previousLineBox, orderCache))
-        {
-          return previousBox;
-        }
-      }
-
-      while (true)
-      {
-        auto *startNode = startBox->Renderer().NonPseudoNode();
-        if (!startNode)
-        {
-          break;
-        }
-
-        Position position =
-          PreviousLineCandidatePosition(startNode, visiblePosition, EditableType::ContentIsEditable);
+        auto position = isNext ? NextLineCandidatePosition(start.GetNode(), visiblePosition,
+                                                           EditableType::ContentIsEditable)
+                               : PreviousLineCandidatePosition(start.GetNode(), visiblePosition,
+                                                               EditableType::ContentIsEditable);
         if (position.IsNull())
         {
           break;
         }
-
-        RenderedPosition renderedPosition(position, Affinity::Downstream);
-        auto previousLineBox = renderedPosition.LineBox();
-        if (!previousLineBox)
+        auto leaf = RenderedLeafAt(position, Affinity::Downstream).Leaf;
+        if (!leaf)
         {
           break;
         }
-
-        if (previousLineBox != startBox->GetLineBox())
+        const auto &line = leaf.Line();
+        if (!line.IsSameAs(start.Line()))
         {
-          if (auto previousBox = EndTextOrLineBreakBox(previousLineBox, orderCache))
+          if (auto adjacent = TextOrLineBreakFrom(isNext ? line.First() : line.Last(), isNext, true))
           {
-            previousBoxInDifferentLine = true;
-            return previousBox;
+            isOnDifferentLine = true;
+            return adjacent;
           }
         }
-
-        startBox = inline_iterator::FirstLeafOnLineInLogicalOrder(previousLineBox, orderCache);
+        start = isNext ? line.LastWithNode() : line.First();
       }
       return {};
     }
 
-    KRYS_NODISCARD inline_iterator::LeafBoxIterator
-      LogicallyNextBox(const VisiblePosition &visiblePosition, inline_iterator::LeafBoxIterator startBox,
-                       inline_iterator::LineLogicalOrderCache &orderCache,
-                       bool &nextBoxInDifferentLine) noexcept
+    /// @brief The text before (or if @p isNext, after) @p leaf, and whether that's on another line.
+    KRYS_NODISCARD RenderedLeaf LogicallyAdjacentText(const VisiblePosition &visiblePosition,
+                                                      const RenderedLeaf &leaf, bool isNext,
+                                                      bool &isOnDifferentLine) noexcept
     {
-      if (auto nextBox = NextTextOrLineBreakBox(startBox, orderCache))
+      isOnDifferentLine = false;
+      auto adjacent = LogicallyAdjacentLeaf(visiblePosition, leaf, isNext, isOnDifferentLine);
+      while (adjacent && !adjacent.IsText())
       {
-        return nextBox;
+        isOnDifferentLine = true;
+        adjacent = LogicallyAdjacentLeaf(visiblePosition, adjacent, isNext, isOnDifferentLine);
       }
-
-      if (auto nextLineBox = startBox->GetLineBox()->Next())
-      {
-        // FIXME: Why isn't previousBoxInDifferentLine set here?
-        if (auto nextBox = StartTextOrLineBreakBox(nextLineBox, orderCache))
-        {
-          return nextBox;
-        }
-      }
-
-      while (true)
-      {
-        auto *startNode = startBox->Renderer().NonPseudoNode();
-        if (!startNode)
-        {
-          break;
-        }
-
-        Position position =
-          NextLineCandidatePosition(startNode, visiblePosition, EditableType::ContentIsEditable);
-        if (position.IsNull())
-        {
-          break;
-        }
-
-        RenderedPosition renderedPosition(position, Affinity::Downstream);
-        auto nextLineBox = renderedPosition.LineBox();
-        if (!nextLineBox)
-        {
-          break;
-        }
-
-        if (nextLineBox != startBox->GetLineBox())
-        {
-          if (auto nextBox = StartTextOrLineBreakBox(nextLineBox, orderCache))
-          {
-            nextBoxInDifferentLine = true;
-            return nextBox;
-          }
-        }
-
-        startBox = inline_iterator::LastLeafOnLineInLogicalOrderWithNode(nextLineBox, orderCache);
-      }
-      return {};
+      return adjacent;
     }
 
-    KRYS_NODISCARD text::TextBreakIterator WordBreakIteratorForMinOffsetBoundary(
-      const VisiblePosition &visiblePosition, const inline_iterator::TextBoxIterator &textBox,
-      uint32 &previousBoxLength, bool &previousBoxInDifferentLine, utf8_string &string) noexcept
+    KRYS_NODISCARD text::TextBreakIterator
+      WordBreakIteratorForMinOffsetBoundary(const VisiblePosition &visiblePosition, const RenderedLeaf &leaf,
+                                            uint32 &previousLength, bool &previousIsOnDifferentLine,
+                                            utf8_string &string) noexcept
     {
-      previousBoxInDifferentLine = false;
-
-      inline_iterator::LineLogicalOrderCache orderCache;
-      auto previousBox =
-        LogicallyPreviousBox(visiblePosition, textBox, orderCache, previousBoxInDifferentLine);
-      while (previousBox && !previousBox->IsText())
-      {
-        krys_debug_assert(previousBox->Renderer().IsBR());
-        previousBoxInDifferentLine = true;
-        previousBox =
-          LogicallyPreviousBox(visiblePosition, previousBox, orderCache, previousBoxInDifferentLine);
-      }
-
       string.clear();
-
-      if (previousBox)
+      if (auto previous = LogicallyAdjacentText(visiblePosition, leaf, false, previousIsOnDifferentLine))
       {
-        inline_iterator::TextBoxIterator previousTextBox(*previousBox);
-        previousBoxLength = previousTextBox->Length();
-        string.append(previousTextBox->OriginalText());
+        previousLength = previous.End() - previous.Start();
+        string.append(previous.OriginalText());
       }
-      string.append(textBox->OriginalText());
-
+      string.append(leaf.OriginalText());
       return text::WordBreakIterator(string);
     }
 
     KRYS_NODISCARD text::TextBreakIterator
-      WordBreakIteratorForMaxOffsetBoundary(const VisiblePosition &visiblePosition,
-                                            const inline_iterator::TextBoxIterator &textBox,
-                                            bool &nextBoxInDifferentLine, utf8_string &string) noexcept
+      WordBreakIteratorForMaxOffsetBoundary(const VisiblePosition &visiblePosition, const RenderedLeaf &leaf,
+                                            bool &nextIsOnDifferentLine, utf8_string &string) noexcept
     {
-      nextBoxInDifferentLine = false;
-
-      inline_iterator::LineLogicalOrderCache orderCache;
-      auto nextBox = LogicallyNextBox(visiblePosition, textBox, orderCache, nextBoxInDifferentLine);
-      while (nextBox && !nextBox->IsText())
+      string = leaf.OriginalText();
+      if (auto next = LogicallyAdjacentText(visiblePosition, leaf, true, nextIsOnDifferentLine))
       {
-        krys_debug_assert(nextBox->Renderer().IsBR());
-        nextBoxInDifferentLine = true;
-        nextBox = LogicallyNextBox(visiblePosition, nextBox, orderCache, nextBoxInDifferentLine);
+        string.append(next.OriginalText());
       }
-
-      string.clear();
-      string.append(textBox->OriginalText());
-
-      if (nextBox)
-      {
-        inline_iterator::TextBoxIterator nextTextBox(*nextBox);
-        string.append(nextTextBox->OriginalText());
-      }
-
       return text::WordBreakIterator(string);
     }
 
@@ -431,9 +315,9 @@ namespace krys::web
       visiblePosition.DeepEquivalent().GetDocument()->UpdateLayoutIgnorePendingStylesheets();
 
       text::TextDirection blockDirection = DirectionOfEnclosingBlock(visiblePosition.DeepEquivalent());
-      inline_iterator::LeafBoxIterator previouslyVisitedBox;
+      RenderedLeaf previouslyVisitedBox;
       VisiblePosition current = visiblePosition;
-      Maybe<VisiblePosition> previousPosition;
+      List<VisiblePosition> visited;
       text::TextBreakIterator iter;
 
       utf8_string string;
@@ -446,46 +330,46 @@ namespace krys::web
         {
           return VisiblePosition();
         }
-        // FIXME: This is a workaround for webkit.org/b/167138.
-        if (previousPosition && adjacentCharacterPosition == *previousPosition)
+        // FIXME: Moving by character can go round in circles in text of both directions.
+        if (std::ranges::contains(visited, adjacentCharacterPosition))
         {
           return VisiblePosition();
         }
 
-        // FIXME: Why force the use of upstream affinity here instead of VisiblePosition::inlineBoxAndOffset,
+        // FIXME: Why force the use of upstream affinity here instead of the position's,
         // which will get affinity from adjacentCharacterPosition?
         auto [box, offsetInBox] =
-          adjacentCharacterPosition.DeepEquivalent().GetInlineBoxAndOffset(Affinity::Upstream);
+          RenderedLeafAt(adjacentCharacterPosition.DeepEquivalent(), Affinity::Upstream);
 
         if (!box)
         {
           break;
         }
-        if (!box->IsText())
+        if (!box.IsText())
         {
+          visited.push_back(current);
           current = adjacentCharacterPosition;
           continue;
         }
 
-        inline_iterator::TextBoxIterator textBox(*box);
         uint32 previousBoxLength = 0;
         bool previousBoxInDifferentLine = false;
         bool nextBoxInDifferentLine = false;
         bool movingIntoNewBox = previouslyVisitedBox != box;
 
-        if (offsetInBox == textBox->MinimumCaretOffset())
+        if (offsetInBox == box.Start())
         {
-          iter = WordBreakIteratorForMinOffsetBoundary(adjacentCharacterPosition, textBox, previousBoxLength,
+          iter = WordBreakIteratorForMinOffsetBoundary(adjacentCharacterPosition, box, previousBoxLength,
                                                        previousBoxInDifferentLine, string);
         }
-        else if (offsetInBox == textBox->MaximumCaretOffset())
+        else if (offsetInBox == box.End())
         {
-          iter = WordBreakIteratorForMaxOffsetBoundary(adjacentCharacterPosition, textBox,
-                                                       nextBoxInDifferentLine, string);
+          iter = WordBreakIteratorForMaxOffsetBoundary(adjacentCharacterPosition, box, nextBoxInDifferentLine,
+                                                       string);
         }
         else if (movingIntoNewBox)
         {
-          iter = text::WordBreakIterator(textBox->OriginalText());
+          iter = text::WordBreakIterator(string = box.OriginalText());
           previouslyVisitedBox = box;
         }
 
@@ -495,29 +379,28 @@ namespace krys::web
         }
 
         iter.First();
-        int32 offsetInIterator = static_cast<int32>(offsetInBox - textBox->Start() + previousBoxLength);
+        int32 offsetInIterator = static_cast<int32>(offsetInBox - box.Start() + previousBoxLength);
 
         bool isWordBreak;
-        bool boxHasSameDirectionalityAsBlock = box->Direction() == blockDirection;
+        bool boxHasSameDirectionalityAsBlock = box.Direction() == blockDirection;
         bool movingBackward =
-          (direction == CursorMovementDirection::MoveLeft && box->Direction() == text::TextDirection::LTR)
-          || (direction == CursorMovementDirection::MoveRight
-              && box->Direction() == text::TextDirection::RTL);
+          (direction == CursorMovementDirection::MoveLeft && box.Direction() == text::TextDirection::LTR)
+          || (direction == CursorMovementDirection::MoveRight && box.Direction() == text::TextDirection::RTL);
         if ((skipsSpaceWhenMovingRight && boxHasSameDirectionalityAsBlock)
             || (!skipsSpaceWhenMovingRight && movingBackward))
         {
-          bool logicalStartInRenderer = offsetInBox == textBox->Start() && previousBoxInDifferentLine;
+          bool logicalStartInRenderer = offsetInBox == box.Start() && previousBoxInDifferentLine;
           isWordBreak = IsLogicalStartOfWord(iter, offsetInIterator, logicalStartInRenderer);
-          if (isWordBreak && offsetInBox == box->MaximumCaretOffset() && nextBoxInDifferentLine)
+          if (isWordBreak && offsetInBox == box.End() && nextBoxInDifferentLine)
           {
             isWordBreak = false;
           }
         }
         else
         {
-          bool logicalEndInRenderer = offsetInBox == textBox->End() && nextBoxInDifferentLine;
+          bool logicalEndInRenderer = offsetInBox == box.End() && nextBoxInDifferentLine;
           isWordBreak = IslogicalEndOfWord(iter, offsetInIterator, logicalEndInRenderer);
-          if (isWordBreak && offsetInBox == box->MinimumCaretOffset() && previousBoxInDifferentLine)
+          if (isWordBreak && offsetInBox == box.Start() && previousBoxInDifferentLine)
           {
             isWordBreak = false;
           }
@@ -528,7 +411,7 @@ namespace krys::web
           return adjacentCharacterPosition;
         }
 
-        previousPosition = current;
+        visited.push_back(current);
         current = adjacentCharacterPosition;
       }
       return VisiblePosition();
@@ -588,8 +471,8 @@ namespace krys::web
 
     KRYS_NODISCARD bool IsInTextSecurityMode(Node *node) noexcept
     {
-      return node && node->Renderer()
-             && node->Renderer()->Style().TextSecurity() != css::computed::TextSecurity::None;
+      const auto *style = node ? RenderedStyleOf(*node) : nullptr;
+      return style && style->TextSecurity() != css::computed::TextSecurity::None;
     }
   }
 
@@ -1007,13 +890,13 @@ namespace krys::web
         return VisiblePosition();
       }
 
-      auto lineBox = RenderedPosition(c).LineBox();
-      if (!lineBox)
+      auto lineLeaf = RenderedLeafAt(c.DeepEquivalent(), c.GetAffinity()).Leaf;
+      if (!lineLeaf)
       {
         // There are VisiblePositions at offset 0 in blocks without
         // RootInlineBoxes, like empty editable blocks and bordered blocks.
         Position p = c.DeepEquivalent();
-        if (p.DeprecatedNode()->Renderer() && p.DeprecatedNode()->Renderer()->IsRenderBlock()
+        if ((IsRenderedContainer(*p.DeprecatedNode()) || IsRenderedAsTable(*p.DeprecatedNode()))
             && !p.DeprecatedEditingOffset())
         {
           return c;
@@ -1022,12 +905,10 @@ namespace krys::web
         return VisiblePosition();
       }
 
-      inline_iterator::LineLogicalOrderCache orderCache;
-
       Node *startNode = nullptr;
       auto startBox = mode == LineEndpointComputationMode::UseLogicalOrdering
-                        ? inline_iterator::FirstLeafOnLineInLogicalOrderWithNode(lineBox, orderCache)
-                        : lineBox->LineLeftmostLeafBox();
+                        ? lineLeaf.Line().FirstWithNode()
+                        : lineLeaf.Line().Leftmost();
       // Generated content (e.g. list markers and CSS :before and :after pseudoelements) have no corresponding
       // DOM element, and so cannot be represented by a VisiblePosition. Use whatever follows instead.
       while (true)
@@ -1037,7 +918,7 @@ namespace krys::web
           return VisiblePosition();
         }
 
-        startNode = startBox->Renderer().NonPseudoNode();
+        startNode = startBox.GetNode();
         if (startNode)
         {
           break;
@@ -1045,17 +926,16 @@ namespace krys::web
 
         if (mode == LineEndpointComputationMode::UseLogicalOrdering)
         {
-          startBox = inline_iterator::NextLeafOnLineInLogicalOrder(startBox, orderCache);
+          startBox = startBox.NextInOrder();
         }
         else
         {
-          startBox.TraverseLineRightwardOnLine();
+          startBox = startBox.Rightward();
         }
       }
 
       auto *startTextNode = DynamicDowncast<Text>(*startNode);
-      return startTextNode ? VisiblePosition(Position(ShareRefPtr(startTextNode),
-                                                      inline_iterator::TextBoxIterator(*startBox)->Start()))
+      return startTextNode ? VisiblePosition(Position(ShareRefPtr(startTextNode), startBox.Start()))
                            : VisiblePosition(PositionBeforeNode(startNode));
     }
 
@@ -1111,13 +991,13 @@ namespace krys::web
         return VisiblePosition();
       }
 
-      auto lineBox = RenderedPosition(c).LineBox();
-      if (!lineBox)
+      auto lineLeaf = RenderedLeafAt(c.DeepEquivalent(), c.GetAffinity()).Leaf;
+      if (!lineLeaf)
       {
         // There are VisiblePositions at offset 0 in blocks without
         // RootInlineBoxes, like empty editable blocks and bordered blocks.
         Position p = c.DeepEquivalent();
-        if (p.DeprecatedNode()->Renderer() && p.DeprecatedNode()->Renderer()->IsRenderBlock()
+        if ((IsRenderedContainer(*p.DeprecatedNode()) || IsRenderedAsTable(*p.DeprecatedNode()))
             && !p.DeprecatedEditingOffset())
         {
           return c;
@@ -1125,12 +1005,9 @@ namespace krys::web
         return VisiblePosition();
       }
 
-      inline_iterator::LineLogicalOrderCache orderCache;
-
       Node *endNode = nullptr;
-      auto endBox = mode == LineEndpointComputationMode::UseLogicalOrdering
-                      ? inline_iterator::LastLeafOnLineInLogicalOrder(lineBox, orderCache)
-                      : lineBox->LineRightmostLeafBox();
+      auto endBox = mode == LineEndpointComputationMode::UseLogicalOrdering ? lineLeaf.Line().Last()
+                                                                            : lineLeaf.Line().Rightmost();
       // Generated content (e.g. list markers and CSS :before and :after pseudoelements) have no corresponding
       // DOM element, and so cannot be represented by a VisiblePosition. Use whatever precedes instead.
       while (true)
@@ -1140,7 +1017,7 @@ namespace krys::web
           return VisiblePosition();
         }
 
-        endNode = endBox->Renderer().NonPseudoNode();
+        endNode = endBox.GetNode();
         if (endNode)
         {
           break;
@@ -1148,11 +1025,11 @@ namespace krys::web
 
         if (mode == LineEndpointComputationMode::UseLogicalOrdering)
         {
-          endBox = inline_iterator::PreviousLeafOnLineInLogicalOrder(endBox, orderCache);
+          endBox = endBox.PreviousInOrder();
         }
         else
         {
-          endBox.TraverseLineLeftwardOnLine();
+          endBox = endBox.Leftward();
         }
       }
 
@@ -1161,13 +1038,12 @@ namespace krys::web
       {
         pos = PositionBeforeNode(endNode);
       }
-      else if (auto *endTextNode = DynamicDowncast<Text>(*endNode); endTextNode && endBox->IsText())
+      else if (auto *endTextNode = DynamicDowncast<Text>(*endNode); endTextNode && endBox.IsText())
       {
-        inline_iterator::TextBoxIterator endTextBox(*endBox);
-        uint32 endOffset = endTextBox->Start();
-        if (!endTextBox->IsLineBreak())
+        uint32 endOffset = endBox.Start();
+        if (!endBox.IsLineBreak())
         {
-          endOffset += endTextBox->Length();
+          endOffset += endBox.End() - endBox.Start();
         }
         pos = Position(ShareRefPtr(endTextNode), endOffset);
       }
@@ -1277,23 +1153,6 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD inline LayoutPoint
-      AbsoluteLineDirectionPointToLocalPointInBlock(const inline_iterator::LineBoxIterator &lineBox,
-                                                    LayoutUnit lineDirectionPoint) noexcept
-    {
-      auto &root = lineBox->FormattingContextRoot();
-      auto absoluteBlockPoint = root.LocalToAbsolute(PointF()) - ToSizeF(PointF(root.GetScrollPosition()));
-
-      if (root.IsHorizontalWritingMode())
-      {
-        return LayoutPoint(lineDirectionPoint - LayoutUnit(absoluteBlockPoint.X()),
-                           LayoutUnit(inline_iterator::ContentStartInBlockDirection(*lineBox)));
-      }
-
-      return LayoutPoint(LayoutUnit(inline_iterator::ContentStartInBlockDirection(*lineBox)),
-                         lineDirectionPoint - LayoutUnit(absoluteBlockPoint.Y()));
-    }
-
     KRYS_NODISCARD Element *RootEditableOrDocumentElement(Node &node, EditableType editableType) noexcept
     {
       if (HasEditableStyle(node, editableType))
@@ -1301,31 +1160,6 @@ namespace krys::web
         return EditableRootForPosition(FirstPositionInOrBeforeNode(&node), editableType);
       }
       return node.NodeDocument().DocumentElement().get();
-    }
-
-    KRYS_NODISCARD VisiblePosition PositionInLineBox(const inline_iterator::LineBoxIterator &lineBox,
-                                                     LayoutUnit lineDirectionPoint,
-                                                     const Position &p) noexcept
-    {
-      // FIXME: Can be wrong for multi-column layout and with transforms.
-      auto pointInLine = AbsoluteLineDirectionPointToLocalPointInBlock(lineBox, lineDirectionPoint);
-      auto box = inline_iterator::ClosestBoxForHorizontalPosition(
-        *lineBox, (lineBox->IsHorizontal() ? pointInLine.X() : pointInLine.Y()).ToFloat(),
-        IsEditablePosition(p));
-      if (!box)
-      {
-        return VisiblePosition();
-      }
-      auto &renderer = box->Renderer();
-      auto *node = renderer.GetNode();
-      if (node && EditingIgnoresContent(*node))
-      {
-        return PositionInParentBeforeNode(node);
-      }
-      auto *renderBox = DynamicDowncast<RenderBox>(renderer);
-      auto localOffset = renderBox ? renderBox->LocationOffset() : LayoutSize {};
-      return const_cast<RenderObject &>(renderer).VisiblePositionForPoint(pointInLine - localOffset,
-                                                                          HitTestSource::Script);
     }
   }
 
@@ -1342,41 +1176,39 @@ namespace krys::web
 
     node->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    auto *renderer = node->Renderer();
-    if (!renderer)
+    if (!RenderedStyleOf(*node))
     {
       return VisiblePosition();
     }
 
-    inline_iterator::LineBoxIterator lineBox;
-    if (auto box = visiblePosition.GetInlineBoxAndOffset().Box)
+    RefPtr<const RenderedLine> line;
+    if (auto leaf = RenderedLeafAt(p, visiblePosition.GetAffinity()).Leaf)
     {
-      lineBox = box->GetLineBox()->Previous();
+      line = leaf.Line().Previous();
       // We want to skip zero height boxes.
       // This could happen in case it is a root inline box with trailing floats.
-      if (!lineBox || !lineBox->LogicalHeight() || !lineBox->LineLeftmostLeafBox())
+      if (line && !line->HasContent())
       {
-        lineBox = {};
+        line = nullptr;
       }
     }
 
-    if (!lineBox)
+    if (!line)
     {
       Position position = PreviousLineCandidatePosition(node, visiblePosition, editableType);
       if (position.IsNotNull())
       {
-        RenderedPosition renderedPosition(VisiblePosition {position});
-        lineBox = renderedPosition.LineBox();
-        if (!lineBox)
+        line = ShareRefPtr(RenderedPosition(VisiblePosition {position}).Line());
+        if (!line)
         {
           return position;
         }
       }
     }
 
-    if (lineBox)
+    if (line)
     {
-      return PositionInLineBox(lineBox, lineDirectionPoint, p);
+      return line->PositionAt(lineDirectionPoint.ToFloat(), IsEditablePosition(p));
     }
 
     // Could not find a previous line. This means we must already be on the first line.
@@ -1402,24 +1234,24 @@ namespace krys::web
 
     node->NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    if (!node->Renderer())
+    if (!RenderedStyleOf(*node))
     {
       return VisiblePosition();
     }
 
-    inline_iterator::LineBoxIterator lineBox;
-    if (auto box = visiblePosition.GetInlineBoxAndOffset().Box)
+    RefPtr<const RenderedLine> line;
+    if (auto leaf = RenderedLeafAt(p, visiblePosition.GetAffinity()).Leaf)
     {
-      lineBox = box->GetLineBox()->Next();
+      line = leaf.Line().Next();
       // We want to skip zero height boxes.
       // This could happen in case it is a root inline box with trailing floats.
-      if (!lineBox || !lineBox->LogicalHeight() || !lineBox->LineLeftmostLeafBox())
+      if (line && !line->HasContent())
       {
-        lineBox = {};
+        line = nullptr;
       }
     }
 
-    if (!lineBox)
+    if (!line)
     {
       // FIXME: We need do the same in previousLinePosition.
       if (auto *child = dom::TreeTraversal::ChildAt(*node, static_cast<uint32>(p.DeprecatedEditingOffset())))
@@ -1433,18 +1265,17 @@ namespace krys::web
       Position position = NextLineCandidatePosition(node, visiblePosition, editableType);
       if (position.IsNotNull())
       {
-        RenderedPosition renderedPosition(VisiblePosition {position});
-        lineBox = renderedPosition.LineBox();
-        if (!lineBox)
+        line = ShareRefPtr(RenderedPosition(VisiblePosition {position}).Line());
+        if (!line)
         {
           return position;
         }
       }
     }
 
-    if (lineBox)
+    if (line)
     {
-      return PositionInLineBox(lineBox, lineDirectionPoint, p);
+      return line->PositionAt(lineDirectionPoint.ToFloat(), IsEditablePosition(p));
     }
 
     // Could not find a next line. This means we must already be on the last line.
@@ -1536,31 +1367,29 @@ namespace krys::web
           break;
         }
       }
-      auto *r = n->Renderer();
-      if (!r)
+      const auto *style = RenderedStyleOf(*n);
+      if (!style)
       {
         n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
       }
-      const css::ComputedStyle &style = r->Style();
-      if (style.Visibility() != css::computed::Visibility::Visible)
+      if (style->Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeTraversal::PreviousPostOrder(*n, startBlock);
         continue;
       }
 
-      if (r->IsBR() || IsBlock(*n))
+      if (IsRenderedLineBreak(*n) || IsBlock(*n))
       {
         break;
       }
 
-      if (auto *renderText = DynamicDowncast<RenderText>(*r); renderText && renderText->HasRenderedText())
+      if (const auto *textNode = DynamicDowncast<Text>(*n); textNode && HasRenderedText(*textNode))
       {
-        krys_debug_assert(Is<Text>(*n));
         type = Position::AnchorType::PositionIsOffsetInAnchor;
-        if (css::computed::PreservesNewlines(style.WhiteSpaceCollapse()))
+        if (css::computed::PreservesNewlines(style->WhiteSpaceCollapse()))
         {
-          const auto &text = renderText->Text();
+          const auto text = RenderedTextOf(*textNode).Characters;
           int32 i = static_cast<int32>(text.size());
           int32 o = offset;
           if (n == startNode && o < i)
@@ -1622,33 +1451,31 @@ namespace krys::web
         }
       }
 
-      auto *r = n->Renderer();
-      if (!r)
+      const auto *style = RenderedStyleOf(*n);
+      if (!style)
       {
         n = dom::TreeQueries::Next(*n, stayInsideBlock);
         continue;
       }
-      const css::ComputedStyle &style = r->Style();
-      if (style.Visibility() != css::computed::Visibility::Visible)
+      if (style->Visibility() != css::computed::Visibility::Visible)
       {
         n = dom::TreeQueries::Next(*n, stayInsideBlock);
         continue;
       }
 
       // FIXME: This is wrong when startNode is a block. We should return a position after the block.
-      if (r->IsBR() || IsHTMLBRElement(*n) || IsBlock(*n))
+      if (IsRenderedLineBreak(*n) || IsHTMLBRElement(*n) || IsBlock(*n))
       {
         break;
       }
 
-      // FIXME: We avoid returning a position where the renderer can't accept the caret.
-      if (auto *renderText = DynamicDowncast<RenderText>(*r); renderText && renderText->HasRenderedText())
+      // FIXME: We avoid returning a position that can't take the caret.
+      if (const auto *textNode = DynamicDowncast<Text>(*n); textNode && HasRenderedText(*textNode))
       {
-        krys_debug_assert(Is<Text>(*n));
         type = Position::AnchorType::PositionIsOffsetInAnchor;
-        if (css::computed::PreservesNewlines(style.WhiteSpaceCollapse()))
+        if (css::computed::PreservesNewlines(style->WhiteSpaceCollapse()))
         {
-          const auto &text = renderText->Text();
+          const auto text = RenderedTextOf(*textNode).Characters;
           int32 o = n == startNode ? offset : 0;
           int32 length = static_cast<int32>(text.size());
           for (int32 i = o; i < length; ++i)
@@ -1661,7 +1488,7 @@ namespace krys::web
           }
         }
         node = n;
-        offset = r->CaretMaxOffset();
+        offset = CaretMaxOffset(*n);
         n = dom::TreeQueries::Next(*n, stayInsideBlock);
       }
       else if (EditingIgnoresContent(*n) || IsRenderedTable(n))

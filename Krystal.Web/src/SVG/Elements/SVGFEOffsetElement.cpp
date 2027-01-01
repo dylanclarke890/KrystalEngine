@@ -69,8 +69,7 @@ namespace krys::web
     return OffsetOutsets(ResolvedPrimitiveSize({Dx(), Dy()}, targetBoundingBox, primitiveUnits));
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEOffsetElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEOffsetElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Offset {{Dx(), Dy()}};
   }

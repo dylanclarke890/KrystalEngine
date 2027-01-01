@@ -16,9 +16,13 @@ namespace krys::web::svg::tests
     CHECK(list->Items()[1]->Value().Direction() == svg::LengthDirection::Horizontal);
     CHECK(list->ValueAsString() == u8"10px 20% 3em 4");
 
-    // Parsing stops at the first bad length, keeping those before it.
-    CHECK_FALSE(list->Parse(u8"1px 2qq 3px"));
-    CHECK(list->ValueAsString() == u8"1px");
+    // One bad length, or none between commas, is an error in all of it.
+    for (const auto *invalid : {u8"1px 2qq 3px", u8"1px,,2px", u8",1px"})
+    {
+      CHECK(list->Parse(u8"5px"));
+      CHECK_FALSE(list->Parse(invalid));
+      CHECK(list->IsEmpty());
+    }
 
     CHECK(list->Parse(u8""));
     CHECK(list->IsEmpty());

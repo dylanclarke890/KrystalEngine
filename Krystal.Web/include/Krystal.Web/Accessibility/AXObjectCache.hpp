@@ -46,21 +46,22 @@ namespace krys::web
   class ContainerNode;
   class Document;
   class Element;
+  class FrameView;
   class HTMLAreaElement;
   class HTMLInputElement;
-  class FrameView;
+  class HTMLSelectElement;
   class Node;
-  class RenderElement;
-  class RenderObject;
   class Scrollbar;
+  class Text;
   class VisibleSelection;
 
   class AXNodeObject;
   class AXObject;
-  class AXRenderObject;
+  class AXPart;
+  enum class AXPartType : uint8;
 
-  /// @brief A document's accessibility tree: creates the accessibility object for each node or renderer
-  /// that needs one, keeps them up to date as the DOM and render tree change, and posts notifications of
+  /// @brief A document's accessibility tree: creates the accessibility object for each node that needs
+  /// one, keeps them up to date as the DOM and styles change, and posts notifications of
   /// the changes to the platform.
   /// @note The document creates its cache once accessibility is enabled (`EnableAccessibility`), which the
   /// host does when assistive technology asks for the tree.
@@ -69,7 +70,7 @@ namespace krys::web
     KRYS_NON_COPY_MOVABLE(AXObjectCache);
 
   public:
-    /// @brief Whether `GetOrCreate` may create an object for a node with no renderer that's part of a
+    /// @brief Whether `GetOrCreate` may create an object for a node that isn't rendered but is part of a
     /// relation (such as a label referred to by `aria-labelledby`), which would otherwise not get one.
     enum class IsPartOfRelation : bool
     {
@@ -81,8 +82,6 @@ namespace krys::web
     web::Document &_document;
     HashMap<AXId, Ref<AXObject>> _objects;
     HashMap<const web::Node *, AXId> _nodeIdMapping;
-    // Renderers with no node (anonymous ones, such as list markers) are looked up by renderer.
-    HashMap<const RenderObject *, AXId> _renderObjectIdMapping;
     uint64 _nextID {1};
     // The document's view's object.
     Maybe<AXId> _scrollViewID;
@@ -114,7 +113,7 @@ namespace krys::web
     Maybe<HashMap<AXId, bool>> _computedIgnoredStates;
     bool _relationsNeedUpdate {true};
 
-    // An attribute change waiting for its element's renderer to be up to date.
+    // An attribute change waiting for the document to be up to date.
     struct DeferredAttributeChange
     {
       web::Element *Element {nullptr};
@@ -133,11 +132,11 @@ namespace krys::web
     ListHashSet<web::Node *> _deferredTextChangedList;
     ListHashSet<web::Element *> _deferredRecomputeIsIgnoredList;
     ListHashSet<web::Element *> _deferredSelectedChildrenChangedList;
-    // A focus change waiting for the newly focused element's renderer: the old and new focused elements.
+    // A focus change waiting for the document to be up to date: the old and new focused elements.
     Maybe<Pair<RefPtr<web::Element>, RefPtr<web::Element>>> _deferredFocusedNodeChange;
     // Notifications for objects that may not exist yet, posted once the tree is up to date.
     List<Pair<Ref<web::Node>, AXNotification>> _deferredNotifications;
-    ListHashSet<AXId> _deferredRendererChangedList;
+    ListHashSet<AXId> _deferredRoleChangedList;
     // Tables whose exposed state and whose cell slots need working out again.
     ListHashSet<AXId> _deferredRecomputeTableIsExposedList;
     ListHashSet<AXId> _deferredRecomputeTableCellSlotsList;
@@ -218,8 +217,6 @@ namespace krys::web
 
     KRYS_NODISCARD AXObject *Get(const web::Node &node) const noexcept;
 
-    KRYS_NODISCARD AXObject *Get(const RenderObject &renderer) const noexcept;
-
     KRYS_NODISCARD AXObject *ObjectForID(AXId id) const noexcept;
 
     /// @brief The object for @p node, created if it needs one: if it's rendered, or if it isn't but
@@ -232,39 +229,24 @@ namespace krys::web
       return node ? GetOrCreate(*node, isPartOfRelation) : nullptr;
     }
 
-    /// @brief The object for @p renderer (its node's, if it has one), created if needed.
-    AXObject *GetOrCreate(RenderObject &renderer) noexcept;
-
-    AXObject *GetOrCreate(RenderObject *renderer) noexcept
-    {
-      return renderer ? GetOrCreate(*renderer) : nullptr;
-    }
-
     /// @brief The object for the document's view (its scroll view), made if needed.
     AXObject *GetOrCreate(FrameView &view) noexcept;
 
     /// @brief A new object for one of the view's scroll bars; its maker sets its parent.
     AXObject *Create(Scrollbar &scrollbar) noexcept;
 
-    /// @brief A new object with no node or renderer of its own, for one of the roles that has one (a slider's
-    /// thumb, a menu list's pop-up); null for the others. Its maker sets its parent.
-    AXObject *Create(AXRole role) noexcept;
+    /// @brief An object for the part of that type of @p parent, which has no node.
+    AXPart *CreatePart(AXPartType type, AXObject &parent) noexcept;
 
     /// @brief Removes and detaches @p node's object.
     void Remove(web::Node &node) noexcept;
-
-    /// @brief Removes and detaches @p renderer's object if it has no node; otherwise the node's object
-    /// just loses its renderer.
-    void Remove(RenderObject &renderer) noexcept;
 
     void Remove(AXId id) noexcept;
 
     // Changes.
 
-    /// @brief @p node's children changed; for a rendered node, the renderer's children-changed covers it.
+    /// @brief @p node's children changed: its object's, or its nearest ancestor's that has one.
     void ChildrenChanged(web::Node &node) noexcept;
-
-    void ChildrenChanged(RenderObject &renderer, RenderObject *newChild = nullptr) noexcept;
 
     void ChildrenChanged(AXObject *object) noexcept;
 
@@ -281,23 +263,21 @@ namespace krys::web
       }
     }
 
-    void RecomputeIsIgnored(RenderObject &renderer) noexcept;
-
     /// @brief Works out again (once the tree is next updated) whether @p element's object is ignored.
     void DeferRecomputeIsIgnored(web::Element *element) noexcept;
 
-    /// @brief As above, now if @p element's renderer is up to date.
+    /// @brief As above, now if the document is up to date.
     void DeferRecomputeIsIgnoredIfNeeded(web::Element *element) noexcept;
 
     /// @brief An attribute of @p element changed from @p oldValue to @p newValue (null when it was or is now
-    /// absent): handled now, or once the tree is next updated if the element's renderer is out of date.
+    /// absent): handled now, or once the tree is next updated if the document is out of date.
     void DeferAttributeChangeIfNeeded(web::Element &element, const DOMStringAtom &name,
                                       Maybe<DOMStringView> oldValue, Maybe<DOMStringView> newValue) noexcept;
 
     /// @brief The text of @p object (or under it) changed: its name and its ancestors' may have too.
     void HandleTextChanged(AXObject *object) noexcept;
 
-    /// @brief As above for @p node's object, now if its renderer is up to date.
+    /// @brief As above for @p node's object, now if the document is up to date.
     void DeferTextChangedIfNeeded(web::Node *node) noexcept;
 
     // Form controls and selection.
@@ -312,13 +292,11 @@ namespace krys::web
 
     void SelectedChildrenChanged(web::Node *node) noexcept;
 
-    void SelectedChildrenChanged(RenderObject *renderer) noexcept;
-
-    /// @brief As above for a select, now if its renderer is up to date.
+    /// @brief As above for a select, now if the document is up to date.
     void DeferSelectedChildrenChangedIfNeeded(web::Element &select) noexcept;
 
-    /// @brief A menu list's active option changed to the one at @p optionIndex.
-    void OnSelectedOptionChanged(RenderObject &menuList, int32 optionIndex) noexcept;
+    /// @brief @p menuList, shown as a menu list, has another option selected.
+    void OnMenuListSelectionChanged(HTMLSelectElement &menuList) noexcept;
 
     /// @brief The value of the text control (or editable content) @p node is in was edited.
     void OnEditableTextValueChanged(web::Node &node) noexcept;
@@ -338,7 +316,7 @@ namespace krys::web
                                        const List<Ref<web::HTMLInputElement>> &group) noexcept;
 
     /// @brief The focus moved from @p oldElement to @p newElement (either may be null): handled now, or once
-    /// the tree is next updated if the new element's renderer is out of date.
+    /// the tree is next updated if the document is out of date.
     void OnFocusChange(web::Element *oldElement, web::Element *newElement) noexcept;
 
     /// @brief Brings the tree up to date with the changes deferred since the last update.
@@ -346,18 +324,19 @@ namespace krys::web
 
     // Rendering.
 
-    /// @brief @p node has a new renderer: its object (if it has one) is updated for it.
-    void OnRendererCreated(web::Node &node) noexcept;
+    /// @brief The characters of @p text changed.
+    void OnTextDataChange(web::Text &text) noexcept;
 
-    /// @brief @p element's style changed from @p oldStyle to @p newStyle.
+    /// @brief What @p text is styled by changed.
+    void OnTextStyleChange(web::Text &text) noexcept;
+
+    /// @brief @p element's style changed from @p oldStyle to @p newStyle, either of which may be null: it may
+    /// be shown now or not, or have other generated content.
     void OnStyleChange(web::Element &element, const css::ComputedStyle *oldStyle,
                        const css::ComputedStyle *newStyle) noexcept;
 
-    /// @brief @p renderer became inert or not, or visible or not: its parent's children change.
-    void OnInertOrVisibilityChange(RenderElement &renderer) noexcept;
-
-    /// @brief A layout of @p layoutRoot's subtree finished.
-    void OnLayoutComplete(RenderObject &layoutRoot) noexcept;
+    /// @brief A layout of what's in @p layoutRoot finished.
+    void OnLayoutComplete(web::Node &layoutRoot) noexcept;
 
     /// @brief The document finished loading.
     void OnDocumentLoaded() noexcept;
@@ -424,20 +403,19 @@ namespace krys::web
 
     void PostNotification(web::Node *node, AXNotification notification) noexcept;
 
-    void PostNotification(RenderObject *renderer, AXNotification notification) noexcept;
-
   private:
+    /// @brief Works @p node's object's role out again, and whether it's ignored, once the tree is next
+    /// updated.
+    void UpdateRoleLater(web::Node &node) noexcept;
+
     KRYS_NODISCARD AXId GenerateID() noexcept
     {
       return static_cast<AXId>(_nextID++);
     }
 
-    KRYS_NODISCARD Ref<AXRenderObject> CreateObjectFromRenderer(RenderObject &renderer) noexcept;
-
     KRYS_NODISCARD Ref<AXNodeObject> CreateFromNode(web::Node &node) noexcept;
 
-    void CacheAndInitializeWrapper(AXObject &object, const web::Node *node,
-                                   const RenderObject *renderer) noexcept;
+    void CacheAndInitializeWrapper(AXObject &object, const web::Node *node) noexcept;
 
     AXObject *GetOrCreateSlow(web::Node &node, IsPartOfRelation isPartOfRelation) noexcept;
 

@@ -43,6 +43,11 @@ namespace krys::web::css
   /// @see https://drafts.csswg.org/css-anchor-position-1/#default-anchor-element
   KRYS_NODISCARD computed::ScopedName DefaultAnchorName(const ComputedStyle &style) noexcept;
 
+  /// @brief The element whose box is the default anchor box of @p element's, which has @p style, if it has
+  /// one.
+  KRYS_NODISCARD const web::Element *DefaultAnchorElementFor(const web::Element &element,
+                                                             const ComputedStyle &style) noexcept;
+
   /// @brief @p box's default anchor box, if it has one.
   KRYS_NODISCARD RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &box) noexcept;
 

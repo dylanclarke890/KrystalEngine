@@ -13,6 +13,7 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooser.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooserClient.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web::tests
 {

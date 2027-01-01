@@ -29,7 +29,7 @@
 #include "Krystal.Web/CSS/Color/Computed/CurrentColor.hpp"
 #include "Krystal.Web/CSS/Color/Specified/Types/KeywordColor.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web::css
 {

@@ -106,6 +106,7 @@ namespace krys::web
     {
       if (auto *col = DynamicDowncast<RenderTableCol>(Renderer()))
       {
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
         col->UpdateFromElement();
       }
     }

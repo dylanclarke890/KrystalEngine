@@ -26,7 +26,7 @@
 #pragma once
 
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGShape.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGMarkerData.hpp"
+#include "Krystal.Web/SVG/MarkerPositions.hpp"
 
 namespace krys::web
 {
@@ -38,7 +38,7 @@ namespace krys::web
 
   private:
     List<PointF> _zeroLengthLinecapLocations;
-    List<MarkerPosition> _markerPositions;
+    List<svg::MarkerPosition> _markerPositions;
 
   public:
     LegacyRenderSVGPath(SVGGraphicsElement &, css::ComputedStyle &&) noexcept;

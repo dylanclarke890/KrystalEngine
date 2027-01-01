@@ -1,5 +1,5 @@
 ﻿#include "Krystal.Web/CSS/Masking/Computed/MaskLayer.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 
 namespace krys::web::css::computed
 {

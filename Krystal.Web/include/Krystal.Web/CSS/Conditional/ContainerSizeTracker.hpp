@@ -10,8 +10,8 @@
 
 namespace krys::web
 {
+  class Document;
   class Element;
-  class RenderView;
 }
 
 namespace krys::web::css
@@ -33,11 +33,11 @@ namespace krys::web::css
 
     ~ContainerSizeTracker() noexcept;
 
-    /// @brief Invalidates the containers in @p renderView whose queried size changed since the last call,
+    /// @brief Invalidates the containers in @p document whose queried size changed since the last call,
     /// and notes them in @p invalidated; one already in it isn't invalidated again, so an unstable layout
     /// can't loop.
     /// @return Whether any was invalidated.
-    bool InvalidateResizedContainers(const RenderView &renderView,
+    bool InvalidateResizedContainers(const Document &document,
                                      HashSet<const Element *> &invalidated) noexcept;
   };
 }

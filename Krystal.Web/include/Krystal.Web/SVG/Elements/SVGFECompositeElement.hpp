@@ -190,8 +190,7 @@ namespace krys::web
       return {DOMStringAtom(In1()), DOMStringAtom(In2())};
     }
 
-    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
-      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD FilterPrimitive::Effect CreateFilterPrimitive() const noexcept final;
   };
 }
 

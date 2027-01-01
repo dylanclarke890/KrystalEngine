@@ -39,6 +39,7 @@
 #include "Krystal.Web/HTML/Microsyntaxes/ParserIdioms.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
 #include "Krystal.Web/Platform/LocalizedStrings.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -258,15 +259,24 @@ namespace krys::web::html
 
     float width = 0;
     auto *spinButton = Element()->InnerSpinButtonElement();
-    if (auto *spinRenderer = spinButton ? spinButton->GetRenderBox() : nullptr)
+    const auto *computedStyle = spinButton ? spinButton->ExistingComputedStyle() : nullptr;
+    if (computedStyle && computedStyle->Display() != css::computed::Display::None)
     {
-      width += spinRenderer->BorderAndPaddingLogicalWidth().ToFloat();
-
-      // Since the width of spinRenderer is not calculated yet, spinRenderer->logicalWidth() returns 0.
-      // So computedStyle()->logicalWidth() is used instead.
+      // This is asked while the field is laid out, before the spin button is, so it goes by its style.
+      auto zoom = computedStyle->UsedZoomForLength();
+      auto border = painting::FragmentBorderWidths(*computedStyle);
+      auto padding = [&](const auto &edge)
+      {
+        return css::ToUsed<LayoutUnit>(edge, 0_lu, zoom);
+      };
+      auto extent = computedStyle->GetWritingMode().IsHorizontal()
+                      ? border.Left() + border.Right() + padding(computedStyle->PaddingLeft())
+                          + padding(computedStyle->PaddingRight())
+                      : border.Top() + border.Bottom() + padding(computedStyle->PaddingTop())
+                          + padding(computedStyle->PaddingBottom());
+      width += extent.ToFloat();
 
       // FIXME: This is incorrect for anything other than fixed widths.
-      const auto *computedStyle = spinButton->ExistingComputedStyle();
       if (auto fixedLogicalWidth = computedStyle->LogicalWidth().TryFixed())
       {
         width += fixedLogicalWidth->ResolveZoom(computedStyle->UsedZoomForLength());
@@ -487,20 +497,14 @@ namespace krys::web::html
       if (auto *element = Element())
       {
         element->InvalidateStyleForSubtree();
-        if (auto *renderer = element->Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        element->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
     else if (name == u8"class" || name == u8"step")
     {
       if (auto *element = Element())
       {
-        if (auto *renderer = element->Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        element->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
 

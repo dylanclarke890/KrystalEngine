@@ -119,7 +119,7 @@ namespace krys::web::dom::tests
     REQUIRE_FALSE(classList.Add(u8"foo").HasException());
     REQUIRE_FALSE(classList.Add(u8"bar").HasException());
     CHECK(data.Node->GetAttribute(u8"class") == u8"foo bar");
-    CHECK(data.Node->ClassNames() == List<DOMStringAtom> {u8"foo", u8"bar"});
+    CHECK(data.Node->ClassNames() == SmallList<DOMStringAtom, 4> {u8"foo", u8"bar"});
 
     REQUIRE_FALSE(classList.Remove(u8"foo").HasException());
     CHECK(data.Node->GetAttribute(u8"class") == u8"bar");

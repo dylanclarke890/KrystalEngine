@@ -27,6 +27,9 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Visitor.hpp"
 #include "Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/CSS/ScrollAnimations/ScrollAnimationsParsing.hpp"
@@ -37,7 +40,11 @@
 #include "Krystal.Web/CSS/Values/Computed/Numbers/LengthPercentageConversionWithoutElement.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -233,6 +240,166 @@ namespace krys::web
     return nullptr;
   }
 
+  namespace
+  {
+    /// @brief A view timeline's subject and the scroll container it moves through, as they're laid out.
+    struct LaidOutSubject
+    {
+      const css::ComputedStyle *SourceStyle;
+
+      const css::ComputedStyle *SubjectStyle;
+
+      /// @brief Its border box, from the top left of the scroll container's padding box, if nothing's
+      /// scrolled, stuck or transformed.
+      RectF Rect;
+
+      /// @brief Those of the sticky box it's in, or is, if there is one.
+      Maybe<StickyPositionViewportConstraints> StickyConstraints;
+    };
+
+    /// @brief Where @p fragments are in the document, taken together, if nothing's scrolled, stuck or
+    /// transformed.
+    KRYS_NODISCARD LayoutRect LaidOutBoundsOf(const painting::FragmentPlacement &placement,
+                                              Span<const painting::PlacedFragment> fragments) noexcept
+    {
+      auto bounds = Maybe<LayoutRect> {};
+      for (const auto &placed : fragments)
+      {
+        auto rect = LayoutRect(placed.LayoutLocation - placed.StickyOffset, LayoutSize(placed.Rect.Size()));
+        if (placed.SVG)
+        {
+          // From the outermost <svg> it's in, by where they are in the view.
+          auto svg = placement.FragmentsOf(*placed.Fragment->GeneratingBox);
+          if (svg.empty())
+          {
+            continue;
+          }
+          auto inView = placement.ToView(placed, placed.Rect).BoundingBox();
+          auto svgInView = placement.ToView(svg.front(), svg.front().Rect).BoundingBox();
+          rect = LayoutRect(inView);
+          rect.MoveBy(-LayoutPoint(svgInView.Location()));
+          rect.MoveBy(svg.front().LayoutLocation - svg.front().StickyOffset);
+        }
+        if (bounds)
+        {
+          bounds->UniteEvenIfEmpty(rect);
+        }
+        else
+        {
+          bounds = rect;
+        }
+      }
+      return bounds.value_or(LayoutRect {});
+    }
+
+    KRYS_NODISCARD const layout::Box &ContainingBoxOf(const layout::Box &box) noexcept
+    {
+      return box.IsOutOfFlowPositioned() ? box.OutOfFlowContainingBlock() : box.Parent();
+    }
+
+    /// @brief The constraints of the innermost sticky box around @p subject, itself included, that sticks in
+    /// @p source, or in the viewport, which is @p viewportSize large, if that's null.
+    KRYS_NODISCARD Maybe<StickyPositionViewportConstraints>
+      StickyConstraintsAround(const layout::Box &subject, const painting::FragmentPlacement &placement,
+                              const painting::PlacedFragment *source, LayoutSize viewportSize) noexcept
+    {
+      const auto *sourceBox = source ? &source->GeneratingBox() : nullptr;
+      const auto *sticky = &subject;
+      while (!sticky->IsStickyPositioned())
+      {
+        sticky = &ContainingBoxOf(*sticky);
+        if (sticky == sourceBox || Is<layout::InitialContainingBlock>(*sticky))
+        {
+          return null;
+        }
+      }
+      const auto *containingBlock = &ContainingBoxOf(*sticky);
+      while (containingBlock != sourceBox && !layout::IsStickyContainingBlock(*containingBlock))
+      {
+        containingBlock = &ContainingBoxOf(*containingBlock);
+      }
+      auto containing = placement.FragmentsOf(*containingBlock);
+      auto stuck = placement.FragmentsOf(*sticky);
+      if (containing.empty() || stuck.empty())
+      {
+        return null;
+      }
+
+      auto contentBoxOf = [](const painting::PlacedFragment &placed)
+      {
+        auto rect = placed.Fragment->ContentBoxRect;
+        rect.MoveBy(placed.LayoutLocation - placed.StickyOffset);
+        return rect;
+      };
+      auto scrollport = source ? contentBoxOf(*source) : LayoutRect({}, viewportSize);
+      auto stickyRect = LaidOutBoundsOf(placement, stuck);
+      const auto &containingFragment = *containing.front().Fragment;
+      auto limits = layout::StickyPositionLimits(containingFragment, containingBlock == sourceBox);
+      limits.MoveBy(containing.front().LayoutLocation - containing.front().StickyOffset);
+      auto margin = layout::StickyPositionMargin(*sticky, containingFragment.ContentBoxRect.Size());
+      limits = LayoutRect(limits.X() + margin.Left(), limits.Y() + margin.Top(),
+                          limits.Width() - margin.Left() - margin.Right(),
+                          limits.Height() - margin.Top() - margin.Bottom());
+      limits.MoveBy(-scrollport.Location());
+      stickyRect.MoveBy(-scrollport.Location());
+
+      auto constraints = StickyPositionViewportConstraints {};
+      constraints.SetContainingBlockRect(RectF(limits));
+      constraints.SetStickyBoxRect(RectF(stickyRect));
+      const auto &style = sticky->Style();
+      if (auto left = layout::BlockLayoutInset(style.Left(), scrollport.Width(), style))
+      {
+        constraints.SetLeftOffset(left->ToFloat());
+        constraints.AddAnchorEdge(AnchorEdge::Left);
+      }
+      if (auto right = layout::BlockLayoutInset(style.Right(), scrollport.Width(), style))
+      {
+        constraints.SetRightOffset(right->ToFloat());
+        constraints.AddAnchorEdge(AnchorEdge::Right);
+      }
+      if (auto top = layout::BlockLayoutInset(style.Top(), scrollport.Height(), style))
+      {
+        constraints.SetTopOffset(top->ToFloat());
+        constraints.AddAnchorEdge(AnchorEdge::Top);
+      }
+      if (auto bottom = layout::BlockLayoutInset(style.Bottom(), scrollport.Height(), style))
+      {
+        constraints.SetBottomOffset(bottom->ToFloat());
+        constraints.AddAnchorEdge(AnchorEdge::Bottom);
+      }
+      return constraints;
+    }
+
+    /// @brief Finds @p subject, which moves through @p source's scrollport, in the box layout, or null if
+    /// that isn't in use or is out of date, or @p subject has no box in it.
+    KRYS_NODISCARD Maybe<LaidOutSubject> FindLaidOutSubject(const web::Element &subject,
+                                                            const web::Element &source,
+                                                            const ScrollableArea &area) noexcept
+    {
+      const auto *placement = painting::PlacementOf(subject);
+      auto fragments = placement ? placement->FragmentsOf(subject) : Span<const painting::PlacedFragment> {};
+      if (fragments.empty())
+      {
+        return null;
+      }
+      const auto *scroller = Is<FrameView>(area) ? nullptr : &placement->FragmentsOf(source).front();
+      auto rect = LaidOutBoundsOf(*placement, fragments);
+      if (scroller)
+      {
+        auto border = painting::FragmentBorderWidths(*scroller->Fragment);
+        rect.MoveBy(-(scroller->LayoutLocation - scroller->StickyOffset));
+        rect.Move(-border.Left(), -border.Top());
+      }
+      const auto &box = fragments.front().GeneratingBox();
+      return LaidOutSubject {
+        .SourceStyle = source.ExistingComputedStyle(),
+        .SubjectStyle = &box.Style(),
+        .Rect = RectF(rect),
+        .StickyConstraints = StickyConstraintsAround(
+          box, *placement, scroller, LayoutSize(SizeI(area.VisibleWidth(), area.VisibleHeight())))};
+    }
+  }
+
   StickinessAdjustmentData StickinessAdjustmentData::ComputeStickinessAdjustmentData(
     const StickyPositionViewportConstraints &constraints,
     ScrollTimeline::ResolvedScrollDirection scrollDirection, float scrollContainerSize, float subjectSize,
@@ -374,7 +541,7 @@ namespace krys::web
     {
       // For subscrollers we need to ajust the point fed into LocalToContainerPoint as the returned value can
       // be outside of the scroller.
-      if (Is<RenderLayerScrollableArea>(area))
+      if (!Is<FrameView>(area))
       {
         return PointF(area.GetScrollOffset());
       }
@@ -395,10 +562,14 @@ namespace krys::web
         return {};
       }
 
-      const auto *sourceRenderer = SourceScrollerRenderer();
-      auto *sourceScrollableArea =
-        ScrollableAreaForSourceRenderer(sourceRenderer, subject->Element.NodeDocument());
-      if (!sourceScrollableArea)
+      auto &document = subject->Element.NodeDocument();
+      RefPtr source = SourceIgnoringPendingStyle();
+      auto *sourceScrollableArea = !source ? nullptr
+                                   : source.get() == document.DocumentElement().get()
+                                     ? document.View()
+                                     : ScrollableAreaOf(*source);
+      const auto *sourceRenderer = source ? source->GetRenderBox() : nullptr;
+      if (!sourceScrollableArea || !sourceRenderer)
       {
         return {};
       }
@@ -411,34 +582,45 @@ namespace krys::web
         static_cast<float>(scrollDirection.IsVertical ? sourceScrollableArea->VisibleHeight()
                                                       : sourceScrollableArea->VisibleWidth());
 
+      auto *subjectElement = GeneratingElementOf(*subject);
+      auto laidOut =
+        subjectElement ? FindLaidOutSubject(*subjectElement, *source, *sourceScrollableArea) : null;
+      if (!laidOut && document.GetSettings().UsesBoxLayout && previousCurrentTimeData.ScrollContainerSize)
+      {
+        // It's as it was until it's laid out again.
+        auto data = previousCurrentTimeData;
+        data.ScrollOffset = scrollOffset;
+        return data;
+      }
+
       // https://drafts.csswg.org/scroll-animations-1/#view-timelines-ranges
       // Transforms and sticky position offsets are ignored, but relative and absolute positioning are
       // accounted for.
-      EnumSet<MapCoordinatesMode> options {MapCoordinatesMode::IgnoreStickyOffsets};
-      auto subjectOffsetFromSource = subjectRenderer->LocalToContainerPoint(
-        pointForLocalToContainer(*sourceScrollableArea), sourceRenderer, options);
-      float subjectOffset =
-        scrollDirection.IsVertical ? subjectOffsetFromSource.Y() : subjectOffsetFromSource.X();
-
-      // Ensure borders are subtracted.
-      auto scrollerPaddingBoxOrigin = sourceRenderer->PaddingBoxRect().Location();
-      subjectOffset -=
-        scrollDirection.IsVertical ? scrollerPaddingBoxOrigin.Y() : scrollerPaddingBoxOrigin.X();
-
-      auto subjectBounds = [&]() -> SizeF
+      auto subjectRect = [&]() -> RectF
       {
-        if (const auto *subjectRenderBoxModelObject = DynamicDowncast<RenderBoxModelObject>(subjectRenderer))
+        if (laidOut)
         {
-          return SizeF(subjectRenderBoxModelObject->BorderBoundingBox().Size());
+          return laidOut->Rect;
+        }
+        auto offset =
+          subjectRenderer->LocalToContainerPoint(pointForLocalToContainer(*sourceScrollableArea),
+                                                 sourceRenderer, {MapCoordinatesMode::IgnoreStickyOffsets});
+        // Ensure borders are subtracted.
+        offset -= ToSizeF(PointF(sourceRenderer->PaddingBoxRect().Location()));
+        if (const auto *box = DynamicDowncast<RenderBoxModelObject>(subjectRenderer))
+        {
+          return {offset, SizeF(box->BorderBoundingBox().Size())};
         }
         if (Is<LegacyRenderSVGModelObject>(subjectRenderer))
         {
-          return subjectRenderer->ObjectBoundingBox().Size();
+          return {offset, subjectRenderer->ObjectBoundingBox().Size()};
         }
-        return {};
+        return {offset, SizeF()};
       }();
-
-      auto subjectSize = scrollDirection.IsVertical ? subjectBounds.Height() : subjectBounds.Width();
+      auto subjectOffset = scrollDirection.IsVertical ? subjectRect.Y() : subjectRect.X();
+      auto subjectSize = scrollDirection.IsVertical ? subjectRect.Height() : subjectRect.Width();
+      const auto &sourceStyle = laidOut ? *laidOut->SourceStyle : sourceRenderer->Style();
+      const auto &subjectStyle = laidOut ? *laidOut->SubjectStyle : subjectRenderer->Style();
 
       if (_specifiedInsets)
       {
@@ -465,7 +647,7 @@ namespace krys::web
       };
       auto scrollPadding = [&](PaddingEdge edge) -> const css::computed::ScrollPaddingEdge &
       {
-        const auto &scrollPaddingBox = sourceRenderer->Style().GetScrollPaddingBox();
+        const auto &scrollPaddingBox = sourceStyle.GetScrollPaddingBox();
         if (edge == PaddingEdge::Start)
         {
           return scrollDirection.IsVertical ? scrollPaddingBox->Top() : scrollPaddingBox->Left();
@@ -479,27 +661,34 @@ namespace krys::web
       if (_insets.Start().IsAuto())
       {
         insetStart = css::ToUsed<float>(scrollPadding(PaddingEdge::Start), scrollContainerSize,
-                                        sourceRenderer->Style().UsedZoomForLength());
+                                        sourceStyle.UsedZoomForLength());
       }
       else
       {
-        insetStart = css::ToUsed<float>(_insets.Start(), scrollContainerSize,
-                                        subjectRenderer->Style().UsedZoomForLength());
+        insetStart =
+          css::ToUsed<float>(_insets.Start(), scrollContainerSize, subjectStyle.UsedZoomForLength());
       }
 
       if (_insets.End().IsAuto())
       {
         insetEnd = css::ToUsed<float>(scrollPadding(PaddingEdge::End), scrollContainerSize,
-                                      sourceRenderer->Style().UsedZoomForLength());
+                                      sourceStyle.UsedZoomForLength());
       }
       else
       {
-        insetEnd = css::ToUsed<float>(_insets.End(), scrollContainerSize,
-                                      subjectRenderer->Style().UsedZoomForLength());
+        insetEnd = css::ToUsed<float>(_insets.End(), scrollContainerSize, subjectStyle.UsedZoomForLength());
       }
 
       StickinessAdjustmentData stickyData;
-      if (const auto *stickyContainer = DynamicDowncast<RenderBoxModelObject>(StickyContainer()))
+      if (laidOut)
+      {
+        if (laidOut->StickyConstraints)
+        {
+          stickyData = StickinessAdjustmentData::ComputeStickinessAdjustmentData(
+            *laidOut->StickyConstraints, scrollDirection, scrollContainerSize, subjectSize, subjectOffset);
+        }
+      }
+      else if (const auto *stickyContainer = DynamicDowncast<RenderBoxModelObject>(StickyContainer()))
       {
         RectF constrainingRect = stickyContainer->ConstrainingRectForStickyPosition();
         StickyPositionViewportConstraints constraints;
@@ -553,6 +742,11 @@ namespace krys::web
 
   RefPtr<web::Element> ViewTimeline::SourceIgnoringPendingStyle() const noexcept
   {
+    auto subject = _subject.GetStyleable();
+    if (auto *scroller = subject ? NearestLaidOutScroller(*subject) : nullptr)
+    {
+      return ShareRefPtr(scroller);
+    }
     if (const auto *sourceRender = SourceScrollerRenderer())
     {
       return ShareRefPtr(sourceRender->GetElement());
@@ -563,8 +757,8 @@ namespace krys::web
   css::ZoomFactor ViewTimeline::SubjectZoom() const noexcept
   {
     auto subject = _subject.GetStyleable();
-    const auto *renderer = subject ? subject->Renderer() : nullptr;
-    return renderer ? renderer->Style().UsedZoomForLength() : css::ZoomFactor {1.0f, 1.0f};
+    const auto *style = subject ? subject->BoxStyle() : nullptr;
+    return style ? style->UsedZoomForLength() : css::ZoomFactor {1.0f, 1.0f};
   }
 
   const RenderBox *ViewTimeline::SourceScrollerRenderer() const noexcept

@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Graphics/Images/BitmapImage.hpp"
 #include "Krystal.Web/Graphics/Images/BrokenImageIcon.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImageClient.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceClientWalker.hpp"
@@ -209,13 +210,9 @@ namespace krys::web
     return imageSize;
   }
 
-  void CachedImage::ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                               SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions CachedImage::NaturalDimensions() const noexcept
   {
-    if (_image)
-    {
-      _image->ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-    }
+    return _image ? _image->NaturalDimensions() : ImageNaturalDimensions {};
   }
 
   void CachedImage::NotifyObservers(const RectI *changeRect) noexcept

@@ -34,8 +34,13 @@
 #include "Krystal.Web/CSS/ScrollAnimations/Computed/SingleAnimationRange.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -134,27 +139,26 @@ namespace krys::web
     {
       case css::computed::Scroller::Nearest:
       {
-        if (auto *subjectRenderer = source->Renderer())
+        RefPtr nearestSource = ShareRefPtr(NearestLaidOutScroller(*source));
+        if (auto *renderer = nearestSource ? nullptr : source->Renderer())
         {
-          if (auto *nearestScrollableContainer = subjectRenderer->EnclosingScrollableContainer())
-          {
-            if (RefPtr nearestSource = ShareRefPtr(nearestScrollableContainer->GetElement()))
-            {
-              Ref document = ShareRef(nearestSource->NodeDocument());
-              RefPtr documentElement = document->DocumentElement();
-              if (nearestSource.get() != documentElement.get())
-              {
-                return nearestSource;
-              }
-              // RenderObject::EnclosingScrollableContainer() will return the document element even in quirks
-              // mode, but the scrolling element in that case is the <body> element, so we must make sure to
-              // return Document::ScrollingElement() in case the document element is returned by
-              // EnclosingScrollableContainer() but it was not explicitly set as the source.
-              return &source->Element == documentElement.get() ? nearestSource : document->ScrollingElement();
-            }
-          }
+          auto *container = renderer->EnclosingScrollableContainer();
+          nearestSource = ShareRefPtr(container ? container->GetElement() : nullptr);
         }
-        return nullptr;
+        if (!nearestSource)
+        {
+          return nullptr;
+        }
+        Ref document = ShareRef(nearestSource->NodeDocument());
+        RefPtr documentElement = document->DocumentElement();
+        if (nearestSource.get() != documentElement.get())
+        {
+          return nearestSource;
+        }
+        // The viewport's scroller is the document element even in quirks mode, but the scrolling element in
+        // that case is the <body> element, so we must make sure to return Document::ScrollingElement() unless
+        // the document element was explicitly set as the source.
+        return &source->Element == documentElement.get() ? nearestSource : document->ScrollingElement();
       }
       case css::computed::Scroller::Root: return source->Element.NodeDocument().ScrollingElement();
       case css::computed::Scroller::Self: return ShareRefPtr(&source->Element);
@@ -222,9 +226,9 @@ namespace krys::web
     {
       if (RefPtr source = SourceIgnoringPendingStyle())
       {
-        if (auto *renderer = source->Renderer())
+        if (const auto *style = source->BoxStyle())
         {
-          return renderer->Style().GetWritingMode();
+          return style->GetWritingMode();
         }
       }
 
@@ -275,7 +279,7 @@ namespace krys::web
     {
       return {};
     }
-    auto *sourceScrollableArea = ScrollableAreaForSourceRenderer(source->Renderer(), source->NodeDocument());
+    auto *sourceScrollableArea = ScrollableAreaOf(*source);
     if (!sourceScrollableArea)
     {
       return {};
@@ -367,21 +371,61 @@ namespace krys::web
     _timelineScopeElement = CreateWeakPtr(const_cast<web::Element *>(&element));
   }
 
-  ScrollableArea *ScrollTimeline::ScrollableAreaForSourceRenderer(const RenderElement *renderer,
-                                                                  web::Document &document) noexcept
+  ScrollableArea *ScrollTimeline::ScrollableAreaOf(web::Element &source) noexcept
   {
-    const auto *renderBox = DynamicDowncast<RenderBox>(renderer);
+    const auto *renderBox = source.GetRenderBox();
     if (!renderBox)
     {
       return nullptr;
     }
 
-    if (renderer->GetElement() == document.ScrollingElement().get())
+    auto &document = source.NodeDocument();
+    auto *view = document.View();
+    if (&source == document.ScrollingElement().get())
     {
-      return &renderer->View().FrameView();
+      return view;
     }
 
+    if (view && document.GetSettings().UsesBoxLayout)
+    {
+      // Until it's laid out again, what scrolled it goes on doing so.
+      return view->Placement()           ? view->ScrollerOf(source)
+             : source.ExistingScroller() ? &source.EnsureScroller()
+                                         : nullptr;
+    }
     return renderBox->HasLayer() ? renderBox->Layer()->GetScrollableArea() : nullptr;
+  }
+
+  web::Element *ScrollTimeline::GeneratingElementOf(const css::Styleable &styleable) noexcept
+  {
+    if (!styleable.PseudoElementIdentifier)
+    {
+      return &styleable.Element;
+    }
+    // FIXME: Markers and backdrops, which elements don't generate.
+    switch (styleable.PseudoElementIdentifier->Type)
+    {
+      case css::PseudoElementType::Before: return styleable.Element.BeforePseudoElement();
+      case css::PseudoElementType::After:  return styleable.Element.AfterPseudoElement();
+      default:                             return nullptr;
+    }
+  }
+
+  web::Element *ScrollTimeline::NearestLaidOutScroller(const css::Styleable &styleable) noexcept
+  {
+    auto *element = GeneratingElementOf(styleable);
+    const auto *placement = element ? painting::PlacementOf(*element) : nullptr;
+    auto fragments = placement ? placement->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+    if (fragments.empty())
+    {
+      return nullptr;
+    }
+    // What's placed may be placed again for the scroll containers, as layers have moved on by then.
+    const auto &box = fragments.front().GeneratingBox();
+    auto &document = element->NodeDocument();
+    const auto *tree = document.View()->ScrollContainers();
+    auto index = tree->IndexAround(box);
+    return index ? tree->Nodes()[*index].ScrolledElement : document.DocumentElement().get();
   }
 
   css::computed::SingleAnimationRange ScrollTimeline::DefaultRange() const noexcept
@@ -414,9 +458,9 @@ namespace krys::web
 
     // The offsets are used at the source's zoom.
     auto zoom = css::ZoomFactor {1.0f, 1.0f};
-    if (RefPtr source = SourceIgnoringPendingStyle(); source && source->Renderer())
+    if (RefPtr source = SourceIgnoringPendingStyle(); source && source->BoxStyle())
     {
-      zoom = source->Renderer()->Style().UsedZoomForLength();
+      zoom = source->BoxStyle()->UsedZoomForLength();
     }
 
     auto computedPercentageIfNecessary =

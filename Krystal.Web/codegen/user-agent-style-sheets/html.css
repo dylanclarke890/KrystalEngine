@@ -367,6 +367,7 @@ label {
 
 /* https://html.spec.whatwg.org/multipage/rendering.html#the-fieldset-and-legend-elements */
 legend {
+    display: block;
     padding-inline: 2px;
     border: none;
 }

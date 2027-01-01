@@ -330,8 +330,15 @@ namespace krys::web
 
     void PrepareWhitespaceAtPositionForSplit(Position &position) noexcept;
 
-    void ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(
+    /// @brief Makes the character after @p visiblePosition a non-breaking space, if it's white space that
+    /// collapses, and gives where it is, or null.
+    Position ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(
       const VisiblePosition &visiblePosition) noexcept;
+
+    /// @brief Where @p position is once the space at @p offset into @p text is a non-breaking one, which is
+    /// longer.
+    KRYS_NODISCARD static Position MovedPastNonBreakingSpace(const Position &position, Text &text,
+                                                             uint32 offset) noexcept;
 
     KRYS_NODISCARD static RefPtr<Text> TextNodeForRebalance(const Position &position) noexcept;
 

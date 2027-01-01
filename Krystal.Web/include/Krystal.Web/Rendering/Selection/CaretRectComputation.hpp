@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Krystal.Core/Attributes.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CaretWidth.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 
 namespace krys::web
@@ -39,8 +40,6 @@ namespace krys::web
     Normal,
     ExpandToEndOfLine,
   };
-
-  KRYS_NODISCARD int32 CaretWidth() noexcept;
 
   /// @brief The caret's rect for a position in @p renderer, in its coordinates.
   KRYS_NODISCARD LayoutRect

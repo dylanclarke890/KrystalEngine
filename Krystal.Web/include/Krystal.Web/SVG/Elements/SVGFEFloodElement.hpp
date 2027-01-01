@@ -17,8 +17,7 @@ namespace krys::web
       svg::PropertyOwnerRegistry<SVGFEFloodElement, SVGFilterPrimitiveStandardAttributes>;
 
   private:
-    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
-      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD FilterPrimitive::Effect CreateFilterPrimitive() const noexcept final;
   };
 }
 

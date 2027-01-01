@@ -29,10 +29,10 @@
  */
 
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Fonts/CSSFontSelector.hpp"
+#include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
 #include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
@@ -43,6 +43,9 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -51,7 +54,6 @@
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include <cmath>
 #include <numbers>
@@ -84,7 +86,12 @@ namespace krys::web
     {
       auto actualAlignment = itemStyle->TextAlign();
       // FIXME: Firefox doesn't respect TextAlign::Justify. Should we?
-      // FIXME: Handle TextAlign::End here
+      if (actualAlignment == css::computed::TextAlign::End)
+      {
+        actualAlignment = itemStyle->GetWritingMode().IsLogicalLeftInlineStart()
+                            ? css::computed::TextAlign::Right
+                            : css::computed::TextAlign::Left;
+      }
       if (actualAlignment == css::computed::TextAlign::Start
           || actualAlignment == css::computed::TextAlign::Justify)
       {
@@ -212,11 +219,6 @@ namespace krys::web
         ScrollToRevealSelection();
       }
     }
-
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->DeferSelectedChildrenChangedIfNeeded(SelectElement());
-    }
   }
 
   void RenderListBox::Layout() noexcept
@@ -271,6 +273,16 @@ namespace krys::web
         SetHasScrollbar(ScrollbarOrientationForWritingMode());
       }
     }
+    if (oldStyle && _scrollbar && oldStyle->ScrollbarWidth() != Style().ScrollbarWidth())
+    {
+      ScrollbarWidthChanged();
+      SetNeedsLayoutAndPreferredWidthsUpdate();
+    }
+  }
+
+  ScrollbarWidth RenderListBox::ScrollbarWidthStyle() const noexcept
+  {
+    return css::ToPlatform<css::computed::ScrollbarWidth> {}(Style().ScrollbarWidth());
   }
 
   void RenderListBox::ScrollToRevealSelection() noexcept
@@ -280,7 +292,7 @@ namespace krys::web
     int32 firstIndex = SelectElement().ActiveSelectionStartListIndex();
     if (firstIndex >= 0 && !ListIndexIsVisible(SelectElement().ActiveSelectionEndListIndex()))
     {
-      (void)ScrollToRevealElementAtListIndex(firstIndex);
+      (void)SelectElement().RevealListItem(firstIndex, ScrollIsAnimated::No);
     }
   }
 
@@ -874,16 +886,6 @@ namespace krys::web
     }
   }
 
-  void RenderListBox::StopAutoscroll() noexcept
-  {
-    if (SelectElement().IsDisabledFormControl())
-    {
-      return;
-    }
-
-    SelectElement().ListBoxOnChange();
-  }
-
   bool RenderListBox::ScrollToRevealElementAtListIndex(int32 index, ScrollIsAnimated animated) noexcept
   {
     // Judged by where a smooth scroll is going, so keys pressed in quick succession go on from there.
@@ -981,7 +983,7 @@ namespace krys::web
 
   ScrollPosition RenderListBox::GetScrollPosition() const noexcept
   {
-    return _scrollPosition;
+    return SelectElement().BoxScrollPosition();
   }
 
   ScrollPosition RenderListBox::MinimumScrollPosition() const noexcept
@@ -1001,20 +1003,29 @@ namespace krys::web
 
   void RenderListBox::SetScrollOffset(const ScrollOffset &offset) noexcept
   {
-    ScrollTo(ScrollPositionFromOffset(offset));
+    auto position = ScrollPositionFromOffset(offset);
+    if (position != GetScrollPosition())
+    {
+      SetIsAwaitingScrollend(true);
+      ScrollTo(position);
+    }
   }
 
   void RenderListBox::ScrollTo(const ScrollPosition &position) noexcept
   {
-    if (position == _scrollPosition)
+    if (position == GetScrollPosition())
     {
       return;
     }
 
-    _scrollPosition = position;
+    SelectElement().SetBoxScrollPosition(position);
+    if (_scrollbar)
+    {
+      _scrollbar->OffsetDidChange();
+    }
+    View().FrameView().DropPlacement();
 
     Repaint();
-    SetIsAwaitingScrollend(true);
     GetDocument().AddPendingScrollEventTarget(SelectElement(), dom::ScrollEventType::Scroll);
   }
 
@@ -1150,6 +1161,12 @@ namespace krys::web
     int32 logicalPosition = GetWritingMode().IsBlockFlipped() ? -offset : offset;
     auto position = GetWritingMode().IsHorizontal() ? ScrollPosition(0, logicalPosition)
                                                     : ScrollPosition(logicalPosition, 0);
+
+    if (SelectElement().ExistingScroller() && GetDocument().GetSettings().UsesBoxLayout)
+    {
+      // What scrolls it goes on from here once it's laid out.
+      (void)SelectElement().EnsureScroller().StopAnimatedScroll();
+    }
 
     // A smooth scroll is retargeted by another, and stopped by any other.
     if (options.Animated == ScrollIsAnimated::Yes)
@@ -1344,6 +1361,6 @@ namespace krys::web
 
     DestroyScrollbar();
     _scrollbar = CreateScrollbar(orientation);
-    _scrollbar->StyleChanged();
+    ScrollbarWidthChanged();
   }
 }

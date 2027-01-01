@@ -3,6 +3,7 @@
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Gfx/CommandListReader.hpp"
 #include "Krystal.Gfx/OpenGL/GLMappings.hpp"
+#include <algorithm>
 #include <cstring>
 #include <format>
 
@@ -184,7 +185,16 @@ namespace krys::gfx::opengl
 
     QueryLimits();
     glCreateFramebuffers(2, _blitFramebuffers.data());
-    return CreateTransientRing();
+    for (auto &blocks : _transientBlocks)
+    {
+      auto block = CreateTransientBlock(_desc.TransientMemoryPerFrame);
+      if (!block)
+      {
+        return Unexpected<string>(krys::move(block.error()));
+      }
+      blocks.push_back(*block);
+    }
+    return {};
   }
 
   void GLDevice::QueryLimits() noexcept
@@ -206,24 +216,24 @@ namespace krys::gfx::opengl
     }
   }
 
-  Expected<void> GLDevice::CreateTransientRing() noexcept
+  Expected<GLDevice::TransientBlock> GLDevice::CreateTransientBlock(uint64 size) noexcept
   {
-    const uint64 size = _desc.TransientMemoryPerFrame * FramesInFlight;
     GLuint id = 0u;
     glCreateBuffers(1, &id);
     constexpr GLbitfield flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT;
     glNamedBufferStorage(id, static_cast<GLsizeiptr>(size), nullptr, flags);
-    _transientMemory =
-      static_cast<byte *>(glMapNamedBufferRange(id, 0, static_cast<GLsizeiptr>(size), flags));
-    if (_transientMemory == nullptr)
+    auto *memory = static_cast<byte *>(glMapNamedBufferRange(id, 0, static_cast<GLsizeiptr>(size), flags));
+    if (memory == nullptr)
     {
       glDeleteBuffers(1, &id);
-      return Unexpected<string>("Failed to map the transient memory ring.");
+      return Unexpected<string>("Failed to map a block of transient memory.");
     }
 
-    Label(GL_BUFFER, id, u8"TransientRing");
-    _transientBuffer = _buffers.Add({.Id = id, .Size = size, .Internal = true, .DebugName = "TransientRing"});
-    return {};
+    Label(GL_BUFFER, id, u8"TransientBlock");
+    return TransientBlock {
+      .Buffer = _buffers.Add({.Id = id, .Size = size, .Internal = true, .DebugName = "TransientBlock"}),
+      .Memory = memory,
+      .Size = size};
   }
 
   void GLDevice::ReportLeaks() noexcept
@@ -264,11 +274,6 @@ namespace krys::gfx::opengl
         glDeleteSync(fence);
         fence = nullptr;
       }
-    }
-
-    if (auto *ring = _buffers.TryGet(_transientBuffer))
-    {
-      glUnmapNamedBuffer(ring->Id);
     }
 
     _pipelines.ForEach(
@@ -557,13 +562,18 @@ namespace krys::gfx::opengl
   {
     const auto *existing = _buffers.TryGet(buffer);
     krys_debug_assert_msg(existing != nullptr, "Destroying a stale or invalid buffer.");
-    if (existing == nullptr || existing->Internal)
+    if (existing != nullptr && !existing->Internal)
     {
-      return;
+      DestroyBuffer(buffer);
     }
+  }
 
+  void GLDevice::DestroyBuffer(BufferHandle buffer) noexcept
+  {
+    const auto removed = _buffers.Remove(buffer);
+    krys_debug_assert(removed.has_value());
+    const GLuint id = removed->Id;
     // A new buffer can reuse the name; forget the old one in the pipelines' vertex arrays.
-    const GLuint id = existing->Id;
     _pipelines.ForEach(
       [id](PipelineHandle, GLPipeline &pipeline)
       {
@@ -580,8 +590,7 @@ namespace krys::gfx::opengl
         }
       });
 
-    auto removed = _buffers.Remove(buffer);
-    glDeleteBuffers(1, &removed->Id);
+    glDeleteBuffers(1, &id);
   }
 
   void GLDevice::Destroy(TextureHandle texture) noexcept
@@ -766,16 +775,35 @@ namespace krys::gfx::opengl
   {
     krys_debug_assert_msg(alignment > 0u && (alignment & (alignment - 1u)) == 0u,
                           "The alignment must be a power of two.");
-    const uint64 offset = AlignUp(_transientOffset, alignment);
-    if (offset + size > _desc.TransientMemoryPerFrame)
+    auto &blocks = _transientBlocks[_frameIndex];
+    auto index = _transientBlock;
+    auto offset = AlignUp(_transientOffset, alignment);
+    while (index < blocks.size() && offset + size > blocks[index].Size)
     {
-      krys_debug_assert_msg(false, "The frame's transient memory is used up.");
-      return {};
+      ++index;
+      offset = 0u;
+    }
+    if (index == blocks.size())
+    {
+      // As much as there is already, so that a frame that needs a lot only adds a few.
+      auto total = uint64 {0u};
+      for (const auto &block : blocks)
+      {
+        total += block.Size;
+      }
+      const auto added = CreateTransientBlock(std::max(total, size));
+      if (!added)
+      {
+        KRYS_LOG_ERROR("Part of a frame isn't drawn: {}", added.error());
+        return {};
+      }
+      blocks.push_back(*added);
     }
 
+    _transientBlock = index;
     _transientOffset = offset + size;
-    const uint64 base = uint64(_frameIndex) * _desc.TransientMemoryPerFrame + offset;
-    return {.Buffer = _transientBuffer, .Offset = base, .Data = Span<byte>(_transientMemory + base, size)};
+    const auto &block = blocks[index];
+    return {.Buffer = block.Buffer, .Offset = offset, .Data = Span<byte>(block.Memory + offset, size)};
   }
 
   // MARK: - Frames
@@ -791,6 +819,7 @@ namespace krys::gfx::opengl
       glDeleteSync(fence);
       fence = nullptr;
     }
+    _transientBlock = 0u;
     _transientOffset = 0u;
     _commandBuffer.Reset();
     _inFrame = true;
@@ -822,6 +851,13 @@ namespace krys::gfx::opengl
   void GLDevice::EndFrame() noexcept
   {
     krys_debug_assert_msg(_inFrame, "EndFrame without BeginFrame.");
+    // The blocks that this frame didn't need were last used by one that the GPU has finished with.
+    auto &blocks = _transientBlocks[_frameIndex];
+    while (blocks.size() > _transientBlock + 1u)
+    {
+      DestroyBuffer(blocks.back().Buffer);
+      blocks.pop_back();
+    }
     _frameFences[_frameIndex] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     _frameIndex = (_frameIndex + 1u) % FramesInFlight;
     _inFrame = false;

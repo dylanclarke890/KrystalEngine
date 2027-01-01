@@ -37,6 +37,7 @@
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
@@ -302,7 +303,7 @@ namespace krys::web::html
   {
     krys_debug_assert(Element());
     // Only for a user's click or key.
-    if (!HasTransientActivation() || !Element()->Renderer() || !Element()->IsMutable())
+    if (!HasTransientActivation() || !RenderedStyleOf(*Element()) || !Element()->IsMutable())
     {
       return;
     }
@@ -319,7 +320,7 @@ namespace krys::web::html
 
   void BaseDateAndTimeInputType::ShowPicker() noexcept
   {
-    if (!Element() || !Element()->Renderer())
+    if (!Element() || !RenderedStyleOf(*Element()))
     {
       return;
     }
@@ -637,16 +638,16 @@ namespace krys::web::html
       parameters.StepBase = 0;
     }
 
-    auto *renderer = element.Renderer();
+    const auto *style = RenderedStyleOf(element);
     parameters.AnchorRectInRootView =
-      renderer ? view->ContentsToView(renderer->AbsoluteBoundingBoxRect()) : RectI();
+      style ? view->ContentsToView(EnclosingRectI(RenderedBoundsInDocument(element))) : RectI();
     parameters.CurrentValue = element.Value();
 
-    if (renderer)
+    if (style)
     {
       parameters.IsAnchorElementRTL =
-        renderer->Style().GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
-      parameters.UseDarkAppearance = renderer->UseDarkAppearance();
+        style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
+      parameters.UseDarkAppearance = element.NodeDocument().UseDarkAppearance(style);
     }
     auto date = ParseToDateComponents(element.Value()).value_or(DateComponents());
     parameters.HasSecondField = ShouldHaveSecondField(date);

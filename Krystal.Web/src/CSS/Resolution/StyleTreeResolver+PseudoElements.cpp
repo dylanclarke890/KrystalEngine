@@ -9,15 +9,15 @@ namespace krys::web::css
 {
   namespace
   {
-    /// @brief Whether a box with @p style is a block in its parent's block formatting context, which
-    /// ::first-line and ::first-letter reach into.
-    // FIXME: Incomplete; layout should decide this.
-    KRYS_NODISCARD bool IsInParentBlockFormattingContext(const ComputedStyle &style) noexcept
+    /// @brief Whether a box with @p style is a block container in its parent's block formatting context,
+    /// whose first line is its parent's too if it comes first there.
+    /// @see https://drafts.csswg.org/css-pseudo-4/#first-formatted-line
+    KRYS_NODISCARD bool IsInFlowBlockContainer(const ComputedStyle &style) noexcept
     {
-      return (style.Display() == computed::Display::Block || style.Display() == computed::Display::ListItem)
-             && !computed::IsOutOfFlow(style.Position()) && style.UsedFloat() == computed::Float::None
-             && style.OverflowX() == computed::Overflow::Visible
-             && style.OverflowY() == computed::Overflow::Visible;
+      auto display = style.Display();
+      return (display == computed::Display::Block || display == computed::Display::ListItem
+              || display == computed::Display::FlowRoot)
+             && IsStyleInFlow(style);
     }
   }
 
@@ -53,19 +53,27 @@ namespace krys::web::css
       return null;
     }
 
-    // Without rules of its own, it can still be an ancestor's ::first-line or ::first-letter.
-    if (!style.HasPseudoStyle(type))
+    // Without rules of its own, or if it can't have any, it can still be an ancestor's ::first-line or
+    // ::first-letter.
+    bool isFirstLineOrLetter = type == PseudoElementType::FirstLine || type == PseudoElementType::FirstLetter;
+    if (!style.HasPseudoStyle(type)
+        || (isFirstLineOrLetter && !SupportsFirstLineAndLetterPseudoElement(style)))
     {
       return ResolveAncestorPseudoElement(element, identifier, elementUpdate);
     }
-    bool isFirstLineOrLetter = type == PseudoElementType::FirstLine || type == PseudoElementType::FirstLetter;
-    if (isFirstLineOrLetter && !SupportsFirstLineAndLetterPseudoElement(style))
+
+    auto resolutionContext = MakeResolutionContextForPseudoElement(elementUpdate, identifier);
+    // Its ::first-line is inside those of the ancestors whose first line is the same.
+    // @see https://drafts.csswg.org/css-pseudo-4/#first-formatted-line
+    auto enclosingFirstLine = type == PseudoElementType::FirstLine
+                                ? ResolveAncestorFirstLinePseudoElement(element, elementUpdate)
+                                : null;
+    if (enclosingFirstLine)
     {
-      return null;
+      resolutionContext.ParentStyle = enclosingFirstLine->Style.get();
     }
 
     // ::before, ::after and ::backdrop can be anchor-positioned, with position options.
-    auto resolutionContext = MakeResolutionContextForPseudoElement(elementUpdate, identifier);
     bool canHavePositionOptions = type == PseudoElementType::Before || type == PseudoElementType::After
                                   || type == PseudoElementType::Backdrop;
     Styleable styleable {element, identifier};
@@ -125,7 +133,6 @@ namespace krys::web::css
                                                     const PseudoElementIdentifier &identifier,
                                                     const ElementStyleUpdate &elementUpdate) noexcept
   {
-    krys_debug_assert(!elementUpdate.Style->HasPseudoStyle(identifier.Type));
     Maybe<ResolvedStyle> style;
     if (identifier.Type == PseudoElementType::FirstLine)
     {
@@ -152,11 +159,10 @@ namespace krys::web::css
     StyleTreeResolver::ResolveAncestorFirstLinePseudoElement(web::Element &element,
                                                              const ElementStyleUpdate &elementUpdate) noexcept
   {
-    // An inline on the first line takes the ::first-line style of its box parent, inheriting from it.
-    if (elementUpdate.Style->Display() == computed::Display::Inline)
+    // An inline on the first line takes the ::first-line style of its parent, inheriting from it.
+    if (IsInlineOnParentsLines(elementUpdate.Style->Display()))
     {
-      auto *parent = BoxGeneratingParent();
-      auto context = parent ? MakeResolutionContextForInheritedFirstLine(elementUpdate, parent->Style) : null;
+      auto context = MakeResolutionContextForInheritedFirstLine(elementUpdate, GetParent().Style);
       if (!context)
       {
         return null;
@@ -166,14 +172,13 @@ namespace krys::web::css
       return style;
     }
 
-    // The first block in a block formatting context is on its first line: the nearest ancestor with a
-    // ::first-line, through blocks in the same context, gives it its own.
-    if (!IsInParentBlockFormattingContext(*elementUpdate.Style)
-        || GetParent().ResolvedFirstLineAndLetterChild)
+    // The first line of a block that comes first in its parent is its parent's too, and so on up: each of
+    // them with a ::first-line gives it one, the outermost's around the others.
+    if (!IsInFlowBlockContainer(*elementUpdate.Style) || GetParent().IsPastFirstLine)
     {
       return null;
     }
-    web::Element *firstLineElement = nullptr;
+    List<web::Element *> firstLineElements;
     for (auto &parent : _parentStack | std::views::reverse)
     {
       if (parent.Style.Display() == computed::Display::Contents)
@@ -186,24 +191,28 @@ namespace krys::web::css
       }
       if (parent.Style.HasPseudoStyle(PseudoElementType::FirstLine))
       {
-        firstLineElement = parent.Element;
-        break;
+        firstLineElements.push_back(parent.Element);
       }
-      if (!IsInParentBlockFormattingContext(parent.Style))
+      if (!IsInFlowBlockContainer(parent.Style) || !parent.IsFirstInFlow)
       {
         break;
       }
-    }
-    if (!firstLineElement)
-    {
-      return null;
     }
 
     auto context = MakeResolutionContextForPseudoElement(elementUpdate, {PseudoElementType::FirstLine});
     // The matching state is the current element's, not the ancestor's.
     context.SelectorMatchingState = nullptr;
-    return GetScope().Resolver->StyleForPseudoElement(
-      *firstLineElement, PseudoElementRequest(PseudoElementType::FirstLine), context);
+    Maybe<ResolvedStyle> firstLineStyle;
+    for (auto *firstLineElement : firstLineElements | std::views::reverse)
+    {
+      if (auto style = GetScope().Resolver->StyleForPseudoElement(
+            *firstLineElement, PseudoElementRequest(PseudoElementType::FirstLine), context))
+      {
+        firstLineStyle = krys::move(style);
+        context.ParentStyle = firstLineStyle->Style.get();
+      }
+    }
+    return firstLineStyle;
   }
 
   Maybe<ResolvedStyle> StyleTreeResolver::ResolveAncestorFirstLetterPseudoElement(
@@ -219,19 +228,19 @@ namespace krys::web::css
       {
         return &element;
       }
-      if (GetParent().ResolvedFirstLineAndLetterChild)
+      if (GetParent().IsPastFirstLetter)
       {
         return nullptr;
       }
-      bool skipInlines = elementUpdate.Style->Display() == computed::Display::Inline;
-      if (!skipInlines && !IsInParentBlockFormattingContext(*elementUpdate.Style))
+      bool skipInlines = IsInlineOnParentsLines(elementUpdate.Style->Display());
+      if (!skipInlines && !IsInFlowBlockContainer(*elementUpdate.Style))
       {
         return nullptr;
       }
       for (auto &parent : _parentStack | std::views::reverse)
       {
         auto display = parent.Style.Display();
-        if (display == computed::Display::Contents || (skipInlines && display == computed::Display::Inline))
+        if (display == computed::Display::Contents || (skipInlines && IsInlineOnParentsLines(display)))
         {
           continue;
         }
@@ -244,7 +253,7 @@ namespace krys::web::css
         {
           return parent.Element;
         }
-        if (!IsInParentBlockFormattingContext(parent.Style))
+        if (!IsInFlowBlockContainer(parent.Style))
         {
           return nullptr;
         }

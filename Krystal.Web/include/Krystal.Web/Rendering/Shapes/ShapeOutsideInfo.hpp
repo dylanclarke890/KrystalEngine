@@ -31,8 +31,9 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
+#include "Krystal.Web/BoxLayout/Floats/LayoutShape.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
-#include "Krystal.Web/Rendering/Shapes/LayoutShape.hpp"
 
 namespace krys::web
 {
@@ -139,4 +140,8 @@ namespace krys::web
 
     KRYS_NODISCARD const LayoutShape &ComputedShape() const noexcept;
   };
+
+  /// @brief The rounded rect of @p renderer's @p box, for a box shape.
+  KRYS_NODISCARD LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
+                                                                 const RenderBox &renderer) noexcept;
 }

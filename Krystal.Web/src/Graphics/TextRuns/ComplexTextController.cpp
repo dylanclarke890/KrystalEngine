@@ -23,6 +23,7 @@
  */
 
 #include "Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp"
+#include "Krystal.Core/Containers/Array.hpp"
 #include "Krystal.Core/Strings/CodePointIterator.hpp"
 #include "Krystal.Core/Strings/Unicode.hpp"
 #include "Krystal.Text/CharacterProperties.hpp"
@@ -1111,6 +1112,50 @@ namespace krys::web
 
   // Missing glyphs run constructor. Shaping doesn't generate a run of missing glyphs, so we use the primary
   // font's missing glyph in order to match the fast text code path.
+  namespace
+  {
+    /// @brief The memory of the shaped runs that were last deleted.
+    struct SpareRunMemory
+    {
+      constexpr static size_t MaxBlocks = 8;
+
+      Array<void *, MaxBlocks> Blocks {};
+      size_t Count {0};
+
+      ~SpareRunMemory() noexcept
+      {
+        while (Count)
+        {
+          ::operator delete(Blocks[--Count]);
+        }
+      }
+    };
+
+    KRYS_NODISCARD SpareRunMemory &SpareRuns() noexcept
+    {
+      thread_local SpareRunMemory spare;
+      return spare;
+    }
+  }
+
+  void *ComplexTextController::ComplexTextRun::operator new(size_t size)
+  {
+    krys_debug_assert(size == sizeof(ComplexTextRun));
+    auto &spare = SpareRuns();
+    return spare.Count ? spare.Blocks[--spare.Count] : ::operator new(size);
+  }
+
+  void ComplexTextController::ComplexTextRun::operator delete(void *memory, size_t) noexcept
+  {
+    auto &spare = SpareRuns();
+    if (spare.Count == SpareRunMemory::MaxBlocks)
+    {
+      ::operator delete(memory);
+      return;
+    }
+    spare.Blocks[spare.Count++] = memory;
+  }
+
   ComplexTextController::ComplexTextRun::ComplexTextRun(const Font &font, utf8_stringview characters,
                                                         uint32 stringLocation, uint32 indexBegin,
                                                         uint32 indexEnd, bool ltr) noexcept

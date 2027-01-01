@@ -1,9 +1,9 @@
 ﻿#include "Krystal.Web/Rendering/FormControls/RenderSlider.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -11,8 +11,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::layout::tests
 {
@@ -158,9 +158,19 @@ layer at (0,0) size 800x66
                                       u8"<datalist id=d><option value=50><option value=20><option value=x>"
                                       u8"<option disabled value=70></datalist>");
     auto &renderer = *fixture.ById(u8"range").Renderer();
-    auto part = RenderTheme::Singleton().CreateControlPart(renderer);
+    auto part = RenderTheme::Singleton().CreateControlPart(renderer.Style().UsedAppearance());
     REQUIRE(part);
-    RenderTheme::Singleton().UpdateControlPartForRenderer(*part, renderer);
+    RenderTheme::Singleton().UpdateControlPart(*part, *renderer.GetElement(), {});
     CHECK(Downcast<SliderTrackPart>(*part).TickRatios() == List<double> {0.25, 0.1});
+  }
+
+  TEST_CASE("RenderSlider: a vertical line is as wide as a slider on it", "[Rendering][RenderSlider]")
+  {
+    // The slider is as high as its track is long, which isn't its height on the line.
+    ResolverFixture fixture {
+      AhemDocument(u8"input { margin: 0 } div { writing-mode: vertical-rl; height: 300px }",
+                   u8"<div id=line>x<input type=range></div>")};
+    (void)fixture.Document->UpdateLayout();
+    CHECK(fixture.ById(u8"line").GetRenderBox()->Width() == 25_lu);
   }
 }

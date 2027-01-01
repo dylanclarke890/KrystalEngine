@@ -24,13 +24,13 @@
  */
 
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/CSS/Align/Used/ContentPosition.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
 
 namespace krys::web::layout
 {

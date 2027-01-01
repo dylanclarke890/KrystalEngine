@@ -29,6 +29,7 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Point.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Values/Generic/SharedFixedList.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/Separated.hpp"
 #include "Krystal.Web/CSS/Values/Modifiers/SerialiseSeparated.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToSpecified.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
 {

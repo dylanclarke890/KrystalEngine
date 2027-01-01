@@ -3,6 +3,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include <algorithm>
 #include <compare>
+#include <functional>
 #include <initializer_list>
 #include <llvm/ADT/SmallVector.h>
 #include <ranges>
@@ -40,6 +41,18 @@ namespace krys
     using Base::Base;
 
     SmallList() noexcept = default;
+
+    ~SmallList() noexcept = default;
+
+    SmallList(const SmallList &) noexcept = default;
+
+    /// @note `SmallVector`'s isn't `noexcept`, without which a list of what holds one would copy its elements
+    /// as it grows.
+    SmallList(SmallList &&) noexcept = default;
+
+    SmallList &operator=(const SmallList &) noexcept = default;
+
+    SmallList &operator=(SmallList &&) noexcept = default;
 
     /// @brief A list of the elements of @p range.
     template <std::ranges::input_range TRange>
@@ -125,6 +138,17 @@ namespace krys
     friend void swap(SmallList &a, SmallList &b) noexcept
     {
       a.swap(b);
+    }
+
+    /// @brief Removes the elements that @p predicate, which is called once for each in order, holds for.
+    /// @return How many there were.
+    template <typename TPredicate>
+    friend size_t erase_if(SmallList &list, TPredicate predicate) noexcept
+    {
+      const auto removed = std::ranges::remove_if(list, std::ref(predicate));
+      const auto count = removed.size();
+      list.erase(removed.begin(), removed.end());
+      return count;
     }
 
     KRYS_NODISCARD friend bool operator==(const SmallList &a, const SmallList &b) noexcept

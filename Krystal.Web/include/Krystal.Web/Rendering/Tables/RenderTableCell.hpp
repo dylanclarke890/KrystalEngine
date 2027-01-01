@@ -29,10 +29,10 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/Sizing/Computed/PreferredSize.hpp"
 #include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 
 namespace krys::web
 {

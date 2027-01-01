@@ -107,4 +107,28 @@ namespace krys::web::svg
     }
     return view;
   }
+
+  Maybe<ViewSpecification> ViewSpecification::ParseSpaceSegment(DOMStringView fragment, SizeF size) noexcept
+  {
+    auto buffer = fragment;
+    if (!SkipViewSpecificationToken(buffer, u8"xywh="))
+    {
+      return null;
+    }
+    auto isPercent = SkipViewSpecificationToken(buffer, u8"percent:");
+    if (!isPercent)
+    {
+      (void)SkipViewSpecificationToken(buffer, u8"pixel:");
+    }
+    auto rect = SVGFitToViewBox::ParseViewBox(buffer);
+    if (!rect || rect->IsEmpty())
+    {
+      return null;
+    }
+    if (isPercent)
+    {
+      rect->Scale(size.Width() / 100, size.Height() / 100);
+    }
+    return ViewSpecification {.ViewBox = *rect};
+  }
 }

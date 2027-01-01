@@ -4,8 +4,8 @@
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillAttachment.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/FillBox.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrNone.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Values/Computed/CoordinatedValueList.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include <algorithm>
 
 namespace krys::web

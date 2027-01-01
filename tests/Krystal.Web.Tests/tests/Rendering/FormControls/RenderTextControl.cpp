@@ -1,9 +1,10 @@
 ﻿#include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Editing/EditorTestUtils.hpp"
 #include "Krystal.Web.Tests/Input/InputTestUtils.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/MutationObserver/MutationObserver.hpp"
 #include "Krystal.Web/DOM/MutationObserver/MutationRecord.hpp"
@@ -75,6 +76,11 @@ layer at (447,18) size 51x10
 
   TEST_CASE("RenderTextControl: dragging a resizer resizes the box", "[Rendering][RenderTextControl]")
   {
+    // This is about the render tree's own layers.
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = false;
     web::tests::EditorFixture fixture(
       u8"<div id=box style=overflow:auto;resize:both;width:100px;height:50px;min-height:40px></div>");
     auto &box = fixture.ById(u8"box");

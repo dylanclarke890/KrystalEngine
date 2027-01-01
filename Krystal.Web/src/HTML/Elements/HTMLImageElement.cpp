@@ -1,13 +1,17 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Image/ImageDecoder.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQueryEvaluator.hpp"
 #include "Krystal.Web/CSS/Viewport/Used/Zoom.hpp"
 #include "Krystal.Web/DOM/Internals/Iterators/SubtreeRanges.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/HTML/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormElement.hpp"
@@ -21,6 +25,8 @@
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include <limits>
 
@@ -161,9 +167,9 @@ namespace krys::web
         this);
     }
 
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
-      // Without a renderer, the width attribute, or else the image's own width.
+      // Without a box, the width attribute, or else the image's own width.
       if (auto width = html::Numbers::ParseNonNegativeInteger(AttributeOrEmpty(u8"width")); width.Success())
       {
         return ClampedAttributeLength(width.Value);
@@ -175,6 +181,15 @@ namespace krys::web
       }
     }
 
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      auto size = painting::ContentSizeOf(*placement, *this);
+      return size ? static_cast<uint32>(
+                      css::used::AdjustLayoutUnitForAbsoluteZoom(
+                        size->Width(), placement->FragmentsOf(*this).front().GeneratingBox().Style())
+                        .Round())
+                  : 0;
+    }
     auto *box = DynamicDowncast<RenderBox>(Renderer());
     if (!box)
     {
@@ -200,9 +215,9 @@ namespace krys::web
         this);
     }
 
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
-      // Without a renderer, the height attribute, or else the image's own height.
+      // Without a box, the height attribute, or else the image's own height.
       if (auto height = html::Numbers::ParseNonNegativeInteger(AttributeOrEmpty(u8"height"));
           height.Success())
       {
@@ -215,6 +230,15 @@ namespace krys::web
       }
     }
 
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      auto size = painting::ContentSizeOf(*placement, *this);
+      return size ? static_cast<uint32>(
+                      css::used::AdjustLayoutUnitForAbsoluteZoom(
+                        size->Height(), placement->FragmentsOf(*this).front().GeneratingBox().Style())
+                        .Round())
+                  : 0;
+    }
     auto *box = DynamicDowncast<RenderBox>(Renderer());
     if (!box)
     {
@@ -230,28 +254,40 @@ namespace krys::web
     html::Reflect<uint32>(*this, u8"height", krys::move(value));
   }
 
+  namespace
+  {
+    /// @brief The size of @p image, @p element's, by itself: @p density CSS pixels for each of its own, and
+    /// for what an SVG image doesn't say, CSS's default size.
+    /// @see https://html.spec.whatwg.org/multipage/embedded-content.html#dom-img-naturalwidth
+    KRYS_NODISCARD LayoutSize NaturalSizeOf(const HTMLImageElement &element, CachedImage *image,
+                                            float density) noexcept
+    {
+      const auto *decoded = image && !image->ErrorOccurred() ? image->GetImage() : nullptr;
+      if (!decoded)
+      {
+        return {};
+      }
+      if (decoded->DrawsSVGImage())
+      {
+        return LayoutSize(image->NaturalDimensions().ScaledBy(density).SizeFor(null, null, {300, 150}));
+      }
+      const auto *style = RenderedStyleOf(element);
+      auto size =
+        decoded->Size(style ? css::ToPlatform<css::computed::ImageOrientation> {}(style->ImageOrientation())
+                            : img::ImageOrientation(img::ImageOrientation::Orientation::FromImage));
+      size.Scale(density);
+      return LayoutSize(size);
+    }
+  }
+
   uint32 HTMLImageElement::NaturalWidth() const noexcept
   {
-    auto *image = _imageLoader->Image();
-    if (!image)
-    {
-      return 0u;
-    }
-
-    return image->UnclampedImageSizeForRenderer(Renderer(), EffectiveImageDevicePixelRatio())
-      .Width()
-      .ToUnsigned();
+    return NaturalSizeOf(*this, _imageLoader->Image(), EffectiveImageDevicePixelRatio()).Width().ToUnsigned();
   }
 
   uint32 HTMLImageElement::NaturalHeight() const noexcept
   {
-    auto *image = _imageLoader->Image();
-    if (!image)
-    {
-      return 0u;
-    }
-
-    return image->UnclampedImageSizeForRenderer(Renderer(), EffectiveImageDevicePixelRatio())
+    return NaturalSizeOf(*this, _imageLoader->Image(), EffectiveImageDevicePixelRatio())
       .Height()
       .ToUnsigned();
   }
@@ -808,6 +844,11 @@ namespace krys::web
       return;
     }
 
+    if (localName == u8"alt" || localName == u8"title")
+    {
+      // Its box has the text, for while there's no image.
+      ReportLayoutChange(dom::LayoutMark::NeedsBoxes);
+    }
     if (localName == u8"alt")
     {
       if (auto *renderImage = DynamicDowncast<RenderImage>(Renderer()))

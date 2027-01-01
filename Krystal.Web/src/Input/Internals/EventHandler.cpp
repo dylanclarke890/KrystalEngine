@@ -29,6 +29,7 @@
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
@@ -46,7 +47,9 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingBehavior.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAnchorElement.hpp"
@@ -61,6 +64,7 @@
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
+#include "Krystal.Web/Input/Internals/BoxResizing.hpp"
 #include "Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp"
 #include "Krystal.Web/Input/Internals/ScrollLatchingController.hpp"
 #include "Krystal.Web/Input/Internals/WheelEventDeltaFilter.hpp"
@@ -74,7 +78,10 @@
 #include "Krystal.Web/Loader/Cache/CachedImage.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/Pasteboard/StaticPasteboard.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
@@ -88,6 +95,9 @@
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
+#include "Krystal.Web/Rendering/RenderView.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
 #include <algorithm>
 #include <ranges>
 
@@ -95,9 +105,26 @@ namespace krys::web
 {
   namespace
   {
+    /// @brief What dragging from @p pointInDocument, over @p node, resizes in the box layout: the element of
+    /// @p node, or around it if it's text. It's null if that's nothing.
+    KRYS_NODISCARD Element *ElementResizedAt(Node *node, PointF pointInDocument) noexcept
+    {
+      auto *element = DynamicDowncast<Element>(node);
+      if (!element && node)
+      {
+        element = node->ParentElementInComposedTree();
+      }
+      return element && IsOverResizer(*element, pointInDocument) ? element : nullptr;
+    }
+
     /// @brief The scrollable area a box scrolls with: a list box's own, or its layer's.
     KRYS_NODISCARD ScrollableArea *ScrollableAreaForBox(RenderBox &box) noexcept
     {
+      auto *element = box.GetElement();
+      if (auto *scroller = element ? box.View().FrameView().ScrollerOf(*element) : nullptr)
+      {
+        return scroller;
+      }
       if (auto *renderListBox = DynamicDowncast<RenderListBox>(box))
       {
         return renderListBox;
@@ -401,6 +428,7 @@ namespace krys::web
   void EventHandler::Clear() noexcept
   {
     _hoverTimer.Stop();
+    _resizedElement = nullptr;
     _resizeLayer = nullptr;
     _capturingMouseEventsElement = nullptr;
     ClearElementUnderMouse();
@@ -551,6 +579,17 @@ namespace krys::web
     _clickCount = platformMouseEvent.ClickCount();
     _clickNode = ShareRefPtr(mouseEvent.TargetNode());
 
+    auto pointInDocument = PointF(mouseEvent.GetHitTestResult().PointInInnerNodeFrame());
+    if (auto *element = ElementResizedAt(_clickNode.get(), pointInDocument))
+    {
+      _resizedElement = CreateWeakPtr(element);
+      _offsetFromResizeCorner = OffsetFromResizeCorner(*element, pointInDocument);
+      RefPtr<Node> resizedNode = _clickNode;
+      (void)DispatchMouseEvent(event_names::MouseDown, resizedNode.get(), _clickCount, platformMouseEvent,
+                               FireMouseOverOut::Yes);
+      return true;
+    }
+
     auto *layer = _clickNode && _clickNode->Renderer() ? _clickNode->Renderer()->EnclosingLayer() : nullptr;
     auto localPoint = RoundedPointI(mouseEvent.GetHitTestResult().LocalPoint());
     if (layer && layer->IsPointInResizeControl(localPoint))
@@ -673,7 +712,22 @@ namespace krys::web
       *hitTestResult = mouseEvent.GetHitTestResult();
     }
 
-    if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
+    if (RefPtr<Element> resizedElement = ShareRefPtr(_resizedElement.get()))
+    {
+      auto pointInDocument =
+        PointF(frame->View()->WindowToContents(FlooredPointI(platformMouseEvent.Position())));
+      if (_mousePressed)
+      {
+        ResizeBoxTo(*resizedElement, pointInDocument, _offsetFromResizeCorner);
+      }
+      if (const auto *style = RenderedStyleOf(*resizedElement);
+          style && css::computed::ShouldPlaceVerticalScrollbarOnLeft(*style))
+      {
+        // Its left edge may stay where it is, and its corner with it.
+        _offsetFromResizeCorner.SetWidth(OffsetFromResizeCorner(*resizedElement, pointInDocument).Width());
+      }
+    }
+    else if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
     {
       resizeLayer->Resize(platformMouseEvent, _offsetFromResizeCorner);
 
@@ -734,6 +788,7 @@ namespace krys::web
     _mouseDownMayStartSelect = false;
     _mouseDownMayStartAutoscroll = false;
 
+    _resizedElement = nullptr;
     if (auto *resizeLayer = _resizeLayer.get())
     {
       resizeLayer->SetInResizeMode(false);
@@ -861,6 +916,7 @@ namespace krys::web
     bool swallowClickEvent =
       SwallowAnyClickEvent(platformMouseEvent, mouseEvent, IgnoreAncestorNodesForClickEvent::No);
 
+    _resizedElement = nullptr;
     if (auto *resizeLayer = _resizeLayer.get())
     {
       resizeLayer->SetInResizeMode(false);
@@ -895,6 +951,34 @@ namespace krys::web
     auto *frameView = _frame.View();
     if (!node || !frameView)
     {
+      return areas;
+    }
+
+    if (const auto *tree = frameView->ScrollContainers())
+    {
+      for (auto *ancestor = node; ancestor; ancestor = ancestor->ParentInComposedTree())
+      {
+        auto fragments = frameView->Placement()->FragmentsOf(*ancestor);
+        if (fragments.empty())
+        {
+          continue;
+        }
+        const auto *element = DynamicDowncast<Element>(*ancestor);
+        auto around = element ? tree->ElementsFrom(*element) : List<Element *> {};
+        if (around.empty())
+        {
+          around = tree->ElementsFrom(tree->IndexAround(fragments.front().GeneratingBox()));
+        }
+        for (auto *scrolledElement : around)
+        {
+          if (auto *scroller = frameView->ScrollerOf(*scrolledElement))
+          {
+            areas.push_back(scroller);
+          }
+        }
+        break;
+      }
+      areas.push_back(frameView);
       return areas;
     }
 
@@ -1627,6 +1711,22 @@ namespace krys::web
 
     if (node)
     {
+      if (const auto *view = _frame.View(); view && _frame.View()->ScrollContainers())
+      {
+        // (A list box's keys move its selection.)
+        auto areas = layout::ListBoxOf(DynamicDowncast<Element>(*node))
+                       ? List<ScrollableArea *> {}
+                       : ScrollableAreasEnclosing(node.get());
+        for (auto *area : areas)
+        {
+          if (area != view && area->Scroll(direction, granularity))
+          {
+            SetFrameWasScrolledByUser();
+            return true;
+          }
+        }
+        return false;
+      }
       auto *r = node->Renderer();
       if (r && !r->IsRenderListBox() && r->EnclosingBox().Scroll(direction, granularity))
       {
@@ -1636,6 +1736,23 @@ namespace krys::web
     }
 
     return false;
+  }
+
+  bool EventHandler::ScrollFocused(ScrollDirection direction, ScrollGranularity granularity,
+                                   uint32 stepCount) noexcept
+  {
+    RefPtr<Element> element = ShareRefPtr(_frame.Document()->FocusedElement());
+    if (!element)
+    {
+      return false;
+    }
+    if (const auto *view = _frame.View(); view && _frame.View()->ScrollContainers())
+    {
+      return std::ranges::any_of(ScrollableAreasEnclosing(element.get()), [&](ScrollableArea *area)
+                                 { return area != view && area->Scroll(direction, granularity, stepCount); });
+    }
+    auto *renderer = element->Renderer();
+    return renderer && renderer->EnclosingBox().Scroll(direction, granularity, stepCount);
   }
 
   ScrollIsAnimated EventHandler::KeyboardScrollIsAnimated() const noexcept
@@ -1661,6 +1778,30 @@ namespace krys::web
 
     if (node)
     {
+      if (const auto *view = _frame.View(); view && _frame.View()->ScrollContainers())
+      {
+        auto areas = layout::ListBoxOf(DynamicDowncast<Element>(*node))
+                       ? List<ScrollableArea *> {}
+                       : ScrollableAreasEnclosing(node.get());
+        for (auto *area : areas)
+        {
+          auto *scroller = DynamicDowncast<ElementScroller>(area);
+          const auto *style = scroller ? RenderedStyleOf(scroller->ScrolledElement()) : nullptr;
+          if (!style)
+          {
+            continue;
+          }
+          auto writingMode = style->GetWritingMode();
+          if (scroller->Scroll(
+                LogicalToPhysical(direction, writingMode.IsHorizontal(), writingMode.IsBlockFlipped()),
+                granularity, 1, animated))
+          {
+            SetFrameWasScrolledByUser();
+            return true;
+          }
+        }
+        return false;
+      }
       auto *r = node->Renderer();
       if (r && !r->IsRenderListBox()
           && r->EnclosingBox().LogicalScroll(direction, granularity, 1, nullptr, animated))
@@ -1920,7 +2061,8 @@ namespace krys::web
       return null;
     }
 
-    if (auto *resizeLayer = _resizeLayer.get(); resizeLayer && resizeLayer->InResizeMode())
+    if (auto *resizeLayer = _resizeLayer.get();
+        _resizedElement.get() || (resizeLayer && resizeLayer->InResizeMode()))
     {
       return null;
     }
@@ -1937,13 +2079,12 @@ namespace krys::web
       return null;
     }
 
-    const RenderObject *renderer = node->Renderer();
+    const auto *style = RenderedStyleOf(*node);
     if (auto *element = DynamicDowncast<Element>(node); element && result.GetPseudoElementIdentifier())
     {
-      auto *pseudoElementRenderer = css::Styleable(*element, result.GetPseudoElementIdentifier()).Renderer();
-      renderer = pseudoElementRenderer ? pseudoElementRenderer : renderer;
+      const auto *pseudoElementStyle = element->ComputedStyle(result.GetPseudoElementIdentifier());
+      style = pseudoElementStyle ? pseudoElementStyle : style;
     }
-    const css::ComputedStyle *style = renderer ? &renderer->Style() : nullptr;
     bool horizontalText = !style || style->GetWritingMode().IsHorizontal();
     Cursor iBeam(horizontalText ? Cursor::Type::IBeam : Cursor::Type::VerticalText);
 
@@ -1965,7 +2106,7 @@ namespace krys::web
         float scale = styleImage->ImageScaleFactor();
         // Get hotspot and convert from logical pixels to physical pixels.
         auto hotSpot = styleCursorImage.HotSpot;
-        auto *image = cachedImage->ImageForRenderer(renderer);
+        auto *image = cachedImage->ImageForRenderer(nullptr);
         if (!image || cachedImage->ErrorOccurred())
         {
           continue;
@@ -2003,7 +2144,14 @@ namespace krys::web
           return Cursor(Cursor::Type::Hand);
         }
 
-        auto *resizerRenderer = node->Renderer();
+        if (auto *element = ElementResizedAt(node, PointF(result.PointInInnerNodeFrame())))
+        {
+          return Cursor(css::computed::ShouldPlaceVerticalScrollbarOnLeft(*RenderedStyleOf(*element))
+                          ? Cursor::Type::SouthWestResize
+                          : Cursor::Type::SouthEastResize);
+        }
+
+        auto *resizerRenderer = painting::PlacementOf(*node) ? nullptr : node->Renderer();
 
         if (resizerRenderer && resizerRenderer->IsRenderText())
         {
@@ -2035,8 +2183,8 @@ namespace krys::web
         // }
 
         if ((editable
-             || (renderer && renderer->IsRenderText() && node->CanStartSelection()
-                 && css::used::UserSelect(renderer->Style()) != css::computed::UserSelect::None))
+             || (style && Is<Text>(*node) && node->CanStartSelection()
+                 && css::used::UserSelect(*style) != css::computed::UserSelect::None))
             && !result.GetScrollbar())
         {
           return iBeam;
@@ -2275,13 +2423,17 @@ namespace krys::web
         break;
       }
 
-      auto *box = candidate->GetRenderBox();
-      if (!box || !box->CanBeScrolledAndHasScrollableArea())
+      ScrollableArea *candidateArea = nullptr;
+      if (view->ScrollContainers())
       {
-        continue;
+        auto *element = DynamicDowncast<Element>(*candidate);
+        auto *scroller = element ? view->ScrollerOf(*element) : nullptr;
+        candidateArea = scroller && scroller->CanAutoscroll() ? scroller : nullptr;
       }
-
-      auto *candidateArea = ScrollableAreaForBox(*box);
+      else if (auto *box = candidate->GetRenderBox(); box && box->CanBeScrolledAndHasScrollableArea())
+      {
+        candidateArea = ScrollableAreaForBox(*box);
+      }
       if (!candidateArea)
       {
         continue;
@@ -2327,11 +2479,6 @@ namespace krys::web
                                                                const SizeF &filteredPlatformDelta) noexcept
   {
     bool shouldHandleEvent = wheelEvent.DeltaX() || wheelEvent.DeltaY();
-    if (!startNode->Renderer())
-    {
-      return false;
-    }
-
     if (!shouldHandleEvent)
     {
       return false;
@@ -2353,6 +2500,28 @@ namespace krys::web
                                                                const PlatformWheelEvent &event,
                                                                SizeF biasedDelta) noexcept
   {
+    // (An option in a list box has no box, but the list box scrolls.)
+    if (auto *view = _frame.View(); view && view->ScrollContainers())
+    {
+      for (auto *area : ScrollableAreasEnclosing(startNode))
+      {
+        if (area == view)
+        {
+          break;
+        }
+        if (ScrollableAreaCanHandleEvent(event, *area) && HandleWheelEventInScrollableArea(event, *area))
+        {
+          return true;
+        }
+        biasedDelta = area->DeltaForPropagation(biasedDelta);
+        if (area->ShouldBlockScrollPropagation(biasedDelta))
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     if (!startNode->Renderer())
     {
       return false;
@@ -2525,7 +2694,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool DispatchSelectStart(Node *node) noexcept
     {
-      if (!node || !node->Renderer())
+      if (!node || !RenderedStyleOf(*node))
       {
         return true;
       }
@@ -2673,10 +2842,9 @@ namespace krys::web
     RefPtr<Node> targetNode = ShareRefPtr(result.TargetNode());
     VisibleSelection newSelection;
 
-    if (targetNode && targetNode->Renderer())
+    if (targetNode && RenderedStyleOf(*targetNode))
     {
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull())
       {
         newSelection = VisibleSelection(pos);
@@ -2699,10 +2867,9 @@ namespace krys::web
     RefPtr<Node> targetNode = ShareRefPtr(result.TargetNode());
     VisibleSelection newSelection;
 
-    if (targetNode && targetNode->Renderer())
+    if (targetNode && RenderedStyleOf(*targetNode))
     {
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull())
       {
         newSelection = VisibleSelection(pos);
@@ -2745,11 +2912,11 @@ namespace krys::web
       return;
     }
 
-    if (RefPtr<Node> targetNode = ShareRefPtr(result.TargetNode()); targetNode && targetNode->Renderer())
+    if (RefPtr<Node> targetNode = ShareRefPtr(result.TargetNode());
+        targetNode && RenderedStyleOf(*targetNode))
     {
       VisibleSelection newSelection;
-      VisiblePosition pos(
-        targetNode->Renderer()->VisiblePositionForPoint(result.LocalPoint(), HitTestSource::User));
+      VisiblePosition pos(PositionAtPoint(*targetNode, result));
       if (pos.IsNotNull()
           && dom::TreeQueries::IsDescendant(*pos.DeepEquivalent().DeprecatedNode(), *urlElement))
       {
@@ -3173,14 +3340,13 @@ namespace krys::web
     }
 
     RefPtr<Node> targetNode = ShareRefPtr(event.TargetNode());
-    if (!(targetNode && targetNode->Renderer() && MouseDownMayStartSelect()))
+    if (!(targetNode && RenderedStyleOf(*targetNode) && MouseDownMayStartSelect()))
     {
       return false;
     }
 
     VisibleSelection newSelection;
-    VisiblePosition pos(
-      targetNode->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User));
+    VisiblePosition pos(PositionAtPoint(*targetNode, event.GetHitTestResult()));
     if (pos.IsNotNull())
     {
       newSelection = VisibleSelection(pos);
@@ -3197,7 +3363,7 @@ namespace krys::web
     Ref<Frame> frame = ShareRef(_frame);
     (void)frame->Document()->UpdateLayoutIgnorePendingStylesheets();
     RefPtr<Node> targetNode = ShareRefPtr(event.TargetNode());
-    if (!targetNode || !targetNode->Renderer() || !MouseDownMayStartSelect())
+    if (!targetNode || !RenderedStyleOf(*targetNode) || !MouseDownMayStartSelect())
     {
       return false;
     }
@@ -3219,8 +3385,7 @@ namespace krys::web
       }
     }
 
-    VisiblePosition visiblePosition(
-      targetNode->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User));
+    VisiblePosition visiblePosition(PositionAtPoint(*targetNode, event.GetHitTestResult()));
     if (visiblePosition.IsNull())
     {
       visiblePosition = VisiblePosition(FirstPositionInOrBeforeNode(targetNode.get()));
@@ -3317,7 +3482,7 @@ namespace krys::web
   {
     auto *node = event.TargetNode();
 
-    if (!node || !node->Renderer())
+    if (!node || !RenderedStyleOf(*node))
     {
       return true;
     }
@@ -3396,6 +3561,12 @@ namespace krys::web
         return true;
       }
 
+      if (auto *view = _frame.View(); _mousePressNode && view && view->ScrollContainers())
+      {
+        auto *element = DynamicDowncast<Element>(*_mousePressNode);
+        const auto *scroller = element ? view->ScrollerOf(*element) : nullptr;
+        return Is<Document>(*_mousePressNode) || (scroller && scroller->CanAutoscroll());
+      }
       auto *mousePressBox =
         _mousePressNode ? DynamicDowncast<RenderBox>(_mousePressNode->Renderer()) : nullptr;
       if (mousePressBox && mousePressBox->CanBeProgramaticallyScrolled())
@@ -3410,13 +3581,13 @@ namespace krys::web
   }
 
   VisiblePosition EventHandler::SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection,
-                                                                         const LayoutPoint &localPoint,
+                                                                         const HitTestResult &result,
                                                                          Node *targetNode) noexcept
   {
-    PointF selectionEndPoint = localPoint;
+    PointF selectionEndPoint = result.LocalPoint();
     auto *editableElement = selection.RootEditableElement();
 
-    if (!targetNode || !targetNode->Renderer())
+    if (!targetNode || !RenderedStyleOf(*targetNode))
     {
       return {};
     }
@@ -3424,18 +3595,21 @@ namespace krys::web
     Node *adjustedTarget = targetNode;
     if (editableElement && !editableElement->Contains(targetNode))
     {
-      if (!editableElement->Renderer())
+      if (!RenderedStyleOf(*editableElement))
       {
         return {};
       }
 
-      PointF absolutePoint = targetNode->Renderer()->LocalToAbsolute(PointF(selectionEndPoint));
-      selectionEndPoint = editableElement->Renderer()->AbsoluteToLocal(absolutePoint);
+      if (!painting::PlacementOf(*targetNode))
+      {
+        PointF absolutePoint = targetNode->Renderer()->LocalToAbsolute(PointF(selectionEndPoint));
+        selectionEndPoint = editableElement->Renderer()->AbsoluteToLocal(absolutePoint);
+      }
       adjustedTarget = editableElement;
     }
 
-    return adjustedTarget->Renderer()->VisiblePositionForPoint(LayoutPoint(selectionEndPoint),
-                                                               HitTestSource::User);
+    return PositionAtPoint(*adjustedTarget, PointF(result.PointInInnerNodeFrame()),
+                           LayoutPoint(selectionEndPoint));
   }
 
   bool EventHandler::HandleMouseDraggedEvent(const MouseEventWithHitTestResults &event,
@@ -3459,8 +3633,8 @@ namespace krys::web
       return false;
     }
 
-    RenderObject *renderer = targetNode->Renderer();
-    if (!renderer)
+    Node *autoscrolledFrom = targetNode.get();
+    if (!RenderedStyleOf(*targetNode))
     {
       auto *parent = dom::TreeTraversal::ParentOrShadowHostElement(*targetNode);
       if (!parent)
@@ -3468,18 +3642,18 @@ namespace krys::web
         return false;
       }
 
-      renderer = parent->Renderer();
-      if (!renderer || !renderer->IsRenderListBox())
+      if (!layout::ListBoxOf(parent) || !RenderedStyleOf(*parent))
       {
         return false;
       }
+      autoscrolledFrom = parent;
     }
 
     _mouseDownMayStartDrag = false;
 
     if (_mouseDownMayStartAutoscroll && !_autoscrollController->PanScrollInProgress())
     {
-      _autoscrollController->StartAutoscrollForSelection(renderer);
+      _autoscrollController->StartAutoscrollForSelection(*autoscrolledFrom);
       _mouseDownMayStartAutoscroll = false;
     }
 
@@ -3535,8 +3709,8 @@ namespace krys::web
     }
 
     auto &selection = _frame.Document()->Selection();
-    VisiblePosition targetPosition = SelectionExtentRespectingEditingBoundary(
-      selection.Selection(), hitTestResult.LocalPoint(), target.get());
+    VisiblePosition targetPosition =
+      SelectionExtentRespectingEditingBoundary(selection.Selection(), hitTestResult, target.get());
 
     // Don't modify the selection if we're not on a node.
     if (targetPosition.IsNull())
@@ -3553,15 +3727,11 @@ namespace krys::web
     // FIXME: Isn't there a better non-SVG-specific way to do this?
     if (RefPtr<Node> selectionBaseNode = ShareRefPtr(newSelection.CanonicalAnchor().DeprecatedNode()))
     {
-      if (auto *selectionBaseRenderer = selectionBaseNode->Renderer())
+      if (const auto *svgElement = DynamicDowncast<SVGElement>(*selectionBaseNode);
+          svgElement && Is<SVGTextElement>(*svgElement)
+          && RenderedContainingBlockOf(*target) != RenderedContainingBlockOf(*selectionBaseNode))
       {
-        if (selectionBaseRenderer->IsRenderSVGText())
-        {
-          if (target->Renderer()->ContainingBlock() != selectionBaseRenderer->ContainingBlock())
-          {
-            return;
-          }
-        }
+        return;
       }
     }
 
@@ -3594,12 +3764,12 @@ namespace krys::web
     {
       auto dragStart = [&]
       {
-        return _mousePressNode->Renderer()->VisiblePositionForPoint(LayoutPoint(_dragStartPosition),
-                                                                    HitTestSource::User);
+        return PositionAtPoint(*_mousePressNode, PointF(_frame.View()->WindowToContents(_dragStartPosition)),
+                               LayoutPoint(_dragStartPosition));
       };
       auto targetVisiblePosition = [&]
       {
-        return target->Renderer()->VisiblePositionForPoint(hitTestResult.LocalPoint(), HitTestSource::User);
+        return PositionAtPoint(*target, hitTestResult);
       };
 
       // Reset base for user select all when base is inside user-select-all area and extent < base.
@@ -3610,12 +3780,13 @@ namespace krys::web
       }
 
       RefPtr<Node> rootUserSelectAllForTarget = Position::RootUserSelectAllForNode(target.get());
-      if (rootUserSelectAllForTarget && _mousePressNode->Renderer() && targetVisiblePosition() < dragStart())
+      if (rootUserSelectAllForTarget && RenderedStyleOf(*_mousePressNode)
+          && targetVisiblePosition() < dragStart())
       {
         newSelection.SetFocus(PositionBeforeNode(rootUserSelectAllForTarget.get())
                                 .Upstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary));
       }
-      else if (rootUserSelectAllForTarget && _mousePressNode->Renderer())
+      else if (rootUserSelectAllForTarget && RenderedStyleOf(*_mousePressNode))
       {
         newSelection.SetFocus(PositionAfterNode(rootUserSelectAllForTarget.get())
                                 .Downstream(EditingBoundaryCrossingRule::CanCrossEditingBoundary));
@@ -3688,9 +3859,9 @@ namespace krys::web
     {
       VisibleSelection newSelection;
       auto *node = event.TargetNode();
-      if (node && node->Renderer() && node->HasEditableStyle())
+      if (node && RenderedStyleOf(*node) && node->HasEditableStyle())
       {
-        auto pos = node->Renderer()->VisiblePositionForPoint(event.LocalPoint(), HitTestSource::User);
+        auto pos = PositionAtPoint(*node, event.GetHitTestResult());
         newSelection = VisibleSelection(pos);
       }
 
@@ -3712,14 +3883,14 @@ namespace krys::web
     return FlooredPointI(_lastKnownMousePosition.value_or(PointD()));
   }
 
-  RenderBox *EventHandler::AutoscrollRenderer() const noexcept
+  Node *EventHandler::AutoscrollTarget() const noexcept
   {
-    return _autoscrollController->AutoscrollRenderer();
+    return _autoscrollController->AutoscrollTarget();
   }
 
-  void EventHandler::UpdateAutoscrollRenderer() noexcept
+  void EventHandler::UpdateAutoscrollTarget() noexcept
   {
-    _autoscrollController->UpdateAutoscrollRenderer();
+    _autoscrollController->UpdateAutoscrollTarget();
   }
 
   bool EventHandler::PanScrollInProgress() const noexcept
@@ -3727,11 +3898,11 @@ namespace krys::web
     return _autoscrollController->PanScrollInProgress();
   }
 
-  void EventHandler::StartPanScrolling(RenderBox &renderer) noexcept
+  void EventHandler::StartPanScrolling(Node &node) noexcept
   {
-    if (_lastKnownMousePosition)
+    if (_lastKnownMousePosition
+        && _autoscrollController->StartPanScrolling(node, FlooredPointI(*_lastKnownMousePosition)))
     {
-      _autoscrollController->StartPanScrolling(renderer, FlooredPointI(*_lastKnownMousePosition));
       InvalidateClick();
     }
   }
@@ -3743,7 +3914,7 @@ namespace krys::web
 
   bool EventHandler::IsAutoscrolling() const noexcept
   {
-    return _autoscrollController->AutoscrollRenderer() != nullptr;
+    return _autoscrollController->AutoscrollTarget() != nullptr;
   }
 
   void EventHandler::StopAutoscrollTimer(bool rendererIsBeingDestroyed) noexcept
@@ -4268,9 +4439,11 @@ namespace krys::web
           && !dragState.DataTransfer->HasDragImage())
       {
         (void)draggedElement->NodeDocument().UpdateStyleIfNeeded();
-        if (auto *renderer = draggedElement->Renderer())
+        if (RenderedStyleOf(*draggedElement))
         {
-          auto absolutePosition = renderer->LocalToAbsolute();
+          auto absolutePosition = painting::PlacementOf(*draggedElement)
+                                    ? RenderedBoundsInDocument(*draggedElement).Location()
+                                    : draggedElement->Renderer()->LocalToAbsolute();
           auto delta = RoundedPointI(_mouseDownContentsPosition) - RoundedPointI(absolutePosition);
           Ref<Element> element = draggedElement;
           dragState.DataTransfer->SetDragImage(krys::move(element), delta.Width(), delta.Height());

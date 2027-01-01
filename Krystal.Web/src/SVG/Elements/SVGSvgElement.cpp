@@ -1,15 +1,21 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/UI/Used/PointerEvents.hpp"
 #include "Krystal.Web/DOM/Collections/StaticNodeList.hpp"
 #include "Krystal.Web/DOM/Mixins/NonElementParentNode.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMMatrix2DInit.hpp"
 #include "Krystal.Web/Geometry/DOMRectReadOnly.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SVGGeometry.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResource.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGRoot.hpp"
@@ -18,10 +24,12 @@
 #include "Krystal.Web/SVG/DocumentExtensions.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGGElement.hpp"
+#include "Krystal.Web/SVG/Elements/SVGGeometryElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextContentElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGUseElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGViewElement.hpp"
+#include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
 #include "Krystal.Web/SVG/SVGAngle.hpp"
@@ -67,12 +75,31 @@ namespace krys::web
     KRYS_NODISCARD bool RegionPasses(const SVGElement &element, const SVGSvgElement &ancestor,
                                      const RectF &rect, SVGRegionTest test) noexcept
     {
-      auto *renderer = element.Renderer();
-      if (!renderer || css::used::PointerEvents(renderer->Style()) == css::computed::PointerEvents::None)
+      const auto *style = RenderedStyleOf(element);
+      if (!style || css::used::PointerEvents(*style) == css::computed::PointerEvents::None)
       {
         return false;
       }
       AffineTransform toAncestor;
+      if (const auto *placement = painting::PlacementOf(element))
+      {
+        const auto *fragment = painting::SVGFragmentOf(*placement, element);
+        if (!fragment)
+        {
+          return false;
+        }
+        for (const Element *current = &element; current && current != &ancestor;
+             current = dom::TreeTraversal::ParentOrShadowHostElement(*current))
+        {
+          if (const auto *around = painting::SVGFragmentOf(*placement, *current))
+          {
+            toAncestor = AffineTransform(around->Transform).Multiply(toAncestor);
+          }
+        }
+        auto region = toAncestor.MapRect(layout::SVGStrokeBoundingBox(*fragment));
+        return test == SVGRegionTest::Intersects ? rect.InclusivelyIntersects(region) : rect.Contains(region);
+      }
+      const auto *renderer = element.Renderer();
       for (const auto *current = renderer; current && current != ancestor.Renderer();
            current = current->Parent())
       {
@@ -94,7 +121,7 @@ namespace krys::web
         // A child that isn't displayed (display: none, or failing conditional processing or a <switch>
         // branch) has no renderer, and nor do its descendants.
         auto *child = DynamicDowncast<SVGElement>(*node);
-        if (!child || !child->Renderer())
+        if (!child || !RenderedStyleOf(*child))
         {
           continue;
         }
@@ -147,7 +174,7 @@ namespace krys::web
     {
       (void)svg.NodeDocument().UpdateLayoutIgnorePendingStylesheets(SvgElementQueryLayoutOptions, &svg);
       List<Ref<SVGElement>> descendants;
-      if (svg.Renderer())
+      if (RenderedStyleOf(svg))
       {
         FindSVGRegionDescendants(svg, svg, rect.ToRectF(), test, descendants);
       }
@@ -444,7 +471,7 @@ namespace krys::web
 
   void SVGSvgElement::CurrentTranslateDidChange() noexcept
   {
-    if (!Renderer())
+    if (!BoxStyle())
     {
       return;
     }
@@ -482,11 +509,35 @@ namespace krys::web
     return HasIntrinsicHeight() ? Height().Value(svg::LengthContext(this)) : 0;
   }
 
+  ImageNaturalDimensions SVGSvgElement::NaturalDimensions() const noexcept
+  {
+    auto dimensions = ImageNaturalDimensions {};
+    if (HasIntrinsicWidth())
+    {
+      dimensions.Width = IntrinsicWidth();
+    }
+    if (HasIntrinsicHeight())
+    {
+      dimensions.Height = IntrinsicHeight();
+    }
+    auto size = SizeF(dimensions.Width.value_or(0), dimensions.Height.value_or(0));
+    dimensions.Ratio = size.IsEmpty() ? CurrentViewBoxRect().Size() : size;
+    return dimensions;
+  }
+
   SizeF SVGSvgElement::CurrentViewportSizeExcludingZoom() const noexcept
   {
     // The laid out viewport, if there's one with a size; else the intrinsic size, if both are intrinsic.
     SizeF size;
-    if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
+    const auto *placement = painting::PlacementOf(*this);
+    if (const auto *fragment = placement ? painting::SVGFragmentOf(*placement, *this) : nullptr)
+    {
+      size = fragment->Type == layout::SVGFragmentType::Root
+               ? SizeF(placement->FragmentsOf(*this).front().Fragment->ContentBoxRect.Size())
+                   / fragment->GeneratingBox->Style().UsedZoom()
+               : fragment->Viewport.Size();
+    }
+    else if (auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer()))
     {
       size = SizeF(root->ContentBoxRect().Size()) / root->Style().UsedZoom();
     }
@@ -516,8 +567,7 @@ namespace krys::web
       return viewBox;
     }
     // The root of an SVG image without a view box scales its intrinsic size to the image's.
-    auto *root = DynamicDowncast<LegacyRenderSVGRoot>(Renderer());
-    if (root && root->IsEmbeddedThroughSVGImage() && NodeDocument().DocumentElement().get() == this)
+    if (svg::IsInSVGImage(this) && NodeDocument().DocumentElement().get() == this && RenderedStyleOf(*this))
     {
       return {0, 0, IntrinsicWidth(), IntrinsicHeight()};
     }
@@ -527,15 +577,35 @@ namespace krys::web
   AffineTransform SVGSvgElement::ViewBoxToViewTransform(float viewWidth, float viewHeight) const noexcept
   {
     // The current view's preserveAspectRatio overrides the element's, and its transform comes after.
-    const auto &preserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
-                                        ? *_currentView->PreserveAspectRatio
-                                        : PreserveAspectRatio();
+    const auto &viewPreserveAspectRatio = _currentView && _currentView->PreserveAspectRatio
+                                            ? *_currentView->PreserveAspectRatio
+                                            : PreserveAspectRatio();
+    const auto &preserveAspectRatio =
+      _imagePreserveAspectRatio ? *_imagePreserveAspectRatio : viewPreserveAspectRatio;
     auto transform = preserveAspectRatio.ViewBoxTransform(CurrentViewBoxRect(), {viewWidth, viewHeight});
     if (_currentView && _currentView->Transform)
     {
       transform *= *_currentView->Transform;
     }
     return transform;
+  }
+
+  void SVGSvgElement::SetImagePreserveAspectRatio(
+    const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio) noexcept
+  {
+    if (_imagePreserveAspectRatio == preserveAspectRatio)
+    {
+      return;
+    }
+    _imagePreserveAspectRatio = preserveAspectRatio;
+    if (auto *renderer = Renderer())
+    {
+      LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
+    if (BoxStyle())
+    {
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
   }
 
   AffineTransform SVGSvgElement::LocalCoordinateSpaceTransform(svg::TransformScope scope) const noexcept
@@ -555,6 +625,19 @@ namespace krys::web
     {
       svg::LengthContext lengthContext(this);
       transform.Translate(X().Value(lengthContext), Y().Value(lengthContext));
+    }
+    else if (const auto *placement =
+               scope == svg::TransformScope::Screen ? painting::PlacementOf(*this) : nullptr)
+    {
+      if (const auto *fragment = painting::SVGFragmentOf(*placement, *this))
+      {
+        // FIXME: The box's CSS transforms aren't taken into account.
+        const auto &placed = placement->FragmentsOf(*this).front();
+        auto origin = fragment->Transform.MapPoint(PointF {}) + ToSizeF(placed.Rect.Location());
+        auto location = placement->ToView(placed, RectF(origin, SizeF {})).P1();
+        location.Scale(1 / fragment->GeneratingBox->Style().UsedZoom());
+        transform.Translate(location.X() - viewBoxTransform.E(), location.Y() - viewBoxTransform.F());
+      }
     }
     else if (scope == svg::TransformScope::Screen)
     {
@@ -612,13 +695,28 @@ namespace krys::web
     bool hadCurrentView = _currentView.has_value();
     _currentView = null;
 
-    // An SVG view specification gives the view, or none if it's in error.
-    if (fragmentIdentifier.starts_with(u8"svgView("))
+    // What's to be seen comes with when it's to be seen in any order.
+    // FIXME: Its time segments should set the current time.
+    while (fragmentIdentifier.starts_with(u8"t=") && fragmentIdentifier.contains(u8'&'))
     {
-      _currentView = svg::ViewSpecification::Parse(fragmentIdentifier);
+      fragmentIdentifier.remove_prefix(fragmentIdentifier.find(u8'&') + 1);
+    }
+    fragmentIdentifier = fragmentIdentifier.substr(0, fragmentIdentifier.find(u8"&t="));
+
+    // An SVG view specification or a rectangle gives the view, or none if it's in error.
+    auto isRectangle = fragmentIdentifier.starts_with(u8"xywh=");
+    if (isRectangle || fragmentIdentifier.starts_with(u8"svgView("))
+    {
+      _currentView = isRectangle ? svg::ViewSpecification::ParseSpaceSegment(
+                                     fragmentIdentifier, NaturalDimensions().SizeFor(null, null, {300, 150}))
+                                 : svg::ViewSpecification::Parse(fragmentIdentifier);
       if (renderer && (hadCurrentView || _currentView))
       {
         LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+      }
+      if (BoxStyle() && (hadCurrentView || _currentView))
+      {
+        MarkForLayout(dom::LayoutMark::NeedsLayout);
       }
       return _currentView.has_value();
     }
@@ -648,6 +746,10 @@ namespace krys::web
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*targetRenderer);
     }
+    if (target->BoxStyle())
+    {
+      target->MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
     _currentViewFragmentIdentifier = DOMString(fragmentIdentifier);
     return true;
   }
@@ -671,6 +773,10 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
+    if (BoxStyle())
+    {
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }
 

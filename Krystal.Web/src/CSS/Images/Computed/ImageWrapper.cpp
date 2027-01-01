@@ -28,12 +28,12 @@
 #include "Krystal.Core/Strings/StringBuilder.hpp"
 #include "Krystal.Web/CSS/CSSOM/Property.hpp"
 #include "Krystal.Web/CSS/Images/Specified/Image.hpp"
+#include "Krystal.Web/CSS/Images/StyleCachedImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleCrossfadeImage.hpp"
+#include "Krystal.Web/CSS/Images/StyleFilterImage.hpp"
 #include "Krystal.Web/CSS/Values/Interpolation/InterpolationContext.hpp"
 #include "Krystal.Web/CSS/Values/Specified/Numbers/NumberSerialisation.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCachedImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleFilterImage.hpp"
 
 namespace krys::web::css
 {

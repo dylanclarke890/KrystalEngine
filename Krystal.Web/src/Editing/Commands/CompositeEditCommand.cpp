@@ -61,6 +61,7 @@
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
@@ -645,7 +646,7 @@ namespace krys::web
     ShouldAssumeContentIsAlwaysEditable shouldAssumeContentIsAlwaysEditable) noexcept
   {
     RefPtr<ContainerNode> parent = ShareRefPtr(refChild.ParentNode());
-    if (!parent || (!parent->HasEditableStyle() && parent->Renderer()))
+    if (!parent || (!parent->HasEditableStyle() && RenderedStyleOf(*parent)))
     {
       return false;
     }
@@ -1088,8 +1089,8 @@ namespace krys::web
 
     (void)textNode->NodeDocument().UpdateStyleIfNeeded();
 
-    auto *renderer = textNode->Renderer();
-    if (renderer && !css::computed::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
+    const auto *style = RenderedStyleOf(*textNode);
+    if (style && !css::computed::CollapsesWhiteSpace(style->WhiteSpaceCollapse()))
     {
       return nullptr;
     }
@@ -1166,8 +1167,8 @@ namespace krys::web
     KRYS_NODISCARD bool IsWhitespaceForRebalance(Text &textNode, char8_t character) noexcept
     {
       return character < 0x80 && DeprecatedIsEditingWhitespace(character)
-             && (character != u8'\n' || !textNode.Renderer()
-                 || !css::computed::PreservesNewlines(textNode.Renderer()->Style().WhiteSpaceCollapse()));
+             && (character != u8'\n' || !RenderedStyleOf(textNode)
+                 || !css::computed::PreservesNewlines(RenderedStyleOf(textNode)->WhiteSpaceCollapse()));
     }
 
     KRYS_NODISCARD bool IsContinuationByte(const DOMString &text, size_t index) noexcept
@@ -1273,8 +1274,8 @@ namespace krys::web
       return;
     }
 
-    if (auto *renderer = textNode->Renderer();
-        renderer && !css::computed::CollapsesWhiteSpace(renderer->Style().WhiteSpaceCollapse()))
+    if (const auto *style = RenderedStyleOf(*textNode);
+        style && !css::computed::CollapsesWhiteSpace(style->WhiteSpaceCollapse()))
     {
       return;
     }
@@ -1286,26 +1287,46 @@ namespace krys::web
 
     VisiblePosition visiblePos(position);
     VisiblePosition previousVisiblePos(visiblePos.Previous());
-    ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(previousVisiblePos);
-    ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(visiblePos);
+    // The later one first, so that it's still where it was.
+    (void)ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(visiblePos);
+    auto replaced = ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(previousVisiblePos);
+    if (replaced.IsNotNull())
+    {
+      position = MovedPastNonBreakingSpace(position, *replaced.ContainerText(),
+                                           static_cast<uint32>(replaced.OffsetInContainerNode()));
+    }
   }
 
-  void CompositeEditCommand::ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(
+  Position CompositeEditCommand::MovedPastNonBreakingSpace(const Position &position, Text &text,
+                                                           uint32 offset) noexcept
+  {
+    if (position.IsNull() || position.DeprecatedNode() != &text
+        || position.DeprecatedEditingOffset() <= static_cast<int32>(offset))
+    {
+      return position;
+    }
+    auto longerBy = static_cast<uint32>(NonBreakingSpaceString().size()) - 1;
+    return CreateContainerOffsetPosition(ShareRefPtr<web::Node>(&text),
+                                         static_cast<uint32>(position.DeprecatedEditingOffset()) + longerBy);
+  }
+
+  Position CompositeEditCommand::ReplaceCollapsibleWhitespaceWithNonBreakingSpaceIfNeeded(
     const VisiblePosition &visiblePosition) noexcept
   {
     if (!DeprecatedIsCollapsibleWhitespace(visiblePosition.CharacterAfter()))
     {
-      return;
+      return {};
     }
 
     Position pos = visiblePosition.DeepEquivalent().Downstream();
     if (!pos.GetContainerNode() || !Is<Text>(*pos.GetContainerNode())
         || IsHTMLElementOfType(pos.DeprecatedNode(), TagName::br))
     {
-      return;
+      return {};
     }
     ReplaceTextInNodePreservingMarkers(*pos.ContainerText(), static_cast<uint32>(pos.OffsetInContainerNode()),
                                        1, NonBreakingSpaceString());
+    return pos;
   }
 
   void CompositeEditCommand::RebalanceWhitespace() noexcept
@@ -1336,59 +1357,33 @@ namespace krys::web
     Maybe<DOMString> string;
     auto determineRemovalMode = [&]
     {
-      auto *textRenderer = textNode.Renderer();
-      if (!textRenderer)
+      if (!RenderedStyleOf(textNode))
       {
         return;
       }
-
-      auto [run, orderCache] = inline_iterator::FirstTextBoxInLogicalOrderFor(*textRenderer);
-      if (!run)
+      auto runs = RenderedTextOf(textNode).Runs;
+      if (runs.empty())
       {
         wholeTextNodeIsEmpty = true;
         return;
       }
-
       auto length = static_cast<uint32>(textNode.Length());
       if (start >= length || end > length)
       {
         return;
       }
 
-      uint32 removed = 0;
-      inline_iterator::TextBoxIterator previousRun;
-
-      // This loop structure works to process all gaps preceding a box,
-      // and also will look at the gap after the last box.
-      while (previousRun || run)
+      // What's in the gaps before each run and after the last doesn't show.
+      auto kept = DOMString {};
+      auto text = utf8_stringview(textNode.Data());
+      for (const auto &run : runs)
       {
-        uint32 gapStart = previousRun ? previousRun->End() : 0;
-        if (end < gapStart)
-        {
-          break; // No more chance for any intersections
-        }
-
-        uint32 gapEnd = run ? run->Start() : length;
-        bool indicesIntersect = start <= gapEnd && end >= gapStart;
-        int32 gapLength = static_cast<int32>(gapEnd) - static_cast<int32>(gapStart);
-        if (indicesIntersect && gapLength > 0)
-        {
-          gapStart = std::max(gapStart, start);
-          gapEnd = std::min(gapEnd, end);
-          if (!string)
-          {
-            string = DOMString(utf8_stringview(textNode.Data()).substr(start, end - start));
-          }
-          // Remove text in the gap.
-          string->erase(gapStart - start - removed, static_cast<size_t>(gapLength));
-          removed += static_cast<uint32>(gapLength);
-        }
-
-        previousRun = run;
-        if (run)
-        {
-          run = inline_iterator::NextTextBoxInLogicalOrder(run, orderCache);
-        }
+        auto from = std::clamp(run.Start, start, end);
+        kept.append(text.substr(from, std::clamp(run.End, start, end) - from));
+      }
+      if (kept.size() < end - start)
+      {
+        string = krys::move(kept);
       }
     };
     determineRemovalMode();
@@ -1461,7 +1456,7 @@ namespace krys::web
     (void)GetDocument().UpdateLayoutIgnorePendingStylesheets();
 
     // Should check isBlockFlow || isInlineFlow when deletion improves. See 4244964.
-    if (!container.Renderer())
+    if (!RenderedStyleOf(container))
     {
       return nullptr;
     }
@@ -1479,7 +1474,7 @@ namespace krys::web
     }
 
     // Should assert isBlockFlow || isInlineFlow when deletion improves.  See 4244964.
-    krys_debug_assert(position.DeprecatedNode()->Renderer());
+    krys_debug_assert(RenderedStyleOf(*position.DeprecatedNode()));
 
     auto placeholder = CreateBlockPlaceholderElement(GetDocument());
     InsertNodeAt(*placeholder, position);
@@ -1495,14 +1490,14 @@ namespace krys::web
 
     (void)GetDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    auto *blockFlow = DynamicDowncast<RenderBlockFlow>(container->Renderer());
-    if (!blockFlow)
+    if (!IsRenderedAsBlockContainer(*container))
     {
       return nullptr;
     }
 
     // Append the placeholder to make sure it follows any unrendered blocks.
-    if (blockFlow->Height() && (!blockFlow->IsRenderListItem() || blockFlow->FirstChild()))
+    if (HasRenderedHeight(*container)
+        && (!IsRenderedAsListItem(*container) || HasRenderedChildren(*container)))
     {
       return nullptr;
     }
@@ -1579,8 +1574,7 @@ namespace krys::web
       {
         // If the block is the root editable element and it contains no visible content, create a new
         // block but don't try and move content into it, since there's nothing for moveParagraphs to move.
-        if (!Position::HasRenderedNonAnonymousDescendantsWithHeight(
-              Downcast<RenderElement>(*upstreamStart.DeprecatedNode()->Renderer())))
+        if (!HasRenderedContent(*upstreamStart.DeprecatedNode()))
         {
           return InsertNewDefaultParagraphElementAt(upstreamStart);
         }

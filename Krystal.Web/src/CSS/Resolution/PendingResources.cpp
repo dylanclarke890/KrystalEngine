@@ -25,10 +25,10 @@
 
 #include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Loader/Cache/CachedResourceLoader.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
 {

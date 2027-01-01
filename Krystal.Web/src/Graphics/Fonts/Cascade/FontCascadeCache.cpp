@@ -76,7 +76,8 @@ namespace krys::web
     {
       hash = CombineFastHashes(hash, family.Hash());
     }
-    return CombineFastHashes(hash, key.FontSelectorId, key.FontSelectorVersion);
+    return CombineFastHashes(hash, static_cast<uint8>(key.FontKerning), key.FontSelectorId,
+                             key.FontSelectorVersion);
   }
 
   FontCascadeCache &FontCascadeCache::Singleton() noexcept
@@ -114,6 +115,7 @@ namespace krys::web
     {
       key.Families.push_back(FontFamilyName(description.Families[i]));
     }
+    key.FontKerning = description.FontKerning;
     key.FontSelectorId = hasComplexFontSelector ? fontSelector->UniqueId() : 0;
     key.FontSelectorVersion = hasComplexFontSelector ? fontSelector->Version() : 0;
     key.HasComplexFontSelector = hasComplexFontSelector;

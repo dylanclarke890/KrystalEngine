@@ -50,6 +50,7 @@ namespace krys::web::css
 
 namespace krys::web
 {
+  class FragmentLayers;
   class Document;
   class Element;
   struct GraphicsLayerAnimation;
@@ -304,6 +305,8 @@ namespace krys::web
 
     KRYS_NODISCARD RenderElement *Renderer() const noexcept final;
 
+    KRYS_NODISCARD LayoutSize BoxSize() const noexcept final;
+
     KRYS_NODISCARD const css::ComputedStyle &CurrentStyle() const noexcept final;
 
     KRYS_NODISCARD Maybe<uint32> TransformFunctionListPrefix() const noexcept override;
@@ -374,6 +377,9 @@ namespace krys::web
 
     void EffectStackNoLongerAllowsAccelerationDuringAcceleratedActionApplication() noexcept;
 
+    /// @brief Has the page run it, if a layer does, until one starts to again.
+    void StopRunningOnLayer() noexcept;
+
     void LastStyleChangeEventStyleDidChange(const css::ComputedStyle *previousStyle,
                                             const css::ComputedStyle *currentStyle) noexcept;
 
@@ -413,6 +419,19 @@ namespace krys::web
                                  const css::StyleResolutionContext &resolutionContext) noexcept;
 
     void AddPendingAcceleratedAction(AcceleratedAction action) noexcept;
+
+    /// @brief The layers of the page's box layout, if it's what's drawn and there are any.
+    KRYS_NODISCARD FragmentLayers *LayersOfBoxLayout() const noexcept;
+
+    /// @brief Whether the target has a layer that can run it.
+    KRYS_NODISCARD bool HasLayer() const noexcept;
+
+    /// @brief Has that run @p keyframes from @p timeOffset seconds in.
+    KRYS_NODISCARD bool StartOnLayer(double timeOffset, const BlendingKeyframes &keyframes) noexcept;
+
+    void PauseOnLayer(double timeOffset) noexcept;
+
+    void FinishOnLayer() noexcept;
 
     KRYS_NODISCARD bool IsCompletelyAccelerated() const noexcept
     {

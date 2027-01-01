@@ -18,7 +18,8 @@ namespace krys::web
         SVGURIReference(this),
         _startOffset(SVGAnimatedLength::Create(this, svg::LengthDirection::Unspecified)),
         _method(SVGAnimatedEnumeration::Create(this, svg::TextPathMethod::Align)),
-        _spacing(SVGAnimatedEnumeration::Create(this, svg::TextPathSpacing::Exact))
+        _spacing(SVGAnimatedEnumeration::Create(this, svg::TextPathSpacing::Exact)),
+        _side(SVGAnimatedEnumeration::Create(this, svg::TextPathSide::Left))
   {
     static bool registered = false;
     if (!registered) KRYS_UNLIKELY
@@ -29,6 +30,7 @@ namespace krys::web
         SVGNames::MethodAttr());
       PropertyRegistry::RegisterProperty<svg::TextPathSpacing, &SVGTextPathElement::_spacing>(
         SVGNames::SpacingAttr());
+      PropertyRegistry::RegisterProperty<svg::TextPathSide, &SVGTextPathElement::_side>(SVGNames::SideAttr());
     }
   }
 
@@ -59,14 +61,17 @@ namespace krys::web
       _spacing->SetBaseValInternal(spacing == svg::TextPathSpacing::Unknown ? svg::TextPathSpacing::Exact
                                                                             : spacing);
     }
+    else if (name == SVGNames::SideAttr())
+    {
+      _side->SetBaseValInternal(svg::PropertyTraits<svg::TextPathSide>::FromString(*this, string));
+    }
     else if (name == SVGNames::PathAttr())
     {
-      // Path data in error is used up to the error.
+      // `href` is used rather than path data in error.
       _path.reset();
-      if (value)
+      if (auto path = svg::PathData {}; value && svg::PathData::Parse(*value, path))
       {
-        _path.emplace();
-        (void)svg::PathData::Parse(*value, *_path);
+        _path = krys::move(path);
       }
     }
     SVGURIReference::ParseAttribute(name, value);
@@ -140,6 +145,10 @@ namespace krys::web
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
     }
+    if (BoxStyle())
+    {
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
   }
 
   bool SVGTextPathElement::RendererIsNeeded(const css::ComputedStyle &style) noexcept
@@ -166,6 +175,6 @@ namespace krys::web
       return true;
     }
     auto *element = DynamicDowncast<SVGElement>(child);
-    return element && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
+    return element && element->IsValid() && (Is<SVGAElement>(*element) || Is<SVGTSpanElement>(*element));
   }
 }

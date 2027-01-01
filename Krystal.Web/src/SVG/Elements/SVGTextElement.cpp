@@ -27,7 +27,7 @@ namespace krys::web
       return true;
     }
     auto *element = DynamicDowncast<SVGElement>(child);
-    return element
+    return element && element->IsValid()
            && (Is<SVGAElement>(*element) || Is<SVGTextPathElement>(*element)
                || Is<SVGTSpanElement>(*element));
   }

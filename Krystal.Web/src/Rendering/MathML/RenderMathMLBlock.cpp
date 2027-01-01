@@ -109,43 +109,6 @@ namespace krys::web
     return child.FirstLineBaseline().value_or(logicalHeight);
   }
 
-  LayoutUnit ToUserUnits(const MathMLElement::Length &length, const css::ComputedStyle &style,
-                         LayoutUnit referenceValue) noexcept
-  {
-    using LengthType = MathMLElement::LengthType;
-
-    switch (length.Type)
-    {
-      // Zoom for physical units needs to be accounted for.
-      case LengthType::Cm:
-        return LayoutUnit(style.UsedZoom() * length.Value
-                          * static_cast<float>(css::pxPerInch / css::cmPerInch));
-      case LengthType::In:
-        return LayoutUnit(style.UsedZoom() * length.Value * static_cast<float>(css::pxPerInch));
-      case LengthType::Mm:
-        return LayoutUnit(style.UsedZoom() * length.Value
-                          * static_cast<float>(css::pxPerInch / css::mmPerInch));
-      case LengthType::Pc:
-        return LayoutUnit(style.UsedZoom() * length.Value
-                          * static_cast<float>(css::pxPerInch / css::picasPerInch));
-      case LengthType::Pt:
-        return LayoutUnit(style.UsedZoom() * length.Value
-                          * static_cast<float>(css::pxPerInch / css::ptsPerInch));
-      case LengthType::Px: return LayoutUnit(style.UsedZoom() * length.Value);
-
-      // Zoom for logical units is accounted for either in the font info or referenceValue.
-      case LengthType::Em: return LayoutUnit(length.Value * style.GetFontCascade().Size());
-      case LengthType::Ex:
-        return LayoutUnit(length.Value * style.MetricsOfPrimaryFont().XHeight.value_or(0) * style.UsedZoom());
-      case LengthType::MathUnit:      return LayoutUnit(length.Value * style.GetFontCascade().Size() / 18);
-      case LengthType::Percentage:    return LayoutUnit(referenceValue * length.Value / 100);
-      case LengthType::UnitLess:      return LayoutUnit(referenceValue * length.Value);
-      case LengthType::ParsingFailed: return referenceValue;
-    }
-
-    krys_unreachable();
-  }
-
   RenderMathMLTable::RenderMathMLTable(MathMLElement &element, css::ComputedStyle &&style) noexcept
       : RenderTable(Type::MathMLTable, element, krys::move(style))
   {
@@ -250,7 +213,7 @@ namespace krys::web
 
     UpdateLogicalHeight();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
 
     repainter.RepaintAfterLayout();
   }
@@ -301,6 +264,12 @@ namespace krys::web
         child.LayoutIfNeeded();
       }
     }
+  }
+
+  void RenderMathMLBlock::LayoutOutOfFlowBoxesAndOverflow(RelayoutChildren relayoutChildren) noexcept
+  {
+    LayoutOutOfFlowBoxes(relayoutChildren);
+    ComputeOverflow(ClientLogicalBottom());
   }
 
   void RenderMathMLBlock::ShiftInFlowChildren(LayoutUnit left, LayoutUnit top) noexcept

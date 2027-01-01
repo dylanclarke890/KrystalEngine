@@ -21,14 +21,13 @@
 #pragma once
 
 #include "Krystal.Core/Memory/UniquePtr.hpp"
+#include "Krystal.Web/BoxLayout/Inline/CombinedText.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web
 {
-  /// @brief The text of an element with `text-combine-upright: all`: in vertical typographic writing modes,
-  /// it's drawn horizontally in the space of one character (1em), with narrower glyphs or compressed to fit.
-  /// @see https://drafts.csswg.org/css-writing-modes/#text-combine-upright
   class RenderCombineText final : public RenderText
   {
     KRYS_NON_COPY_MOVABLE(RenderCombineText);

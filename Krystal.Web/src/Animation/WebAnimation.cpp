@@ -2069,8 +2069,8 @@ namespace krys::web
     // 2.2 If, after applying any pending style changes, target is not being rendered, throw an
     // "InvalidStateError" DOMException and abort these steps.
     (void)styledElement->NodeDocument().UpdateStyleIfNeeded();
-    auto *renderer = styledElement->Renderer();
-    if (!renderer)
+    const auto *boxStyle = styledElement->BoxStyle();
+    if (!boxStyle)
     {
       return Exception {ExceptionCode::InvalidStateError};
     }
@@ -2081,16 +2081,13 @@ namespace krys::web
 
     auto unanimatedStyle = [&]()
     {
-      if (auto styleable = css::Styleable::FromRenderer(*renderer))
+      const auto styleable = css::Styleable::FromElement(*styledElement);
+      if (const auto *lastStyleChangeEventStyle = styleable.LastStyleChangeEventStyle())
       {
-        if (const auto *lastStyleChangeEventStyle = styleable->LastStyleChangeEventStyle())
-        {
-          return css::ComputedStyle::Clone(*lastStyleChangeEventStyle);
-        }
+        return css::ComputedStyle::Clone(*lastStyleChangeEventStyle);
       }
-      // If we don't have a style for the last style change event, then the current renderer style cannot be
-      // animated.
-      return css::ComputedStyle::Clone(renderer->Style());
+      // If we don't have a style for the last style change event, then its current style cannot be animated.
+      return css::ComputedStyle::Clone(*boxStyle);
     }();
 
     css::ComputedStyleExtractor computedStyleExtractor {styledElement.get(), null};

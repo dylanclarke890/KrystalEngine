@@ -83,6 +83,36 @@ namespace krys::web::tests
     CHECK_FALSE(Contains(empty, u8"pattern"));
   }
 
+  TEST_CASE(
+    "LegacyRenderSVGResourcePattern: content units",
+    "[Rendering][SVG][LegacyRenderSVGResourcePattern][svg:PatternElementPatternContentUnitsAttribute]")
+  {
+    auto painted = [](utf8_stringview pattern, utf8_stringview shape)
+    {
+      return Painted(
+        u8R"html(<body style="margin: 0"><svg width=100 height=50><pattern id=p width=10 height=10 )html"
+        u8R"html(patternUnits=userSpaceOnUse patternContentUnits=objectBoundingBox )html"
+        + utf8_string(pattern) + u8"><rect width=5 height=5 fill=red /></pattern>" + utf8_string(shape)
+        + u8"</svg></body>");
+    };
+    // Laid out in the bounding box of what it paints, its content has no effect on one with no height. With a
+    // view box, it isn't laid out there.
+    auto line = u8R"html(<line x2=40 stroke="url(#p)" />)html";
+    CHECK_FALSE(Contains(painted(u8"", line), u8"pattern"));
+    CHECK(Contains(painted(u8R"(viewBox="0 0 10 10")", line), u8"pattern"));
+  }
+
+  TEST_CASE("LegacyRenderSVGResourcePattern: a non-scaling stroke's doesn't change the fill's",
+            "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
+  {
+    auto painted = Painted(
+      u8R"html(<body style="margin: 0"><svg width=100 height=50 viewBox="0 0 50 25">)html"
+      u8R"html(<pattern id=p width=10 height=10 patternUnits=userSpaceOnUse><rect width=5 height=5 /></pattern>)html"
+      u8R"html(<rect width=20 height=20 fill="url(#p)" stroke="url(#p)" vector-effect=non-scaling-stroke /></svg></body>)html");
+    CAPTURE(css::tests::ToNarrow(painted));
+    CHECK(Contains(painted, u8"(pattern-space-transform {m=((0.50,0.00)(0.00,0.50)) t=(0.00,0.00)})"));
+  }
+
   TEST_CASE("LegacyRenderSVGResourcePattern: cycles", "[Rendering][SVG][LegacyRenderSVGResourcePattern]")
   {
     // A pattern whose content fills with the pattern itself is a cycle: that fill is dropped.

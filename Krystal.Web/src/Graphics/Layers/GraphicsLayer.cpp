@@ -321,11 +321,12 @@ namespace krys::web
       GraphicsLayer *parent = _parent;
       SetParent(nullptr);
       auto &siblings = parent->_children;
-      for (auto it = siblings.begin(); it != siblings.end(); ++it)
+      // From the end, where taking one away moves none, for those that take all of them away.
+      for (auto index = siblings.size(); index > 0; --index)
       {
-        if (it->get() == this)
+        if (siblings[index - 1].get() == this)
         {
-          siblings.erase(it);
+          siblings.erase(siblings.begin() + static_cast<std::ptrdiff_t>(index - 1));
           break;
         }
       }

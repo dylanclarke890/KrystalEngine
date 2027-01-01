@@ -81,6 +81,7 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleSelection.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -631,7 +632,7 @@ namespace krys::web
       // The computed values serve: once the root's overflow isn't visible, the body's doesn't propagate to
       // the viewport, so its computed value is its used one.
       auto documentElement = document.DocumentElement();
-      if (!body.Renderer() || !documentElement)
+      if (!body.BoxStyle() || !documentElement)
       {
         return false;
       }
@@ -1930,14 +1931,14 @@ namespace krys::web
       if (!oldActiveElement && newActiveElement && request.Active() && !request.TouchMove())
       {
         // The button went down: the chain above the element becomes active, and stays fixed while it's held.
-        for (RenderElement *current = newActiveElement->Renderer(); current; current = current->Parent())
+        for (auto *element = newActiveElement->BoxStyle() ? newActiveElement.get() : nullptr; element;
+             element = element->ParentElementInComposedTree())
         {
-          auto *element = current->GetElement();
-          if (!element || current->IsRenderTextOrLineBreak())
+          // What's `display: contents` has no box to press.
+          if (element->BoxStyle())
           {
-            continue;
+            _userActionElements->SetInActiveChain(*element, true);
           }
-          _userActionElements->SetInActiveChain(*element, true);
         }
 
         _activeElement = newActiveElement;
@@ -1961,7 +1962,7 @@ namespace krys::web
 
     // The hovered element is the nearest rendered one, from the target up.
     RefPtr<Element> newHoveredElement = innerElementInDocument;
-    while (newHoveredElement && !HasRenderer(*newHoveredElement))
+    while (newHoveredElement && !newHoveredElement->BoxStyle())
     {
       newHoveredElement = ShareRefPtr(newHoveredElement->ParentElementInComposedTree());
     }
@@ -2109,6 +2110,12 @@ namespace krys::web
 
   void Document::NodeWillBeRemoved(Node &node) noexcept
   {
+    if (auto *view = View())
+    {
+      // While it can be one.
+      view->ChooseScrollAnchors();
+    }
+
     // If the focused area of the document is removed, the viewport becomes the focused area. This doesn't run
     // the focusing or focus update steps, so no events are fired.
     // https://html.spec.whatwg.org/multipage/infrastructure.html#html-element-removing-steps
@@ -2282,8 +2289,7 @@ namespace krys::web
     {
       // Recorded where the resize observations are gathered, as the specification says.
       // https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option
-      auto lastSuccessfulPositionOptionMap =
-        css::RecordLastSuccessfulPositionOptions(_renderView->PositionTryBoxes());
+      auto lastSuccessfulPositionOptionMap = css::RecordLastSuccessfulPositionOptions(PositionTryElements());
       TreeScopeStyle().AnchorPositioning().SetLastSuccessfulPositionOptionIndexes(
         krys::move(lastSuccessfulPositionOptionMap));
     }
@@ -2489,9 +2495,7 @@ namespace krys::web
       return;
     }
 
-    bool needsLayout =
-      frameView->LayoutContext().IsLayoutPending() || (GetRenderView() && GetRenderView()->NeedsLayout());
-    if (needsLayout || HasPendingStyleRecalc())
+    if (frameView->LayoutContext().NeedsLayout() || HasPendingStyleRecalc())
     {
       if (!intersectionObservers.empty())
       {
@@ -2830,7 +2834,7 @@ namespace krys::web
 
     // The view is laid out after loading if it's empty or out of date.
     RefPtr<FrameView> view = ShareRefPtr(View());
-    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || GetRenderView()->NeedsLayout()))
+    if (view && GetRenderView() && (!GetRenderView()->FirstChild() || view->LayoutContext().NeedsLayout()))
     {
       view->LayoutContext().Layout();
       (void)view->LayoutContext().UpdateCompositingLayersAfterLayoutIfNeeded();
@@ -3045,7 +3049,7 @@ namespace krys::web
       return;
     }
 
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    for (auto &weakElement : _documentSuspensionCallbackElements.WeakItems())
     {
       if (RefPtr element = ShareRefPtr(weakElement.get()))
       {
@@ -3087,7 +3091,7 @@ namespace krys::web
       return;
     }
 
-    for (auto &weakElement : List<WeakPtr<Element>>(_documentSuspensionCallbackElements))
+    for (auto &weakElement : _documentSuspensionCallbackElements.WeakItems())
     {
       if (RefPtr element = ShareRefPtr(weakElement.get()))
       {
@@ -3113,18 +3117,12 @@ namespace krys::web
 
   void Document::RegisterForDocumentSuspensionCallbacks(Element &element) noexcept
   {
-    std::erase_if(_documentSuspensionCallbackElements, [](const auto &weakElement) { return !weakElement; });
-    if (std::ranges::none_of(_documentSuspensionCallbackElements,
-                             [&](const auto &weakElement) { return weakElement.get() == &element; }))
-    {
-      _documentSuspensionCallbackElements.push_back(CreateWeakPtr(&element));
-    }
+    _documentSuspensionCallbackElements.Add(element);
   }
 
   void Document::UnregisterForDocumentSuspensionCallbacks(Element &element) noexcept
   {
-    std::erase_if(_documentSuspensionCallbackElements,
-                  [&](const auto &weakElement) { return !weakElement || weakElement.get() == &element; });
+    _documentSuspensionCallbackElements.Remove(element);
   }
 
   void Document::SuspendScheduledTasks(dom::ReasonForSuspension reason) noexcept
@@ -3272,6 +3270,7 @@ namespace krys::web
     _initialContainingBlockStyle = nullptr;
 
     // The view gets a blank style here; the rebuild below gives it the document's.
+    _renderViewStyle = css::ComputedStyle::CreatePtr();
     _renderView = CreateRenderer<web::RenderView>(*this, css::ComputedStyle::Create());
     Node::SetRenderer(_renderView.get());
 
@@ -3287,16 +3286,17 @@ namespace krys::web
     SetForScope change(_renderTreeBeingDestroyed, true);
 
     ClearAXObjectCache();
-    // FIXME: Telling the view the render tree is going (willDestroyRenderTree), once it has anything to do.
 
     // documentWillBecomeInactive
     if (auto *frameView = View())
     {
+      frameView->DropFragments();
       frameView->SetIsInWindow(false);
     }
 
     _pendingRenderTreeUpdate = nullptr;
     _initialContainingBlockStyle = nullptr;
+    _renderViewStyle = nullptr;
 
     if (auto documentElement = DocumentElement())
     {
@@ -3336,6 +3336,10 @@ namespace krys::web
     }
 
     EnsurePendingRenderTreeUpdate().AddText(text, {offsetOfReplacedText, lengthOfReplacedText, null});
+    if (auto *cache = ExistingAXObjectCache())
+    {
+      cache->OnTextDataChange(text);
+    }
   }
 
   void Document::UpdateSVGRenderer(SVGElement &element) noexcept
@@ -3345,6 +3349,10 @@ namespace krys::web
       return;
     }
 
+    if (element.BoxStyle())
+    {
+      element.MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
     EnsurePendingRenderTreeUpdate().AddSVGRendererUpdate(element);
   }
 
@@ -3467,7 +3475,9 @@ namespace krys::web
       return false;
     }
 
-    bool resultLayer = GetRenderView()->Layer()->HitTest(request, location, result);
+    auto fragmentHit = View()->HitTestFragments(request, location, result);
+    bool resultLayer =
+      fragmentHit ? *fragmentHit : GetRenderView()->Layer()->HitTest(request, location, result);
 
     // The frame view's scrollbars are not the layer scrollbars tested by
     // RenderLayerScrollableArea::HitTestOverflowControls, so we need to test them separately here. In case of
@@ -3635,6 +3645,13 @@ namespace krys::web
       }
 
       result = didRunLayout ? UpdateLayoutResult::ChangesDone : result;
+      if (GetSettings().UsesBoxLayout
+          && layoutOptions.ContainsAny({layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
+                                        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible})
+          && (!context || IsInSkippedContent(*context)))
+      {
+        frameView->MeasureSkippedContent();
+      }
 
       if (layoutOptions.contains(layout::LayoutOptions::UpdateCompositingLayers)
           && layoutContext.UpdateCompositingLayersAfterLayoutIfNeeded())
@@ -4023,8 +4040,8 @@ namespace krys::web
         continue;
       }
 
-      auto *renderer = element->Renderer();
-      if (!renderer || renderer->Style().Overlay() == css::computed::Overlay::None)
+      const auto *style = element->BoxStyle();
+      if (!style || style->Overlay() == css::computed::Overlay::None)
       {
         element->RemoveFromTopLayer();
       }
@@ -4565,12 +4582,50 @@ namespace krys::web
     return _initialContainingBlockStyle.get();
   }
 
+  List<Ref<Element>> Document::QueryContainers() const noexcept
+  {
+    return _queryContainers.Items();
+  }
+
+  static void SetIsIn(WeakSet<Element> &elements, Element &element, bool isIn) noexcept
+  {
+    if (isIn)
+    {
+      elements.Add(element);
+    }
+    else
+    {
+      elements.Remove(element);
+    }
+  }
+
+  void Document::SetIsQueryContainer(Element &element, bool isContainer) noexcept
+  {
+    SetIsIn(_queryContainers, element, isContainer);
+  }
+
+  List<Ref<Element>> Document::NamedAnchors() const noexcept
+  {
+    return _namedAnchors.Items();
+  }
+
+  void Document::SetIsNamedAnchor(Element &element, bool isAnchor) noexcept
+  {
+    SetIsIn(_namedAnchors, element, isAnchor);
+  }
+
+  List<Ref<Element>> Document::PositionTryElements() const noexcept
+  {
+    return _positionTryElements.Items();
+  }
+
+  void Document::SetHasPositionTryFallbacks(Element &element, bool hasFallbacks) noexcept
+  {
+    SetIsIn(_positionTryElements, element, hasFallbacks);
+  }
+
   const css::ComputedStyle &Document::RenderViewStyle() const noexcept
   {
-    if (_renderView)
-    {
-      return _renderView->Style();
-    }
     if (_renderViewStyle)
     {
       return *_renderViewStyle;
@@ -4585,7 +4640,7 @@ namespace krys::web
       return;
     }
 
-    auto pendingUserAgentShadowTreeUpdates = _elementsWithPendingUserAgentShadowTreeUpdates;
+    auto pendingUserAgentShadowTreeUpdates = _elementsWithPendingUserAgentShadowTreeUpdates.WeakItems();
     for (auto &weakElement : pendingUserAgentShadowTreeUpdates)
     {
       if (RefPtr<Element> element = ShareRefPtr(weakElement.get()))
@@ -4625,13 +4680,10 @@ namespace krys::web
           _initialContainingBlockStyle = css::ComputedStyle::ClonePtr(newStyle);
           // The used style may end up differing from the computed style due to propagation of properties from
           // elements.
+          _renderViewStyle = css::ComputedStyle::ClonePtr(newStyle);
           if (_renderView)
           {
             _renderView->SetStyle(krys::move(newStyle));
-          }
-          else
-          {
-            _renderViewStyle = css::ComputedStyle::ClonePtr(newStyle);
           }
         }
 
@@ -4683,7 +4735,7 @@ namespace krys::web
       {
         (void)frameView->LayoutContext().UpdateCompositingLayersAfterStyleChange();
 
-        if (_renderView && _renderView->NeedsLayout())
+        if (frameView->LayoutContext().NeedsLayout())
         {
           frameView->LayoutContext().ScheduleLayout();
         }
@@ -4706,6 +4758,10 @@ namespace krys::web
     }
 
     ResolveStyle();
+    if (auto *view = View())
+    {
+      view->OutdateFragmentStyles();
+    }
     return true;
   }
 
@@ -4778,20 +4834,18 @@ namespace krys::web
   {
     krys_debug_assert(&element.NodeDocument() == this);
     krys_debug_assert(!HasElementWithPendingUserAgentShadowTreeUpdate(element));
-    _elementsWithPendingUserAgentShadowTreeUpdates.push_back(CreateWeakPtr(&element));
+    _elementsWithPendingUserAgentShadowTreeUpdates.Add(element);
   }
 
   void Document::RemoveElementWithPendingUserAgentShadowTreeUpdate(Element &element) noexcept
   {
     krys_debug_assert(&element.NodeDocument() == this);
-    std::erase_if(_elementsWithPendingUserAgentShadowTreeUpdates,
-                  [&](const auto &entry) { return !entry || entry.get() == &element; });
+    _elementsWithPendingUserAgentShadowTreeUpdates.Remove(element);
   }
 
   bool Document::HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept
   {
-    return std::ranges::any_of(_elementsWithPendingUserAgentShadowTreeUpdates,
-                               [&](const auto &entry) { return entry.get() == &element; });
+    return _elementsWithPendingUserAgentShadowTreeUpdates.Contains(element);
   }
 
   UniquePtr<css::ComputedStyle> Document::StyleForElementIgnoringPendingStylesheets(
@@ -5430,6 +5484,9 @@ namespace krys::web
   void Document::UpdateRenderTree(UniquePtr<css::StyleUpdate> styleUpdate) noexcept
   {
     krys_debug_assert(!InRenderTreeUpdate());
+
+    // Before the renderers take their new styles.
+    styleUpdate->MarkForLayout();
 
     css::PostResolutionCallbackDisabler callbackDisabler(*this);
     {

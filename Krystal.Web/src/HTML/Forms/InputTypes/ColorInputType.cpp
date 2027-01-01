@@ -42,6 +42,7 @@
 #include "Krystal.Web/DOM/Events/ScopedEventQueue.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDivElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
@@ -49,8 +50,8 @@
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::html
 {
@@ -230,7 +231,7 @@ namespace krys::web::html
   void ColorInputType::HandleActivationBehavior(Event &event) noexcept
   {
     krys_debug_assert(Element());
-    if (Element()->IsDisabledFormControl() || !Element()->Renderer())
+    if (Element()->IsDisabledFormControl() || !RenderedStyleOf(*Element()))
     {
       return;
     }
@@ -317,10 +318,7 @@ namespace krys::web::html
     }
     if (auto *element = Element())
     {
-      if (auto *renderer = element->Renderer())
-      {
-        renderer->Repaint();
-      }
+      element->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 
@@ -360,20 +358,19 @@ namespace krys::web::html
   {
     krys_debug_assert(Element());
     auto &element = *Element();
-    auto *renderer = element.Renderer();
     auto *view = element.NodeDocument().View();
-    if (!renderer || !view)
+    if (!RenderedStyleOf(element) || !view)
     {
       return RectI();
     }
-    return view->ContentsToView(renderer->AbsoluteBoundingBoxRect());
+    return view->ContentsToView(EnclosingRectI(RenderedBoundsInDocument(element)));
   }
 
   bool ColorInputType::IsElementRTL() const noexcept
   {
     krys_debug_assert(Element());
-    auto *renderer = Element()->Renderer();
-    return renderer && renderer->Style().GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
+    const auto *style = RenderedStyleOf(*Element());
+    return style && style->GetWritingMode().ComputedTextDirection() == text::TextDirection::RTL;
   }
 
   bool ColorInputType::SupportsAlpha() const noexcept

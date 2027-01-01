@@ -6,8 +6,9 @@
 
 namespace krys::web
 {
-  /// @brief What a PopupMenu shows and tells about the user's choice: a menu list (`RenderMenuList`).
-  /// Items are counted by list index: options, group labels (`<optgroup>`) and separators (`<hr>`) in order.
+  /// @brief What a PopupMenu shows and tells about the user's choice: a drop-down select
+  /// (`html::SelectPopup`). Items are counted by list index: options, group labels (`<optgroup>`) and
+  /// separators (`<hr>`) in order.
   class PopupMenuClient
   {
   public:
@@ -57,9 +58,5 @@ namespace krys::web
 
     /// @brief Whether an item is the selected option.
     KRYS_NODISCARD virtual bool ItemIsSelected(uint32 listIndex) const noexcept = 0;
-
-    /// @brief Shows an option's text in the control without selecting it, as a preview while the menu is
-    /// open.
-    virtual void SetTextFromItem(uint32 listIndex) noexcept = 0;
   };
 }

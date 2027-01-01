@@ -65,6 +65,7 @@
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
@@ -76,7 +77,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include <algorithm>
 #include <cmath>
@@ -95,6 +95,15 @@ namespace krys::web
 
   RenderLayerScrollableArea::~RenderLayerScrollableArea() noexcept = default;
 
+  ScrollAnchoringController *RenderLayerScrollableArea::GetScrollAnchoringController() const noexcept
+  {
+    // Its element's scroller keeps an anchor, when the box layout is in use.
+    const auto &renderer = _layer.Renderer();
+    return renderer.GetElement() && renderer.GetDocument().GetSettings().UsesBoxLayout
+             ? nullptr
+             : _scrollAnchoringController.get();
+  }
+
   void RenderLayerScrollableArea::Clear() noexcept
   {
     if (_scrollAnchoringController)
@@ -109,31 +118,15 @@ namespace krys::web
     }
     (void)StopAnimatedScroll();
 
-    auto &renderer = _layer.Renderer();
-    if (auto *element = renderer.GetElement())
-    {
-      element->SetSavedLayerScrollPosition(_scrollPosition);
-    }
-
     DestroyScrollbar(ScrollbarOrientation::Horizontal);
     DestroyScrollbar(ScrollbarOrientation::Vertical);
   }
 
-  void RenderLayerScrollableArea::RestoreScrollPosition() noexcept
+  ScrollPosition RenderLayerScrollableArea::GetScrollPosition() const noexcept
   {
-    auto *element = _layer.Renderer().GetElement();
-    if (!element)
-    {
-      return;
-    }
-
-    if (_layer.GetRenderBox())
-    {
-      // We save and restore only the scrollOffset as the other scroll values are recalculated.
-      _scrollPosition = element->SavedLayerScrollPosition();
-    }
-
-    element->SetSavedLayerScrollPosition({});
+    // A list box scrolls itself.
+    const auto *element = _layer.Renderer().IsRenderListBox() ? nullptr : _layer.Renderer().GetElement();
+    return element ? element->BoxScrollPosition() : _anonymousScrollPosition;
   }
 
   bool RenderLayerScrollableArea::ShouldPlaceVerticalScrollbarOnLeft() const noexcept
@@ -160,14 +153,14 @@ namespace krys::web
   void RenderLayerScrollableArea::ScrollToXPosition(int32 x,
                                                     const ScrollPositionChangeOptions &options) noexcept
   {
-    ScrollPosition position(x, _scrollPosition.Y());
+    ScrollPosition position(x, GetScrollPosition().Y());
     SetScrollPosition(position, options);
   }
 
   void RenderLayerScrollableArea::ScrollToYPosition(int32 y,
                                                     const ScrollPositionChangeOptions &options) noexcept
   {
-    ScrollPosition position(_scrollPosition.X(), y);
+    ScrollPosition position(GetScrollPosition().X(), y);
     SetScrollPosition(position, options);
   }
 
@@ -237,7 +230,7 @@ namespace krys::web
           }
         }
 
-        renderer.View().FrameView().Frame().GetEventHandler().UpdateAutoscrollRenderer();
+        renderer.View().FrameView().Frame().GetEventHandler().UpdateAutoscrollTarget();
       }
     }
     else
@@ -308,6 +301,12 @@ namespace krys::web
     {
       return;
     }
+    // Its element's scroller snaps, when the box layout is in use.
+    if (box->GetDocument().GetSettings().UsesBoxLayout)
+    {
+      ClearSnapOffsets();
+      return;
+    }
     UpdateSnapOffsetsForScrollableArea(*this, *box, box->PaddingBoxRect());
   }
 
@@ -329,20 +328,25 @@ namespace krys::web
       }
     }
 
-    if (_scrollPosition == newPosition && GetScrollAnimationStatus() == ScrollAnimationStatus::NotAnimating)
+    if (GetScrollPosition() == newPosition
+        && GetScrollAnimationStatus() == ScrollAnimationStatus::NotAnimating)
     {
       return;
     }
 
-    _scrollPosition = newPosition;
+    auto *scrolledElement = _layer.Renderer().IsRenderListBox() ? nullptr : _layer.Renderer().GetElement();
+    if (scrolledElement)
+    {
+      scrolledElement->SetBoxScrollPosition(newPosition);
+    }
+    else
+    {
+      _anonymousScrollPosition = newPosition;
+    }
+    _layer.Renderer().View().FrameView().DropPlacement();
     _layer.SetSelfAndDescendantsNeedPositionUpdate();
 
     auto &renderer = _layer.Renderer();
-    if (auto *element = renderer.GetElement())
-    {
-      element->SetSavedLayerScrollPosition(_scrollPosition);
-    }
-
     RenderView &view = renderer.View();
 
     // Update the positions of our child layers (if needed as only fixed layers should be impacted by a
@@ -1325,8 +1329,11 @@ namespace krys::web
 
     UpdateSnapOffsets();
 
+    // With the box layout in use, its element's scroller clamps to that's limits.
+    auto hasScroller = box->GetElement() && box->GetDocument().GetSettings().UsesBoxLayout;
+
     // FIXME: Don't clamp during user scrolls, once there are any.
-    if (!box->IsHTMLMarquee())
+    if (!box->IsHTMLMarquee() && !hasScroller)
     {
       // Layout may cause us to be at an invalid scroll position. In this case we need
       // to pull our scroll offsets back to the max (or push them up to the min).
@@ -1520,8 +1527,10 @@ namespace krys::web
     {
       _cachedOverlayScrollbarOffset = paintOffset;
 
-      // It's not necessary to do the second pass if the scrollbars paint into layers.
-      if ((_hBar && LayerForHorizontalScrollbar()) || (_vBar && LayerForVerticalScrollbar()))
+      // It's not necessary to do the second pass if the scrollbars paint into layers, unless those are
+      // flattened into what's painted.
+      if (((_hBar && LayerForHorizontalScrollbar()) || (_vBar && LayerForVerticalScrollbar()))
+          && !paintBehavior.contains(PaintBehavior::FlattenCompositingLayers))
       {
         return;
       }
@@ -1532,7 +1541,10 @@ namespace krys::web
         return;
       }
 
-      auto *paintingRoot = _layer.EnclosingCompositingLayer();
+      // Flattened, the composited layers paint with the view, which paints the overlay scrollbars after.
+      auto *paintingRoot = paintBehavior.contains(PaintBehavior::FlattenCompositingLayers)
+                             ? nullptr
+                             : _layer.EnclosingCompositingLayer();
       if (!paintingRoot)
       {
         paintingRoot = renderer.View().Layer();
@@ -1606,13 +1618,13 @@ namespace krys::web
 
     // FIXME: Invalidating control tints.
 
-    RenderTheme::Singleton().PaintPlatformResizer(renderer, context, resizerAbsRect);
+    RenderTheme::Singleton().PaintPlatformResizer(renderer.Style(), context, resizerAbsRect);
 
     // Draw a frame around the resizer if there are any scrollbars present.
     if (!HasOverlayScrollbars() && (_vBar || _hBar)
         && renderer.Style().ScrollbarWidth() != css::computed::ScrollbarWidth::None)
     {
-      RenderTheme::Singleton().PaintPlatformResizerFrame(renderer, context, resizerAbsRect);
+      RenderTheme::Singleton().PaintPlatformResizerFrame(renderer.Style(), context, resizerAbsRect);
     }
   }
 

@@ -197,8 +197,11 @@ namespace krys::web
     // Spec: When the geometry of the applicable element has no width or height and objectBoundingBox is
     // specified, then the given effect (e.g. a gradient or a filter) will be ignored.
     RectF objectBoundingBox = renderer.ObjectBoundingBox();
-    if (_attributes.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX
-        && objectBoundingBox.IsEmpty())
+    auto usesObjectBoundingBox =
+      _attributes.PatternUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX
+      || (!_attributes.HasViewBox()
+          && _attributes.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+    if (usesObjectBoundingBox && objectBoundingBox.IsEmpty())
     {
       return {};
     }
@@ -220,13 +223,16 @@ namespace krys::web
     }
     else if (resourceMode.contains(RenderSVGResourceMode::ApplyToStroke))
     {
+      auto pattern = ShareRef(*patternData->Pattern);
       if (style.VectorEffect() == css::computed::VectorEffect::NonScalingStroke)
       {
-        patternData->Pattern->SetPatternSpaceTransform(
-          TransformOnNonScalingStroke(&renderer, patternData->Transform));
+        // Of its own, as the fill may use the other.
+        pattern =
+          Pattern::Create(SourceImage {patternData->Pattern->TileImage()},
+                          {true, true, TransformOnNonScalingStroke(&renderer, patternData->Transform)});
       }
       context->SetAlpha(style.StrokeOpacity().Value.Value);
-      context->SetStrokePattern(ShareRef(*patternData->Pattern));
+      context->SetStrokePattern(krys::move(pattern));
       SVGRenderSupport::ApplyStrokeStyleToContext(*context, style, renderer);
     }
 
@@ -281,13 +287,11 @@ namespace krys::web
       return false;
     }
 
-    AffineTransform viewBoxCTM =
-      attributes.PreserveAspectRatio().ViewBoxTransform(attributes.ViewBox(), patternBoundaries.Size());
-
     // Apply viewBox/objectBoundingBox transformations.
-    if (!viewBoxCTM.IsIdentity())
+    if (attributes.HasViewBox())
     {
-      tileImageTransform = viewBoxCTM;
+      tileImageTransform =
+        attributes.PreserveAspectRatio().ViewBoxTransform(attributes.ViewBox(), patternBoundaries.Size());
     }
     else if (attributes.PatternContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX)
     {

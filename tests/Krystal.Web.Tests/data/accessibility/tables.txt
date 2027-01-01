@@ -1,0 +1,81 @@
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
+    2: Table name="Data" table=4x2 at 0,0 46x68
+      3: Caption at 0,0 46x10
+        4: StaticText name="Data" value="Data" at 3,0 40x10
+      5: Row name="A B" at 0,12 46x12
+        6: Cell name="A" row=0+1 column=0+1 at 2,12 20x12
+          7: StaticText name="A" value="A" at 7,13 10x10
+        8: Cell name="B" row=0+1 column=1+1 at 24,12 20x12
+          9: StaticText name="B" value="B" at 29,13 10x10
+      10: Row name="1 2" at 0,26 46x12
+        11: Cell name="1" row=1+1 column=0+1 at 2,26 20x12
+          12: StaticText name="1" value="1" at 7,27 10x10
+        13: Cell name="2" row=1+1 column=1+1 at 24,26 20x12
+          14: StaticText name="2" value="2" at 25,27 10x10
+      15: Row name="Wide" at 0,40 46x12
+        16: Cell name="Wide" row=2+1 column=0+2 at 2,40 42x12
+          17: StaticText name="Wide" value="Wide" at 3,41 40x10
+      18: Row name="3 4" at 0,54 46x12
+        19: Cell name="3" row=3+1 column=0+1 at 2,54 20x12
+          20: StaticText name="3" value="3" at 3,55 10x10
+        21: Cell name="4" row=3+1 column=1+1 at 24,54 20x12
+          22: StaticText name="4" value="4" at 25,55 10x10
+    23: TextGroup at 2,70 62x12
+      24: StaticText name="Layout" value="Layout" at 3,71 60x10
+    25: TextGroup at 66,70 42x12
+      26: StaticText name="only" value="only" at 67,71 40x10
+    27: Table table=2x2 at 0,84 126x42
+      28: Row name="Tall x" at 1,87 124x14
+        29: Cell name="Tall" row=0+2 column=0+1 at 3,87 44x36
+          30: StaticText name="Tall" value="Tall" at 5,100 40x10
+        31: Cell name="x" row=0+1 column=1+1 at 49,87 74x14
+          32: StaticText name="x" value="x" at 51,89 10x10
+      33: Row name="In side" at 1,103 124x20
+        34: Cell name="In side" row=1+1 column=1+1 at 49,103 74x20
+          35: TextGroup at 53,107 22x12
+            36: StaticText name="In" value="In" at 54,108 20x10
+          37: TextGroup at 77,107 42x12
+            38: StaticText name="side" value="side" at 78,108 40x10
+    39: Generic at 0,126 40x10
+      40: StaticText name="Cell" value="Cell" at 0,126 40x10
+    41: Generic at 40,126 40x10
+      42: StaticText name="Cell" value="Cell" at 40,126 40x10
+    43: Grid table=1x2 at 0,136 400x10
+      44: Row name="HG" at 0,136 400x10
+        45: ColumnHeader name="H" row=0+1 column=0+1 at 0,136 10x10
+          46: StaticText name="H" value="H" at 0,136 10x10
+        47: GridCell name="G" selected row=0+1 column=1+1 at 10,136 10x10
+          48: StaticText name="G" value="G" at 10,136 10x10
+    49: TextGroup at 2,148 82x12
+      50: StaticText name="No table" value="No table" at 3,149 80x10
+y=5: 4 4 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=25: 2 2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=45: 17 17 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=65: 19 21 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=85: 27 27 27 27 27 27 27 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=105: 30 30 29 34 34 34 27 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=125: 27 27 27 27 27 27 27 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=145: 46 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44
+y=165: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=185: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=205: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=225: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=245: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=265: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=285: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=305: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=325: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=345: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=365: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=385: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=405: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=425: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=445: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=465: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=485: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=505: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=525: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=545: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=565: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=585: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

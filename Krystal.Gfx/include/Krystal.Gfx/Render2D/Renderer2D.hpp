@@ -20,6 +20,7 @@
 #include "Krystal.Gfx/Render2D/GradientFlattening.hpp"
 #include "Krystal.Gfx/Render2D/MaskAtlas.hpp"
 #include "Krystal.Gfx/Render2D/Paint2D.hpp"
+#include "Krystal.Gfx/Render2D/PlaneTransform.hpp"
 #include "Krystal.Gfx/Sampler.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
@@ -182,6 +183,8 @@ namespace krys::gfx
       Array<uint8, 4> Colour;
       /// @brief `InstanceFlags`.
       uint32 Flags;
+      /// @brief How deep its points are, with `Perspective` set (see `PlaneTransform`).
+      Array<float, 3> Perspective {0.f, 0.f, 1.f};
     };
 
     enum InstanceFlags : uint32
@@ -211,6 +214,8 @@ namespace krys::gfx
       PremultipliedMatrix = 1u << 15u,
       /// @brief The texel's colour is converted from sRGB to linear light before the colour matrix.
       LinearMatrix = 1u << 16u,
+      /// @brief It's seen in perspective.
+      InPerspective = 1u << 17u,
     };
 
     /// @brief The instance's `BlendMode` is in the flags from this bit, for five bits.
@@ -234,6 +239,8 @@ namespace krys::gfx
     struct DrawState
     {
       AffineTransform Transform {};
+      /// @brief How deep what's drawn is, if it's in perspective (see `PlaneTransform`).
+      Array<double, 3> Perspective {0., 0., 1.};
       /// @brief The clip's bounds, in target pixels; draws outside them are discarded by the scissor.
       RectI Clip {};
       /// @brief The shape clips in effect, an index into the frame's chains, or `NoChain`.
@@ -250,8 +257,10 @@ namespace krys::gfx
     {
       CircularRoundedRect Shape {};
       /// @brief Maps target pixels into the shape's coordinates.
-      AffineTransform Inverse {};
+      PlaneTransform Inverse {};
       bool Out {false};
+      /// @brief Whether it's all where y is above 0 in its coordinates, by whole pixels, whatever its shape.
+      bool IsHalfPlane {false};
     };
 
     /// @brief A clip to a path, or out of one, under the transform it was made under.
@@ -288,8 +297,10 @@ namespace krys::gfx
       Array<float, 4> Radii;
       /// @brief The inverse transform's A, B, C and D.
       Array<float, 4> InverseLinear;
-      /// @brief The inverse transform's E and F, then 1 for a clip-out.
+      /// @brief The inverse transform's E and F, then 1 for a clip-out, then 1 for a half plane.
       Array<float, 4> InverseTranslation;
+      /// @brief How deep the inverse transform has target pixels, then padding.
+      Array<float, 4> InversePerspective;
     };
 
     struct ClipUniforms
@@ -305,8 +316,8 @@ namespace krys::gfx
       Array<ClipData, MaxClips> Clips;
     };
 
-    static_assert(sizeof(ClipData) == 64u, "ClipData mirrors the shader's std140 Clip.");
-    static_assert(sizeof(ClipUniforms) == 48u + 64u * MaxClips,
+    static_assert(sizeof(ClipData) == 80u, "ClipData mirrors the shader's std140 Clip.");
+    static_assert(sizeof(ClipUniforms) == 48u + 80u * MaxClips,
                   "ClipUniforms mirrors the shader's std140 block.");
 
     enum GradientShape : uint32
@@ -450,7 +461,9 @@ namespace krys::gfx
       CompositeOperator Operator {CompositeOperator::SourceOver};
       /// @brief The clip when it began: nothing in it shows outside.
       RectI Clip {};
-      /// @brief The target pixels its draws reach; at `End`, within the clip, its texture's extent.
+      /// @brief Where it's drawn: in the clip, and as far outside as its filter brings what's there into it.
+      RectI Source {};
+      /// @brief The target pixels its draws reach; at `End`, within its source, its texture's extent.
       RectI Bounds {};
       /// @brief How many states were saved when it began, after its own save.
       size_t SaveDepth {0u};
@@ -461,6 +474,10 @@ namespace krys::gfx
       TextureHandle Texture {};
       /// @brief What it does to its contents as it's composited.
       Maybe<LayerFilter> Filter;
+      /// @brief Whether the clip it began with applies to its composite, rather than to its draws.
+      bool ClipsComposite {false};
+      /// @brief Whether it's all that's in its parent, which ends with it.
+      bool IsGrouped {false};
       /// @brief A drop shadow's composite, before the layer's in the parent, and its blurred texture.
       uint32 ShadowInstance {0u};
       uint32 ShadowBatch {0u};
@@ -647,6 +664,14 @@ namespace krys::gfx
     /// @brief Replaces the current transform, relative to the target's pixels.
     void SetTransform(const AffineTransform &transform) noexcept;
 
+    /// @brief Replaces the current transform with where @p transform has the plane z = 0, in perspective if
+    /// it does that. What's behind the viewer isn't drawn. `FillRect`, `FillRoundedRect`,
+    /// `FillRectWithRoundedHole`, `StrokeLine`, `DrawImage` and the clips to and out of rects and rounded
+    /// rects are in perspective, unless their corners are elliptical; anything else, and gradients, patterns
+    /// and shadows, are as `GetTransform` has them.
+    void SetTransform(const TransformationMatrix &transform) noexcept;
+
+    /// @brief The current transform, without its perspective.
     KRYS_NODISCARD const AffineTransform &GetTransform() const noexcept;
 
     /// @brief Intersects the clip with a rect in the current coordinates. A rect whose edges land on whole
@@ -656,6 +681,11 @@ namespace krys::gfx
     /// @brief Intersects the clip with a rounded rect in the current coordinates, its radii constrained as
     /// `FillRoundedRect`'s are.
     void ClipRoundedRect(const RoundedRect &rect) noexcept;
+
+    /// @brief Intersects the clip with one side of the line through @p through along @p along, in the current
+    /// coordinates without their perspective: its right, looking along it with y down, or its left. It isn't
+    /// antialiased: each pixel is on one side of a line or the other.
+    void ClipToSide(Vec2f through, Vec2f along, bool isLeft) noexcept;
 
     /// @brief Clips out a rect in the current coordinates: later draws skip it.
     void ClipOutRect(const RectF &rect) noexcept;
@@ -774,7 +804,8 @@ namespace krys::gfx
 
     /// @brief Starts a layer as `BeginLayer(opacity, blend)` does, whose contents go through `filter` as it's
     /// composited. A blur or a shadow reaches past what's drawn by three standard deviations (and the
-    /// shadow's offset), within the clip the layer began with.
+    /// shadow's offset). The clip applies to what comes out of the filter: what's drawn outside it is
+    /// filtered too, but for a blur with an edge mode, whose edges are the clip's bounds.
     void BeginLayer(float opacity, BlendMode blend, const LayerFilter &filter) noexcept;
 
     /// @brief Composites the current layer into what's beneath it and restores the drawing state saved by
@@ -812,7 +843,7 @@ namespace krys::gfx
 
     /// @brief Adds a rounded rect in `transform`'s coordinates, its radii constrained.
     void AddRoundedRect(const CircularRoundedRect &rect, const ResolvedPaint &paint,
-                        const AffineTransform &transform) noexcept;
+                        const PlaneTransform &plane) noexcept;
 
     /// @brief Fills in the instance's transform and adds it to the batch it can join, or a new one; skips it
     /// when nothing would show.
@@ -853,6 +884,9 @@ namespace krys::gfx
     /// @brief Works out a finished layer's bounds and texture, and fills in its composite.
     void FinishLayer(uint32 index) noexcept;
 
+    /// @brief Adds the draw that composites the layer at `index`, which has ended, into its parent.
+    void AddLayerComposite(uint32 index) noexcept;
+
     /// @brief A layer texture at least `width` by `height` that no earlier pass of this frame uses.
     KRYS_NODISCARD TextureHandle AcquireLayerTexture(uint32 width, uint32 height) noexcept;
 
@@ -870,8 +904,15 @@ namespace krys::gfx
     /// antialiased edge), within the clip.
     KRYS_NODISCARD RectI Reach(const RectInstance &instance, const AffineTransform &transform) const noexcept;
 
+    /// @brief The current transform, with its perspective.
+    KRYS_NODISCARD PlaneTransform CurrentPlane() const noexcept;
+
     /// @brief Whether a blend mode reads what's beneath the draw, so it's copied first.
     KRYS_NODISCARD static bool CopiesBackdrop(BlendMode mode) noexcept;
+
+    /// @brief Where a layer is drawn for `filter` to show all it brings into `clip`: in the clip, and as far
+    /// outside as a blur or a shadow takes what's drawn there.
+    KRYS_NODISCARD static RectI LayerSource(const LayerFilter &filter, const RectI &clip) noexcept;
 
     /// @brief The target pixels whose centres are inside the rect from (left, top) to (right, bottom).
     KRYS_NODISCARD static RectI ToPixelRect(float left, float top, float right, float bottom) noexcept;

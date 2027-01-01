@@ -29,9 +29,9 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/GeometryUtilities.hpp"
 #include "Krystal.Text/UnicodeHelpers.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Content/Computed/ContentQueries.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -42,14 +42,13 @@
 #include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLMapElement.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestLocation.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImageResourceStyleImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/Graphics/SVGImage.hpp"
 #include <algorithm>
@@ -293,11 +292,6 @@ namespace krys::web
       imageSizeChange = SetImageSizeForAltText(GetCachedImage());
     }
     RepaintOrMarkForLayout(imageSizeChange, rect);
-    // Whether an image is ignored can depend on its size.
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->DeferRecomputeIsIgnoredIfNeeded(GetElement());
-    }
     // FIXME: Telling the page the image loaded (didLoadImage, for largest contentful paint), once there's
     // one.
   }
@@ -533,17 +527,6 @@ namespace krys::web
 
     paintInfo.Context().DrawFocusRing(
       path, outlineWidth, areaElementStyle->ColorResolvingCurrentColor(css::PropertyId::OutlineColor));
-  }
-
-  void RenderImage::AreaElementFocusChanged(HTMLAreaElement &element) noexcept
-  {
-    krys_debug_assert(element.ImageElement().get() == GetElement());
-    (void)element;
-
-    // It would be more efficient to only repaint the focus ring rectangle
-    // for the passed-in area element. That would require adding functions
-    // to the area element class.
-    Repaint();
   }
 
   HTMLMapElement *RenderImage::ImageMap() const noexcept

@@ -75,6 +75,12 @@ namespace krys::boo
     /// @brief Sizes @p view, an overlay's, to @p size CSS pixels, at @p owner's device scale factor.
     static void SizeContentView(View &view, const View &owner, const SizeI &size) noexcept;
 
+    /// @brief The size of @p element's box, laid out, in whole CSS pixels; empty without one.
+    KRYS_NODISCARD static SizeI SizeOf(web::Element &element) noexcept;
+
+    /// @brief The size of everything in @p view, laid out: its root element's.
+    KRYS_NODISCARD static SizeI ContentSizeOf(const View &view) noexcept;
+
     /// @brief The topmost element at @p point (in CSS pixels) in @p view, or null.
     KRYS_NODISCARD static web::Element *HitTest(View &view, const PointI &point) noexcept;
 

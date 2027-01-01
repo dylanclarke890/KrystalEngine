@@ -21,6 +21,7 @@
 namespace krys::web
 {
   class GraphicsContext;
+  class Path;
 
   /// @brief How far a run's glyphs reach past its box on each side, in whole pixels.
   struct GlyphOverflow
@@ -54,6 +55,21 @@ namespace krys::web
     {
       return Left != other.Left || Right != other.Right || Top != other.Top || Bottom != other.Bottom;
     }
+  };
+
+  /// @brief A typographic character of a run of text: what's shaped and moved as one, such as a letter with
+  /// its accents, or a ligature.
+  /// @see https://drafts.csswg.org/css-text-4/#typographic-character-unit
+  struct TypographicCharacter
+  {
+    /// @brief The bytes of the run's text it shows.
+    uint32 Start {0};
+    uint32 End {0};
+
+    /// @brief Where it starts from the run's left, and how wide it is, with the letter and word spacing on
+    /// it.
+    float Left {0};
+    float Width {0};
   };
 
   /// @brief What text is drawn and measured with: a font description, the letter and word spacing, and the
@@ -319,6 +335,9 @@ namespace krys::web
                                                                    uint32 from,
                                                                    Maybe<uint32> to) const noexcept;
 
+    /// @brief The typographic characters of @p run, in the order of its text.
+    KRYS_NODISCARD List<TypographicCharacter> TypographicCharacters(const TextRun &run) const noexcept;
+
     /// @brief The width of a tab at @p position: to the next tab stop of @p tabSize (counted in @p font's
     /// spaces), skipping one less than half a space away.
     KRYS_NODISCARD float TabWidth(const Font &font, const web::TabSize &tabSize,
@@ -352,10 +371,22 @@ namespace krys::web
                    CustomFontNotReadyAction customFontNotReadyAction =
                      CustomFontNotReadyAction::DoNotPaintIfFontNotReady) const noexcept;
 
+    /// @brief The outlines of the glyphs that DrawText() draws. Colour glyphs have none.
+    KRYS_NODISCARD Path OutlineOf(const TextRun &run, const PointF &point, uint32 from = 0,
+                                  Maybe<uint32> to = null) const noexcept;
+
+    /// @brief A rectangle around the glyphs that DrawText() draws.
+    KRYS_NODISCARD RectF InkBoundsOf(const TextRun &run, const PointF &point, uint32 from = 0,
+                                     Maybe<uint32> to = null) const noexcept;
+
     /// @brief Draws @p mark over each character of @p run from byte offset @p from to @p to that can take
     /// one, @p point being the run's start on the baseline the marks are drawn on.
     void DrawEmphasisMarks(GraphicsContext &context, const TextRun &run, const StringAtom &mark,
                            const PointF &point, uint32 from = 0, Maybe<uint32> to = null) const noexcept;
+
+    /// @brief Draws a single @p mark with its middle at @p point, on the baseline that's on.
+    void DrawEmphasisMark(GraphicsContext &context, const StringAtom &mark,
+                          const PointF &point) const noexcept;
 
     /// @brief Where @p run's glyphs, drawn from @p textOrigin, cross @p lineExtents (an underline or
     /// overline), as spans along the line from its left, for decorations that skip ink. CJK glyphs aren't

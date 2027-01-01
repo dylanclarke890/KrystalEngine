@@ -33,13 +33,48 @@ namespace krys::web
   namespace
   {
     // Returns the size represented by track taking into account scrolling past the end of the document.
+    KRYS_NODISCARD float UsedTotalSize(float currentPosition, int32 visibleSize, int32 totalSize) noexcept
+    {
+      float overhangAtStart = -currentPosition;
+      float overhangAtEnd = currentPosition + static_cast<float>(visibleSize) - static_cast<float>(totalSize);
+      float overhang = std::max({0.0f, overhangAtStart, overhangAtEnd});
+      return static_cast<float>(totalSize) + overhang;
+    }
+
     KRYS_NODISCARD float UsedTotalSize(Scrollbar &scrollbar) noexcept
     {
-      float overhangAtStart = -scrollbar.CurrentPos();
-      float overhangAtEnd = scrollbar.CurrentPos() + static_cast<float>(scrollbar.VisibleSize())
-                            - static_cast<float>(scrollbar.TotalSize());
-      float overhang = std::max({0.0f, overhangAtStart, overhangAtEnd});
-      return static_cast<float>(scrollbar.TotalSize()) + overhang;
+      return UsedTotalSize(scrollbar.CurrentPos(), scrollbar.VisibleSize(), scrollbar.TotalSize());
+    }
+
+    /// @brief How long a thumb is along a track @p trackLength long, showing @p visibleSize of
+    /// @p usedTotalSize: in proportion, at least @p minimumLength, and gone once that doesn't fit.
+    KRYS_NODISCARD int32 ScrollbarThumbLength(int32 trackLength, int32 visibleSize, float usedTotalSize,
+                                              int32 minimumLength) noexcept
+    {
+      float proportion = static_cast<float>(visibleSize) / usedTotalSize;
+      int32 length = static_cast<int32>(std::round(proportion * static_cast<float>(trackLength)));
+      length = std::max(length, minimumLength);
+      if (length > trackLength)
+      {
+        length =
+          0; // Once the thumb is below the track length, it just goes away (to make more room for the track).
+      }
+      return length;
+    }
+
+    /// @brief Where a thumb @p thumbLength long is along a track @p trackLength long, scrolled
+    /// @p currentPosition of @p usedTotalSize less @p visibleSize.
+    KRYS_NODISCARD int32 ScrollbarThumbPosition(int32 trackLength, int32 thumbLength, int32 visibleSize,
+                                                float usedTotalSize, float currentPosition) noexcept
+    {
+      float size = usedTotalSize - static_cast<float>(visibleSize);
+      // Avoid doing a floating point divide by zero and return 1 when usedTotalSize == visibleSize.
+      if (!size)
+      {
+        return 1;
+      }
+      float pos = std::max(0.0f, currentPosition) * static_cast<float>(trackLength - thumbLength) / size;
+      return (pos < 1 && pos > 0) ? 1 : static_cast<int32>(pos);
     }
   }
 
@@ -290,15 +325,8 @@ namespace krys::web
   {
     if (scrollbar.Enabled())
     {
-      float size = UsedTotalSize(scrollbar) - static_cast<float>(scrollbar.VisibleSize());
-      // Avoid doing a floating point divide by zero and return 1 when usedTotalSize == visibleSize.
-      if (!size)
-      {
-        return 1;
-      }
-      float pos = std::max(0.0f, scrollbar.CurrentPos())
-                  * static_cast<float>(TrackLength(scrollbar) - ThumbLength(scrollbar)) / size;
-      return (pos < 1 && pos > 0) ? 1 : static_cast<int32>(pos);
+      return ScrollbarThumbPosition(TrackLength(scrollbar), ThumbLength(scrollbar), scrollbar.VisibleSize(),
+                                    UsedTotalSize(scrollbar), scrollbar.CurrentPos());
     }
     return 0;
   }
@@ -310,21 +338,32 @@ namespace krys::web
       return 0;
     }
 
-    float proportion = static_cast<float>(scrollbar.VisibleSize()) / UsedTotalSize(scrollbar);
-    int32 trackLen = TrackLength(scrollbar);
-    int32 length = static_cast<int32>(std::round(proportion * static_cast<float>(trackLen)));
-    length = std::max(length, MinimumThumbLength(scrollbar));
-    if (length > trackLen)
+    return ScrollbarThumbLength(TrackLength(scrollbar), scrollbar.VisibleSize(), UsedTotalSize(scrollbar),
+                                MinimumThumbLength(scrollbar));
+  }
+
+  Pair<int32, int32> ScrollbarThemeComposite::ThumbPositionAndLength(int32 trackLength, int32 visibleSize,
+                                                                     int32 totalSize, float currentPosition,
+                                                                     ScrollbarWidth width,
+                                                                     bool enabled) noexcept
+  {
+    if (!enabled)
     {
-      length =
-        0; // Once the thumb is below the track length, it just goes away (to make more room for the track).
+      return {0, 0};
     }
-    return length;
+    auto usedTotalSize = UsedTotalSize(currentPosition, visibleSize, totalSize);
+    auto length = ScrollbarThumbLength(trackLength, visibleSize, usedTotalSize, MinimumThumbLength(width));
+    return {ScrollbarThumbPosition(trackLength, length, visibleSize, usedTotalSize, currentPosition), length};
   }
 
   int32 ScrollbarThemeComposite::MinimumThumbLength(Scrollbar &scrollbar) noexcept
   {
-    return ScrollbarThickness(scrollbar.WidthStyle());
+    return MinimumThumbLength(scrollbar.WidthStyle());
+  }
+
+  int32 ScrollbarThemeComposite::MinimumThumbLength(ScrollbarWidth width) noexcept
+  {
+    return ScrollbarThickness(width);
   }
 
   int32 ScrollbarThemeComposite::TrackPosition(Scrollbar &scrollbar) noexcept

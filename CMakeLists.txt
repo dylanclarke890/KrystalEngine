@@ -3,7 +3,10 @@ cmake_minimum_required(VERSION 3.30)
 project(Krystal)
 
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-set(CMAKE_VS_JUST_MY_CODE_DEBUGGING ON CACHE BOOL "Enable Just My Code Debugging")
+# Just My Code adds a call to every function, which took about a sixth of the time in Debug builds and keeps small ones
+# from being inlined in optimised ones. To step past library code in the debugger again, for all but those:
+# set(CMAKE_VS_JUST_MY_CODE_DEBUGGING "$<NOT:$<CONFIG:Release,MinSizeRel>>")
+set(CMAKE_VS_JUST_MY_CODE_DEBUGGING OFF)
 set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "ProgramDatabase" CACHE STRING "MSVC debug information format")
 
 # MSBuild's CL task only parallelises (/MP) within a batch of files with identical settings, and files that share a

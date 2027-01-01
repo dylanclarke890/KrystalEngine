@@ -33,16 +33,12 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Web/DOM/Ranges/SimpleRange.hpp"
 #include "Krystal.Web/Editing/CharacterRange.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/TextIteratorBehavior.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLogicalOrderTraversal.hpp"
-#include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 
 namespace krys::web
 {
   class Node;
-  class RenderObject;
-  class RenderText;
-  class RenderTextFragment;
   class Text;
 
   // Character ranges based on characters from the text iterator. Characters are bytes of its UTF-8 text.
@@ -84,8 +80,7 @@ namespace krys::web
 
   // FIXME: Move this somewhere else in the editing directory. It doesn't belong in the header with
   // TextIterator.
-  KRYS_NODISCARD bool IsRendererReplacedElement(const RenderObject *renderer,
-                                                TextIteratorBehaviors behaviors = {}) noexcept;
+  KRYS_NODISCARD bool IsRenderedAsReplacedElement(const Node &node) noexcept;
 
   // FIXME: Move each iterator class into a separate header file.
 
@@ -104,7 +99,7 @@ namespace krys::web
     KRYS_NODISCARD bool Top() const noexcept;
   };
 
-  /// @brief The text a text iterator emits: one character, or part of a renderer's text.
+  /// @brief The text a text iterator emits: one character, or part of a text node's text.
   class TextIteratorCopyableText
   {
   private:
@@ -171,15 +166,9 @@ namespace krys::web
     // Used when there is still some pending text from the current node; when these are false and null, we go
     // back to normal iterating.
     RefPtr<Node> _nodeForAdditionalNewline;
-    inline_iterator::TextBoxIterator _textRun;
-    inline_iterator::TextLogicalOrderCache _textRunLogicalOrderCache;
-
-    // Used when iterating over :first-letter text to save pointer to remaining text box.
-    inline_iterator::TextBoxIterator _remainingTextRun;
-    inline_iterator::TextLogicalOrderCache _remainingTextRunLogicalOrderCache;
-
-    // Used to point to RenderText object for :first-letter.
-    WeakPtr<RenderText> _firstLetterText;
+    // The text of the last text node, and which of its runs is next.
+    RenderedText _renderedText;
+    size_t _nextRun {0};
 
     // Used to do the whitespace collapsing logic.
     RefPtr<web::Text> _lastTextNode;
@@ -188,9 +177,6 @@ namespace krys::web
 
     // Used when deciding whether to emit a "positioning" (e.g. newline) before any other content
     bool _hasEmitted {false};
-
-    // Used when deciding text fragment created by :first-letter should be looked into.
-    bool _handledFirstLetter {false};
 
   public:
     explicit TextIterator(const dom::SimpleRange &range, TextIteratorBehaviors behaviors = {}) noexcept;
@@ -225,8 +211,6 @@ namespace krys::web
       CopyableText().AppendToString(builder);
     }
 
-    KRYS_NODISCARD utf8_string RendererTextForBehavior(const RenderText &renderer) const noexcept;
-
   private:
     void Init() noexcept;
 
@@ -246,15 +230,10 @@ namespace krys::web
 
     void HandleTextRun() noexcept;
 
-    void HandleTextNodeFirstLetter(RenderTextFragment &renderer) noexcept;
-
     void EmitCharacter(char32 character, RefPtr<Node> &&characterNode, RefPtr<Node> &&offsetBaseNode,
                        int32 textStartOffset, int32 textEndOffset) noexcept;
 
-    void EmitText(web::Text &textNode, const RenderText &renderer, int32 textStartOffset,
-                  int32 textEndOffset) noexcept;
-
-    void RevertToRemainingTextRun() noexcept;
+    void EmitText(web::Text &textNode, int32 textStartOffset, int32 textEndOffset) noexcept;
   };
 
   /// @brief Iterates through the DOM range, returning all the text, and 0-length boundaries at points where
@@ -293,9 +272,6 @@ namespace krys::web
     // Whether _node has advanced beyond the iteration range (i.e. _startContainer).
     bool _havePassedStartContainer {false};
 
-    // Should handle first-letter renderer in the next call to handleTextNode.
-    bool _shouldHandleFirstLetter {false};
-
   public:
     explicit SimplifiedBackwardsTextIterator(const dom::SimpleRange &range) noexcept;
 
@@ -324,8 +300,6 @@ namespace krys::web
     void ExitNode() noexcept;
 
     KRYS_NODISCARD bool HandleTextNode() noexcept;
-
-    KRYS_NODISCARD const RenderText *HandleFirstLetter(int32 &startOffset, int32 &offsetInNode) noexcept;
 
     KRYS_NODISCARD bool HandleReplacedElement() noexcept;
 

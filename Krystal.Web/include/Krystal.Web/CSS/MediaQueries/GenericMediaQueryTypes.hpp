@@ -28,7 +28,6 @@
 #include "Krystal.Core/Containers/FixedList.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Enum.hpp"
-#include "Krystal.Core/Memory/CheckedPtr.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/WeakPtr.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
@@ -40,12 +39,11 @@
 #include "Krystal.Web/CSS/Values/Specified/Ratio.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToLengthConversionData.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
 {
   class Document;
-  class RenderElement;
+  class Element;
 }
 
 namespace krys::web::css::mq
@@ -165,7 +163,8 @@ namespace krys::web::css::mq
   {
     WeakRef<const web::Document> Document;
     ToLengthConversionData ConversionData {};
-    CheckedPtr<const RenderElement> Renderer;
+    /// @brief The query container, for container queries.
+    const Element *Container {nullptr};
   };
 
   /// @brief Describes a feature the parser accepts: its name, whether it's discrete or a range, and the type

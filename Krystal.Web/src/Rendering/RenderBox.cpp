@@ -65,6 +65,11 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderBoxFragmentInfo.hpp"
@@ -81,8 +86,6 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/PositionedLayoutConstraints.hpp"
 #include "Krystal.Web/Rendering/RenderBlock.hpp"
@@ -91,7 +94,7 @@
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Rendering/RenderTransformData.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
@@ -99,7 +102,6 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGClipPathElement.hpp"
 #include <cmath>
 
@@ -184,7 +186,9 @@ namespace krys::web
 
   void RenderBox::WillBeDestroyed() noexcept
   {
-    if (auto *frame = GetDocument().Frame(); frame && frame->GetEventHandler().AutoscrollRenderer() == this)
+    const Node *node = IsRenderView() ? &GetDocument() : GetNode();
+    if (auto *frame = GetDocument().Frame();
+        frame && node && frame->GetEventHandler().AutoscrollTarget() == node)
     {
       frame->GetEventHandler().StopAutoscrollTimer(true);
     }
@@ -414,8 +418,9 @@ namespace krys::web
     }
 
     // If our zoom factor changes and we have a defined scrollLeft/Top, we need to adjust that value into the
-    // new zoomed coordinate space.
-    if (HasNonVisibleOverflow() && Layer() && oldStyle && oldStyle->UsedZoom() != newStyle.UsedZoom())
+    // new zoomed coordinate space. (With the box layout, ElementScroller does.)
+    if (!GetDocument().GetSettings().UsesBoxLayout && HasNonVisibleOverflow() && Layer() && oldStyle
+        && oldStyle->UsedZoom() != newStyle.UsedZoom())
     {
       if (auto *scrollableArea = Layer()->GetScrollableArea())
       {
@@ -2655,7 +2660,7 @@ namespace krys::web
   bool RenderBox::IsStretchingColumnFlexItem() const noexcept
   {
     // We don't stretch multiline flexboxes because they need to apply line spacing (align-content) first.
-    if (Is<RenderFlexibleBox>(*Parent()) && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
+    if (IsFlexItem() && Parent()->Style().FlexWrap() == css::computed::FlexWrap::NoWrap
         && css::computed::IsColumnDirection(Parent()->Style().FlexDirection())
         && ColumnFlexItemHasStretchAlignment())
     {
@@ -4217,20 +4222,6 @@ namespace krys::web
     }
 
     return windowAutoscrollPoint - windowPoint;
-  }
-
-  RenderBox *RenderBox::FindAutoscrollable(RenderObject *renderer) noexcept
-  {
-    while (renderer)
-    {
-      if (auto *box = DynamicDowncast<RenderBox>(*renderer); box && box->CanAutoscroll())
-      {
-        break;
-      }
-      renderer = renderer->Parent();
-    }
-
-    return DynamicDowncast<RenderBox>(renderer);
   }
 
   bool RenderBox::CanBeScrolledAndHasScrollableArea() const noexcept
@@ -6212,7 +6203,7 @@ namespace krys::web
                                  const RectF &boundingBox,
                                  EnumSet<css::TransformResolverOption> options) const noexcept
   {
-    css::TransformResolver::ApplyTransform(t, style, TransformOperationData(boundingBox, this), options);
+    css::TransformResolver::ApplyTransform(t, style, TransformDataForRenderer(boundingBox, this), options);
   }
 
   RectF RenderBox::ReferenceBoxRect(css::computed::GeometryBox boxType) const noexcept
@@ -6377,7 +6368,7 @@ namespace krys::web
     // a new renderer (e.g Menulist <-> MenulistButton).
     if (!rareData.Control || type != rareData.Control->GetType())
     {
-      rareData.Control = RenderTheme::Singleton().CreateControlPart(*this);
+      rareData.Control = RenderTheme::Singleton().CreateControlPart(type);
     }
 
     return rareData.Control.get();
@@ -6385,17 +6376,23 @@ namespace krys::web
 
   ControlPart *RenderBox::EnsureControlPartForRenderer() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForRenderer(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForBackground(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   ControlPart *RenderBox::EnsureControlPartForBorderOnly() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForBorderOnly(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForBorderOnly(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   ControlPart *RenderBox::EnsureControlPartForDecorations() noexcept
   {
-    return RenderTheme::Singleton().CanCreateControlPartForDecorations(*this) ? EnsureControlPart() : nullptr;
+    return RenderTheme::Singleton().CanCreateControlPartForDecorations(Style().UsedAppearance())
+             ? EnsureControlPart()
+             : nullptr;
   }
 
   void RenderBox::PaintBoxDecorations(PaintInfo &paintInfo, const LayoutPoint &paintOffset) noexcept

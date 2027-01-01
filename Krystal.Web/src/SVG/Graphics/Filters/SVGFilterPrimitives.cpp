@@ -4,6 +4,7 @@
 #include "Krystal.Core/Strings/TextStream.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include "Krystal.Web/SVG/Elements/SVGFEImageElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
 #include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
@@ -11,15 +12,12 @@
 
 namespace krys::web
 {
-  Maybe<FilterPrimitiveGraph> BuildFilterPrimitiveGraph(const SVGElement *contextElement,
-                                                        const SVGFilterElement &filterElement,
-                                                        const RectF &referenceBox,
-                                                        const GraphicsContext &destinationContext) noexcept
+  Maybe<FilterPrimitiveGraph> BuildFilterPrimitiveGraph(
+    const SVGFilterElement &filterElement,
+    const Func<void(const SVGFilterPrimitiveStandardAttributes &, FilterPrimitive &)> &complete) noexcept
   {
     FilterPrimitiveGraph graph;
     graph.PrimitiveUnits = filterElement.PrimitiveUnits();
-    graph.FilterRegion = svg::LengthContext::ResolveRectangle(contextElement, filterElement,
-                                                              filterElement.FilterUnits(), referenceBox);
 
     // https://drafts.csswg.org/filter-effects-1/#element-attrdef-filter-primitive-in
     HashMap<DOMStringAtom, uint32> namedResults;
@@ -57,22 +55,12 @@ namespace krys::web
       {
         continue;
       }
-      auto effect = element->CreateFilterPrimitive(destinationContext);
-      if (!effect)
-      {
-        return null;
-      }
-      FilterPrimitive primitive {.Value = krys::move(*effect)};
+      FilterPrimitive primitive {.Value = element->CreateFilterPrimitive()};
       for (const auto &name : element->FilterEffectInputsNames())
       {
         primitive.Inputs.push_back(inputNamed(name));
       }
-      if (auto flags = element->EffectGeometryFlags(); !flags.empty())
-      {
-        primitive.Subregion = FilterEffectGeometry(
-          svg::LengthContext::ResolveRectangle(contextElement, *element, graph.PrimitiveUnits, referenceBox),
-          flags);
-      }
+      complete(*element, primitive);
       if (element->GetColorInterpolation() == css::computed::ColorInterpolation::LinearRGB)
       {
         primitive.ColourSpace = DestinationColourSpace::LinearSRGB;
@@ -98,6 +86,35 @@ namespace krys::web
       return null;
     }
     graph.Result = *lastResult;
+    return graph;
+  }
+
+  Maybe<FilterPrimitiveGraph> BuildFilterPrimitiveGraph(const SVGElement *contextElement,
+                                                        const SVGFilterElement &filterElement,
+                                                        const RectF &referenceBox,
+                                                        const GraphicsContext &destinationContext) noexcept
+  {
+    auto primitiveUnits = filterElement.PrimitiveUnits();
+    auto graph = BuildFilterPrimitiveGraph(
+      filterElement,
+      [&](const SVGFilterPrimitiveStandardAttributes &element, FilterPrimitive &primitive)
+      {
+        if (auto flags = element.EffectGeometryFlags(); !flags.empty())
+        {
+          primitive.Subregion = FilterEffectGeometry(
+            svg::LengthContext::ResolveRectangle(contextElement, element, primitiveUnits, referenceBox),
+            flags);
+        }
+        if (auto *image = std::get_if<FilterPrimitive::Image>(&primitive.Value))
+        {
+          Downcast<SVGFEImageElement>(element).AddSource(*image, destinationContext);
+        }
+      });
+    if (graph)
+    {
+      graph->FilterRegion = svg::LengthContext::ResolveRectangle(contextElement, filterElement,
+                                                                 filterElement.FilterUnits(), referenceBox);
+    }
     return graph;
   }
 

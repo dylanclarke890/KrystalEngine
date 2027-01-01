@@ -25,6 +25,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/BoxLayout/Tree/QuoteText.hpp"
 #include "Krystal.Web/CSS/Content/Computed/Content.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 

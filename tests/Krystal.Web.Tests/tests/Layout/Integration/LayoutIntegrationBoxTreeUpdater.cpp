@@ -1,18 +1,18 @@
 ﻿#include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/RenderTestUtils.hpp"
+#include "Krystal.Web/BoxLayout/FormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutContainingBlockChainIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutDescendantIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp"
-#include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutContainingBlockChainIterator.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutDescendantIterator.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListMarker.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
@@ -82,7 +82,6 @@ namespace krys::web::tests
       CHECK(rootBox.IsBlockBox());
       CHECK_FALSE(rootBox.IsAnonymous());
       CHECK_FALSE(rootBox.IsAnonymousTextIndentCandidateForIntegration());
-      CHECK(rootBox.IsPaddingApplicable());
       CHECK(rootBox.IsOverflowVisible());
 
       CHECK(initialContainingBlock.IsInitialContainingBlock());
@@ -296,7 +295,6 @@ namespace krys::web::tests
 
       auto &box = layout::tests::BuildBoxTree(anonymousBlock);
       CHECK(box.IsAnonymous());
-      CHECK_FALSE(box.IsPaddingApplicable());
       CHECK(box.IsAnonymousTextIndentCandidateForIntegration());
       CHECK(box.Style().OverflowX() == css::computed::Overflow::Hidden);
       CHECK(box.Style().OverflowY() == css::computed::Overflow::Hidden);

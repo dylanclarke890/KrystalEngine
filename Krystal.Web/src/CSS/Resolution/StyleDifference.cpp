@@ -31,7 +31,7 @@
 #include "Krystal.Web/CSS/Transforms/Used/TransformStyle.hpp"
 #include "Krystal.Web/CSS/UI/Used/Outline.hpp"
 #include "Krystal.Web/CSS/Values/Keywords/KeywordLookup.hpp"
-#include "Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp"
+#include "Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp"
 
 namespace krys::web::css
 {
@@ -1125,7 +1125,8 @@ namespace krys::web::css
       return true;
     }
     return computed::HasTransformRelatedProperty(after) != computed::HasTransformRelatedProperty(*before)
-           || after.Transform() != before->Transform();
+           || after.Transform() != before->Transform() || after.Translate() != before->Translate()
+           || after.Rotate() != before->Rotate() || after.Scale() != before->Scale();
   }
 
   bool OutOfFlowPositionStyleDidChange(const ComputedStyle &after, const ComputedStyle *before) noexcept

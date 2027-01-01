@@ -37,7 +37,8 @@
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 #include "Krystal.Web/Graphics/Images/ImageTypes.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/BleedAvoidance.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 
 namespace krys::web::inline_iterator
@@ -72,14 +73,6 @@ namespace krys::web
     Video,
     FullScreen,
     Model,
-  };
-
-  enum class BleedAvoidance : uint8
-  {
-    None,
-    ShrinkBackground,
-    UseTransparencyLayer,
-    BackgroundOverBorder,
   };
 
   /// @brief A renderer that follows the CSS box model: a box or an inline box.
@@ -310,6 +303,13 @@ namespace krys::web
     KRYS_NODISCARD LayoutSize CalculateImageIntrinsicDimensions(StyleImage *image,
                                                                 const LayoutSize &positioningAreaSize,
                                                                 ScaleByUsedZoom) const noexcept;
+
+    /// @brief The size @p image is drawn at in a positioning area of @p positioningAreaSize for @p renderer,
+    /// if there's one, or else in @p orientation, from its natural size and ratio where it has them, scaled
+    /// by @p usedZoom.
+    KRYS_NODISCARD static LayoutSize CalculateImageIntrinsicDimensions(
+      StyleImage &image, const LayoutSize &positioningAreaSize, const RenderElement *renderer, float usedZoom,
+      img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage) noexcept;
 
     /// @brief Whether the root's fixed background is painted in its layer's coordinates: never, as there's no
     /// compositing.

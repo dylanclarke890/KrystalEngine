@@ -1,9 +1,12 @@
 ﻿#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeCharacters.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontDatabase.hpp"
+#include <format>
+#include <string>
 
 namespace krys::web::tests
 {
@@ -118,6 +121,17 @@ namespace krys::web::tests
     SECTION("Simplified measuring")
     {
       CHECK(cascade.WidthForTextUsingSimplifiedMeasuring(u8"abc") == 48);
+
+      // The widths of spaced text aren't kept for text with the same fonts that isn't. They're only kept for
+      // some of the text measured, so it takes a few.
+      auto spaced = cascade;
+      spaced.SetWordSpacing(5);
+      for (auto i = 0; i < 50; ++i)
+      {
+        CHECK(spaced.WidthForTextUsingSimplifiedMeasuring(u8"a b") == 53);
+      }
+      CHECK(cascade.WidthForTextUsingSimplifiedMeasuring(u8"a b") == 48);
+      CHECK(cascade.Width(u8"a b") == 48);
     }
 
     SECTION("Glyph overflow")
@@ -131,6 +145,32 @@ namespace krys::web::tests
       CHECK(overflow.Left == 0);
       CHECK(overflow.Right == 0);
     }
+  }
+
+  TEST_CASE("FontCascade: text is as wide with kerning or without it whichever is measured first",
+            "[Graphics][FontCascade][css-fonts-4:font-kerning-prop]")
+  {
+    const auto isKernedFirst = GENERATE(false, true);
+    const auto widthWith = [&](Kerning kerning)
+    {
+      auto description = FontCascadeDescription {};
+      description.Families = {StringAtom {u8"Liberation Sans"}};
+      // A size for each order, as widths are kept.
+      description.SetComputedSize(isKernedFirst ? 161.f : 163.f);
+      description.FontKerning = kerning;
+      auto cascade = FontCascade(krys::move(description));
+      cascade.Update();
+      // Not every width is kept, nor any of the first ones.
+      auto width = 0.f;
+      for (auto count = 0; count < 100; ++count)
+      {
+        width = cascade.Width(u8"Two");
+      }
+      return width;
+    };
+    const auto first = widthWith(isKernedFirst ? Kerning::Normal : Kerning::NoShift);
+    const auto second = widthWith(isKernedFirst ? Kerning::NoShift : Kerning::Normal);
+    CHECK((isKernedFirst ? first < second : second < first));
   }
 
   TEST_CASE("FontCascade: positions and selection", "[Graphics][FontCascade]")
@@ -175,12 +215,59 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE("FontCascade: typographic characters",
+            "[Graphics][FontCascade][css-text:typographic-character-unit]")
+  {
+    auto cascade = Ahem(10);
+    // Each as its bytes, and where it is.
+    auto charactersOf = [](const FontCascade &font, const TextRun &run)
+    {
+      std::string result;
+      for (const auto &character : font.TypographicCharacters(run))
+      {
+        result +=
+          std::format("{}-{} {:g}+{:g} ", character.Start, character.End, character.Left, character.Width);
+      }
+      return result;
+    };
+
+    CHECK(charactersOf(cascade, {.Text = u8""}).empty());
+    CHECK(charactersOf(cascade, {.Text = u8"a\u4E00 b"}) == "0-1 0+10 1-4 10+10 4-5 20+10 5-6 30+10 ");
+    // From right to left, the first is on the right.
+    CHECK(charactersOf(cascade, {.Text = u8"abc", .Direction = text::TextDirection::RTL})
+          == "0-1 20+10 1-2 10+10 2-3 0+10 ");
+    // Spacing is part of what it's on.
+    cascade.SetLetterSpacing(2);
+    cascade.SetWordSpacing(4);
+    CHECK(charactersOf(cascade, {.Text = u8"a b"}) == "0-1 0+12 1-2 12+16 2-3 28+12 ");
+
+    SECTION("Characters that go together")
+    {
+      FontCascadeDescription description;
+      description.Families = {StringAtom {u8"Liberation Sans"}};
+      description.SetComputedSize(20);
+      FontCascade font {krys::move(description)};
+      font.Update();
+      auto e = font.Width(u8"e");
+      auto a = font.Width(u8"a");
+      // An accent goes with its letter, whichever way they run.
+      CHECK(charactersOf(font, {.Text = u8"e\u0301a"}) == std::format("0-3 0+{:g} 3-4 {:g}+{:g} ", e, e, a));
+      CHECK(charactersOf(font, {.Text = u8"e\u0301a", .Direction = text::TextDirection::RTL})
+            == std::format("0-3 {:g}+{:g} 3-4 0+{:g} ", a, e, a));
+      // So does what's joined to it, and an emoji's parts go together whether the font has them or not.
+      CHECK(font.TypographicCharacters({.Text = u8"a\u200Db"}).size() == 2);
+      CHECK(font.TypographicCharacters({.Text = u8"\U0001F469\u200D\U0001F4BB!"}).size() == 2);
+    }
+  }
+
   TEST_CASE("FontCascade: text properties", "[Graphics][FontCascade]")
   {
     SECTION("Code paths")
     {
       CHECK(CharacterRangeCodePath(u8"abc") == FontCascade::CodePath::Simple);
       CHECK(CharacterRangeCodePath(u8"e\u0301") == FontCascade::CodePath::Complex);
+      CHECK(CharacterRangeCodePath(u8"") == FontCascade::CodePath::Simple);
+      CHECK(CharacterRangeCodePath(u8"plain, then \u0627") == FontCascade::CodePath::Complex);
       CHECK(CharacterRangeCodePath(u8"\u1E00") == FontCascade::CodePath::SimpleWithGlyphOverflow);
       CHECK(CharacterRangeCodePath(u8"\u0627") == FontCascade::CodePath::Complex);
       CHECK(CharacterRangeCodePath(u8"\U0001F1E6") == FontCascade::CodePath::Complex);

@@ -69,17 +69,18 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFETurbulenceElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFETurbulenceElement::CreateFilterPrimitive() const noexcept
   {
-    // Negative frequencies are unsupported: an error, as in Chrome.
-    if (BaseFrequencyX() < 0 || BaseFrequencyY() < 0)
+    // Negative values are unsupported, so are as if they weren't given.
+    // @see https://drafts.csswg.org/filter-effects-1/#element-attrdef-feturbulence-basefrequency
+    auto frequency = SizeF(BaseFrequencyX(), BaseFrequencyY());
+    if (frequency.Width() < 0 || frequency.Height() < 0)
     {
-      return null;
+      frequency = {};
     }
     return FilterPrimitive::Turbulence {.Type = GetType(),
-                                        .BaseFrequency = {BaseFrequencyX(), BaseFrequencyY()},
-                                        .Octaves = NumOctaves(),
+                                        .BaseFrequency = frequency,
+                                        .Octaves = NumOctaves() < 0 ? 1 : NumOctaves(),
                                         .Seed = Seed(),
                                         .StitchTiles = StitchTiles() == StitchType::Stitch};
   }

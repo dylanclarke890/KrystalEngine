@@ -41,9 +41,9 @@
 #include "Krystal.Web/MathML/Elements/MathMLElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/LayoutScope.hpp"
 #include "Krystal.Web/Rendering/Painting/BackgroundPainter.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
@@ -2115,7 +2115,7 @@ namespace krys::web
       if (border->Border.IsSameIgnoringColor(*Table()->CurrentBorderValue()))
       {
         BorderPainter::DrawLineForBoxSide(
-          graphicsContext, GetDocument(),
+          graphicsContext, GetDocument().DeviceScaleFactor(),
           RectF(LayoutRect(LayoutPoint(border->X1, border->Y1), LayoutPoint(border->X2, border->Y2))),
           border->Side, border->Border.GetColor(), border->Style, 0, 0, antialias);
       }

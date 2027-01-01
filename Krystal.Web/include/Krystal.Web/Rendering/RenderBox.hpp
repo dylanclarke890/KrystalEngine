@@ -38,8 +38,8 @@
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRange.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderOverflow.hpp"
 
@@ -984,13 +984,6 @@ namespace krys::web
     /// @brief How far @p windowPoint is within the band along the box's edges that autoscrolls, as an offset
     /// out of the box.
     KRYS_NODISCARD SizeI CalculateAutoscrollDirection(const PointI &windowPoint) const noexcept;
-
-    /// @brief @p renderer or its nearest ancestor that can autoscroll.
-    KRYS_NODISCARD static RenderBox *FindAutoscrollable(RenderObject *renderer) noexcept;
-
-    virtual void StopAutoscroll() noexcept
-    {
-    }
 
     /// @brief Scrolls the box towards @p mousePosition, the further from @p source the faster (both in the
     /// window).

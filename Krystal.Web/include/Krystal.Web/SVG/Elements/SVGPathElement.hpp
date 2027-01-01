@@ -34,6 +34,9 @@ namespace krys::web
     /// @brief The element's path, from `PathData`.
     KRYS_NODISCARD Path GetPath() const noexcept;
 
+    /// @brief The path its `d` property gives in @p style.
+    KRYS_NODISCARD static Path GetPath(const css::ComputedStyle &style) noexcept;
+
     /// @brief Tells the `<mpath>` elements that refer to the element that its path changed.
     void PathDidChange() noexcept;
 

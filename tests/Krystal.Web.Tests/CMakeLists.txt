@@ -1,4 +1,4 @@
-﻿add_executable(Krystal.Web.Tests)
+add_executable(Krystal.Web.Tests)
 
 target_link_libraries(Krystal.Web.Tests
   PRIVATE
@@ -94,20 +94,21 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_HEADERS
 set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/ARIAMixin.cpp
   tests/Accessibility/AXActions.cpp
+  tests/Accessibility/AXChanges.cpp
   tests/Accessibility/AXImageMap.cpp
   tests/Accessibility/AXListBoxOption.cpp
   tests/Accessibility/AXLiveRegions.cpp
   tests/Accessibility/AXLogger.cpp
-  tests/Accessibility/AXMathMLElement.cpp
+  tests/Accessibility/AXMathMLObject.cpp
   tests/Accessibility/AXMenuList.cpp
   tests/Accessibility/AXModal.cpp
   tests/Accessibility/AXNodeObject.cpp
+  tests/Accessibility/AXNodeObject+Roles.cpp
   tests/Accessibility/AXObject.cpp
   tests/Accessibility/AXObjectCache.cpp
   tests/Accessibility/AXObjectCacheChanges.cpp
   tests/Accessibility/AXProgressIndicator.cpp
   tests/Accessibility/AXRelations.cpp
-  tests/Accessibility/AXRenderObject.cpp
   tests/Accessibility/AXScrollView.cpp
   tests/Accessibility/AXSlider.cpp
   tests/Accessibility/AXSpinButton.cpp
@@ -115,6 +116,7 @@ set(KRYSTAL_WEB_TESTS_ACCESSIBILITY_SOURCES
   tests/Accessibility/AXTable.cpp
   tests/Accessibility/AXTextRanges.cpp
   tests/Accessibility/AXTextStateChanges.cpp
+  tests/Accessibility/AXTrees.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_ANIMATION_HEADERS
@@ -125,6 +127,7 @@ set(KRYSTAL_WEB_TESTS_ANIMATION_SOURCES
   tests/Animation/Keyframes/BlendingKeyframes.cpp
   tests/Animation/Keyframes/KeyframeInterpolation.cpp
   tests/Animation/Timelines/ScrollTimeline.cpp
+  tests/CSS/Images/ElementImages.cpp
   tests/CSS/ScrollAnimations/StyleOriginatedTimelinesController.cpp
   tests/Animation/Timelines/ViewTimeline.cpp
   tests/Animation/Timing/AnimationEffectTiming.cpp
@@ -304,6 +307,7 @@ set(KRYSTAL_WEB_TESTS_CSS_SOURCES
   tests/CSS/Images/ImagesComputed.cpp
   tests/CSS/Images/ImagesParsing.cpp
   tests/CSS/Images/ImagesSpecified.cpp
+  tests/CSS/Images/ImagesUsed.cpp
   tests/CSS/Inline/InlineComputed.cpp
   tests/CSS/Inline/InlineSpecified.cpp
   tests/CSS/Lists/ListsComputed.cpp
@@ -511,6 +515,7 @@ set(KRYSTAL_WEB_TESTS_DOM_SOURCES
   tests/DOM/Nodes/Element.cpp
   tests/DOM/Nodes/ElementFactory.cpp
   tests/DOM/Nodes/Node.cpp
+  tests/DOM/Nodes/NodeLayoutMarks.cpp
   tests/DOM/Nodes/ProcessingInstruction.cpp
   tests/DOM/Nodes/PseudoElement.cpp
   tests/DOM/Nodes/ShadowRoot.cpp
@@ -576,6 +581,7 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_HEADERS
 set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/Blending/BlendingContext.cpp
   tests/Graphics/Context/GraphicsContext.cpp
+  tests/Graphics/DisplayLists/DisplayListReach.cpp
   tests/Graphics/DisplayLists/DisplayListRecorder.cpp
   tests/Graphics/Filters/FilterFunctions.cpp
   tests/Graphics/Filters/FilterOutput.cpp
@@ -601,9 +607,12 @@ set(KRYSTAL_WEB_TESTS_GRAPHICS_SOURCES
   tests/Graphics/ImageBuffers/ImageBuffer.cpp
   tests/Graphics/ImageBuffers/PixelBuffer.cpp
   tests/Graphics/Images/BitmapImage.cpp
+  tests/Graphics/Images/ImageNaturalDimensions.cpp
   tests/Graphics/Images/NativeImage.cpp
+  tests/Graphics/Layers/DepthOrder.cpp
   tests/Graphics/Layers/GraphicsLayer.cpp
   tests/Graphics/TextRuns/ComplexTextController.cpp
+  tests/Graphics/TextRuns/ShapedTextCache.cpp
   tests/Graphics/TextRuns/StringTruncator.cpp
   tests/Graphics/TextRuns/TabSize.cpp
   tests/Graphics/TextRuns/WidthIterator.cpp
@@ -678,7 +687,10 @@ set(KRYSTAL_WEB_TESTS_HTML_SOURCES
   tests/HTML/EventLoop/DocumentTimer.cpp
   tests/HTML/EventLoop/EventLoop.cpp
   tests/HTML/Forms/Autofill.cpp
+  tests/HTML/Forms/ControlInteraction.cpp
+  tests/Page/BoxLayoutSettingListener.cpp
   tests/HTML/Forms/FormListedElement.cpp
+  tests/HTML/Forms/SelectPopup.cpp
   tests/HTML/Forms/InputTypes/BaseDateAndTimeInputType.cpp
   tests/HTML/Forms/InputTypes/ColorInputType.cpp
   tests/HTML/Forms/InputTypes/FileInputType.cpp
@@ -743,31 +755,64 @@ set(KRYSTAL_WEB_TESTS_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_HEADERS
-  include/Krystal.Web.Tests/Layout/LayoutTestUtils.hpp
+  include/Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp
+  include/Krystal.Web.Tests/BoxLayout/BlockLayoutTestUtils.hpp
+  include/Krystal.Web.Tests/BoxLayout/SVGFixture.hpp
 )
 
 set(KRYSTAL_WEB_TESTS_LAYOUT_SOURCES
-  tests/Layout/Floats/FloatingContext.cpp
-  tests/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.cpp
-  tests/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.cpp
-  tests/Layout/FormattingContexts/Inline/Text/TextUtil.cpp
-  tests/Layout/FormattingContexts/Inline/InlineContentAligner.cpp
-  tests/Layout/FormattingContexts/Inline/InlineContentConstrainer.cpp
-  tests/Layout/FormattingContexts/Inline/InlineFormattingContext.cpp
-  tests/Layout/FormattingContexts/Inline/InlineItemsBuilder.cpp
+  tests/BoxLayout/Block/BlockLayout.cpp
+  tests/BoxLayout/Block/BlockUpdate.cpp
+  tests/BoxLayout/Block/BoxSizing.cpp
+  tests/BoxLayout/Block/ContentAlignment.cpp
+  tests/BoxLayout/Block/Overflow.cpp
+  tests/BoxLayout/Block/QuirksMode.cpp
+  tests/BoxLayout/Block/ReplacedLayout.cpp
+  tests/BoxLayout/Block/WritingModes.cpp
+  tests/BoxLayout/BlockLayoutTestUtils.cpp
+  tests/BoxLayout/Columns/BlocksInColumns.cpp
+  tests/BoxLayout/Flex/FlexLayout.cpp
+  tests/BoxLayout/Floats/FloatLayout.cpp
+  tests/BoxLayout/Floats/FloatShapes.cpp
+  tests/BoxLayout/FormControls/FormControlLayout.cpp
+  tests/BoxLayout/Grid/GridLayout.cpp
+  tests/BoxLayout/Inline/InlineLayout.cpp
+  tests/BoxLayout/Inline/LineClamp.cpp
+  tests/BoxLayout/Inline/ListMarkers.cpp
+  tests/BoxLayout/Inline/RubyLayout.cpp
+  tests/BoxLayout/Positioned/AnchorPositioning.cpp
+  tests/BoxLayout/Positioned/PositionedLayout.cpp
+  tests/BoxLayout/Table/TableLayout.cpp
+  tests/BoxLayout/Columns/ColumnFlow.cpp
+  tests/BoxLayout/Columns/ColumnLayout.cpp
+  tests/BoxLayout/FormControls/FileInputLayout.cpp
+  tests/BoxLayout/FormControls/SliderLayout.cpp
+  tests/BoxLayout/Math/MathLayout.cpp
+  tests/BoxLayout/SVG/SVGLayout.cpp
+  tests/BoxLayout/SVG/SVGTextLayout.cpp
+  tests/BoxLayout/Floats/FloatingContext.cpp
+  tests/BoxLayout/Inline/Invalidation/InlineInvalidation.cpp
+  tests/BoxLayout/Inline/Ruby/RubyFormattingContext.cpp
+  tests/BoxLayout/Inline/Text/TextUtil.cpp
+  tests/BoxLayout/Inline/InlineContentAligner.cpp
+  tests/BoxLayout/Inline/InlineContentConstrainer.cpp
+  tests/BoxLayout/Inline/InlineFormattingContext.cpp
+  tests/BoxLayout/Inline/InlineItemsBuilder.cpp
   tests/Layout/Integration/Inline/LayoutIntegrationLineLayout.cpp
   tests/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationBoxTreeUpdater.cpp
   tests/Layout/Integration/LayoutIntegrationUtils.cpp
-  tests/Layout/LayoutTree/LayoutBoxGeometry.cpp
-  tests/Layout/LayoutState.cpp
-  tests/Layout/LayoutTestUtils.cpp
+  tests/BoxLayout/Tree/BoxTreeReuse.cpp
+  tests/BoxLayout/Tree/LayoutBoxGeometry.cpp
+  tests/BoxLayout/LayoutState.cpp
+  tests/BoxLayout/LayoutTestUtils.cpp
 )
 
 set(KRYSTAL_WEB_TESTS_LOADER_HEADERS
   include/Krystal.Web.Tests/Loader/LoadTestUtils.hpp
   include/Krystal.Web.Tests/Loader/NavigationTestUtils.hpp
   include/Krystal.Web.Tests/Loader/PageInFrameFixture.hpp
+  include/Krystal.Web.Tests/Painting/PlacementPages.hpp
   include/Krystal.Web.Tests/Loader/TestLoader.hpp
 )
 
@@ -788,8 +833,10 @@ set(KRYSTAL_WEB_TESTS_MATHML_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
+  tests/Page/Scrolling/ElementScroller.cpp
   tests/Page/Scrolling/ScrollAnchoringController.cpp
   tests/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
+  tests/Page/Scrolling/ScrollTree.cpp
   tests/Page/Frame.cpp
   tests/Page/FrameView.cpp
   tests/Page/FrameViewScrolling.cpp
@@ -797,6 +844,8 @@ set(KRYSTAL_WEB_TESTS_PAGE_SOURCES
 )
 
 set(KRYSTAL_WEB_TESTS_PLATFORM_SOURCES
+  tests/Painting/FormControls/ListBoxPainter.cpp
+  tests/Painting/SVG/SVGInkBounds.cpp
   tests/Platform/Pasteboard/DragImage.cpp
   tests/Platform/Scrolling/ScrollAlignment.cpp
   tests/Platform/Scrolling/ScrollAnimator.cpp
@@ -829,8 +878,8 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/Layers/RenderLayerCompositor.cpp
   tests/Rendering/Layers/RenderLayerFilters.cpp
   tests/Rendering/Layers/RenderLayerScrollableArea.cpp
-  tests/Rendering/Line/BreakablePositions.cpp
-  tests/Rendering/MathML/MathVariant.cpp
+  tests/BoxLayout/Inline/Text/BreakablePositions.cpp
+  tests/BoxLayout/Math/MathVariant.cpp
   tests/Rendering/MathML/RenderMathMLBlock.cpp
   tests/Rendering/MathML/RenderMathMLFraction.cpp
   tests/Rendering/MathML/RenderMathMLMenclose.cpp
@@ -844,22 +893,26 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/MathML/RenderMathMLUnderOver.cpp
   tests/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   tests/Rendering/Painting/BackgroundPainter.cpp
-  tests/Rendering/Painting/BorderPainter.cpp
+  tests/Painting/Boxes/BorderPainter.cpp
   tests/Rendering/Painting/CSSFilterChain.cpp
   tests/Rendering/Painting/EllipsisBoxPainter.cpp
-  tests/Rendering/Painting/ImageQualityController.cpp
+  tests/Painting/HitTesting/FragmentHitTest.cpp
+  tests/Painting/Placement/CaretPlacement.cpp
+  tests/Painting/Layers/FragmentPieces.cpp
+  tests/Painting/Placement/ElementGeometry.cpp
+  tests/Painting/ImageQualityController.cpp
   tests/Rendering/Painting/InlineBoxPainter.cpp
-  tests/Rendering/Painting/MarkedText.cpp
+  tests/Painting/Text/MarkedText.cpp
   tests/Rendering/Painting/OutlinePainter.cpp
   tests/Rendering/Painting/TextBoxPainter.cpp
-  tests/Rendering/Painting/TextDecorationPainter.cpp
+  tests/Painting/Text/TextDecorationPainter.cpp
   tests/Rendering/Replaced/RenderHTMLCanvas.cpp
   tests/Rendering/Replaced/RenderImage.cpp
   tests/Rendering/Selection/RenderSelection.cpp
   tests/Rendering/Shapes/ShapeOutsideInfo.cpp
-  tests/Rendering/Style/GridSpan.cpp
-  tests/Rendering/Style/StyleCrossfadeImage.cpp
-  tests/Rendering/Style/StyleFilterImage.cpp
+  tests/BoxLayout/Grid/GridSpan.cpp
+  tests/CSS/Images/StyleCrossfadeImage.cpp
+  tests/CSS/Images/StyleFilterImage.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGResourceFilter.cpp
@@ -870,9 +923,8 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/SVG/Legacy/LegacyRenderSVGRoot.cpp
   tests/Rendering/SVG/Legacy/LegacyRenderSVGShape.cpp
   tests/Rendering/SVG/RenderSVGText.cpp
-  tests/Rendering/SVG/SVGMarkerData.cpp
   tests/Rendering/SVG/SVGRenderingContext.cpp
-  tests/Rendering/Tables/CollapsedBorder.cpp
+  tests/BoxLayout/Table/CollapsedBorder.cpp
   tests/Rendering/Tables/RenderTable.cpp
   tests/Rendering/Updating/RenderTreeBuilder.cpp
   tests/Rendering/Updating/RenderTreeBuilderFirstLetter.cpp
@@ -892,7 +944,7 @@ set(KRYSTAL_WEB_TESTS_RENDERING_SOURCES
   tests/Rendering/RenderLayoutState.cpp
   tests/Rendering/RenderObject.cpp
   tests/Rendering/RenderText.cpp
-  tests/Rendering/RenderTheme.cpp
+  tests/Painting/FormControls/RenderTheme.cpp
   tests/Rendering/RenderTreeAsText.cpp
   tests/Rendering/RenderView.cpp
   tests/Rendering/TextBoxTrimmer.cpp
@@ -921,6 +973,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Properties/AnimatedProperty.cpp
   tests/SVG/Internals/ElementFactory.cpp
   tests/SVG/Length.cpp
+  tests/SVG/MarkerPositions.cpp
   tests/SVG/Internals/ParserUtilities.cpp
   tests/SVG/PreserveAspectRatio.cpp
   tests/SVG/Properties/PropertyOwnerRegistry.cpp
@@ -932,6 +985,7 @@ set(KRYSTAL_WEB_TESTS_SVG_SOURCES
   tests/SVG/Elements/SVGAnimateTransformElement.cpp
   tests/SVG/Elements/SVGAnimationElement.cpp
   tests/SVG/Elements/SVGElement.cpp
+  tests/SVG/Elements/SVGFEImageElement.cpp
   tests/SVG/Elements/SVGForeignObjectElement.cpp
   tests/SVG/Elements/SVGGeometryElement.cpp
   tests/SVG/Elements/SVGGradientElement.cpp

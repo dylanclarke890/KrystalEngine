@@ -67,8 +67,7 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEComponentTransferElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEComponentTransferElement::CreateFilterPrimitive() const noexcept
   {
     // Each child function replaces any earlier one for its channel.
     FilterPrimitive::ComponentTransfer transfer;

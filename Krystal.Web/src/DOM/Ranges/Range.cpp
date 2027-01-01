@@ -23,6 +23,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
+#include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/SelectionApi/Selection.hpp"
 
 namespace krys::web::dom

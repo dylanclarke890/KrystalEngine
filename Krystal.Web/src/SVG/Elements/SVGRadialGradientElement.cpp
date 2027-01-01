@@ -28,14 +28,9 @@ namespace krys::web
     }
   }
 
-  bool SVGRadialGradientElement::CollectGradientAttributes(svg::RadialGradientAttributes &attributes) noexcept
+  void SVGRadialGradientElement::CollectGradientAttributes(svg::RadialGradientAttributes &attributes) noexcept
   {
-    auto chain = TemplateChain();
-    if (!chain)
-    {
-      return false;
-    }
-    for (auto &gradient : *chain)
+    for (auto &gradient : TemplateChain())
     {
       gradient->CollectCommonAttributes(attributes);
       auto *radial = DynamicDowncast<SVGRadialGradientElement>(static_cast<SVGElement &>(*gradient));
@@ -68,7 +63,6 @@ namespace krys::web
         attributes.SetFr(radial->Fr());
       }
     }
-    return true;
   }
 
   void SVGRadialGradientElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

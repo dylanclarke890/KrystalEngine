@@ -74,6 +74,10 @@ namespace krys::web
     {
       renderer->MarkFilterEffectForRebuild();
     }
+    if (BoxStyle())
+    {
+      MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
   }
 
   void SVGFilterPrimitiveStandardAttributes::InvalidateFilterPrimitiveParent(SVGElement *element) noexcept
@@ -83,8 +87,9 @@ namespace krys::web
       return;
     }
     auto *parent = DynamicDowncast<SVGElement>(element->ParentNode());
-    auto *renderer = parent ? parent->Renderer() : nullptr;
-    if (renderer && renderer->IsLegacyRenderSVGResourceFilterPrimitive())
+    // Only a primitive has a box in a filter.
+    const auto *filter = parent ? DynamicDowncast<SVGElement>(parent->ParentElement()) : nullptr;
+    if (filter && Is<SVGFilterElement>(*filter) && parent->BoxStyle())
     {
       parent->UpdateSVGRendererForElementChange();
     }

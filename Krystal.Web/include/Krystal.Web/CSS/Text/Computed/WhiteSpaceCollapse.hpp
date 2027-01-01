@@ -37,6 +37,7 @@ namespace krys::web::css::computed
     Collapse,
     Preserve,
     PreserveBreaks,
+    PreserveSpaces,
     BreakSpaces,
   };
 
@@ -51,11 +52,12 @@ namespace krys::web::css::computed
       {WhiteSpaceCollapse::Collapse, KeywordId::Collapse},
       {WhiteSpaceCollapse::Preserve, KeywordId::Preserve},
       {WhiteSpaceCollapse::PreserveBreaks, KeywordId::PreserveBreaks},
+      {WhiteSpaceCollapse::PreserveSpaces, KeywordId::PreserveSpaces},
       {WhiteSpaceCollapse::BreakSpaces, KeywordId::BreakSpaces},
     });
   }
 
-  /// @brief Whether @p collapse keeps segment breaks.
+  /// @brief Whether @p collapse keeps segment breaks, which `preserve-spaces` turns into spaces.
   KRYS_NODISCARD constexpr bool PreservesNewlines(WhiteSpaceCollapse collapse) noexcept
   {
     return collapse == WhiteSpaceCollapse::Preserve || collapse == WhiteSpaceCollapse::PreserveBreaks

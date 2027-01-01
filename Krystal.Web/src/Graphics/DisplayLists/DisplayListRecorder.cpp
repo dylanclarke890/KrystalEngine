@@ -28,7 +28,9 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Web/Graphics/Filters/ResolvedFilter.hpp"
 #include "Krystal.Web/Graphics/Path.hpp"
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <numbers>
 
 namespace krys::web
@@ -59,6 +61,16 @@ namespace krys::web
     krys_debug_assert(_stateStack.size() == 1); // If this fires, a save or transparency layer wasn't ended.
   }
 
+  void DisplayListRecorder::Restart(const RectF &initialClip) noexcept
+  {
+    krys_debug_assert(_stateStack.size() == 1);
+    _state = {};
+    _initialClip = initialClip;
+    _stateStack.back() = {_state, {}, _initialClip};
+    _items.clear();
+    _undrawnItems = 0;
+  }
+
   Span<const display_list::Item> DisplayListRecorder::Items() noexcept
   {
     AppendStateChangeItemIfNecessary();
@@ -70,10 +82,133 @@ namespace krys::web
     return DisplayList::Create(TakeItems());
   }
 
+  namespace
+  {
+    template <typename... TItems>
+    KRYS_NODISCARD bool IsAnyOf(const display_list::Item &item) noexcept
+    {
+      return (std::holds_alternative<TItems>(item) || ...);
+    }
+
+    /// @brief Whether @p item only saves, restores or changes the state.
+    KRYS_NODISCARD bool OnlyChangesState(const display_list::Item &item) noexcept
+    {
+      return IsAnyOf<dl::ApplyDeviceScaleFactor, dl::Clip, dl::ClipRoundedRect, dl::ClipOut,
+                     dl::ClipOutRoundedRect, dl::ClipOutToPath, dl::ClipPath, dl::ClipToImageBuffer,
+                     dl::ConcatenateTransform, dl::ResetClip, dl::Rotate, dl::Scale, dl::SetTransform,
+                     dl::SetInlineFillColor, dl::SetInlineStroke, dl::SetState, dl::Translate>(item);
+    }
+
+    KRYS_NODISCARD bool DrawsAnything(const display_list::Item &item) noexcept
+    {
+      return !OnlyChangesState(item) && !IsAnyOf<dl::Save, dl::Restore>(item);
+    }
+
+    /// @brief Gives @p open the items of @p items that what's drawn after them is still drawn under: the
+    /// saves that aren't undone, and what changes the state in or outside those. @p openSaves is given how
+    /// many there are, and @p draws whether any draw anything.
+    void FindOpenStateItems(Span<const display_list::Item> items, List<display_list::Item> &open,
+                            size_t &openSaves, bool &draws) noexcept
+    {
+      open.clear();
+      SmallList<size_t, 16> saves;
+      size_t transparencyLayers = 0;
+      for (const auto &item : items)
+      {
+        // What's in a transparency layer goes with it.
+        if (IsAnyOf<dl::BeginTransparencyLayer, dl::BeginTransparencyLayerWithCompositeMode>(item))
+        {
+          ++transparencyLayers;
+          draws = true;
+          continue;
+        }
+        if (IsAnyOf<dl::EndTransparencyLayer>(item))
+        {
+          --transparencyLayers;
+          continue;
+        }
+        if (transparencyLayers)
+        {
+          continue;
+        }
+        if (IsAnyOf<dl::Save>(item))
+        {
+          saves.push_back(open.size());
+          open.push_back(item);
+          continue;
+        }
+        if (IsAnyOf<dl::Restore>(item))
+        {
+          while (open.size() > saves.back())
+          {
+            open.pop_back();
+          }
+          saves.pop_back();
+          continue;
+        }
+        if (OnlyChangesState(item))
+        {
+          open.push_back(item);
+        }
+        else
+        {
+          draws = true;
+        }
+      }
+      krys_debug_assert(!transparencyLayers);
+      openSaves = saves.size();
+    }
+  }
+
+  RefPtr<const DisplayList> DisplayListRecorder::TakeLastOfDisplayList() noexcept
+  {
+    const auto saves =
+      std::ranges::count_if(_items, [](const auto &item) { return IsAnyOf<dl::Save>(item); });
+    const auto restores =
+      std::ranges::count_if(_items, [](const auto &item) { return IsAnyOf<dl::Restore>(item); });
+    if (saves != restores)
+    {
+      return SplitDisplayList();
+    }
+    const auto draws =
+      std::ranges::any_of(Span<const display_list::Item>(_items).subspan(_undrawnItems), DrawsAnything);
+    auto items = TakeItems();
+    if (!draws)
+    {
+      return nullptr;
+    }
+    return DisplayList::Create(krys::move(items));
+  }
+
+  RefPtr<const DisplayList> DisplayListRecorder::SplitDisplayList() noexcept
+  {
+    AppendStateChangeItemIfNecessary();
+    if (std::ranges::none_of(Span<const display_list::Item>(_items).subspan(_undrawnItems), DrawsAnything))
+    {
+      _undrawnItems = _items.size();
+      return nullptr;
+    }
+    size_t openSaves = 0;
+    auto draws = false;
+    FindOpenStateItems(_items, _openItems, openSaves, draws);
+    krys_debug_assert(draws);
+    List<display_list::Item> drawn;
+    drawn.reserve(_items.size() + openSaves);
+    std::ranges::move(_items, std::back_inserter(drawn));
+    for (size_t index = 0; index < openSaves; ++index)
+    {
+      drawn.emplace_back(dl::Restore());
+    }
+    _items.swap(_openItems);
+    _undrawnItems = _items.size();
+    return DisplayList::Create(krys::move(drawn));
+  }
+
   List<display_list::Item> DisplayListRecorder::TakeItems() noexcept
   {
     AppendStateChangeItemIfNecessary();
     _items.shrink_to_fit();
+    _undrawnItems = 0;
     return krys::move(_items);
   }
 
@@ -283,8 +418,23 @@ namespace krys::web
   void DisplayListRecorder::BeginTransparencyLayer(float opacity) noexcept
   {
     GraphicsContext::BeginTransparencyLayer(opacity);
+    AppendStateChangeItemIfNecessary();
+    // The filter is this layer's alone: one in it, or the next, can have the same.
+    const auto filter = GetLayerFilter();
+    _state.TakeLayerFilter();
+    CurrentState().State.TakeLayerFilter();
+    if (CurrentState().LastDrawingState)
+    {
+      CurrentState().LastDrawingState->TakeLayerFilter();
+    }
     PushState(GraphicsContextState::Purpose::TransparencyLayer);
     _items.emplace_back(dl::BeginTransparencyLayer(opacity));
+    auto &state = CurrentState();
+    if (const auto inverse = filter ? state.Transform.Inverse() : null)
+    {
+      state.ClipBounds =
+        state.Transform.MapRect(LayerFilterSource(*filter, inverse->MapRect(state.ClipBounds)));
+    }
   }
 
   void DisplayListRecorder::BeginTransparencyLayer(CompositeOperator compositeOperator,
@@ -311,8 +461,12 @@ namespace krys::web
   void DisplayListRecorder::DrawGlyphs(const Font &font, Span<const text::Glyph> glyphs,
                                        Span<const SizeF> advances, const PointF &localAnchor) noexcept
   {
-    AppendDrawingItem(dl::DrawGlyphs(ShareRef(font), List<text::Glyph>(glyphs.begin(), glyphs.end()),
-                                     List<SizeF>(advances.begin(), advances.end()), localAnchor));
+    AppendDrawingItem(dl::DrawGlyphs(GlyphRun::Create(font, glyphs, advances), localAnchor));
+  }
+
+  void DisplayListRecorder::DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept
+  {
+    AppendDrawingItem(dl::DrawGlyphs(ShareRef(glyphs), point));
   }
 
   void DisplayListRecorder::DrawDisplayList(const DisplayList &displayList) noexcept

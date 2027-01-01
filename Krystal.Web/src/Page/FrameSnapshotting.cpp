@@ -29,6 +29,10 @@
 
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutChildIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutDescendantIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
@@ -37,6 +41,9 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FragmentPainter.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 
 namespace krys::web
@@ -68,6 +75,80 @@ namespace krys::web
     };
   }
 
+  namespace
+  {
+    /// @brief A picture of @p imageRect of @p frame, in its document's coordinates unless @p options ask for
+    /// the view's, from its box layout: of @p node alone, if it's given.
+    KRYS_NODISCARD RefPtr<ImageBuffer> SnapshotFragments(Frame &frame, const RectI &imageRect,
+                                                         const List<RectF> &clipRects,
+                                                         const SnapshotOptions &options,
+                                                         const web::Node *node) noexcept
+    {
+      auto &view = *frame.View();
+      const auto *placement = view.Placement();
+      const auto deviceScaleFactor = frame.Document()->DeviceScaleFactor();
+      auto buffer = placement ? ImageBuffer::Create(SizeF(imageRect.Size()), deviceScaleFactor) : nullptr;
+      if (!buffer)
+      {
+        return nullptr;
+      }
+      auto &context = buffer->Context();
+      context.Translate(-PointF(imageRect.Location()));
+      if (!clipRects.empty())
+      {
+        Path clipPath;
+        for (const auto &rect : clipRects)
+        {
+          clipPath.AddRect(EncloseRectToDevicePixels(rect, deviceScaleFactor));
+        }
+        context.ClipPath(clipPath);
+      }
+      const auto part = painting::PaintedPart {
+        .Within = node ? placement->Tree().BoxOf(*node) : nullptr,
+        .IsSelectionOnly = options.Flags.contains(SnapshotFlags::PaintSelectionOnly),
+        .IsWithoutSelection = options.Flags.contains(SnapshotFlags::ExcludeSelectionHighlighting)};
+      if (!node && !part.IsSelectionOnly)
+      {
+        context.FillRect(RectF(imageRect), view.BaseBackgroundColor());
+      }
+      if (!options.Flags.contains(SnapshotFlags::InViewCoordinates))
+      {
+        context.Translate(PointF(view.GetScrollPosition()));
+      }
+      view.PaintFragments(context, deviceScaleFactor, part);
+      return buffer;
+    }
+
+    /// @brief What @p node and everything in it take up in @p view's document, or nothing if it has no box.
+    KRYS_NODISCARD RectI DocumentRectOf(const web::Node &node, FrameView &view) noexcept
+    {
+      const auto *placement = view.Placement();
+      const auto *root = placement ? placement->Tree().BoxOf(node) : nullptr;
+      if (!root)
+      {
+        return {};
+      }
+      auto rect = RectF {};
+      const auto add = [&](const layout::Box &box)
+      {
+        for (const auto &placed : placement->FragmentsOf(box))
+        {
+          rect.Unite(placement->ToView(placed, placed.Rect).BoundingBox());
+        }
+      };
+      add(*root);
+      if (const auto *element = DynamicDowncast<layout::ElementBox>(*root))
+      {
+        for (const auto &box : layout::DescendantsOfType<layout::Box>(*element))
+        {
+          add(box);
+        }
+      }
+      rect.Move(SizeF(PointF(view.GetScrollPosition()).X(), PointF(view.GetScrollPosition()).Y()));
+      return SnappedRectI(LayoutRect(rect));
+    }
+  }
+
   RefPtr<ImageBuffer> SnapshotFrameRect(Frame &frame, const RectI &imageRect,
                                         SnapshotOptions options) noexcept
   {
@@ -82,6 +163,10 @@ namespace krys::web
   {
     Ref<web::Document> document = ShareRef(*frame.Document());
     (void)document->UpdateLayout();
+    if (document->GetSettings().UsesBoxLayout)
+    {
+      return SnapshotFragments(frame, imageRect, clipRects, options, nullptr);
+    }
 
     FrameView::SelectionInSnapshot shouldIncludeSelection = FrameView::IncludeSelection;
     if (options.Flags.contains(SnapshotFlags::ExcludeSelectionHighlighting))
@@ -191,6 +276,12 @@ namespace krys::web
 
   RefPtr<ImageBuffer> SnapshotNode(Frame &frame, web::Node &node, SnapshotOptions options) noexcept
   {
+    if (frame.Document()->GetSettings().UsesBoxLayout)
+    {
+      (void)frame.Document()->UpdateLayout();
+      const auto rect = DocumentRectOf(node, *frame.View());
+      return rect.IsEmpty() ? nullptr : SnapshotFragments(frame, rect, {}, options, &node);
+    }
     if (!node.Renderer())
     {
       return nullptr;

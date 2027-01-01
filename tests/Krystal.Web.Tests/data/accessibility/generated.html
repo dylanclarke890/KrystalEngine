@@ -1,0 +1,5 @@
+<style>body { margin: 0; font: 10px/1 Ahem } * { font-family: Ahem !important }</style>
+<style>.b::before { content: "Before " } .a::after { content: " After" } .alt::before { content: "x" / "Spoken" } .none::before { content: "x" / "" }
+.box::before { content: ""; display: block; width: 10px; height: 10px } .count { counter-increment: c } .count::before { content: counter(c) ". " } .first::first-letter { font-size: 20px } .quote::before { content: open-quote }</style>
+<p class="b a">Text</p><p class="alt">Alt</p><p class="none">Silent</p><p class="box">Box</p><p class="count">One</p><p class="count">Two</p><p class="first">Letter</p><p class="quote">Said</p>
+<button class="b">Press</button><h2 class="a">Heading</h2>

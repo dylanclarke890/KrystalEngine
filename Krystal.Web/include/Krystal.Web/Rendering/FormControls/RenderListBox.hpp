@@ -77,10 +77,6 @@ namespace krys::web
 
     RefPtr<Scrollbar> _scrollbar;
 
-    // In pixels, as `scrollLeft` and `scrollTop`: along the block axis it's how far the list is scrolled from
-    // its start, negated in a flipped writing mode.
-    ScrollPosition _scrollPosition;
-
   public:
     RenderListBox(HTMLSelectElement &element, css::ComputedStyle &&style) noexcept;
 
@@ -130,7 +126,18 @@ namespace krys::web
 
     KRYS_NODISCARD Scrollbar *HorizontalScrollbar() const noexcept final;
 
+    /// @brief How far it's scrolled in pixels, as `scrollLeft` and `scrollTop`: along the block axis it's how
+    /// far the list is scrolled from its start, negated in a flipped writing mode. Its element keeps it.
     KRYS_NODISCARD ScrollPosition GetScrollPosition() const noexcept final;
+
+    /// @brief Tells its element it's scrolled to @p position, repaints and queues the scroll event.
+    /// @note Only what scrolls it calls this: its own SetScrollOffset, or its element's scroller.
+    void ScrollTo(const ScrollPosition &position) noexcept;
+
+    KRYS_NODISCARD bool IsRenderListBoxArea() const noexcept final
+    {
+      return true;
+    }
 
     KRYS_NODISCARD bool IsHorizontalWritingMode() const noexcept final
     {
@@ -183,8 +190,6 @@ namespace krys::web
     void Autoscroll(const PointI &positionInWindow) noexcept override;
 
     void PanScroll(const PointI &source, const PointI &mousePosition) noexcept override;
-
-    void StopAutoscroll() noexcept override;
 
     KRYS_NODISCARD int32 VerticalScrollbarWidth() const noexcept override;
 
@@ -267,15 +272,14 @@ namespace krys::web
       SetNeedsLayoutAndPreferredWidthsUpdate();
     }
 
+    KRYS_NODISCARD ScrollbarWidth ScrollbarWidthStyle() const noexcept final;
+
     KRYS_NODISCARD Maybe<ScrollbarColor> ScrollbarColorStyle() const noexcept final
     {
       return css::used::ScrollbarColor(Style());
     }
 
 #pragma endregion
-
-    // NOTE: This should only be called by the overridden SetScrollOffset from ScrollableArea.
-    void ScrollTo(const ScrollPosition &position) noexcept;
 
     /// @brief Scrolls to @p offset pixels from the list's start, clamped, smoothly if @p options say so.
     void ScrollToLogicalOffset(int32 offset, const ScrollPositionChangeOptions &options =

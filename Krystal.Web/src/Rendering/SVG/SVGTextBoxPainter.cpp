@@ -35,9 +35,10 @@
 #include "Krystal.Web/Graphics/Path.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorInlineBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
+#include "Krystal.Web/Painting/Text/TextPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Painting/TextPainter.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceSolidColor.hpp"
@@ -308,7 +309,7 @@ namespace krys::web
     {
       if (auto *renderInline = DynamicDowncast<RenderInline>(parentRenderer))
       {
-        OutlinePainter {_paintInfo}.PaintOutline(*renderInline, _paintOffset);
+        RenderOutlinePainter {_paintInfo}.PaintOutline(*renderInline, _paintOffset);
       }
     }
 
@@ -393,12 +394,13 @@ namespace krys::web
     return true;
   }
 
-  void SVGTextBoxPainter::ReleaseLegacyPaintingResource(GraphicsContext *&context, const Path *path) noexcept
+  void SVGTextBoxPainter::ReleaseLegacyPaintingResource(GraphicsContext *&context,
+                                                        RenderBoxModelObject &renderer,
+                                                        const Path *path) noexcept
   {
     krys_debug_assert(_legacyPaintingResource);
 
-    _legacyPaintingResource->PostApplyResource(const_cast<RenderBoxModelObject &>(ParentRenderer()), context,
-                                               PaintingResourceMode(), path,
+    _legacyPaintingResource->PostApplyResource(renderer, context, PaintingResourceMode(), path,
                                                /* LegacyRenderSVGShape */ nullptr);
     _legacyPaintingResource = nullptr;
   }
@@ -569,7 +571,8 @@ namespace krys::web
                                       const_cast<RenderBoxModelObject &>(decorationRenderer),
                                       decorationStyle))
     {
-      ReleaseLegacyPaintingResource(usedContext, &path);
+      ReleaseLegacyPaintingResource(usedContext, const_cast<RenderBoxModelObject &>(decorationRenderer),
+                                    &path);
     }
   }
 
@@ -625,7 +628,8 @@ namespace krys::web
         }
       }
 
-      ReleaseLegacyPaintingResource(usedContext, /* path */ nullptr);
+      ReleaseLegacyPaintingResource(usedContext, const_cast<RenderBoxModelObject &>(ParentRenderer()),
+                                    /* path */ nullptr);
 
       return true;
     };

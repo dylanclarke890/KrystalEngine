@@ -40,10 +40,14 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/PositionAtPoint.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
@@ -52,6 +56,8 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/SelectionBounds.hpp"
 #include "Krystal.Web/Platform/SimpleCaretAnimator.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
@@ -632,7 +638,7 @@ namespace krys::web
 
     Position start = _selection.Start();
     krys_debug_assert(start.DeprecatedNode());
-    if (!start.DeprecatedNode() || !start.DeprecatedNode()->Renderer())
+    if (!start.DeprecatedNode() || !RenderedStyleOf(*start.DeprecatedNode()))
     {
       return;
     }
@@ -651,7 +657,7 @@ namespace krys::web
     options.AlignY = revealSelectionOptions.Alignment;
     options.Behavior = revealSelectionOptions.Behavior;
     options.OnlyAllowForward = revealSelectionOptions.OnlyAllowForward;
-    (void)FrameView::ScrollRectToVisible(rect, *start.DeprecatedNode()->Renderer(), insideFixed, options);
+    (void)FrameView::ScrollRectToVisible(rect, *start.DeprecatedNode(), insideFixed, options);
     UpdateAppearance();
   }
 
@@ -757,11 +763,11 @@ namespace krys::web
     // can cause layout, which has the potential to invalidate lineboxes.
     auto startPosition = _selection.VisibleStart();
     auto endPosition = _selection.VisibleEnd();
-    auto startBox = startPosition.GetInlineBoxAndOffset().Box;
-    auto endBox = endPosition.GetInlineBoxAndOffset().Box;
-    if (startBox && endBox && startBox->Direction() == endBox->Direction())
+    auto start = RenderedLeafAt(startPosition.DeepEquivalent(), startPosition.GetAffinity()).Leaf;
+    auto end = RenderedLeafAt(endPosition.DeepEquivalent(), endPosition.GetAffinity()).Leaf;
+    if (start && end && start.Direction() == end.Direction())
     {
-      return startBox->Direction();
+      return start.Direction();
     }
     return DirectionOfEnclosingBlock();
   }
@@ -1802,13 +1808,12 @@ namespace krys::web
     HitTestResult result(point);
     document->HitTest(HitTestRequest(), result);
     auto *innerNode = result.InnerNode();
-    if (!innerNode || !innerNode->Renderer())
+    if (!innerNode || !RenderedStyleOf(*innerNode))
     {
       return false;
     }
 
-    return dom::Contains(*range, CreateBoundaryPoint(innerNode->Renderer()->VisiblePositionForPoint(
-                                   result.LocalPoint(), HitTestSource::User)));
+    return dom::Contains(*range, CreateBoundaryPoint(PositionAtPoint(*innerNode, result)));
   }
 
   void FrameSelection::SelectAll() noexcept
@@ -1939,6 +1944,11 @@ namespace krys::web
     {
       view->Selection().Repaint();
     }
+    // An image map's area only shows its focus ring there.
+    if (auto *area = DynamicDowncast<HTMLAreaElement>(document->FocusedElement()))
+    {
+      area->RepaintFocusRing();
+    }
 
     // Caret appears in the active frame.
     if (IsFocusedAndActive())
@@ -1999,19 +2009,40 @@ namespace krys::web
       GetCaretAnimator().SetVisible(true);
     }
 
-    // Construct a new VisibleSolution, since _selection is not necessarily valid, and the following steps
-    // assume a valid selection.
-    VisibleSelection selection(oldSelection.VisibleStart(), oldSelection.VisibleEnd());
-
     auto *view = document->GetRenderView();
     if (!view)
     {
       return;
     }
+    auto range = PaintedRange();
+    if (!range)
+    {
+      // Its endpoints can map to the same visible position when a selection is deleted, as the frame
+      // selection isn't told of text removal yet; the render tree's selection is left as it was then.
+      if (!VisibleSelection(oldSelection.VisibleStart(), oldSelection.VisibleEnd()).IsRange())
+      {
+        view->Selection().Clear();
+      }
+      return;
+    }
+    const auto &[startPos, endPos] = *range;
+    auto *startRenderer = startPos.DeprecatedNode()->Renderer();
+    int32 startOffset = startPos.DeprecatedEditingOffset();
+    auto *endRenderer = endPos.DeprecatedNode()->Renderer();
+    int32 endOffset = endPos.DeprecatedEditingOffset();
+    krys_debug_assert(startOffset >= 0 && endOffset >= 0);
+    view->Selection().Set(
+      {startRenderer, endRenderer, static_cast<uint32>(startOffset), static_cast<uint32>(endOffset)});
+  }
+
+  Maybe<Pair<Position, Position>> FrameSelection::PaintedRange() const noexcept
+  {
+    // Construct a new VisibleSolution, since _selection is not necessarily valid, and the following steps
+    // assume a valid selection.
+    VisibleSelection selection(Selection().VisibleStart(), Selection().VisibleEnd());
     if (!selection.IsRange())
     {
-      view->Selection().Clear();
-      return;
+      return {};
     }
 
     // Use the rightmost candidate for the start of the selection, and the leftmost candidate for the end of
@@ -2033,16 +2064,11 @@ namespace krys::web
 
     // We can get into a state where the selection endpoints map to the same VisiblePosition when a selection
     // is deleted because we don't yet notify the FrameSelection of text removal.
-    if (startPos.IsNotNull() && endPos.IsNotNull() && selection.VisibleStart() != selection.VisibleEnd())
+    if (startPos.IsNull() || endPos.IsNull() || selection.VisibleStart() == selection.VisibleEnd())
     {
-      auto *startRenderer = startPos.DeprecatedNode()->Renderer();
-      int32 startOffset = startPos.DeprecatedEditingOffset();
-      auto *endRenderer = endPos.DeprecatedNode()->Renderer();
-      int32 endOffset = endPos.DeprecatedEditingOffset();
-      krys_debug_assert(startOffset >= 0 && endOffset >= 0);
-      view->Selection().Set(
-        {startRenderer, endRenderer, static_cast<uint32>(startOffset), static_cast<uint32>(endOffset)});
+      return {};
     }
+    return Pair<Position, Position> {krys::move(startPos), krys::move(endPos)};
   }
 
   bool FrameSelection::ShouldChangeSelection(const VisibleSelection &) noexcept
@@ -2065,6 +2091,19 @@ namespace krys::web
     }
 
     UpdateSelectionAppearanceNow();
+    auto *view = _document->View();
+    if (const auto *placement = view ? view->Placement() : nullptr)
+    {
+      auto range = PaintedRange();
+      if (!range)
+      {
+        return {};
+      }
+      auto isClipped = clipToVisibleContent == ClipToVisibleContent::Yes;
+      auto bounds = painting::SelectionBoundsIn(*placement, range->first, range->second, isClipped);
+      bounds.MoveBy(PointF(view->GetScrollPosition()));
+      return isClipped ? Intersection(bounds, RectF(view->VisibleContentRect())) : bounds;
+    }
     auto *renderView = _document->GetRenderView();
     if (!renderView)
     {
@@ -2300,7 +2339,9 @@ namespace krys::web
     RectI oldAbsCaretBounds = _absCaretBounds;
     bool isInsideFixed = false;
     _absCaretBounds =
-      AbsoluteBoundsForLocalCaretRect(RendererForCaretPainting(caretNode.get()), newRect, &isInsideFixed);
+      painting::PlacementOf(*document) && !newRect.IsEmpty()
+        ? _selection.VisibleStart().AbsoluteCaretBounds(&isInsideFixed)
+        : AbsoluteBoundsForLocalCaretRect(RendererForCaretPainting(caretNode.get()), newRect, &isInsideFixed);
     _caretInsidePositionFixed = isInsideFixed;
 
     _absCaretBoundsDirty = false;
@@ -2387,8 +2428,7 @@ namespace krys::web
   Colour CaretBase::ComputeCaretColor(const css::ComputedStyle &elementStyle, const Node *node) noexcept
   {
     auto *parentElement = node ? node->ParentElement() : nullptr;
-    const css::ComputedStyle *parentStyle =
-      parentElement && parentElement->Renderer() ? &parentElement->Renderer()->Style() : nullptr;
+    const css::ComputedStyle *parentStyle = parentElement ? parentElement->BoxStyle() : nullptr;
     if (elementStyle.CaretColor().IsAuto() && parentStyle)
     {
       auto parentBackgroundColor = parentStyle->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
@@ -2401,6 +2441,40 @@ namespace krys::web
       }
     }
     return elementStyle.ColorResolvingCurrentColor(css::PropertyId::CaretColor);
+  }
+
+  Colour CaretBase::CaretColourIn(const Node &node) noexcept
+  {
+    const auto *element = DynamicDowncast<Element>(node);
+    if (!element)
+    {
+      element = node.ParentElement();
+    }
+    const auto *style = element ? element->BoxStyle() : nullptr;
+    return style ? ComputeCaretColor(*style, &node) : Colour(Colour::black);
+  }
+
+  VisiblePosition FrameSelection::ShownCaret() const noexcept
+  {
+    using BlinkState = CaretAnimator::PresentationProperties::BlinkState;
+    if (!_document || !_selection.IsCaret() || !IsCaretVisible()
+        || (_caretAnimator && _caretAnimator->GetPresentationProperties().Blink == BlinkState::Off)
+        || !(_selection.HasEditableStyle() || _document->GetSettings().CaretBrowsingEnabled))
+    {
+      return {};
+    }
+    return _selection.VisibleStart();
+  }
+
+  VisiblePosition DragCaretController::ShownCaretIn(const Frame &frame) const noexcept
+  {
+    const auto *node = _position.DeepEquivalent().DeprecatedNode();
+    if (!node || node->NodeDocument().Frame() != &frame
+        || !(IsContentEditable() || node->NodeDocument().GetSettings().CaretBrowsingEnabled))
+    {
+      return {};
+    }
+    return _position;
   }
 
   void CaretBase::PaintCaret(const Node &node, GraphicsContext &context, const LayoutPoint &paintOffset,
@@ -2425,17 +2499,7 @@ namespace krys::web
       return;
     }
 
-    Colour caretColor = Colour::black;
-    auto *element = DynamicDowncast<Element>(node);
-    if (!element)
-    {
-      element = node.ParentElement();
-    }
-    if (element && element->Renderer())
-    {
-      caretColor = CaretBase::ComputeCaretColor(element->Renderer()->Style(), &node);
-    }
-
+    auto caretColor = CaretColourIn(node);
     auto pixelSnappedCaretRect = SnapRectToDevicePixels(caret, node.NodeDocument().DeviceScaleFactor());
     if (caretAnimator)
     {

@@ -34,7 +34,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/Input/UIEvents/KeyboardEvent.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web::html
 {

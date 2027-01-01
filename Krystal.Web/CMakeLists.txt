@@ -1,4 +1,4 @@
-﻿add_library(Krystal.Web STATIC)
+add_library(Krystal.Web STATIC)
 
 target_link_libraries(Krystal.Web
   PUBLIC 
@@ -25,6 +25,13 @@ set_target_properties(Krystal.Web
 target_compile_features(Krystal.Web
   PUBLIC
     cxx_std_23
+)
+
+# Layout, painting and style go into a page as deep as its elements are nested, which the parser lets be 512 deep.
+# That's more than the 1 MB of stack that programs on Windows have for it by default; browsers have several too.
+target_link_options(Krystal.Web
+  INTERFACE
+    $<$<CXX_COMPILER_ID:MSVC>:/STACK:67108864>
 )
 
 target_compile_options(Krystal.Web
@@ -195,26 +202,15 @@ set(KRYSTAL_WEB_ACCESSIBILITY_HEADERS
   include/Krystal.Web/Accessibility/AXObjectCache.hpp
   include/Krystal.Web/Accessibility/AXObjectRareData.hpp
   include/Krystal.Web/Accessibility/AXTableHelpers.hpp
-  include/Krystal.Web/Accessibility/AXListBoxOption.hpp
-  include/Krystal.Web/Accessibility/AXMathMLElement.hpp
-  include/Krystal.Web/Accessibility/AXMenuList.hpp
-  include/Krystal.Web/Accessibility/AXMenuListOption.hpp
-  include/Krystal.Web/Accessibility/AXMenuListPopup.hpp
-  include/Krystal.Web/Accessibility/AXMockObject.hpp
+  include/Krystal.Web/Accessibility/AXMathMLObject.hpp
   include/Krystal.Web/Accessibility/AXNodeObject.hpp
   include/Krystal.Web/Accessibility/AXObject.hpp
   include/Krystal.Web/Accessibility/AXObjectTypes.hpp
-  include/Krystal.Web/Accessibility/AXProgressIndicator.hpp
-  include/Krystal.Web/Accessibility/AXRenderObject.hpp
+  include/Krystal.Web/Accessibility/AXPart.hpp
   include/Krystal.Web/Accessibility/AXRole.hpp
   include/Krystal.Web/Accessibility/AXSVGObject.hpp
   include/Krystal.Web/Accessibility/AXScrollView.hpp
   include/Krystal.Web/Accessibility/AXScrollbar.hpp
-  include/Krystal.Web/Accessibility/AXSlider.hpp
-  include/Krystal.Web/Accessibility/AXSpinButton.hpp
-  include/Krystal.Web/Accessibility/AXSpinButtonPart.hpp
-  include/Krystal.Web/Accessibility/AXTableColumn.hpp
-  include/Krystal.Web/Accessibility/AXTableHeaderContainer.hpp
 )
 
 set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
@@ -222,24 +218,15 @@ set(KRYSTAL_WEB_ACCESSIBILITY_SOURCES
   src/Accessibility/AXLogger.cpp
   src/Accessibility/AXObjectCache.cpp
   src/Accessibility/AXTableHelpers.cpp
-  src/Accessibility/AXListBoxOption.cpp
-  src/Accessibility/AXMathMLElement.cpp
-  src/Accessibility/AXMenuList.cpp
-  src/Accessibility/AXMenuListOption.cpp
-  src/Accessibility/AXMenuListPopup.cpp
-  src/Accessibility/AXMockObject.cpp
+  src/Accessibility/AXMathMLObject.cpp
   src/Accessibility/AXNodeObject.cpp
+  src/Accessibility/AXNodeObject+FormControls.cpp
+  src/Accessibility/AXNodeObject+Roles.cpp
   src/Accessibility/AXObject.cpp
-  src/Accessibility/AXProgressIndicator.cpp
-  src/Accessibility/AXRenderObject.cpp
+  src/Accessibility/AXPart.cpp
   src/Accessibility/AXSVGObject.cpp
   src/Accessibility/AXScrollView.cpp
   src/Accessibility/AXScrollbar.cpp
-  src/Accessibility/AXSlider.cpp
-  src/Accessibility/AXSpinButton.cpp
-  src/Accessibility/AXSpinButtonPart.cpp
-  src/Accessibility/AXTableColumn.cpp
-  src/Accessibility/AXTableHeaderContainer.cpp
 )
 
 set(KRYSTAL_WEB_ANIMATION_HEADERS
@@ -263,6 +250,7 @@ set(KRYSTAL_WEB_ANIMATION_HEADERS
   include/Krystal.Web/Animation/Keyframes/CompositeOperationOrAuto.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInput.hpp
   include/Krystal.Web/Animation/Keyframes/KeyframeInterpolation.hpp
+  include/Krystal.Web/Animation/Keyframes/LayerKeyframes.hpp
   include/Krystal.Web/CSS/Animations/StyleOriginatedAnimation.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimeline.hpp
   include/Krystal.Web/Animation/Timelines/AnimationTimelinesController.hpp
@@ -308,6 +296,7 @@ set(KRYSTAL_WEB_ANIMATION_SOURCES
   src/Animation/KeyframeEffectStack.cpp
   src/Animation/Keyframes/BlendingKeyframes.cpp
   src/Animation/Keyframes/KeyframeInterpolation.cpp
+  src/Animation/Keyframes/LayerKeyframes.cpp
   src/CSS/Animations/StyleOriginatedAnimation.cpp
   src/Animation/Timelines/AnimationTimeline.cpp
   src/Animation/Timelines/AnimationTimelinesController.cpp
@@ -539,6 +528,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Align/Used/SelfAlignment.hpp
   include/Krystal.Web/CSS/Align/Used/SelfPosition.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorFunctions.hpp
+  include/Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp
   include/Krystal.Web/CSS/AnchorPosition/AnchorPositionParsing.hpp
@@ -559,6 +549,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/AnchorPosition/CSSPositionTryDescriptors.hpp
   include/Krystal.Web/CSS/AnchorPosition/CSSPositionTryRule.hpp
   include/Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp
+  include/Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp
   include/Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionFallbackSelection.hpp
   include/Krystal.Web/CSS/AnchorPosition/PositionTryTactics.hpp
@@ -765,6 +756,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/ColorHDR/Specified/Types/DynamicRangeLimitMixFunction.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQuery.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryAxis.hpp
+  include/Krystal.Web/CSS/Conditional/ContainerBox.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryEvaluator.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryFeatures.hpp
   include/Krystal.Web/CSS/Conditional/ContainerQueryParser.hpp
@@ -1073,6 +1065,7 @@ set(KRYSTAL_WEB_CSS_HEADERS
   include/Krystal.Web/CSS/Images/Specified/Types/ImageUrl.hpp
   include/Krystal.Web/CSS/Images/Specified/Types/LinearGradient.hpp
   include/Krystal.Web/CSS/Images/Specified/Types/RadialGradient.hpp
+  include/Krystal.Web/CSS/Images/Used/ObjectFit.hpp
   include/Krystal.Web/CSS/Inline/Computed/AlignmentBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/DominantBaseline.hpp
   include/Krystal.Web/CSS/Inline/Computed/InlineInheritedData.hpp
@@ -1990,6 +1983,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Resolution/StyleTreeResolver+PseudoElements.cpp
   src/CSS/Resolution/StyleTreeResolver.cpp
   src/CSS/Resolution/StyleUpdate.cpp
+  src/CSS/Resolution/StyleUpdateLayoutMarks.cpp
   src/CSS/Resolution/Styleable.cpp
   src/CSS/Align/AlignParsing.cpp
   src/CSS/Align/Specified/Types/BaselinePosition.cpp
@@ -2003,6 +1997,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Align/Used/Internals/LeftOrRightIsStart.cpp
   src/CSS/Align/Used/SelfAlignment.cpp
   src/CSS/AnchorPosition/AnchorFunctions.cpp
+  src/CSS/AnchorPosition/AnchorGeometry.cpp
   src/CSS/AnchorPosition/AnchorResolution.cpp
   src/CSS/AnchorPosition/AnchorScrollAdjuster.cpp
   src/CSS/AnchorPosition/AnchorPositionParsing.cpp
@@ -2021,6 +2016,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/AnchorPosition/CSSPositionTryDescriptors.cpp
   src/CSS/AnchorPosition/CSSPositionTryRule.cpp
   src/CSS/AnchorPosition/DefaultAnchor.cpp
+  src/CSS/AnchorPosition/RememberedAnchorScroll.cpp
   src/CSS/AnchorPosition/PositionFallbackSelection.cpp
   src/CSS/AnchorPosition/PositionTryTactics.cpp
   src/CSS/AnchorPosition/PositionVisibilityChecks.cpp
@@ -2055,8 +2051,6 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Box/Computed/Margin.cpp
   src/CSS/Box/Computed/MarginTrim.cpp
   src/CSS/Break/BreakParsing.cpp
-  src/CSS/Break/Computed/Orphans.cpp
-  src/CSS/Break/Computed/Widows.cpp
   src/CSS/Cascade/Inheritance.cpp
   src/CSS/Cascade/ComputedStyle/AdjustComputedStyle.cpp
   src/CSS/Cascade/ComputedStyle/Builder/ComputationContext.cpp
@@ -2100,6 +2094,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/ColorHDR/Computed/DynamicRangeLimit.cpp
   src/CSS/ColorHDR/Computed/DynamicRangeLimitMix.cpp
   src/CSS/Conditional/ContainerQuery.cpp
+  src/CSS/Conditional/ContainerBox.cpp
   src/CSS/Conditional/ContainerQueryEvaluator.cpp
   src/CSS/Conditional/ContainerQueryFeatures.cpp
   src/CSS/Conditional/ContainerQueryParser.cpp
@@ -2239,6 +2234,7 @@ set(KRYSTAL_WEB_CSS_SOURCES
   src/CSS/Images/ImagesParsing.cpp
   src/CSS/Images/Specified/Gradient.cpp
   src/CSS/Images/Specified/Image.cpp
+  src/CSS/Images/Used/ObjectFit.cpp
   src/CSS/Inline/Computed/LineHeight.cpp
   src/CSS/Inline/Computed/TextEdge.cpp
   src/CSS/Inline/Computed/VerticalAlign.cpp
@@ -2643,6 +2639,7 @@ set(KRYSTAL_WEB_DOM_HEADERS
   include/Krystal.Web/DOM/Types/DOMString.hpp
   include/Krystal.Web/DOM/Types/Exception.hpp
   include/Krystal.Web/DOM/Types/ExceptionOr.hpp
+  include/Krystal.Web/DOM/Types/LayoutMark.hpp
   include/Krystal.Web/DOM/Types/NodeOrString.hpp
   include/Krystal.Web/DOM/Types/Promise.hpp
   include/Krystal.Web/DOM/Types/QualifiedName.hpp
@@ -2703,6 +2700,7 @@ set(KRYSTAL_WEB_DOM_SOURCES
   src/DOM/Nodes/ElementRareData.cpp
   src/DOM/Nodes/HTMLDocument.cpp
   src/DOM/Nodes/Node.cpp
+  src/DOM/Nodes/NodeLayoutMarks.cpp
   src/DOM/Nodes/NodeRareData.cpp
   src/DOM/Nodes/ProcessingInstruction.cpp
   src/DOM/Nodes/PseudoElement.cpp
@@ -2776,6 +2774,8 @@ set(KRYSTAL_WEB_EDITING_HEADERS
   include/Krystal.Web/Editing/Selection/EditingBoundary.hpp
   include/Krystal.Web/Editing/Selection/FrameSelection.hpp
   include/Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp
+  include/Krystal.Web/Editing/Selection/PositionAtPoint.hpp
+  include/Krystal.Web/Editing/Selection/RenderedLine.hpp
   include/Krystal.Web/Editing/Selection/RenderedPosition.hpp
   include/Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp
   include/Krystal.Web/Editing/Selection/TextAffinity.hpp
@@ -2785,6 +2785,7 @@ set(KRYSTAL_WEB_EDITING_HEADERS
   include/Krystal.Web/Editing/Selection/VisibleUnits.hpp
   include/Krystal.Web/Editing/Position.hpp
   include/Krystal.Web/Editing/PositionIterator.hpp
+  include/Krystal.Web/Editing/RenderedContent.hpp
   include/Krystal.Web/Editing/SmartReplace.hpp
   include/Krystal.Web/Editing/TextIterator.hpp
   include/Krystal.Web/Editing/TextIteratorBehavior.hpp
@@ -2829,6 +2830,8 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Markup/PasteboardFileListReader.cpp
   src/Editing/Markup/WebContentReader.cpp
   src/Editing/Selection/FrameSelection.cpp
+  src/Editing/Selection/PositionAtPoint.cpp
+  src/Editing/Selection/RenderedLine.cpp
   src/Editing/Selection/RenderedPosition.cpp
   src/Editing/Selection/TemporarySelectionChange.cpp
   src/Editing/Selection/VisiblePosition.cpp
@@ -2836,6 +2839,7 @@ set(KRYSTAL_WEB_EDITING_SOURCES
   src/Editing/Selection/VisibleUnits.cpp
   src/Editing/Position.cpp
   src/Editing/PositionIterator.cpp
+  src/Editing/RenderedContent.cpp
   src/Editing/SmartReplace.cpp
   src/Editing/TextIterator.cpp
 )
@@ -2902,6 +2906,7 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/DisplayLists/DisplayList.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItem.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListItems.hpp
+  include/Krystal.Web/Graphics/DisplayLists/DisplayListReach.hpp
   include/Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp
   include/Krystal.Web/Graphics/Filters/FilterEffectGeometry.hpp
   include/Krystal.Web/Graphics/Filters/FilterFunctions.hpp
@@ -2968,11 +2973,13 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/Images/ImageFrame.hpp
   include/Krystal.Web/Graphics/Images/ImageFrameAnimator.hpp
   include/Krystal.Web/Graphics/Images/ImageFrameWorkQueue.hpp
+  include/Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp
   include/Krystal.Web/Graphics/Images/ImageObserver.hpp
   include/Krystal.Web/Graphics/Images/ImagePaintingOptions.hpp
   include/Krystal.Web/Graphics/Images/ImageTypes.hpp
   include/Krystal.Web/Graphics/Images/NativeImage.hpp
   include/Krystal.Web/Graphics/Images/SourceImage.hpp
+  include/Krystal.Web/Graphics/Layers/DepthOrder.hpp
   include/Krystal.Web/Graphics/Layers/ContentsFormat.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayer.hpp
   include/Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp
@@ -2993,6 +3000,8 @@ set(KRYSTAL_WEB_GRAPHICS_HEADERS
   include/Krystal.Web/Graphics/SourceBrushLogicalGradient.hpp
   include/Krystal.Web/Graphics/TextRuns/ComplexTextController.hpp
   include/Krystal.Web/Graphics/TextRuns/GlyphBuffer.hpp
+  include/Krystal.Web/Graphics/TextRuns/GlyphRun.hpp
+  include/Krystal.Web/Graphics/TextRuns/ShapedTextCache.hpp
   include/Krystal.Web/Graphics/TextRuns/StringTruncator.hpp
   include/Krystal.Web/Graphics/TextRuns/TabSize.hpp
   include/Krystal.Web/Graphics/TextRuns/TextRun.hpp
@@ -3030,6 +3039,7 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/DisplayLists/DisplayList.cpp
   src/Graphics/DisplayLists/DisplayListItem.cpp
   src/Graphics/DisplayLists/DisplayListItems.cpp
+  src/Graphics/DisplayLists/DisplayListReach.cpp
   src/Graphics/DisplayLists/DisplayListRecorder.cpp
   src/Graphics/Filters/FilterFunctions.cpp
   src/Graphics/Filters/FilterOutsets.cpp
@@ -3079,8 +3089,10 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/Images/ImageFrame.cpp
   src/Graphics/Images/ImageFrameAnimator.cpp
   src/Graphics/Images/ImageFrameWorkQueue.cpp
+  src/Graphics/Images/ImageNaturalDimensions.cpp
   src/Graphics/Images/NativeImage.cpp
   src/Graphics/Images/SourceImage.cpp
+  src/Graphics/Layers/DepthOrder.cpp
   src/Graphics/Layers/ContentsFormat.cpp
   src/Graphics/Layers/GraphicsLayer.cpp
   src/Graphics/Layers/GraphicsLayerKeyframeValueList.cpp
@@ -3092,6 +3104,8 @@ set(KRYSTAL_WEB_GRAPHICS_SOURCES
   src/Graphics/SourceBrush.cpp
   src/Graphics/TextRuns/ComplexTextController.cpp
   src/Graphics/TextRuns/ComplexTextControllerHarfBuzz.cpp
+  src/Graphics/TextRuns/GlyphRun.cpp
+  src/Graphics/TextRuns/ShapedTextCache.cpp
   src/Graphics/TextRuns/StringTruncator.cpp
   src/Graphics/TextRuns/WidthIterator.cpp
   src/Graphics/Transforms/LayoutTransforms.cpp
@@ -3290,6 +3304,7 @@ set(KRYSTAL_WEB_HTML_HEADERS
   include/Krystal.Web/HTML/Forms/InputTypes/UrlInputType.hpp
   include/Krystal.Web/HTML/Forms/InputTypes/WeekInputType.hpp
   include/Krystal.Web/HTML/Forms/RadioButtonGroups.hpp
+  include/Krystal.Web/HTML/Forms/SelectPopup.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DataListButtonElement.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeEditElement.hpp
   include/Krystal.Web/HTML/Forms/ShadowControlParts/DateTimeFieldElement.hpp
@@ -3512,6 +3527,7 @@ set(KRYSTAL_WEB_HTML_SOURCES
   src/HTML/Forms/InputTypes/UrlInputType.cpp
   src/HTML/Forms/InputTypes/WeekInputType.cpp
   src/HTML/Forms/RadioButtonGroups.cpp
+  src/HTML/Forms/SelectPopup.cpp
   src/HTML/Forms/ShadowControlParts/DataListButtonElement.cpp
   src/HTML/Forms/ShadowControlParts/DateTimeEditElement.cpp
   src/HTML/Forms/ShadowControlParts/DateTimeFieldElement.cpp
@@ -3571,6 +3587,7 @@ set(KRYSTAL_WEB_INPUT_SOURCES
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
   include/Krystal.Web/Input/Internals/AutoscrollController.hpp
+  include/Krystal.Web/Input/Internals/BoxResizing.hpp
   include/Krystal.Web/Input/Internals/EventHandler.hpp
   include/Krystal.Web/Input/Internals/MouseEventWithHitTestResults.hpp
   include/Krystal.Web/Input/Internals/ScrollLatchingController.hpp
@@ -3606,6 +3623,7 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_HEADERS
 
 set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
   src/Input/Internals/AutoscrollController.cpp
+  src/Input/Internals/BoxResizing.cpp
   src/Input/Internals/EventHandler.cpp
   src/Input/Internals/ScrollLatchingController.cpp
   src/Input/Internals/WheelEventDeltaFilter.cpp
@@ -3630,63 +3648,117 @@ set(KRYSTAL_WEB_INTERSECTIONOBSERVER_SOURCES
 )
 
 set(KRYSTAL_WEB_LAYOUT_HEADERS
-  include/Krystal.Web/Layout/Floats/FloatAvoider.hpp
-  include/Krystal.Web/Layout/Floats/FloatingContext.hpp
-  include/Krystal.Web/Layout/Floats/PlacedFloats.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/BlockFormattingState.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Block/BlockLayoutState.hpp
+  include/Krystal.Web/BoxLayout/BoxLayout-Inlines.hpp
+  include/Krystal.Web/BoxLayout/BoxLayout.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridMeasurer.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridPlacement.hpp
+  include/Krystal.Web/BoxLayout/LayoutBoxTree.hpp
+  include/Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp
+  include/Krystal.Web/Painting/Boxes/BoxShadowPainting.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp
+  include/Krystal.Web/BoxLayout/Inline/CaretWidth.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridTrack.hpp
+  include/Krystal.Web/BoxLayout/Tree/QuoteText.hpp
+  include/Krystal.Web/BoxLayout/Math/MathLength.hpp
+  include/Krystal.Web/BoxLayout/Inline/CombinedText.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp
+  include/Krystal.Web/Painting/Boxes/BleedAvoidance.hpp
+  include/Krystal.Web/BoxLayout/Block/FlowCoordinates.hpp
+  include/Krystal.Web/BoxLayout/Block/LayoutConstraints.hpp
+  include/Krystal.Web/BoxLayout/Block/BoxSizing.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockFlow.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockUpdate.hpp
+  include/Krystal.Web/BoxLayout/Block/BoxQueries.hpp
+  include/Krystal.Web/BoxLayout/Flex/FlexAlignment.hpp
+  include/Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp
+  include/Krystal.Web/BoxLayout/Positioned/RelativePosition.hpp
+  include/Krystal.Web/BoxLayout/Block/ReplacedSizing.hpp
+  include/Krystal.Web/BoxLayout/Inline/ListMarkerBounds.hpp
+  include/Krystal.Web/BoxLayout/Table/TableGrid.hpp
+  include/Krystal.Web/BoxLayout/Table/CollapsedBorders.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatQueries.hpp
+  include/Krystal.Web/BoxLayout/Positioned/GridOutOfFlowArea.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnLines.hpp
+  include/Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/GridFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/MathFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGFragment.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGResource.hpp
+  include/Krystal.Web/BoxLayout/Fragments/SVGTextFragment.hpp
+  include/Krystal.Web/BoxLayout/Tree/BoxTree.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatAvoider.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/FloatingContext.hpp
+  include/Krystal.Web/BoxLayout/Floats/PlacedFloats.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockFormattingState.hpp
+  include/Krystal.Web/BoxLayout/Block/BlockLayoutState.hpp
+  include/Krystal.Web/BoxLayout/Block/CachedLayout.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnFlow.hpp
+  include/Krystal.Web/BoxLayout/Columns/ColumnFragments.hpp
+  include/Krystal.Web/BoxLayout/FormControls/FileInputLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/MenuListLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/SliderLayout.hpp
+  include/Krystal.Web/BoxLayout/FormControls/TextControlLayout.hpp
+  include/Krystal.Web/BoxLayout/Math/MathLayout.hpp
+  include/Krystal.Web/BoxLayout/SVG/SVGLayout.hpp
+  include/Krystal.Web/BoxLayout/SVG/SVGTextLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexLayout.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/FlexRect.hpp
   include/Krystal.Web/Layout/FormattingContexts/Flex/LogicalFlexItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp
-  include/Krystal.Web/Layout/FormattingContexts/FormattingContext.hpp
+  include/Krystal.Web/BoxLayout/FormattingConstraints.hpp
+  include/Krystal.Web/BoxLayout/FormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridLayout.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridTrackSizer.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/GridTypes.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/PlacedGridItem.hpp
   include/Krystal.Web/Layout/FormattingContexts/Grid/UnplacedGridItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/AbstractLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/AvailableLineWidthOverride.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayContentBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayLine.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Display/InlineDisplayLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentAligner.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentBreaker.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentCache.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineContentConstrainer.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingConstraints.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingUtils.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineItemsBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLayoutState.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLevelBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLine.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBox.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineLineTypes.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineQuirks.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineRect.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineSoftLineBreakItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/InlineTextItem.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/IntrinsicWidthHandler.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineDamage.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/LineLayoutResult.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/RangeBasedLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextBreakingPositionContext.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/Text/TextUtil.hpp
-  include/Krystal.Web/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.hpp
-  include/Krystal.Web/Layout/FormattingState.hpp
+  include/Krystal.Web/BoxLayout/Inline/AbstractLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/AvailableLineWidthOverride.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContent.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayContentBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLine.hpp
+  include/Krystal.Web/BoxLayout/Inline/Display/InlineDisplayLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/EditedLines.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentAligner.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentBreaker.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentCache.hpp
+  include/Krystal.Web/BoxLayout/Inline/TextChunkStarts.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineContentConstrainer.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingConstraints.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineFormattingUtils.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItemCopy.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineItemsBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLayoutState.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLevelBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLine.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBox.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBoxBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBoxVerticalAligner.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineLineTypes.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineQuirks.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineRect.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineSoftLineBreakItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/InlineTextItem.hpp
+  include/Krystal.Web/BoxLayout/Inline/IntrinsicWidthHandler.hpp
+  include/Krystal.Web/BoxLayout/Inline/Invalidation/InlineDamage.hpp
+  include/Krystal.Web/BoxLayout/Inline/Invalidation/InlineInvalidation.hpp
+  include/Krystal.Web/BoxLayout/Inline/LineLayoutResult.hpp
+  include/Krystal.Web/BoxLayout/Inline/RangeBasedLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/Inline/Ruby/RubyFormattingContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextBreakingPositionCache.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextBreakingPositionContext.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/TextUtil.hpp
+  include/Krystal.Web/BoxLayout/Inline/TextOnlySimpleLineBuilder.hpp
+  include/Krystal.Web/BoxLayout/FormattingState.hpp
   include/Krystal.Web/Layout/LayoutOptions.hpp
   include/Krystal.Web/Layout/Integration/Flex/LayoutIntegrationFlexLayout.hpp
   include/Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp
@@ -3707,67 +3779,128 @@ set(KRYSTAL_WEB_LAYOUT_HEADERS
   include/Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp
   include/Krystal.Web/Layout/Integration/LayoutIntegrationFormattingContextLayout.hpp
   include/Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp
-  include/Krystal.Web/Layout/LayoutState.hpp
-  include/Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutChildIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutContainingBlockChainIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutDescendantIterator.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutGeometryRect.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutInitialContainingBlock.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutInlineTextBox.hpp
-  include/Krystal.Web/Layout/LayoutTree/LayoutIterator.hpp
-  include/Krystal.Web/Layout/LayoutUnits.hpp
-  include/Krystal.Web/Layout/MarginTypes.hpp
+  include/Krystal.Web/BoxLayout/LayoutState.hpp
+  include/Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutChildIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutContainingBlockChainIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutDescendantIterator.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutGeometryRect.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutInitialContainingBlock.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp
+  include/Krystal.Web/BoxLayout/Tree/SVGTextBoxes.hpp
+  include/Krystal.Web/BoxLayout/Tree/LayoutIterator.hpp
+  include/Krystal.Web/BoxLayout/LayoutUnits.hpp
+  include/Krystal.Web/BoxLayout/MarginTypes.hpp
 )
 
 set(KRYSTAL_WEB_LAYOUT_SOURCES
-  src/Layout/Floats/FloatAvoider.cpp
-  src/Layout/Floats/FloatingContext.cpp
-  src/Layout/Floats/PlacedFloats.cpp
-  src/Layout/FormattingContexts/Block/BlockFormattingState.cpp
+  src/BoxLayout/Block/BlockUpdate.cpp
+  src/BoxLayout/Block/BoxLayout+Block.cpp
+  src/BoxLayout/Block/BoxLayout+IntrinsicWidths.cpp
+  src/BoxLayout/Block/BoxLayout+Reuse.cpp
+  src/BoxLayout/Block/BoxLayout+Rows.cpp
+  src/BoxLayout/Block/BoxLayout+Sizes.cpp
+  src/BoxLayout/BoxLayout+Overflow.cpp
+  src/BoxLayout/BoxLayout.cpp
+  src/BoxLayout/Columns/BoxLayout+ColumnRows.cpp
+  src/BoxLayout/Columns/BoxLayout+Columns.cpp
+  src/BoxLayout/Columns/BoxLayout+Multicol.cpp
+  src/BoxLayout/Flex/BoxLayout+Flex.cpp
+  src/BoxLayout/Floats/BoxLayout+Floats.cpp
+  src/BoxLayout/FormControls/BoxLayout+FormControls.cpp
+  src/BoxLayout/Grid/BoxLayout+Grid.cpp
+  src/BoxLayout/Inline/BoxLayout+Inline.cpp
+  src/BoxLayout/Inline/BoxLayout+TextBoxTrim.cpp
+  src/BoxLayout/LayoutBoxTree.cpp
+  src/Rendering/Painting/RenderOutlinePainter.cpp
+  src/Painting/Boxes/BoxShadowPainting.cpp
+  src/BoxLayout/Inline/Text/ConstructTextRun.cpp
+  src/BoxLayout/Grid/GridTrack.cpp
+  src/BoxLayout/Tree/QuoteText.cpp
+  src/BoxLayout/Math/MathLength.cpp
+  src/BoxLayout/Inline/CombinedText.cpp
+  src/BoxLayout/Inline/Text/TextTransform.cpp
+  src/BoxLayout/Math/BoxLayout+Math.cpp
+  src/BoxLayout/Positioned/BoxLayout+Alignment.cpp
+  src/BoxLayout/Positioned/BoxLayout+Positioned.cpp
+  src/BoxLayout/Table/BoxLayout+Table.cpp
+  src/BoxLayout/Table/BoxLayout+TableWidths.cpp
+  src/BoxLayout/Block/FlowCoordinates.cpp
+  src/BoxLayout/Block/BoxSizing.cpp
+  src/BoxLayout/Block/BlockFlow.cpp
+  src/BoxLayout/Block/BoxQueries.cpp
+  src/BoxLayout/Flex/FlexAlignment.cpp
+  src/BoxLayout/Positioned/AnchorScroll.cpp
+  src/BoxLayout/Positioned/RelativePosition.cpp
+  src/BoxLayout/Block/ReplacedSizing.cpp
+  src/BoxLayout/Inline/ListMarkerBounds.cpp
+  src/BoxLayout/Table/TableGrid.cpp
+  src/BoxLayout/Table/CollapsedBorders.cpp
+  src/BoxLayout/Floats/FloatQueries.cpp
+  src/BoxLayout/Columns/ColumnFlow.cpp
+  src/BoxLayout/Columns/ColumnFragments.cpp
+  src/BoxLayout/FormControls/FileInputLayout.cpp
+  src/BoxLayout/FormControls/ListBoxLayout.cpp
+  src/BoxLayout/FormControls/MenuListLayout.cpp
+  src/BoxLayout/FormControls/SliderLayout.cpp
+  src/BoxLayout/FormControls/TextControlLayout.cpp
+  src/BoxLayout/Math/MathLayout.cpp
+  src/BoxLayout/SVG/SVGLayout.cpp
+  src/BoxLayout/SVG/SVGTextLayout.cpp
+  src/BoxLayout/Fragments/BoxFragment.cpp
+  src/BoxLayout/Fragments/SVGTextFragment.cpp
+  src/BoxLayout/Tree/BoxTree.cpp
+  src/BoxLayout/Floats/FloatAvoider.cpp
+  src/BoxLayout/Floats/FloatShape.cpp
+  src/BoxLayout/Floats/FloatingContext.cpp
+  src/BoxLayout/Floats/PlacedFloats.cpp
+  src/BoxLayout/Block/BlockFormattingState.cpp
   src/Layout/FormattingContexts/Flex/FlexFormattingContext.cpp
   src/Layout/FormattingContexts/Flex/FlexFormattingUtils.cpp
   src/Layout/FormattingContexts/Flex/FlexLayout.cpp
-  src/Layout/FormattingContexts/FormattingContext.cpp
+  src/BoxLayout/FormattingContext.cpp
   src/Layout/FormattingContexts/Grid/GridFormattingContext.cpp
   src/Layout/FormattingContexts/Grid/GridLayout.cpp
   src/Layout/FormattingContexts/Grid/GridLayoutUtils.cpp
+  src/BoxLayout/Grid/GridTrackSizer.cpp
   src/Layout/FormattingContexts/Grid/ImplicitGrid.cpp
   src/Layout/FormattingContexts/Grid/PlacedGridItem.cpp
   src/Layout/FormattingContexts/Grid/TrackSizingAlgorithm.cpp
   src/Layout/FormattingContexts/Grid/UnplacedGridItem.cpp
-  src/Layout/FormattingContexts/Inline/AbstractLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayBox.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayContent.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayContentBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Display/InlineDisplayLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentAligner.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentBreaker.cpp
-  src/Layout/FormattingContexts/Inline/InlineContentConstrainer.cpp
-  src/Layout/FormattingContexts/Inline/InlineFormattingContext.cpp
-  src/Layout/FormattingContexts/Inline/InlineFormattingUtils.cpp
-  src/Layout/FormattingContexts/Inline/InlineItem.cpp
-  src/Layout/FormattingContexts/Inline/InlineItemsBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineLevelBox.cpp
-  src/Layout/FormattingContexts/Inline/InlineLine.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBox.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBoxBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBoxVerticalAligner.cpp
-  src/Layout/FormattingContexts/Inline/InlineLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/InlineQuirks.cpp
-  src/Layout/FormattingContexts/Inline/InlineTextItem.cpp
-  src/Layout/FormattingContexts/Inline/IntrinsicWidthHandler.cpp
-  src/Layout/FormattingContexts/Inline/Invalidation/InlineInvalidation.cpp
-  src/Layout/FormattingContexts/Inline/RangeBasedLineBuilder.cpp
-  src/Layout/FormattingContexts/Inline/Ruby/RubyFormattingContext.cpp
-  src/Layout/FormattingContexts/Inline/Text/TextBreakingPositionCache.cpp
-  src/Layout/FormattingContexts/Inline/Text/TextUtil.cpp
-  src/Layout/FormattingContexts/Inline/TextOnlySimpleLineBuilder.cpp
-  src/Layout/FormattingState.cpp
+  src/BoxLayout/Inline/AbstractLineBuilder.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayBox.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayContent.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayContentBuilder.cpp
+  src/BoxLayout/Inline/Display/InlineDisplayLineBuilder.cpp
+  src/BoxLayout/Inline/EditedLines.cpp
+  src/BoxLayout/Inline/InlineContentAligner.cpp
+  src/BoxLayout/Inline/InlineContentBreaker.cpp
+  src/BoxLayout/Inline/InlineContentConstrainer.cpp
+  src/BoxLayout/Inline/InlineFormattingContext.cpp
+  src/BoxLayout/Inline/InlineFormattingUtils.cpp
+  src/BoxLayout/Inline/InlineItem.cpp
+  src/BoxLayout/Inline/InlineItemCopy.cpp
+  src/BoxLayout/Inline/InlineItemsBuilder.cpp
+  src/BoxLayout/Inline/InlineLevelBox.cpp
+  src/BoxLayout/Inline/InlineLine.cpp
+  src/BoxLayout/Inline/InlineLineBox.cpp
+  src/BoxLayout/Inline/InlineLineBoxBuilder.cpp
+  src/BoxLayout/Inline/InlineLineBoxVerticalAligner.cpp
+  src/BoxLayout/Inline/InlineLineBuilder.cpp
+  src/BoxLayout/Inline/InlineQuirks.cpp
+  src/BoxLayout/Inline/InlineTextItem.cpp
+  src/BoxLayout/Inline/IntrinsicWidthHandler.cpp
+  src/BoxLayout/Inline/Invalidation/InlineInvalidation.cpp
+  src/BoxLayout/Inline/RangeBasedLineBuilder.cpp
+  src/BoxLayout/Inline/Ruby/RubyFormattingContext.cpp
+  src/BoxLayout/Inline/Text/TextBreakingPositionCache.cpp
+  src/BoxLayout/Inline/Text/TextUtil.cpp
+  src/BoxLayout/Inline/TextOnlySimpleLineBuilder.cpp
+  src/BoxLayout/FormattingState.cpp
   src/Layout/Integration/Flex/LayoutIntegrationFlexLayout.cpp
   src/Layout/Integration/Grid/LayoutIntegrationGridLayout.cpp
   src/Layout/Integration/Inline/InlineIteratorBox.cpp
@@ -3785,12 +3918,13 @@ set(KRYSTAL_WEB_LAYOUT_SOURCES
   src/Layout/Integration/LayoutIntegrationBoxTreeUpdater.cpp
   src/Layout/Integration/LayoutIntegrationFormattingContextLayout.cpp
   src/Layout/Integration/LayoutIntegrationUtils.cpp
-  src/Layout/LayoutState.cpp
-  src/Layout/LayoutTree/LayoutBox.cpp
-  src/Layout/LayoutTree/LayoutBoxGeometry.cpp
-  src/Layout/LayoutTree/LayoutElementBox.cpp
-  src/Layout/LayoutTree/LayoutInitialContainingBlock.cpp
-  src/Layout/LayoutTree/LayoutInlineTextBox.cpp
+  src/BoxLayout/LayoutState.cpp
+  src/BoxLayout/Tree/LayoutBox.cpp
+  src/BoxLayout/Tree/LayoutBoxGeometry.cpp
+  src/BoxLayout/Tree/LayoutElementBox.cpp
+  src/BoxLayout/Tree/LayoutInitialContainingBlock.cpp
+  src/BoxLayout/Tree/LayoutInlineTextBox.cpp
+  src/BoxLayout/Tree/SVGTextBoxes.cpp
 )
 
 set(KRYSTAL_WEB_LOADER_HEADERS
@@ -3893,32 +4027,125 @@ set(KRYSTAL_WEB_MATHML_SOURCES
 set(KRYSTAL_WEB_PAGE_HEADERS
   include/Krystal.Web/Page/Clients/WebClient.hpp
   include/Krystal.Web/Page/Clients/EditorClient.hpp
+  include/Krystal.Web/Page/ChangedArea.hpp
   include/Krystal.Web/Page/Frame.hpp
+  include/Krystal.Web/Page/FragmentLayers.hpp
+  include/Krystal.Web/Page/FrameFragments.hpp
   include/Krystal.Web/Page/FrameSnapshotting.hpp
   include/Krystal.Web/Page/FrameView.hpp
   include/Krystal.Web/Page/FrameViewLayoutContext.hpp
+  include/Krystal.Web/Page/LayoutChanges.hpp
   include/Krystal.Web/Page/PopupOpeningObserver.hpp
   include/Krystal.Web/Page/RenderingUpdateStep.hpp
+  include/Krystal.Web/Page/Scrolling/ElementScroller.hpp
   include/Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp
   include/Krystal.Web/Page/Scrolling/ScrollBehavior.hpp
   include/Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp
   include/Krystal.Web/Page/Scrolling/ScrollOptions.hpp
   include/Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp
+  include/Krystal.Web/Page/Scrolling/ScrollTree.hpp
   include/Krystal.Web/Page/Settings.hpp
   include/Krystal.Web/Page/VisualViewport.hpp
 )
 
 set(KRYSTAL_WEB_PAGE_SOURCES
   src/Page/Frame.cpp
+  src/Page/ChangedArea.cpp
+  src/Page/FragmentLayers.cpp
+  src/Page/FrameFragments.cpp
   src/Page/FrameSnapshotting.cpp
   src/Page/FrameView.cpp
   src/Page/FrameViewLayoutContext.cpp
+  src/Page/LayoutChanges.cpp
+  src/Page/Scrolling/ElementScroller.cpp
   src/Page/Scrolling/ScrollAnchoringController.cpp
   src/Page/Scrolling/ScrollBehavior.cpp
   src/Page/Scrolling/ScrollingConstraints.cpp
   src/Page/Scrolling/ScrollSnapOffsetsInfo.cpp
+  src/Page/Scrolling/ScrollTree.cpp
   src/Page/Settings.cpp
   src/Page/VisualViewport.cpp
+)
+
+set(KRYSTAL_WEB_PAINTING_HEADERS
+  include/Krystal.Web/Painting/Effects/FilterPainter.hpp
+  include/Krystal.Web/Painting/Text/FragmentHighlights.hpp
+  include/Krystal.Web/Painting/FragmentPainter.hpp
+  include/Krystal.Web/Painting/Boxes/BackgroundPainting.hpp
+  include/Krystal.Web/Painting/Boxes/BoxDecorations.hpp
+  include/Krystal.Web/Painting/Boxes/FragmentBounds.hpp
+  include/Krystal.Web/Painting/Boxes/OutlinePainting.hpp
+  include/Krystal.Web/Painting/Boxes/ReplacedPainting.hpp
+  include/Krystal.Web/Painting/Effects/BoxEffects.hpp
+  include/Krystal.Web/Painting/FormControls/ControlPainting.hpp
+  include/Krystal.Web/Painting/FragmentQueries.hpp
+  include/Krystal.Web/Painting/HitTesting/FragmentHitTest.hpp
+  include/Krystal.Web/Painting/Layers/FlowPainting.hpp
+  include/Krystal.Web/Painting/Layers/FragmentPieces.hpp
+  include/Krystal.Web/Painting/Layers/LayerQueries.hpp
+  include/Krystal.Web/Painting/Layers/OverflowClips.hpp
+  include/Krystal.Web/Painting/Layers/PositionedFragments.hpp
+  include/Krystal.Web/Painting/Layers/ScrollbarGeometry.hpp
+  include/Krystal.Web/Painting/Layers/ScrollbarPainting.hpp
+  include/Krystal.Web/Painting/Layers/ScrollerLayers.hpp
+  include/Krystal.Web/Painting/Layers/StackingContexts.hpp
+  include/Krystal.Web/Painting/Text/LinePainting.hpp
+  include/Krystal.Web/Painting/Text/SelectionPainting.hpp
+  include/Krystal.Web/Painting/Text/TextPainting.hpp
+  include/Krystal.Web/Painting/FragmentPaintScope.hpp
+  include/Krystal.Web/Painting/FormControls/ListBoxPainter.hpp
+  include/Krystal.Web/Painting/Math/MathPainter.hpp
+  include/Krystal.Web/Painting/SVG/SVGBrush.hpp
+  include/Krystal.Web/Painting/SVG/SVGInkBounds.hpp
+  include/Krystal.Web/Painting/SVG/SVGPainter.hpp
+  include/Krystal.Web/Painting/Placement/ElementMetrics.hpp
+  include/Krystal.Web/Painting/Placement/CaretPlacement.hpp
+  include/Krystal.Web/Painting/Placement/FragmentPlacement.hpp
+  include/Krystal.Web/Painting/Placement/ListBoxRows.hpp
+  include/Krystal.Web/Painting/Placement/SVGGeometry.hpp
+  include/Krystal.Web/Painting/Placement/SelectionBounds.hpp
+  include/Krystal.Web/Painting/Placement/UsedValues.hpp
+  include/Krystal.Web/Painting/SVG/SVGTextPainter.hpp
+)
+
+set(KRYSTAL_WEB_PAINTING_SOURCES
+  src/Painting/Effects/FilterPainter.cpp
+  src/Painting/Text/FragmentHighlights.cpp
+  src/Painting/FragmentPainter.cpp
+  src/Painting/Boxes/BackgroundPainting.cpp
+  src/Painting/Boxes/BoxDecorations.cpp
+  src/Painting/Boxes/FragmentBounds.cpp
+  src/Painting/Boxes/OutlinePainting.cpp
+  src/Painting/Boxes/ReplacedPainting.cpp
+  src/Painting/Effects/BoxEffects.cpp
+  src/Painting/FormControls/ControlPainting.cpp
+  src/Painting/FragmentQueries.cpp
+  src/Painting/Layers/FlowPainting.cpp
+  src/Painting/Layers/FragmentPieces.cpp
+  src/Painting/Layers/LayerQueries.cpp
+  src/Painting/Layers/OverflowClips.cpp
+  src/Painting/Layers/PositionedFragments.cpp
+  src/Painting/Layers/ScrollbarGeometry.cpp
+  src/Painting/Layers/ScrollbarPainting.cpp
+  src/Painting/Layers/ScrollerLayers.cpp
+  src/Painting/Layers/StackingContexts.cpp
+  src/Painting/Text/LinePainting.cpp
+  src/Painting/Text/SelectionPainting.cpp
+  src/Painting/Text/TextPainting.cpp
+  src/Painting/FormControls/ListBoxPainter.cpp
+  src/Painting/Math/MathPainter.cpp
+  src/Painting/SVG/SVGBrush.cpp
+  src/Painting/SVG/SVGInkBounds.cpp
+  src/Painting/SVG/SVGPainter.cpp
+  src/Painting/HitTesting/FragmentHitTest.cpp
+  src/Painting/Placement/ElementMetrics.cpp
+  src/Painting/Placement/CaretPlacement.cpp
+  src/Painting/Placement/FragmentPlacement.cpp
+  src/Painting/Placement/ListBoxRows.cpp
+  src/Painting/Placement/SVGGeometry.cpp
+  src/Painting/Placement/SelectionBounds.cpp
+  src/Painting/Placement/UsedValues.cpp
+  src/Painting/SVG/SVGTextPainter.cpp
 )
 
 set(KRYSTAL_WEB_PLATFORM_HEADERS
@@ -3987,8 +4214,8 @@ set(KRYSTAL_WEB_PLATFORM_SOURCES
 )
 
 set(KRYSTAL_WEB_RENDERING_HEADERS
-  include/Krystal.Web/Rendering/Adwaita/RenderThemeAdwaita.hpp
-  include/Krystal.Web/Rendering/AnonymousStyle.hpp
+  include/Krystal.Web/Painting/FormControls/RenderThemeAdwaita.hpp
+  include/Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp
   include/Krystal.Web/Rendering/BaselineAlignment.hpp
   include/Krystal.Web/Rendering/BlockStepSizing.hpp
   include/Krystal.Web/Rendering/FloatingObjects.hpp
@@ -4041,12 +4268,12 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp
   include/Krystal.Web/Rendering/LayoutRepainter.hpp
   include/Krystal.Web/Rendering/LayoutScope.hpp
-  include/Krystal.Web/Rendering/Line/BreakablePositions.hpp
+  include/Krystal.Web/BoxLayout/Inline/Text/BreakablePositions.hpp
   include/Krystal.Web/Rendering/Line/InlineWalker.hpp
   include/Krystal.Web/Rendering/Line/WordTrailingSpace.hpp
   include/Krystal.Web/Rendering/LineClampUpdater.hpp
-  include/Krystal.Web/Rendering/MathML/MathOperator.hpp
-  include/Krystal.Web/Rendering/MathML/MathVariant.hpp
+  include/Krystal.Web/BoxLayout/Math/MathOperator.hpp
+  include/Krystal.Web/BoxLayout/Math/MathVariant.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLBlock.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLFraction.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLMath.hpp
@@ -4059,31 +4286,34 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/MathML/RenderMathMLSpace.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLToken.hpp
   include/Krystal.Web/Rendering/MathML/RenderMathMLUnderOver.hpp
-  include/Krystal.Web/Rendering/MotionPath.hpp
+  include/Krystal.Web/Painting/Effects/MotionPath.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnFlow.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp
   include/Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp
   include/Krystal.Web/Rendering/Painting/BackgroundPainter.hpp
-  include/Krystal.Web/Rendering/Painting/BorderEdge.hpp
-  include/Krystal.Web/Rendering/Painting/BorderPainter.hpp
-  include/Krystal.Web/Rendering/Painting/BorderShape.hpp
+  include/Krystal.Web/Painting/Boxes/BorderEdge.hpp
+  include/Krystal.Web/Painting/Boxes/BorderPainter.hpp
+  include/Krystal.Web/Painting/Boxes/BorderShape.hpp
   include/Krystal.Web/Rendering/Painting/CSSFilterChain.hpp
   include/Krystal.Web/Rendering/Painting/EllipsisBoxPainter.hpp
   include/Krystal.Web/Rendering/Painting/GapRects.hpp
-  include/Krystal.Web/Rendering/Painting/ImageQualityController.hpp
+  include/Krystal.Web/Painting/ImageQualityController.hpp
   include/Krystal.Web/Rendering/Painting/InlineBoxPainter.hpp
-  include/Krystal.Web/Rendering/Painting/InlineTextBoxStyle.hpp
-  include/Krystal.Web/Rendering/Painting/MarkedText.hpp
-  include/Krystal.Web/Rendering/Painting/NinePieceImagePainter.hpp
-  include/Krystal.Web/Rendering/Painting/OutlinePainter.hpp
+  include/Krystal.Web/Painting/Text/InlineTextBoxStyle.hpp
+  include/Krystal.Web/Painting/Text/MarkedText.hpp
+  include/Krystal.Web/Painting/Boxes/NinePieceImagePainter.hpp
+  include/Krystal.Web/Painting/Boxes/OutlinePainter.hpp
   include/Krystal.Web/Rendering/Painting/PaintInfo.hpp
-  include/Krystal.Web/Rendering/Painting/PaintPhase.hpp
-  include/Krystal.Web/Rendering/Painting/StyledMarkedText.hpp
+  include/Krystal.Web/Painting/PaintPhase.hpp
+  include/Krystal.Web/Painting/Text/StyledMarkedText.hpp
   include/Krystal.Web/Rendering/Painting/TextBoxPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextDecorationPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextPainter.hpp
-  include/Krystal.Web/Rendering/Painting/TextPaintStyle.hpp
-  include/Krystal.Web/Rendering/PathOperation.hpp
+  include/Krystal.Web/Rendering/Painting/RenderTextStyles.hpp
+  include/Krystal.Web/Rendering/Painting/InlineBoxDecorations.hpp
+  include/Krystal.Web/Rendering/RenderTransformData.hpp
+  include/Krystal.Web/Painting/Text/TextDecorationPainter.hpp
+  include/Krystal.Web/Painting/Text/TextPainter.hpp
+  include/Krystal.Web/Painting/Text/TextPaintStyle.hpp
+  include/Krystal.Web/Painting/Effects/PathOperation.hpp
   include/Krystal.Web/Rendering/PositionedLayoutConstraints.hpp
   include/Krystal.Web/Rendering/ReferencedSVGResources.hpp
   include/Krystal.Web/Rendering/RenderBlock.hpp
@@ -4103,7 +4333,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/RenderPtr.hpp
   include/Krystal.Web/Rendering/RenderText.hpp
   include/Krystal.Web/Rendering/RenderTextFragment.hpp
-  include/Krystal.Web/Rendering/RenderTheme.hpp
+  include/Krystal.Web/Painting/FormControls/RenderTheme.hpp
   include/Krystal.Web/Rendering/RenderTreeAsText.hpp
   include/Krystal.Web/Rendering/RenderView.hpp
   include/Krystal.Web/Rendering/RepaintRectCalculation.hpp
@@ -4120,25 +4350,26 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Selection/RenderSelection.hpp
   include/Krystal.Web/Rendering/Selection/RenderSelectionGeometry.hpp
   include/Krystal.Web/Rendering/Selection/TextBoxSelectableRange.hpp
-  include/Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp
-  include/Krystal.Web/Rendering/Shapes/LayoutShape.hpp
-  include/Krystal.Web/Rendering/Shapes/PolygonLayoutShape.hpp
-  include/Krystal.Web/Rendering/Shapes/RectangleLayoutShape.hpp
-  include/Krystal.Web/Rendering/Shapes/ShapeInterval.hpp
+  include/Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/LayoutShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/PolygonLayoutShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/RectangleLayoutShape.hpp
+  include/Krystal.Web/BoxLayout/Floats/ShapeInterval.hpp
   include/Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp
-  include/Krystal.Web/Rendering/Style/GridArea.hpp
-  include/Krystal.Web/Rendering/Style/GridSpan.hpp
-  include/Krystal.Web/Rendering/Style/LineBoxSizing.hpp
-  include/Krystal.Web/Rendering/Style/StyleCachedImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleCrossfadeImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleCursorImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleFilterImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleGeneratedImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleGradientImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleImageSet.hpp
-  include/Krystal.Web/Rendering/Style/StyleInvalidImage.hpp
-  include/Krystal.Web/Rendering/Style/StyleSelectingImage.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridArea.hpp
+  include/Krystal.Web/BoxLayout/Grid/GridSpan.hpp
+  include/Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp
+  include/Krystal.Web/CSS/Images/ElementImages.hpp
+  include/Krystal.Web/CSS/Images/StyleCachedImage.hpp
+  include/Krystal.Web/CSS/Images/StyleCrossfadeImage.hpp
+  include/Krystal.Web/CSS/Images/StyleCursorImage.hpp
+  include/Krystal.Web/CSS/Images/StyleFilterImage.hpp
+  include/Krystal.Web/CSS/Images/StyleGeneratedImage.hpp
+  include/Krystal.Web/CSS/Images/StyleGradientImage.hpp
+  include/Krystal.Web/CSS/Images/StyleImage.hpp
+  include/Krystal.Web/CSS/Images/StyleImageSet.hpp
+  include/Krystal.Web/CSS/Images/StyleInvalidImage.hpp
+  include/Krystal.Web/CSS/Images/StyleSelectingImage.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.hpp
   include/Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.hpp
@@ -4173,12 +4404,11 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/SVG/RenderSVGText.hpp
   include/Krystal.Web/Rendering/SVG/RenderSVGTextPath.hpp
   include/Krystal.Web/Rendering/SVG/RenderSVGTSpan.hpp
-  include/Krystal.Web/Rendering/SVG/SVGMarkerData.hpp
-  include/Krystal.Web/Rendering/SVG/SVGPathData.hpp
+  include/Krystal.Web/SVG/SVGPathData.hpp
   include/Krystal.Web/Rendering/SVG/SVGRenderingContext.hpp
   include/Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp
   include/Krystal.Web/Rendering/SVG/SVGRenderTreeAsText.hpp
-  include/Krystal.Web/Rendering/SVG/SVGSubpathData.hpp
+  include/Krystal.Web/SVG/SVGSubpathData.hpp
   include/Krystal.Web/Rendering/SVG/SVGTextBoxPainter.hpp
   include/Krystal.Web/Rendering/SVG/SVGTextChunk.hpp
   include/Krystal.Web/Rendering/SVG/SVGTextChunkBuilder.hpp
@@ -4193,7 +4423,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/SVG/SVGTextQuery.hpp
   include/Krystal.Web/Rendering/SVG/SVGVisitedRendererTracking.hpp
   include/Krystal.Web/Rendering/Tables/AutoTableLayout.hpp
-  include/Krystal.Web/Rendering/Tables/CollapsedBorder.hpp
+  include/Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp
   include/Krystal.Web/Rendering/Tables/FixedTableLayout.hpp
   include/Krystal.Web/Rendering/Tables/RenderTable.hpp
   include/Krystal.Web/Rendering/Tables/RenderTableCaption.hpp
@@ -4203,7 +4433,7 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
   include/Krystal.Web/Rendering/Tables/RenderTableSection.hpp
   include/Krystal.Web/Rendering/Tables/TableLayout.hpp
   include/Krystal.Web/Rendering/TextBoxTrimmer.hpp
-  include/Krystal.Web/Rendering/TransformOperationData.hpp
+  include/Krystal.Web/Painting/Effects/TransformOperationData.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilderBlock.hpp
   include/Krystal.Web/Rendering/Updating/RenderTreeBuilderBlockFlow.hpp
@@ -4222,8 +4452,8 @@ set(KRYSTAL_WEB_RENDERING_HEADERS
 )
 
 set(KRYSTAL_WEB_RENDERING_SOURCES
-  src/Rendering/Adwaita/RenderThemeAdwaita.cpp
-  src/Rendering/AnonymousStyle.cpp
+  src/Painting/FormControls/RenderThemeAdwaita.cpp
+  src/BoxLayout/Tree/AnonymousStyle.cpp
   src/Rendering/BaselineAlignment.cpp
   src/Rendering/BlockStepSizing.cpp
   src/Rendering/FloatingObjects.cpp
@@ -4267,10 +4497,10 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Layers/RenderLayerScrollableArea.cpp
   src/Rendering/LayoutRepainter.cpp
   src/Rendering/LayoutScope.cpp
-  src/Rendering/Line/BreakablePositions.cpp
+  src/BoxLayout/Inline/Text/BreakablePositions.cpp
   src/Rendering/LineClampUpdater.cpp
-  src/Rendering/MathML/MathOperator.cpp
-  src/Rendering/MathML/MathVariant.cpp
+  src/BoxLayout/Math/MathOperator.cpp
+  src/BoxLayout/Math/MathVariant.cpp
   src/Rendering/MathML/RenderMathMLBlock.cpp
   src/Rendering/MathML/RenderMathMLFraction.cpp
   src/Rendering/MathML/RenderMathMLMath.cpp
@@ -4283,28 +4513,31 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/MathML/RenderMathMLSpace.cpp
   src/Rendering/MathML/RenderMathMLToken.cpp
   src/Rendering/MathML/RenderMathMLUnderOver.cpp
-  src/Rendering/MotionPath.cpp
+  src/Painting/Effects/MotionPath.cpp
   src/Rendering/MultiColumn/RenderMultiColumnFlow.cpp
   src/Rendering/MultiColumn/RenderMultiColumnSet.cpp
   src/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.cpp
   src/Rendering/Painting/BackgroundPainter.cpp
-  src/Rendering/Painting/BorderEdge.cpp
-  src/Rendering/Painting/BorderPainter.cpp
-  src/Rendering/Painting/BorderShape.cpp
+  src/Painting/Boxes/BorderEdge.cpp
+  src/Painting/Boxes/BorderPainter.cpp
+  src/Painting/Boxes/BorderShape.cpp
   src/Rendering/Painting/CSSFilterChain.cpp
   src/Rendering/Painting/EllipsisBoxPainter.cpp
-  src/Rendering/Painting/ImageQualityController.cpp
+  src/Painting/ImageQualityController.cpp
   src/Rendering/Painting/InlineBoxPainter.cpp
-  src/Rendering/Painting/InlineTextBoxStyle.cpp
-  src/Rendering/Painting/MarkedText.cpp
-  src/Rendering/Painting/NinePieceImagePainter.cpp
-  src/Rendering/Painting/OutlinePainter.cpp
-  src/Rendering/Painting/StyledMarkedText.cpp
+  src/Painting/Text/InlineTextBoxStyle.cpp
+  src/Painting/Text/MarkedText.cpp
+  src/Painting/Boxes/NinePieceImagePainter.cpp
+  src/Painting/Boxes/OutlinePainter.cpp
+  src/Painting/Text/StyledMarkedText.cpp
   src/Rendering/Painting/TextBoxPainter.cpp
-  src/Rendering/Painting/TextDecorationPainter.cpp
-  src/Rendering/Painting/TextPainter.cpp
-  src/Rendering/Painting/TextPaintStyle.cpp
-  src/Rendering/PathOperation.cpp
+  src/Rendering/Painting/RenderTextStyles.cpp
+  src/Rendering/Painting/InlineBoxDecorations.cpp
+  src/Rendering/RenderTransformData.cpp
+  src/Painting/Text/TextDecorationPainter.cpp
+  src/Painting/Text/TextPainter.cpp
+  src/Painting/Text/TextPaintStyle.cpp
+  src/Painting/Effects/PathOperation.cpp
   src/Rendering/PositionedLayoutConstraints.cpp
   src/Rendering/ReferencedSVGResources.cpp
   src/Rendering/RenderBlock.cpp
@@ -4322,7 +4555,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/RenderObject.cpp
   src/Rendering/RenderText.cpp
   src/Rendering/RenderTextFragment.cpp
-  src/Rendering/RenderTheme.cpp
+  src/Painting/FormControls/RenderTheme.cpp
   src/Rendering/RenderTreeAsText.cpp
   src/Rendering/RenderView.cpp
   src/Rendering/Replaced/RenderHTMLCanvas.cpp
@@ -4334,21 +4567,22 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Selection/RenderHighlight.cpp
   src/Rendering/Selection/RenderSelection.cpp
   src/Rendering/Selection/RenderSelectionGeometry.cpp
-  src/Rendering/Shapes/BoxLayoutShape.cpp
-  src/Rendering/Shapes/LayoutShape.cpp
-  src/Rendering/Shapes/PolygonLayoutShape.cpp
-  src/Rendering/Shapes/RectangleLayoutShape.cpp
+  src/BoxLayout/Floats/BoxLayoutShape.cpp
+  src/BoxLayout/Floats/LayoutShape.cpp
+  src/BoxLayout/Floats/PolygonLayoutShape.cpp
+  src/BoxLayout/Floats/RectangleLayoutShape.cpp
   src/Rendering/Shapes/ShapeOutsideInfo.cpp
-  src/Rendering/Style/GridSpan.cpp
-  src/Rendering/Style/StyleCachedImage.cpp
-  src/Rendering/Style/StyleCrossfadeImage.cpp
-  src/Rendering/Style/StyleCursorImage.cpp
-  src/Rendering/Style/StyleFilterImage.cpp
-  src/Rendering/Style/StyleGeneratedImage.cpp
-  src/Rendering/Style/StyleGradientImage.cpp
-  src/Rendering/Style/StyleImageSet.cpp
-  src/Rendering/Style/StyleInvalidImage.cpp
-  src/Rendering/Style/StyleSelectingImage.cpp
+  src/BoxLayout/Grid/GridSpan.cpp
+  src/CSS/Images/ElementImages.cpp
+  src/CSS/Images/StyleCachedImage.cpp
+  src/CSS/Images/StyleCrossfadeImage.cpp
+  src/CSS/Images/StyleCursorImage.cpp
+  src/CSS/Images/StyleFilterImage.cpp
+  src/CSS/Images/StyleGeneratedImage.cpp
+  src/CSS/Images/StyleGradientImage.cpp
+  src/CSS/Images/StyleImageSet.cpp
+  src/CSS/Images/StyleInvalidImage.cpp
+  src/CSS/Images/StyleSelectingImage.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGContainer.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGEllipse.cpp
   src/Rendering/SVG/Legacy/LegacyRenderSVGForeignObject.cpp
@@ -4382,7 +4616,7 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/SVG/RenderSVGInlineText.cpp
   src/Rendering/SVG/RenderSVGText.cpp
   src/Rendering/SVG/RenderSVGTextPath.cpp
-  src/Rendering/SVG/SVGPathData.cpp
+  src/SVG/SVGPathData.cpp
   src/Rendering/SVG/SVGRenderingContext.cpp
   src/Rendering/SVG/SVGRenderSupport.cpp
   src/Rendering/SVG/SVGRenderTreeAsText.cpp
@@ -4406,7 +4640,6 @@ set(KRYSTAL_WEB_RENDERING_SOURCES
   src/Rendering/Tables/RenderTableRow.cpp
   src/Rendering/Tables/RenderTableSection.cpp
   src/Rendering/TextBoxTrimmer.cpp
-  src/Rendering/TransformOperationData.cpp
   src/Rendering/Updating/RenderTreeBuilder.cpp
   src/Rendering/Updating/RenderTreeBuilderBlock.cpp
   src/Rendering/Updating/RenderTreeBuilderBlockFlow.cpp
@@ -4478,6 +4711,7 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/ImageElementLoader.hpp
   include/Krystal.Web/SVG/Length.hpp
   include/Krystal.Web/SVG/LengthContext.hpp
+  include/Krystal.Web/SVG/MarkerPositions.hpp
   include/Krystal.Web/SVG/LightSourceElement.hpp
   include/Krystal.Web/SVG/Properties/ListInterface.hpp
   include/Krystal.Web/SVG/MarkerTypes.hpp
@@ -4618,7 +4852,6 @@ set(KRYSTAL_WEB_SVG_HEADERS
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimator.hpp
   include/Krystal.Web/SVG/Properties/ValuePropertyListAnimatorImpl.hpp
   include/Krystal.Web/SVG/ViewSpecification.hpp
-  include/Krystal.Web/SVG/WeakSet.hpp
 )
 
 set(KRYSTAL_WEB_TEXT_HEADERS
@@ -4641,6 +4874,7 @@ set(KRYSTAL_WEB_SVG_SOURCES
   src/SVG/ImageElementLoader.cpp
   src/SVG/Length.cpp
   src/SVG/LengthContext.cpp
+  src/SVG/MarkerPositions.cpp
   src/SVG/LightSourceElement.cpp
   src/SVG/Internals/ParserUtilities.cpp
   src/SVG/PathData.cpp
@@ -4835,6 +5069,7 @@ target_sources(Krystal.Web
       ${KRYSTAL_WEB_LOADER_HEADERS}
       ${KRYSTAL_WEB_MATHML_HEADERS}
       ${KRYSTAL_WEB_PAGE_HEADERS}
+      ${KRYSTAL_WEB_PAINTING_HEADERS}
       ${KRYSTAL_WEB_PLATFORM_HEADERS}
       ${KRYSTAL_WEB_RENDERING_HEADERS}
       ${KRYSTAL_WEB_SELECTIONAPI_HEADERS}
@@ -4862,6 +5097,7 @@ target_sources(Krystal.Web
     ${KRYSTAL_WEB_LOADER_SOURCES}
     ${KRYSTAL_WEB_MATHML_SOURCES}
     ${KRYSTAL_WEB_PAGE_SOURCES}
+    ${KRYSTAL_WEB_PAINTING_SOURCES}
     ${KRYSTAL_WEB_PLATFORM_SOURCES}
     ${KRYSTAL_WEB_RENDERING_SOURCES}
     ${KRYSTAL_WEB_SELECTIONAPI_SOURCES}

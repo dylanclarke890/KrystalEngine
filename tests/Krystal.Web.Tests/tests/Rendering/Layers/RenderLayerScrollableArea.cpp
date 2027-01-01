@@ -7,6 +7,7 @@
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarsController.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
@@ -135,7 +136,7 @@ namespace krys::web::tests
                                           ScrollPositionChangeOptions::CreateProgrammaticUnclamped());
       CHECK(scrollableArea.GetScrollPosition() == ScrollPosition(10, 20));
       CHECK(scrollableArea.VerticalScrollbar()->CurrentPos() == 20);
-      CHECK(fixture.ById(u8"scroll").SavedLayerScrollPosition() == PointI(10, 20));
+      CHECK(fixture.ById(u8"scroll").BoxScrollPosition() == PointI(10, 20));
       CHECK(BoxOf(fixture, u8"child").Layer()->Location() == LayoutPoint(-10, -20));
       CHECK(BoxOf(fixture, u8"scroll").ScrollLeft() == 10);
       CHECK(BoxOf(fixture, u8"scroll").ScrollTop() == 20);
@@ -333,6 +334,11 @@ namespace krys::web::tests
   TEST_CASE("RenderLayerScrollableArea: overlay scrollbars paint over the content, and show for the mouse",
             "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
+    // This is about the render tree's own scrollbars.
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = false;
     using namespace std::chrono_literals;
     ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
     auto classic = MakeScopeExit([] { ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
@@ -368,6 +374,11 @@ namespace krys::web::tests
   TEST_CASE("RenderLayerScrollableArea: the mouse in a nested scroller is in the scrollers around it too",
             "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
+    // This is about the render tree's own scrollbars.
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = false;
     using namespace std::chrono_literals;
     ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(true);
     auto classic = MakeScopeExit([] { ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
@@ -412,6 +423,11 @@ namespace krys::web::tests
   TEST_CASE("RenderLayerScrollableArea: switching to and from overlay scrollbars changes the pages showing",
             "[Rendering][RenderLayerScrollableArea][ScrollbarsController]")
   {
+    // This is about the render tree's own scrollbars.
+    auto &sharedSettings = Settings::Default();
+    auto restoreLayout =
+      MakeScopeExit([&, was = sharedSettings.UsesBoxLayout] { sharedSettings.UsesBoxLayout = was; });
+    sharedSettings.UsesBoxLayout = false;
     using namespace std::chrono_literals;
     auto classic = MakeScopeExit([] { ScrollbarThemeAdwaita::SetUsesOverlayScrollbars(false); });
     PaintFixture fixture(u8"<!DOCTYPE html><div id=box style='overflow: scroll; width: 100px; height: 100px'>"

@@ -31,6 +31,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Commands/TypingCommand.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -102,18 +103,19 @@ namespace krys::web
       {
         return 0;
       }
-      auto *renderBox = DynamicDowncast<RenderBox>(focusedElement->Renderer());
-      if (!renderBox)
+      const auto *renderedStyle = RenderedStyleOf(*focusedElement);
+      if (!renderedStyle || focusedElement->HasDisplayContents())
       {
         return 0;
       }
-      const css::ComputedStyle &style = renderBox->Style();
+      const auto &style = *renderedStyle;
       if (!(style.OverflowY() == css::computed::Overflow::Scroll
             || style.OverflowY() == css::computed::Overflow::Auto || focusedElement->HasEditableStyle()))
       {
         return 0;
       }
-      int32 height = std::min<int32>(renderBox->ClientHeight().ToInt(), frame.View()->VisibleHeight());
+      int32 height =
+        std::min<int32>(RenderedClientHeight(*focusedElement).ToInt(), frame.View()->VisibleHeight());
       return static_cast<uint32>(Scrollbar::PageStep(height));
     }
 

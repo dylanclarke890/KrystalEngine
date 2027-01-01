@@ -31,6 +31,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableCaptionElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
@@ -38,10 +39,6 @@
 #include "Krystal.Web/HTML/Elements/HTMLTableSectionElement.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
-#include "Krystal.Web/Rendering/RenderBlock.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <array>
 
 namespace krys::web::ax
@@ -92,11 +89,8 @@ namespace krys::web::ax
 
     KRYS_NODISCARD const css::ComputedStyle *StyleFrom(const web::Element &element) noexcept
     {
-      if (auto *renderer = element.Renderer())
-      {
-        return &renderer->Style();
-      }
-      return element.ExistingComputedStyle();
+      const auto *style = RenderedStyleOf(element);
+      return style ? style : element.ExistingComputedStyle();
     }
 
     KRYS_NODISCARD Colour BackgroundColorOf(const css::ComputedStyle &style) noexcept
@@ -162,7 +156,7 @@ namespace krys::web::ax
       // This has a non-row role, so it shouldn't be considered a row.
       return false;
     }
-    return Is<RenderTableRow>(element.Renderer()) || Is<HTMLTableRowElement>(element);
+    return Is<HTMLTableRowElement>(element) || IsRenderedAsTableRow(element);
   }
 
   bool IsTableCellElement(const web::Element &element) noexcept
@@ -175,54 +169,7 @@ namespace krys::web::ax
     {
       return true;
     }
-    return Is<RenderTableCell>(element.Renderer());
-  }
-
-  web::HTMLTableElement *TableElementIncludingAncestors(web::Node *node, RenderObject *renderer) noexcept
-  {
-    if (auto *table = DynamicDowncast<web::HTMLTableElement>(node))
-    {
-      return table;
-    }
-    auto *renderTable = DynamicDowncast<RenderTable>(renderer);
-    if (!renderTable)
-    {
-      return nullptr;
-    }
-    if (auto *table = DynamicDowncast<web::HTMLTableElement>(renderTable->GetElement()))
-    {
-      return table;
-    }
-    // Try to find the table element when the object is mapped to an anonymous table renderer.
-    auto *firstChild = renderTable->FirstChild();
-    auto *firstChildNode = firstChild ? firstChild->GetNode() : nullptr;
-    if (!firstChildNode)
-    {
-      return nullptr;
-    }
-    if (auto *table = DynamicDowncast<web::HTMLTableElement>(*firstChildNode))
-    {
-      return table;
-    }
-    // The table element is between the child and the element the anonymous table is in (a table element with
-    // another display type, say); one further out is another table's.
-    web::Node *container = nullptr;
-    for (auto *parent = renderTable->Parent(); parent && !container; parent = parent->Parent())
-    {
-      container = parent->GetNode();
-    }
-    for (auto *ancestor = firstChildNode->ParentElement(); ancestor; ancestor = ancestor->ParentElement())
-    {
-      if (auto *table = DynamicDowncast<web::HTMLTableElement>(*ancestor))
-      {
-        return table;
-      }
-      if (ancestor == container)
-      {
-        break;
-      }
-    }
-    return nullptr;
+    return IsRenderedAsTableCell(element);
   }
 
   bool TableElementIndicatesAccessibleTable(const web::HTMLTableElement &table) noexcept
@@ -230,7 +177,7 @@ namespace krys::web::ax
     // If there is a caption element, summary, THEAD, or TFOOT section, it's most certainly a data table.
     auto head = table.THead();
     auto foot = table.TFoot();
-    if (!table.Summary().empty() || (head && head->Renderer()) || (foot && foot->Renderer())
+    if (!table.Summary().empty() || (head && RenderedStyleOf(*head)) || (foot && RenderedStyleOf(*foot))
         || table.Caption())
     {
       return true;
@@ -441,12 +388,13 @@ namespace krys::web::ax
             cellColor = BackgroundColorOf(*cellStyle);
           }
 
-          if (auto *cellRenderer = DynamicDowncast<RenderBlock>(cell->Renderer()))
+          if (RenderedStyleOf(*cell))
           {
-            bool hasBorderTop = cellRenderer->BorderTop() > 0;
-            bool hasBorderBottom = cellRenderer->BorderBottom() > 0;
-            bool hasBorderLeft = cellRenderer->BorderLeft() > 0;
-            bool hasBorderRight = cellRenderer->BorderRight() > 0;
+            const auto borders = RenderedBordersOf(*cell);
+            bool hasBorderTop = borders.Top() > 0;
+            bool hasBorderBottom = borders.Bottom() > 0;
+            bool hasBorderLeft = borders.Left() > 0;
+            bool hasBorderRight = borders.Right() > 0;
             // If a cell has matching bordered sides, call it a (fully) bordered cell.
             if ((hasBorderTop && hasBorderBottom) || (hasBorderLeft && hasBorderRight))
             {

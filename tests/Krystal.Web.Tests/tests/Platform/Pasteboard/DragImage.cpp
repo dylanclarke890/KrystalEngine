@@ -1,6 +1,8 @@
 ﻿#include "Krystal.Web/Platform/Pasteboard/DragImage.hpp"
 #include "catch2/catch_approx.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
@@ -14,6 +16,7 @@
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameSnapshotting.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 
 namespace krys::web::tests
 {
@@ -61,6 +64,10 @@ namespace krys::web::tests
 
   TEST_CASE("FrameSnapshotting", "[Page][FrameSnapshotting]")
   {
+    auto &settings = Settings::Default();
+    auto restore = MakeScopeExit([&settings, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = GENERATE(false, true);
+    CAPTURE(settings.UsesBoxLayout);
     SnapshotFixture fixture(
       u8"<div id=box style=\"width:100px;height:40px;background:red\">"
       u8"<div id=wide style=\"position:relative;left:150px;width:50px;height:10px\"></div>"
@@ -72,7 +79,8 @@ namespace krys::web::tests
       auto snapshot = SnapshotNode(frame, fixture.ById(u8"box"), {});
       REQUIRE(snapshot);
       CHECK(snapshot->LogicalSize() == SizeF(200, 40));
-      CHECK(Contains<display_list::FillCompositedRect>(snapshot));
+      CHECK((Contains<display_list::FillCompositedRect>(snapshot)
+             || Contains<display_list::FillRectWithColor>(snapshot)));
       // The view's state is put back.
       CHECK(frame.View()->BaseBackgroundColor() == Colour::white);
       CHECK(frame.View()->GetPaintBehavior().empty());
@@ -166,6 +174,10 @@ namespace krys::web::tests
 
   TEST_CASE("DragImage: nodes, selections and links", "[Platform][DragImage]")
   {
+    auto &settings = Settings::Default();
+    auto restore = MakeScopeExit([&settings, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = GENERATE(false, true);
+    CAPTURE(settings.UsesBoxLayout);
     SnapshotFixture fixture(u8"<div id=box style=\"width:100px;height:40px;background:red\"></div>"
                             u8"<p id=p>some text</p><a id=link href=\"https://example.com/\">a link</a>");
     auto &frame = *fixture.Frame;

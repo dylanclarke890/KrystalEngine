@@ -3,7 +3,9 @@
 #include "Krystal.Colour/Colour.hpp"
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/EnumSet.hpp"
+#include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/HashSet.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Memory/CanMakeWeakPtr.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
@@ -21,15 +23,37 @@
 #include "Krystal.Web/CSS/Overflow/Computed/ScrollbarGutter.hpp"
 #include "Krystal.Web/DOM/Nodes/ContainerNode.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxSides.hpp"
+#include "Krystal.Web/Page/ChangedArea.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
+
+namespace krys::web::painting
+{
+  class FragmentPieceRecorder;
+  class FragmentPlacement;
+  struct PaintedPart;
+}
+
+namespace krys::web::layout
+{
+  class BoxTree;
+}
 
 namespace krys::web
 {
   class Frame;
+  class ElementScroller;
+  class FragmentLayers;
+  class HTMLCanvasElement;
+  class FrameFragments;
+  class ScrollTree;
+  class HitTestResult;
+  class HitTestRequest;
+  class HitTestLocation;
+  class PausedImages;
   class GraphicsContext;
   class GraphicsLayer;
   class FrameView;
@@ -100,6 +124,23 @@ namespace krys::web
     Maybe<OverrideViewportSize> _smallViewportSizeOverride;
     Maybe<OverrideViewportSize> _largeViewportSizeOverride;
     FrameViewLayoutContext _layoutContext;
+    /// @brief The document's box layout, if it's what is painted and hasn't changed since.
+    UniquePtr<FrameFragments> _fragments;
+    /// @brief The boxes of the last one, while there's none: the next takes those that haven't changed.
+    UniquePtr<layout::BoxTree> _previousBoxes;
+    /// @brief Whether styles have changed since it was made. If it holds for them, only its boxes' styles are
+    /// brought up to date.
+    bool _fragmentsNeedStyles {false};
+    /// @brief What of the fragments hasn't been painted since it changed.
+    ChangedArea _changedArea;
+    /// @brief What the fragments are painted into, once the host has asked for it.
+    UniquePtr<FragmentLayers> _fragmentLayers;
+    /// @brief The same with what `content-visibility` skips laid out, once something in that is measured.
+    UniquePtr<FrameFragments> _measuredFragments;
+
+    UniquePtr<PausedImages> _pausedImages;
+    bool _measuresSkippedContent {false};
+    bool _isBuildingFragments {false};
     EnumSet<PaintBehavior> _paintBehavior;
     Colour _baseBackgroundColor {Colour::white};
     RefPtr<Node> _subtreeToPaint;
@@ -118,6 +159,8 @@ namespace krys::web
     HashSet<const RenderElement *> _slowRepaintObjects;
     /// @brief The areas with a smooth scroll to service.
     List<WeakPtr<ScrollableArea>> _scrollableAreasForAnimatedScroll;
+    /// @brief The elements that have scrollers, which each layout has new limits for.
+    SmallList<WeakPtr<Element>, 8> _elementsWithScrollers;
     /// @brief Renderers fixed or sticky to the viewport, which stay put when the contents move. Keyed by
     /// address; renderers remove themselves.
     HashSet<const RenderLayerModelObject *> _viewportConstrainedObjects;
@@ -141,6 +184,8 @@ namespace krys::web
     HashSet<ScrollableArea *> _scrollableAreas;
     /// @brief The scrollable areas whose scroll anchors are adjusted for after the next layout.
     HashSet<ScrollableArea *> _scrollableAreasNeedingScrollAnchoringUpdate;
+    /// @brief The scrollable areas whose scroll anchors are still to be chosen.
+    HashSet<ScrollableArea *> _scrollableAreasNeedingAnchorChoice;
     UniquePtr<ScrollAnchoringController> _scrollAnchoringController;
     RefPtr<Scrollbar> _horizontalScrollbar;
     RefPtr<Scrollbar> _verticalScrollbar;
@@ -648,8 +693,14 @@ namespace krys::web
       return _scrollAnchoringController.get();
     }
 
-    /// @brief Adds (or with Dequeue removes) @p scrollableArea to those whose scroll anchors are adjusted
-    /// after the next layout.
+    /// @brief Adds @p scrollableArea to those whose scroll anchors `ChooseScrollAnchors` chooses.
+    void QueueScrollableAreaForAnchorChoice(ScrollableArea &scrollableArea) noexcept;
+
+    /// @brief Chooses the scroll anchors that have been asked for: something may be about to move.
+    void ChooseScrollAnchors() noexcept;
+
+    /// @brief Adds (or with Dequeue removes, from those whose anchors are to be chosen too) @p scrollableArea
+    /// to those whose scroll anchors are adjusted after the next layout.
     void QueueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept;
 
     void DequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept;
@@ -687,6 +738,14 @@ namespace krys::web
 
     void ResumeVisibleImageAnimations() noexcept;
 
+    /// @brief The animated images in it that stopped as they were out of view.
+    KRYS_NODISCARD PausedImages &EnsurePausedImages() noexcept;
+
+    KRYS_NODISCARD PausedImages *ExistingPausedImages() noexcept
+    {
+      return _pausedImages.get();
+    }
+
     // Conversions between the view's coordinates (its frame's, at the origin, as there's no widget tree) and
     // the contents'.
     KRYS_NODISCARD PointI ViewToContents(const PointI &point) const noexcept;
@@ -709,6 +768,112 @@ namespace krys::web
     /// by the scroll position, its scrollbars and the pan scroll icon.
     void Paint(GraphicsContext &context, const RectI &rect) noexcept;
 
+    /// @brief Paints the view from its document's box layout, which is brought up to date first if it was
+    /// dropped. Styles and the render tree's layout must be up to date. @p pieces, if it's given, cuts it.
+    void PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                        painting::FragmentPieceRecorder *pieces = nullptr) noexcept;
+
+    /// @brief The same for @p part of it, in the view's coordinates but wherever it is, over nothing.
+    void PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                        const painting::PaintedPart &part) noexcept;
+
+    /// @brief Brings the layers that the document's box layout is painted into up to date, with what's
+    /// changed painted when the host draws them.
+    /// @return The root one, in the view's coordinates, or null if the host has no layers.
+    KRYS_NODISCARD GraphicsLayer *UpdateFragmentLayers() noexcept;
+
+    /// @brief The layers of its box layout, or null if none have been made.
+    KRYS_NODISCARD FragmentLayers *ExistingFragmentLayers() const noexcept;
+
+    /// @brief How far a layer scrolls what @p scroller has in it, or null if none does.
+    KRYS_NODISCARD Maybe<LayoutSize> LayeredScrollOffset(const Node &scroller) const noexcept;
+
+    /// @brief How far the sticky boxes in its box layout are moved, by their nodes.
+    KRYS_NODISCARD HashMap<const Node *, LayoutSize> StickyOffsets() const noexcept;
+
+    /// @brief Paints only the scrollbars of @p scroller, for a layer, with its border box at @p borderBox.
+    void PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
+                                const LayoutRect &borderBox) const noexcept;
+
+    /// @brief Shows what's been drawn on @p canvas, if one of those layers shows its pixels.
+    /// @return Whether one does, so that nothing's to be painted for it.
+    KRYS_NODISCARD bool ShowDrawn(const HTMLCanvasElement &canvas) noexcept;
+
+    /// @brief Where in it @p element 's box paints from the fragments, or null if it may be anywhere.
+    KRYS_NODISCARD Maybe<Region> PaintedAreaOf(const Element &element) const noexcept;
+
+    /// @brief What `PaintFragments` paints differently than when this was last asked, once the box layout is
+    /// brought up to date.
+    KRYS_NODISCARD ChangedArea TakeChangedArea() noexcept;
+
+    /// @brief Where the fragments of its document's box layout are in the view, or null if that isn't in use
+    /// (`Settings::UsesBoxLayout`). Styles and the render tree's layout must be up to date.
+    KRYS_NODISCARD const painting::FragmentPlacement *Placement() noexcept;
+
+    /// @brief Where the box layout's fragments are as they were last laid out, whatever has changed since, or
+    /// null if it isn't in use or hasn't been.
+    KRYS_NODISCARD const painting::FragmentPlacement *LastPlacement() noexcept;
+
+    /// @brief Has the box layout take in what's changed, and gives whether it's in use and could: it can't as
+    /// styles or layout are updated.
+    KRYS_NODISCARD bool UpdateFragmentsIfPossible() noexcept;
+
+    /// @brief Has the box layout, if it's in use, take in the styles there are so far, for the rest to depend
+    /// on: what hasn't got one yet isn't laid out.
+    void UpdateFragmentsForStyle() noexcept;
+
+    /// @brief Brings the box layout up to date with all that's marked, if it's in use, as part of a layout.
+    void LayOutFragments() noexcept;
+
+    /// @brief `Placement`, or for a node whose rendering is skipped but which is being measured
+    /// (`MeasureSkippedContent`), where it would be.
+    KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Node &node) noexcept;
+
+    /// @brief Until the next layout, has `PlacementFor` lay out what `content-visibility` skips.
+    void MeasureSkippedContent() noexcept
+    {
+      _measuresSkippedContent = true;
+    }
+
+    /// @brief The scroll containers of the document's box layout, or null when `Placement` is.
+    KRYS_NODISCARD const ScrollTree *ScrollContainers() noexcept;
+
+    /// @brief What scrolls @p element's box, or null if it isn't a scroll container or `Placement` is null.
+    // FIXME: List boxes, which their renderers still scroll.
+    KRYS_NODISCARD ElementScroller *ScrollerOf(Element &element) noexcept;
+
+    /// @brief Gives the scrollers what a new layout has for them, which may stop them short or snap them.
+    void UpdateScrollersAfterLayout() noexcept;
+
+    /// @brief Finds what's at @p location, in the document, among its fragments, and gives whether it found
+    /// anything that nothing under it is looked for past; or null if box layout isn't in use.
+    KRYS_NODISCARD Maybe<bool> HitTestFragments(const HitTestRequest &request,
+                                                const HitTestLocation &location,
+                                                HitTestResult &result) noexcept;
+
+    /// @brief Forgets where the fragments are, as something in the view has scrolled.
+    void DropPlacement() noexcept;
+
+    /// @brief Drops the document's box layout, as it's going away.
+    void DropFragments() noexcept;
+
+    /// @brief Has the document's box layout take the new styles, and laid out again if they ask for it, once
+    /// it's needed.
+    void OutdateFragmentStyles() noexcept;
+
+    /// @brief Drops the document's box layout, as something in it has changed, but keeps its boxes for the
+    /// next one to take what hasn't from.
+    // FIXME: Keep the layout of what hasn't changed too.
+    void OutdateFragments() noexcept;
+
+  private:
+    /// @brief Lays @p document out from its boxes, or has its box layout take its new styles, if it's needed.
+    void UpdateFragments(Document &document) noexcept;
+
+    /// @brief Lays out what @p node, of SVG, is in, if that was left out of date as it's out of view.
+    void UpdateSVGFragmentsOf(const Node &node, Document &document) noexcept;
+
+  public:
     /// @brief How far (in pixels) the mouse can be from the start of pan scrolling without it scrolling.
     constexpr static int32 NoPanScrollRadius = 15;
 
@@ -878,6 +1043,12 @@ namespace krys::web
 
     KRYS_NODISCARD SizeF
       SizeForCSSDynamicViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
+
+    /// @brief Scrolls what @p node is in, and its document's view, so @p absoluteRect is visible as asked.
+    /// @param insideFixed Whether scrolling the view leaves it where it is.
+    /// @return Whether anything was asked to scroll.
+    static bool ScrollRectToVisible(const LayoutRect &absoluteRect, const Node &node, bool insideFixed,
+                                    const ScrollRectToVisibleOptions &options) noexcept;
 
     /// @brief Scrolls the layers that contain @p renderer so @p absoluteRect is visible as asked.
     /// @return Whether anything was asked to scroll.

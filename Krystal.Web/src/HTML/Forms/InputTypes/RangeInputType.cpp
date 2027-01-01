@@ -36,6 +36,7 @@
 #include "Krystal.Web/DOM/Collections/HTMLCollection.hpp"
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLDataListElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLOptionElement.hpp"
@@ -132,9 +133,9 @@ namespace krys::web::html
     const Decimal bigStep = std::max((stepRange.Maximum() - stepRange.Minimum()) / Decimal(10), step);
 
     bool isVertical = false;
-    if (auto *renderer = element->Renderer())
+    if (const auto *style = RenderedStyleOf(*element))
     {
-      isVertical = renderer->Style().UsedAppearance() == css::computed::Appearance::SliderVertical;
+      isVertical = style->UsedAppearance() == css::computed::Appearance::SliderVertical;
     }
 
     Decimal newValue;
@@ -371,14 +372,11 @@ namespace krys::web::html
     {
       return;
     }
-    if (auto *renderer = track->Renderer())
-    {
-      renderer->SetNeedsLayout();
-    }
+    track->ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     // The ticks are drawn with the slider's appearance.
     if (auto *element = Element(); element && element->Renderer())
     {
-      element->Renderer()->Repaint();
+      element->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

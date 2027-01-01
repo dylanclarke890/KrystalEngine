@@ -489,6 +489,51 @@ namespace krys::web::svg
 
   // MARK: - Normalising
 
+  void AppendNormalised(List<NormalisedPathSegment> &result, const PathCursor &cursor,
+                        const PathSegment &segment) noexcept
+  {
+    auto absolute = cursor.ToAbsolute(segment);
+    auto current = cursor.CurrentPoint();
+    auto quadraticAsCubic = [&](PointF control)
+    {
+      constexpr float twoThirds = 2.f / 3.f;
+      result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
+                        .Point = absolute.Point,
+                        .Control1 = LerpPathPoint(current, control, twoThirds),
+                        .Control2 = LerpPathPoint(absolute.Point, control, twoThirds)});
+    };
+
+    switch (segment.Command)
+    {
+      case PathCommand::ClosePath:
+        result.push_back({.Type = NormalisedPathSegment::Kind::ClosePath, .Point = absolute.Point});
+        break;
+      case PathCommand::MoveTo:
+        result.push_back({.Type = NormalisedPathSegment::Kind::MoveTo, .Point = absolute.Point});
+        break;
+      case PathCommand::LineTo:
+      case PathCommand::HorizontalLineTo:
+      case PathCommand::VerticalLineTo:
+        result.push_back({.Type = NormalisedPathSegment::Kind::LineTo, .Point = absolute.Point});
+        break;
+      case PathCommand::CubicTo:
+        result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
+                          .Point = absolute.Point,
+                          .Control1 = absolute.Control1,
+                          .Control2 = absolute.Control2});
+        break;
+      case PathCommand::SmoothCubicTo:
+        result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
+                          .Point = absolute.Point,
+                          .Control1 = cursor.ReflectedCubicControl(),
+                          .Control2 = absolute.Control2});
+        break;
+      case PathCommand::QuadraticTo:       quadraticAsCubic(absolute.Control1); break;
+      case PathCommand::SmoothQuadraticTo: quadraticAsCubic(cursor.ReflectedQuadraticControl()); break;
+      case PathCommand::ArcTo:             AppendArcAsCubics(result, current, absolute); break;
+    }
+  }
+
   List<NormalisedPathSegment> Normalise(Span<const PathSegment> segments) noexcept
   {
     List<NormalisedPathSegment> result;
@@ -497,46 +542,7 @@ namespace krys::web::svg
     PathCursor cursor;
     for (const auto &segment : segments)
     {
-      auto absolute = cursor.ToAbsolute(segment);
-      auto current = cursor.CurrentPoint();
-      auto quadraticAsCubic = [&](PointF control)
-      {
-        constexpr float twoThirds = 2.f / 3.f;
-        result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
-                          .Point = absolute.Point,
-                          .Control1 = LerpPathPoint(current, control, twoThirds),
-                          .Control2 = LerpPathPoint(absolute.Point, control, twoThirds)});
-      };
-
-      switch (segment.Command)
-      {
-        case PathCommand::ClosePath:
-          result.push_back({.Type = NormalisedPathSegment::Kind::ClosePath, .Point = absolute.Point});
-          break;
-        case PathCommand::MoveTo:
-          result.push_back({.Type = NormalisedPathSegment::Kind::MoveTo, .Point = absolute.Point});
-          break;
-        case PathCommand::LineTo:
-        case PathCommand::HorizontalLineTo:
-        case PathCommand::VerticalLineTo:
-          result.push_back({.Type = NormalisedPathSegment::Kind::LineTo, .Point = absolute.Point});
-          break;
-        case PathCommand::CubicTo:
-          result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
-                            .Point = absolute.Point,
-                            .Control1 = absolute.Control1,
-                            .Control2 = absolute.Control2});
-          break;
-        case PathCommand::SmoothCubicTo:
-          result.push_back({.Type = NormalisedPathSegment::Kind::CubicTo,
-                            .Point = absolute.Point,
-                            .Control1 = cursor.ReflectedCubicControl(),
-                            .Control2 = absolute.Control2});
-          break;
-        case PathCommand::QuadraticTo:       quadraticAsCubic(absolute.Control1); break;
-        case PathCommand::SmoothQuadraticTo: quadraticAsCubic(cursor.ReflectedQuadraticControl()); break;
-        case PathCommand::ArcTo:             AppendArcAsCubics(result, current, absolute); break;
-      }
+      AppendNormalised(result, cursor, segment);
       cursor.Advance(segment);
     }
     return result;

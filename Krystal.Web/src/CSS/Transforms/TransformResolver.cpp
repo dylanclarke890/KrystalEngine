@@ -31,8 +31,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
 
 namespace krys::web::css
 {

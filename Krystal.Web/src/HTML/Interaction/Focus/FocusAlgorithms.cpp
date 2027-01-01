@@ -39,6 +39,7 @@
 #include "Krystal.Web/DOM/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLButtonElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
@@ -161,7 +162,7 @@ namespace krys::web::html
     /// @see https://html.spec.whatwg.org/multipage/canvas.html#being-used-as-relevant-canvas-fallback-content
     KRYS_NODISCARD bool IsIrrelevantCanvasFallbackContent(const Element &element) noexcept
     {
-      if (element.Renderer())
+      if (RenderedStyleOf(element))
       {
         return false;
       }
@@ -1271,7 +1272,7 @@ namespace krys::web::html
     void UpdateFocusCandidateIfNeeded(html::FocusDirection direction, const FocusCandidate &current,
                                       FocusCandidate &candidate, FocusCandidate &closest) noexcept
     {
-      krys_debug_assert(candidate.VisibleNode->Renderer());
+      krys_debug_assert(RenderedStyleOf(*candidate.VisibleNode));
 
       // Ignore off screen child nodes of containers that do not scroll (overflow:hidden)
       if (candidate.IsOffscreen && !CanBeScrolledIntoView(direction, candidate))

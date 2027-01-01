@@ -69,9 +69,8 @@ namespace krys::web
 
     /// @brief Collects the gradient's attributes from it and its templates: those common to gradients from
     /// any, and the line from the linear ones.
-    /// @return Whether they could be collected: false when a gradient in the chain isn't rendered.
     /// @see https://svgwg.org/svg2-draft/pservers.html#LinearGradientElementHrefAttribute
-    bool CollectGradientAttributes(svg::LinearGradientAttributes &attributes) noexcept;
+    void CollectGradientAttributes(svg::LinearGradientAttributes &attributes) noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGLinearGradientElement, SVGGradientElement>;
 

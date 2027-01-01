@@ -7,6 +7,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Paint/FilterGraph.hpp"
+#include "Krystal.Paint/LayerFilter.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterGeometry.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterStyle.hpp"
 
@@ -30,8 +31,12 @@ namespace krys::web
   /// @brief @p geometry with its scale lowered as far as its region, scaled, needs to fit in an image buffer.
   KRYS_NODISCARD FilterGeometry ClampedFilterGeometry(FilterGeometry geometry) noexcept;
 
+  /// @brief A rectangle around all that's drawn, of the source too, for what shows of @p filter's result to
+  /// be right: that (its geometry's `VisibleRect`) and as far around it as its primitives reach.
+  KRYS_NODISCARD RectF DrawnRect(const FilterChain &filter) noexcept;
+
   /// @brief @p filter resolved for a source holding @p sourceImageRect (in the filter's coordinates); null
-  /// when a primitive's result would be empty or too big.
+  /// when it draws nothing, or a primitive's result would be too big.
   KRYS_NODISCARD Maybe<ResolvedFilter> ResolveFilter(const FilterChain &filter,
                                                      const RectF &sourceImageRect) noexcept;
 
@@ -43,4 +48,8 @@ namespace krys::web
   /// @p sourceImageRect, the last function's first: each layer's filter and where its result goes.
   KRYS_NODISCARD FilterStyleVector ToLayerFilters(const FilterChain &filter,
                                                   const RectF &sourceImageRect) noexcept;
+
+  /// @brief Where a layer with @p filter is drawn for all that shows in @p clip: in the clip, and as far
+  /// outside as a blur or a shadow takes what's drawn there.
+  KRYS_NODISCARD RectF LayerFilterSource(const LayerFilter &filter, const RectF &clip) noexcept;
 }

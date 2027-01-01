@@ -373,6 +373,14 @@ namespace krys::web
     }
   }
 
+  void KeyframeEffectStack::LayerWasRemoved() const noexcept
+  {
+    for (const auto &effect : _effects)
+    {
+      effect->StopRunningOnLayer();
+    }
+  }
+
   void KeyframeEffectStack::ApplyPendingAcceleratedActions() const noexcept
   {
     bool hasActiveAcceleratedEffect = std::ranges::any_of(

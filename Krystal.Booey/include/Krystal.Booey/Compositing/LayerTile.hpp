@@ -5,6 +5,7 @@
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Maths/Geometry/Region.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 
 namespace krys::boo
@@ -19,7 +20,7 @@ namespace krys::boo
     RectI Rect;
     RefPtr<BitmapTexture> Texture;
     /// @brief What of it needs painting again, in the same pixels.
-    RectI Dirty;
+    Region Dirty;
   };
 
   /// @brief Draws @p tiles, the parts of something @p size pixels large, stretched over @p rect.

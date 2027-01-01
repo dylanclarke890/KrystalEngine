@@ -60,6 +60,14 @@ namespace krys::web
 
   DisplayList::~DisplayList() noexcept = default;
 
+  void DisplayList::FindReaches() const noexcept
+  {
+    if (!_reaches)
+    {
+      _reaches = display_list::FindReaches(_items);
+    }
+  }
+
   utf8_string DisplayList::AsText(EnumSet<display_list::AsTextFlag> flags) const noexcept
   {
     return display_list::AsText(_items, flags, this);

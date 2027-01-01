@@ -189,6 +189,28 @@ namespace krys::web::tests
     }
   }
 
+  TEST_CASE("RenderText: white-space-collapse: preserve-spaces", "[Rendering][RenderText]")
+  {
+    ResolverFixture fixture {
+      u8"<!DOCTYPE html><p id=spaces style='white-space-collapse: preserve-spaces'>a \tb\nc</p>"
+      u8"<p id=pre style='white-space: pre'>a \tb\nc</p>"};
+    auto &document = *fixture.Document;
+    document.UpdateStyleIfNeeded();
+
+    // Each tab and segment break becomes a space, none of which are collapsible.
+    CHECK(ToNarrow(RenderedText(fixture, u8"spaces")) == "a  b c");
+    CHECK(ToNarrow(TextChild(fixture, u8"spaces").Renderer()->OriginalText()) == "a \tb\nc");
+    CHECK(ToNarrow(RenderedText(fixture, u8"pre")) == "a \tb\nc");
+
+    // It follows a change of style.
+    REQUIRE_FALSE(fixture.ById(u8"spaces").SetAttribute(u8"style", u8"white-space: pre").HasException());
+    REQUIRE_FALSE(
+      fixture.ById(u8"pre").SetAttribute(u8"style", u8"white-space: preserve-spaces nowrap").HasException());
+    document.UpdateStyleIfNeeded();
+    CHECK(ToNarrow(RenderedText(fixture, u8"spaces")) == "a \tb\nc");
+    CHECK(ToNarrow(RenderedText(fixture, u8"pre")) == "a  b c");
+  }
+
   TEST_CASE("RenderText: backslashes in a font that draws them as yen signs", "[Rendering][RenderText]")
   {
     // MS Gothic needn't be installed: the first family named decides.

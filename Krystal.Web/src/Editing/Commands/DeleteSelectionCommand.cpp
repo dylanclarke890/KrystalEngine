@@ -34,6 +34,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/EditingStyle.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
@@ -90,13 +91,13 @@ namespace krys::web
         return true;
       }
 
-      auto *renderer = htmlElement->Renderer();
-      if (!renderer)
+      const auto *renderedStyle = RenderedStyleOf(*htmlElement);
+      if (!renderedStyle)
       {
         return false;
       }
 
-      const auto &style = renderer->Style();
+      const auto &style = *renderedStyle;
       if (style.EffectiveDisplay() == css::computed::Display::Table
           || style.EffectiveDisplay() == css::computed::Display::InlineTable)
       {
@@ -644,8 +645,7 @@ namespace krys::web
   void DeleteSelectionCommand::InsertBlockPlaceholderForTableCellIfNeeded(Element &element) noexcept
   {
     // Make sure empty cell has some height.
-    auto *renderer = DynamicDowncast<RenderTableCell>(element.Renderer());
-    if (!renderer || renderer->ContentBoxHeight() > 0)
+    if (!IsRenderedAsFlatTableCell(element))
     {
       return;
     }
@@ -874,7 +874,7 @@ namespace krys::web
       }
 
       // The selection to delete is all in one node.
-      if (!startNode->Renderer() || (!startOffset && _downstreamEnd.AtLastEditingPositionForNode()))
+      if (!RenderedStyleOf(*startNode) || (!startOffset && _downstreamEnd.AtLastEditingPositionForNode()))
       {
         RemoveNode(*startNode);
       }
@@ -1015,16 +1015,9 @@ namespace krys::web
     auto replaceWithNonBreakingSpace = [&](Text &textNode, uint32 offset)
     {
       ReplaceTextInNodePreservingMarkers(textNode, offset, 1, NonBreakingSpaceString());
-      const auto delta = static_cast<int32>(NonBreakingSpaceString().size()) - 1;
       for (auto *position : {&_endingPosition, &_trailingWhitespace})
       {
-        if (position->IsNotNull() && position->DeprecatedNode() == &textNode
-            && position->DeprecatedEditingOffset() > static_cast<int32>(offset))
-        {
-          *position =
-            CreateDeprecatedLegacyPosition(ShareRefPtr<web::Node>(&textNode),
-                                           static_cast<uint32>(position->DeprecatedEditingOffset() + delta));
-        }
+        *position = MovedPastNonBreakingSpace(*position, textNode, offset);
       }
     };
 
@@ -1035,8 +1028,8 @@ namespace krys::web
       if (auto *textNode = DynamicDowncast<Text>(*_leadingWhitespace.DeprecatedNode()))
       {
         krys_debug_assert(
-          !textNode->Renderer()
-          || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
+          !RenderedStyleOf(*textNode)
+          || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*textNode)->WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_leadingWhitespace.DeprecatedEditingOffset()));
       }
@@ -1046,8 +1039,8 @@ namespace krys::web
       if (auto *textNode = DynamicDowncast<Text>(*_trailingWhitespace.DeprecatedNode()))
       {
         krys_debug_assert(
-          !textNode->Renderer()
-          || css::computed::CollapsesWhiteSpace(textNode->Renderer()->Style().WhiteSpaceCollapse()));
+          !RenderedStyleOf(*textNode)
+          || css::computed::CollapsesWhiteSpace(RenderedStyleOf(*textNode)->WhiteSpaceCollapse()));
         replaceWithNonBreakingSpace(*textNode,
                                     static_cast<uint32>(_trailingWhitespace.DeprecatedEditingOffset()));
       }

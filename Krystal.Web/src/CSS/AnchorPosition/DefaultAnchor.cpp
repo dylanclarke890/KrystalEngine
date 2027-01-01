@@ -35,6 +35,8 @@
 #include "Krystal.Web/HTML/Interaction/PopoverData.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 
+#include <algorithm>
+
 namespace krys::web::css::detail
 {
   const computed::ScopedName &ImplicitAnchorElementName() noexcept
@@ -125,31 +127,33 @@ namespace krys::web::css
     return detail::ImplicitAnchorElementName();
   }
 
+  /// @brief The default anchor of the box of @p element, which has @p style, if it has one.
+  static const ResolvedAnchor *DefaultAnchorOf(const web::Element &element,
+                                               const ComputedStyle &style) noexcept
+  {
+    const auto &anchored =
+      element.NodeDocument().TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap();
+    const auto it = anchored.find(&element);
+    if (it == anchored.end() || it->second.Element.get() != &element)
+    {
+      return nullptr;
+    }
+    const auto name = ResolvedScopedName::CreateFromScopedName(element, DefaultAnchorName(style));
+    const auto anchor = std::ranges::find(it->second.Anchors, name, &ResolvedAnchor::Name);
+    return anchor == it->second.Anchors.end() ? nullptr : &*anchor;
+  }
+
+  const web::Element *DefaultAnchorElementFor(const web::Element &element,
+                                              const ComputedStyle &style) noexcept
+  {
+    const auto *anchor = DefaultAnchorOf(element, style);
+    return anchor ? anchor->Element.get() : nullptr;
+  }
+
   RenderBoxModelObject *DefaultAnchorForBox(const RenderBox &box) noexcept
   {
-    auto *element = box.GetElement();
-    if (!element)
-    {
-      return nullptr;
-    }
-
-    auto &anchorPositionedMap =
-      box.GetDocument().TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap();
-    auto it = anchorPositionedMap.find(element);
-    if (it == anchorPositionedMap.end() || it->second.Element.get() != element)
-    {
-      return nullptr;
-    }
-
-    auto anchorName = ResolvedScopedName::CreateFromScopedName(*element, DefaultAnchorName(box.Style()));
-
-    for (auto &anchor : it->second.Anchors)
-    {
-      if (anchorName == anchor.Name)
-      {
-        return anchor.Renderer.get();
-      }
-    }
-    return nullptr;
+    const auto *element = box.GetElement();
+    const auto *anchor = element ? DefaultAnchorOf(*element, box.Style()) : nullptr;
+    return anchor ? anchor->Renderer.get() : nullptr;
   }
 }

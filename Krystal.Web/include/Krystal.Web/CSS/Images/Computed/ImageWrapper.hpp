@@ -26,10 +26,10 @@
 
 #include "Krystal.Core/Memory/PointerComparison.hpp"
 #include "Krystal.Core/Strings/StringBuilder.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Blend.hpp"
 #include "Krystal.Web/CSS/Values/Traits/Serialise.hpp"
 #include "Krystal.Web/CSS/Values/Traits/ToComputed.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 
 namespace krys::web::css
 {

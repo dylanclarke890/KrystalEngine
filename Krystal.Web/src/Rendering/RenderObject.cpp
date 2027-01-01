@@ -29,7 +29,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Transforms/Computed/TransformsQueries.hpp"
@@ -52,11 +52,12 @@
 #include "Krystal.Web/HTML/Elements/HTMLFieldSetElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHRElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLLegendElement.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
@@ -457,7 +458,12 @@ namespace krys::web
       if (auto *scrollableArea = layer->GetScrollableArea())
       {
         auto *controller = scrollableArea->GetScrollAnchoringController();
-        if (controller && controller->AnchorElement())
+        const auto *element = layer->Renderer().GetElement();
+        if (const auto *scroller = !controller && element ? element->ExistingScroller() : nullptr)
+        {
+          controller = scroller->GetScrollAnchoringController();
+        }
+        if (controller && controller->ChosenAnchorElement())
         {
           return controller;
         }
@@ -1222,6 +1228,28 @@ namespace krys::web
       (void)range.Start.GetDocument().UpdateLayoutIgnorePendingStylesheets();
 
       bool useVisibleBounds = behavior.contains(RenderObject::BoundingRectBehavior::UseVisibleBounds);
+      auto *view = range.Start.GetDocument().View();
+      // FIXME: The other behaviours, for editing.
+      const auto *placement =
+        view && space == CoordinateSpace::Client && behavior.empty() ? view->Placement() : nullptr;
+      auto addPlaced = [&](const Node &node, Span<const QuadF> quads)
+      {
+        if (quads.empty())
+        {
+          return;
+        }
+        // SVG text is placed as its element.
+        auto fragments = placement->FragmentsOf(node);
+        const auto &placed =
+          fragments.empty() ? placement->FragmentsOf(*node.ParentElement()).front() : fragments.front();
+        const auto scale = view->AbsoluteToDocumentScaleFactor(placed.GeneratingBox().Style().UsedZoom());
+        for (const auto &quad : quads)
+        {
+          auto rect = quad.BoundingBox();
+          rect.Scale(scale);
+          rects.push_back(rect);
+        }
+      };
 
       HashSet<const Element *> selectedElementsSet;
       for (auto &node : dom::IntersectingNodesWithDeprecatedZeroOffsetStartQuirk(range))
@@ -1255,6 +1283,11 @@ namespace krys::web
             && (useVisibleBounds || !node.ParentElement()
                 || !selectedElementsSet.contains(node.ParentElement())))
         {
+          if (placement)
+          {
+            addPlaced(node, placement->QuadsOf(node));
+            continue;
+          }
           auto *renderer = DynamicDowncast<RenderBoxModelObject>(element->Renderer());
           if (!renderer)
           {
@@ -1293,7 +1326,12 @@ namespace krys::web
         }
         else if (auto *textNode = DynamicDowncast<Text>(node))
         {
-          if (auto *renderer = textNode->Renderer())
+          if (placement)
+          {
+            auto offsets = dom::CharacterDataOffsetRange(range, node);
+            addPlaced(node, placement->QuadsOfText(*textNode, offsets.Start, offsets.End));
+          }
+          else if (auto *renderer = textNode->Renderer())
           {
             auto clippedRects = AbsoluteRectsForRangeInText(range, *textNode, behavior);
             if (space == CoordinateSpace::Client)
@@ -2054,11 +2092,6 @@ namespace krys::web
   void RenderObject::WillBeDestroyed() noexcept
   {
     krys_debug_assert(!_parent);
-
-    if (auto *cache = GetDocument().ExistingAXObjectCache())
-    {
-      cache->Remove(*this);
-    }
 
     RemoveRareData();
 

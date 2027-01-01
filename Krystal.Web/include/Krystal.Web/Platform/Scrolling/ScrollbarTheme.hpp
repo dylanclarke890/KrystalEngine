@@ -28,6 +28,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/Time/MonotonicTime.hpp"
+#include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include <limits>
@@ -43,6 +45,37 @@ namespace krys::web
   /// pressing a part does.
   /// @note The theme is the Adwaita one (`ScrollbarThemeAdwaita`), drawn through `GraphicsContext`.
   // There are no find-in-page tickmarks; see DIFFERENCES.md.
+  /// @brief What a scrollbar is painted from, without a scrollbar widget: where it is, its thumb, and how it
+  /// looks.
+  struct ScrollbarPaintState
+  {
+    RectI Rect;
+    ScrollbarOrientation Orientation {ScrollbarOrientation::Vertical};
+    ScrollbarWidth WidthStyle {ScrollbarWidth::Auto};
+
+    /// @brief Whether it can scroll: what it scrolls overflows.
+    bool Enabled {true};
+
+    /// @brief An overlay scrollbar's opacity as it fades.
+    float Opacity {1};
+
+    /// @brief Its thumb's offset from the start of its track, and length.
+    int32 ThumbPosition {0};
+
+    int32 ThumbLength {0};
+
+    /// @brief Whether a vertical scrollbar is on the left of what it scrolls.
+    bool OnLeft {false};
+
+    bool DarkAppearance {false};
+
+    /// @brief Its `scrollbar-color`, if not the theme's.
+    Maybe<ScrollbarColor> Colours;
+
+    ScrollbarPart HoveredPart {NoPart};
+    ScrollbarPart PressedPart {NoPart};
+  };
+
   class ScrollbarTheme
   {
     KRYS_NON_COPY_MOVABLE(ScrollbarTheme);
@@ -143,6 +176,27 @@ namespace krys::web
                                    const RectI &cornerRect) noexcept
     {
       DefaultPaintScrollCorner(area, context, cornerRect);
+    }
+
+    /// @brief Paints a scrollbar from @p state, without a scrollbar widget, within @p damageRect.
+    virtual void PaintScrollbar(GraphicsContext &, const ScrollbarPaintState &,
+                                const RectI & /*damageRect*/) noexcept
+    {
+    }
+
+    /// @brief Paints the corner between two scrollbars at @p cornerRect, for a scroll container with
+    /// @p colours as its `scrollbar-color`, without a scrollable area.
+    virtual void PaintScrollCornerRect(GraphicsContext &context, const RectI &cornerRect,
+                                       const Maybe<ScrollbarColor> &colours) noexcept;
+
+    /// @brief The position and length of the thumb of a scrollbar of @p width along a track @p trackLength
+    /// long, showing @p visibleSize of @p totalSize scrolled @p currentPosition from its start, without a
+    /// scrollbar widget: none if it can't scroll (@p enabled).
+    KRYS_NODISCARD virtual Pair<int32, int32>
+      ThumbPositionAndLength(int32 /*trackLength*/, int32 /*visibleSize*/, int32 /*totalSize*/,
+                             float /*currentPosition*/, ScrollbarWidth, bool /*enabled*/) noexcept
+    {
+      return {0, 0};
     }
 
     static void DefaultPaintScrollCorner(ScrollableArea &, GraphicsContext &context,

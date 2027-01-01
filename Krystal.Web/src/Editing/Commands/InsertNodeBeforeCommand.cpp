@@ -31,6 +31,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 
 namespace krys::web
 {
@@ -53,7 +54,8 @@ namespace krys::web
   {
     krys_debug_assert(!_insertChild->ParentNode());
     krys_debug_assert(_refChild->ParentNode());
-    krys_debug_assert(_refChild->ParentNode()->HasEditableStyle() || !_refChild->ParentNode()->Renderer());
+    krys_debug_assert(_refChild->ParentNode()->HasEditableStyle()
+                      || !RenderedStyleOf(*_refChild->ParentNode()));
   }
 
   void InsertNodeBeforeCommand::DoApply() noexcept

@@ -238,14 +238,18 @@ namespace krys::web::dom
     connectedNode.OnPostConnection();
   }
 
-  void ExtensibilityHooks::NodeChildrenChanged(ContainerNode &node,
-                                               bool onlyReplacedElementsInserted) noexcept
+  void ExtensibilityHooks::NodeChildListChanged(ContainerNode &node) noexcept
   {
-    node.OnChildrenChanged();
     if (auto *cache = node.NodeDocument().ExistingAXObjectCache())
     {
       cache->ChildrenChanged(node);
     }
+  }
+
+  void ExtensibilityHooks::NodeChildrenChanged(ContainerNode &node,
+                                               bool onlyReplacedElementsInserted) noexcept
+  {
+    node.OnChildrenChanged();
 
     if (node.NodeDocument().IsDirAttributeDirty()) KRYS_UNLIKELY
     {
@@ -303,12 +307,19 @@ namespace krys::web::dom
 
   void ExtensibilityHooks::DestroyRenderTreeIfNeeded(Node &child) noexcept
   {
+    // Its own mark goes with it.
+    if (auto *parent = child.ParentInComposedTree())
+    {
+      parent->MarkForLayout(dom::LayoutMark::NeedsBoxes);
+    }
     if (auto *element = DynamicDowncast<Element>(child))
     {
+      element->MarkForLayout(dom::LayoutMark::NeedsBoxes);
       RenderTreeUpdater::TearDownRenderers(*element);
     }
     else if (auto *text = DynamicDowncast<Text>(child))
     {
+      text->MarkForLayout(dom::LayoutMark::NeedsBoxes);
       RenderTreeUpdater::TearDownRenderer(*text);
     }
   }
@@ -330,7 +341,7 @@ namespace krys::web::dom
       }
       css::Styleable::FromElement(*element).ElementWasRemoved();
       element->NodeDocument().UserActionElements().ClearAllForElement(*element);
-      element->SetSavedLayerScrollPosition({});
+      element->SetBoxScrollPosition({});
       element->ClearBeforePseudoElement();
       element->ClearAfterPseudoElement();
       ResetEffectiveTextDirectionAfterRemoval(*element);

@@ -95,6 +95,11 @@ namespace krys::web
       return false;
     }
 
+    KRYS_NODISCARD virtual bool IsMathMLRow() const noexcept
+    {
+      return false;
+    }
+
     KRYS_NODISCARD virtual bool IsPresentationMathML() const noexcept
     {
       return false;

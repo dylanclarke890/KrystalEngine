@@ -39,7 +39,9 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/PositionIterator.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
+#include "Krystal.Web/Editing/Selection/RenderedLine.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
@@ -63,36 +65,11 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD bool HasInlineRun(const RenderObject &renderer) noexcept
-    {
-      if (auto *renderBox = DynamicDowncast<RenderBox>(renderer);
-          renderBox && inline_iterator::BoxFor(*renderBox))
-      {
-        return true;
-      }
-      if (auto *renderText = DynamicDowncast<RenderText>(renderer);
-          renderText && inline_iterator::LineLeftmostTextBoxFor(*renderText))
-      {
-        return true;
-      }
-      if (auto *renderLineBreak = DynamicDowncast<RenderLineBreak>(renderer);
-          renderLineBreak && inline_iterator::BoxFor(*renderLineBreak))
-      {
-        return true;
-      }
-      return false;
-    }
-
     KRYS_NODISCARD Node *NextRenderedEditable(Node *node) noexcept
     {
       while ((node = NextLeafNode(node)))
       {
-        auto *renderer = node->Renderer();
-        if (!renderer || !node->HasEditableStyle())
-        {
-          continue;
-        }
-        if (HasInlineRun(*renderer))
+        if (node->HasEditableStyle() && IsOnLine(*node))
         {
           return node;
         }
@@ -104,12 +81,7 @@ namespace krys::web
     {
       while ((node = PreviousLeafNode(node)))
       {
-        auto *renderer = node->Renderer();
-        if (!renderer || !node->HasEditableStyle())
-        {
-          continue;
-        }
-        if (HasInlineRun(*renderer))
+        if (node->HasEditableStyle() && IsOnLine(*node))
         {
           return node;
         }
@@ -531,20 +503,17 @@ namespace krys::web
 
   int32 Position::UncheckedPreviousOffset(const Node *node, uint32 current) noexcept
   {
-    return node->Renderer() ? node->Renderer()->PreviousOffset(static_cast<int32>(current))
-                            : static_cast<int32>(current) - 1;
+    return PreviousCharacterOffset(*node, static_cast<int32>(current));
   }
 
   int32 Position::UncheckedPreviousOffsetForBackwardDeletion(const Node *node, uint32 current) noexcept
   {
-    return node->Renderer() ? node->Renderer()->PreviousOffsetForBackwardDeletion(static_cast<int32>(current))
-                            : static_cast<int32>(current) - 1;
+    return PreviousOffsetForDeletion(*node, static_cast<int32>(current));
   }
 
   int32 Position::UncheckedNextOffset(const Node *node, uint32 current) noexcept
   {
-    return node->Renderer() ? node->Renderer()->NextOffset(static_cast<int32>(current))
-                            : static_cast<int32>(current) + 1;
+    return NextCharacterOffset(*node, static_cast<int32>(current));
   }
 
   bool Position::AtFirstEditingPositionForNode() const noexcept
@@ -725,12 +694,12 @@ namespace krys::web
     // FIXME: Share code with isCandidate, if possible.
     KRYS_NODISCARD bool EndsOfNodeAreVisuallyDistinctPositions(Node *node) noexcept
     {
-      if (!node || !node->Renderer())
+      if (!node || !RenderedStyleOf(*node))
       {
         return false;
       }
 
-      if (!node->Renderer()->IsInline())
+      if (!IsRenderedInline(*node))
       {
         return true;
       }
@@ -741,8 +710,7 @@ namespace krys::web
         return false;
       }
 
-      if (!node->Renderer()->IsBlockLevelReplacedOrAtomicInline() || !CanHaveChildrenForEditing(*node)
-          || !Downcast<RenderBox>(*node->Renderer()).Height())
+      if (!CanHaveChildrenForEditing(*node) || !IsRenderedAtomicBox(*node))
       {
         return false;
       }
@@ -753,8 +721,7 @@ namespace krys::web
         return true;
       }
 
-      return !Position::HasRenderedNonAnonymousDescendantsWithHeight(
-        Downcast<RenderElement>(*node->Renderer()));
+      return !HasRenderedContent(*node);
     }
 
     KRYS_NODISCARD Node *EnclosingVisualBoundary(Node *node) noexcept
@@ -854,8 +821,8 @@ namespace krys::web
       }
 
       // skip position in unrendered or invisible node
-      auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
+      const auto *currentStyle = RenderedStyleOf(currentNode);
+      if (!currentStyle || currentStyle->Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -891,40 +858,15 @@ namespace krys::web
       }
 
       // return current position if it is in rendered text
-      if (auto *textRenderer = DynamicDowncast<RenderText>(*renderer))
+      if (auto *text = DynamicDowncast<Text>(currentNode); text && HasRenderedText(*text))
       {
-        auto [firstTextBox, orderCache] = inline_iterator::FirstTextBoxInLogicalOrderFor(*textRenderer);
-        if (!firstTextBox)
-        {
-          continue;
-        }
-
         if (&currentNode != startNode)
         {
-          // This assertion fires in layout tests in the case-transform.html test because
-          // of a mix-up between offsets in the text in the DOM tree with text in the
-          // render tree which can have a different length due to case transformation.
-          // Until we resolve that, disable this so we can run the layout tests!
-          // ASSERT(currentOffset >= renderer->caretMaxOffset());
-          return CreateDeprecatedLegacyPosition(ShareRefPtr(&currentNode),
-                                                static_cast<uint32>(renderer->CaretMaxOffset()));
+          return CreateDeprecatedLegacyPosition(ShareRefPtr(&currentNode), LastRenderedOffset(*text));
         }
-
-        uint32 textOffset = static_cast<uint32>(currentPosition.OffsetInLeafNode());
-        for (auto box = firstTextBox; box;)
+        if (IsAfterRenderedCharacter(*text, static_cast<uint32>(currentPosition.OffsetInLeafNode())))
         {
-          if (textOffset > box->Start() && textOffset <= box->End())
-          {
-            return currentPosition;
-          }
-
-          auto nextBox = inline_iterator::NextTextBoxInLogicalOrder(box, orderCache);
-          if (textOffset == box->End() + 1 && nextBox && box->GetLineBox() != nextBox->GetLineBox())
-          {
-            return currentPosition;
-          }
-
-          box = nextBox;
+          return currentPosition;
         }
       }
     }
@@ -1011,8 +953,8 @@ namespace krys::web
       }
 
       // skip position in unrendered or invisible node
-      auto *renderer = currentNode.Renderer();
-      if (!renderer || renderer->Style().Visibility() != css::computed::Visibility::Visible)
+      const auto *currentStyle = RenderedStyleOf(currentNode);
+      if (!currentStyle || currentStyle->Visibility() != css::computed::Visibility::Visible)
       {
         continue;
       }
@@ -1040,41 +982,16 @@ namespace krys::web
       }
 
       // return current position if it is in rendered text
-      if (auto *textRenderer = DynamicDowncast<RenderText>(*renderer))
+      if (auto *text = DynamicDowncast<Text>(currentNode); text && HasRenderedText(*text))
       {
-        auto [firstTextBox, orderCache] = inline_iterator::FirstTextBoxInLogicalOrderFor(*textRenderer);
-        if (!firstTextBox)
-        {
-          continue;
-        }
-
         if (&currentNode != startNode)
         {
           krys_debug_assert(currentPosition.AtStartOfNode());
-          return CreateContainerOffsetPosition(ShareRefPtr(&currentNode),
-                                               static_cast<uint32>(textRenderer->CaretMinOffset()));
+          return CreateContainerOffsetPosition(ShareRefPtr(&currentNode), FirstRenderedOffset(*text));
         }
-
-        uint32 textOffset = static_cast<uint32>(currentPosition.OffsetInLeafNode());
-        for (auto box = firstTextBox; box;)
+        if (IsBeforeRenderedCharacter(*text, static_cast<uint32>(currentPosition.OffsetInLeafNode())))
         {
-          if (!box->Length() && textOffset == box->Start())
-          {
-            return currentPosition;
-          }
-
-          if (textOffset >= box->Start() && textOffset < box->End())
-          {
-            return currentPosition;
-          }
-
-          auto nextBox = inline_iterator::NextTextBoxInLogicalOrder(box, orderCache);
-          if (textOffset == box->End() && nextBox && box->GetLineBox() != nextBox->GetLineBox())
-          {
-            return currentPosition;
-          }
-
-          box = nextBox;
+          return currentPosition;
         }
       }
     }
@@ -1174,8 +1091,8 @@ namespace krys::web
     {
       return false;
     }
-    return node->Renderer()
-           && css::used::UserSelect(node->Renderer()->Style()) == css::computed::UserSelect::None;
+    const auto *style = RenderedStyleOf(*node);
+    return style && css::used::UserSelect(*style) == css::computed::UserSelect::None;
   }
 
   bool Position::NodeIsUserSelectAll(const Node *node) noexcept
@@ -1184,8 +1101,8 @@ namespace krys::web
     {
       return false;
     }
-    auto *renderer = node->Renderer();
-    return renderer && css::used::UserSelect(renderer->Style()) == css::computed::UserSelect::All;
+    const auto *style = RenderedStyleOf(*node);
+    return style && css::used::UserSelect(*style) == css::computed::UserSelect::All;
   }
 
   RefPtr<Node> Position::RootUserSelectAllForNode(Node *node) noexcept
@@ -1203,7 +1120,7 @@ namespace krys::web
     Node *candidateRoot = node;
     while (parent)
     {
-      if (!parent->Renderer())
+      if (!RenderedStyleOf(*parent))
       {
         parent = parent->ParentNode();
         continue;
@@ -1227,18 +1144,13 @@ namespace krys::web
     }
 
     auto *node = DeprecatedNode();
-    auto *renderer = node->Renderer();
-    if (!renderer)
+    const auto *style = RenderedStyleOf(*node);
+    if (!style || style->Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
 
-    if (renderer->Style().Visibility() != css::computed::Visibility::Visible)
-    {
-      return false;
-    }
-
-    if (renderer->IsBR())
+    if (IsRenderedLineBreak(*node))
     {
       // FIXME: The condition should be _anchorType == PositionIsBeforeAnchor, but for now we still need to
       // support legacy positions.
@@ -1246,9 +1158,9 @@ namespace krys::web
              && !NodeIsUserSelectNone(node->ParentNode());
     }
 
-    if (auto *renderText = DynamicDowncast<RenderText>(*renderer))
+    if (auto *text = DynamicDowncast<Text>(*node))
     {
-      return !NodeIsUserSelectNone(node) && renderText->ContainsCaretOffset(_offset);
+      return !NodeIsUserSelectNone(node) && HasCaretAt(*text, _offset);
     }
 
     if (PositionBeforeOrAfterNodeIsCandidate(*node))
@@ -1263,20 +1175,16 @@ namespace krys::web
       return false;
     }
 
-    if (auto *block = DynamicDowncast<RenderBlock>(*renderer))
+    if (IsRenderedContainer(*node))
     {
-      if (Is<RenderBlockFlow>(*block) || Is<RenderGrid>(*block) || Is<RenderFlexibleBox>(*block))
+      if (!HasRenderedHeight(*node) && !Is<HTMLBodyElement>(*_anchorNode)
+          && !_anchorNode->IsRootEditableElement())
       {
-        if (block->LogicalHeight() || Is<HTMLBodyElement>(*_anchorNode)
-            || _anchorNode->IsRootEditableElement())
-        {
-          if (!HasRenderedNonAnonymousDescendantsWithHeight(*block))
-          {
-            return AtFirstEditingPositionForNode() && !NodeIsUserSelectNone(node);
-          }
-          return _anchorNode->HasEditableStyle() && !NodeIsUserSelectNone(node) && AtEditingBoundary();
-        }
         return false;
+      }
+      if (!HasRenderedContent(*node))
+      {
+        return AtFirstEditingPositionForNode() && !NodeIsUserSelectNone(node);
       }
     }
 
@@ -1286,8 +1194,7 @@ namespace krys::web
   bool Position::IsRenderedCharacter() const noexcept
   {
     auto *text = DynamicDowncast<Text>(DeprecatedNode());
-    auto *renderer = text ? text->Renderer() : nullptr;
-    return renderer && renderer->ContainsRenderedCharacterOffset(_offset);
+    return text && IsRenderedCharacterAt(*text, _offset);
   }
 
   namespace
@@ -1312,21 +1219,11 @@ namespace krys::web
     }
 
     auto *node = DeprecatedNode();
-    auto *renderer = node->Renderer();
-    if (!renderer)
-    {
-      return false;
-    }
-
     auto *positionNode = position.DeprecatedNode();
-    auto *positionRenderer = positionNode->Renderer();
-    if (!positionRenderer)
-    {
-      return false;
-    }
-
-    if (renderer->Style().Visibility() != css::computed::Visibility::Visible
-        || positionRenderer->Style().Visibility() != css::computed::Visibility::Visible)
+    const auto *style = RenderedStyleOf(*node);
+    const auto *positionStyle = RenderedStyleOf(*positionNode);
+    if (!style || !positionStyle || style->Visibility() != css::computed::Visibility::Visible
+        || positionStyle->Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
@@ -1364,38 +1261,36 @@ namespace krys::web
       return true;
     }
 
-    auto *textRenderer = DynamicDowncast<RenderText>(*renderer);
-    if (textRenderer && !textRenderer->ContainsCaretOffset(_offset))
+    auto *text = DynamicDowncast<Text>(*node);
+    if (text && !HasCaretAt(*text, _offset))
     {
       return false;
     }
 
-    auto *textPositionRenderer = DynamicDowncast<RenderText>(*positionRenderer);
-    if (textPositionRenderer && !textPositionRenderer->ContainsCaretOffset(position._offset))
+    auto *positionText = DynamicDowncast<Text>(*positionNode);
+    if (positionText && !HasCaretAt(*positionText, position._offset))
     {
       return false;
     }
 
-    uint32 thisRenderedOffset =
-      textRenderer ? textRenderer->CountRenderedCharacterOffsetsUntil(_offset) : _offset;
+    uint32 thisRenderedOffset = text ? RenderedLengthBefore(*text, _offset) : _offset;
     uint32 positionRenderedOffset =
-      textPositionRenderer ? textPositionRenderer->CountRenderedCharacterOffsetsUntil(position._offset)
-                           : position._offset;
+      positionText ? RenderedLengthBefore(*positionText, position._offset) : position._offset;
 
-    if (renderer == positionRenderer && thisRenderedOffset == positionRenderedOffset)
+    if (node == positionNode && thisRenderedOffset == positionRenderedOffset)
     {
       return false;
     }
 
-    auto box1 = GetInlineBoxAndOffset(Affinity::Downstream).Box;
-    auto box2 = position.GetInlineBoxAndOffset(Affinity::Downstream).Box;
+    auto leaf = RenderedLeafAt(*this, Affinity::Downstream).Leaf;
+    auto positionLeaf = RenderedLeafAt(position, Affinity::Downstream).Leaf;
 
-    if (!box1 || !box2)
+    if (!leaf || !positionLeaf)
     {
       return false;
     }
 
-    if (box1->GetLineBox() != box2->GetLineBox())
+    if (!leaf.Line().IsSameAs(positionLeaf.Line()))
     {
       return true;
     }
@@ -1478,11 +1373,6 @@ namespace krys::web
     return {};
   }
 
-  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity) const noexcept
-  {
-    return GetInlineBoxAndOffset(affinity, PrimaryDirection());
-  }
-
   namespace
   {
     KRYS_NODISCARD bool IsNonTextLeafChild(const RenderObject &object) noexcept
@@ -1547,8 +1437,7 @@ namespace krys::web
     }
   }
 
-  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity,
-                                                     text::TextDirection primaryDirection) const noexcept
+  InlineBoxAndOffset Position::GetInlineBoxAndOffset(Affinity affinity) const noexcept
   {
     auto caretOffset = static_cast<uint32>(DeprecatedEditingOffset());
 
@@ -1661,7 +1550,7 @@ namespace krys::web
             }
           }
 
-          return equivalent.GetInlineBoxAndOffset(Affinity::Upstream, primaryDirection);
+          return equivalent.GetInlineBoxAndOffset(Affinity::Upstream);
         }
       }
       if (auto *renderBox = DynamicDowncast<RenderBox>(*renderer))
@@ -1684,18 +1573,7 @@ namespace krys::web
 
   text::TextDirection Position::PrimaryDirection() const noexcept
   {
-    if (!_anchorNode || !_anchorNode->Renderer())
-    {
-      return text::TextDirection::LTR;
-    }
-    for (auto *renderer = _anchorNode->Renderer(); renderer; renderer = renderer->Parent())
-    {
-      if (auto *blockFlow = DynamicDowncast<RenderBlockFlow>(*renderer))
-      {
-        return blockFlow->Style().GetWritingMode().BidiDirection();
-      }
-    }
-    return text::TextDirection::LTR;
+    return _anchorNode ? RenderedDirectionAt(*_anchorNode) : text::TextDirection::LTR;
   }
 
   bool Position::Equals(const Position &other) const noexcept

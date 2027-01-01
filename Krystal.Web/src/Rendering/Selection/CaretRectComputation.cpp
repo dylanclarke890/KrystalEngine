@@ -44,11 +44,6 @@
 
 namespace krys::web
 {
-  int32 CaretWidth() noexcept
-  {
-    return 1;
-  }
-
   namespace
   {
     KRYS_NODISCARD LayoutRect ComputeCaretRectForEmptyElement(const RenderBoxModelObject &renderer,

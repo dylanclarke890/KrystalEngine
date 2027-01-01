@@ -175,6 +175,10 @@ namespace krys::web::dom
     // Registered observers and transient ones are kept in separate lists.
     for (auto &inclusiveAncestor : InclusiveAncestorRange(parent))
     {
+      if (!inclusiveAncestor.HasRegisteredObservers()) KRYS_LIKELY
+      {
+        continue;
+      }
       for (auto &registered : List<Ref<RegisteredObserver>>(inclusiveAncestor.RegisteredObservers()))
       {
         add(*registered, *registered);
@@ -207,6 +211,10 @@ namespace krys::web::dom
 
   List<Ref<RegisteredObserver>> MutationObserverAlgorithms::RegisteredObserverList(Node &node) noexcept
   {
+    if (!node.HasRegisteredObservers()) KRYS_LIKELY
+    {
+      return {};
+    }
     List<Ref<RegisteredObserver>> registeredObservers = node.RegisteredObservers();
     for (auto &transient : node.TransientRegisteredObservers())
     {

@@ -83,8 +83,7 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFECompositeElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFECompositeElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Composite {Operator(), K1(), K2(), K3(), K4()};
   }

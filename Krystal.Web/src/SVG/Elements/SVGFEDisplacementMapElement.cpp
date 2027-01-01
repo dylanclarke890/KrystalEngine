@@ -88,8 +88,7 @@ namespace krys::web
     return DisplacementOutsets(displacement);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEDisplacementMapElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEDisplacementMapElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::DisplacementMap {XChannelSelector(), YChannelSelector(), Scale()};
   }

@@ -7,6 +7,7 @@
 #include "Krystal.Core/Containers/HashMap.hpp"
 #include "Krystal.Core/Containers/List.hpp"
 #include "Krystal.Core/Containers/ListHashSet.hpp"
+#include "Krystal.Core/Containers/WeakSet.hpp"
 #include "Krystal.Core/Enum.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Memory/UniquePtr.hpp"
@@ -358,7 +359,7 @@ namespace krys::web
     bool _clipboardChangePending {false};
     Maybe<dom::ReasonForSuspension> _reasonForSuspendingActiveDOMObjects;
     bool _isSuspended {false};
-    List<WeakPtr<Element>> _documentSuspensionCallbackElements;
+    WeakSet<Element> _documentSuspensionCallbackElements;
     bool _scheduledTasksAreSuspended {false};
     bool _activeDOMObjectsAreSuspended {false};
     bool _activeDOMObjectsAreStopped {false};
@@ -477,7 +478,14 @@ namespace krys::web
     List<WeakPtr<Element>> _autofocusCandidates;
     mutable HashMap<utf8_string, UniquePtr<i18n::Locale>> _localeCache;
     // The inputs inserted without their user agent shadow tree, which the next style resolution creates.
-    List<WeakPtr<Element>> _elementsWithPendingUserAgentShadowTreeUpdates;
+    WeakSet<Element> _elementsWithPendingUserAgentShadowTreeUpdates;
+
+    // The elements whose boxes are query containers.
+    WeakSet<Element> _queryContainers;
+
+    // Those with an `anchor-name`, and those with `position-try-fallbacks`.
+    WeakSet<Element> _namedAnchors;
+    WeakSet<Element> _positionTryElements;
     bool _autofocusProcessed {false};
     bool _designModeEnabled {false};
     bool _isRunningExecCommand {false};
@@ -2098,6 +2106,27 @@ namespace krys::web
     KRYS_NODISCARD bool HasElementWithPendingUserAgentShadowTreeUpdate(Element &element) const noexcept;
 
     /// @brief Whether the document is laid out in the middle of a style update, for container queries.
+    /// @brief The elements with boxes whose `container-type` isn't `normal`.
+    KRYS_NODISCARD List<Ref<Element>> QueryContainers() const noexcept;
+
+    KRYS_NODISCARD bool HasQueryContainers() const noexcept
+    {
+      return !_queryContainers.IsEmpty();
+    }
+
+    /// @brief Notes whether @p element 's box is a query container.
+    void SetIsQueryContainer(Element &element, bool isContainer) noexcept;
+
+    /// @brief The elements with boxes that have an `anchor-name`.
+    KRYS_NODISCARD List<Ref<Element>> NamedAnchors() const noexcept;
+
+    void SetIsNamedAnchor(Element &element, bool isAnchor) noexcept;
+
+    /// @brief The elements with absolutely positioned boxes that have `position-try-fallbacks`.
+    KRYS_NODISCARD List<Ref<Element>> PositionTryElements() const noexcept;
+
+    void SetHasPositionTryFallbacks(Element &element, bool hasFallbacks) noexcept;
+
     KRYS_NODISCARD bool IsInStyleInterleavedLayout() const noexcept
     {
       return _isInStyleInterleavedLayout;

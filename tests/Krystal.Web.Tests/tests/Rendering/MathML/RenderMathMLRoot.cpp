@@ -50,6 +50,17 @@ namespace krys::web::tests
       CHECK(Near(MathMLBoxOf(fixture, u8"i").X() - MathMLBoxOf(fixture, u8"r").X(), 40));
     }
 
+    SECTION("A negative RadicalKernBeforeDegree is no kern")
+    {
+      RegisterNegativeKernMathFont();
+      auto fixture = MathFontDocument("radical-kernbeforedegree-400-rulethickness1000",
+                                      u8"<math><mroot id=r><mspace width=3em height=1em></mspace>"
+                                      u8"<mspace id=i width=3em height=1em></mspace></mroot></math>");
+      CHECK(MathMLBoxOf(fixture, u8"i").X() == MathMLBoxOf(fixture, u8"r").X());
+      // The font is used: with none, the radical would be drawn over the index.
+      CHECK(MathMLBoxOf(fixture, u8"r").Width() >= 60);
+    }
+
     SECTION("RadicalDegreeBottomRaisePercent")
     {
       auto fixture = MathFontDocument("radical-degreebottomraisepercent25-rulethickness1000",

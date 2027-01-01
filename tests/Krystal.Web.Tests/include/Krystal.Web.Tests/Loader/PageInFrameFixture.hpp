@@ -73,6 +73,17 @@ namespace krys::web::tests
       Frame->View()->PaintContents(recorder, RectI(PointI(), ViewSize));
       return recorder.TakeDisplayList()->AsText({});
     }
+
+    /// @brief The same from its box layout, which has to be in use.
+    KRYS_NODISCARD utf8_string PaintedFromBoxes() const noexcept
+    {
+      (void)Document->UpdateLayout();
+      REQUIRE(Frame->View()->Placement());
+      DisplayListRecorder recorder(
+        SizeF(static_cast<float>(ViewSize.Width()), static_cast<float>(ViewSize.Height())));
+      Frame->View()->PaintFragments(recorder, 1.f);
+      return recorder.TakeDisplayList()->AsText({});
+    }
   };
 
   /// @brief Counts an element's `load` and `error` events.

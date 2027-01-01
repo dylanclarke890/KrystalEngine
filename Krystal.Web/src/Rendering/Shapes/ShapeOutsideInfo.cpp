@@ -28,6 +28,7 @@
  */
 
 #include "Krystal.Web/Rendering/Shapes/ShapeOutsideInfo.hpp"
+#include "Krystal.Web/BoxLayout/Floats/BoxLayoutShape.hpp"
 #include "Krystal.Web/CSS/Box/Computed/GeometryBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
@@ -36,7 +37,6 @@
 #include "Krystal.Web/Rendering/FloatingObjects.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
-#include "Krystal.Web/Rendering/Shapes/BoxLayoutShape.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -417,5 +417,17 @@ namespace krys::web
     }
 
     return _shapeOutsideDeltas;
+  }
+
+  LayoutRoundedRect ComputeRoundedRectForBoxShape(css::computed::GeometryBox box,
+                                                  const RenderBox &renderer) noexcept
+  {
+    auto borderWidths = renderer.BorderWidths();
+    auto padding = renderer.Padding();
+    return ComputeRoundedRectForBoxShape(
+      box, renderer.Style(), renderer.BorderBoxRect(),
+      {renderer.MarginTop(), renderer.MarginRight(), renderer.MarginBottom(), renderer.MarginLeft()},
+      {borderWidths.Top() + padding.Top(), borderWidths.Right() + padding.Right(),
+       borderWidths.Bottom() + padding.Bottom(), borderWidths.Left() + padding.Left()});
   }
 }

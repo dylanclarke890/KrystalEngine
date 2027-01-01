@@ -26,13 +26,13 @@
 
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSet.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/BoxLayout/Table/CollapsedBorder.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
-#include "Krystal.Web/Rendering/Tables/CollapsedBorder.hpp"
 #include <cmath>
 
 namespace krys::web
@@ -745,8 +745,9 @@ namespace krys::web
           IsHorizontalWritingMode() ? ruleTop + ContentBoxHeight() : ruleTop + ruleThickness;
         RectI pixelSnappedRuleRect =
           SnappedRectI(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
-        BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument(), RectF(pixelSnappedRuleRect),
-                                          boxSide, ruleColor, ruleStyle, 0, 0, antialias);
+        BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument().DeviceScaleFactor(),
+                                          RectF(pixelSnappedRuleRect), boxSide, ruleColor, ruleStyle, 0, 0,
+                                          antialias);
       }
 
       ruleLogicalLeft = currentLogicalLeftOffset;

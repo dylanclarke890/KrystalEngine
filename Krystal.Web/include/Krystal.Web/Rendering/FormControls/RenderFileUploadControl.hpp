@@ -66,7 +66,11 @@ namespace krys::web
 
     void PaintControl(PaintInfo &, const LayoutPoint &) noexcept;
 
-    KRYS_NODISCARD int32 MaxFilenameLogicalWidth() const noexcept;
+    /// @brief The files' names have a line even without a button beside them.
+    KRYS_NODISCARD bool HasLineIfEmpty() const noexcept override
+    {
+      return true;
+    }
 
     KRYS_NODISCARD PositionWithAffinity PositionForPoint(
       const LayoutPoint &, HitTestSource, const RenderFragmentContainer * = nullptr) noexcept override;

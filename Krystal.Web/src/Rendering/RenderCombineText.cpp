@@ -27,12 +27,6 @@
 
 namespace krys::web
 {
-  namespace
-  {
-    // Allow an em and a 15% margin.
-    constexpr float TextCombineMargin = 1.15f;
-  }
-
   RenderCombineText::RenderCombineText(web::Text &textNode, utf8_string text) noexcept
       : RenderText(Type::CombineText, textNode, krys::move(text))
   {
@@ -79,12 +73,11 @@ namespace krys::web
       return null;
     }
 
-    // Visually centre the combined text's width, ascent and descent within the box.
-    PointF result = boxRect.MinXMaxYCorner();
-    SizeF combinedTextSize(_combinedTextWidth, _combinedTextAscent + _combinedTextDescent);
-    result.Move((boxRect.Size().TransposedSize() - combinedTextSize) / 2);
-    result.Move(0, _combinedTextAscent);
-    return result;
+    auto combined = CombinedText {};
+    combined.Width = _combinedTextWidth;
+    combined.Ascent = _combinedTextAscent;
+    combined.Descent = _combinedTextDescent;
+    return CombinedTextOrigin(combined, boxRect);
   }
 
   void RenderCombineText::CombineTextIfNeeded() noexcept
@@ -109,73 +102,16 @@ namespace krys::web
       return;
     }
 
-    auto description = OriginalFont().GetFontDescription();
-    float emWidth = description.ComputedSize * TextCombineMargin;
-
-    auto fontSelector = ShareRefPtr(Style().GetFontCascade().GetFontSelector());
-
-    // The combined text is drawn horizontally.
-    description.Orientation = FontOrientation::Horizontal;
-
-    auto textLength = Text().size();
-    auto widthWith = [&](const FontCascadeDescription &fontDescription, GlyphOverflow &glyphOverflow)
-    {
-      FontCascade font(FontCascadeDescription {fontDescription}, Style().GetFontCascade());
-      font.Update(RefPtr {fontSelector});
-      glyphOverflow = GlyphOverflow {.ComputeBounds = true};
-      return Width(0, textLength, font, 0, nullptr, &glyphOverflow);
-    };
-
-    GlyphOverflow glyphOverflow;
-    float combinedTextWidth = widthWith(description, glyphOverflow);
-    _horizontalScale = 1;
-    _isCombined = combinedTextWidth <= emWidth;
-
-    if (_isCombined)
-    {
-      _combineFontStyle->SetFontDescription(FontCascadeDescription {description});
-    }
-    else
-    {
-      // Try the compressed glyphs of the half, third and quarter width variants.
-      auto variantDescription = description;
-      constexpr Array<FontWidthVariant, 3> widthVariants {
-        FontWidthVariant::HalfWidth, FontWidthVariant::ThirdWidth, FontWidthVariant::QuarterWidth};
-      for (auto widthVariant : widthVariants)
-      {
-        variantDescription.WidthVariant = widthVariant;
-
-        GlyphOverflow variantGlyphOverflow;
-        float runWidth = widthWith(variantDescription, variantGlyphOverflow);
-        if (runWidth <= emWidth)
-        {
-          combinedTextWidth = runWidth;
-          glyphOverflow = variantGlyphOverflow;
-          _isCombined = true;
-          _combineFontStyle->SetFontDescription(FontCascadeDescription {variantDescription});
-          break;
-        }
-      }
-    }
-
-    if (!_isCombined)
-    {
-      // As Chrome, the text is compressed horizontally to one em, where upstream shrinks the font.
-      _horizontalScale = description.ComputedSize / combinedTextWidth;
-      combinedTextWidth = description.ComputedSize;
-      _isCombined = true;
-      _combineFontStyle->SetFontDescription(FontCascadeDescription {description});
-    }
-
-    if (_isCombined)
-    {
-      StringBuilder objectReplacementCharacter;
-      objectReplacementCharacter.Append(text::ObjectReplacementCharacter);
-      RenderText::SetRenderedText(krys::move(objectReplacementCharacter).ToString());
-      _combinedTextWidth = combinedTextWidth;
-      _combinedTextAscent = glyphOverflow.Top;
-      _combinedTextDescent = glyphOverflow.Bottom;
-      SetNeedsLayout();
-    }
+    auto combined = CombineText(Style(), Text());
+    _isCombined = true;
+    _horizontalScale = combined.HorizontalScale;
+    _combineFontStyle->SetFontDescription(FontCascadeDescription {combined.Description});
+    StringBuilder objectReplacementCharacter;
+    objectReplacementCharacter.Append(text::ObjectReplacementCharacter);
+    RenderText::SetRenderedText(krys::move(objectReplacementCharacter).ToString());
+    _combinedTextWidth = combined.Width;
+    _combinedTextAscent = combined.Ascent;
+    _combinedTextDescent = combined.Descent;
+    SetNeedsLayout();
   }
 }

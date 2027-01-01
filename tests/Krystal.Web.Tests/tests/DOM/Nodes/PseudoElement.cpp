@@ -53,7 +53,8 @@ namespace krys::web::dom::tests
       CHECK(renderer->GetType() == RenderObject::Type::Inline);
       CHECK(renderer->Style().Color() == Blue);
       CHECK(a.ComputedStyle(css::PseudoElementIdentifier {css::PseudoElementType::Before})
-            == &renderer->Style());
+            == before->BoxStyle());
+      CHECK(*before->BoxStyle() == renderer->Style());
 
       auto *after = a.AfterPseudoElement();
       REQUIRE(after);

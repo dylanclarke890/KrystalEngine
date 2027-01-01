@@ -34,8 +34,9 @@
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceMarker.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResources.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/SVGResourcesCache.hpp"
-#include "Krystal.Web/Rendering/SVG/SVGSubpathData.hpp"
 #include "Krystal.Web/SVG/Elements/SVGPathElement.hpp"
+#include "Krystal.Web/SVG/LengthContext.hpp"
+#include "Krystal.Web/SVG/SVGSubpathData.hpp"
 
 namespace krys::web
 {
@@ -265,21 +266,21 @@ namespace krys::web
   namespace
   {
     KRYS_NODISCARD LegacyRenderSVGResourceMarker *
-      MarkerForType(SVGMarkerType type, LegacyRenderSVGResourceMarker *markerStart,
+      MarkerForType(svg::MarkerPlace place, LegacyRenderSVGResourceMarker *markerStart,
                     LegacyRenderSVGResourceMarker *markerMid,
                     LegacyRenderSVGResourceMarker *markerEnd) noexcept
     {
-      switch (type)
+      switch (place)
       {
-        case StartMarker:
+        case svg::MarkerPlace::Start:
         {
           return markerStart;
         }
-        case MidMarker:
+        case svg::MarkerPlace::Mid:
         {
           return markerMid;
         }
-        case EndMarker:
+        case svg::MarkerPlace::End:
         {
           return markerEnd;
         }
@@ -335,9 +336,9 @@ namespace krys::web
     float strokeWidth = StrokeWidth();
     for (const auto &position : _markerPositions)
     {
-      if (auto *marker = MarkerForType(position.Type, markerStart, markerMid, markerEnd))
+      if (auto *marker = MarkerForType(position.Place, markerStart, markerMid, markerEnd))
       {
-        marker->Draw(paintInfo, marker->MarkerTransformation(position.Origin, position.Angle, strokeWidth));
+        marker->Draw(paintInfo, marker->MarkerTransformation(position.Vertex, position.Angle, strokeWidth));
       }
     }
   }
@@ -358,11 +359,11 @@ namespace krys::web
     RectF boundaries;
     for (const auto &position : _markerPositions)
     {
-      if (auto *marker = MarkerForType(position.Type, markerStart, markerMid, markerEnd))
+      if (auto *marker = MarkerForType(position.Place, markerStart, markerMid, markerEnd))
       {
         boundaries.Unite(marker->MarkerBoundaries(
           repaintRectCalculation,
-          marker->MarkerTransformation(position.Origin, position.Angle, strokeWidth)));
+          marker->MarkerTransformation(position.Vertex, position.Angle, strokeWidth)));
       }
     }
     return boundaries;
@@ -379,13 +380,13 @@ namespace krys::web
 
     krys_debug_assert(HasPath());
 
-    SVGMarkerData markerData(_markerPositions,
-                             SVGResourcesCache::CachedResourcesForRenderer(*this)->MarkerReverseStart());
-    for (const auto &segment : GetPath().PaintPath().Segments())
+    _markerPositions =
+      svg::MarkerPositionsOf(GraphicsElement(), Style(), svg::LengthContext(&GraphicsElement()));
+    if (!_markerPositions.empty()
+        && SVGResourcesCache::CachedResourcesForRenderer(*this)->MarkerReverseStart())
     {
-      SVGMarkerData::UpdateFromPathSegment(markerData, segment);
+      _markerPositions.front().Angle -= 180;
     }
-    markerData.PathIsDone();
   }
 
   bool LegacyRenderSVGPath::IsRenderingDisabled() const noexcept

@@ -24,6 +24,9 @@
  */
 
 #include "Krystal.Web/Layout/Integration/Grid/LayoutIntegrationGridLayout.hpp"
+#include "Krystal.Web/BoxLayout/Tree/FormattingContextBoxIterator.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxGeometry.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfAlignment.hpp"
 #include "Krystal.Web/CSS/Align/Used/SelfPosition.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
@@ -33,9 +36,6 @@
 #include "Krystal.Web/Layout/FormattingContexts/Grid/GridFormattingContext.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxTreeUpdater.hpp"
-#include "Krystal.Web/Layout/LayoutTree/FormattingContextBoxIterator.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxGeometry.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Rendering/Grid/Grid.hpp"
 #include "Krystal.Web/Rendering/Iterators/OrderIterator.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"

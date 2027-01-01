@@ -54,22 +54,22 @@ namespace krys
 
     constexpr DataRef &operator=(DataRef &&) noexcept = default;
 
-    KRYS_NODISCARD constexpr operator const T &() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD constexpr KRYS_ALWAYS_INLINE operator const T &() const noexcept KRYS_LIFETIME_BOUND
     {
       return _box->Value;
     }
 
-    KRYS_NODISCARD constexpr const T *get() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD constexpr KRYS_ALWAYS_INLINE const T *get() const noexcept KRYS_LIFETIME_BOUND
     {
       return &_box->Value;
     }
 
-    KRYS_NODISCARD constexpr const T &operator*() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD constexpr KRYS_ALWAYS_INLINE const T &operator*() const noexcept KRYS_LIFETIME_BOUND
     {
       return _box->Value;
     }
 
-    KRYS_NODISCARD constexpr const T *operator->() const noexcept KRYS_LIFETIME_BOUND
+    KRYS_NODISCARD constexpr KRYS_ALWAYS_INLINE const T *operator->() const noexcept KRYS_LIFETIME_BOUND
     {
       return &_box->Value;
     }

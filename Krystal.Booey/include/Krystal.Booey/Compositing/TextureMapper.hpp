@@ -9,6 +9,7 @@
 #include "Krystal.Maths/Geometry/RoundedRect.hpp"
 #include "Krystal.Maths/Geometry/TransformationMatrix.hpp"
 #include "Krystal.Web/Graphics/GraphicsTypes.hpp"
+#include "Krystal.Web/Graphics/Layers/DepthOrder.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerEnums.hpp"
 
 namespace krys::web
@@ -108,6 +109,9 @@ namespace krys::boo
                         bool isBlendingAllowed) noexcept;
 
     void BeginClip(const TransformationMatrix &modelViewMatrix, const RoundedRect &rect) noexcept;
+
+    /// @brief Clips to the side of @p cut that it keeps, until `EndClip`.
+    void BeginCut(const web::PlaneCut &cut) noexcept;
 
     void EndClip() noexcept;
 

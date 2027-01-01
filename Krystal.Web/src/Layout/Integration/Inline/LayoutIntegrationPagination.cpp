@@ -25,11 +25,11 @@
 
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationPagination.hpp"
 #include "Krystal.Core/Containers/HashMap.hpp"
+#include "Krystal.Web/BoxLayout/Floats/PlacedFloats.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
-#include "Krystal.Web/Layout/Floats/PlacedFloats.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationInlineContent.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBox.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 
 namespace krys::web::layout_integration
@@ -92,10 +92,8 @@ namespace krys::web::layout_integration
     Maybe<uint64> previousPageBreakIndex;
     Maybe<LayoutRestartLine> layoutRestartLine;
 
-    auto widowsValue = flow.Style().Widows().TryValue();
-    auto orphansValue = flow.Style().Orphans().TryValue();
-    uint64 widows = widowsValue ? widowsValue->Value : 0;
-    uint64 orphans = orphansValue ? orphansValue->Value : 2;
+    uint64 widows = flow.Style().Widows().Value;
+    uint64 orphans = flow.Style().Orphans().Value;
 
     auto accumulatedOffset = 0_lu;
     for (uint64 lineIndex = 0; lineIndex < lineCount;)

@@ -65,6 +65,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/SlotAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElementReactionQueue.hpp"
@@ -80,10 +81,7 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestRequest.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
-#include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Updating/RenderTreeBuilder.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include <algorithm>
 #include <format>
@@ -362,10 +360,6 @@ namespace krys::web
     {
       description += u8", " + utf8_string(node->NodeName());
     }
-    else if (Renderer())
-    {
-      description += u8", anonymous renderer";
-    }
     description += u8"}";
     return description;
   }
@@ -395,27 +389,24 @@ namespace krys::web
 
   const css::ComputedStyle *AXObject::Style() const noexcept
   {
-    if (auto *renderer = Renderer())
-    {
-      // A text renderer's style is its parent's, so it has none while it has no parent (before it's inserted,
-      // or while a render tree update is destroying it).
-      if (Is<RenderText>(*renderer))
-      {
-        return renderer->Parent() ? &renderer->Style() : nullptr;
-      }
-      return &renderer->Style();
-    }
-    auto *element = GetElement();
-    if (!element)
+    auto *node = GetNode();
+    if (!node)
     {
       return nullptr;
     }
-    // Style can't be resolved in the middle of a render tree update.
-    if (RenderTreeBuilder::Current())
+    auto *element = DynamicDowncast<Element>(*node);
+    if (!element || Is<PseudoElement>(*element))
     {
-      return element->ExistingComputedStyle();
+      return RenderedStyleOf(*node);
     }
-    return static_cast<Node &>(*element).ComputedStyle();
+    const auto *existing = element->ExistingComputedStyle();
+    if (existing && existing->Display() != css::computed::Display::None)
+    {
+      return existing;
+    }
+    // Style can't be resolved in the middle of a render tree update.
+    return node->NodeDocument().InRenderTreeUpdate() ? existing
+                                                     : static_cast<Node &>(*element).ComputedStyle();
   }
 
   AXObject *AXObject::ParentObjectUnignored() const noexcept
@@ -495,10 +486,7 @@ namespace krys::web
 
     auto insert = [this](Ref<AXObject> object, uint32 at)
     {
-      if (ShouldSetChildIndexInParent())
-      {
-        object->_indexInParent = at;
-      }
+      object->_indexInParent = at;
       _children.insert(_children.begin() + at, krys::move(object));
     };
 
@@ -528,10 +516,6 @@ namespace krys::web
 
   void AXObject::ResetChildrenIndexInParent() noexcept
   {
-    if (!ShouldSetChildIndexInParent())
-    {
-      return;
-    }
     uint32 index = 0;
     for (const auto &child : _children)
     {
@@ -664,31 +648,20 @@ namespace krys::web
     }
 
     // Nor is something stacked above the dialog.
-    auto nearestRenderer = [](const Node &start) -> RenderObject *
+    const auto zIndex = [](const Node &start) -> int32
     {
       for (auto *ancestor = &start; ancestor; ancestor = ancestor->ParentInComposedTree())
       {
-        if (auto *renderer = ancestor->Renderer())
+        const auto *style = RenderedStyleOf(*ancestor);
+        const auto value = style ? style->UsedZIndex().TryValue() : null;
+        if (value && value->Value)
         {
-          return renderer;
-        }
-      }
-      return nullptr;
-    };
-    auto zIndex = [](RenderObject &renderer)
-    {
-      for (auto *layer = renderer.EnclosingLayer(); layer; layer = layer->Parent())
-      {
-        if (auto value = layer->ZIndex())
-        {
-          return value;
+          return value->Value;
         }
       }
       return 0;
     };
-    auto *renderer = nearestRenderer(*node);
-    auto *modalRenderer = nearestRenderer(*modalNode);
-    if (renderer && modalRenderer && zIndex(*renderer) > zIndex(*modalRenderer))
+    if (zIndex(*node) > zIndex(*modalNode))
     {
       return false;
     }
@@ -1014,27 +987,6 @@ namespace krys::web
     return nullptr;
   }
 
-  AXObject *AXObject::ColumnHeader() noexcept
-  {
-    if (!IsTableColumn())
-    {
-      return nullptr;
-    }
-    auto *parent = ParentObject();
-    if (!parent || !parent->IsExposableTable())
-    {
-      return nullptr;
-    }
-    for (const auto &cell : Children())
-    {
-      if (cell->IsColumnHeader())
-      {
-        return cell.get();
-      }
-    }
-    return nullptr;
-  }
-
   AXObject *AXObject::RowHeader() noexcept
   {
     const auto &rowChildren = Children();
@@ -1109,11 +1061,18 @@ namespace krys::web
     }
     else if (IsTable())
     {
-      for (const auto &column : Columns())
+      // Each column's is the first in it.
+      const auto rows = RowCount();
+      const auto columns = ColumnCount();
+      for (uint32 column = 0; column < columns; ++column)
       {
-        if (auto *header = column->ColumnHeader())
+        for (uint32 row = 0; row < rows; ++row)
         {
-          headers.emplace_back(ShareRef(*header));
+          if (auto *cell = CellForColumnAndRow(column, row); cell && cell->IsColumnHeader())
+          {
+            headers.emplace_back(ShareRef(*cell));
+            break;
+          }
         }
       }
     }
@@ -1680,10 +1639,10 @@ namespace krys::web
 
   AXObject *AXObject::ElementAccessibilityHitTest(const PointI &point) const noexcept
   {
-    // The objects an object makes itself have no renderer for a hit test to find.
+    // The objects an object makes itself have no node for a hit test to find.
     for (const auto &child : const_cast<AXObject *>(this)->Children(false))
     {
-      if (child->IsMockObject() && child->ElementRect().Contains(LayoutPoint(point)))
+      if (child->IsPart() && child->ElementRect().Contains(LayoutPoint(point)))
       {
         return child->ElementAccessibilityHitTest(point);
       }
@@ -1780,9 +1739,9 @@ namespace krys::web
         parent->ScrollToMakeVisible();
       }
     }
-    if (auto *renderer = Renderer())
+    if (const auto *node = GetNode(); node && IsRendered())
     {
-      (void)FrameView::ScrollRectToVisible(ElementRect(), *renderer, false, {});
+      (void)FrameView::ScrollRectToVisible(ElementRect(), *node, false, {});
     }
   }
 

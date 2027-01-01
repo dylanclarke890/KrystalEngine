@@ -1,12 +1,16 @@
 ﻿#include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/DOM/DOMTestUtils.hpp"
 #include "Krystal.Web.Tests/Rendering/PaintTestUtils.hpp"
 #include "Krystal.Web/DOM/Events/EventListener.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
@@ -16,8 +20,13 @@
 #include "Krystal.Web/Input/UIEvents/LegacyKeyCodes.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Platform/Scrolling/ScrollTypes.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include <format>
+#include <sstream>
 #include <string>
+#include <utility>
 
 namespace krys::web::tests
 {
@@ -861,7 +870,7 @@ namespace krys::web::tests
       (void)fixture.Move(50, 10);
       (void)fixture.Press(50, 10, MouseButton::Middle);
       REQUIRE(fixture.Handler().PanScrollInProgress());
-      CHECK(fixture.Handler().AutoscrollRenderer() == box.Renderer());
+      CHECK(fixture.Handler().AutoscrollTarget() == &box);
       (void)fixture.Move(50, 95);
       for (int32 i = 0; i < 10 && view->ScrollY() < 60; ++i)
       {
@@ -870,7 +879,7 @@ namespace krys::web::tests
       CHECK(box.ScrollTop() == 10);
       REQUIRE(view->ScrollY() >= 60);
       // The box has moved away from under the start, so the view pans.
-      CHECK(fixture.Handler().AutoscrollRenderer() == fixture.Document->GetRenderView());
+      CHECK(fixture.Handler().AutoscrollTarget() == fixture.Document.get());
     }
 
     SECTION("a list box")
@@ -909,5 +918,143 @@ namespace krys::web::tests
         CHECK_FALSE(fixture.Handler().PanScrollInProgress());
       }
     }
+  }
+
+  TEST_CASE("EventHandler: the mouse does the same over the box layout", "[Page][EventHandler]")
+  {
+    auto page = GENERATE(
+      as<utf8_string> {}, u8"some text <a href=x>a link</a><p style=cursor:help>help <b>bold</b></p>",
+      u8"<div contenteditable style=height:30px>edit</div><div style=user-select:none>not selectable</div>",
+      u8"<input value=text "
+      u8"style=width:80px><button>go</button><select><option>one</select><textarea>t</textarea>",
+      u8"<style>p::before{content:'before';cursor:wait}</style><p>after</p><img width=30 height=20 "
+      u8"style=cursor:move>",
+      u8"<div style='width:90px;height:50px;overflow:scroll;cursor:cell'>a<br>b<br>c<br>d<br>e</div>text",
+      u8"<svg width=100 height=50><rect width=30 height=30 cursor=grab /><text x=40 y=20>text</text></svg>",
+      u8"<div style='writing-mode:vertical-rl;height:80px'>vertical text</div>",
+      u8"<div style='position:absolute;left:20px;top:20px;cursor:grab'>over</div><p>under it</p>");
+    INFO(std::string(page.begin(), page.end()));
+    MouseFixture fixture {page};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    auto cursors = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      REQUIRE((painting::PlacementOf(*fixture.Document->Body()) != nullptr) == usesBoxLayout);
+      std::string found;
+      for (auto y = 3; y < 100; y += 8)
+      {
+        for (auto x = 3; x < 200; x += 8)
+        {
+          found += std::to_string(static_cast<int32>(fixture.CursorAt(x, y))) + " ";
+        }
+        found += "\n";
+      }
+      return found;
+    };
+    auto expected = cursors(false);
+    CHECK(cursors(true) == expected);
+  }
+
+  TEST_CASE("EventHandler: keys and the wheel scroll the same boxes in the box layout",
+            "[Page][EventHandler]")
+  {
+    MouseFixture fixture {
+      u8"<style>div{overflow:auto}</style><div id=outer style=width:150px;height:80px>"
+      u8"<div id=inner style=width:100px;height:50px><p id=p style=height:120px;margin:0>x</p></div>"
+      u8"<p style=height:200px></p></div><p style=height:300px></p>",
+      false};
+    auto &settings = fixture.Document->GetSettings();
+    auto restore = MakeScopeExit(
+      [&, was = settings.UsesBoxLayout, animates = settings.ScrollAnimatorEnabled]
+      {
+        settings.UsesBoxLayout = was;
+        settings.ScrollAnimatorEnabled = animates;
+      });
+    settings.ScrollAnimatorEnabled = false;
+    auto &outer = fixture.ById(u8"outer");
+    auto &inner = fixture.ById(u8"inner");
+    auto &handler = fixture.Handler();
+    auto scrolls = [&](bool usesBoxLayout)
+    {
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      REQUIRE((painting::PlacementOf(outer) != nullptr) == usesBoxLayout);
+      std::string found;
+      auto add = [&](bool handled)
+      {
+        (void)fixture.Document->UpdateLayout();
+        found += std::format("{} {} {} | ", handled, inner.ScrollTop(), outer.ScrollTop());
+      };
+      auto *from = &fixture.ById(u8"p");
+      for (auto step = 0; step < 8; ++step)
+      {
+        add(handler.ScrollOverflow(ScrollDirection::ScrollDown, ScrollGranularity::Line, from));
+      }
+      add(handler.LogicalScrollOverflow(ScrollLogicalDirection::ScrollBlockDirectionBackward,
+                                        ScrollGranularity::Document, from));
+      add(handler.LogicalScrollOverflow(ScrollLogicalDirection::ScrollBlockDirectionBackward,
+                                        ScrollGranularity::Document, from));
+      add(handler.ScrollOverflow(ScrollDirection::ScrollUp, ScrollGranularity::Line, from));
+      inner.SetScrollTop(0);
+      outer.SetScrollTop(0);
+      return found;
+    };
+    auto expected = scrolls(false);
+    CHECK(scrolls(true) == expected);
+  }
+
+  TEST_CASE("EventHandler: dragging a resizer does the same in the box layout", "[Page][EventHandler]")
+  {
+    auto style = GENERATE(
+      as<utf8_string> {}, u8"resize:both", u8"resize:horizontal", u8"resize:vertical", u8"resize:inline",
+      u8"resize:block", u8"resize:both;writing-mode:vertical-lr", u8"resize:inline;writing-mode:vertical-lr",
+      u8"resize:both;direction:rtl", u8"resize:both;box-sizing:border-box;padding:5px;border:3px solid",
+      u8"resize:both;padding:5px;border:3px solid;min-width:60px", u8"resize:both;zoom:1.5", u8"resize:none",
+      u8"resize:both;overflow:visible", u8"resize:both;transform:translate(5px,3px)");
+    INFO(std::string(style.begin(), style.end()));
+    auto drag = [&](bool usesBoxLayout)
+    {
+      MouseFixture fixture {u8"<div id=box style='overflow:auto;width:80px;height:40px;" + style
+                            + u8"'></div>"};
+      auto &settings = fixture.Document->GetSettings();
+      auto restore = MakeScopeExit([&, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+      settings.UsesBoxLayout = usesBoxLayout;
+      (void)fixture.Document->UpdateLayout();
+      auto &box = Downcast<HTMLElement>(fixture.ById(u8"box"));
+      REQUIRE((painting::PlacementOf(box) != nullptr) == usesBoxLayout);
+      auto bounds = box.GetBoundingClientRect();
+      auto isOnLeft = style.contains(u8"rtl");
+      auto inset = box.ClientLeft() + 4;
+      // (An element's bounds are in its own zoom.)
+      auto zoom = style.contains(u8"zoom") ? 1.5 : 1.;
+      auto x = zoom * (isOnLeft ? bounds->Left() + inset : bounds->Right() - inset);
+      auto y = zoom * (bounds->Bottom() - inset);
+      auto found = std::format("{}", static_cast<int32>(fixture.CursorAt(x, y)));
+      (void)fixture.Press(x, y);
+      for (auto [dx, dy] : {std::pair {10, 5}, std::pair {25, 12}, std::pair {-70, -60}, std::pair {8, 9}})
+      {
+        (void)fixture.Handler().MouseMoved(
+          MouseFixture::Event(PlatformEvent::Type::MouseMoved, x + dx, y + dy, MouseButton::Left));
+        (void)fixture.Document->UpdateLayout();
+        found += std::format(" | {} {}", box.OffsetWidth(), box.OffsetHeight());
+      }
+      (void)fixture.Release(x + 8, y + 9);
+      // It's let go.
+      (void)fixture.Move(x + 40, y + 20);
+      (void)fixture.Document->UpdateLayout();
+      return found + std::format(" | {} {}", box.OffsetWidth(), box.OffsetHeight());
+    };
+    auto expected = drag(false);
+    CHECK(drag(true) == expected);
+    // Each move changed its size, unless it can't be resized.
+    auto sizes = HashSet<std::string> {};
+    auto stream = std::istringstream(expected);
+    for (std::string size; std::getline(stream, size, '|');)
+    {
+      sizes.insert(size);
+    }
+    CHECK((sizes.size() > 3) == !(style.contains(u8"none") || style.contains(u8"visible")));
   }
 }

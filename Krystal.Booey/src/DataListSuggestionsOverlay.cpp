@@ -4,7 +4,6 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Platform/Choosers/DataListSuggestionsClient.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <format>
 
@@ -172,19 +171,16 @@ namespace krys::boo
     }
 
     SizeI contentSize(width, 1);
-    if (auto *root = _view->Document().DocumentElement().get())
+    if (const auto size = ContentSizeOf(*_view); !size.IsEmpty())
     {
-      if (auto *box = DynamicDowncast<web::RenderBox>(root->Renderer()))
-      {
-        contentSize = SizeI(box->Width().ToInt(), box->Height().ToInt());
-      }
+      contentSize = size;
     }
     int32 itemHeight = 0;
     for (auto &item : _items)
     {
-      if (auto *box = item ? DynamicDowncast<web::RenderBox>(item->Renderer()) : nullptr)
+      if (item)
       {
-        itemHeight = std::max(itemHeight, box->Height().ToInt());
+        itemHeight = std::max(itemHeight, SizeOf(*item).Height());
       }
     }
     if (itemHeight)

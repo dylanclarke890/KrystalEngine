@@ -125,6 +125,11 @@ namespace krys::web
     return MinimumThumbSize;
   }
 
+  int32 ScrollbarThemeAdwaita::MinimumThumbLength(ScrollbarWidth) noexcept
+  {
+    return MinimumThumbSize;
+  }
+
   bool ScrollbarThemeAdwaita::HasButtons(Scrollbar &) noexcept
   {
     return false;
@@ -159,16 +164,44 @@ namespace krys::web
       return true;
     }
 
-    RectI rect = scrollbar.FrameRect();
-    if (!rect.Intersects(damageRect))
+    PaintScrollbar(graphicsContext,
+                   {
+                     .Rect = scrollbar.FrameRect(),
+                     .Orientation = scrollbar.Orientation(),
+                     .WidthStyle = scrollbar.WidthStyle(),
+                     .Enabled = scrollbar.Enabled(),
+                     .Opacity = UsesOverlayScrollbars() ? scrollbar.Opacity() : 1.f,
+                     .ThumbPosition = ThumbPosition(scrollbar),
+                     .ThumbLength = ThumbLength(scrollbar),
+                     .OnLeft = scrollbar.GetScrollableArea().ShouldPlaceVerticalScrollbarOnLeft(),
+                     .DarkAppearance = scrollbar.GetScrollableArea().UseDarkAppearanceForScrollbars(),
+                     .Colours = scrollbar.GetScrollableArea().ScrollbarColorStyle(),
+                     .HoveredPart = scrollbar.HoveredPart(),
+                     .PressedPart = scrollbar.PressedPart(),
+                   },
+                   damageRect);
+    return true;
+  }
+
+  void ScrollbarThemeAdwaita::PaintScrollbar(GraphicsContext &graphicsContext,
+                                             const ScrollbarPaintState &scrollbar,
+                                             const RectI &damageRect) noexcept
+  {
+    if (!scrollbar.Enabled && UsesOverlayScrollbars())
     {
-      return true;
+      return;
     }
 
-    double opacity = UsesOverlayScrollbars() ? scrollbar.Opacity() : 1;
+    RectI rect = scrollbar.Rect;
+    if (!rect.Intersects(damageRect))
+    {
+      return;
+    }
+
+    double opacity = UsesOverlayScrollbars() ? scrollbar.Opacity : 1;
     if (!opacity)
     {
-      return true;
+      return;
     }
 
     Colour overlayThumbBorderColor;
@@ -178,7 +211,7 @@ namespace krys::web
     Colour thumbPressedColor;
     Colour thumbColor;
 
-    if (scrollbar.GetScrollableArea().UseDarkAppearanceForScrollbars())
+    if (scrollbar.DarkAppearance)
     {
       overlayThumbBorderColor = OverlayThumbBorderColorDark;
       overlayTroughBorderColor = OverlayThumbBorderColorDark;
@@ -198,7 +231,7 @@ namespace krys::web
     }
 
     // scrollbar-color gives the thumb its colour, shaded while it's hovered and more while it's pressed.
-    auto scrollbarColor = scrollbar.GetScrollableArea().ScrollbarColorStyle();
+    const auto &scrollbarColor = scrollbar.Colours;
     if (scrollbarColor)
     {
       // Darker than mid grey.
@@ -215,9 +248,9 @@ namespace krys::web
       graphicsContext.BeginTransparencyLayer(static_cast<float>(opacity));
     }
 
-    const auto &metrics = MetricsFor(scrollbar.WidthStyle());
+    const auto &metrics = MetricsFor(scrollbar.WidthStyle);
     int32 thumbSize = metrics.Size - ScrollbarBorderSize - metrics.ThumbMargin * 2;
-    bool onLeft = scrollbar.GetScrollableArea().ShouldPlaceVerticalScrollbarOnLeft();
+    bool onLeft = scrollbar.OnLeft;
 
     // scrollbar-color's track colour fills the track. Without it, classic scrollbars have no track or border:
     // what's behind them (the box's background, or the page's) shows through.
@@ -225,7 +258,7 @@ namespace krys::web
     {
       graphicsContext.FillRect(RectF(rect), scrollbarColor->TrackColor);
     }
-    if (UsesOverlayScrollbars() && scrollbar.HoveredPart() != NoPart)
+    if (UsesOverlayScrollbars() && scrollbar.HoveredPart != NoPart)
     {
       int32 thumbCornerSize = thumbSize / 2;
       SizeF corner(static_cast<float>(thumbCornerSize), static_cast<float>(thumbCornerSize));
@@ -233,7 +266,7 @@ namespace krys::web
                          static_cast<float>(thumbCornerSize + ThumbBorderSize));
 
       RectI trough = rect;
-      if (scrollbar.Orientation() == ScrollbarOrientation::Vertical)
+      if (scrollbar.Orientation == ScrollbarOrientation::Vertical)
       {
         if (onLeft)
         {
@@ -272,14 +305,14 @@ namespace krys::web
     }
 
     int32 thumbCornerSize;
-    int32 thumbPos = ThumbPosition(scrollbar);
-    int32 thumbLen = ThumbLength(scrollbar);
+    int32 thumbPos = scrollbar.ThumbPosition;
+    int32 thumbLen = scrollbar.ThumbLength;
     RectI thumb = rect;
-    if (scrollbar.HoveredPart() == NoPart && UsesOverlayScrollbars())
+    if (scrollbar.HoveredPart == NoPart && UsesOverlayScrollbars())
     {
       thumbCornerSize = OverlayThumbSize / 2;
 
-      if (scrollbar.Orientation() == ScrollbarOrientation::Vertical)
+      if (scrollbar.Orientation == ScrollbarOrientation::Vertical)
       {
         if (onLeft)
         {
@@ -305,7 +338,7 @@ namespace krys::web
     {
       thumbCornerSize = thumbSize / 2;
 
-      if (scrollbar.Orientation() == ScrollbarOrientation::Vertical)
+      if (scrollbar.Orientation == ScrollbarOrientation::Vertical)
       {
         if (onLeft)
         {
@@ -335,11 +368,11 @@ namespace krys::web
 
     path.AddRoundedRect(RectF(thumb), corner);
     graphicsContext.SetFillRule(WindRule::NonZero);
-    if (scrollbar.PressedPart() == ThumbPart)
+    if (scrollbar.PressedPart == ThumbPart)
     {
       graphicsContext.SetFillColor(thumbPressedColor);
     }
-    else if (scrollbar.HoveredPart() == ThumbPart)
+    else if (scrollbar.HoveredPart == ThumbPart)
     {
       graphicsContext.SetFillColor(thumbHoveredColor);
     }
@@ -366,18 +399,22 @@ namespace krys::web
     {
       graphicsContext.EndTransparencyLayer();
     }
-
-    return true;
   }
 
   void ScrollbarThemeAdwaita::PaintScrollCorner(ScrollableArea &area, GraphicsContext &context,
                                                 const RectI &cornerRect) noexcept
   {
+    PaintScrollCornerRect(context, cornerRect, area.ScrollbarColorStyle());
+  }
+
+  void ScrollbarThemeAdwaita::PaintScrollCornerRect(GraphicsContext &context, const RectI &cornerRect,
+                                                    const Maybe<ScrollbarColor> &colours) noexcept
+  {
     // The corner takes scrollbar-color's track colour. Without one, it's left unpainted, as the scrollbars'
     // tracks are: what's behind it shows through.
-    if (auto scrollbarColor = area.ScrollbarColorStyle())
+    if (colours)
     {
-      context.FillRect(RectF(cornerRect), scrollbarColor->TrackColor);
+      context.FillRect(RectF(cornerRect), colours->TrackColor);
     }
   }
 

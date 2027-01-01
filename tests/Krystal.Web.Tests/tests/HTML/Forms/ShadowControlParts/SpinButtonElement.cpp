@@ -5,6 +5,7 @@
 #include "Krystal.Web/DOM/Events/EventNames.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderMenuList.hpp"
@@ -103,12 +104,12 @@ namespace krys::web::tests
 
     // A select's menu opening releases it and forgets the half pressed, so moves go to what's under the
     // mouse.
-    Downcast<RenderMenuList>(*fixture.ById(u8"select").Renderer()).ShowPopup();
+    Downcast<HTMLSelectElement>(fixture.ById(u8"select")).ShowPopup();
     CHECK(spinButton.GetUpDownState() == html::SpinButtonElement::UpDownState::Indeterminate);
     (void)handler.MouseMoved(MouseEventAt(PlatformEvent::Type::MouseMoved, {bounds.X(), bounds.MaxY() + 10}));
     CHECK(moves->Count == 1);
 
     // Another popup after the release finds nothing to release.
-    Downcast<RenderMenuList>(*fixture.ById(u8"select").Renderer()).ShowPopup();
+    Downcast<HTMLSelectElement>(fixture.ById(u8"select")).ShowPopup();
   }
 }

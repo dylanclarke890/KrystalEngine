@@ -6,11 +6,17 @@
 #include "Krystal.Core/Utils/SetForScope.hpp"
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
+#include "Krystal.Web/CSS/Images/ElementImages.hpp"
 #include "Krystal.Web/CSS/MediaQueries/MediaQuery.hpp"
+#include "Krystal.Web/CSS/Resolution/Styleable.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarWidth.hpp"
@@ -19,6 +25,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/Selection/TemporarySelectionChange.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
@@ -28,6 +35,7 @@
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/HTML/Images/ImageDocument.hpp"
 #include "Krystal.Web/HTML/Interaction/FindRevealAlgorithms.hpp"
@@ -35,12 +43,18 @@
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Clients/WebClient.hpp"
+#include "Krystal.Web/Page/FragmentLayers.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
+#include "Krystal.Web/Page/FrameFragments.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollSnapOffsetsInfo.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Page/VisualViewport.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollbarTheme.hpp"
@@ -57,6 +71,7 @@
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
 #include "Krystal.Web/SVG/SVGDocument.hpp"
 
@@ -189,11 +204,13 @@ namespace krys::web
 
   void FrameView::RepaintEntireView() noexcept
   {
+    _changedArea.AddAll();
     InvalidateRect(RectI(PointI(), _frameRect.Size()));
   }
 
   void FrameView::InvalidateScrollbar(Scrollbar &scrollbar, const RectI &rect) noexcept
   {
+    _changedArea.AddScrollbar(scrollbar.FrameRect());
     if (&scrollbar == _horizontalScrollbar.get())
     {
       if (GraphicsLayer *graphicsLayer = LayerForHorizontalScrollbar())
@@ -415,6 +432,7 @@ namespace krys::web
 
   void FrameView::WillRecalcStyle() noexcept
   {
+    ChooseScrollAnchors();
     auto *renderView = GetRenderViewForUpdate();
     if (!renderView)
     {
@@ -616,15 +634,15 @@ namespace krys::web
 
     Colour htmlBackgroundColor;
     Colour bodyBackgroundColor;
-    if (htmlElement && htmlElement->Renderer())
+    if (htmlElement && htmlElement->BoxStyle())
     {
       htmlBackgroundColor =
-        htmlElement->Renderer()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+        htmlElement->BoxStyle()->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
-    if (bodyElement && bodyElement->Renderer())
+    if (bodyElement && bodyElement->BoxStyle())
     {
       bodyBackgroundColor =
-        bodyElement->Renderer()->Style().ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
+        bodyElement->BoxStyle()->ColorResolvingCurrentColor(css::PropertyId::BackgroundColor);
     }
 
     if (!bodyBackgroundColor.IsValid())
@@ -649,9 +667,9 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    if (auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr)
+    if (const auto *style = documentElement ? documentElement->BoxStyle() : nullptr)
     {
-      return scrollingObject->Style().ScrollbarGutter();
+      return style->ScrollbarGutter();
     }
     return css::keywords::Auto {};
   }
@@ -876,6 +894,7 @@ namespace krys::web
 
   void FrameView::SetTransparent(bool isTransparent) noexcept
   {
+    _changedArea.AddAll();
     if (_isTransparent == isTransparent)
     {
       return;
@@ -889,7 +908,358 @@ namespace krys::web
   void FrameView::SetBaseBackgroundColor(const Colour &backgroundColor) noexcept
   {
     _baseBackgroundColor = backgroundColor.IsValid() ? backgroundColor : Colour(Colour::white);
+    _changedArea.AddAll();
     RecalculateScrollbarOverlayStyle();
+  }
+
+  Maybe<LayoutSize> FrameView::LayeredScrollOffset(const Node &scroller) const noexcept
+  {
+    return _fragments ? _fragments->LayeredScrollOffset(scroller, *this) : Maybe<LayoutSize> {};
+  }
+
+  HashMap<const Node *, LayoutSize> FrameView::StickyOffsets() const noexcept
+  {
+    return _fragments ? _fragments->StickyOffsetsIn(*this) : HashMap<const Node *, LayoutSize> {};
+  }
+
+  void FrameView::PaintLayeredScrollbars(GraphicsContext &context, const Node &scroller,
+                                         const LayoutRect &borderBox) const noexcept
+  {
+    if (_fragments)
+    {
+      _fragments->PaintLayeredScrollbars(context, scroller, borderBox, *this);
+    }
+  }
+
+  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                                 painting::FragmentPieceRecorder *pieces) noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document)
+    {
+      return;
+    }
+    UpdateFragments(*document);
+    _fragments->Paint(context, *this, deviceScaleFactor, pieces);
+  }
+
+  void FrameView::PaintFragments(GraphicsContext &context, float deviceScaleFactor,
+                                 const painting::PaintedPart &part) noexcept
+  {
+    if (auto *document = Frame().Document())
+    {
+      UpdateFragments(*document);
+      _fragments->PaintPart(context, *this, deviceScaleFactor, part);
+    }
+  }
+
+  GraphicsLayer *FrameView::UpdateFragmentLayers() noexcept
+  {
+    if (!Frame().Document())
+    {
+      return nullptr;
+    }
+    if (!_fragmentLayers)
+    {
+      auto *factory = Frame().GetWebClient().GetGraphicsLayerFactory();
+      if (!factory)
+      {
+        return nullptr;
+      }
+      _changedArea.AddAll();
+      _fragmentLayers = CreateUnique<FragmentLayers>(*this, *factory);
+    }
+    auto *root = &_fragmentLayers->Update();
+    if (const auto unanimated = _fragmentLayers->TakeUnanimated(); !unanimated.empty())
+    {
+      // The page runs those from here on, starting with this frame.
+      for (const auto &target : unanimated)
+      {
+        const auto styleable = target.GetStyleable();
+        if (const auto *effects = styleable ? styleable->GetKeyframeEffectStack() : nullptr)
+        {
+          effects->LayerWasRemoved();
+        }
+      }
+      (void)Frame().Document()->UpdateLayout();
+      root = &_fragmentLayers->Update();
+    }
+    return root;
+  }
+
+  FragmentLayers *FrameView::ExistingFragmentLayers() const noexcept
+  {
+    return _fragmentLayers.get();
+  }
+
+  bool FrameView::ShowDrawn(const HTMLCanvasElement &canvas) noexcept
+  {
+    return _fragmentLayers && _fragmentLayers->ShowDrawn(canvas);
+  }
+
+  Maybe<Region> FrameView::PaintedAreaOf(const Element &element) const noexcept
+  {
+    return _fragments ? _fragments->PaintedAreaOf(element, *this) : null;
+  }
+
+  ChangedArea FrameView::TakeChangedArea() noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document)
+    {
+      return {};
+    }
+    UpdateFragments(*document);
+    _fragments->AddChangedState(*this, _changedArea);
+    return std::exchange(_changedArea, ChangedArea::None());
+  }
+
+  bool FrameView::UpdateFragmentsIfPossible() noexcept
+  {
+    auto *document = Frame().Document();
+    if (!document || !document->GetSettings().UsesBoxLayout || !document->HasLivingRenderTree())
+    {
+      return false;
+    }
+    // Styles, and layout itself, ask too.
+    if (_isBuildingFragments || _layoutContext.IsInLayout() || document->InStyleRecalc()
+        || document->InRenderTreeUpdate()
+        || ((!_fragments || _fragmentsNeedStyles) && document->NeedsStyleRecalc()))
+    {
+      return false;
+    }
+    UpdateFragments(*document);
+    return true;
+  }
+
+  void FrameView::UpdateFragmentsForStyle() noexcept
+  {
+    auto *document = Frame().Document();
+    if (document && document->GetSettings().UsesBoxLayout && document->HasLivingRenderTree()
+        && !_isBuildingFragments && !_layoutContext.IsInLayout() && !document->InRenderTreeUpdate())
+    {
+      // Others' styles are still to come, but what has been marked has its.
+      _fragmentsNeedStyles = _fragmentsNeedStyles || !document->LayoutMarks().empty();
+      UpdateFragments(*document);
+    }
+  }
+
+  void FrameView::LayOutFragments() noexcept
+  {
+    auto *document = Frame().Document();
+    if (document && document->GetSettings().UsesBoxLayout && document->HasLivingRenderTree()
+        && !_isBuildingFragments)
+    {
+      _fragmentsNeedStyles = _fragmentsNeedStyles || !document->LayoutMarks().empty();
+      UpdateFragments(*document);
+    }
+  }
+
+  const painting::FragmentPlacement *FrameView::Placement() noexcept
+  {
+    return UpdateFragmentsIfPossible() ? &_fragments->PlacementIn(*this) : nullptr;
+  }
+
+  const painting::FragmentPlacement *FrameView::LastPlacement() noexcept
+  {
+    const auto *document = Frame().Document();
+    return document && document->GetSettings().UsesBoxLayout && _fragments && !_isBuildingFragments
+             ? &_fragments->PlacementIn(*this)
+             : nullptr;
+  }
+
+  const painting::FragmentPlacement *FrameView::PlacementFor(const Node &node) noexcept
+  {
+    const auto *placement = Placement();
+    if (auto *document = placement && Is<SVGElement>(node) ? Frame().Document() : nullptr)
+    {
+      UpdateSVGFragmentsOf(node, *document);
+      placement = &_fragments->PlacementIn(*this);
+    }
+    if (!placement || !_measuresSkippedContent || !IsInSkippedContent(node))
+    {
+      return placement;
+    }
+    if (!_measuredFragments)
+    {
+      SetForScope isBuildingFragments(_isBuildingFragments, true);
+      _measuredFragments =
+        CreateUnique<FrameFragments>(*Frame().Document(), LayoutSize(FrameRect().Size()), nullptr, true);
+    }
+    return &_measuredFragments->PlacementIn(*this);
+  }
+
+  const ScrollTree *FrameView::ScrollContainers() noexcept
+  {
+    return Placement() ? &_fragments->ScrollContainersIn(*this) : nullptr;
+  }
+
+  ElementScroller *FrameView::ScrollerOf(Element &element) noexcept
+  {
+    const auto *tree = ScrollContainers();
+    const auto *node = tree ? tree->NodeOf(element) : nullptr;
+    if (!node)
+    {
+      return nullptr;
+    }
+    auto &scroller = element.EnsureScroller();
+    if (std::ranges::none_of(_elementsWithScrollers,
+                             [&](const auto &existing) { return existing.get() == &element; }))
+    {
+      _elementsWithScrollers.push_back(CreateWeakPtr<Element>(&element));
+    }
+    scroller.TakeLayout(*node, *tree);
+    return &scroller;
+  }
+
+  void FrameView::UpdateScrollersAfterLayout() noexcept
+  {
+    auto *document = Frame().Document();
+    auto *renderView = document ? document->GetRenderView() : nullptr;
+    // Without anything that scrolls or snaps there's nothing to lay the boxes out for yet.
+    if (!renderView
+        || (_elementsWithScrollers.empty() && _scrollableAreas.empty()
+            && renderView->BoxesWithScrollSnapPositions().empty()))
+    {
+      return;
+    }
+    const auto *tree = ScrollContainers();
+    if (!tree)
+    {
+      return;
+    }
+    SmallList<WeakPtr<Element>, 8> elements;
+    for (const auto &node : tree->Nodes())
+    {
+      elements.push_back(CreateWeakPtr<Element>(node.ScrolledElement));
+    }
+    for (const auto &element : std::exchange(_elementsWithScrollers, {}))
+    {
+      if (element && !tree->NodeOf(*element))
+      {
+        // Its box is gone, or isn't a scroll container any more.
+        (void)element->EnsureScroller().StopAnimatedScroll();
+      }
+    }
+    for (const auto &element : elements)
+    {
+      if (element)
+      {
+        (void)ScrollerOf(*element);
+      }
+    }
+  }
+
+  Maybe<bool> FrameView::HitTestFragments(const HitTestRequest &request, const HitTestLocation &location,
+                                          HitTestResult &result) noexcept
+  {
+    return Placement() ? Maybe<bool>(_fragments->HitTest(request, location, result, *this)) : null;
+  }
+
+  void FrameView::DropPlacement() noexcept
+  {
+    if (_fragments)
+    {
+      _fragments->DropPlacement();
+    }
+    if (_measuredFragments)
+    {
+      _measuredFragments->DropPlacement();
+    }
+  }
+
+  void FrameView::UpdateFragments(Document &document) noexcept
+  {
+    SetForScope isBuildingFragments(_isBuildingFragments, true);
+    auto last = Maybe<FrameFragments::Last> {};
+    const auto layOutAgain = [&]
+    {
+      if (!_changedArea.IsAll() && _fragments->IsFor(LayoutSize(FrameRect().Size()), FrameScaleFactor()))
+      {
+        last.emplace(_fragments->TakeLast());
+      }
+      OutdateFragments();
+    };
+    // What's marked may have changed neither styles nor the render tree's layout.
+    if (_fragments
+        && (_fragmentsNeedStyles || (!document.LayoutMarks().empty() && !document.NeedsStyleRecalc())))
+    {
+      _fragmentsNeedStyles = false;
+      const auto size = LayoutSize(FrameRect().Size());
+      const auto isSameSize = _fragments->IsFor(size, FrameScaleFactor());
+      if (!isSameSize)
+      {
+        _changedArea.AddAll();
+        _measuredFragments = nullptr;
+        _measuresSkippedContent = false;
+      }
+      // What's changed besides the size is dealt with first, so that the rest of the boxes stay.
+      if (_fragments->Update(document, _changedArea)
+          && (isSameSize || _fragments->LayOutIn(size, document, _changedArea)))
+      {
+        document.ClearLayoutMarks();
+      }
+      else
+      {
+        layOutAgain();
+      }
+    }
+    if (_fragments && !_fragments->UpdateOutdatedSVGs(document, _changedArea))
+    {
+      layOutAgain();
+    }
+    if (!_fragments)
+    {
+      _fragments =
+        CreateUnique<FrameFragments>(document, LayoutSize(FrameRect().Size()), krys::move(_previousBoxes));
+      if (last)
+      {
+        _fragments->AddChangesSince(krys::move(*last), *this, _changedArea);
+      }
+      else
+      {
+        _changedArea.AddAll();
+      }
+      document.ClearLayoutMarks();
+    }
+  }
+
+  void FrameView::UpdateSVGFragmentsOf(const Node &node, Document &document) noexcept
+  {
+    SetForScope isBuildingFragments(_isBuildingFragments, true);
+    if (!_fragments->UpdateOutdatedSVGs(document, _changedArea, &node))
+    {
+      OutdateFragments();
+      UpdateFragments(document);
+    }
+  }
+
+  void FrameView::OutdateFragmentStyles() noexcept
+  {
+    _fragmentsNeedStyles = _fragments != nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
+  }
+
+  void FrameView::OutdateFragments() noexcept
+  {
+    _fragmentsNeedStyles = false;
+    if (_fragments)
+    {
+      _previousBoxes = _fragments->TakeBoxes();
+    }
+    _fragments = nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
+  }
+
+  void FrameView::DropFragments() noexcept
+  {
+    _fragments = nullptr;
+    _fragmentsNeedStyles = false;
+    _previousBoxes = nullptr;
+    _measuredFragments = nullptr;
+    _measuresSkippedContent = false;
   }
 
   void FrameView::Paint(GraphicsContext &context, const RectI &rect) noexcept
@@ -1271,10 +1641,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ToPlatform<css::computed::ScrollbarWidth> {}(scrollingObject->Style().ScrollbarWidth());
+      return css::ToPlatform<css::computed::ScrollbarWidth> {}(style->ScrollbarWidth());
     }
     return ScrollbarWidth::Auto;
   }
@@ -1284,10 +1654,10 @@ namespace krys::web
     // The root element's scrollbar-color is the viewport's.
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::used::ScrollbarColor(scrollingObject->Style());
+      return css::used::ScrollbarColor(*style);
     }
     return null;
   }
@@ -1309,10 +1679,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *renderer = documentElement ? documentElement->Renderer() : nullptr;
-    if (renderer && renderer->Style().HasExplicitlySetColorScheme())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && style->HasExplicitlySetColorScheme())
     {
-      return renderer->UseDarkAppearance();
+      return document->UseDarkAppearance(style);
     }
     if (document && document->UseDarkAppearance(nullptr))
     {
@@ -1378,9 +1748,28 @@ namespace krys::web
     // forgets the destroyed.
     List<WeakPtr<ScrollableArea>> areas;
     areas.reserve(_scrollableAreas.size());
+    auto *document = Frame().Document();
+    auto usesScrollers = document && document->GetSettings().UsesBoxLayout;
     for (auto *area : _scrollableAreas)
     {
-      areas.push_back(CreateWeakPtr(area));
+      // The elements' scrollers are in place of their layers'.
+      auto *layerArea = usesScrollers ? DynamicDowncast<RenderLayerScrollableArea>(*area) : nullptr;
+      if (!(usesScrollers && area->IsRenderListBoxArea())
+          && (!layerArea || !layerArea->Layer().Renderer().GetElement()))
+      {
+        areas.push_back(CreateWeakPtr(area));
+      }
+    }
+    for (const auto &element : usesScrollers ? _elementsWithScrollers : decltype(_elementsWithScrollers) {})
+    {
+      // One that's been taken out of the document has no style, though something may still refer to it.
+      if (auto *scroller = element && element->ExistingComputedStyle() ? &element->EnsureScroller() : nullptr;
+          scroller
+          && (scroller->IsScrollableOrRubberbandable() || scroller->HorizontalScrollbar()
+              || scroller->VerticalScrollbar()))
+      {
+        areas.push_back(CreateWeakPtr<ScrollableArea>(scroller));
+      }
     }
     for (auto &area : areas)
     {
@@ -1404,6 +1793,23 @@ namespace krys::web
   void FrameView::DequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea &scrollableArea) noexcept
   {
     _scrollableAreasNeedingScrollAnchoringUpdate.erase(&scrollableArea);
+    _scrollableAreasNeedingAnchorChoice.erase(&scrollableArea);
+  }
+
+  void FrameView::QueueScrollableAreaForAnchorChoice(ScrollableArea &scrollableArea) noexcept
+  {
+    _scrollableAreasNeedingAnchorChoice.insert(&scrollableArea);
+  }
+
+  void FrameView::ChooseScrollAnchors() noexcept
+  {
+    for (auto *area : std::exchange(_scrollableAreasNeedingAnchorChoice, {}))
+    {
+      if (auto *controller = area->GetScrollAnchoringController())
+      {
+        controller->ChoosePendingAnchorElement();
+      }
+    }
   }
 
   void FrameView::UpdateScrollAnchoringElementsForScrollableAreas() noexcept
@@ -1433,10 +1839,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorX());
+      return css::ConvertToPlatform(style->OverscrollBehaviorX());
     }
     return OverscrollBehavior::Auto;
   }
@@ -1445,10 +1851,10 @@ namespace krys::web
   {
     auto *document = Frame().Document();
     auto *documentElement = document ? dom::TreeQueries::DocumentElement(*document) : nullptr;
-    auto *scrollingObject = documentElement ? documentElement->Renderer() : nullptr;
-    if (scrollingObject && GetRenderView())
+    const auto *style = documentElement ? documentElement->BoxStyle() : nullptr;
+    if (style && GetRenderView())
     {
-      return css::ConvertToPlatform(scrollingObject->Style().OverscrollBehaviorY());
+      return css::ConvertToPlatform(style->OverscrollBehaviorY());
     }
     return OverscrollBehavior::Auto;
   }
@@ -2090,6 +2496,86 @@ namespace krys::web
     }
   }
 
+  bool FrameView::ScrollRectToVisible(const LayoutRect &absoluteRect, const Node &node, bool insideFixed,
+                                      const ScrollRectToVisibleOptions &options) noexcept
+  {
+    RefPtr view = ShareRefPtr(node.NodeDocument().View());
+    const auto *tree = view ? view->ScrollContainers() : nullptr;
+    if (!tree)
+    {
+      return node.Renderer() && ScrollRectToVisible(absoluteRect, *node.Renderer(), insideFixed, options);
+    }
+    if (options.RevealMode == SelectionRevealMode::DoNotReveal || IsSkippedInRendering(node))
+    {
+      return false;
+    }
+
+    auto adjustedRect = absoluteRect;
+    auto adjustedOptions = options;
+    // The scroll containers around it, and its own, for what's in that.
+    const auto *nodeElement = DynamicDowncast<Element>(node);
+    const auto *element = nodeElement ? nodeElement : node.ParentElementInComposedTree();
+    // A list box has revealed its row by now, and isn't scrolled to its own box.
+    const auto *own = element && !Is<HTMLSelectElement>(*element) ? tree->NodeOf(*element) : nullptr;
+    auto fragments =
+      element ? view->Placement()->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+    auto index = own ? Maybe<size_t>(static_cast<size_t>(own - tree->Nodes().data()))
+                     : (fragments.empty() ? null : tree->IndexAround(fragments.front().GeneratingBox()));
+    EnumSet<BoxAxis> isFixed;
+    if (insideFixed)
+    {
+      isFixed = {BoxAxis::Horizontal, BoxAxis::Vertical};
+      // One that follows an anchor which isn't moves as the page is scrolled.
+      const auto *box = fragments.empty() ? nullptr : &fragments.front().GeneratingBox();
+      for (; box && box->HasParent(); box = &box->Parent())
+      {
+        if (!painting::IsFixedToViewport(*box) || !layout::FollowsItsAnchor(*box))
+        {
+          continue;
+        }
+        const auto &boxes = view->Placement()->Tree();
+        const auto *anchored = boxes.GeneratingElement(*box);
+        const auto *anchor = anchored ? css::DefaultAnchorElementFor(*anchored, box->Style()) : nullptr;
+        const auto *anchorBox = anchor ? boxes.BoxOf(*anchor) : nullptr;
+        if (anchorBox && !painting::IsInFixedBox(*anchorBox))
+        {
+          for (const auto axis : css::ScrollCompensatedAxes(
+                 box->Style(), box->OutOfFlowContainingBlock().Style().GetWritingMode()))
+          {
+            isFixed.Remove(axis);
+          }
+        }
+      }
+    }
+
+    // (Scrolling can lay the page out, and place its boxes again.)
+    for (auto *scrolledElement : tree->ElementsFrom(index))
+    {
+      const auto &style = *scrolledElement->ExistingComputedStyle();
+      auto hides = style.OverflowX() == css::computed::Overflow::Hidden
+                   && style.OverflowY() == css::computed::Overflow::Hidden;
+      auto *scroller = view->ScrollerOf(*scrolledElement);
+      // Dragging a selection only scrolls what the user could, or could edit.
+      if (scroller && view->Frame().GetEventHandler().AutoscrollInProgress() && !scroller->CanAutoscroll())
+      {
+        continue;
+      }
+      if (!scroller || (hides && adjustedOptions.AllowOverflowHidden == AllowScrollingOverflowHidden::No))
+      {
+        continue;
+      }
+      AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, style);
+      adjustedRect = scroller->ScrollRectToVisible(adjustedRect, adjustedOptions);
+      if (adjustedOptions.VisibilityCheckRect)
+      {
+        adjustedOptions.VisibilityCheckRect->SetLocation(adjustedRect.Location());
+      }
+    }
+
+    view->ScrollRectToVisibleInTopLevelView(adjustedRect, isFixed, adjustedOptions);
+    return true;
+  }
+
   bool FrameView::ScrollRectToVisible(const LayoutRect &absoluteRect, const RenderObject &renderer,
                                       bool insideFixed, const ScrollRectToVisibleOptions &options) noexcept
   {
@@ -2326,7 +2812,8 @@ namespace krys::web
       return;
     }
 
-    const RectI rect = renderView->DocumentRect();
+    const auto usesBoxLayout = _fragments && renderView->GetDocument().GetSettings().UsesBoxLayout;
+    const RectI rect = usesBoxLayout ? _fragments->DocumentRect() : renderView->DocumentRect();
     const SizeI &size = rect.Size();
 
     // A new scroll origin moves the scroll position at once if the contents size isn't changing too.
@@ -2341,6 +2828,16 @@ namespace krys::web
     }
 
     SetContentsSize(size);
+
+    // The layout may have been for other scrollbars, though it's as large.
+    if (usesBoxLayout && !_scrollbarsSuppressed && !_prohibitsScrollingWhenChangingContentSizeCount
+        && ((_verticalScrollbarMode == ScrollbarMode::Auto
+             && _fragments->HasVerticalScrollbar() != static_cast<bool>(_verticalScrollbar))
+            || (_horizontalScrollbarMode == ScrollbarMode::Auto
+                && _fragments->HasHorizontalScrollbar() != static_cast<bool>(_horizontalScrollbar))))
+    {
+      UpdateScrollbars(GetScrollPosition());
+    }
   }
 
   void FrameView::SetScrollPosition(const ScrollPosition &scrollPosition,
@@ -2491,7 +2988,16 @@ namespace krys::web
       }
 
       bool needAnotherPass = false;
-      if (scrollbarCanTakeSpace)
+      const auto *document = Frame().Document();
+      if (_fragments && document && document->GetSettings().UsesBoxLayout)
+      {
+        // The layout has made room for those that it needs.
+        newHasHorizontalScrollbar =
+          hScroll == ScrollbarMode::Auto ? _fragments->HasHorizontalScrollbar() : newHasHorizontalScrollbar;
+        newHasVerticalScrollbar =
+          vScroll == ScrollbarMode::Auto ? _fragments->HasVerticalScrollbar() : newHasVerticalScrollbar;
+      }
+      else if (scrollbarCanTakeSpace)
       {
         // Once one scrollbar goes, the other doesn't come; and no pass both adds and removes one.
         if (!_updateScrollbarsPass && docSize.Width() <= fullVisibleSize.Width()
@@ -2688,6 +3194,7 @@ namespace krys::web
     }
 
     _scrollPosition = newPosition;
+    DropPlacement();
 
     // A view that's loading repaints all of itself; what's fixed moves with its next layout.
     // FIXME: Deferring the update while the contents size changes.
@@ -2750,6 +3257,15 @@ namespace krys::web
     ResumeVisibleImageAnimations(VisibleContentRect());
   }
 
+  PausedImages &FrameView::EnsurePausedImages() noexcept
+  {
+    if (!_pausedImages)
+    {
+      _pausedImages = CreateUnique<PausedImages>();
+    }
+    return *_pausedImages;
+  }
+
   void FrameView::ResumeVisibleImageAnimations() noexcept
   {
     ResumeVisibleImageAnimations(VisibleContentRect());
@@ -2766,6 +3282,10 @@ namespace krys::web
     if (auto *renderView = document ? document->GetRenderView() : nullptr)
     {
       renderView->ResumePausedImageAnimationsIfNeeded(visibleRect);
+    }
+    if (_pausedImages)
+    {
+      _pausedImages->ResumeVisible();
     }
   }
 
@@ -2808,7 +3328,40 @@ namespace krys::web
     // includes the root's margins.
     LayoutRect viewport(LayoutPoint(), BaseLayoutViewportSize());
     viewport.Move(-rootRenderer->MarginLeft(), -rootRenderer->MarginTop());
-    UpdateSnapOffsetsForScrollableArea(*this, *rootRenderer, viewport);
+    if (const auto *tree = ScrollContainers())
+    {
+      const auto &placement = *Placement();
+      List<SnapBox> boxes;
+      for (auto *element : tree->ViewportSnapElements())
+      {
+        auto bounds = Maybe<LayoutRect> {};
+        for (const auto &placed : placement.FragmentsOf(*element))
+        {
+          // Where it is in the document, before it sticks.
+          auto rect = LayoutRect(placement.ToView(placed, placed.Rect).BoundingBox());
+          rect.MoveBy(LayoutPoint(GetScrollPosition()));
+          rect.Move(-placed.StickyOffset);
+          if (bounds)
+          {
+            bounds->UniteEvenIfEmpty(rect);
+          }
+          else
+          {
+            bounds = rect;
+          }
+        }
+        if (bounds)
+        {
+          boxes.push_back({element, element->ExistingComputedStyle(), *bounds});
+        }
+      }
+      UpdateSnapOffsets(*this, rootRenderer->Style(), LayoutRect(LayoutPoint(), BaseLayoutViewportSize()),
+                        boxes);
+    }
+    else
+    {
+      UpdateSnapOffsetsForScrollableArea(*this, *rootRenderer, viewport);
+    }
     ResnapAfterLayout();
   }
 
@@ -2873,6 +3426,10 @@ namespace krys::web
 
   void FrameView::UpdateAnchorPositionedAfterScroll() noexcept
   {
+    if (const auto *document = Frame().Document())
+    {
+      css::InvalidateAnchoredAfterScroll(*document);
+    }
     if (auto *view = GetRenderViewForUpdate())
     {
       css::UpdateScrollAdjustments(*view);
@@ -3141,8 +3698,7 @@ namespace krys::web
     // The anchor's position is only known once style and layout are up to date.
     auto &document = *Frame().Document();
     document.UpdateStyleIfNeeded();
-    auto *renderView = GetRenderView();
-    if (renderView && renderView->NeedsLayout())
+    if (GetRenderView() && LayoutContext().NeedsLayout())
     {
       LayoutContext().Layout();
     }
@@ -3282,28 +3838,23 @@ namespace krys::web
       return;
     }
 
-    if (!anchorNode->Renderer())
+    const auto *style = Is<Document>(*anchorNode) && anchorNode->NodeDocument().HasLivingRenderTree()
+                          ? &anchorNode->NodeDocument().RenderViewStyle()
+                          : RenderedStyleOf(*anchorNode);
+    if (!style)
     {
       return;
     }
 
     CancelScheduledScrolls();
 
-    LayoutRect rect;
-    bool insideFixed = false;
-    if (anchorNode != Frame().Document())
-    {
-      if (auto *renderElement = DynamicDowncast<RenderElement>(anchorNode->Renderer()))
-      {
-        rect = renderElement->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
-      }
-    }
+    const auto *anchorElement = DynamicDowncast<Element>(*anchorNode);
+    const auto area = anchorElement ? RevealedAreaOf(*anchorElement) : null;
 
     // Every scroller up from the anchor scrolls to reveal it,
     // aligned to the top and to the nearest side, as the spec's block "start" and inline "nearest".
-    auto &renderer = *anchorNode->Renderer();
     ScrollRectToVisibleOptions options;
-    auto writingMode = renderer.GetWritingMode();
+    auto writingMode = style->GetWritingMode();
     if (writingMode.IsHorizontal())
     {
       options.AlignX = ScrollAlignment::AlignToEdgeIfNeeded;
@@ -3319,7 +3870,8 @@ namespace krys::web
       options.AlignX = ScrollAlignment::AlignLeftAlways;
       options.AlignY = ScrollAlignment::AlignToEdgeIfNeeded;
     }
-    ScrollRectToVisible(rect, renderer, insideFixed, options);
+    ScrollRectToVisible(area ? area->WithScrollMargin : LayoutRect {}, *anchorNode, area && area->IsFixed,
+                        options);
 
     if (auto *cache = Frame().Document() ? Frame().Document()->ExistingAXObjectCache() : nullptr)
     {
@@ -3371,19 +3923,16 @@ namespace krys::web
       updateTarget = ShareRefPtr(dom::TreeTraversal::ShadowHost(*updateTarget));
     }
 
-    auto *renderer = updateTarget->Renderer();
-    if (!renderer)
+    const auto area = RevealedAreaOf(*updateTarget);
+    if (!area)
     {
       return;
     }
 
-    bool insideFixed = false;
-    auto [anchorRectWithScrollMargin, anchorRect] =
-      renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed);
     ScrollRectToVisibleOptions options;
     options.RevealMode = _selectionRevealModeForFocusedElement;
-    options.VisibilityCheckRect = anchorRect;
-    ScrollRectToVisible(anchorRectWithScrollMargin, *renderer, insideFixed, options);
+    options.VisibilityCheckRect = area->Bounds;
+    ScrollRectToVisible(area->WithScrollMargin, *updateTarget, area->IsFixed, options);
   }
 
   float FrameView::FrameScaleFactor() const noexcept

@@ -38,7 +38,8 @@ namespace krys
     /// @brief For `Blur`: twice the standard deviation across and down, as CSS's blur radius is, in target
     /// pixels.
     SizeF BlurRadius {};
-    /// @brief For `Blur`: what it reads past the edges of the layer, which are its clip when it has one.
+    /// @brief For `Blur`: what it reads past the bounds of the layer's clip: what's drawn there, or with
+    /// another mode than `None`, the pixels inside again.
     FilterEdgeMode BlurEdgeMode {FilterEdgeMode::None};
     /// @brief For `DropShadow`: the shadow of what's drawn, its offset and blur in target pixels.
     krys::DropShadow Shadow {};

@@ -16,12 +16,16 @@
 #include "Krystal.Image/Bitmap.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/Animation/KeyframeEffect.hpp"
+#include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
+#include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/ClipboardApi/ClipboardAlgorithms.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Computed/TouchAction.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Internals/NameValidation.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
@@ -46,12 +50,11 @@
 #include "Krystal.Web/Loader/NavigationAction.hpp"
 #include "Krystal.Web/Loader/SubstituteData.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Platform/Events/PlatformWheelEvent.hpp"
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -941,14 +944,21 @@ namespace krys::boo
       SizeF(static_cast<float>(size.Width()), static_cast<float>(size.Height())));
     if (auto *view = _frame->View())
     {
-      // The composited layers paint into the recording too, as a snapshot: canvases that show their pixels
-      // as layer contents paint them.
-      auto paintBehavior = view->GetPaintBehavior();
-      auto flattened = paintBehavior;
-      flattened.Add({web::PaintBehavior::FlattenCompositingLayers, web::PaintBehavior::Snapshotting});
-      view->SetPaintBehavior(flattened);
-      view->Paint(recorder, RectI(0, 0, size.Width(), size.Height()));
-      view->SetPaintBehavior(paintBehavior);
+      if (Document().GetSettings().UsesBoxLayout)
+      {
+        view->PaintFragments(recorder, DeviceScaleFactor());
+      }
+      else
+      {
+        // The composited layers paint into the recording too, as a snapshot: canvases that show their pixels
+        // as layer contents paint them.
+        auto paintBehavior = view->GetPaintBehavior();
+        auto flattened = paintBehavior;
+        flattened.Add({web::PaintBehavior::FlattenCompositingLayers, web::PaintBehavior::Snapshotting});
+        view->SetPaintBehavior(flattened);
+        view->Paint(recorder, RectI(0, 0, size.Width(), size.Height()));
+        view->SetPaintBehavior(paintBehavior);
+      }
     }
     if (_overlay)
     {
@@ -967,6 +977,30 @@ namespace krys::boo
   {
     auto *view = _frame->View();
     return _needsPaint || (view && view->HasDamage()) || (_overlay && _overlay->ContentView().NeedsPaint());
+  }
+
+  void View::SetUsesBoxLayout(bool usesBoxLayout) noexcept
+  {
+    if (Document().GetSettings().UsesBoxLayout == usesBoxLayout)
+    {
+      return;
+    }
+    // The other's layers run them from here on.
+    for (const auto &animation :
+         List<Ref<web::WebAnimation>>(std::from_range, Document().Timeline().RelevantAnimations()))
+    {
+      if (auto *effect = animation->GetKeyframeEffect())
+      {
+        effect->StopRunningOnLayer();
+      }
+    }
+    Document().GetSettings().UsesBoxLayout = usesBoxLayout;
+    // The render tree has layers only without.
+    if (auto *view = _frame->View())
+    {
+      view->LayoutContext().SetNeedsLayoutAfterViewConfigurationChange();
+    }
+    _needsPaint = true;
   }
 
   void View::SetDevice(gfx::Device &device) noexcept
@@ -1003,15 +1037,20 @@ namespace krys::boo
     }
 
     // The rendering update runs in Update; painting only needs the layout and the layers up to date.
+    const auto usesBoxLayout = Document().GetSettings().UsesBoxLayout;
     (void)Document().UpdateLayout({web::layout::LayoutOptions::UpdateCompositingLayers});
-    (void)view->FlushCompositingState();
+    if (!usesBoxLayout)
+    {
+      (void)view->FlushCompositingState();
+    }
 
     // What the view repaints is in its layers: the damage it tracks for a page that isn't composited is
     // dropped.
     (void)view->TakeDamage();
     _needsPaint = false;
 
-    auto *root = _webClient->RootLayer();
+    auto *root = usesBoxLayout ? DynamicDowncast<CompositedLayer>(view->UpdateFragmentLayers())
+                               : _webClient->RootLayer();
     if (!root)
     {
       return;
@@ -1129,15 +1168,20 @@ namespace krys::boo
   void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer) noexcept
   {
     const auto size = ViewportSize();
+    Replay(displayList, renderer, {static_cast<float>(size.Width()), static_cast<float>(size.Height())});
+  }
+
+  void View::Replay(const web::DisplayList &displayList, gfx::Renderer2D &renderer,
+                    const SizeF &size) noexcept
+  {
     SetDevice(renderer.GetDevice());
     if (!_imageBuffers)
     {
       _imageBuffers = CreateUnique<ImageBufferTextures>(renderer.GetDevice(), _fonts);
     }
     {
-      GraphicsContextRender2D context(
-        renderer, _fonts, {0.f, 0.f, static_cast<float>(size.Width()), static_cast<float>(size.Height())},
-        _imageBuffers.get());
+      GraphicsContextRender2D context(renderer, _fonts, {0.f, 0.f, size.Width(), size.Height()},
+                                      _imageBuffers.get());
       context.DrawDisplayList(displayList);
     }
     _imageBuffers->Release();
@@ -1724,12 +1768,12 @@ namespace krys::boo
   EnumSet<web::TouchAction> View::TouchActionsAt(const PointD &point) noexcept
   {
     auto *element = HitTestInPage(FlooredPointI(point));
-    auto *renderer = element ? element->Renderer() : nullptr;
-    if (!renderer)
+    const auto *style = element ? web::RenderedStyleOf(*element) : nullptr;
+    if (!style)
     {
       return web::TouchAction::Auto;
     }
-    return web::css::ToPlatform<web::css::computed::TouchAction> {}(renderer->Style().UsedTouchAction());
+    return web::css::ToPlatform<web::css::computed::TouchAction> {}(style->UsedTouchAction());
   }
 
   void View::ResetGesture() noexcept
@@ -2426,10 +2470,7 @@ namespace krys::boo
       }
       auto scrollDirection = amount < 0 ? backward : forward;
       auto stepCount = static_cast<uint32>(std::abs(amount));
-      auto *element = document->FocusedElement();
-      auto *renderer = element ? element->Renderer() : nullptr;
-      if (renderer
-          && renderer->EnclosingBox().Scroll(scrollDirection, web::ScrollGranularity::Pixel, stepCount))
+      if (_frame->GetEventHandler().ScrollFocused(scrollDirection, web::ScrollGranularity::Pixel, stepCount))
       {
         return;
       }

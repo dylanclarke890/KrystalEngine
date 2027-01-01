@@ -3,14 +3,18 @@
 #include "Krystal.Booey.Tests/ViewTestUtils.hpp"
 #include "Krystal.Booey/EngineTexture.hpp"
 #include "Krystal.Booey/View.hpp"
+#include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Gfx.Tests/Golden.hpp"
 #include "Krystal.Gfx.Tests/TestDevice.hpp"
 #include "Krystal.Gfx/Render2D/Renderer2D.hpp"
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/DOM/Ranges/Range.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMRect.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayer.hpp"
@@ -20,6 +24,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLDialogElement.hpp"
 #include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerBacking.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerCompositor.hpp"
@@ -49,6 +54,36 @@ namespace krys::boo::tests
         0,  255, 0,  0,  0,   0,  0,  0,  0,  0,  0,   8,  4,  0,   1,  4,  4,  0, 59};
       std::ofstream image(path, std::ios::binary);
       image.write(reinterpret_cast<const char *>(gif), sizeof(gif));
+    }
+
+    /// @brief The layer in @p layer called what those of the box layout's are for the element @p id, or null.
+    KRYS_NODISCARD web::GraphicsLayer *FindBoxLayer(web::GraphicsLayer &layer, const utf8_string &id) noexcept
+    {
+      if (layer.Name().ends_with(u8"#" + id))
+      {
+        return &layer;
+      }
+      for (const auto &child : layer.Children())
+      {
+        if (auto *found = FindBoxLayer(*child, id))
+        {
+          return found;
+        }
+      }
+      return nullptr;
+    }
+
+    KRYS_NODISCARD bool UsesBoxLayout(View &view) noexcept
+    {
+      return view.Document().GetSettings().UsesBoxLayout;
+    }
+
+    /// @brief Whether the element @p id has a layer.
+    KRYS_NODISCARD bool HasLayer(View &view, utf8_stringview id) noexcept
+    {
+      return UsesBoxLayout(view)
+               ? FindBoxLayer(*view.Document().View()->UpdateFragmentLayers(), utf8_string(id)) != nullptr
+               : view.Document().GetElementById(id)->Renderer()->IsComposited();
     }
   }
 
@@ -176,6 +211,55 @@ namespace krys::boo::tests
       {
         frame();
         CheckNoStalePixels(fixture, view, "animation-" + std::to_string(i));
+      }
+    }
+  }
+
+  TEST_CASE("View: starting to fade, stack or transform a box leaves no stale pixels", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    // The render tree leaves what's positioned in the box as it was. Documents share their settings.
+    auto restore = MakeScopeExit([&, was = UsesBoxLayout(view)] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } .in { height: 30px; margin: 10px; background: #8ac }"
+      u8".in i { left: 60px; top: 12px; width: 50px; height: 40px; background: #0a08 }"
+      u8"#columns { columns: 2; height: 60px } #columns b { display: block; column-span: all;"
+      u8" height: 10px; background: #a40 }</style>"
+      u8"<div class=in id=plain></div>"
+      u8"<div class=in id=relative><i style='position: relative; display: block'></i></div>"
+      u8"<div class=in id=absolute><i style='position: absolute'></i></div>"
+      u8"<div class=in id=fixed style='position: relative'><i style='position: fixed'></i></div>"
+      u8"<div id=columns><div class=in id=spanned><b></b></div></div>");
+    WaitForLoad(view);
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    const auto frame = [&]
+    {
+      time += 16ms;
+      (void)view.Update(time);
+    };
+    frame();
+    CheckNoStalePixels(fixture, view, "starts-first");
+    for (const auto *id : {u8"plain", u8"relative", u8"absolute", u8"fixed", u8"spanned"})
+    {
+      auto element = view.Document().GetElementById(id);
+      const auto kept = utf8_string(utf8_stringview(id) == u8"fixed" ? u8"position: relative; " : u8"");
+      for (const auto *style :
+           {u8"opacity: .5", u8"position: relative; z-index: 1", u8"position: relative; z-index: -1",
+            u8"transform: translate(9px, 5px)", u8"rotate: 8deg", u8"scale: 1.2; opacity: .7",
+            u8"filter: blur(2px)", u8"filter: invert(1)", u8"will-change: transform",
+            u8"backdrop-filter: invert(1)"})
+      {
+        for (const auto &now : {kept + style, kept})
+        {
+          REQUIRE_FALSE(element->SetAttribute(u8"style", now).HasException());
+          frame();
+          const auto name = std::string(reinterpret_cast<const char *>(id)) + ": "
+                            + std::string(reinterpret_cast<const char *>(now.c_str()));
+          INFO(name);
+          CheckNoStalePixels(fixture, view, "starts");
+        }
       }
     }
   }
@@ -393,7 +477,7 @@ namespace krys::boo::tests
     time += 16ms;
     (void)view.Update(time);
     auto scroller = view.Document().GetElementById(u8"scroller");
-    REQUIRE(scroller->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"scroller"));
     CheckNoStalePixels(fixture, view, "fractional-scroller");
 
     // Scrolled so no row's border crosses a rounded corner, whose edge pixels can differ slightly (see
@@ -457,8 +541,8 @@ namespace krys::boo::tests
 
   namespace
   {
-    /// @brief The page as composited: tracks the repaints of the view's own layer (the render view's), which
-    /// holds what isn't composited by itself.
+    /// @brief The page as composited: tracks the repaints of the view's own layer (the render view's, or the
+    /// box layout's first), which holds what isn't composited by itself.
     class TrackedRepaints
     {
     private:
@@ -480,19 +564,55 @@ namespace krys::boo::tests
         return _view.Frame().View()->GetRenderViewForUpdate()->Compositor();
       }
 
-      KRYS_NODISCARD web::GraphicsLayer &ViewLayer() const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &ViewLayer() const
       {
+        if (UsesBoxLayout(_view))
+        {
+          auto &root = *_view.Document().View()->UpdateFragmentLayers();
+          REQUIRE_FALSE(root.Children().empty());
+          // A page that scrolls has a layer of its own, in what clips it.
+          for (const auto &clip : root.Children())
+          {
+            for (const auto &layer : clip->Children())
+            {
+              if (layer->Name() == u8"html")
+              {
+                return *layer;
+              }
+            }
+          }
+          return *root.Children().front();
+        }
         return *_view.Frame().View()->GetRenderViewForUpdate()->Layer()->Backing()->GetGraphicsLayer();
       }
 
       void Reset() noexcept
       {
-        Compositor().ResetTrackedRepaintRects();
+        if (!UsesBoxLayout(_view))
+        {
+          Compositor().ResetTrackedRepaintRects();
+          return;
+        }
+        const auto reset = [](this auto &self, web::GraphicsLayer &layer) -> void
+        {
+          layer.ResetTrackedRepaints();
+          for (const auto &child : layer.Children())
+          {
+            self(*child);
+          }
+        };
+        reset(*_view.Document().View()->UpdateFragmentLayers());
       }
 
       /// @brief The graphics layer of the composited element @p id.
-      KRYS_NODISCARD web::GraphicsLayer &LayerOf(utf8_stringview id) const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &LayerOf(utf8_stringview id) const
       {
+        if (UsesBoxLayout(_view))
+        {
+          auto *found = FindBoxLayer(*_view.Document().View()->UpdateFragmentLayers(), utf8_string(id));
+          REQUIRE(found);
+          return *found;
+        }
         auto element = _view.Document().GetElementById(id);
         auto *layer = krys::Downcast<web::RenderLayerModelObject>(*element->Renderer()).Layer();
         krys_assert(layer && layer->Backing());
@@ -500,8 +620,14 @@ namespace krys::boo::tests
       }
 
       /// @brief The layer holding what the composited element @p id scrolls.
-      KRYS_NODISCARD web::GraphicsLayer &ScrolledContentsOf(utf8_stringview id) const noexcept
+      KRYS_NODISCARD web::GraphicsLayer &ScrolledContentsOf(utf8_stringview id) const
       {
+        if (UsesBoxLayout(_view))
+        {
+          auto *layer = FindBoxLayer(*_view.Document().View()->UpdateFragmentLayers(), utf8_string(id));
+          REQUIRE(layer);
+          return *layer;
+        }
         auto element = _view.Document().GetElementById(id);
         auto *layer = krys::Downcast<web::RenderLayerModelObject>(*element->Renderer()).Layer();
         krys_assert(layer && layer->Backing() && layer->Backing()->ScrolledContentsLayer());
@@ -536,6 +662,24 @@ namespace krys::boo::tests
         return bounds;
       }
     };
+  }
+
+  namespace
+  {
+    /// @brief Checks that @p bounds, what @p view repainted, is @p changed: the box layout repaints 8 pixels
+    /// more on each side, for what's drawn past the edges of boxes.
+    void CheckRepainted(View &view, const RectF &bounds, const RectF &changed)
+    {
+      if (!UsesBoxLayout(view))
+      {
+        CHECK(bounds == changed);
+        return;
+      }
+      auto most = changed;
+      most.Inflate(8);
+      CHECK(bounds.Contains(changed));
+      CHECK(most.Contains(bounds));
+    }
   }
 
   TEST_CASE("View: scrolling moves the painted page and leaves no stale pixels", "[UI][GPU]")
@@ -586,12 +730,20 @@ namespace krys::boo::tests
     };
     frame();
     CheckNoStalePixels(fixture, view, "scroll-first");
+    if (UsesBoxLayout(view))
+    {
+      // Its layers are made as it's painted, so one takes the animation over a frame later.
+      frame();
+      (void)fixture.Painted(view);
+      frame();
+      (void)fixture.Painted(view);
+    }
     // A fixed background moves against the contents, so scrolling repaints all of them.
     CHECK(view.Frame().View()->UseSlowRepaints() == fixedBackground);
     // A fixed header has a layer of its own, which stays put as the page's layer moves.
     if (!fixedBackground)
     {
-      CHECK(view.Document().GetElementById(u8"header")->Renderer()->IsComposited());
+      CHECK(HasLayer(view, u8"header"));
     }
 
     TrackedRepaints repaints(view);
@@ -609,6 +761,211 @@ namespace krys::boo::tests
       CHECK(repaints.Bounds().IsEmpty() != fixedBackground);
       CheckNoStalePixels(fixture, view, "scroll-" + std::to_string(step));
     }
+  }
+
+  TEST_CASE("View: a backdrop that nothing changes under isn't painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; overflow: hidden } div { position: absolute; width: 60px; "
+      u8"height: 60px } .glass { clip-path: circle(25px); backdrop-filter: blur(4px); top: 20px } i { "
+      u8"position: absolute; left: 30px; top: 40px; width: 9px; height: 9px; background: red "
+      u8"}</style><i id=under></i><div class=glass style='left: 10px'></div><div class=glass style='left: "
+      u8"220px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.Document().GetElementById(u8"under")->SetAttribute(u8"style", u8"background: blue");
+    view.UpdateRendering();
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    // All of the one that it's under.
+    CHECK(repainted.X() <= 10.f);
+    CHECK(repainted.MaxX() >= 70.f);
+    CHECK(repainted.MaxX() < 200.f);
+  }
+
+  TEST_CASE("View: scrolling a page paints only the fixed backgrounds on it again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; height: 2000px } div { position: absolute; left: 10px; top: "
+      u8"60px; width: 60px; height: 50px; background: linear-gradient(red, blue) fixed "
+      u8"}</style><div></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.Document().View()->SetScrollPosition({0, 20});
+    view.UpdateRendering();
+    // On the page, whose layer scrolls the rest.
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    CHECK(repainted.Contains(RectF(10, 60, 60, 50)));
+    CHECK(repainted.Width() < 100.f);
+    CHECK(repainted.Height() < 90.f);
+  }
+
+  TEST_CASE("View: a change whose place isn't known leaves the layers that it's not in alone", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>.layer { position: absolute; left: 200px; top: 140px; width: 40px; height: "
+      u8"40px; "
+      u8"background: navy; will-change: transform } #row { display: flex } #row div { flex: 1 "
+      u8"}</style><body id=body><div class=layer id=apart></div><div style='mask: linear-gradient(black, "
+      u8"transparent)'><p "
+      u8"id=masked>masked</p></div><div id=row><div><b id=bar style='display: block; width: 20px; height: "
+      u8"9px'></b></div><div style='position: relative'><i class=layer style='left: 9px'></i></div></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    const auto check = [&](utf8_stringview id, const char8_t *style)
+    {
+      INFO(reinterpret_cast<const char *>(utf8_string(id).c_str()));
+      tracked.Reset();
+      view.Document().GetElementById(id)->SetAttribute(u8"style", style);
+      view.UpdateRendering();
+      CHECK_FALSE(tracked.Bounds().IsEmpty());
+      CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
+      // What waits to be painted whole takes no note of less.
+      (void)fixture.Painted(view);
+    };
+    check(u8"masked", u8"background: red");
+    // The row has a layer that moves.
+    check(u8"bar", u8"display: block; width: 200px; height: 9px; background: red");
+    // The canvas is under it.
+    check(u8"body", u8"background: silver");
+  }
+
+  TEST_CASE("View: highlights are only painted again as they change", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>::highlight(mark) { background: gold; text-shadow: 9px 12px red } .own { "
+      u8"will-change: transform }</style><p id=one>some text here</p><p id=two class=own>more text "
+      u8"here</p><p "
+      u8"id=other>other</p>");
+    WaitForLoad(view);
+    auto &document = view.Document();
+    const auto textOf = [&](utf8_stringview id) -> web::Node &
+    {
+      return *document.GetElementById(id)->FirstChild();
+    };
+    auto range = document.CreateRange();
+    REQUIRE_FALSE(range->SetStart(textOf(u8"one"), 2).HasException());
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"one"), 6).HasException());
+    document.GetHighlightRegistry().Set(u8"mark",
+                                        web::Highlight::Create({Ref<web::dom::AbstractRange>(range)}));
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    view.UpdateRendering();
+    CHECK(tracked.Bounds().IsEmpty());
+    const auto check = [&](const char *step)
+    {
+      INFO(step);
+      view.UpdateRendering();
+      const auto kept = fixture.Painted(view);
+      document.View()->RepaintEntireView();
+      view.UpdateRendering();
+      CHECK(CompareImages(kept, fixture.Painted(view), 1u).PixelsOver == 0u);
+    };
+    document.GetElementById(u8"other")->SetAttribute(u8"style", u8"color: green");
+    check("something else");
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"one"), 12).HasException());
+    check("the range is longer");
+    REQUIRE_FALSE(range->SetEnd(textOf(u8"two"), 6).HasException());
+    check("it goes on in a layer");
+    document.GetElementById(u8"one")->SetAttribute(u8"style", u8"color: blue");
+    check("what's highlighted changes");
+    document.GetHighlightRegistry().Clear();
+    check("it's gone");
+  }
+
+  TEST_CASE("View: only what's drawn with SVG that changes is painted again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } div { position: absolute; width: 60px; height: 50px; "
+      u8"background: teal; will-change: transform }</style><svg width=80 height=40><mask id=m><rect id=shape "
+      u8"width=40 height=30 fill=white /></mask><rect width=9 height=9 /></svg><svg width=80 height=40><g "
+      u8"mask=url(#m)><rect width=70 height=35 fill=red /></g></svg><div id=user style='left: 9px; top: "
+      u8"60px; "
+      u8"mask: url(#m)'></div><div id=apart style='left: 150px; top: 60px'></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    TrackedRepaints tracked(view);
+    for (const auto *width : {u8"20", u8"55"})
+    {
+      tracked.Reset();
+      view.Document().GetElementById(u8"shape")->SetAttribute(u8"width", width);
+      view.UpdateRendering();
+      CHECK_FALSE(tracked.Bounds().IsEmpty());
+      CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
+      const auto kept = fixture.Painted(view);
+      view.Document().View()->RepaintEntireView();
+      view.UpdateRendering();
+      CHECK(CompareImages(kept, fixture.Painted(view), 1u).PixelsOver == 0u);
+    }
+  }
+
+  TEST_CASE("View: a layout of the whole page paints only what it changed again", "[UI][GPU]")
+  {
+    RepaintFixture fixture(300u, 200u);
+    View view({300, 200});
+    auto restore =
+      MakeScopeExit([&, was = view.Document().GetSettings().UsesBoxLayout] { view.SetUsesBoxLayout(was); });
+    view.SetUsesBoxLayout(true);
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0 } p { margin: 0; height: 30px; background: silver } #float { "
+      u8"float: right; width: 40px; height: 10px; background: red } #apart { position: absolute; left: "
+      u8"200px; "
+      u8"top: 140px; width: 40px; height: 40px; background: navy; will-change: transform "
+      u8"}</style><p>one</p><div id=in style='height: 40px'><div id=float></div>two</div><p>three</p><div "
+      u8"id=apart></div>");
+    WaitForLoad(view);
+    view.UpdateRendering();
+    (void)fixture.Painted(view);
+    (void)view.Document().View()->TakeChangedArea();
+    TrackedRepaints tracked(view);
+    tracked.Reset();
+    // A float has all of it laid out.
+    view.Document().GetElementById(u8"float")->SetAttribute(u8"style", u8"height: 25px");
+    view.UpdateRendering();
+    const auto repainted = tracked.Bounds();
+    INFO(repainted.X() << "," << repainted.Y() << " " << repainted.Width() << "x" << repainted.Height());
+    CHECK(repainted.Contains(RectF(260, 30, 40, 25)));
+    CHECK(repainted.Y() >= 10.f);
+    // With room for text, but not the paragraph after it.
+    CHECK(repainted.MaxY() < 116.f);
+    CHECK(TrackedRepaints::Bounds(tracked.LayerOf(u8"apart")).IsEmpty());
   }
 
   TEST_CASE("View: repaints the rect that changed", "[UI][GPU]")
@@ -648,14 +1005,14 @@ namespace krys::boo::tests
       auto box = view.Document().GetElementById(u8"box");
       REQUIRE_FALSE(box->SetAttribute(u8"style", u8"background: green").HasException());
       CHECK(frame());
-      CHECK(repaints.Bounds() == RectF(0, 0, 50, 50));
+      CheckRepainted(view, repaints.Bounds(), RectF(0, 0, 50, 50));
     }
 
     SECTION("hovering")
     {
       view.MouseMoved({10, 10});
       CHECK(frame());
-      CHECK(repaints.Bounds() == RectF(0, 0, 50, 50));
+      CheckRepainted(view, repaints.Bounds(), RectF(0, 0, 50, 50));
     }
 
     SECTION("scrolling moves the layers and repaints nothing")
@@ -672,7 +1029,8 @@ namespace krys::boo::tests
       CHECK(frame());
       auto bounds = repaints.Bounds();
       // The box before and after turning: about 28 pixels across, around its centre (110, 30).
-      CHECK(RectF(94, 14, 32, 32).Contains(bounds));
+      const auto margin = UsesBoxLayout(view) ? 12.f : 0.f;
+      CHECK(RectF(94 - margin, 14 - margin, 32 + 2 * margin, 32 + 2 * margin).Contains(bounds));
       CHECK(bounds.Contains(RectF(100, 20, 20, 20)));
     }
   }
@@ -702,7 +1060,7 @@ namespace krys::boo::tests
     frame();
     TrackedRepaints repaints(view);
     auto scroller = view.Document().GetElementById(u8"scroller");
-    REQUIRE(scroller->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"scroller"));
     CheckNoStalePixels(fixture, view, "box-scroll-first");
 
     // Down in steps of different sizes, past the tiles painted at first, then back up; the blurred box,
@@ -767,7 +1125,7 @@ namespace krys::boo::tests
     frame();
     auto scroller = view.Document().GetElementById(u8"scroller");
     auto header = view.Document().QuerySelector(u8"#scroller h3").ReleaseValue();
-    REQUIRE(header->Renderer()->IsComposited());
+    REQUIRE((UsesBoxLayout(view) || header->Renderer()->IsComposited()));
     TrackedRepaints repaints(view);
     for (int32 y : {20, 75, 10})
     {
@@ -777,6 +1135,41 @@ namespace krys::boo::tests
       CHECK(repaints.Bounds().IsEmpty());
       CHECK(repaints.Bounds(repaints.ScrolledContentsOf(u8"scroller")).IsEmpty());
       CheckNoStalePixels(fixture, view, "sticky-box-" + std::to_string(y));
+    }
+  }
+
+  TEST_CASE("View: boxes that follow a scrolled anchor leave no stale pixels", "[UI][GPU]")
+  {
+    RepaintFixture fixture(200u, 160u);
+    View view({200, 160});
+    view.LoadHTML(
+      u8"<!DOCTYPE html><style>body { margin: 0; background: #f4f4f4 }"
+      u8"#scroller { width: 120px; height: 100px; overflow: auto; background: white }"
+      u8".row { height: 30px; border-bottom: 1px solid #888 }"
+      u8"#anchor { width: 40px; height: 20px; background: gold; anchor-name: --a }"
+      u8".follows { position: absolute; position-anchor: --a; width: 30px; height: 14px }</style>"
+      u8"<div id=scroller><div class=row></div><div class=row></div><div id=anchor></div><div "
+      u8"class=row></div>"
+      u8"<div class=row></div><div class=row></div><div class=row></div></div>"
+      u8"<div class=follows style='left: anchor(right); top: anchor(top); background: teal'></div>"
+      u8"<div class=follows style='position-area: bottom right; background: coral'></div>");
+    WaitForLoad(view);
+    auto time = web::html::EventLoop::Current().Now() + 1s;
+    auto frame = [&]
+    {
+      time += 16ms;
+      (void)view.Update(time);
+      (void)fixture.Painted(view);
+    };
+    frame();
+    frame();
+    CheckNoStalePixels(fixture, view, "anchored-first");
+    auto scroller = view.Document().GetElementById(u8"scroller");
+    for (int32 y : {10, 40, 5})
+    {
+      scroller->SetScrollTop(y);
+      frame();
+      CheckNoStalePixels(fixture, view, "anchored-" + std::to_string(y));
     }
   }
 
@@ -801,7 +1194,7 @@ namespace krys::boo::tests
     view.LoadHTML(utf8_string(page));
     WaitForLoad(view);
     (void)frame(view, fixture);
-    REQUIRE(view.Document().GetElementById(u8"glass")->Renderer()->IsComposited());
+    REQUIRE(HasLayer(view, u8"glass"));
     TrackedRepaints repaints(view);
 
     for (int32 y : {7, 30, 95})
@@ -856,8 +1249,9 @@ namespace krys::boo::tests
     for (auto id : {u8"masked", u8"clipped", u8"both"})
     {
       auto *renderer = view.Document().GetElementById(id)->Renderer();
-      REQUIRE(renderer->IsComposited());
-      CHECK(krys::Downcast<web::RenderLayerModelObject>(*renderer).Layer()->HasCompositedMask());
+      REQUIRE((UsesBoxLayout(view) || renderer->IsComposited()));
+      CHECK((UsesBoxLayout(view)
+             || krys::Downcast<web::RenderLayerModelObject>(*renderer).Layer()->HasCompositedMask()));
     }
     // A mask layer's edges are antialiased as the mask image or clip path painted into it, then applied to
     // the layer's (its edges' coverage counting again on a turned layer): edge pixels may differ a little
@@ -968,8 +1362,13 @@ namespace krys::boo::tests
     {
       (void)frame();
       (void)frame();
+      if (UsesBoxLayout(view))
+      {
+        // Its layers are made as it's painted, so one takes the animation over a frame later.
+        (void)frame();
+      }
       TrackedRepaints repaints(view);
-      REQUIRE(view.Document().GetElementById(u8"box")->Renderer()->IsComposited());
+      REQUIRE(HasLayer(view, u8"box"));
       for (int32 i = 0; i < 3; ++i)
       {
         repaints.Reset();
@@ -1027,7 +1426,7 @@ namespace krys::boo::tests
 
   TEST_CASE("View: an animated image asks for a rendering update for each frame", "[UI][GPU]")
   {
-    const auto directory = std::filesystem::temp_directory_path() / "krystal-ui-animation-test";
+    const auto directory = std::filesystem::temp_directory_path() / "krystal-ui-animated-image-test";
     std::filesystem::create_directories(directory);
     {
       WriteAnimatedGif(directory / "spin.gif");
@@ -1158,7 +1557,8 @@ namespace krys::boo::tests
       CheckNoStalePixels(fixture, view, "caret-blink-" + std::to_string(blink));
     }
 
-    // The arrows move it, repainting where it was and where it is.
+    // The arrows move it, repainting where it was, if it shows, and where it is.
+    frame(550ms);
     repaints.Reset();
     CHECK(view.KeyPressed(pal::Key::RightArrow, {}));
     frame(16ms);

@@ -54,28 +54,17 @@ namespace krys::web::css
   }
 
   HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash>
-    RecordLastSuccessfulPositionOptions(const HashSet<const RenderBox *> &positionTryBoxes) noexcept
+    RecordLastSuccessfulPositionOptions(const List<Ref<web::Element>> &positionTryElements) noexcept
   {
-    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> lastSuccessfulPositionOptionMap;
-
-    for (const auto *positionTryBox : positionTryBoxes)
+    HashMap<AnchorPositionedKey, size_t, AnchorPositionedKeyHash> options;
+    for (const auto &element : positionTryElements)
     {
-      auto styleable = Styleable::FromRenderer(*positionTryBox);
-      krys_debug_assert(styleable);
-      if (!styleable)
+      const auto *style = element->BoxStyle();
+      if (const auto index = style ? style->UsedPositionOptionIndex() : null)
       {
-        continue;
-      }
-
-      if (auto usedPositionOptionIndex = positionTryBox->Style().UsedPositionOptionIndex())
-      {
-        lastSuccessfulPositionOptionMap.emplace(
-          AnchorPositionedKey {ShareRefPtr<const web::Element>(&styleable->Element),
-                               styleable->PseudoElementIdentifier},
-          *usedPositionOptionIndex);
+        options.emplace(AnchorPositionedKeyOf(*element), *index);
       }
     }
-
-    return lastSuccessfulPositionOptionMap;
+    return options;
   }
 }

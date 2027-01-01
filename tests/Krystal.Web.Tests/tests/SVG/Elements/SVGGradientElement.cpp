@@ -110,7 +110,7 @@ namespace krys::web::svg::tests
     // its own kind: the linear one's x1 doesn't reach the radial one, and only the common ones cross. Its
     // own stops win over those it references, and the focal point defaults to the centre.
     RadialGradientAttributes radial;
-    CHECK(ById<SVGRadialGradientElement>(*fixture.Document, u8"radial").CollectGradientAttributes(radial));
+    ById<SVGRadialGradientElement>(*fixture.Document, u8"radial").CollectGradientAttributes(radial);
     CHECK(radial.SpreadMethod() == SpreadMethod::Repeat);
     CHECK(radial.Cx().ToString() == u8"0.1");
     CHECK(radial.Cy().ToString() == u8"0.4");
@@ -119,10 +119,77 @@ namespace krys::web::svg::tests
     CHECK(radial.Stops().size() == 2);
 
     LinearGradientAttributes linear;
-    CHECK(ById<SVGLinearGradientElement>(*fixture.Document, u8"linear").CollectGradientAttributes(linear));
+    ById<SVGLinearGradientElement>(*fixture.Document, u8"linear").CollectGradientAttributes(linear);
     CHECK(linear.X1().ToString() == u8"0.3");
     CHECK(linear.SpreadMethod() == SpreadMethod::Repeat);
     CHECK(linear.Stops().size() == 1);
+  }
+
+  TEST_CASE("SVGGradientElement: templates", "[SVG][SVGGradientElement][svg:PaintServerTemplates]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg><linearGradient id=a x1=0.1 href="#b" />)html"
+      u8R"html(<radialGradient id=b spreadMethod=repeat href="#c" /><linearGradient id=c x2=0.2 href="#a" />)html"
+      u8R"html(<linearGradient id=toShape x1=0.3 href="#rect" /><rect id=rect x2=0.4 />)html"
+      u8R"html(<linearGradient id=toUnrendered x1=0.5 href="#unrendered" /></svg>)html"
+      u8R"html(<svg style="display: none"><linearGradient id=unrendered y1=0.6 href="#c" /></svg>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto attributesOf = [&](utf8_stringview id)
+    {
+      LinearGradientAttributes attributes;
+      ById<SVGLinearGradientElement>(*fixture.Document, id).CollectGradientAttributes(attributes);
+      return attributes;
+    };
+
+    // They're followed up to one that has been already.
+    auto a = attributesOf(u8"a");
+    CHECK(a.X1().ToString() == u8"0.1");
+    CHECK(a.SpreadMethod() == SpreadMethod::Repeat);
+    CHECK(a.X2().ToString() == u8"0.2");
+
+    // One that isn't a gradient isn't one.
+    auto toShape = attributesOf(u8"toShape");
+    CHECK(toShape.X1().ToString() == u8"0.3");
+    CHECK(toShape.X2().ToString() == u8"100%");
+
+    // One that isn't rendered isn't used, nor are its own templates.
+    auto toUnrendered = attributesOf(u8"toUnrendered");
+    CHECK(toUnrendered.X1().ToString() == u8"0.5");
+    CHECK(toUnrendered.Y1().ToString() == u8"0%");
+    CHECK(toUnrendered.X2().ToString() == u8"100%");
+  }
+
+  TEST_CASE("SVGPatternElement: templates", "[SVG][SVGPatternElement][svg:PaintServerTemplates]")
+  {
+    ResolverFixture fixture {
+      u8R"html(<!DOCTYPE html><svg>)html"
+      u8R"html(<pattern id=a href="#b"><title>A</title><desc>B</desc><metadata>C</metadata>D</pattern>)html"
+      u8R"html(<pattern id=b href="#c"><g /></pattern><pattern id=c href="#a" />)html"
+      u8R"html(<pattern id=toGradient href="#gradient" /><linearGradient id=gradient />)html"
+      u8R"html(<pattern id=toUnrendered href="#unrendered" /></svg>)html"
+      u8R"html(<svg style="display: none"><pattern id=unrendered /></svg>)html"};
+    (void)fixture.Document->UpdateLayout();
+    auto pattern = [&](utf8_stringview id) -> const SVGPatternElement &
+    {
+      return ById<SVGPatternElement>(*fixture.Document, id);
+    };
+    auto chainOf = [&](utf8_stringview id)
+    {
+      std::string ids;
+      for (const auto &link : pattern(id).TemplateChain())
+      {
+        ids += css::tests::ToNarrow(link->IdForStyleResolution()) + " ";
+      }
+      return ids;
+    };
+
+    CHECK(chainOf(u8"a") == "a b c ");
+    CHECK(chainOf(u8"toGradient") == "toGradient ");
+    CHECK(chainOf(u8"toUnrendered") == "toUnrendered ");
+    // Elements that only describe it aren't its content.
+    CHECK_FALSE(pattern(u8"a").HasContent());
+    CHECK(pattern(u8"b").HasContent());
+    CHECK_FALSE(pattern(u8"c").HasContent());
   }
 
   TEST_CASE("SVGPatternElement: attributes", "[SVG][SVGPatternElement]")

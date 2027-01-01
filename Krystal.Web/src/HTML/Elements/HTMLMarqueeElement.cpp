@@ -3,6 +3,9 @@
 #include "Krystal.Web/Animation/KeyframeAnimationOptions.hpp"
 #include "Krystal.Web/Animation/Keyframes/KeyframeInput.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/BoxLayout/LayoutBoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/UserAgentStyleSheets.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/ElementFactory.hpp"
@@ -12,6 +15,8 @@
 #include "Krystal.Web/HTML/Elements/HTMLElementFactory.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <cmath>
@@ -140,18 +145,36 @@ namespace krys::web
 
     // The marquee's content box, and the size of its contents: the mover's max-content width, or its height.
     NodeDocument().UpdateLayoutIgnorePendingStylesheets();
-    auto *marqueeBox = DynamicDowncast<RenderBox>(Renderer());
-    auto *moverBox = DynamicDowncast<RenderBox>(mover->Renderer());
-    if (!marqueeBox || !moverBox)
-    {
-      return;
-    }
     auto direction = DirectionOf(*this);
     bool horizontal = direction == MarqueeDirection::Left || direction == MarqueeDirection::Right;
-    float marqueeSize =
-      horizontal ? marqueeBox->ContentBoxWidth().ToFloat() : marqueeBox->ContentBoxHeight().ToFloat();
-    float contentSize =
-      horizontal ? moverBox->MaxPreferredLogicalWidth().ToFloat() : moverBox->ContentBoxHeight().ToFloat();
+    float marqueeSize = 0;
+    float contentSize = 0;
+    if (const auto *placement = painting::PlacementOf(*this))
+    {
+      auto marqueeContent = painting::ContentSizeOf(*placement, *this);
+      auto moverContent = painting::ContentSizeOf(*placement, *mover);
+      const auto *moverBox = DynamicDowncast<layout::ElementBox>(placement->Tree().BoxOf(*mover));
+      if (!marqueeContent || !moverContent || !moverBox)
+      {
+        return;
+      }
+      marqueeSize = (horizontal ? marqueeContent->Width() : marqueeContent->Height()).ToFloat();
+      contentSize =
+        (horizontal ? layout::MaxContentWidthOf(placement->Tree(), *moverBox) : moverContent->Height())
+          .ToFloat();
+    }
+    else
+    {
+      auto *marqueeBox = DynamicDowncast<RenderBox>(Renderer());
+      auto *moverBox = DynamicDowncast<RenderBox>(mover->Renderer());
+      if (!marqueeBox || !moverBox)
+      {
+        return;
+      }
+      marqueeSize = (horizontal ? marqueeBox->ContentBoxWidth() : marqueeBox->ContentBoxHeight()).ToFloat();
+      contentSize =
+        (horizontal ? moverBox->MaxPreferredLogicalWidth() : moverBox->ContentBoxHeight()).ToFloat();
+    }
     float innerSize = marqueeSize - contentSize;
 
     // Each loop moves the contents from one place to another: in a scroll, in from one edge and out the

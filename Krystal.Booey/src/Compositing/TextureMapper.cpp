@@ -2,6 +2,7 @@
 #include "Krystal.Booey/GraphicsContextRender2D.hpp"
 #include "Krystal.Booey/ImageBufferTextures.hpp"
 #include "Krystal.Core/Containers/Array.hpp"
+#include "Krystal.Gfx/Render2D/PlaneTransform.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
@@ -64,7 +65,7 @@ namespace krys::boo
 
   void TextureMapper::SetTransform(const TransformationMatrix &matrix) noexcept
   {
-    _renderer->SetTransform(_baseTransform * matrix.ToAffineTransform());
+    _renderer->SetTransform(TransformationMatrix(_baseTransform) * matrix);
   }
 
   void TextureMapper::DrawBorder(const Colour &color, float width, const RectF &targetRect,
@@ -75,11 +76,21 @@ namespace krys::boo
       return;
     }
 
-    web::Path path;
-    path.AddRect(targetRect);
+    // As wide on either side of its edges.
+    auto outer = targetRect;
+    outer.Inflate(width / 2);
+    auto inner = targetRect;
+    inner.Inflate(-width / 2);
     _renderer->Save();
     SetTransform(modelViewMatrix);
-    _renderer->StrokePath(path.PaintPath(), {.Width = width}, gfx::Paint2D(color));
+    if (inner.IsEmpty())
+    {
+      _renderer->FillRect(outer, gfx::Paint2D(color));
+    }
+    else
+    {
+      _renderer->FillRectWithRoundedHole(outer, RoundedRect(inner), gfx::Paint2D(color));
+    }
     _renderer->Restore();
   }
 
@@ -219,6 +230,22 @@ namespace krys::boo
     _renderer->Restore();
   }
 
+  namespace
+  {
+    /// @brief The pixels of the target that @p quad touches, but for those it only does by rounding: an edge
+    /// that's meant to be between pixels may come out a little past that.
+    KRYS_NODISCARD RectI TouchedPixels(const QuadF &quad) noexcept
+    {
+      constexpr auto Slack = 1.f / 256;
+      auto rect = quad.BoundingBox();
+      if (rect.Width() > 2 * Slack && rect.Height() > 2 * Slack)
+      {
+        rect.Inflate(-Slack);
+      }
+      return EnclosingRectI(rect);
+    }
+  }
+
   void TextureMapper::BeginClip(const TransformationMatrix &modelViewMatrix,
                                 const RoundedRect &targetRect) noexcept
   {
@@ -228,11 +255,11 @@ namespace krys::boo
     {
       // A rectilinear clip is a scissor around the pixels it touches, so a clip at a fractional position
       // doesn't fade the edge it cuts.
-      auto quad = modelViewMatrix.ProjectQuad(QuadF(targetRect.Rect()));
-      auto rect = quad.EnclosingBoundingBox();
+      const auto quad = _baseTransform.MapQuad(modelViewMatrix.ProjectQuad(QuadF(targetRect.Rect())));
+      const auto rect = TouchedPixels(quad);
       if (modelViewMatrix.IsAffine() && quad.IsRectilinear() && !rect.IsEmpty())
       {
-        SetTransform(TransformationMatrix());
+        _renderer->SetTransform(AffineTransform());
         _renderer->ClipRect(RectF(rect));
         SetTransform(modelViewMatrix);
       }
@@ -246,9 +273,19 @@ namespace krys::boo
       _renderer->ClipRoundedRect(targetRect);
     }
 
-    auto bounds = EnclosingRectI(modelViewMatrix.MapQuad(QuadF(targetRect.Rect())).BoundingBox());
+    const auto seen = gfx::PlaneTransform::Of(modelViewMatrix).SeenBounds(targetRect.Rect());
+    auto bounds = seen ? EnclosingRectI(*seen) : RectI();
     bounds.Intersect(ClipBounds());
     _clipBounds.push_back(bounds);
+  }
+
+  void TextureMapper::BeginCut(const web::PlaneCut &cut) noexcept
+  {
+    _renderer->Save();
+    _renderer->SetTransform(_baseTransform);
+    _renderer->ClipToSide({cut.Through.X(), cut.Through.Y()}, {cut.Along.Width(), cut.Along.Height()},
+                          cut.IsLeft);
+    _clipBounds.push_back(ClipBounds());
   }
 
   void TextureMapper::EndClip() noexcept
@@ -284,11 +321,20 @@ namespace krys::boo
       ++layers;
     }
     _groupLayerCounts.push_back(layers);
+
+    // Its filters bring what's outside the clip into it.
+    auto bounds = ClipBounds();
+    if (auto inverse = filters.empty() ? null : _baseTransform.Inverse())
+    {
+      bounds = EnclosingRectI(inverse->MapRect(RectF(_renderer->GetClip().Bounds)));
+    }
+    _clipBounds.push_back(bounds);
   }
 
   void TextureMapper::EndGroup() noexcept
   {
-    krys_debug_assert(!_groupLayerCounts.empty());
+    krys_debug_assert(!_groupLayerCounts.empty() && _clipBounds.size() > 1u);
+    _clipBounds.pop_back();
     for (uint32 i = 0; i < _groupLayerCounts.back(); ++i)
     {
       _renderer->EndLayer();

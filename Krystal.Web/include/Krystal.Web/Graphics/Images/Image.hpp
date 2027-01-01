@@ -48,6 +48,7 @@ namespace krys
 namespace krys::web
 {
   class GraphicsContext;
+  struct ImageNaturalDimensions;
   class NativeImage;
 
   /// @brief Something drawable as an image: a bitmap image, an SVG image or a generated image (a gradient).
@@ -158,8 +159,8 @@ namespace krys::web
       return false;
     }
 
-    virtual void ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                            SizeF &intrinsicRatio) noexcept;
+    /// @brief The natural dimensions it has, as its metadata turns it.
+    KRYS_NODISCARD virtual ImageNaturalDimensions NaturalDimensions() const noexcept;
 
     KRYS_NODISCARD virtual SizeF
       Size(img::ImageOrientation = img::ImageOrientation::Orientation::FromImage) const noexcept = 0;

@@ -17,13 +17,13 @@ namespace krys::web::tests
       body += notation;
       body += u8"><mspace id=c width=2em height=1em></mspace></menclose></math>";
       auto fixture = AhemMathDocument(body);
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       return fixture;
     }
 
     KRYS_NODISCARD RenderBox &EnclosureOf(ResolverFixture &fixture) noexcept
     {
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       auto *renderer = fixture.ById(u8"e").Renderer();
       REQUIRE(renderer);
       REQUIRE(Is<RenderMathMLMenclose>(*renderer));

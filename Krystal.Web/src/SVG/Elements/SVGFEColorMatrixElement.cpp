@@ -71,16 +71,16 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEColorMatrixElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEColorMatrixElement::CreateFilterPrimitive() const noexcept
   {
-    // Without values, each type's default leaves the input as it is; with the wrong number of them, the
-    // primitive is in error (the spec leaves this open: w3c/fxtf-drafts#237).
+    // The wrong number of values passes the input through, and without any, each type's default leaves it as
+    // it is.
+    // @see https://drafts.csswg.org/filter-effects-1/#element-attrdef-fecolormatrix-values
     if (HasAttribute(SVGNames::ValuesAttr().LocalName()))
     {
       if (HasWrongNumberOfValues())
       {
-        return null;
+        return FilterPrimitive::Offset {};
       }
       return FilterPrimitive::ColourMatrix {GetType(), Values()};
     }

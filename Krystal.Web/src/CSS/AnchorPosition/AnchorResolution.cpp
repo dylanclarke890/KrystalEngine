@@ -26,8 +26,11 @@
 
 #include "Krystal.Core/Assert.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorGeometry.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/Internals/ImplicitAnchorElementName.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Resolution/TreeScopeStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -35,6 +38,7 @@
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
 #include "Krystal.Web/HTML/Interaction/PopoverData.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -96,13 +100,11 @@ namespace krys::web::css
   // anchor scope affecting this name, returns nullptr.
   // (*): an anchor element can also establish an anchor scope containing itself. In this case, the return
   // value is itself.
-  static const web::Element *AnchorScopeForAnchorName(const RenderBoxModelObject &renderer,
+  static const web::Element *AnchorScopeForAnchorName(const web::Element &element,
                                                       const ResolvedScopedName &anchorName) noexcept
   {
     // Traverse up the composed tree through itself and each ancestor.
-    const web::Element *anchorElement = renderer.GetElement();
-    krys_debug_assert(anchorElement);
-    for (const auto *currentAncestor = anchorElement; currentAncestor;
+    for (const auto *currentAncestor = &element; currentAncestor;
          currentAncestor = currentAncestor->ParentElementInComposedTree())
     {
       const auto *currentAncestorStyle = currentAncestor->BoxStyle();
@@ -197,39 +199,29 @@ namespace krys::web::css
   }
 
   // @see https://drafts.csswg.org/css-anchor-position-1/#acceptable-anchor-element
-  static bool IsAcceptableAnchorElement(const RenderBoxModelObject &anchorRenderer,
+  static bool IsAcceptableAnchorElement(const web::Element &anchor,
                                         const web::Element &anchorPositionedElement,
                                         const Maybe<ResolvedScopedName> &anchorName = null) noexcept
   {
-    // "Possible anchor is either an element or a fully styleable tree-abiding pseudo-element."
-    // This always have an associated Element (for ::before/::after it is PseudoElement).
-    if (!anchorRenderer.GetElement())
+    // The anchor and anchor-positioned element must be in the same scope.
+    if (anchorName
+        && AnchorScopeForAnchorName(anchor, *anchorName)
+             != AnchorScopeForAnchorName(anchorPositionedElement, *anchorName))
     {
       return false;
     }
+    if (UsesBoxLayoutForAnchors(anchor.NodeDocument()))
+    {
+      return IsLaidOutBefore(anchor, anchorPositionedElement);
+    }
 
+    const auto *renderer = DynamicDowncast<RenderBoxModelObject>(anchor.Renderer());
     const auto *anchorPositionedRenderer = DynamicDowncast<RenderBox>(anchorPositionedElement.Renderer());
-    krys_debug_assert(anchorPositionedRenderer);
-    if (!anchorPositionedRenderer)
+    if (!renderer || !anchorPositionedRenderer)
     {
       return false;
     }
-
-    if (anchorName)
-    {
-      // Check that anchorRenderer has the specified name.
-      krys_debug_assert(std::ranges::any_of(anchorRenderer.Style().AnchorNames(), [&](const auto &scopedName)
-                                            { return scopedName.Name == anchorName->Name(); }));
-
-      // The anchor and anchor-positioned element must be in the same scope.
-      const auto *anchorScopeElement = AnchorScopeForAnchorName(anchorRenderer, *anchorName);
-      const auto *anchorPositionedScopeElement =
-        AnchorScopeForAnchorName(*anchorPositionedRenderer, *anchorName);
-      if (anchorScopeElement != anchorPositionedScopeElement)
-      {
-        return false;
-      }
-    }
+    const auto &anchorRenderer = *renderer;
 
     const auto *containingBlock = anchorPositionedRenderer->Container();
     krys_debug_assert(containingBlock);
@@ -291,8 +283,7 @@ namespace krys::web::css
       // "If [a spec] defines is an implicit anchor element for query el which is an acceptable anchor element
       // for query el, return that element."
       // @see https://drafts.csswg.org/css-anchor-position-1/#target
-      const auto *anchor = DynamicDowncast<RenderBoxModelObject>(implicitAnchorElement->Renderer());
-      if (anchor && IsAcceptableAnchorElement(*anchor, anchorPositionedElement))
+      if (IsAcceptableAnchorElement(*implicitAnchorElement, anchorPositionedElement))
       {
         return implicitAnchorElement;
       }
@@ -317,11 +308,11 @@ namespace krys::web::css
       return nullptr;
     }
 
-    for (const auto *anchor : it->second | std::views::reverse)
+    for (const auto &anchor : it->second | std::views::reverse)
     {
       if (IsAcceptableAnchorElement(*anchor, anchorPositionedElement, anchorName))
       {
-        return ShareRefPtr(anchor->GetElement());
+        return anchor;
       }
     }
 
@@ -330,46 +321,24 @@ namespace krys::web::css
 
   static AnchorsForAnchorName CollectAnchorsForAnchorName(const Document &document) noexcept
   {
-    const auto *renderView = document.GetRenderView();
-    if (!renderView)
-    {
-      return {};
-    }
-
     AnchorsForAnchorName anchorsForAnchorName;
-
-    for (const auto *anchorRenderer : renderView->Anchors())
+    for (const auto &element : document.NamedAnchors())
     {
-      const auto *anchorElement = anchorRenderer->GetElement();
-      krys_debug_assert(anchorElement);
-      if (!anchorElement)
+      const auto *style = element->BoxStyle();
+      if (!style)
       {
         continue;
       }
-
-      for (const auto &scopedName : anchorRenderer->Style().AnchorNames())
+      for (const auto &name : style->AnchorNames())
       {
-        auto resolvedScopedName = ResolvedScopedName::CreateFromScopedName(*anchorElement, scopedName);
-        anchorsForAnchorName[resolvedScopedName].push_back(anchorRenderer);
+        anchorsForAnchorName[ResolvedScopedName::CreateFromScopedName(*element, name)].push_back(element);
       }
     }
-
-    // Sort them in tree order.
     for (auto &[name, anchors] : anchorsForAnchorName)
     {
-      std::ranges::sort(anchors,
-                        [](const RenderBoxModelObject *a, const RenderBoxModelObject *b)
-                        {
-                          // FIXME: Figure out anonymous pseudo-elements.
-                          if (!a->GetElement() || !b->GetElement())
-                          {
-                            return !!b->GetElement();
-                          }
-                          return std::is_lt(
-                            dom::TreeOrder<dom::TreeType::ComposedTree>(*a->GetElement(), *b->GetElement()));
-                        });
+      std::ranges::sort(anchors, [](const Ref<web::Element> &a, const Ref<web::Element> &b)
+                        { return PrecedesInFlatTree(*a, *b); });
     }
-
     return anchorsForAnchorName;
   }
 
@@ -390,6 +359,16 @@ namespace krys::web::css
     return anchorElements;
   }
 
+  AnchorPositionedKey AnchorPositionedKeyOf(const web::Element &element) noexcept
+  {
+    if (const auto *pseudoElement = DynamicDowncast<PseudoElement>(element))
+    {
+      return {ShareRefPtr<const web::Element>(pseudoElement->HostElement()),
+              PseudoElementIdentifier {pseudoElement->GetPseudoElementType()}};
+    }
+    return {ShareRefPtr(&element), null};
+  }
+
   void UpdateAnchorPositioningStatesAfterInterleavedLayout(
     Document &document, AnchorPositionedStates &anchorPositionedStates) noexcept
   {
@@ -400,6 +379,10 @@ namespace krys::web::css
 
     // FIXME: Make the code below oeprate on renderers (boxes) rather than elements.
     auto anchorsForAnchorName = CollectAnchorsForAnchorName(document);
+    if (auto *view = document.View())
+    {
+      view->UpdateFragmentsForStyle();
+    }
 
     for (auto &[key, statePtr] : anchorPositionedStates)
     {
@@ -416,15 +399,20 @@ namespace krys::web::css
           }
 
           auto *renderer = element ? element->Renderer() : nullptr;
-          if (renderer)
+          const auto *boxStyle = element ? element->BoxStyle() : nullptr;
+          if (boxStyle)
           {
             // FIXME: Remove the redundant anchorElements member. The mappings are available in
             // anchorPositionedToAnchorMap.
             state.AnchorElements =
               FindAnchorsForAnchorPositionedElement(*element, state.AnchorNames, anchorsForAnchorName);
-            if (IsLayoutTimeAnchorPositioned(renderer->Style()))
+            if (IsLayoutTimeAnchorPositioned(*boxStyle))
             {
-              renderer->SetNeedsLayout();
+              const_cast<web::Element &>(*element).MarkForLayout(dom::LayoutMark::NeedsLayout);
+              if (renderer)
+              {
+                renderer->SetNeedsLayout();
+              }
             }
 
             List<ResolvedAnchor> anchors;
@@ -432,16 +420,22 @@ namespace krys::web::css
             {
               auto *anchorRenderer =
                 anchorElement ? DynamicDowncast<RenderBoxModelObject>(anchorElement->Renderer()) : nullptr;
-              anchors.push_back(
-                ResolvedAnchor {.Renderer = CreateWeakPtr(anchorRenderer), .Name = anchorName});
+              anchors.push_back(ResolvedAnchor {
+                .Element = anchorElement, .Renderer = CreateWeakPtr(anchorRenderer), .Name = anchorName});
             }
             document.TreeScopeStyle().AnchorPositioning().AnchorPositionedToAnchorMap().insert_or_assign(
               element.get(), AnchorPositionedToAnchorEntry {
                                .Element = CreateWeakPtr(const_cast<web::Element *>(element.get())),
                                .PseudoElementIdentifier = key.second,
-                               .Anchors = krys::move(anchors)});
+                               .Anchors = krys::move(anchors),
+                               .RememberedScroll = {}});
+            RememberAnchorScroll(*element);
+            if (UsesBoxLayoutForAnchors(document))
+            {
+              document.TreeScopeStyle().AnchorPositioning().NoteAnchorPlaces(*element);
+            }
           }
-          state.Stage = renderer && renderer->Style().UsesAnchorFunctions()
+          state.Stage = boxStyle && boxStyle->UsesAnchorFunctions()
                           ? AnchorPositionResolutionStage::ResolveAnchorFunctions
                           : AnchorPositionResolutionStage::Resolved;
           break;

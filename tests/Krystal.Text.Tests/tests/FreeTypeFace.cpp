@@ -104,7 +104,7 @@ namespace krys::text::tests
     CHECK(*metrics.CapHeight > 0.f);
 
     // H sits on the baseline (y pointing up) and reaches the cap height.
-    const auto bounds = face->GlyphBounds(h, GlyphOrientation::Horizontal);
+    const auto bounds = face->GlyphBounds(h);
     REQUIRE(bounds);
     CHECK(bounds->Y() == *metrics.CapHeight);
     const auto advance = face->GlyphAdvance(h, GlyphOrientation::Horizontal);
@@ -127,13 +127,22 @@ namespace krys::text::tests
     CHECK(face->GlyphOutline(face->GlyphIndex(U' '), size, {}).IsEmpty());
 
     // Bounds measure the synthetic styles too, as the outline has them.
-    const auto obliqueBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Oblique = true});
+    const auto obliqueBounds = face->GlyphBounds(h, {.Oblique = true});
     REQUIRE(obliqueBounds);
     CHECK(obliqueBounds->Width() - bounds->Width()
           == Catch::Approx(*metrics.CapHeight * SyntheticStyle::ObliqueSlant).margin(1.0));
-    const auto boldBounds = face->GlyphBounds(h, GlyphOrientation::Horizontal, {.Bold = true});
+    const auto boldBounds = face->GlyphBounds(h, {.Bold = true});
     REQUIRE(boldBounds);
     CHECK(boldBounds->Width() > bounds->Width());
     CHECK(boldBounds->Y() > bounds->Y());
+
+    // On a line running down, in a font without metrics of its own for that, a glyph is in the middle of its
+    // advance both ways.
+    const auto down = face->GlyphAdvance(h, GlyphOrientation::Vertical);
+    REQUIRE(down);
+    const auto origin = face->VerticalOrigin(h);
+    REQUIRE(origin);
+    CHECK(origin->X() == Catch::Approx(*advance / 2).margin(1.0));
+    CHECK(origin->Y() - bounds->Y() == Catch::Approx((*down - bounds->Height()) / 2).margin(1.0));
   }
 }

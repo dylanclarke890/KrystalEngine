@@ -91,7 +91,8 @@ namespace krys::web
     RenderLayer &_layer;
     /// @brief Whether the area is in the frame view's scrollable areas.
     bool _registeredScrollableArea {false};
-    ScrollPosition _scrollPosition;
+    /// @brief How far it's scrolled if its box isn't an element's, which keeps that otherwise.
+    ScrollPosition _anonymousScrollPosition;
     Maybe<ScrollPosition> _postLayoutScrollPosition;
 
     // For layers with overflow, we have a pair of scrollbars.
@@ -111,8 +112,6 @@ namespace krys::web
     }
 
     void Clear() noexcept;
-
-    void RestoreScrollPosition() noexcept;
 
     void SetPostLayoutScrollPosition(Maybe<ScrollPosition> position) noexcept;
 
@@ -232,10 +231,7 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanShowNonOverlayScrollbars() const noexcept final;
 
-    KRYS_NODISCARD ScrollPosition GetScrollPosition() const noexcept final
-    {
-      return _scrollPosition;
-    }
+    KRYS_NODISCARD ScrollPosition GetScrollPosition() const noexcept final;
 
     KRYS_NODISCARD Scrollbar *HorizontalScrollbar() const noexcept final
     {
@@ -256,10 +252,7 @@ namespace krys::web
       return true;
     }
 
-    KRYS_NODISCARD ScrollAnchoringController *GetScrollAnchoringController() const noexcept final
-    {
-      return _scrollAnchoringController.get();
-    }
+    KRYS_NODISCARD ScrollAnchoringController *GetScrollAnchoringController() const noexcept final;
 
     KRYS_NODISCARD bool IsScrollCornerVisible() const noexcept final;
 

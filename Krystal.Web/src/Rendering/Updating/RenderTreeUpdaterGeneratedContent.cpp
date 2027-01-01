@@ -25,6 +25,7 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdaterGeneratedContent.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
@@ -33,7 +34,6 @@
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleUpdate.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
-#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderQuote.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderDescendantIterator.hpp"

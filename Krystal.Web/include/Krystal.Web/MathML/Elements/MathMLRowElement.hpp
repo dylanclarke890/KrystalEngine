@@ -46,5 +46,24 @@ namespace krys::web
 
     KRYS_NODISCARD RenderPtr<RenderElement>
       CreateElementRenderer(css::ComputedStyle &&style) noexcept override;
+
+  private:
+    KRYS_NODISCARD bool IsMathMLRow() const noexcept final
+    {
+      return true;
+    }
   };
 }
+
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::MathMLRowElement)
+  KRYS_NODISCARD static bool IsType(const krys::web::MathMLElement &element) noexcept
+  {
+    return element.IsMathMLRow();
+  }
+
+  KRYS_NODISCARD static bool IsType(const krys::web::Node &node) noexcept
+  {
+    auto *element = krys::DynamicDowncast<krys::web::MathMLElement>(node);
+    return element && IsType(*element);
+  }
+KRYS_SPECIALIZE_TYPE_CAST_TRAITS_END();

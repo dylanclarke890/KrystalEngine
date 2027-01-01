@@ -31,6 +31,7 @@
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Commands/ApplyStyleCommand.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 
 namespace krys::web
 {
@@ -56,11 +57,11 @@ namespace krys::web
     RefPtr<ContainerNode> parent = ShareRefPtr(_node->ParentNode());
     if (!parent
         || (_shouldAssumeContentIsAlwaysEditable == DoNotAssumeContentIsAlwaysEditable
-            && !IsEditableNode(*parent) && parent->Renderer()))
+            && !IsEditableNode(*parent) && RenderedStyleOf(*parent)))
     {
       return;
     }
-    krys_debug_assert(IsEditableNode(*parent) || !parent->Renderer());
+    krys_debug_assert(IsEditableNode(*parent) || !RenderedStyleOf(*parent));
 
     _parent = krys::move(parent);
     _refChild = ShareRefPtr(_node->NextSibling());

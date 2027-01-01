@@ -12,8 +12,6 @@
 
 namespace krys::web
 {
-  class GraphicsContext;
-
   /// @brief The base of the filter primitive elements, for the SVGFilterPrimitiveStandardAttributes mixin:
   /// their subregion and result name, and the primitive each is.
   /// @see https://drafts.csswg.org/filter-effects-1/#InterfaceSVGFilterPrimitiveStandardAttributes
@@ -113,9 +111,9 @@ namespace krys::web
       return {};
     }
 
-    /// @brief What the primitive does, as its attributes and style give it; none when they make it invalid.
-    KRYS_NODISCARD virtual Maybe<FilterPrimitive::Effect>
-      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept = 0;
+    /// @brief What the primitive does, as its attributes and style give it: with ones that make no sense, its
+    /// input or nothing.
+    KRYS_NODISCARD virtual FilterPrimitive::Effect CreateFilterPrimitive() const noexcept = 0;
 
     /// @brief Rebuilds the filters using the primitive, after an attribute or style it's built from changes.
     void PrimitiveAttributeChanged(const QualifiedName &attribute) noexcept;

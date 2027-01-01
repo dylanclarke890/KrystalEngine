@@ -8,6 +8,7 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -319,7 +320,7 @@ namespace krys::web
 
   void HTMLTextAreaElement::HandleBeforeTextInsertedEvent(BeforeTextInsertedEvent &event) const noexcept
   {
-    krys_debug_assert(Renderer());
+    krys_debug_assert(RenderedStyleOf(*this));
     int32 signedMaxLength = MaxLength();
     if (signedMaxLength < 0)
     {
@@ -409,7 +410,7 @@ namespace krys::web
   void HTMLTextAreaElement::UpdateFocusAppearance(html::SelectionRestorationMode restorationMode,
                                                   SelectionRevealMode revealMode) noexcept
   {
-    if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
+    if (restorationMode == html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart && HasCachedSelection())
     {
       RestoreCachedSelection(revealMode);
     }
@@ -422,7 +423,7 @@ namespace krys::web
 
   void HTMLTextAreaElement::DefaultEventHandler(Event &event) noexcept
   {
-    if (Renderer())
+    if (RenderedStyleOf(*this))
     {
       if (event.IsMouseEvent() || event.Type() == u8"blur")
       {
@@ -511,7 +512,7 @@ namespace krys::web
       return;
     }
 
-    krys_debug_assert(Renderer());
+    krys_debug_assert(RenderedStyleOf(*this));
     auto &self = const_cast<HTMLTextAreaElement &>(*this);
     _value = InnerTextValue();
     self.SetFormControlValueMatchesRenderer(true);
@@ -596,10 +597,7 @@ namespace krys::web
     }
     else if (localName == u8"rows" || localName == u8"cols")
     {
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-      }
+      ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     }
     else if (localName == u8"maxlength")
     {

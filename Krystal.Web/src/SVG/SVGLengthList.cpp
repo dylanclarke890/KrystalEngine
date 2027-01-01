@@ -43,23 +43,17 @@ namespace krys::web
         buffer.remove_prefix(1);
       }
 
-      if (buffer.size() == start.size())
-      {
-        break;
-      }
-
       auto length = svg::Length::Parse(_lengthMode, start.substr(0, start.size() - buffer.size()));
       if (!length)
       {
-        break;
+        ClearItems();
+        return false;
       }
 
       Append(SVGLength::Create(krys::move(*length)));
       svg::SkipCommaWhitespace(buffer);
     }
-
-    // FIXME: Should this ClearItems() on failure like SVGTransformList does?
-    return buffer.empty();
+    return true;
   }
 
   DOMString SVGLengthList::ValueAsString() const noexcept

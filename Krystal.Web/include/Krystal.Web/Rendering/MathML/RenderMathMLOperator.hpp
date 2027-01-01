@@ -28,8 +28,8 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathOperator.hpp"
 #include "Krystal.Web/MathML/MathMLOperatorDictionary.hpp"
-#include "Krystal.Web/Rendering/MathML/MathOperator.hpp"
 #include "Krystal.Web/Rendering/MathML/RenderMathMLToken.hpp"
 
 namespace krys::web

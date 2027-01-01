@@ -21,8 +21,7 @@ namespace krys::web
 
     KRYS_NODISCARD List<DOMStringAtom> FilterEffectInputsNames() const noexcept final;
 
-    KRYS_NODISCARD Maybe<FilterPrimitive::Effect>
-      CreateFilterPrimitive(const GraphicsContext &destinationContext) const noexcept final;
+    KRYS_NODISCARD FilterPrimitive::Effect CreateFilterPrimitive() const noexcept final;
   };
 }
 

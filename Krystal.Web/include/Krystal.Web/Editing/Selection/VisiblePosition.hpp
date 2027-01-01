@@ -128,9 +128,6 @@ namespace krys::web
 
     KRYS_NODISCARD InlineBoxAndOffset GetInlineBoxAndOffset() const noexcept;
 
-    KRYS_NODISCARD InlineBoxAndOffset
-      GetInlineBoxAndOffset(text::TextDirection primaryDirection) const noexcept;
-
     struct LocalCaretRectResult
     {
       LayoutRect Rect;

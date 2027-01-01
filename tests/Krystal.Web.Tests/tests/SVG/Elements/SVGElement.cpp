@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "catch2/catch_test_macros.hpp"
+#include "catch2/generators/catch_generators.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Web.Tests/CSS/ResolverTestUtils.hpp"
 #include "Krystal.Web.Tests/SVG/TestSVGElement.hpp"
@@ -135,6 +136,27 @@ namespace krys::web::svg::tests
     relative->UpdateRelativeLengthsInformation();
     CHECK_FALSE(group->HasRelativeLengths());
     CHECK_FALSE(root.HasRelativeLengths());
+  }
+
+  TEST_CASE("SVGElement: `display` doesn't apply to what's never rendered",
+            "[SVG][SVGElement][svg:NeverRenderedElement]")
+  {
+    // They can be referred to, for which they have renderers, as can what's in a group that isn't displayed.
+    auto tag = GENERATE(as<utf8_string> {}, u8"defs", u8"symbol", u8"linearGradient", u8"radialGradient",
+                        u8"pattern", u8"marker", u8"clipPath", u8"mask", u8"filter", u8"g");
+    CAPTURE(css::tests::ToNarrow(tag));
+    auto child = utf8_string(tag == u8"filter" ? u8"feFlood" : u8"stop");
+    ResolverFixture fixture {u8"<svg><" + tag + u8" id=element style='display: none'><" + child
+                             + u8" id=child /></" + tag + u8"></svg><div id=div></div>"};
+    auto &document = *fixture.Document;
+    auto outside = document.CreateElementNS(infra::namespaces::SVG, DOMStringAtom(tag)).ReleaseValue();
+    REQUIRE_FALSE(document.GetElementById(u8"div")->AppendChild(*outside).HasException());
+    (void)document.UpdateLayout();
+    CHECK(document.GetElementById(u8"element")->Renderer());
+    CHECK(document.GetElementById(u8"child")->ExistingComputedStyle());
+
+    // One outside SVG isn't rendered.
+    CHECK_FALSE(outside->Renderer());
   }
 
   TEST_CASE("SVGElement: instances", "[SVG][SVGElement]")

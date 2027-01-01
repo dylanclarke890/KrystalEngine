@@ -347,7 +347,15 @@ namespace krys::boo
     {
       return;
     }
-    _needsDisplayRect.Unite(rect);
+    constexpr size_t MostRects = 16;
+    if (_needsDisplayRects.size() < MostRects)
+    {
+      _needsDisplayRects.push_back(rect);
+    }
+    else
+    {
+      _needsDisplayRects.back().Unite(rect);
+    }
     AddRepaintRect(rect);
     RequestFlush();
   }
@@ -634,7 +642,7 @@ namespace krys::boo
     {
       UpdateDebugIndicators();
     }
-    if (IsShowingRepaintCounter() && _backingStore && (_needsDisplay || !_needsDisplayRect.IsEmpty()))
+    if (IsShowingRepaintCounter() && _backingStore && (_needsDisplay || !_needsDisplayRects.empty()))
     {
       IncrementRepaintCount();
     }
@@ -644,10 +652,10 @@ namespace krys::boo
     {
       auto &client = Client();
       _animations.SetStaticTransforms({
-        .Translate = client.TransformMatrixForProperty(web::AnimatedProperty::Translate),
-        .Rotate = client.TransformMatrixForProperty(web::AnimatedProperty::Rotate),
-        .Scale = client.TransformMatrixForProperty(web::AnimatedProperty::Scale),
-        .Transform = client.TransformMatrixForProperty(web::AnimatedProperty::Transform),
+        .Translate = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Translate),
+        .Rotate = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Rotate),
+        .Scale = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Scale),
+        .Transform = client.TransformMatrixForProperty(*this, web::AnimatedProperty::Transform),
       });
     }
     SampleOwnAnimations(CompositingNow());
@@ -713,28 +721,28 @@ namespace krys::boo
     _visibleRect = EnclosingRectI(rect);
   }
 
-  void CompositedLayer::UpdateBackingStores(TextureMapper &textureMapper) noexcept
+  void CompositedLayer::UpdateBackingStores(TextureMapper &textureMapper, bool isFiltered) noexcept
   {
+    isFiltered = isFiltered || !CurrentFilters().empty();
     if (_backingStore)
     {
-      RectF dirty(PointF(), Size());
-      if (!_needsDisplay)
+      if (_needsDisplay)
       {
-        dirty.Intersect(_needsDisplayRect);
+        _needsDisplayRects = {RectF(PointF(), Size())};
       }
-      _backingStore->Update(textureMapper, *this, Size(), PageScaleFactor() * DeviceScaleFactor(), dirty,
-                            _visibleRect);
+      _backingStore->Update(textureMapper, *this, Size(), PageScaleFactor() * DeviceScaleFactor(),
+                            _needsDisplayRects, _visibleRect, isFiltered);
       _needsDisplay = false;
-      _needsDisplayRect = {};
+      _needsDisplayRects.clear();
     }
 
     if (auto *mask = MaskLayer())
     {
-      Downcast<CompositedLayer>(*mask).UpdateBackingStores(textureMapper);
+      Downcast<CompositedLayer>(*mask).UpdateBackingStores(textureMapper, isFiltered);
     }
     for (auto &child : Children())
     {
-      Downcast<CompositedLayer>(*child).UpdateBackingStores(textureMapper);
+      Downcast<CompositedLayer>(*child).UpdateBackingStores(textureMapper, isFiltered);
     }
   }
 

@@ -25,14 +25,12 @@
 
 #include "Krystal.Web/Editing/PositionIterator.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
+#include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLBodyElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
-#include "Krystal.Web/Rendering/Grid/RenderGrid.hpp"
-#include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
-#include "Krystal.Web/Rendering/RenderFlexibleBox.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
 
 namespace krys::web
 {
@@ -84,7 +82,7 @@ namespace krys::web
     }
 
     auto *anchorNode = GetNode();
-    if (anchorNode->Renderer() && !anchorNode->HasChildNodes()
+    if (RenderedStyleOf(*anchorNode) && !anchorNode->HasChildNodes()
         && _offsetInAnchor < LastOffsetForEditing(*anchorNode))
     {
       _offsetInAnchor = Position::UncheckedNextOffset(anchorNode, static_cast<uint32>(_offsetInAnchor));
@@ -129,7 +127,7 @@ namespace krys::web
     }
     else
     {
-      if (_offsetInAnchor && _anchorNode->Renderer())
+      if (_offsetInAnchor && RenderedStyleOf(*_anchorNode))
       {
         _offsetInAnchor =
           Position::UncheckedPreviousOffset(_anchorNode.get(), static_cast<uint32>(_offsetInAnchor));
@@ -207,26 +205,21 @@ namespace krys::web
       return false;
     }
 
-    auto *renderer = anchorNode->Renderer();
-    if (!renderer)
+    const auto *style = RenderedStyleOf(*anchorNode);
+    if (!style || style->Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
 
-    if (renderer->Style().Visibility() != css::computed::Visibility::Visible)
-    {
-      return false;
-    }
-
-    if (renderer->IsBR())
+    if (IsRenderedLineBreak(*anchorNode))
     {
       return Position(*this).IsCandidate();
     }
 
-    if (auto *renderText = DynamicDowncast<RenderText>(*renderer))
+    if (auto *text = DynamicDowncast<Text>(*anchorNode))
     {
       return !Position::NodeIsUserSelectNone(anchorNode)
-             && renderText->ContainsCaretOffset(static_cast<uint32>(_offsetInAnchor));
+             && HasCaretAt(*text, static_cast<uint32>(_offsetInAnchor));
     }
 
     if (PositionBeforeOrAfterNodeIsCandidate(*anchorNode))
@@ -239,20 +232,16 @@ namespace krys::web
       return false;
     }
 
-    if (auto *block = DynamicDowncast<RenderBlock>(*renderer))
+    if (IsRenderedContainer(*anchorNode))
     {
-      if (Is<RenderBlockFlow>(*block) || Is<RenderGrid>(*block) || Is<RenderFlexibleBox>(*block))
+      if (!HasRenderedHeight(*anchorNode) && !Is<HTMLBodyElement>(*anchorNode)
+          && !anchorNode->IsRootEditableElement())
       {
-        if (block->LogicalHeight() || Is<HTMLBodyElement>(*anchorNode) || anchorNode->IsRootEditableElement())
-        {
-          if (!Position::HasRenderedNonAnonymousDescendantsWithHeight(*block))
-          {
-            return AtStartOfNode() && !Position::NodeIsUserSelectNone(anchorNode);
-          }
-          return anchorNode->HasEditableStyle() && !Position::NodeIsUserSelectNone(anchorNode)
-                 && Position(*this).AtEditingBoundary();
-        }
         return false;
+      }
+      if (!HasRenderedContent(*anchorNode))
+      {
+        return AtStartOfNode() && !Position::NodeIsUserSelectNone(anchorNode);
       }
     }
 

@@ -14,6 +14,7 @@
 #include "Krystal.Web/DOM/Nodes/ShadowRoot.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/Editing/BeforeTextInsertedEvent.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -181,10 +182,9 @@ namespace krys::web
     {
       buttons->UpdateCheckedState(*this);
     }
-    if (auto *renderer = Renderer();
-        renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (const auto *style = BoxStyle(); style && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
     UpdateValidity();
     // (The render tree doesn't say, as there's no renderer for checkboxes.)
@@ -229,7 +229,7 @@ namespace krys::web
     html::Reflect<bool>(*this, u8"disabled", krys::move(value));
   }
 
-  FileList *HTMLInputElement::Files() noexcept
+  FileList *HTMLInputElement::Files() const noexcept
   {
     if (_inputType->IsFileUpload())
     {
@@ -328,10 +328,9 @@ namespace krys::web
       *this, css::SelectorPseudoClass::Indeterminate, newValue);
     _isIndeterminate = newValue;
 
-    if (auto *renderer = Renderer();
-        renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
+    if (const auto *style = BoxStyle(); style && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
     if (auto *cache = NodeDocument().ExistingAXObjectCache())
     {
@@ -783,6 +782,7 @@ namespace krys::web
     _canReceiveDroppedFiles = canReceiveDroppedFiles;
     if (auto *renderer = Renderer())
     {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
       renderer->UpdateFromElement();
     }
   }
@@ -1310,9 +1310,9 @@ namespace krys::web
       start = std::numeric_limits<uint32>::max();
       direction = html::TextFieldSelectionDirection::SelectionHasForwardDirection;
     }
-    uint32 end = restorationMode == html::SelectionRestorationMode::PlaceCaretAtStart
-                   ? start
-                   : std::numeric_limits<uint32>::max();
+    uint32 end = restorationMode == html::SelectionRestorationMode::SelectAll
+                   ? std::numeric_limits<uint32>::max()
+                   : start;
     SetSelectionRange(start, end, direction, revealMode);
   }
 
@@ -1454,7 +1454,7 @@ namespace krys::web
           {
             return;
           }
-          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll,
+          protectedThis->UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart,
                                                SelectionRevealMode::Reveal);
         });
     }
@@ -1471,7 +1471,8 @@ namespace krys::web
   {
     if (IsTextField())
     {
-      if (restorationMode == html::SelectionRestorationMode::RestoreOrSelectAll && HasCachedSelection())
+      if (restorationMode == html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart
+          && HasCachedSelection())
       {
         RestoreCachedSelection(revealMode);
       }
@@ -2164,7 +2165,8 @@ namespace krys::web
 
     if (NodeDocument().FocusedElement() == this)
     {
-      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrSelectAll, SelectionRevealMode::Reveal);
+      UpdateFocusAppearance(html::SelectionRestorationMode::RestoreOrPlaceCaretAtStart,
+                            SelectionRevealMode::Reveal);
     }
 
     SetChangedSinceLastFormControlChangeEvent(false);
@@ -2202,6 +2204,8 @@ namespace krys::web
         UpdatePlaceholderVisibility();
         InvalidateStyleForSubtree();
         SetFormControlValueMatchesRenderer(false);
+        // A button's box has the text.
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
       }
       UpdateValidity();
       if (SelfOrPrecedingNodesAffectDirAuto())
@@ -2251,10 +2255,7 @@ namespace krys::web
       _size = LimitToOnlyHTMLNonNegativeNumbersGreaterThanZero(value, DefaultSize);
       if (_size != oldSize)
       {
-        if (auto *renderer = Renderer())
-        {
-          renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-        }
+        ReportLayoutChange(dom::LayoutMark::NeedsLayout);
       }
     }
     else if (localName == u8"max" || localName == u8"min" || localName == u8"multiple"

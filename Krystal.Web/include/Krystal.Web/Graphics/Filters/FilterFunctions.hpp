@@ -3,11 +3,16 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Paint/FilterFunction.hpp"
+#include "Krystal.Web/Graphics/Filters/FilterPrimitive.hpp"
 #include "Krystal.Web/Graphics/Geometry/BoxExtents.hpp"
 
 namespace krys::web
 {
   struct BlendingContext;
+
+  /// @brief The filter primitive @p function is short for.
+  /// @see https://drafts.csswg.org/filter-effects-1/#ShorthandEquivalents
+  KRYS_NODISCARD FilterPrimitive::Effect ToFilterPrimitive(const krys::FilterFunction &function) noexcept;
 
   /// @brief How far past what's drawn @p function draws: a blur's or a shadow's reach.
   KRYS_NODISCARD IntOutsets Outsets(const krys::FilterFunction &function) noexcept;

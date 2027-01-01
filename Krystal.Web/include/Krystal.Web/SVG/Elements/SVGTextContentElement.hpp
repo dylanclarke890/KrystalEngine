@@ -81,6 +81,9 @@ namespace krys::web
     Ref<SVGAnimatedLength> _textLength;
     Ref<SVGAnimatedEnumeration> _lengthAdjust;
 
+    /// @brief Whether the `textLength` attribute is there and valid.
+    bool _hasTextLength {false};
+
   public:
     enum : uint16
     {
@@ -135,6 +138,10 @@ namespace krys::web
     /// when it's specified or animated, else 0.
     KRYS_NODISCARD float DesiredTextLength() const noexcept;
 
+    /// @brief The length the text is adjusted to, in user units by @p lengths, or null if `textLength` is
+    /// absent or invalid.
+    KRYS_NODISCARD Maybe<float> TextLength(const svg::LengthContext &lengths) const noexcept;
+
     KRYS_NODISCARD svg::LengthAdjust LengthAdjust() const noexcept
     {
       return _lengthAdjust->CurrentValue<svg::LengthAdjust>();
@@ -154,14 +161,6 @@ namespace krys::web
                           Maybe<DOMStringView> value) noexcept override;
 
     void SVGAttributeChanged(const QualifiedName &attributeName) noexcept override;
-
-    KRYS_NODISCARD bool
-      HasPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                         const DOMStringAtom &namespaceURI) const noexcept override;
-
-    void CollectPresentationalHintsForAttribute(const DOMStringAtom &localName,
-                                                const DOMStringAtom &namespaceURI, DOMStringView value,
-                                                css::MutableStyleProperties &style) noexcept override;
 
     KRYS_NODISCARD bool IsValid() const noexcept override
     {

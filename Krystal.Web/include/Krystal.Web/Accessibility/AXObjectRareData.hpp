@@ -38,10 +38,9 @@ namespace krys::web
 
     // Tables.
     AXObject::AXChildrenVector _tableRows;
-    AXObject::AXChildrenVector _tableColumns;
+    uint32 _columnCount {0};
     // The cell covering each slot (https://html.spec.whatwg.org/multipage/tables.html#concept-slots), by row then column.
     List<List<Maybe<AXId>>> _cellSlots;
-    RefPtr<AXObject> _tableHeaderContainer;
     bool _isExposableTable {false};
 
     // Rows and cells.
@@ -58,11 +57,6 @@ namespace krys::web
       return _tableRows;
     }
 
-    KRYS_NODISCARD const AXObject::AXChildrenVector &TableColumns() const noexcept
-    {
-      return _tableColumns;
-    }
-
     KRYS_NODISCARD uint32 RowCount() const noexcept
     {
       return static_cast<uint32>(_tableRows.size());
@@ -70,12 +64,12 @@ namespace krys::web
 
     KRYS_NODISCARD uint32 ColumnCount() const noexcept
     {
-      return static_cast<uint32>(_tableColumns.size());
+      return _columnCount;
     }
 
-    void AppendColumn(AXObject &column) noexcept
+    void SetColumnCount(uint32 count) noexcept
     {
-      _tableColumns.emplace_back(ShareRef(column));
+      _columnCount = count;
     }
 
     void AppendRow(AXObject &row) noexcept
@@ -93,16 +87,6 @@ namespace krys::web
       _isExposableTable = value;
     }
 
-    KRYS_NODISCARD AXObject *TableHeaderContainer() const noexcept
-    {
-      return _tableHeaderContainer.get();
-    }
-
-    void SetTableHeaderContainer(AXObject &object) noexcept
-    {
-      _tableHeaderContainer = ShareRefPtr(&object);
-    }
-
     KRYS_NODISCARD const List<List<Maybe<AXId>>> &CellSlots() const noexcept
     {
       return _cellSlots;
@@ -113,17 +97,13 @@ namespace krys::web
       return _cellSlots;
     }
 
-    /// @brief Forgets what the table's children determine (rows, columns, cell slots and the header
-    /// container), for when they're cleared.
+    /// @brief Forgets what the table's children determine (rows, columns and cell slots), for when
+    /// they're cleared.
     void ResetChildrenDependentTableFields() noexcept
     {
       _tableRows.clear();
-      _tableColumns.clear();
+      _columnCount = 0;
       _cellSlots.clear();
-      if (auto container = std::exchange(_tableHeaderContainer, nullptr))
-      {
-        container->DetachFromParent();
-      }
     }
 
     KRYS_NODISCARD uint32 RowIndex() const noexcept

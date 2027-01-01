@@ -101,6 +101,16 @@ namespace krys::web
       return false;
     }
 
+    KRYS_NODISCARD virtual bool IsRenderListBoxArea() const noexcept
+    {
+      return false;
+    }
+
+    KRYS_NODISCARD virtual bool IsElementScroller() const noexcept
+    {
+      return false;
+    }
+
     bool ScrollToPositionWithoutAnimation(const PointI &position,
                                           ScrollClamping clamping = ScrollClamping::Clamped) noexcept;
 

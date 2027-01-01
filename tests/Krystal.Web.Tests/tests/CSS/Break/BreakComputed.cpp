@@ -5,8 +5,8 @@
 #include "Krystal.Web/CSS/Break/Computed/BreakInside.hpp"
 #include "Krystal.Web/CSS/Break/Computed/Orphans.hpp"
 #include "Krystal.Web/CSS/Break/Computed/Widows.hpp"
+#include "Krystal.Web/CSS/Values/Computed/Numbers/NumberBlending.hpp"
 #include "Krystal.Web/CSS/Values/Computed/Numbers/NumberConversion.hpp"
-#include "Krystal.Web/CSS/Values/Generic/ValueOrKeywordConversion.hpp"
 #include "Krystal.Web/Graphics/Blending/BlendingContext.hpp"
 
 namespace krys::web::css::tests
@@ -18,10 +18,11 @@ namespace krys::web::css::tests
     using css::computed::Orphans;
     using css::computed::Widows;
 
-    CHECK(Convert<Orphans, PropertyId::Orphans>(u8"3").TryInteger() == Orphans::Integer {3});
-    CHECK(Convert<Widows, PropertyId::Widows>(u8"4").IsInteger());
-    CHECK(css::Blend(Orphans {Orphans::Integer {2}}, Orphans {Orphans::Integer {4}}, BlendingContext {0.5})
-          == Orphans {Orphans::Integer {3}});
+    CHECK(css::computed::InitialOrphans() == Orphans {2});
+    CHECK(css::computed::InitialWidows() == Widows {2});
+    CHECK(Convert<Orphans, PropertyId::Orphans>(u8"3") == Orphans {3});
+    CHECK(Convert<Widows, PropertyId::Widows>(u8"4") == Widows {4});
+    CHECK(css::Blend(Orphans {2}, Orphans {4}, BlendingContext {0.5}) == Orphans {3});
   }
 
   TEST_CASE_METHOD(BuilderFixture, "Style break keywords", "[Style][Values][Break]")

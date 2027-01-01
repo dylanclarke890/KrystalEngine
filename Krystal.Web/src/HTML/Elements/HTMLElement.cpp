@@ -24,6 +24,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/DOM/Trees/MutationAlgorithms.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/TextIterator.hpp"
 #include "Krystal.Web/HTML/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
@@ -532,13 +533,13 @@ namespace krys::web
 
     // 1. If element is not being rendered or if the user agent is a non-CSS user agent, then return element's
     //    descendant text content.
-    if (!Renderer())
+    if (!RenderedStyleOf(*this))
     {
       return TextContent().value_or(DOMString {});
     }
 
     // Skipped content (content-visibility) isn't rendered, but it isn't the descendant text content either.
-    if (Renderer()->IsSkippedContent())
+    if (IsSkippedInRendering(*this))
     {
       return {};
     }
@@ -1920,6 +1921,12 @@ namespace krys::web
     // The computed heading levels below, which `:heading()` matches, follow these.
     if (namespaceURI == null && (localName == u8"headingoffset" || localName == u8"headingreset")
         && oldValue != value)
+    {
+      InvalidateStyleForSubtree();
+    }
+
+    // What's inert is part of the style, and no selector need match it for that.
+    if (namespaceURI == null && localName == u8"inert" && oldValue.has_value() != value.has_value())
     {
       InvalidateStyleForSubtree();
     }

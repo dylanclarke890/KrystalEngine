@@ -43,13 +43,18 @@ namespace krys::web
     const SizeF _containerSize;
     const float _containerZoom;
     const net::Url _initialFragmentUrl;
+    const Maybe<svg::PreserveAspectRatio> _preserveAspectRatio;
 
   public:
-    KRYS_NODISCARD static Ref<SVGImageForContainer> Create(SVGImage *image, const SizeF &containerSize,
-                                                           float containerZoom,
-                                                           const net::Url &initialFragmentUrl) noexcept
+    /// @param preserveAspectRatio What fits the image's view box in the container, rather than its root's
+    /// attribute.
+    KRYS_NODISCARD static Ref<SVGImageForContainer>
+      Create(SVGImage *image, const SizeF &containerSize, float containerZoom,
+             const net::Url &initialFragmentUrl,
+             Maybe<svg::PreserveAspectRatio> preserveAspectRatio = null) noexcept
     {
-      return AdoptRef(*new SVGImageForContainer(image, containerSize, containerZoom, initialFragmentUrl));
+      return AdoptRef(*new SVGImageForContainer(image, containerSize, containerZoom, initialFragmentUrl,
+                                                preserveAspectRatio));
     }
 
     KRYS_NODISCARD bool IsSVGImageForContainer() const noexcept final
@@ -75,12 +80,7 @@ namespace krys::web
       return _image->HasRelativeHeight();
     }
 
-    void ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                    SizeF &intrinsicRatio) noexcept final
-    {
-      RefPtr<SVGImage> image = ShareRefPtr(_image.get());
-      image->ComputeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-    }
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept final;
 
     ImageDrawResult Draw(GraphicsContext &, const RectF &, const RectF &,
                          ImagePaintingOptions = {}) noexcept final;
@@ -103,7 +103,8 @@ namespace krys::web
 
   private:
     SVGImageForContainer(SVGImage *, const SizeF &containerSize, float containerZoom,
-                         net::Url initialFragmentUrl) noexcept;
+                         net::Url initialFragmentUrl,
+                         Maybe<svg::PreserveAspectRatio> preserveAspectRatio) noexcept;
   };
 }
 

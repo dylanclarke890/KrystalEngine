@@ -256,9 +256,6 @@ namespace krys::web
 
     KRYS_NODISCARD InlineBoxAndOffset GetInlineBoxAndOffset(Affinity affinity) const noexcept;
 
-    KRYS_NODISCARD InlineBoxAndOffset
-      GetInlineBoxAndOffset(Affinity affinity, text::TextDirection primaryDirection) const noexcept;
-
     KRYS_NODISCARD text::TextDirection PrimaryDirection() const noexcept;
 
     // Returns the number of positions that exist between two positions.

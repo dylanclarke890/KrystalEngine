@@ -220,6 +220,9 @@ namespace krys::web
     {
       return;
     }
+    _frameView.ChooseScrollAnchors();
+    // What changed is marked: the render tree also lays out what hasn't.
+    _frameView.OutdateFragmentStyles();
 
     SetForScope nestedState(_layoutNestedState, _layoutNestedState == LayoutNestedState::NotInLayout
                                                   ? LayoutNestedState::NotNested
@@ -257,7 +260,12 @@ namespace krys::web
       SetForScope layoutPhase(_layoutPhase, LayoutPhase::InRenderTreeLayout);
       SubtreeLayoutStateMaintainer subtreeLayoutStateMaintainer(SubtreeLayoutRoot());
       RenderView::RepaintRegionAccumulator repaintRegionAccumulator(GetRenderView());
-      layoutRoot->Layout();
+      if (layoutRoot->NeedsLayout())
+      {
+        layoutRoot->Layout();
+      }
+      _frameView.LayOutFragments();
+      _needsBoxLayout = false;
       // FIXME: The layout areas the inspector reports, once there's an inspector.
       ClearSubtreeLayoutRoot();
     }
@@ -294,6 +302,7 @@ namespace krys::web
     // brought into view resume, the fragment's target is scrolled back into view, and the window is told if
     // the viewport resized.
     _frameView.HandleDeferredScrollbarsUpdate();
+    _frameView.UpdateScrollersAfterLayout();
     _frameView.UpdateScrollAnchoringPositionForScrollableAreas();
     _frameView.UpdateScrollAnchoringElementsForScrollableAreas();
     _frameView.ViewportContentsChanged();
@@ -306,7 +315,12 @@ namespace krys::web
     {
       if (auto *cache = document->ExistingAXObjectCache(); cache && layoutRoot)
       {
-        cache->OnLayoutComplete(*layoutRoot);
+        const RenderObject *root = layoutRoot.get();
+        while (!root->GetNode() && root->Parent())
+        {
+          root = root->Parent();
+        }
+        cache->OnLayoutComplete(root->GetNode() ? *root->GetNode() : *document);
       }
     }
   }
@@ -364,11 +378,19 @@ namespace krys::web
     // Document::shouldScheduleLayout takes care of preventing us from scheduling
     // layout in that case.
     auto *renderView = GetRenderView();
-    return IsLayoutPending() || (renderView && renderView->NeedsLayout()) || SubtreeLayoutRoot();
+    return IsLayoutPending() || (renderView && (_needsBoxLayout || renderView->NeedsLayout()))
+           || SubtreeLayoutRoot();
+  }
+
+  void FrameViewLayoutContext::SetNeedsBoxLayout() noexcept
+  {
+    const auto *document = Document();
+    _needsBoxLayout = _needsBoxLayout || (document && document->GetSettings().UsesBoxLayout);
   }
 
   void FrameViewLayoutContext::SetNeedsLayoutAfterViewConfigurationChange() noexcept
   {
+    SetNeedsBoxLayout();
     if (auto *renderView = GetRenderView())
     {
       renderView->SetNeedsLayout();

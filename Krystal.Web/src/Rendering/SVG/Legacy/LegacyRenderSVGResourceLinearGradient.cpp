@@ -37,10 +37,10 @@ namespace krys::web
     return Downcast<SVGLinearGradientElement>(LegacyRenderSVGResourceGradient::GradientElement());
   }
 
-  bool LegacyRenderSVGResourceLinearGradient::CollectGradientAttributes() noexcept
+  void LegacyRenderSVGResourceLinearGradient::CollectGradientAttributes() noexcept
   {
     _attributes = svg::LinearGradientAttributes();
-    return LinearGradientElement().CollectGradientAttributes(_attributes);
+    LinearGradientElement().CollectGradientAttributes(_attributes);
   }
 
   PointF LegacyRenderSVGResourceLinearGradient::StartPoint(

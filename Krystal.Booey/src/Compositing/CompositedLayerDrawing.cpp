@@ -2,6 +2,7 @@
 #include "Krystal.Booey/Compositing/LayerContents.hpp"
 #include "Krystal.Booey/Compositing/TextureMapper.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/Graphics/Layers/DepthOrder.hpp"
 
 namespace krys::boo
 {
@@ -14,6 +15,16 @@ namespace krys::boo
     /// @brief The layer whose backdrop is being drawn, at which drawing stops: what's after it is above it.
     const CompositedLayer *BackdropOwner {nullptr};
     bool ReachedBackdropOwner {false};
+  };
+
+  /// @brief A layer that's flat in a 3D rendering context.
+  struct CompositedLayer::LayerPlane
+  {
+    CompositedLayer *Layer {nullptr};
+    /// @brief Whether it's only what the layer draws itself: what's in it is in the context too.
+    bool IsAlone {false};
+    /// @brief The opacity of what it's in.
+    float Opacity {1};
   };
 
   namespace
@@ -72,18 +83,20 @@ namespace krys::boo
   bool CompositedLayer::DrawsAsGroup() const noexcept
   {
     // A layer that preserves 3D passes its opacity on to its descendants instead (they draw flattened).
-    return (CurrentOpacity() < 1 && !Preserves3D()) || !CurrentFilters().empty() || MaskLayer();
+    return (CurrentOpacity() < 1 && !Preserves3D()) || !CurrentFilters().empty() || MaskLayer()
+           || GetBlendMode() != BlendMode::Normal || IsolatesBlending();
   }
 
   CompositedLayer &CompositedLayer::BackdropRoot() noexcept
   {
     // The nearest ancestor that composites its subtree on its own: at less than full opacity, filtered or
-    // masked.
+    // masked, or that says it is one.
     CompositedLayer *topmost = this;
     for (auto *ancestor = Parent(); ancestor; ancestor = ancestor->Parent())
     {
       auto &layer = Downcast<CompositedLayer>(*ancestor);
-      if (layer.CurrentOpacity() < 1 || layer.MaskLayer() || !layer.CurrentFilters().empty())
+      if (layer.IsBackdropRoot() || layer.CurrentOpacity() < 1 || layer.MaskLayer()
+          || !layer.CurrentFilters().empty())
       {
         return layer;
       }
@@ -120,9 +133,10 @@ namespace krys::boo
     if (mask)
     {
       mapper.BeginClip(_placement.Layer, RoundedRect(RectF(PointF(), Size())));
-      mapper.BeginGroup(state.Opacity, BlendMode::Normal, {});
+      mapper.BeginGroup(state.Opacity, GetBlendMode(), {});
     }
-    mapper.BeginGroup(mask ? 1.f : state.Opacity, BlendMode::Normal, CurrentFilters());
+    mapper.BeginGroup(mask ? 1.f : state.Opacity, mask ? BlendMode::Normal : GetBlendMode(),
+                      CurrentFilters());
     {
       SetForScope opacity(state.Opacity, 1.f);
       DrawSelfAndChildren(state);
@@ -147,6 +161,11 @@ namespace krys::boo
 
   void CompositedLayer::DrawSelfAndChildren(DrawState &state) noexcept
   {
+    if (Preserves3D())
+    {
+      DrawInDepthOrder(state);
+      return;
+    }
     if (NeedsBackdrop())
     {
       if (state.BackdropOwner == this)
@@ -204,6 +223,102 @@ namespace krys::boo
     }
   }
 
+  void CompositedLayer::AddDrawnQuads(List<QuadF> &quads) const noexcept
+  {
+    if (!IsDrawn())
+    {
+      return;
+    }
+    if (!Size().IsEmpty())
+    {
+      quads.push_back(_placement.Layer.MapQuad(QuadF(RectF(PointF(), Size()))));
+    }
+    if (MasksToBounds())
+    {
+      return;
+    }
+    for (const auto &child : Children())
+    {
+      Downcast<CompositedLayer>(*child).AddDrawnQuads(quads);
+    }
+  }
+
+  RectF CompositedLayer::DrawnBounds() const noexcept
+  {
+    auto bounds = RectF(PointF(), Size());
+    const auto inverse = _placement.Layer.Inverse();
+    if (MasksToBounds() || Children().empty() || !inverse)
+    {
+      return bounds;
+    }
+    List<QuadF> quads;
+    for (const auto &child : Children())
+    {
+      Downcast<CompositedLayer>(*child).AddDrawnQuads(quads);
+    }
+    for (const auto &quad : quads)
+    {
+      bounds.Unite(inverse->ProjectQuad(quad).BoundingBox());
+    }
+    return bounds;
+  }
+
+  void CompositedLayer::CollectPlanes(List<LayerPlane> &planes, float opacity) noexcept
+  {
+    planes.push_back({.Layer = this, .IsAlone = true, .Opacity = opacity});
+    for (auto &child : Children())
+    {
+      auto &layer = Downcast<CompositedLayer>(*child);
+      if (!layer.IsDrawn())
+      {
+        continue;
+      }
+      if (layer.Preserves3D() && !layer.DrawsAsGroup())
+      {
+        layer.CollectPlanes(planes, opacity * layer.CurrentOpacity());
+      }
+      else
+      {
+        planes.push_back({.Layer = &layer, .IsAlone = false, .Opacity = opacity});
+      }
+    }
+  }
+
+  void CompositedLayer::DrawInDepthOrder(DrawState &state) noexcept
+  {
+    List<LayerPlane> planes;
+    CollectPlanes(planes, state.Opacity);
+    List<web::PlaneInSpace> inSpace;
+    inSpace.reserve(planes.size());
+    for (const auto &plane : planes)
+    {
+      const auto &layer = *plane.Layer;
+      inSpace.push_back({.ToView = layer._placement.Layer,
+                         .Bounds = plane.IsAlone ? RectF(PointF(), layer.Size()) : layer.DrawnBounds()});
+    }
+    auto &mapper = state.Mapper;
+    for (const auto &part : web::OrderByDepth(inSpace))
+    {
+      const auto &plane = planes[part.Plane];
+      for (const auto &cut : part.Cuts)
+      {
+        mapper.BeginCut(cut);
+      }
+      {
+        SetForScope opacity(state.Opacity, plane.Opacity);
+        plane.IsAlone ? plane.Layer->DrawSelf(state) : plane.Layer->DrawLayer(state);
+      }
+      for (size_t index = 0; index < part.Cuts.size(); ++index)
+      {
+        mapper.EndClip();
+      }
+      if (state.ReachedBackdropOwner)
+      {
+        break;
+      }
+    }
+  }
+
   void CompositedLayer::DrawBackdrop(DrawState &state) noexcept
   {
     // What's beneath the layer, from its backdrop root up to it, filtered, in its backdrop rect.
@@ -217,12 +332,15 @@ namespace krys::boo
     auto &mapper = state.Mapper;
     mapper.BeginClip(_placement.Layer, rect);
     mapper.BeginGroup(state.Opacity, BlendMode::Normal, filters, FilterEdgeMode::Duplicate);
+    // Only what's behind its box is filtered; its corners apply to the result.
+    mapper.BeginClip(_placement.Layer, RoundedRect(rect.Rect()));
     {
       SetForScope opacity(state.Opacity, 1.f);
       SetForScope owner(state.BackdropOwner, this);
       SetForScope reached(state.ReachedBackdropOwner, false);
       BackdropRoot().DrawSelfAndChildren(state);
     }
+    mapper.EndClip();
     mapper.EndGroup();
     mapper.EndClip();
   }

@@ -93,9 +93,8 @@ namespace krys::web
 
     /// @brief Collects the gradient's attributes from it and its templates: those common to gradients from
     /// any, and the circles from the radial ones.
-    /// @return Whether they could be collected: false when a gradient in the chain isn't rendered.
     /// @see https://svgwg.org/svg2-draft/pservers.html#RadialGradientElementHrefAttribute
-    bool CollectGradientAttributes(svg::RadialGradientAttributes &attributes) noexcept;
+    void CollectGradientAttributes(svg::RadialGradientAttributes &attributes) noexcept;
 
     using PropertyRegistry = svg::PropertyOwnerRegistry<SVGRadialGradientElement, SVGGradientElement>;
 

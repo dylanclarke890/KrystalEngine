@@ -36,6 +36,7 @@
 #include "Krystal.Core/Types/Pair.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementIdentifier.hpp"
 #include "Krystal.Web/CSS/Shadow/ResolvedScopedName.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 
 namespace krys::web
 {
@@ -76,13 +77,17 @@ namespace krys::web::css
     }
   };
 
+  /// @brief What @p element, which may be a `::before` or `::after`, is keyed by.
+  KRYS_NODISCARD AnchorPositionedKey AnchorPositionedKeyOf(const web::Element &element) noexcept;
+
   using AnchorPositionedStates =
     HashMap<AnchorPositionedKey, UniquePtr<AnchorPositionedState>, AnchorPositionedKeyHash>;
 
-  using AnchorsForAnchorName = HashMap<ResolvedScopedName, List<const RenderBoxModelObject *>>;
+  using AnchorsForAnchorName = HashMap<ResolvedScopedName, List<Ref<web::Element>>>;
 
   struct ResolvedAnchor
   {
+    WeakPtr<web::Element> Element;
     WeakPtr<RenderBoxModelObject> Renderer;
     ResolvedScopedName Name;
   };
@@ -98,6 +103,9 @@ namespace krys::web::css
     Maybe<css::PseudoElementIdentifier> PseudoElementIdentifier;
 
     List<ResolvedAnchor> Anchors;
+
+    /// @brief How far its default anchor had been scrolled when it was last positioned by it.
+    LayoutSize RememberedScroll;
   };
 
   using AnchorPositionedToAnchorMap = HashMap<const web::Element *, AnchorPositionedToAnchorEntry>;

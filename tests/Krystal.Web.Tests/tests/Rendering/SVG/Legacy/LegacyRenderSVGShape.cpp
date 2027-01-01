@@ -65,6 +65,7 @@ layer at (0,0) size 800x104
       u8R"html(<circle id=circle cx=50 cy=50 r=10 stroke=black stroke-width=2 />)html"
       u8R"html(<path id=path d="M 0 0 L 20 0 L 20 20" stroke=black stroke-width=2 stroke-linecap=square />)html"
       u8R"html(<line id=line x1=0 y1=0 x2=10 y2=0 stroke=black stroke-width=2 stroke-linecap=square />)html"
+      u8R"html(<path id=dashed d="M 0 0 L 20 0 L 20 20" stroke=black stroke-width=2 stroke-dasharray="3 100" />)html"
       u8R"html(<path id=dot d="M 70 70 z" stroke=black stroke-width=4 stroke-linecap=round />)html"
       u8R"html(<rect id=empty width=0 height=10 /></g></svg></body>)html"};
     (void)fixture.Document->UpdateLayout();
@@ -105,6 +106,13 @@ layer at (0,0) size 800x104
     fixture.Document->GetElementById(u8"path")->Renderer()->SetNeedsLayout();
     (void)fixture.Document->UpdateLayout();
     CHECK(AsObject(path).StrokeBoundingBox() == RectF(-1, -1, 22, 22));
+
+    // Dashes don't change it.
+    fixture.Document->GetElementById(u8"dashed")->Renderer()->SetNeedsBoundariesUpdate();
+    fixture.Document->GetElementById(u8"dashed")->Renderer()->SetNeedsLayout();
+    (void)fixture.Document->UpdateLayout();
+    auto &dashed = RendererById<LegacyRenderSVGPath>(*fixture.Document, u8"dashed");
+    CHECK(AsObject(dashed).StrokeBoundingBox() == RectF(0, -1, 21, 21));
 
     // A zero length subpath with round caps is drawn as a dot, which counts in the stroke box.
     auto &dot = RendererById<LegacyRenderSVGPath>(*fixture.Document, u8"dot");

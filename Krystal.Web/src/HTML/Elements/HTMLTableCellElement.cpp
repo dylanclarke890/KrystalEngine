@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLTableCellElement.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/HTML/Attributes/EnumeratedAttributes.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTableElement.hpp"
@@ -219,6 +220,7 @@ namespace krys::web
       if (auto *tableCell = DynamicDowncast<RenderTableCell>(Renderer()))
       {
         tableCell->ColSpanOrRowSpanChanged();
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
       }
     }
   }

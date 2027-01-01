@@ -23,7 +23,8 @@
  */
 
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
+#include "Krystal.Web/BoxLayout/Tree/AnonymousStyle.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/Backgrounds/Computed/BackgroundsQueries.hpp"
 #include "Krystal.Web/CSS/Borders/Computed/BordersQueries.hpp"
@@ -36,6 +37,7 @@
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/CSS/Images/Computed/ImageOrientation.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Multicol/Computed/MulticolQueries.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementRequest.hpp"
@@ -65,11 +67,12 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorLineBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
-#include "Krystal.Web/Rendering/AnonymousStyle.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
+#include "Krystal.Web/Painting/Boxes/OutlinePainter.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Fragmentation/RenderFragmentedFlow.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderCounter.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
@@ -80,9 +83,8 @@
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Line/InlineWalker.hpp"
 #include "Krystal.Web/Rendering/MultiColumn/RenderMultiColumnSpannerPlaceholder.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
-#include "Krystal.Web/Rendering/Painting/OutlinePainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
+#include "Krystal.Web/Rendering/Painting/RenderOutlinePainter.hpp"
 #include "Krystal.Web/Rendering/ReferencedSVGResources.hpp"
 #include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -90,10 +92,8 @@
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/SVGRenderSupport.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
 #include "Krystal.Web/Rendering/Tables/RenderTableCaption.hpp"
@@ -1026,7 +1026,7 @@ namespace krys::web
   void RenderElement::IssueRepaintForOutlineAuto(float outlineSize) noexcept
   {
     auto focusRingRects =
-      OutlinePainter::CollectFocusRingRects(*this, LayoutPoint(), ContainerForRepaint().Renderer);
+      RenderOutlinePainter::CollectFocusRingRects(*this, LayoutPoint(), ContainerForRepaint().Renderer);
 
     LayoutRect repaintRect;
     for (auto rect : focusRingRects)
@@ -1119,15 +1119,6 @@ namespace krys::web
       }
       // FIXME: The stacking context's z-order lists, rendering-dependent regions and the enclosing layer's
       // visible content status and event region, once there are any.
-      if (css::used::Visibility(_style) != css::used::Visibility(newStyle)
-          || _style.EffectiveInert() != newStyle.EffectiveInert())
-      {
-        if (auto *cache = GetDocument().ExistingAXObjectCache())
-        {
-          cache->OnInertOrVisibilityChange(*this);
-        }
-      }
-
       if ((IsFloating() && _style.Floating() != newStyle.Floating())
           || (IsOutOfFlowPositioned() && _style.Position() != newStyle.Position()))
       {
@@ -2020,6 +2011,14 @@ namespace krys::web
     return IsRenderBlock() || (IsTablePart() && !IsRenderTableCol());
   }
 
+  css::computed::PositionType RenderElement::PositionIn(const css::ComputedStyle &style) const noexcept
+  {
+    auto position = style.Position();
+    return position == css::computed::PositionType::Relative && (IsRenderTableRow() || IsRenderTableSection())
+             ? css::computed::PositionType::Static
+             : position;
+  }
+
   bool
     RenderElement::MayContainOutOfFlowPositionedObjects(const css::ComputedStyle *styleToUse) const noexcept
   {
@@ -2038,7 +2037,7 @@ namespace krys::web
   {
     auto &style = styleToUse ? *styleToUse : Style();
     return MayContainOutOfFlowPositionedObjects(styleToUse)
-           || style.Position() != css::computed::PositionType::Static
+           || PositionIn(style) != css::computed::PositionType::Static
            || (IsRenderBlock()
                && style.WillChange().CreatesContainingBlockForAbsolutelyPositioned(
                  IsDocumentElementRenderer()));
@@ -2875,7 +2874,7 @@ namespace krys::web
       return;
     }
 
-    OutlinePainter {paintInfo}.PaintOutline(*this, paintRect);
+    RenderOutlinePainter {paintInfo}.PaintOutline(*this, paintRect);
   }
 
   void RenderElement::PaintAsInlineBlock(PaintInfo &paintInfo, const LayoutPoint &childPoint) noexcept

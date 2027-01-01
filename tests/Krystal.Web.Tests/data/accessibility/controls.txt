@@ -1,0 +1,88 @@
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
+    2: Form at 0,0 400x283
+      3: Label at 0,3 257x10
+        4: StaticText name="Name" value="Name " at 0,3 50x10
+        5: TextField name="Name" value="Ada" focusable required at 50,0 207x16
+      6: TextField name="Pass" focusable at 0,16 207x16
+      7: SearchField name="Find" focusable at 0,36 207x16
+      8: Checkbox name="Check" value="on" focusable checked at 219,35 12x12
+      9: RadioButton name="Radio" value="on" focusable at 235,35 12x12
+      10: Label at 249,39 96x10
+        11: Checkbox name="Wrapped" value="on" focusable at 251,35 12x12
+        12: StaticText name="Wrapped" value=" Wrapped" at 265,39 80x10
+      13: Slider name="Range" value="4" focusable range=4 in 0-10 at 2,54 129x20
+        14: SliderThumb at 45,54 21x20
+      15: TextField name="Number" value="7" focusable at 133,64 207x16
+        16: SpinButton range=0 in 0-0 at 321,64 16x16
+          17: SpinButtonPart at 321,64 16x8
+          18: SpinButtonPart at 321,72 16x8
+      19: DateTime name="Date" value="2026-01-02" at 0,82 114x20
+        20: Generic at 3,85 108x14
+          21: Generic at 4,86 106x12
+            22: SpinButton name="year" focusable range=2026 in -3.40282e+38-3.40282e+38 at 4,86 42x12
+            23: StaticText name="-" value="-" at 46,87 10x10
+            24: SpinButton name="month" focusable range=1 in -3.40282e+38-3.40282e+38 at 56,86 22x12
+            25: StaticText name="-" value="-" at 78,87 10x10
+            26: SpinButton name="day" focusable range=2 in -3.40282e+38-3.40282e+38 at 88,86 22x12
+      27: ColorWell name="Colour" value="#000000" focusable at 114,80 44x23
+      28: Button name="Go" focusable at 168,83 36x19
+      29: Button name="Off" disabled at 204,83 46x19
+      30: Button name="Send" value="Send" focusable at 250,83 56x19
+      31: Button name="File" focusable at 0,103 340x19
+      32: TextArea name="Area" value="one|two" focusable at 0,122 227x26
+      33: PopUpButton name="Menu" focusable at 237,134 128x22
+        34: MenuListPopup at 0,0 0x0
+          35: MenuListOption value="First" at 237,134 128x22
+          36: MenuListOption value="Second" selected at 237,134 128x22
+          37: MenuListOption value="Third" disabled at 237,134 128x22
+      38: ListBox name="List" focusable at 0,156 97x45
+        39: ListBoxOption value="One" at 1,157 74x11
+        40: ListBoxOption value="Group" disabled at 1,168 74x11
+        41: ListBoxOption value="Two" selected at 1,179 74x11
+        42: ListBoxOption value="Three" at 1,190 74x11
+      43: ProgressIndicator range=0.5 in 0-1 at 107,190 100x6
+      44: ProgressIndicator range=0 in 0-1 at 207,190 100x6
+      45: Meter range=6 in 0-10 at 307,186 50x10
+      46: Group name="Legend" at 2,201 396x32
+        47: Legend at 11,201 65x10
+          48: StaticText name="Legend" value="Legend" at 13,201 61x10
+        49: StaticText name="Fields" value="Fields" at 11,214 61x11
+      50: ApplicationStatus at 0,232 30x11
+        51: StaticText name="Out" value="Out" at 0,232 30x11
+      52: TextArea value="Edit me" focusable at 0,242 400x11
+        53: StaticText name="Edit" value="Edit " at 0,242 50x11
+        54: StaticText name="me" value="me" at 50,242 20x11
+      55: Slider focusable range=3 in 1-5 at 0,252 400x11
+      56: Switch name="Switch" focusable checked at 0,262 400x11
+      57: TextField name="Box" value="Typed" focusable at 0,272 400x11
+y=5: 4 4 4 5 5 5 5 5 5 5 5 5 5 2 2 2 2 2 2 2
+y=25: 6 6 6 6 6 6 6 6 6 6 6 2 2 2 2 2 2 2 2 2
+y=45: 7 7 7 7 7 7 7 7 7 7 7 8 9 12 12 12 12 2 2 2
+y=65: 13 13 13 13 13 13 13 ? ? ? ? ? ? ? ? ? 15 2 2 2
+y=85: 20 20 20 20 20 20 27 27 2 28 29 29 29 30 30 30 2 2 2 2
+y=105: 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 2 2 2
+y=125: 32 32 32 32 32 32 32 32 32 32 32 32 2 2 2 2 2 2 2 2
+y=145: 32 32 32 32 32 32 32 32 32 32 32 32 33 33 33 33 33 33 2 2
+y=165: 39 39 39 39 38 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=185: 41 41 41 41 38 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+y=205: 46 48 48 48 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46
+y=225: 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46 46
+y=245: 53 53 53 54 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52
+y=265: 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56
+y=285: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=305: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=325: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=345: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=365: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=385: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=405: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=425: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=445: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=465: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=485: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=505: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=525: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=545: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=565: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=585: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

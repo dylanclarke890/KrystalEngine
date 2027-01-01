@@ -38,20 +38,15 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLImageElement.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLTextFormControlElement.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/TextControlInnerElements.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderTextControl.hpp"
-#include "Krystal.Web/Rendering/RenderBlockFlow.hpp"
-#include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTextFragment.hpp"
-#include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTable.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTableCell.hpp"
-#include "Krystal.Web/Rendering/Tables/RenderTableRow.hpp"
 #include <algorithm>
 #include <climits>
 
@@ -141,43 +136,28 @@ namespace krys::web
 
     KRYS_NODISCARD inline bool FullyClipsContents(const Node &node, TextIteratorBehaviors behaviors) noexcept
     {
-      auto *renderer = node.Renderer();
-      if (!renderer)
+      if (!RenderedStyleOf(node))
       {
         auto *element = DynamicDowncast<Element>(node);
         return element && !element->HasDisplayContents();
       }
-      auto *box = DynamicDowncast<RenderBox>(*renderer);
-      if (!box || !box->HasNonVisibleOverflow())
-      {
-        return false;
-      }
 
       // Quirk to keep copy/paste in the CodeMirror editor version used in Jenkins working.
-      if (IsHTMLElementOfType(node, TagName::textarea))
-      {
-        return box->Size().IsEmpty();
-      }
-
-      if (behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser)
-          && IsSkippedContentRoot(*box))
+      auto isTextArea = IsHTMLElementOfType(node, TagName::textarea);
+      if (!isTextArea && behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser)
+          && SkipsRenderedContent(node))
       {
         // This may reveal collapsed content to find-in-page, but it's uncommon (and highly redundant) to have
         // computed block height 0px while applying c-v: hidden.
         return false;
       }
 
-      return box->ContentBoxSize().IsEmpty();
+      return ClipsAllContent(node, isTextArea);
     }
 
     KRYS_NODISCARD inline bool IgnoresContainerClip(const Node &node) noexcept
     {
-      auto *renderer = node.Renderer();
-      if (!renderer || renderer->IsRenderTextOrLineBreak())
-      {
-        return false;
-      }
-      return renderer->IsOutOfFlowPositioned();
+      return IsRenderedOutOfFlow(node);
     }
 
     void PushFullyClippedState(BitStack &stack, Node &node, TextIteratorBehaviors behaviors) noexcept
@@ -218,23 +198,23 @@ namespace krys::web
     }
   }
 
-  // FIXME: editingIgnoresContent and isRendererReplacedElement try to do the same job.
+  // FIXME: EditingIgnoresContent and IsRenderedAsReplacedElement try to do the same job.
   // It's not good to have both of them.
-  bool IsRendererReplacedElement(const RenderObject *renderer, TextIteratorBehaviors) noexcept
+  bool IsRenderedAsReplacedElement(const Node &node) noexcept
   {
-    if (!renderer)
+    if (!RenderedStyleOf(node))
     {
       return false;
     }
 
     // FIXME: Media, once there are any. (No widgets or attachments: frames, plug-ins and WebKit's
     // `<attachment>` aren't planned.)
-    if (renderer->IsRenderImage())
+    if (IsRenderedAsImage(node))
     {
       return true;
     }
 
-    if (auto *element = DynamicDowncast<Element>(renderer->GetNode()))
+    if (auto *element = DynamicDowncast<Element>(node))
     {
       auto isFormControl =
         IsHTMLElementOfType(*element, TagName::button) || IsHTMLElementOfType(*element, TagName::fieldset)
@@ -365,12 +345,6 @@ namespace krys::web
 
   TextIterator::~TextIterator() noexcept = default;
 
-  utf8_string TextIterator::RendererTextForBehavior(const RenderText &renderer) const noexcept
-  {
-    return _behaviors.contains(TextIteratorBehavior::EmitsOriginalText) ? renderer.OriginalText()
-                                                                        : renderer.Text();
-  }
-
   namespace
   {
     // (The flat tree, TraversesFlatTree, is for finding text, and there's no find in page; see
@@ -407,49 +381,34 @@ namespace krys::web
       return element && element->HasDisplayContents();
     }
 
-    KRYS_NODISCARD bool IsRendererAccessible(const RenderObject *renderer,
-                                             TextIteratorBehaviors behaviors) noexcept
+    KRYS_NODISCARD bool IsAccessible(const Node &node, TextIteratorBehaviors behaviors) noexcept
     {
-      if (!renderer)
+      const auto *style = RenderedStyleOf(node);
+      if (!style
+          || (css::used::UserSelect(*style) == css::computed::UserSelect::None
+              && behaviors.contains(TextIteratorBehavior::IgnoresUserSelectNone)))
       {
         return false;
       }
-
-      auto &style = renderer->Style();
-      if (css::used::UserSelect(style) == css::computed::UserSelect::None
-          && behaviors.contains(TextIteratorBehavior::IgnoresUserSelectNone))
+      if (!IsSkippedInRendering(node))
       {
-        return false;
+        return true;
       }
-
-      if (renderer->IsSkippedContent())
-      {
-        if (!behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser))
-        {
-          return false;
-        }
-        return style.UsedContentVisibility() == css::computed::ContentVisibility::Auto
-               || style.AutoRevealsWhenFound();
-      }
-
-      return true;
+      return behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser)
+             && (style->UsedContentVisibility() == css::computed::ContentVisibility::Auto
+                 || style->AutoRevealsWhenFound());
     }
 
-    KRYS_NODISCARD bool IsConsideredSkippedContent(const RenderBox *renderBox,
-                                                   TextIteratorBehaviors behaviors) noexcept
+    KRYS_NODISCARD bool IsConsideredSkippedContent(const Node &node, TextIteratorBehaviors behaviors) noexcept
     {
-      if (!renderBox || !IsSkippedContentRoot(*renderBox))
+      if (!SkipsRenderedContent(node))
       {
         return false;
       }
-
-      if (behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser))
-      {
-        return renderBox->Style().UsedContentVisibility() == css::computed::ContentVisibility::Hidden
-               && !renderBox->Style().AutoRevealsWhenFound();
-      }
-
-      return true;
+      const auto &style = *RenderedStyleOf(node);
+      return !behaviors.contains(TextIteratorBehavior::EntersSkippedContentRelevantToUser)
+             || (style.UsedContentVisibility() == css::computed::ContentVisibility::Hidden
+                 && !style.AutoRevealsWhenFound());
     }
   }
 
@@ -476,13 +435,8 @@ namespace krys::web
       return;
     }
 
-    if (!_textRun && _remainingTextRun)
-    {
-      RevertToRemainingTextRun();
-    }
-
-    // handle remembered text box
-    if (_textRun)
+    // handle remembered text run
+    if (_nextRun < _renderedText.Runs.size())
     {
       HandleTextRun();
       if (_positionNode)
@@ -504,25 +458,24 @@ namespace krys::web
         return;
       }
 
-      auto *renderer = _currentNode->Renderer();
       if (!_handledNode)
       {
-        if (!IsRendererAccessible(renderer, _behaviors))
+        if (!IsAccessible(*_currentNode, _behaviors))
         {
           _handledNode = true;
-          _handledChildren = !HasDisplayContents(*_currentNode) && !renderer;
+          _handledChildren = !HasDisplayContents(*_currentNode) && !RenderedStyleOf(*_currentNode);
         }
         else
         {
-          if (IsConsideredSkippedContent(DynamicDowncast<RenderBox>(renderer), _behaviors))
+          if (IsConsideredSkippedContent(*_currentNode, _behaviors))
           {
             _handledChildren = true;
           }
-          else if (renderer->IsRenderText() && Is<web::Text>(*_currentNode))
+          else if (Is<web::Text>(*_currentNode))
           {
             _handledNode = HandleTextNode();
           }
-          else if (IsRendererReplacedElement(renderer, _behaviors))
+          else if (IsRenderedAsReplacedElement(*_currentNode))
           {
             _handledNode = HandleReplacedElement();
           }
@@ -557,13 +510,13 @@ namespace krys::web
             {
               return;
             }
-            bool haveRenderer = IsRendererAccessible(currentNode->Renderer(), _behaviors);
+            bool isAccessible = IsAccessible(*currentNode, _behaviors);
             RefPtr<Node> exitedNode = krys::move(currentNode);
             _currentNode = krys::move(parentNode);
             currentNode = _currentNode;
             _fullyClippedStack.Pop();
             parentNode = ShareRefPtr<Node>(ParentNodeOrShadowHost(_behaviors, *currentNode));
-            if (haveRenderer)
+            if (isAccessible)
             {
               ExitNode(exitedNode.get());
             }
@@ -574,7 +527,7 @@ namespace krys::web
               return;
             }
             next = ShareRefPtr(NextSibling(_behaviors, *currentNode));
-            if (next && IsRendererAccessible(currentNode->Renderer(), _behaviors))
+            if (next && IsAccessible(*currentNode, _behaviors))
             {
               ExitNode(currentNode.get());
             }
@@ -591,8 +544,6 @@ namespace krys::web
       }
       _handledNode = false;
       _handledChildren = false;
-      _handledFirstLetter = false;
-      _firstLetterText = nullptr;
 
       // how would this ever be?
       if (_positionNode)
@@ -602,92 +553,51 @@ namespace krys::web
     }
   }
 
-  namespace
-  {
-    KRYS_NODISCARD bool HasVisibleTextNode(const RenderText &renderer) noexcept
-    {
-      if (renderer.Style().Visibility() == css::computed::Visibility::Visible)
-      {
-        return true;
-      }
-      if (auto *renderTextFragment = DynamicDowncast<RenderTextFragment>(renderer))
-      {
-        if (auto *firstLetter = renderTextFragment->FirstLetter())
-        {
-          if (firstLetter->Style().Visibility() == css::computed::Visibility::Visible)
-          {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-  }
-
   bool TextIterator::HandleTextNode() noexcept
   {
     Ref<web::Text> textNode = Downcast<web::Text>(_currentNode);
-
-    if (_fullyClippedStack.Top() && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+    auto ignoresVisibility = _behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility);
+    if (_fullyClippedStack.Top() && !ignoresVisibility)
     {
       return false;
     }
 
-    auto &renderer = *textNode->Renderer();
+    const auto &style = *RenderedStyleOf(*textNode);
+    auto isVisible = style.Visibility() == css::computed::Visibility::Visible;
     _lastTextNode = textNode;
-    auto rendererText = RendererTextForBehavior(renderer);
+    _renderedText = RenderedTextOf(
+      *textNode, _behaviors.contains(TextIteratorBehavior::EmitsOriginalText) ? RenderedTextForm::Original
+                 : _behaviors.contains(TextIteratorBehavior::EmitsTextsWithoutTranscoding)
+                   ? RenderedTextForm::WithBackslashes
+                   : RenderedTextForm::Shown);
+    auto endRun = _renderedText.Runs.size();
+    _nextRun = endRun;
 
     // handle pre-formatted text
-    if (!css::computed::CollapsesWhiteSpace(renderer.Style().WhiteSpaceCollapse()))
+    if (!css::computed::CollapsesWhiteSpace(style.WhiteSpaceCollapse()))
     {
-      int32 runStart = _offset;
-      if (_lastTextNodeEndedWithCollapsedSpace && HasVisibleTextNode(renderer))
+      auto runStart = _offset;
+      if (_lastTextNodeEndedWithCollapsedSpace && isVisible)
       {
         EmitCharacter(' ', krys::move(textNode), nullptr, runStart, runStart);
         return false;
       }
-      if (auto *renderTextFragment = DynamicDowncast<RenderTextFragment>(renderer);
-          renderTextFragment && !_handledFirstLetter && !_offset)
-      {
-        HandleTextNodeFirstLetter(*renderTextFragment);
-        if (_firstLetterText)
-        {
-          utf8_string firstLetter = _firstLetterText->Text();
-          EmitText(*textNode, *_firstLetterText, _offset, _offset + static_cast<int32>(firstLetter.size()));
-          _firstLetterText = nullptr;
-          _textRun = {};
-          return false;
-        }
-      }
-      if (renderer.Style().Visibility() != css::computed::Visibility::Visible
-          && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+      if (!isVisible && !ignoresVisibility)
       {
         return false;
       }
-      int32 rendererTextLength = static_cast<int32>(rendererText.size());
-      int32 end = (textNode.get() == _endContainer.get()) ? _endOffset : INT_MAX;
-      int32 runEnd = std::min(rendererTextLength, end);
-
-      if (runStart >= runEnd)
+      auto length = static_cast<int32>(_renderedText.Characters.size());
+      auto runEnd = textNode.get() == _endContainer.get() ? std::min(length, _endOffset) : length;
+      if (runStart < runEnd)
       {
-        return true;
+        EmitText(*textNode, runStart, runEnd);
       }
-
-      EmitText(*textNode, renderer, runStart, runEnd);
       return true;
     }
 
-    std::tie(_textRun, _textRunLogicalOrderCache) = inline_iterator::FirstTextBoxInLogicalOrderFor(renderer);
-
-    if (auto *renderTextFragment = DynamicDowncast<RenderTextFragment>(renderer);
-        renderTextFragment && !_handledFirstLetter && !_offset)
+    if (!endRun && !_renderedText.Characters.empty())
     {
-      HandleTextNodeFirstLetter(const_cast<RenderTextFragment &>(*renderTextFragment));
-    }
-    else if (!_textRun && !rendererText.empty())
-    {
-      if (renderer.Style().Visibility() != css::computed::Visibility::Visible
-          && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+      if (!isVisible && !ignoresVisibility)
       {
         return false;
       }
@@ -695,6 +605,7 @@ namespace krys::web
       return true;
     }
 
+    _nextRun = 0;
     HandleTextRun();
     return true;
   }
@@ -702,181 +613,94 @@ namespace krys::web
   void TextIterator::HandleTextRun() noexcept
   {
     Ref<web::Text> textNode = Downcast<web::Text>(_currentNode);
-
-    const RenderText &renderer = _firstLetterText ? *_firstLetterText : *textNode->Renderer();
-    if (renderer.Style().Visibility() != css::computed::Visibility::Visible
-        && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+    const auto &style = *RenderedStyleOf(*textNode);
+    const auto &characters = _renderedText.Characters;
+    const auto &runs = _renderedText.Runs;
+    auto isCollapsible = [&](char32 character)
     {
-      _textRun = {};
-      return;
-    }
-
-    auto [firstTextRun, orderCache] = inline_iterator::FirstTextBoxInLogicalOrderFor(renderer);
-
-    auto rendererText = RendererTextForBehavior(renderer);
-    uint32 rangeStart = static_cast<uint32>(_offset);
+      return css::computed::IsCollapsibleWhiteSpace(style, static_cast<char16_t>(character));
+    };
+    auto rangeStart = static_cast<uint32>(_offset);
     auto rangeEnd = Maybe<uint32> {};
     if (textNode.get() == _endContainer.get())
     {
       rangeEnd = static_cast<uint32>(_endOffset);
     }
 
-    while (_textRun)
+    for (; _nextRun < runs.size(); ++_nextRun)
     {
-      auto textRunStart = _textRun->Start();
-      auto textRunEnd = textRunStart + _textRun->Length();
-
-      auto runStart = std::max(textRunStart, rangeStart);
-      auto runEnd = std::min(textRunEnd, rangeEnd.value_or(textRunEnd));
+      const auto &run = runs[_nextRun];
+      if (!run.IsVisible && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+      {
+        continue;
+      }
+      auto runStart = std::max(run.Start, rangeStart);
+      auto runEnd = std::min(run.End, rangeEnd.value_or(run.End));
 
       // Check if we need to emit (previously) collapsed whitespace at the start of this run.
-      auto isAfterRangeEnd = rangeEnd ? runStart > *rangeEnd : false;
+      auto isAfterRangeEnd = rangeEnd && runStart > *rangeEnd;
       auto hasPrecedingCollapsedWhitespace =
-        _lastTextNodeEndedWithCollapsedSpace
-        || (_textRun == firstTextRun && textRunStart == runStart && runStart);
-      auto shouldEmitWhitespace =
-        !isAfterRangeEnd && hasPrecedingCollapsedWhitespace && _lastCharacter
-        && !css::computed::IsCollapsibleWhiteSpace(renderer.Style(), static_cast<char16_t>(_lastCharacter));
-      if (shouldEmitWhitespace)
+        _lastTextNodeEndedWithCollapsedSpace || (!_nextRun && run.Start == runStart && runStart);
+      if (!isAfterRangeEnd && hasPrecedingCollapsedWhitespace && _lastCharacter
+          && !isCollapsible(_lastCharacter))
       {
-        if (_lastTextNode.get() == textNode.get() && runStart
-            && css::computed::IsCollapsibleWhiteSpace(renderer.Style(), rendererText[runStart - 1]))
+        auto spaceStart = runStart;
+        while (_lastTextNode.get() == textNode.get() && spaceStart
+               && isCollapsible(characters[spaceStart - 1]))
         {
-          uint32 spaceRunStart = runStart - 1;
-          while (spaceRunStart
-                 && css::computed::IsCollapsibleWhiteSpace(renderer.Style(), rendererText[spaceRunStart - 1]))
-          {
-            --spaceRunStart;
-          }
-          EmitCharacter(' ', krys::move(textNode), nullptr, static_cast<int32>(spaceRunStart),
-                        static_cast<int32>(spaceRunStart + 1));
+          --spaceStart;
         }
-        else
-        {
-          EmitCharacter(' ', krys::move(textNode), nullptr, static_cast<int32>(runStart),
-                        static_cast<int32>(runStart));
-        }
+        auto spaceEnd = spaceStart < runStart ? spaceStart + 1 : spaceStart;
+        EmitCharacter(' ', krys::move(textNode), nullptr, static_cast<int32>(spaceStart),
+                      static_cast<int32>(spaceEnd));
         return;
       }
 
-      // Determine what the next text run will be, but don't advance yet
-      auto nextTextRun = inline_iterator::NextTextBoxInLogicalOrder(_textRun, _textRunLogicalOrderCache);
-      if (runStart < runEnd)
+      if (runStart >= runEnd)
       {
-        auto isNewlineOrTab = [&](char8 character)
-        {
-          return character == '\n' || character == '\t';
-        };
-        // Handle either a single newline or tab character (which becomes a space),
-        // or a run of characters that does not include newlines or tabs.
-        // This effectively translates newlines and tabs to spaces without copying the text.
-        if (isNewlineOrTab(rendererText[runStart]))
-        {
-          EmitCharacter(' ', textNode, nullptr, static_cast<int32>(runStart),
-                        static_cast<int32>(runStart + 1));
-          _offset = static_cast<int32>(runStart + 1);
-        }
-        else
-        {
-          auto subrunEnd = runStart + 1;
-          for (; subrunEnd < runEnd; ++subrunEnd)
-          {
-            if (isNewlineOrTab(rendererText[subrunEnd]))
-            {
-              break;
-            }
-          }
-          if (subrunEnd == runEnd && _behaviors.contains(TextIteratorBehavior::BehavesAsIfNodesFollowing))
-          {
-            bool lastSpaceCollapsedByNextNonTextRun =
-              !nextTextRun && rendererText.size() > subrunEnd && rendererText[subrunEnd] == ' ';
-            if (lastSpaceCollapsedByNextNonTextRun)
-            {
-              ++subrunEnd; // runEnd stopped before last space. Increment by one to restore the space.
-            }
-          }
-          _offset = static_cast<int32>(subrunEnd);
-          EmitText(*textNode, renderer, static_cast<int32>(runStart), static_cast<int32>(subrunEnd));
-        }
-
-        // If we are doing a subrun that doesn't go to the end of the text box,
-        // come back again to finish handling this text box; don't advance to the next one.
-        if (static_cast<uint32>(_positionEndOffset) < textRunEnd)
-        {
-          return;
-        }
-
-        // Advance and return
-        uint32 nextRunStart = nextTextRun ? nextTextRun->Start() : static_cast<uint32>(rendererText.size());
-        if (nextRunStart > runEnd)
-        {
-          _lastTextNodeEndedWithCollapsedSpace = true; // collapsed space between runs or at the end
-        }
-        _textRun = nextTextRun;
-        return;
+        continue;
       }
-      // Advance and continue
-      _textRun = nextTextRun;
-    }
-    if (!_textRun && _remainingTextRun)
-    {
-      RevertToRemainingTextRun();
-      HandleTextRun();
-    }
-  }
-
-  void TextIterator::RevertToRemainingTextRun() noexcept
-  {
-    krys_debug_assert(!_textRun && _remainingTextRun);
-
-    _textRun = _remainingTextRun;
-    _textRunLogicalOrderCache = std::exchange(_remainingTextRunLogicalOrderCache, {});
-    _remainingTextRun = {};
-    _firstLetterText = {};
-    _offset = 0;
-  }
-
-  namespace
-  {
-    KRYS_NODISCARD inline RenderText *FirstRenderTextInFirstLetter(RenderBoxModelObject *firstLetter) noexcept
-    {
-      if (!firstLetter)
+      // Each newline or tab becomes a space, and what's between them is emitted as it is.
+      auto isNewlineOrTab = [](char8 character)
       {
-        return nullptr;
+        return character == '\n' || character == '\t';
+      };
+      auto isLast = _nextRun + 1 == runs.size();
+      if (isNewlineOrTab(characters[runStart]))
+      {
+        EmitCharacter(' ', textNode, nullptr, static_cast<int32>(runStart), static_cast<int32>(runStart + 1));
+        _offset = static_cast<int32>(runStart + 1);
+      }
+      else
+      {
+        auto subrunEnd = runStart + 1;
+        while (subrunEnd < runEnd && !isNewlineOrTab(characters[subrunEnd]))
+        {
+          ++subrunEnd;
+        }
+        if (subrunEnd == runEnd && _behaviors.contains(TextIteratorBehavior::BehavesAsIfNodesFollowing)
+            && isLast && characters.size() > subrunEnd && characters[subrunEnd] == ' ')
+        {
+          // It stopped before a last space, which what's after it collapsed.
+          ++subrunEnd;
+        }
+        _offset = static_cast<int32>(subrunEnd);
+        EmitText(*textNode, static_cast<int32>(runStart), static_cast<int32>(subrunEnd));
       }
 
-      // FIXME: Should this check descendent objects?
-      for (auto *child = firstLetter->FirstChild(); child; child = child->NextSibling())
-      {
-        if (auto *renderText = DynamicDowncast<RenderText>(*child))
-        {
-          return renderText;
-        }
-      }
-      return nullptr;
-    }
-  }
-
-  void TextIterator::HandleTextNodeFirstLetter(RenderTextFragment &renderer) noexcept
-  {
-    if (auto *firstLetter = renderer.FirstLetter())
-    {
-      if (firstLetter->Style().Visibility() != css::computed::Visibility::Visible
-          && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
+      // There may be more of this one.
+      if (static_cast<uint32>(_positionEndOffset) < run.End)
       {
         return;
       }
-      if (auto *firstLetterText = FirstRenderTextInFirstLetter(firstLetter))
+      auto nextStart = isLast ? static_cast<uint32>(characters.size()) : runs[_nextRun + 1].Start;
+      if (nextStart > runEnd)
       {
-        _handledFirstLetter = true;
-        _remainingTextRun = _textRun;
-        _remainingTextRunLogicalOrderCache = std::exchange(_textRunLogicalOrderCache, {});
-        std::tie(_textRun, _textRunLogicalOrderCache) =
-          inline_iterator::FirstTextBoxInLogicalOrderFor(*firstLetterText);
-        _firstLetterText = CreateWeakPtr(firstLetterText);
+        _lastTextNodeEndedWithCollapsedSpace = true; // collapsed space between runs or at the end
       }
+      ++_nextRun;
+      return;
     }
-    _handledFirstLetter = true;
   }
 
   bool TextIterator::HandleReplacedElement() noexcept
@@ -887,14 +711,14 @@ namespace krys::web
     }
 
     // Note that RenderInlines can get passed in as replaced elements.
-    auto *renderer = DynamicDowncast<RenderElement>(_currentNode->Renderer());
-    if (!renderer)
+    const auto *style = RenderedStyleOf(*_currentNode);
+    if (!style)
     {
       krys_debug_assert(false);
       return false;
     }
 
-    if (renderer->Style().Visibility() != css::computed::Visibility::Visible
+    if (style->Visibility() != css::computed::Visibility::Visible
         && !_behaviors.contains(TextIteratorBehavior::IgnoresStyleVisibility))
     {
       return false;
@@ -906,10 +730,10 @@ namespace krys::web
       return false;
     }
 
-    if (auto *renderTextControl = DynamicDowncast<RenderTextControl>(*renderer);
-        renderTextControl && _behaviors.contains(TextIteratorBehavior::EntersTextControls))
+    if (auto *textControl = DynamicDowncast<HTMLTextFormControlElement>(*_currentNode);
+        textControl && _behaviors.contains(TextIteratorBehavior::EntersTextControls))
     {
-      if (auto innerTextElement = renderTextControl->TextFormControlElement().InnerTextElement())
+      if (auto innerTextElement = textControl->InnerTextElement())
       {
         _currentNode = ShareRefPtr<Node>(dom::TreeTraversal::ContainingShadowRoot(*innerTextElement));
         PushFullyClippedState(_fullyClippedStack, *_currentNode, _behaviors);
@@ -962,10 +786,17 @@ namespace krys::web
     _positionStartOffset = 0;
     _positionEndOffset = 1;
 
-    if (auto *renderImage = DynamicDowncast<RenderImage>(*renderer);
-        renderImage && _behaviors.contains(TextIteratorBehavior::EmitsImageAltText))
+    if (_behaviors.contains(TextIteratorBehavior::EmitsImageAltText) && IsRenderedAsImage(*_currentNode))
     {
-      auto altText = utf8_string(renderImage->AltText());
+      auto altText = utf8_string {};
+      if (const auto *image = DynamicDowncast<HTMLImageElement>(*_currentNode))
+      {
+        altText = utf8_string(utf8_stringview(image->AltText().value_or(DOMString {})));
+      }
+      else if (const auto *input = DynamicDowncast<HTMLInputElement>(*_currentNode))
+      {
+        altText = utf8_string(utf8_stringview(input->AltText()));
+      }
       if (!altText.empty())
       {
         _lastCharacter = text::LastCodePoint(altText);
@@ -985,23 +816,13 @@ namespace krys::web
   {
     KRYS_NODISCARD bool ShouldEmitTabBeforeNode(Node &node) noexcept
     {
-      auto *cell = DynamicDowncast<RenderTableCell>(node.Renderer());
-
-      // Table cells are delimited by tabs.
-      if (!cell)
-      {
-        return false;
-      }
-
-      // Want a tab before every cell other than the first one.
-      auto *table = cell->Table();
-      return table && (table->CellBefore(cell) || table->CellAbove(cell));
+      // Table cells are delimited by tabs: one before every cell other than the first.
+      return RenderedStyleOf(node) && IsTableCell(node) && HasTableCellBefore(node);
     }
 
     KRYS_NODISCARD bool ShouldEmitNewlineForNode(Node *node, bool emitsOriginalText) noexcept
     {
-      auto *renderer = node->Renderer();
-      if (!(renderer ? renderer->IsBR() : IsHTMLElementOfType(*node, TagName::br)))
+      if (!(RenderedStyleOf(*node) ? IsRenderedLineBreak(*node) : IsHTMLElementOfType(*node, TagName::br)))
       {
         return false;
       }
@@ -1030,8 +851,7 @@ namespace krys::web
   {
     // Block flow (versus inline flow) is represented by having
     // a newline both before and after the element.
-    auto *renderer = node.Renderer();
-    if (!renderer)
+    if (!RenderedStyleOf(node))
     {
       if (HasDisplayContents(node))
       {
@@ -1055,13 +875,9 @@ namespace krys::web
 
     // Need to make an exception for table row elements, because they are neither
     // "inline" or "RenderBlock", but we want newlines for them.
-    if (auto *tableRow = DynamicDowncast<RenderTableRow>(*renderer))
+    if (IsRenderedAsBlockTableRow(node))
     {
-      auto *table = tableRow->Table();
-      if (table && !table->IsInline())
-      {
-        return true;
-      }
+      return true;
     }
 
     if (ShouldEmitReplacementInsteadOfNode(node))
@@ -1069,8 +885,7 @@ namespace krys::web
       return false;
     }
 
-    return !renderer->IsInline() && Is<RenderBlock>(*renderer) && !renderer->IsFloatingOrOutOfFlowPositioned()
-           && !renderer->IsBody();
+    return IsRenderedAsBlockInFlow(node);
   }
 
   namespace
@@ -1093,7 +908,7 @@ namespace krys::web
       Node *subsequentNode = &node;
       while ((subsequentNode = dom::TreeTraversal::NextSkippingChildren(*subsequentNode)))
       {
-        if (subsequentNode->Renderer())
+        if (RenderedStyleOf(*subsequentNode))
         {
           return true;
         }
@@ -1113,8 +928,8 @@ namespace krys::web
       // result even without margin collapsing. For example: <div><p>text</p></div>
       // will work right even if both the <div> and the <p> have bottom margins.
 
-      auto *renderBox = DynamicDowncast<RenderBox>(node.Renderer());
-      if (!renderBox || !renderBox->Height())
+      const auto *style = RenderedStyleOf(node);
+      if (!style || !HasRenderedHeight(node))
       {
         return false;
       }
@@ -1125,33 +940,24 @@ namespace krys::web
         return false;
       }
 
-      auto bottomMargin = renderBox->CollapsedMarginAfter();
-      auto fontSize = renderBox->Style().GetFontDescription().ComputedSize;
-      return bottomMargin * 2 >= fontSize;
-    }
-
-    KRYS_NODISCARD int32 CollapsedSpaceLength(const RenderText &renderer, int32 textEnd) noexcept
-    {
-      const auto &text = renderer.Text();
-      uint32 length = static_cast<uint32>(text.size());
-      for (uint32 i = static_cast<uint32>(textEnd); i < length; ++i)
-      {
-        if (!css::computed::IsCollapsibleWhiteSpace(renderer.Style(), text[i]))
-        {
-          return static_cast<int32>(i) - textEnd;
-        }
-      }
-      return static_cast<int32>(length) - textEnd;
+      return RenderedMarginAfter(node) * 2 >= style->GetFontDescription().ComputedSize;
     }
 
     KRYS_NODISCARD int32 MaxOffsetIncludingCollapsedSpaces(Node &node) noexcept
     {
-      int32 offset = CaretMaxOffset(node);
-      if (auto *renderText = DynamicDowncast<RenderText>(node.Renderer()))
+      const auto *text = DynamicDowncast<web::Text>(node);
+      const auto *style = text ? RenderedStyleOf(*text) : nullptr;
+      if (!style)
       {
-        offset += CollapsedSpaceLength(*renderText, offset);
+        return CaretMaxOffset(node);
       }
-      return offset;
+      auto [characters, runs] = RenderedTextOf(*text);
+      auto offset = runs.empty() ? characters.size() : runs.back().End;
+      while (offset < characters.size() && css::computed::IsCollapsibleWhiteSpace(*style, characters[offset]))
+      {
+        ++offset;
+      }
+      return static_cast<int32>(offset);
     }
   }
 
@@ -1161,7 +967,7 @@ namespace krys::web
   {
     if (_behaviors.contains(TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions))
     {
-      if (auto *renderer = _currentNode->Renderer(); renderer && renderer->IsRenderTable())
+      if (IsRenderedAsTable(*_currentNode))
       {
         return true;
       }
@@ -1216,18 +1022,16 @@ namespace krys::web
     // If this node is unrendered or invisible the VisiblePosition checks below won't have much meaning.
     // Additionally, if the range we are iterating over contains huge sections of unrendered content,
     // we would create VisiblePositions on every call to this function without this check.
-    if (!currentNode.Renderer()
-        || currentNode.Renderer()->Style().Visibility() != css::computed::Visibility::Visible)
+    if (const auto *style = RenderedStyleOf(currentNode);
+        !style || style->Visibility() != css::computed::Visibility::Visible)
     {
       return false;
     }
 
-    if (auto *renderBlockFlow = DynamicDowncast<RenderBlockFlow>(*currentNode.Renderer()))
+    if (IsRenderedAsBlockContainer(currentNode) && !HasRenderedHeight(currentNode)
+        && !IsHTMLElementOfType(currentNode, TagName::body))
     {
-      if (!renderBlockFlow->Height() && !IsHTMLElementOfType(currentNode, TagName::body))
-      {
-        return false;
-      }
+      return false;
     }
 
     // The startPos.isNotNull() check is needed because the start could be before the body,
@@ -1243,8 +1047,8 @@ namespace krys::web
 
   bool TextIterator::ShouldEmitSpaceBeforeAndAfterNode(Node &node) noexcept
   {
-    return node.Renderer() && node.Renderer()->IsRenderTable()
-           && (node.Renderer()->IsInline()
+    return IsRenderedAsTable(node)
+           && (IsRenderedInline(node)
                || _behaviors.contains(TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions));
   }
 
@@ -1301,7 +1105,7 @@ namespace krys::web
       EmitCharacter('\n', krys::move(parentNode), krys::move(currentNode), 0, 1);
     }
     else if (_behaviors.contains(TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions)
-             && currentNode->Renderer() && currentNode->Renderer()->IsHR())
+             && RenderedStyleOf(*currentNode) && IsHTMLElementOfType(*currentNode, TagName::hr))
     {
       auto parentNode = ShareRefPtr<Node>(currentNode->ParentNode());
       EmitCharacter(' ', krys::move(parentNode), krys::move(currentNode), 0, 1);
@@ -1388,8 +1192,7 @@ namespace krys::web
     _lastTextNodeEndedWithCollapsedSpace = false;
   }
 
-  void TextIterator::EmitText(web::Text &textNode, const RenderText &renderer, int32 textStartOffset,
-                              int32 textEndOffset) noexcept
+  void TextIterator::EmitText(web::Text &textNode, int32 textStartOffset, int32 textEndOffset) noexcept
   {
     krys_debug_assert(textStartOffset >= 0);
     krys_debug_assert(textEndOffset >= 0);
@@ -1399,15 +1202,7 @@ namespace krys::web
 
     // FIXME: This probably yields the wrong offsets when text-transform: lowercase turns a single character
     // into two characters.
-    utf8_string string = _behaviors.contains(TextIteratorBehavior::EmitsOriginalText)
-                           ? renderer.OriginalText()
-                           : (_behaviors.contains(TextIteratorBehavior::EmitsTextsWithoutTranscoding)
-                                ? renderer.TextWithoutConvertingBackslashToYenSymbol()
-                                : renderer.Text());
-
-    krys_debug_assert(_behaviors.contains(TextIteratorBehavior::EmitsOriginalText)
-                      || string.size() >= static_cast<size_t>(textEndOffset));
-
+    auto string = _renderedText.Characters;
     textEndOffset = std::min(static_cast<int32>(string.size()), textEndOffset);
 
     _positionNode = ShareRefPtr<Node>(&textNode);
@@ -1512,18 +1307,18 @@ namespace krys::web
       // Don't handle node if we start iterating at [node, 0].
       if (!_handledNode && !(_node == _endContainer && !_endOffset))
       {
-        auto *renderer = _node->Renderer();
-        if (auto *renderText = DynamicDowncast<RenderText>(renderer))
+        const auto *style = RenderedStyleOf(*_node);
+        auto isVisible = style && style->Visibility() == css::computed::Visibility::Visible;
+        if (style && Is<web::Text>(*_node))
         {
-          if (renderText->Style().Visibility() == css::computed::Visibility::Visible && _offset > 0)
+          if (isVisible && _offset > 0)
           {
             _handledNode = HandleTextNode();
           }
         }
-        else if (IsRendererReplacedElement(renderer, _behaviors))
+        else if (IsRenderedAsReplacedElement(*_node))
         {
-          if (Downcast<RenderElement>(*renderer).Style().Visibility() == css::computed::Visibility::Visible
-              && _offset > 0)
+          if (isVisible && _offset > 0)
           {
             _handledNode = HandleReplacedElement();
           }
@@ -1604,81 +1399,28 @@ namespace krys::web
   {
     _lastTextNode = ShareRefPtr(&Downcast<web::Text>(*_node));
 
-    int32 startOffset;
-    int32 offsetInNode;
-    auto *renderer = HandleFirstLetter(startOffset, offsetInNode);
-    if (!renderer)
+    auto [text, runs] = RenderedTextOf(*_lastTextNode);
+    auto showsAny = std::ranges::any_of(runs, [](const auto &run) { return run.End > run.Start; });
+    auto startOffset = _node == _startContainer ? _startOffset : 0;
+    if ((!showsAny && !text.empty()) || startOffset == _offset)
     {
-      return true;
-    }
-
-    utf8_string text = renderer->Text();
-    if (!renderer->HasRenderedText() && !text.empty())
-    {
-      return true;
-    }
-
-    if (startOffset + offsetInNode == _offset)
-    {
-      krys_debug_assert(!_shouldHandleFirstLetter);
       return true;
     }
 
     _positionEndOffset = _offset;
-    _offset = startOffset + offsetInNode;
+    _offset = startOffset;
     _positionNode = _node;
-    _positionStartOffset = _offset;
+    _positionStartOffset = startOffset;
 
     krys_debug_assert(_positionStartOffset < _positionEndOffset);
-    krys_debug_assert(_positionStartOffset - offsetInNode >= 0);
-    krys_debug_assert(_positionEndOffset - offsetInNode > 0);
-    krys_debug_assert(_positionEndOffset - offsetInNode <= static_cast<int32>(text.size()));
+    krys_debug_assert(_positionEndOffset <= static_cast<int32>(text.size()));
 
-    _lastCharacter = text::LastCodePoint(
-      utf8_stringview(text).substr(0, static_cast<size_t>(_positionEndOffset - offsetInNode)));
-    _copyableText.Set(krys::move(text), static_cast<uint32>(_positionStartOffset - offsetInNode),
+    _lastCharacter =
+      text::LastCodePoint(utf8_stringview(text).substr(0, static_cast<size_t>(_positionEndOffset)));
+    _copyableText.Set(krys::move(text), static_cast<uint32>(_positionStartOffset),
                       static_cast<uint32>(_positionEndOffset - _positionStartOffset));
     _text = _copyableText.Text();
-
-    return !_shouldHandleFirstLetter;
-  }
-
-  const RenderText *SimplifiedBackwardsTextIterator::HandleFirstLetter(int32 &startOffset,
-                                                                       int32 &offsetInNode) noexcept
-  {
-    auto &renderer = Downcast<RenderText>(*_node->Renderer());
-    startOffset = (_node == _startContainer) ? _startOffset : 0;
-
-    auto *fragment = DynamicDowncast<RenderTextFragment>(renderer);
-    if (!fragment)
-    {
-      offsetInNode = 0;
-      return &renderer;
-    }
-
-    int32 offsetAfterFirstLetter = static_cast<int32>(fragment->Start());
-    if (startOffset >= offsetAfterFirstLetter)
-    {
-      krys_debug_assert(!_shouldHandleFirstLetter);
-      offsetInNode = offsetAfterFirstLetter;
-      return &renderer;
-    }
-
-    if (!_shouldHandleFirstLetter && startOffset + offsetAfterFirstLetter < _offset)
-    {
-      _shouldHandleFirstLetter = true;
-      offsetInNode = offsetAfterFirstLetter;
-      return &renderer;
-    }
-
-    _shouldHandleFirstLetter = false;
-    offsetInNode = 0;
-    auto *firstLetterRenderer = FirstRenderTextInFirstLetter(fragment->FirstLetter());
-
-    _offset = firstLetterRenderer->CaretMaxOffset();
-    _offset += CollapsedSpaceLength(*firstLetterRenderer, _offset);
-
-    return firstLetterRenderer;
+    return true;
   }
 
   bool SimplifiedBackwardsTextIterator::HandleReplacedElement() noexcept
@@ -2042,13 +1784,12 @@ namespace krys::web
 
   namespace
   {
-    KRYS_NODISCARD inline bool IsInsideReplacedElement(TextIterator &iterator,
-                                                       TextIteratorBehaviors behaviors) noexcept
+    KRYS_NODISCARD inline bool IsInsideReplacedElement(TextIterator &iterator) noexcept
     {
       krys_debug_assert(!iterator.AtEnd());
       krys_debug_assert(iterator.Text().size() == 1);
       auto *node = iterator.GetNode();
-      return node && IsRendererReplacedElement(node->Renderer(), behaviors);
+      return node && IsRenderedAsReplacedElement(*node);
     }
 
     KRYS_NODISCARD constexpr uint64 ClampedAdd(uint64 a, uint64 b) noexcept
@@ -2081,10 +1822,10 @@ namespace krys::web
       {
         // FIXME: This is a workaround for the fact that the end of a run is often at the wrong position for
         // emitted
-        // '\n's or if the renderer of the current node is a replaced element.
+        // '\n's or if the current node is rendered as a replaced element.
         // FIXME: consider controlling this with TextIteratorBehavior instead of doing it unconditionally to
         // help us eventually phase it out everywhere.
-        if (length == 1 && (it.Text()[0] == '\n' || IsInsideReplacedElement(it, behaviors)))
+        if (length == 1 && (it.Text()[0] == '\n' || IsInsideReplacedElement(it)))
         {
           it.Advance();
           if (!it.AtEnd())

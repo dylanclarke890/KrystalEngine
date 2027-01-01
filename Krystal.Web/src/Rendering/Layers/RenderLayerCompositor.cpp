@@ -45,11 +45,11 @@
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollingConstraints.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderShape.hpp"
 #include "Krystal.Web/Platform/Scrolling/Scrollbar.hpp"
 #include "Krystal.Web/Rendering/Layers/LayerOverlapMap.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerBacking.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderShape.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderGeometryMap.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
@@ -624,8 +624,9 @@ namespace krys::web
   {
     // Compositing is on whenever the host makes graphics layers, as forceCompositingMode has it.
     // FIXME: The Krystal.Web client's compositing triggers.
-    bool hasAcceleratedCompositing = GetGraphicsLayerFactory() != nullptr;
     const auto &settings = _renderView.GetDocument().GetSettings();
+    // The box layout has layers of its own.
+    bool hasAcceleratedCompositing = GetGraphicsLayerFactory() != nullptr && !settings.UsesBoxLayout;
     bool showDebugBorders = settings.ShowDebugBorders;
     bool showRepaintCounter = settings.ShowRepaintCounter;
 
@@ -715,7 +716,8 @@ namespace krys::web
     const auto &frameView = _renderView.FrameView();
 
     // Having a _scrolledContentsLayer indicates that we're doing scrolling via GraphicsLayers.
-    RectF visibleRect = _scrolledContentsLayer ? RectF({}, SizeF(frameView.SizeForVisibleContent()))
+    // With the scrollbars, which have layers too.
+    RectF visibleRect = _scrolledContentsLayer ? RectF({}, SizeF(frameView.FrameRect().Size()))
                                                : RectF(frameView.VisibleContentRect());
 
     // FIXME: The view's exposed rect (viewExposedRect), once hosts can expose part of the view.
@@ -817,6 +819,10 @@ namespace krys::web
     if (!_compositing && _forceCompositingMode)
     {
       EnableCompositingMode(true);
+    }
+    else if (_compositing && !_forceCompositingMode)
+    {
+      EnableCompositingMode(false);
     }
 
     bool isPageScroll = !updateRoot || updateRoot == &RootRenderLayer();

@@ -42,10 +42,13 @@ namespace krys::web
     destinationContext.Save();
     destinationContext.BeginTransparencyLayer(1);
 
+    auto clip = clipRect;
     for (const auto &filterStyle : _filterStyles)
     {
       destinationContext.Save();
-      destinationContext.Clip(Intersection(filterStyle.ImageRect, clipRect));
+      destinationContext.Clip(Intersection(filterStyle.ImageRect, clip));
+      // Only the last function's result is clipped: what's outside may show once it's filtered.
+      clip = RectF::InfiniteRect();
       destinationContext.SetLayerFilter(filterStyle.Filter);
       destinationContext.BeginTransparencyLayer(1);
     }

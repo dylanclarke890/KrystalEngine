@@ -9,6 +9,10 @@
 #include "Krystal.Web/Animation/Timelines/DocumentTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/DOM/Nodes/HTMLDocument.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayList.hpp"
+#include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include <chrono>
 #include <string>
 
 namespace krys::boo::tests
@@ -63,6 +67,23 @@ namespace krys::boo::tests
       return Draw([&] { view.Paint(*_renderer); });
     }
 
+    /// @brief How many milliseconds a frame takes as a host makes one, updating the page and then painting
+    /// it, without the GPU's work.
+    KRYS_NODISCARD double FrameCost(View &view)
+    {
+      using namespace std::chrono;
+      auto cost = 0.0;
+      (void)Draw(
+        [&]
+        {
+          const auto start = steady_clock::now();
+          view.UpdateRendering();
+          view.Paint(*_renderer);
+          cost = duration<double, std::milli>(steady_clock::now() - start).count();
+        });
+      return cost;
+    }
+
     /// @brief The page composited where the host draws it: `offset` into the target.
     KRYS_NODISCARD GoldenImage PaintedAt(View &view, Vec2f offset)
     {
@@ -72,6 +93,18 @@ namespace krys::boo::tests
           _renderer->Translate(offset.x, offset.y);
           view.Paint(*_renderer);
         });
+    }
+
+    /// @brief The whole page painted from its box layout, without layers.
+    KRYS_NODISCARD GoldenImage PaintedWithoutLayers(View &view)
+    {
+      auto &frameView = *view.Document().View();
+      const auto scale = view.DeviceScaleFactor();
+      web::DisplayListRecorder recorder(SizeF(frameView.FrameRect().Size()) * scale);
+      recorder.Scale(scale);
+      frameView.PaintFragments(recorder, scale);
+      const auto displayList = recorder.TakeDisplayList();
+      return Draw([&] { view.Replay(*displayList, *_renderer); });
     }
 
     /// @brief The whole page painted again.
@@ -92,6 +125,12 @@ namespace krys::boo::tests
       (void)view.Document().UpdateLayout();
       auto displayList = view.Record();
       return Draw([&] { view.Replay(*displayList, *_renderer); });
+    }
+
+    /// @brief @p displayList, painted with the view's fonts.
+    KRYS_NODISCARD GoldenImage Replayed(View &view, const web::DisplayList &displayList)
+    {
+      return Draw([&] { view.Replay(displayList, *_renderer); });
     }
 
     /// @brief The page as the host shows it, after @p before records the host's own drawing into the

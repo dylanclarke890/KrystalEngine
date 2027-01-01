@@ -30,8 +30,10 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/ImageBuffers/ImageBuffer.hpp"
+#include "Krystal.Web/Graphics/Images/ImageNaturalDimensions.hpp"
 #include "Krystal.Web/Loader/DocumentLoader.hpp"
 #include "Krystal.Web/Loader/DocumentWriter.hpp"
 #include "Krystal.Web/Loader/FrameLoader.hpp"
@@ -110,26 +112,46 @@ namespace krys::web
     RefPtr<web::FrameView> view = ShareRefPtr(FrameView());
     view->Resize(ContainerSize());
 
-    Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer()).SetContainerSize(SizeI(size));
+    auto &root = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer());
+    if (rootElement->ImageSize() != SizeI(size))
+    {
+      auto &document = rootElement->NodeDocument();
+      const auto wasMarked = !document.LayoutMarks().empty();
+      rootElement->SetImageSize(SizeI(size));
+      root.SetContainerSize(SizeI(size));
+      root.SetNeedsLayout();
+      if (!wasMarked)
+      {
+        // Only the render tree has to have it marked for that.
+        document.ClearLayoutMarks();
+      }
+      // The box layout knows which size it's for.
+      view->LayoutContext().SetNeedsBoxLayout();
+      view->OutdateFragmentStyles();
+    }
   }
 
   SizeI SVGImage::ContainerSize() const noexcept
   {
     RefPtr<SVGSvgElement> rootElement = RootElement();
-    if (!rootElement || !rootElement->Renderer() || !rootElement->Renderer()->IsLegacyRenderSVGRoot())
+    // If a container size is available it has precedence. Laying the image out isn't needed for that, nor is
+    // it that size yet.
+    if (const auto *known = rootElement ? rootElement->ExistingComputedStyle() : nullptr;
+        known && known->Display() != css::computed::Display::None)
+    {
+      if (auto containerSize = rootElement->ImageSize(); !containerSize.IsEmpty())
+      {
+        return containerSize;
+      }
+    }
+    const auto *style = rootElement ? RenderedStyleOf(*rootElement) : nullptr;
+    if (!style)
     {
       return {};
     }
 
-    // If a container size is available it has precedence.
-    auto containerSize = Downcast<LegacyRenderSVGRoot>(*rootElement->Renderer()).ContainerSize();
-    if (!containerSize.IsEmpty())
-    {
-      return containerSize;
-    }
-
     // Assure that a container size is always given for a non-identity zoom level.
-    krys_debug_assert(rootElement->Renderer()->Style().UsedZoom() == 1);
+    krys_debug_assert(style->UsedZoom() == 1);
 
     SizeF currentSize;
     if (rootElement->HasIntrinsicWidth() && rootElement->HasIntrinsicHeight())
@@ -152,6 +174,7 @@ namespace krys::web
 
   ImageDrawResult SVGImage::DrawForContainer(GraphicsContext &context, SizeF containerSize,
                                              float containerZoom, const net::Url &initialFragmentUrl,
+                                             const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
                                              const RectF &dstRect, const RectF &srcRect,
                                              ImagePaintingOptions options) noexcept
   {
@@ -168,6 +191,10 @@ namespace krys::web
 
     SizeI roundedContainerSize = RoundedSizeI(containerSize);
     SetContainerSize(SizeF(roundedContainerSize));
+    if (auto root = RootElement())
+    {
+      root->SetImagePreserveAspectRatio(preserveAspectRatio);
+    }
 
     RectF scaledSrc = srcRect;
     scaledSrc.Scale(1 / containerZoom);
@@ -189,6 +216,7 @@ namespace krys::web
 
   void SVGImage::DrawPatternForContainer(GraphicsContext &context, const SizeF &containerSize,
                                          float containerZoom, const net::Url &initialFragmentUrl,
+                                         const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
                                          const RectF &srcRect, const AffineTransform &patternTransform,
                                          const PointF &phase, const SizeF &spacing, const RectF &dstRect,
                                          ImagePaintingOptions options) noexcept
@@ -212,8 +240,8 @@ namespace krys::web
       return;
     }
 
-    DrawForContainer(buffer->Context(), containerSize, containerZoom, initialFragmentUrl, imageBufferSize,
-                     zoomedContainerRect);
+    DrawForContainer(buffer->Context(), containerSize, containerZoom, initialFragmentUrl, preserveAspectRatio,
+                     imageBufferSize, zoomedContainerRect);
     if (context.DrawLuminanceMask())
     {
       buffer->ConvertToLuminanceMask();
@@ -284,10 +312,24 @@ namespace krys::web
 
     if (view->LayoutContext().NeedsLayout())
     {
+      auto *document = view->Frame().Document();
+      const auto isUnchanged = document && document->LayoutMarks().empty() && !document->NeedsStyleRecalc();
       view->LayoutContext().Layout();
+      if (isUnchanged)
+      {
+        // What the render tree marks as it lays out what depends on the size.
+        document->ClearLayoutMarks();
+      }
     }
 
-    view->Paint(context, Intersection(context.ClipBounds(), EnclosingRectI(source)));
+    if (view->Placement())
+    {
+      view->PaintFragments(context, 1.f);
+    }
+    else
+    {
+      view->Paint(context, Intersection(context.ClipBounds(), EnclosingRectI(source)));
+    }
 
     if (compositingRequiresTransparencyLayer)
     {
@@ -336,28 +378,29 @@ namespace krys::web
     return false;
   }
 
-  void SVGImage::ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                            SizeF &intrinsicRatio) noexcept
+  ImageNaturalDimensions SVGImage::NaturalDimensions() const noexcept
   {
-    RefPtr<SVGSvgElement> rootElement = RootElement();
-    if (!rootElement)
-    {
-      return;
-    }
+    auto root = RootElement();
+    return root ? root->NaturalDimensions() : ImageNaturalDimensions {};
+  }
 
-    intrinsicWidth = rootElement->IntrinsicWidth();
-    intrinsicHeight = rootElement->IntrinsicHeight();
-
-    if (rootElement->PreserveAspectRatio().Align() == svg::Alignment::None)
+  ImageNaturalDimensions SVGImage::NaturalDimensionsFor(const net::Url &url) noexcept
+  {
+    if (auto *view = FrameView())
     {
-      return;
+      (void)view->ScrollToFragment(url);
     }
+    return NaturalDimensions();
+  }
 
-    intrinsicRatio = rootElement->ViewBox().Size();
-    if (intrinsicRatio.IsEmpty())
+  RectF SVGImage::ViewBoxFor(const net::Url &url) noexcept
+  {
+    if (auto *view = FrameView())
     {
-      intrinsicRatio = SizeF {intrinsicWidth, intrinsicHeight};
+      (void)view->ScrollToFragment(url);
     }
+    auto root = RootElement();
+    return root ? root->CurrentViewBoxRect() : RectF {};
   }
 
   void SVGImage::StartAnimationTimerFired() noexcept
@@ -455,8 +498,8 @@ namespace krys::web
       loader.Init();
 
       RefPtr<web::FrameView> frameView = ShareRefPtr(frame.View());
-      // SVG Images will always synthesize a viewBox, if it's not available, and thus never see scrollbars.
-      frameView->SetScrollbarModes(ScrollbarMode::AlwaysOff, ScrollbarMode::AlwaysOff);
+      // An image never has scrollbars, whatever its root's margins, borders and padding.
+      frameView->SetScrollbarModes(ScrollbarMode::AlwaysOff, ScrollbarMode::AlwaysOff, true, true);
       frameView->SetTransparent(true); // SVG Images are transparent.
 
       RefPtr<DocumentLoader> activeDocumentLoader = ShareRefPtr(loader.GetDocumentLoader());

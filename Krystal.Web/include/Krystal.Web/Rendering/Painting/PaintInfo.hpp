@@ -30,7 +30,7 @@
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
-#include "Krystal.Web/Rendering/Painting/PaintPhase.hpp"
+#include "Krystal.Web/Painting/PaintPhase.hpp"
 
 namespace krys::web
 {

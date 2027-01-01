@@ -1,10 +1,13 @@
 ﻿#include "Krystal.Web/CSS/Cascade/ComputedStyle/AdjustComputedStyle.hpp"
+#include "Krystal.Web/BoxLayout/Inline/LineBoxSizing.hpp"
+#include "Krystal.Web/BoxLayout/Math/MathLayout.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Contain/Used/ContentVisibility.hpp"
 #include "Krystal.Web/CSS/CSS2/Used/ZIndex.hpp"
 #include "Krystal.Web/CSS/Display/Computed/DisplayQueries.hpp"
+#include "Krystal.Web/CSS/Fonts/FontSizeFunctions.hpp"
 #include "Krystal.Web/CSS/Grid/Computed/GridQueries.hpp"
 #include "Krystal.Web/CSS/PointerEvents/Used/TouchAction.hpp"
 #include "Krystal.Web/CSS/Position/Computed/PositionQueries.hpp"
@@ -18,8 +21,7 @@
 #include "Krystal.Web/HTML/Elements/HTMLInputElement.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLSlotElement.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLMathElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/LineBoxSizing.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGForeignObjectElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGTextElement.hpp"
@@ -36,6 +38,9 @@ namespace krys::web::css
       bool IsDocumentElement {false};
       bool IsInTopLayer {false};
       bool IsFlexOrGridItem {false};
+
+      /// @brief Whether math layout places the box: one in an `<mrow>`, say.
+      bool IsMathItem {false};
     };
 
     KRYS_NODISCARD bool IsHtml(const Element *element, TagName tagName) noexcept
@@ -47,6 +52,18 @@ namespace krys::web::css
     KRYS_NODISCARD const ComputedStyle &ParentBoxStyle(const AdjustComputedStyleContext &context) noexcept
     {
       return context.ParentBoxStyle ? *context.ParentBoxStyle : context.ParentStyle;
+    }
+
+    /// @brief Whether @p element's box is laid out by its parent's math layout.
+    KRYS_NODISCARD bool IsMathItem(const Element *element, const AdjustComputedStyleContext &context) noexcept
+    {
+      const auto *parent = element ? element->ParentElement() : nullptr;
+      while (parent && context.ParentBoxStyle && parent->ExistingComputedStyle()
+             && parent->ExistingComputedStyle()->Display() == Display::Contents)
+      {
+        parent = parent->ParentElement();
+      }
+      return layout::IsMathContainer(parent, ParentBoxStyle(context).Display());
     }
 
     // MARK: - Computed values
@@ -88,7 +105,8 @@ namespace krys::web::css
       }
 
       auto display = SupportedRubyDisplay(style.Display(), context.Element);
-      if (placement.IsFlexOrGridItem || computed::IsBlockified(style, placement.IsDocumentElement)
+      if (placement.IsFlexOrGridItem || placement.IsMathItem
+          || computed::IsBlockified(style, placement.IsDocumentElement)
           || IsHtml(context.Element, TagName::legend))
       {
         display = computed::Blockify(display);
@@ -235,7 +253,7 @@ namespace krys::web::css
 
     // What the render tree can't lay out, to be looked at again when it's rewritten.
 
-    /// @brief Rows and columns, and groups of them, can't be offset or have their own writing mode.
+    /// @brief Rows and columns, and groups of them, can't have their own writing mode.
     void LimitTableParts(ComputedStyle &style, const ComputedStyle &parentStyle) noexcept
     {
       auto display = style.Display();
@@ -247,14 +265,6 @@ namespace krys::web::css
       // `writing-mode` doesn't apply to them, so they take the table's.
       // @see https://drafts.csswg.org/css-writing-modes-4/#block-flow
       style.SetWritingMode(parentStyle.GetWritingMode().ComputedWritingMode());
-
-      // FIXME: Rows and their groups should be offset, with the cells in them.
-      // @see https://drafts.csswg.org/css-position-3/#relpos-insets
-      bool isColumn = display == Display::TableColumn || display == Display::TableColumnGroup;
-      if (!isColumn && style.Position() == computed::PositionType::Relative)
-      {
-        style.SetPosition(computed::PositionType::Static);
-      }
     }
 
     void LimitSvg(ComputedStyle &style, const SVGElement &element) noexcept
@@ -270,6 +280,12 @@ namespace krys::web::css
       if (isForeignObject)
       {
         std::ignore = style.SetUsedZoom(ToUsed<float>(computed::InitialZoom()));
+        // What's in it inherits its font, whose size is what it inherited, zoomed, or SVG's own.
+        auto font = style.GetFontDescription();
+        auto [size, zoom] = ComputedFontSizeFromSpecifiedSize(font.SpecifiedSize, font.IsAbsoluteSize, false,
+                                                              style, element.NodeDocument());
+        font.SetComputedSize(size, zoom);
+        style.SetFontDescription(krys::move(font));
       }
 
       // These are laid out by block flows.
@@ -287,7 +303,8 @@ namespace krys::web::css
     {
       const auto &parentStyle = context.ParentStyle;
 
-      style.SetIgnoresFloat(placement.IsFlexOrGridItem && style.Floating() != computed::Float::None);
+      style.SetIgnoresFloat((placement.IsFlexOrGridItem || placement.IsMathItem)
+                            && style.Floating() != computed::Float::None);
       style.SetUsedZIndex(
         used::ZIndex(style, placement.IsFlexOrGridItem,
                      isStackingContext || placement.IsDocumentElement || placement.IsInTopLayer));
@@ -314,6 +331,7 @@ namespace krys::web::css
         .IsDocumentElement = element && element->NodeDocument().DocumentElement().get() == element,
         .IsInTopLayer = dom::IsInTopLayerOrBackdrop(style, element),
         .IsFlexOrGridItem = computed::IsFlexOrGridContainer(ParentBoxStyle(context).Display()),
+        .IsMathItem = IsMathItem(element, context),
       };
 
       ComputeBox(style, context, placement);

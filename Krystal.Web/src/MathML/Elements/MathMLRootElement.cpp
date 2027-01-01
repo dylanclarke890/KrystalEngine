@@ -43,7 +43,7 @@ namespace krys::web
     if (auto *rootRenderer = DynamicDowncast<RenderMathMLRoot>(Renderer()))
     {
       rootRenderer->ResetRadicalOperator();
-      rootRenderer->SetNeedsLayoutAndPreferredWidthsUpdate();
+      ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     }
   }
 }

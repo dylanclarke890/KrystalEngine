@@ -510,6 +510,10 @@ namespace krys::web
 
     KRYS_NODISCARD bool CanEstablishContainingBlockWithTransform() const noexcept;
 
+    /// @brief The position @p style gives it: a table's rows and row groups can't be relatively positioned
+    /// here.
+    KRYS_NODISCARD css::computed::PositionType PositionIn(const css::ComputedStyle &style) const noexcept;
+
     KRYS_NODISCARD bool
       MayContainOutOfFlowPositionedObjects(const css::ComputedStyle *styleToUse = nullptr) const noexcept;
 

@@ -56,8 +56,7 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEBlendElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEBlendElement::CreateFilterPrimitive() const noexcept
   {
     return FilterPrimitive::Blend {Mode()};
   }

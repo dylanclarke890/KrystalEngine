@@ -35,6 +35,7 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/Storage/InheritedData.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/FillStrokeQueries.hpp"
 #include "Krystal.Web/CSS/FillStroke/Used/Stroke.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyId.hpp"
 #include "Krystal.Web/CSS/Properties/PropertyQueries.hpp"
@@ -48,10 +49,9 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Variables/Specified/CustomProperty.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Rendering/MotionPath.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
-#include "Krystal.Web/Rendering/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Effects/MotionPath.hpp"
+#include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include <algorithm>
 #include <ranges>
 #include <utility>

@@ -64,12 +64,12 @@
 
 namespace krys::web::css
 {
-  inline const computed::NonInheritedData &ComputedStyle::NonInheritedData() const noexcept
+  KRYS_ALWAYS_INLINE const computed::NonInheritedData &ComputedStyle::NonInheritedData() const noexcept
   {
     return *_nonInheritedData;
   }
 
-  inline const computed::InheritedData &ComputedStyle::InheritedData() const noexcept
+  KRYS_ALWAYS_INLINE const computed::InheritedData &ComputedStyle::InheritedData() const noexcept
   {
     return *_inheritedData;
   }

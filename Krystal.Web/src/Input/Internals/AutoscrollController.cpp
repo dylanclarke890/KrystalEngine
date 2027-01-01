@@ -27,17 +27,23 @@
  */
 
 #include "Krystal.Web/Input/Internals/AutoscrollController.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLSelectElement.hpp"
 #include "Krystal.Web/Input/Internals/EventHandler.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
+#include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
-#include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include <cmath>
 
 namespace krys::web
 {
@@ -45,6 +51,88 @@ namespace krys::web
   {
     constexpr MonotonicTime::duration AutoscrollDelay = std::chrono::milliseconds(200);
     constexpr MonotonicTime::duration AutoscrollInterval = std::chrono::milliseconds(50);
+
+    /// @brief The band along the edges of a box that a drag and drop scrolls it from.
+    constexpr int32 AutoscrollBeltSize = 20;
+
+    /// @brief The renderer of what @p node is the autoscroll target for.
+    KRYS_NODISCARD RenderBox *TargetBox(Node &node) noexcept
+    {
+      if (auto *document = DynamicDowncast<Document>(node))
+      {
+        return document->GetRenderView();
+      }
+      return node.GetRenderBox();
+    }
+
+    /// @brief What scrolls @p node's box in its box layout, or null if that isn't in use.
+    KRYS_NODISCARD ElementScroller *TargetScroller(Node &node) noexcept
+    {
+      auto *element = DynamicDowncast<Element>(node);
+      auto *view = node.NodeDocument().View();
+      return element && view ? view->ScrollerOf(*element) : nullptr;
+    }
+
+    KRYS_NODISCARD bool CanAutoscroll(Node &node) noexcept
+    {
+      if (const auto *scroller = TargetScroller(node))
+      {
+        return scroller->CanAutoscroll();
+      }
+      const auto *box = TargetBox(node);
+      return box && box->CanAutoscroll();
+    }
+
+    /// @brief @p node, or the nearest around it, whose box can be autoscrolled.
+    KRYS_NODISCARD Node *FindAutoscrollTarget(Node *node) noexcept
+    {
+      while (node && !CanAutoscroll(*node))
+      {
+        node = node->ParentInComposedTree();
+      }
+      return node;
+    }
+
+    /// @brief How far past @p point (in the window) to scroll towards, if it's near an edge of @p node's box.
+    KRYS_NODISCARD SizeI EdgeDirection(Node &node, const PointI &point) noexcept
+    {
+      auto &view = *node.NodeDocument().View();
+      const auto *placement = TargetScroller(node) ? view.Placement() : nullptr;
+      if (!placement)
+      {
+        const auto *box = TargetBox(node);
+        return box ? box->CalculateAutoscrollDirection(point) : SizeI();
+      }
+      auto bounds = RectF {};
+      for (const auto &quad : placement->QuadsOf(node))
+      {
+        bounds.Unite(quad.BoundingBox());
+      }
+      bounds.MoveBy(PointF(view.GetScrollPosition()));
+      auto inWindow = view.ContentsToWindow(EnclosingRectI(bounds));
+      auto along = [](int32 position, int32 start, int32 end)
+      {
+        return position < start + AutoscrollBeltSize ? -AutoscrollBeltSize
+               : position > end - AutoscrollBeltSize ? AutoscrollBeltSize
+                                                     : 0;
+      };
+      return SizeI(along(point.X(), inWindow.X(), inWindow.MaxX()),
+                   along(point.Y(), inWindow.Y(), inWindow.MaxY()));
+    }
+
+    /// @brief How far a pan goes at a time along an axis with the mouse @p distance from its start: faster
+    /// than the distance grows, as in WebKit.
+    KRYS_NODISCARD int32 PanStep(int32 distance) noexcept
+    {
+      if (std::abs(distance) <= FrameView::NoPanScrollRadius)
+      {
+        return 0;
+      }
+      constexpr int32 speedReducer = 12;
+      auto step = distance / speedReducer;
+      return std::abs(step) > 1 ? static_cast<int32>(step * std::sqrt(static_cast<double>(std::abs(step))))
+                                : step;
+    }
   }
 
   AutoscrollController::AutoscrollController() noexcept
@@ -54,42 +142,33 @@ namespace krys::web
 
   AutoscrollController::~AutoscrollController() noexcept = default;
 
-  RenderBox *AutoscrollController::AutoscrollRenderer() const noexcept
+  Node *AutoscrollController::AutoscrollTarget() const noexcept
   {
-    return _autoscrollRenderer.get();
+    return _target.get();
   }
 
-  void AutoscrollController::UpdateAutoscrollRenderer() noexcept
+  void AutoscrollController::UpdateAutoscrollTarget() noexcept
   {
-    auto *box = _autoscrollRenderer.get();
-    if (!box)
+    Node *node = _target.get();
+    if (!node)
     {
       return;
     }
 
-    RenderObject *renderer = box;
     if (PanScrollInProgress())
     {
-      auto &frameView = box->View().FrameView();
+      auto &frameView = *node->NodeDocument().View();
       auto hitTest = frameView.Frame().GetEventHandler().HitTestResultAtPoint(
         LayoutPoint(frameView.WindowToContents(_panScrollStartPosition)),
         {HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active});
       if (auto *nodeAtPoint = hitTest.InnerNode())
       {
-        if (auto *rendererAtPoint = nodeAtPoint->Renderer())
-        {
-          renderer = rendererAtPoint;
-        }
+        node = nodeAtPoint;
       }
     }
 
-    while (renderer && !(Is<RenderBox>(*renderer) && Downcast<RenderBox>(*renderer).CanAutoscroll()))
-    {
-      renderer = renderer->Parent();
-    }
-
-    auto *autoscrollable = renderer ? DynamicDowncast<RenderBox>(*renderer) : nullptr;
-    _autoscrollRenderer = autoscrollable ? CreateWeakPtr(autoscrollable) : nullptr;
+    node = FindAutoscrollTarget(node);
+    _target = node ? CreateWeakPtr<Node>(node) : nullptr;
   }
 
   bool AutoscrollController::AutoscrollInProgress() const noexcept
@@ -102,22 +181,28 @@ namespace krys::web
     return _autoscrollType == AutoscrollType::Pan || _autoscrollType == AutoscrollType::PanCanStop;
   }
 
-  void AutoscrollController::StartPanScrolling(RenderBox &scrollable,
-                                               const PointI &lastKnownMousePosition) noexcept
+  bool AutoscrollController::StartPanScrolling(Node &node, const PointI &lastKnownMousePosition) noexcept
   {
     // We don't want to trigger the autoscroll or the panScroll if it's already active
     if (_autoscrollTimer.IsActive())
     {
-      return;
+      return false;
+    }
+
+    auto *target = FindAutoscrollTarget(&node);
+    if (!target)
+    {
+      return false;
     }
 
     _autoscrollType = AutoscrollType::Pan;
-    _autoscrollRenderer = CreateWeakPtr(&scrollable);
+    _target = CreateWeakPtr<Node>(target);
     _panScrollStartPosition = lastKnownMousePosition;
     _panScrollMousePosition = lastKnownMousePosition;
 
-    scrollable.View().FrameView().AddPanScrollIcon(lastKnownMousePosition);
+    node.NodeDocument().View()->AddPanScrollIcon(lastKnownMousePosition);
     StartAutoscrollTimer();
+    return true;
   }
 
   void AutoscrollController::HandleMouseReleaseEvent(const PlatformMouseEvent &mouseEvent) noexcept
@@ -173,24 +258,26 @@ namespace krys::web
     frame.GetEventHandler().SetCurrentMouseCursor(Cursor(type));
   }
 
-  void AutoscrollController::StartAutoscrollForSelection(RenderObject *renderer) noexcept
+  void AutoscrollController::StartAutoscrollForSelection(Node &from) noexcept
   {
     // We don't want to trigger the autoscroll or the panScroll if it's already active
     if (_autoscrollTimer.IsActive())
     {
       return;
     }
-    RenderBox *scrollable = RenderBox::FindAutoscrollable(renderer);
-    if (!scrollable)
+    auto *node = &from;
+    auto *target = FindAutoscrollTarget(node);
+    // A list box selects as the mouse moves, with or without anything to scroll.
+    if (!target && Is<HTMLSelectElement>(*node))
     {
-      scrollable = DynamicDowncast<RenderListBox>(renderer);
+      target = node;
     }
-    if (!scrollable)
+    if (!target)
     {
       return;
     }
     _autoscrollType = AutoscrollType::Selection;
-    _autoscrollRenderer = CreateWeakPtr(scrollable);
+    _target = CreateWeakPtr<Node>(target);
     StartAutoscrollTimer();
   }
 
@@ -198,35 +285,12 @@ namespace krys::web
                                                MonotonicTime::duration eventTime) noexcept
   {
     SizeI offset;
-    auto findDragAndDropScroller = [&]() -> RenderBox *
+    auto *target = FindAutoscrollTarget(dropTargetNode);
+    if (target && target->NodeDocument().GetSettings().AutoscrollForDragAndDropEnabled)
     {
-      if (!dropTargetNode)
-      {
-        return nullptr;
-      }
-
-      auto *scrollable = RenderBox::FindAutoscrollable(dropTargetNode->Renderer());
-      if (!scrollable)
-      {
-        return nullptr;
-      }
-
-      if (!scrollable->GetDocument().GetSettings().AutoscrollForDragAndDropEnabled)
-      {
-        return nullptr;
-      }
-
-      offset = scrollable->CalculateAutoscrollDirection(eventPosition);
-      if (offset.IsZero())
-      {
-        return nullptr;
-      }
-
-      return scrollable;
-    };
-
-    auto *scrollable = findDragAndDropScroller();
-    if (!scrollable)
+      offset = EdgeDirection(*target, eventPosition);
+    }
+    if (offset.IsZero())
     {
       StopAutoscrollTimer();
       return;
@@ -237,35 +301,54 @@ namespace krys::web
     if (_autoscrollType == AutoscrollType::None)
     {
       _autoscrollType = AutoscrollType::DragAndDrop;
-      _autoscrollRenderer = CreateWeakPtr(scrollable);
+      _target = CreateWeakPtr<Node>(target);
       _dragAndDropAutoscrollStartTime = eventTime;
       StartAutoscrollTimer();
     }
-    else if (_autoscrollRenderer.get() != scrollable)
+    else if (_target.get() != target)
     {
       _dragAndDropAutoscrollStartTime = eventTime;
-      _autoscrollRenderer = CreateWeakPtr(scrollable);
+      _target = CreateWeakPtr<Node>(target);
     }
   }
 
   void AutoscrollController::StopAutoscrollTimer(bool rendererIsBeingDestroyed) noexcept
   {
-    auto *scrollable = _autoscrollRenderer.get();
+    auto *target = _target.get();
     _autoscrollTimer.Stop();
-    _autoscrollRenderer = nullptr;
+    _target = nullptr;
 
-    if (!scrollable)
+    auto *view = target ? target->NodeDocument().View() : nullptr;
+    if (!view)
     {
       _autoscrollType = AutoscrollType::None;
       return;
     }
 
-    if (!rendererIsBeingDestroyed)
+    if (auto *scrollable = rendererIsBeingDestroyed ? nullptr : TargetBox(*target))
     {
-      scrollable->StopAutoscroll();
+      // The selection made by dragging over a list box is final now.
+      if (auto *select = DynamicDowncast<HTMLSelectElement>(*target);
+          select && layout::ListBoxOf(select) && !select->IsDisabledFormControl())
+      {
+        select->ListBoxOnChange();
+      }
 
       // The scrollers it moved didn't snap as it went: they snap now it's ended, the innermost first.
-      if (auto *layer = scrollable->EnclosingLayer())
+      if (const auto *tree = view->ScrollContainers())
+      {
+        if (const auto *element = DynamicDowncast<Element>(*target))
+        {
+          for (auto *scrolledElement : tree->ElementsFrom(*element))
+          {
+            if (auto *scroller = view->ScrollerOf(*scrolledElement))
+            {
+              scroller->SnapAfterScrollEnds();
+            }
+          }
+        }
+      }
+      else if (auto *layer = scrollable->EnclosingLayer())
       {
         for (auto *scrollableLayer = layer->EnclosingScrollableLayer(IncludeSelf, CrossFrameBoundaries::No);
              scrollableLayer && !scrollableLayer->IsRenderViewLayer();
@@ -278,37 +361,72 @@ namespace krys::web
           }
         }
       }
-      scrollable->View().FrameView().SnapAfterScrollEnds();
+      view->SnapAfterScrollEnds();
     }
 
     if (PanScrollInProgress())
     {
-      scrollable->View().FrameView().RemovePanScrollIcon();
-      if (auto *frame = scrollable->GetDocument().Frame())
-      {
-        frame->GetEventHandler().SetCurrentMouseCursor(Cursor(Cursor::Type::Pointer));
-      }
+      view->RemovePanScrollIcon();
+      view->Frame().GetEventHandler().SetCurrentMouseCursor(Cursor(Cursor::Type::Pointer));
     }
 
     _autoscrollType = AutoscrollType::None;
   }
 
+  void AutoscrollController::Pan(const PointI &mousePosition) noexcept
+  {
+    auto &target = *_target;
+    auto &view = *target.NodeDocument().View();
+    const auto *tree = TargetScroller(target) ? view.ScrollContainers() : nullptr;
+    if (!tree)
+    {
+      if (auto *box = TargetBox(target))
+      {
+        box->PanScroll(_panScrollStartPosition, mousePosition);
+      }
+      return;
+    }
+
+    auto delta = SizeI(PanStep(mousePosition.X() - _panScrollStartPosition.X()),
+                       PanStep(mousePosition.Y() - _panScrollStartPosition.Y()));
+    auto left = delta;
+    for (auto *element : tree->ElementsFrom(Downcast<Element>(target)))
+    {
+      auto *scroller = left.IsZero() ? nullptr : view.ScrollerOf(*element);
+      if (scroller)
+      {
+        left = scroller->PanBy(left);
+      }
+    }
+    if (left.IsZero())
+    {
+      return;
+    }
+    auto options = ScrollPositionChangeOptions::CreateProgrammatic();
+    options.SnapPointSelectionMethod = ScrollSnapPointSelectionMethod::None;
+    view.SetScrollPosition(view.GetScrollPosition() + left, options);
+    UpdateAutoscrollTarget();
+  }
+
   void AutoscrollController::AutoscrollTimerFired() noexcept
   {
-    if (!_autoscrollRenderer)
+    if (!_target || !_target->NodeDocument().View())
     {
       StopAutoscrollTimer();
       return;
     }
 
-    Ref<Frame> frame = ShareRef(*_autoscrollRenderer->GetDocument().Frame());
+    Ref<Frame> frame = ShareRef(_target->NodeDocument().View()->Frame());
     switch (_autoscrollType)
     {
       case AutoscrollType::DragAndDrop:
       {
         if (MonotonicTime::Now() - _dragAndDropAutoscrollStartTime > AutoscrollDelay)
         {
-          _autoscrollRenderer->Autoscroll(_dragAndDropAutoscrollReferencePosition);
+          if (auto *box = TargetBox(*_target))
+          {
+            box->Autoscroll(_dragAndDropAutoscrollReferencePosition);
+          }
         }
         break;
       }
@@ -325,7 +443,7 @@ namespace krys::web
           }
         }
         UpdatePanScrollState(*frame, _panScrollMousePosition);
-        _autoscrollRenderer->PanScroll(_panScrollStartPosition, _panScrollMousePosition);
+        Pan(_panScrollMousePosition);
         break;
       }
       case AutoscrollType::Selection:
@@ -336,9 +454,15 @@ namespace krys::web
           return;
         }
         frame->GetEventHandler().UpdateSelectionForMouseDrag();
-        if (auto *renderer = _autoscrollRenderer.get())
+        if (auto *select = _target && TargetScroller(*_target)
+                             ? DynamicDowncast<HTMLSelectElement>(Downcast<Element>(*_target))
+                             : nullptr)
         {
-          renderer->Autoscroll(frame->GetEventHandler().TargetPositionInWindowForSelectionAutoscroll());
+          select->AutoscrollListBox();
+        }
+        else if (auto *box = _target ? TargetBox(*_target) : nullptr)
+        {
+          box->Autoscroll(frame->GetEventHandler().TargetPositionInWindowForSelectionAutoscroll());
         }
         break;
       }

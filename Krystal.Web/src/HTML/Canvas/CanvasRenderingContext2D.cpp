@@ -42,14 +42,15 @@
 #include "Krystal.Web/CSS/WritingModes/Computed/UnicodeBidi.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/HTML/Canvas/Path2D.hpp"
 #include "Krystal.Web/HTML/Canvas/TextMetrics.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Painting/CSSFilterChain.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 
 namespace krys::web::html
 {
@@ -299,15 +300,15 @@ namespace krys::web::html
       return null;
     }
 
-    auto *renderer = Canvas().Renderer();
-    if (!renderer)
+    const auto *style = RenderedStyleOf(Canvas());
+    if (!style)
     {
       return null;
     }
 
     auto outsets = CalculateFilterOutsets(bounds);
     auto filterRegion = bounds + ToFloatBoxExtent(outsets);
-    return BuildFilterChain(*renderer, GetState().Filter,
+    return BuildFilterChain(*style, Canvas().TreeScopeForSVGReferences(), nullptr, GetState().Filter,
                             {
                               .ReferenceBox = bounds,
                               .FilterRegion = filterRegion,
@@ -323,13 +324,9 @@ namespace krys::web::html
       return {};
     }
 
-    auto *renderer = Canvas().Renderer();
-    if (!renderer)
-    {
-      return {};
-    }
-
-    return FilterOutsets(*renderer, GetState().Filter, bounds);
+    const auto *style = RenderedStyleOf(Canvas());
+    return style ? FilterOutsets(*style, Canvas().TreeScopeForSVGReferences(), GetState().Filter, bounds)
+                 : IntOutsets {};
   }
 
   StringAtom CanvasRenderingContext2D::InheritedLanguage() const noexcept

@@ -191,6 +191,8 @@ namespace krys::web
 
     KRYS_NODISCARD static const QualifiedName &ShapeRenderingAttr() noexcept;
 
+    KRYS_NODISCARD static const QualifiedName &SideAttr() noexcept;
+
     KRYS_NODISCARD static const QualifiedName &SpacingAttr() noexcept;
 
     KRYS_NODISCARD static const QualifiedName &SpreadMethodAttr() noexcept;

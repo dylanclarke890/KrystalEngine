@@ -7,6 +7,7 @@
 #include "Krystal.Web/Graphics/Context/NullGraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Filters/FilterOutsets.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFilterElement.hpp"
+#include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
 
 namespace krys::web::tests
 {
@@ -111,14 +112,43 @@ namespace krys::web::tests
 )");
   }
 
-  TEST_CASE("SVGFilterPrimitives: a bad primitive or no primitives make the filter invalid",
+  TEST_CASE("SVGFilterPrimitives: a filter without primitives is invalid",
             "[SVG][Filters][SVGFilterPrimitives]")
   {
-    SVGFilterFixture fixture(u8R"(<filter id=negative><feGaussianBlur stdDeviation=-1 /></filter>)"
-                             u8R"(<filter id=empty></filter>)");
+    SVGFilterFixture fixture(u8R"(<filter id=bad><feGaussianBlur stdDeviation=-1 /></filter>)"
+                             u8R"(<filter id=empty></filter><filter id=other><title /></filter>)");
 
-    CHECK_FALSE(fixture.Create(u8"negative"));
+    CHECK(fixture.Create(u8"bad"));
     CHECK_FALSE(fixture.Create(u8"empty"));
+    CHECK_FALSE(fixture.Create(u8"other"));
+  }
+
+  TEST_CASE("SVGFilterPrimitives: what depends on a filter's target is left to be completed",
+            "[SVG][Filters][SVGFilterPrimitives]")
+  {
+    // Built though none of it is rendered.
+    SVGFilterFixture fixture(
+      u8R"(<g style="display:none"><filter id=f><feFlood flood-color=red x=5 result=flood /><feImage)"
+      u8R"( href="#target" /><feBlend in=flood color-interpolation-filters=sRGB /></filter></g>)");
+    std::string completed;
+    auto graph = BuildFilterPrimitiveGraph(
+      fixture.FilterById(u8"f"),
+      [&](const SVGFilterPrimitiveStandardAttributes &element, FilterPrimitive &primitive)
+      {
+        completed += css::tests::ToNarrow(element.LocalName().View()) + " ";
+        CHECK_FALSE(primitive.Subregion);
+        primitive.Subregion = FilterEffectGeometry(RectF(1, 2, 3, 4), {});
+      });
+    REQUIRE(graph);
+    CHECK(completed == "feFlood feImage feBlend ");
+    REQUIRE(graph->Primitives.size() == 3u);
+    CHECK(graph->Primitives[2].Subregion);
+    CHECK(graph->FilterRegion.IsEmpty());
+    CHECK(std::get<FilterPrimitive::Flood>(graph->Primitives[0].Value).FloodColour
+          == Colour {SRGBA<uint8> {255, 0, 0}});
+    CHECK(graph->Primitives[0].ColourSpace == DestinationColourSpace::LinearSRGB);
+    CHECK(graph->Primitives[2].ColourSpace == DestinationColourSpace::SRGB);
+    CHECK_FALSE(std::get<FilterPrimitive::Image>(graph->Primitives[1].Value).Source);
   }
 
   TEST_CASE("SVGFilterPrimitives: primitives work in linear RGB unless they ask for sRGB",

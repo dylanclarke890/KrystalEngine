@@ -16,6 +16,7 @@ namespace krys::web
   struct DOMMatrix2DInit;
   class DOMRectReadOnly;
   class Frame;
+  struct ImageNaturalDimensions;
   class SVGAngle;
   class SVGLength;
   class SVGMatrix;
@@ -45,6 +46,10 @@ namespace krys::web
     Maybe<svg::ViewSpecification> _currentView;
     DOMString _currentViewFragmentIdentifier;
     WeakPtr<SVGViewElement> _currentViewElement;
+
+    /// @brief The `preserveAspectRatio` of the `<image>` that shows the image it's the root of.
+    Maybe<svg::PreserveAspectRatio> _imagePreserveAspectRatio;
+    SizeI _imageSize;
 
     Ref<svg::SMILTimeContainer> _timeContainer;
 
@@ -214,6 +219,10 @@ namespace krys::web
 
     KRYS_NODISCARD float IntrinsicHeight() const noexcept;
 
+    /// @brief Its natural dimensions, as a replaced element or the root of an image.
+    /// @see https://svgwg.org/svg2-draft/coords.html#SizingSVGInCSS
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept;
+
     /// @brief The size of the viewport the `<svg>` establishes, without the zoom.
     KRYS_NODISCARD SizeF CurrentViewportSizeExcludingZoom() const noexcept;
 
@@ -238,6 +247,23 @@ namespace krys::web
     }
 
     /// @brief The view a fragment identifier gave the `<svg>`, if it gave one.
+    /// @brief Has its view box fitted by @p preserveAspectRatio, the `<image>`'s that shows the image it's
+    /// the root of, rather than its own, or by its own again if that's null.
+    /// @see https://svgwg.org/svg2-draft/embedded.html#ImageElement
+    void SetImagePreserveAspectRatio(const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio) noexcept;
+
+    /// @brief The size that what shows the image it's the root of gives it, whatever its own properties say;
+    /// empty if it hasn't been given one.
+    KRYS_NODISCARD SizeI ImageSize() const noexcept
+    {
+      return _imageSize;
+    }
+
+    void SetImageSize(SizeI size) noexcept
+    {
+      _imageSize = size;
+    }
+
     KRYS_NODISCARD const Maybe<svg::ViewSpecification> &CurrentView() const noexcept
     {
       return _currentView;

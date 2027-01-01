@@ -25,7 +25,6 @@
 
 #include "Krystal.Web/Rendering/Updating/RenderTreeUpdater.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
-#include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
@@ -598,6 +597,7 @@ namespace krys::web
 
     if (elementUpdate.RecompositeLayer)
     {
+      element.SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(elementUpdateStyle));
       UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle),
                           css::StyleDifferenceResult::RecompositeLayer);
       return;
@@ -610,6 +610,7 @@ namespace krys::web
       return;
     }
 
+    element.SetBoxStyle(css::ComputedStyle::CloneIncludingPseudoElements(elementUpdateStyle));
     UpdateRendererStyle(*renderer, krys::move(elementUpdateStyle), css::StyleDifferenceResult::Equal);
   }
 
@@ -633,6 +634,7 @@ namespace krys::web
 
     auto &insertionPosition = computeInsertionPosition();
     // FIXME: Pass the insertion position, once an override uses it.
+    auto boxStyle = css::ComputedStyle::CloneIncludingPseudoElements(style);
     auto newRenderer = element.CreateElementRenderer(krys::move(style));
     if (!newRenderer)
     {
@@ -645,16 +647,13 @@ namespace krys::web
     }
 
     element.SetRenderer(newRenderer.get());
+    element.SetBoxStyle(krys::move(boxStyle));
 
     newRenderer->InitializeStyle();
 
     _builder->Attach(insertionPosition.Parent(), krys::move(newRenderer), insertionPosition.NextSibling());
 
     // FIXME: The text manipulation controller, once there is one.
-    if (auto *cache = element.NodeDocument().ExistingAXObjectCache())
-    {
-      cache->OnRendererCreated(element);
-    }
   }
 
   bool RenderTreeUpdater::TextRendererIsNeeded(const Text &textNode) noexcept
@@ -782,10 +781,6 @@ namespace krys::web
     _builder->Attach(renderTreePosition.Parent(), krys::move(textRenderer), renderTreePosition.NextSibling());
 
     // FIXME: The text manipulation controller, once there is one.
-    if (auto *cache = textNode.NodeDocument().ExistingAXObjectCache())
-    {
-      cache->OnRendererCreated(textNode);
-    }
   }
 
   void RenderTreeUpdater::UpdateTextRenderer(Text &text, const css::TextStyleUpdate *textUpdate,
@@ -845,6 +840,8 @@ namespace krys::web
   {
     if (_styleUpdate->InitialContainingBlockUpdate())
     {
+      _document->_renderViewStyle =
+        css::ComputedStyle::ClonePtr(*_styleUpdate->InitialContainingBlockUpdate());
       GetRenderView().SetStyle(css::ComputedStyle::Clone(*_styleUpdate->InitialContainingBlockUpdate()));
     }
   }
@@ -893,12 +890,14 @@ namespace krys::web
   void RenderTreeUpdater::TearDownRenderersForShadowRootInsertion(web::Element &host) noexcept
   {
     krys_debug_assert(!dom::TreeTraversal::GetShadowRoot(host));
+    host.MarkForLayout(dom::LayoutMark::NeedsBoxes);
     TearDownRenderers(host, TeardownType::FullAfterSlotOrShadowRootChange);
   }
 
   void RenderTreeUpdater::TearDownRenderersAfterSlotChange(web::Element &host) noexcept
   {
     krys_debug_assert(dom::TreeTraversal::GetShadowRoot(host));
+    host.MarkForLayout(dom::LayoutMark::NeedsBoxes);
     TearDownRenderers(host, TeardownType::FullAfterSlotOrShadowRootChange);
   }
 

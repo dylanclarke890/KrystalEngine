@@ -35,9 +35,9 @@
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Painting/Boxes/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
-#include "Krystal.Web/Rendering/Painting/BorderPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include "Krystal.Web/Rendering/RenderLayoutState.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
@@ -1739,9 +1739,9 @@ namespace krys::web
     {
       return;
     }
-    BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument(), RectF(rect), side,
-                                      Style().ColorResolvingCurrentColor(borderColor), borderStyle, 0, 0,
-                                      antialias);
+    BorderPainter::DrawLineForBoxSide(paintInfo.Context(), GetDocument().DeviceScaleFactor(), RectF(rect),
+                                      side, Style().ColorResolvingCurrentColor(borderColor), borderStyle, 0,
+                                      0, antialias);
   }
 
   LayoutUnit RenderTableSection::OffsetLeftForRowGroupBorder(RenderTableCell *cell,

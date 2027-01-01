@@ -233,6 +233,8 @@ namespace krys::web
     // The layer whose resizer the user is dragging, and the mouse's offset from its resize corner when the
     // drag began (in the layer's coordinates).
     WeakPtr<RenderLayer> _resizeLayer;
+    // The element being resized instead, over the box layout.
+    WeakPtr<Element> _resizedElement;
     LayoutSize _offsetFromResizeCorner;
 
     Cursor _currentMouseCursor;
@@ -396,10 +398,10 @@ namespace krys::web
 
     KRYS_NODISCARD PointI TargetPositionInWindowForSelectionAutoscroll() const noexcept;
 
-    KRYS_NODISCARD RenderBox *AutoscrollRenderer() const noexcept;
+    KRYS_NODISCARD Node *AutoscrollTarget() const noexcept;
 
     /// @brief Finds the box to autoscroll again, after a scroll passed on from it to an enclosing box.
-    void UpdateAutoscrollRenderer() noexcept;
+    void UpdateAutoscrollTarget() noexcept;
 
     void SetMouseDownMayStartAutoscroll() noexcept
     {
@@ -414,7 +416,7 @@ namespace krys::web
     KRYS_NODISCARD bool PanScrollInProgress() const noexcept;
 
     /// @brief Starts pan scrolling @p renderer from the mouse's position.
-    void StartPanScrolling(RenderBox &renderer) noexcept;
+    void StartPanScrolling(Node &node) noexcept;
 
     void StopAutoscrollTimer(bool rendererIsBeingDestroyed = false) noexcept;
 
@@ -557,6 +559,10 @@ namespace krys::web
     bool LogicalScrollOverflow(ScrollLogicalDirection direction, ScrollGranularity granularity,
                                Node *startingNode = nullptr,
                                ScrollIsAnimated animated = ScrollIsAnimated::No) noexcept;
+
+    /// @brief Scrolls the focused element's box @p stepCount times, or else the nearest box around it that
+    /// can be. Layout must be up to date.
+    bool ScrollFocused(ScrollDirection direction, ScrollGranularity granularity, uint32 stepCount) noexcept;
 
     /// @brief As `ScrollOverflow`, or else scrolls the view.
     bool ScrollRecursively(ScrollDirection direction, ScrollGranularity granularity,
@@ -749,8 +755,8 @@ namespace krys::web
       const HitTestResult &result, AppendTrailingWhitespace appendTrailingWhitespace) noexcept;
 
     KRYS_NODISCARD static VisiblePosition
-      SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection,
-                                               const LayoutPoint &localPoint, Node *targetNode) noexcept;
+      SelectionExtentRespectingEditingBoundary(const VisibleSelection &selection, const HitTestResult &result,
+                                               Node *targetNode) noexcept;
 
     bool
       HandleMouseDraggedEvent(const MouseEventWithHitTestResults &event,

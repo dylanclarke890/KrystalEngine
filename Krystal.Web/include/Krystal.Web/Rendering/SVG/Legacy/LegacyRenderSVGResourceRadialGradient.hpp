@@ -75,7 +75,7 @@ namespace krys::web
       return u8"RenderSVGResourceRadialGradient";
     }
 
-    bool CollectGradientAttributes() noexcept final;
+    void CollectGradientAttributes() noexcept final;
   };
 }
 

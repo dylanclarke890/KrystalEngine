@@ -176,9 +176,9 @@ namespace krys::web
         parameters.VerticalGap = 5 * parameters.RuleThickness / 4;
       }
 
+      parameters.ExtraAscender = parameters.RuleThickness;
       if (GetRootType() == RootType::RootWithIndex)
       {
-        parameters.ExtraAscender = parameters.RuleThickness;
         parameters.DegreeBottomRaisePercent = 0.6f;
       }
     }
@@ -340,8 +340,9 @@ namespace krys::web
     ShiftInFlowChildren(shift, 0);
 
     AdjustLayoutForBorderAndPadding();
+    _radicalOperatorTop += BorderAndPaddingBefore();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 
   void RenderMathMLRoot::Paint(PaintInfo &info, const LayoutPoint &paintOffset) noexcept
@@ -365,7 +366,8 @@ namespace krys::web
     }
     radicalOperatorTopLeft.Move(MirrorIfNeeded(horizontalOffset, _radicalOperator.Width()),
                                 _radicalOperatorTop);
-    _radicalOperator.Paint(Style(), info, radicalOperatorTopLeft, GetDocument().DeviceScaleFactor());
+    _radicalOperator.Paint(Style(), info.Context(), info.Rect, radicalOperatorTopLeft,
+                           GetDocument().DeviceScaleFactor());
 
     // We draw the radical line.
     LayoutUnit ruleThickness = GetVerticalParameters().RuleThickness;

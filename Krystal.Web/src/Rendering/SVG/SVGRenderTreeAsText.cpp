@@ -35,6 +35,7 @@
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/FilterEffects/Computed/Filter.hpp"
+#include "Krystal.Web/CSS/Images/StyleImage.hpp"
 #include "Krystal.Web/CSS/Masking/Computed/MaskingQueries.hpp"
 #include "Krystal.Web/CSS/Properties/Computed/InitialValues.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -43,7 +44,6 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorSVGTextBox.hpp"
 #include "Krystal.Web/Rendering/Iterators/RenderChildIterator.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/Style/StyleImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGContainer.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGImage.hpp"
 #include "Krystal.Web/Rendering/SVG/Legacy/LegacyRenderSVGResourceClipper.hpp"
@@ -532,7 +532,7 @@ namespace krys::web
       // gradientUnits(), as it may link to other gradients using xlink:href, we need to build the full
       // inheritance chain, aka. collectGradientProperties()
       svg::LinearGradientAttributes attributes;
-      (void)linearGradient->LinearGradientElement().CollectGradientAttributes(attributes);
+      linearGradient->LinearGradientElement().CollectGradientAttributes(attributes);
       WriteCommonGradientProperties(ts, attributes.SpreadMethod(), attributes.GradientTransform(),
                                     attributes.GradientUnits());
 
@@ -545,7 +545,7 @@ namespace krys::web
       // gradientUnits(), as it may link to other gradients using xlink:href, we need to build the full
       // inheritance chain, aka. collectGradientProperties()
       svg::RadialGradientAttributes attributes;
-      (void)radialGradient->RadialGradientElement().CollectGradientAttributes(attributes);
+      radialGradient->RadialGradientElement().CollectGradientAttributes(attributes);
       WriteCommonGradientProperties(ts, attributes.SpreadMethod(), attributes.GradientTransform(),
                                     attributes.GradientUnits());
 

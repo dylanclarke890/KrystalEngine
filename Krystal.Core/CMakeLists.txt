@@ -106,10 +106,13 @@ target_sources(Krystal.Core
       include/Krystal.Core/Containers/Queue.hpp
       include/Krystal.Core/Containers/RedBlackTree.hpp
       include/Krystal.Core/Containers/RefCountedFixedList.hpp
+      include/Krystal.Core/Containers/SharedList.hpp
+      include/Krystal.Core/Containers/SmallHashMap.hpp
       include/Krystal.Core/Containers/SmallList.hpp
       include/Krystal.Core/Containers/Span.hpp
       include/Krystal.Core/Containers/Stack.hpp
       include/Krystal.Core/Containers/TinyLRUCache.hpp
+      include/Krystal.Core/Containers/WeakSet.hpp
 
       # Detection
       include/Krystal.Core/Detection/AddressSpaceBitSize.hpp

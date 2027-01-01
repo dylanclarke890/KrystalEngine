@@ -27,7 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/Inline/InlineFormattingContext.hpp"
+#include "Krystal.Web/BoxLayout/Inline/InlineFormattingContext.hpp"
 
 namespace krys::web
 {

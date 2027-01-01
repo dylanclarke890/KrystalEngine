@@ -1,7 +1,6 @@
 ﻿#include "Krystal.Web/SVG/Elements/SVGStopElement.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/SVG/RenderSVGGradientStop.hpp"
 #include "Krystal.Web/SVG/Internals/ParserUtilities.hpp"
 #include "Krystal.Web/SVG/Properties/PropertyOwnerRegistry.hpp"
@@ -47,14 +46,13 @@ namespace krys::web
   Colour SVGStopElement::StopColorIncludingOpacity() const noexcept
   {
     // The colour's own opacity times stop-opacity.
-    auto *renderer = Renderer();
-    if (!renderer)
+    const auto *style = ExistingComputedStyle();
+    if (!style)
     {
       return Colour::black;
     }
-    auto &style = renderer->Style();
-    return style.ColorResolvingCurrentColor(style.StopColor())
-      .ColourWithAlphaMultipliedBy(style.StopOpacity().Value.Value);
+    return style->ColorResolvingCurrentColor(style->StopColor())
+      .ColourWithAlphaMultipliedBy(style->StopOpacity().Value.Value);
   }
 
   void SVGStopElement::AttributeChanged(const QualifiedName &name, Maybe<DOMStringView> oldValue,

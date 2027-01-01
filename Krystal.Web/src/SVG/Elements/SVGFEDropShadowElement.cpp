@@ -105,19 +105,14 @@ namespace krys::web
     return DropShadowOutsets(offset, deviation);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFEDropShadowElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFEDropShadowElement::CreateFilterPrimitive() const noexcept
   {
-    // A negative deviation is an error, as in Chrome.
-    auto *renderer = Renderer();
-    if (!renderer || StdDeviationX() < 0 || StdDeviationY() < 0)
-    {
-      return null;
-    }
-    const auto &style = renderer->Style();
-    return FilterPrimitive::DropShadow {.StandardDeviation = {StdDeviationX(), StdDeviationY()},
-                                        .Offset = {Dx(), Dy()},
-                                        .ShadowColour = style.ColorResolvingCurrentColor(style.FloodColor()),
-                                        .ShadowOpacity = style.FloodOpacity().Value.Value};
+    const auto &style = *PaintedStyle();
+    // A negative deviation doesn't blur.
+    return FilterPrimitive::DropShadow {
+      .StandardDeviation = {std::max(0.f, StdDeviationX()), std::max(0.f, StdDeviationY())},
+      .Offset = {Dx(), Dy()},
+      .ShadowColour = style.ColorResolvingCurrentColor(style.FloodColor()),
+      .ShadowOpacity = style.FloodOpacity().Value.Value};
   }
 }

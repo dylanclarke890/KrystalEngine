@@ -64,7 +64,7 @@ namespace krys::web
       return _attributes.GradientTransform();
     }
 
-    bool CollectGradientAttributes() noexcept final;
+    void CollectGradientAttributes() noexcept final;
 
     KRYS_NODISCARD Ref<Gradient> BuildGradient() const noexcept final;
 

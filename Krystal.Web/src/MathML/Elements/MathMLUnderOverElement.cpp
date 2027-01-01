@@ -60,10 +60,7 @@ namespace krys::web
 
     if (affectsLayout)
     {
-      if (auto *renderer = Renderer())
-      {
-        renderer->SetNeedsLayoutAndPreferredWidthsUpdate();
-      }
+      ReportLayoutChange(dom::LayoutMark::NeedsLayout);
     }
 
     MathMLScriptsElement::AttributeChanged(name, oldValue, value);

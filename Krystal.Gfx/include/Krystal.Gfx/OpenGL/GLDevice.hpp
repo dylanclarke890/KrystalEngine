@@ -146,8 +146,19 @@ namespace krys::gfx::opengl
     GLStateCache _state {};
     CommandBuffer _commandBuffer;
 
-    BufferHandle _transientBuffer {};
-    byte *_transientMemory {nullptr};
+    /// @brief A buffer that's mapped for as long as it's there.
+    struct TransientBlock
+    {
+      BufferHandle Buffer {};
+      byte *Memory {nullptr};
+      uint64 Size {0u};
+    };
+
+    /// @brief The blocks of each frame in flight: the first is always there, those after it for as long as
+    /// they're used.
+    Array<List<TransientBlock>, FramesInFlight> _transientBlocks {};
+    /// @brief The block that the current frame allocates from, and where in it.
+    size_t _transientBlock {0u};
     uint64 _transientOffset {0u};
     uint32 _frameIndex {0u};
     uint64 _frameNumber {0u};
@@ -223,7 +234,10 @@ namespace krys::gfx::opengl
   private:
     void QueryLimits() noexcept;
 
-    KRYS_NODISCARD Expected<void> CreateTransientRing() noexcept;
+    KRYS_NODISCARD Expected<TransientBlock> CreateTransientBlock(uint64 size) noexcept;
+
+    /// @brief Destroys @p buffer, which may be one of the device's own.
+    void DestroyBuffer(BufferHandle buffer) noexcept;
 
     void ReportLeaks() noexcept;
 

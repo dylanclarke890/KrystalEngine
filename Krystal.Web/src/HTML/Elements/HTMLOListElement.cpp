@@ -1,4 +1,5 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLOListElement.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Rendering/GeneratedContent/RenderListItem.hpp"
@@ -89,6 +90,7 @@ namespace krys::web
         if (oldStart != StartValue())
         {
           RenderListItem::UpdateItemValuesForOrderedList(*this);
+          MarkForLayout(dom::LayoutMark::NeedsBoxes);
         }
       }
       else if (localName == u8"reversed")
@@ -98,6 +100,7 @@ namespace krys::web
         {
           _isReversed = reversed;
           RenderListItem::UpdateItemValuesForOrderedList(*this);
+          MarkForLayout(dom::LayoutMark::NeedsBoxes);
         }
       }
     }

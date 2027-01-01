@@ -101,6 +101,7 @@ namespace krys::web
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(RxAttr, u8"rx")
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(RyAttr, u8"ry")
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(ShapeRenderingAttr, u8"shape-rendering")
+  KRYS_DEFINE_SVG_ATTRIBUTE_NAME(SideAttr, u8"side")
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(SpacingAttr, u8"spacing")
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(SpreadMethodAttr, u8"spreadMethod")
   KRYS_DEFINE_SVG_ATTRIBUTE_NAME(StartOffsetAttr, u8"startOffset")

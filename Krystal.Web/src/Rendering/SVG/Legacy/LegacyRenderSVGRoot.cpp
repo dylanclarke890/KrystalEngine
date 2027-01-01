@@ -79,7 +79,8 @@ namespace krys::web
 
   bool LegacyRenderSVGRoot::HasIntrinsicAspectRatio() const noexcept
   {
-    return ComputeIntrinsicAspectRatio();
+    // Without one, it's NaN.
+    return ComputeIntrinsicAspectRatio() > 0;
   }
 
   SizeF LegacyRenderSVGRoot::ComputeIntrinsicSize() const noexcept
@@ -267,9 +268,9 @@ namespace krys::web
   {
     krys_debug_assert(!IsSkippedContentRoot(*this));
 
-    // An empty viewport disables rendering.
+    // An empty box disables rendering, as does an empty viewport that's clipped to.
     bool clipViewport = ShouldApplyViewportClip();
-    if (clipViewport && ContentBoxSize().IsEmpty())
+    if (BorderBoxRect().IsEmpty() || (clipViewport && ContentBoxSize().IsEmpty()))
     {
       return;
     }
@@ -323,11 +324,12 @@ namespace krys::web
     PaintInfo childPaintInfo(paintInfo);
     childPaintInfo.Context().Save();
 
-    // Apply initial viewport clip
+    // Apply the initial viewport clip: the viewport is the content box.
     if (clipViewport)
     {
-      auto clipRect = SnappedRectI(OverflowClipRect(paintOffset));
-      childPaintInfo.Context().Clip(clipRect);
+      auto clipRect = ContentBoxRect();
+      clipRect.MoveBy(paintOffset);
+      childPaintInfo.Context().Clip(SnappedRectI(clipRect));
       // FIXME: Push the clip onto the event region context, once there's one.
     }
 

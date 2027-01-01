@@ -53,8 +53,14 @@ namespace krys::web
 
   private:
     List<display_list::Item> _items;
+
+    /// @brief What SplitDisplayList gathers what goes on after it in, kept as it's done over and over.
+    List<display_list::Item> _openItems;
+    /// @brief How many of the items are known not to draw anything.
+    size_t _undrawnItems {0};
+
     SmallList<ContextState, 4> _stateStack;
-    const RectF _initialClip;
+    RectF _initialClip;
 
   public:
     DisplayListRecorder(const GraphicsContextState &state, const RectF &initialClip,
@@ -67,11 +73,24 @@ namespace krys::web
 
     ~DisplayListRecorder() noexcept override;
 
+    /// @brief Starts it again, as a new one with @p initialClip, once what it recorded has been taken and
+    /// nothing in it is open.
+    void Restart(const RectF &initialClip) noexcept;
+
     /// @brief What's been recorded so far, read in place; valid until something more is drawn.
     KRYS_NODISCARD Span<const display_list::Item> Items() noexcept KRYS_LIFETIME_BOUND;
 
     /// @brief What's been recorded, as a display list, leaving the recorder empty.
     KRYS_NODISCARD Ref<const DisplayList> TakeDisplayList() noexcept;
+
+    /// @brief What's been recorded since the last split, as a display list to draw by itself: it undoes the
+    /// saves that are open, but not what changes the state outside those. What's recorded next has the same
+    /// state, transform and clip, which it starts by setting. No transparency layer may be open.
+    /// @return Null if nothing's been drawn since.
+    KRYS_NODISCARD RefPtr<const DisplayList> SplitDisplayList() noexcept;
+
+    /// @brief SplitDisplayList for the last of what's recorded, leaving the recorder empty.
+    KRYS_NODISCARD RefPtr<const DisplayList> TakeLastOfDisplayList() noexcept;
 
     /// @brief What's been recorded, leaving the recorder empty.
     KRYS_NODISCARD List<display_list::Item> TakeItems() noexcept;
@@ -160,6 +179,8 @@ namespace krys::web
 
     void DrawGlyphs(const Font &, Span<const text::Glyph>, Span<const SizeF>,
                     const PointF &localAnchor) noexcept final;
+
+    void DrawGlyphRun(const GlyphRun &glyphs, const PointF &point) noexcept final;
 
     void DrawDisplayList(const DisplayList &) noexcept final;
 

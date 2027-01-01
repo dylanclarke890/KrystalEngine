@@ -1,5 +1,6 @@
 ﻿#include "Krystal.Web/SVG/LengthContext.hpp"
 #include "Krystal.Maths/Extras.hpp"
+#include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDasharray.hpp"
 #include "Krystal.Web/CSS/FillStroke/Computed/StrokeDashoffset.hpp"
@@ -13,9 +14,11 @@
 #include "Krystal.Web/CSS/Values/Used/Numbers/Number.hpp"
 #include "Krystal.Web/CSS/Viewport/ZoomPrimitives.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGSvgElement.hpp"
+#include <algorithm>
 #include <cmath>
 
 namespace krys::web::svg
@@ -44,9 +47,9 @@ namespace krys::web::svg
     {
       for (const Node *node = &element; node; node = node->ParentNode())
       {
-        if (auto *renderer = node->Renderer())
+        if (const auto *style = RenderedStyleOf(*node))
         {
-          return &renderer->Style();
+          return style;
         }
       }
       return nullptr;
@@ -54,8 +57,7 @@ namespace krys::web::svg
   }
 
   LengthContext::LengthContext(const SVGElement *element, Maybe<SizeF> viewportSize) noexcept
-      : _element(CreateWeakPtr(const_cast<SVGElement *>(element))),
-        _viewportSize(element ? null : viewportSize)
+      : _element(CreateWeakPtr(const_cast<SVGElement *>(element))), _viewportSize(viewportSize)
   {
   }
 
@@ -68,7 +70,7 @@ namespace krys::web::svg
     krys_debug_assert(units != SVGUnitTypes::SVG_UNIT_TYPE_UNKNOWN);
     if (units == SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE)
     {
-      LengthContext context(element, viewport.Size());
+      LengthContext context(element, element ? null : Maybe<SizeF>(viewport.Size()));
       return {x.Value(context), y.Value(context), width.Value(context), height.Value(context)};
     }
     auto size = viewport.Size();
@@ -157,6 +159,24 @@ namespace krys::web::svg
     return ValueForComputedLength(length, usedZoom, direction);
   }
 
+  float LengthContext::WithinLimits(float length, const css::ComputedStyle &style,
+                                    LengthDirection direction) const noexcept
+  {
+    auto zoom = style.UsedZoomForLength();
+    auto isWidth = direction == LengthDirection::Horizontal;
+    const auto &maximum = isWidth ? style.MaxWidth() : style.MaxHeight();
+    const auto &minimum = isWidth ? style.MinWidth() : style.MinHeight();
+    if (maximum.IsSpecified())
+    {
+      length = std::min(length, ValueForComputedLength(maximum, zoom, direction));
+    }
+    if (minimum.IsSpecified())
+    {
+      length = std::max(length, ValueForComputedLength(minimum, zoom, direction));
+    }
+    return length;
+  }
+
   Maybe<float> LengthContext::UserUnitsPer(css::LengthPercentageUnit unit,
                                            LengthDirection direction) const noexcept
   {
@@ -215,11 +235,15 @@ namespace krys::web::svg
       return null;
     }
     const css::ComputedStyle *rootStyle = nullptr;
-    if (auto root = element->NodeDocument().DocumentElement(); root && root->Renderer())
+    if (auto root = element->NodeDocument().DocumentElement())
     {
-      rootStyle = &root->Renderer()->Style();
+      rootStyle = RenderedStyleOf(*root);
     }
-    auto *parentStyle = element->Renderer() ? element->Renderer()->ParentStyle() : nullptr;
+    const css::ComputedStyle *parentStyle = nullptr;
+    if (const auto *parent = RenderedStyleOf(*element) ? element->ParentElementInComposedTree() : nullptr)
+    {
+      parentStyle = RenderedStyleOf(*parent);
+    }
     return css::ToLengthConversionData {*style, rootStyle, parentStyle,
                                         element->NodeDocument().GetRenderView(), element.get()};
   }

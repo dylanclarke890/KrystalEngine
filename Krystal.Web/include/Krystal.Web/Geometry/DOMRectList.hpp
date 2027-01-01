@@ -27,6 +27,7 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Containers/List.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Memory/RefCounted.hpp"
 #include "Krystal.Core/Memory/RefPtr.hpp"
 #include "Krystal.Core/Numeric.hpp"
@@ -45,7 +46,7 @@ namespace krys::web
 
     DOMRectList() noexcept = default;
 
-    explicit DOMRectList(const List<QuadF> &quads) noexcept;
+    explicit DOMRectList(Span<const QuadF> quads) noexcept;
 
     explicit DOMRectList(const List<RectF> &rects) noexcept;
 
@@ -53,7 +54,7 @@ namespace krys::web
     ~DOMRectList() noexcept;
 
     /// @brief A list of the bounding boxes of @p quads.
-    KRYS_NODISCARD static Ref<DOMRectList> Create(const List<QuadF> &quads) noexcept
+    KRYS_NODISCARD static Ref<DOMRectList> Create(Span<const QuadF> quads) noexcept
     {
       return AdoptRef(*new DOMRectList(quads));
     }

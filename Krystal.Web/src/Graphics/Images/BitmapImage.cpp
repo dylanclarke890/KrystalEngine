@@ -214,16 +214,6 @@ namespace krys::web
       return ImageDrawResult::DidNothing;
     }
 
-    auto size = SizeF(_source->Size(img::ImageOrientation::Orientation::None));
-    auto sourceSize = SizeF(_source->SourceSize(img::ImageOrientation::Orientation::None));
-
-    // adjustedSourceRect is in the coordinates of densityCorrectedSize, so map it to the sourceSize.
-    auto adjustedSourceRect = sourceRect;
-    if (sourceSize != size)
-    {
-      adjustedSourceRect.Scale(sourceSize / size);
-    }
-
     // The renderer decides an `Auto` image's mode before drawing it; drawn without deciding, it decodes now.
     auto decodingMode = options.GetDecodingMode() == DecodingMode::Asynchronous ? DecodingMode::Asynchronous
                                                                                 : DecodingMode::Synchronous;
@@ -241,18 +231,24 @@ namespace krys::web
     }
     else
     {
-      // adjustedSourceRect is in the coordinates of the unsubsampled image, so map it to the subsampled
-      // image.
-      auto imageSize = SizeF(nativeImage->Size());
-      if (imageSize != sourceSize)
-      {
-        adjustedSourceRect.Scale(imageSize / sourceSize);
-      }
-
       auto orientation = options.Orientation();
       if (orientation == img::ImageOrientation::Orientation::FromImage)
       {
         orientation = CurrentFrameOrientation();
+      }
+
+      // The source rectangle is in the image's density-corrected size, as the orientation shows it: map it
+      // to the pixels, which may also be subsampled.
+      auto size = SizeF(_source->Size(orientation));
+      auto imageSize = SizeF(nativeImage->Size());
+      if (orientation.UsesWidthAsHeight())
+      {
+        imageSize = imageSize.TransposedSize();
+      }
+      auto adjustedSourceRect = sourceRect;
+      if (imageSize != size)
+      {
+        adjustedSourceRect.Scale(imageSize / size);
       }
 
       context.DrawNativeImage(*nativeImage, destinationRect, adjustedSourceRect, {options, orientation});
@@ -286,8 +282,7 @@ namespace krys::web
     }
     else
     {
-      Image::DrawPattern(context, destinationRect, tileRect, transform, phase, spacing,
-                         {options, img::ImageOrientation(img::ImageOrientation::Orientation::FromImage)});
+      Image::DrawPattern(context, destinationRect, tileRect, transform, phase, spacing, options);
     }
   }
 
@@ -298,7 +293,7 @@ namespace krys::web
   {
     // As Chrome, the pattern tiles the full-resolution pixels, scaled to the density-corrected size, rather
     // than pixels resampled to it (upstream's pre-transformed image).
-    const img::ImageOrientation orientation = img::ImageOrientation::Orientation::FromImage;
+    const auto orientation = options.Orientation();
     RefPtr<NativeImage> tileImage = _source->CurrentOrientedNativeImage(orientation);
     if (!tileImage)
     {
@@ -313,8 +308,7 @@ namespace krys::web
     auto pixelTransform = transform;
     pixelTransform.Scale(1 / pixelsPerUnit.Width(), 1 / pixelsPerUnit.Height());
 
-    context.DrawPattern(*tileImage, destinationRect, pixelTileRect, pixelTransform, phase, spacing,
-                        {options, orientation});
+    context.DrawPattern(*tileImage, destinationRect, pixelTileRect, pixelTransform, phase, spacing, options);
 
     if (auto observer = GetImageObserver())
     {
@@ -343,16 +337,13 @@ namespace krys::web
     SetImageObserver(nullptr);
 
     auto bufferRect = RectF {{}, buffer->LogicalSize()};
-    (void)Draw(buffer->Context(), bufferRect, tileRect,
-               {options, DecodingMode::Synchronous,
-                img::ImageOrientation(img::ImageOrientation::Orientation::FromImage)});
+    (void)Draw(buffer->Context(), bufferRect, tileRect, {options, DecodingMode::Synchronous});
 
     SetImageObserver(krys::move(observer));
     buffer->ConvertToLuminanceMask();
 
     context.SetDrawLuminanceMask(false);
-    context.DrawPattern(*buffer, destinationRect, bufferRect, transform, phase, spacing,
-                        {options, img::ImageOrientation(img::ImageOrientation::Orientation::FromImage)});
+    context.DrawPattern(*buffer, destinationRect, bufferRect, transform, phase, spacing, options);
   }
 
   void BitmapImage::Dump(TextStream &ts) const noexcept

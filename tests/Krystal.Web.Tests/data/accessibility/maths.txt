@@ -1,0 +1,110 @@
+0: ScrollArea focusable at 0,0 400x600
+  1: WebArea focusable at 0,0 400x600
+    2: Paragraph at 0,10 400x14
+      3: StaticText name="Then" value="Then " at 0,11 50x10
+      4: DocumentMath at 50,10 82x14
+        5: MathElement at 50,10 10x14
+          6: MathElement at 52,10 5x5
+            7: StaticText name="a" value="𝑎" at 52,8 5x7
+          8: MathElement at 51,15 8x9
+            9: StaticText name="2" value="2" at 51,15 8x8
+        10: MathElement at 59,11 15x10
+          11: StaticText name="+" value="+" at 61,11 11x10
+        12: MathElement at 73,10 41x11
+          13: MathElement at 83,13 7x7
+            14: StaticText name="x" value="𝑥" at 83,10 7x11
+          15: MathElement at 89,10 15x11
+            16: StaticText name="-" value="-" at 91,10 11x11
+          17: MathElement at 103,10 11x11
+            18: StaticText name="1" value="1" at 103,10 11x11
+        19: MathElement at 113,11 19x13
+          20: MathElement at 126,14 6x9
+            21: StaticText name="y" value="𝑦" at 126,11 6x11
+          22: MathElement at 116,11 6x7
+            23: StaticText name="3" value="3" at 116,12 6x5
+    24: DocumentMath at 0,34 400x24
+      25: MathElement at 121,36 15x15
+        26: MathElement at 121,45 6x6
+          27: StaticText name="e" value="𝑒" at 121,42 6x10
+        28: MathElement at 126,36 8x8
+          29: StaticText name="2" value="2" at 126,36 8x7
+      30: MathElement at 135,42 10x14
+        31: MathElement at 135,42 6x9
+          32: StaticText name="b" value="𝑏" at 135,42 6x10
+        33: MathElement at 140,50 3x6
+          34: StaticText name="i" value="𝑖" at 140,49 3x7
+      35: MathElement at 144,36 14x21
+        36: MathElement at 144,45 5x6
+          37: StaticText name="c" value="𝑐" at 144,42 5x10
+        38: MathElement at 148,49 8x8
+          39: StaticText name="0" value="0" at 148,49 8x7
+        40: MathElement at 148,36 8x8
+          41: StaticText name="1" value="1" at 148,36 8x7
+      42: MathElement at 157,34 13x24
+        43: MathElement at 157,41 13x11
+          44: StaticText name="∑" value="∑" at 158,41 11x11
+        45: MathElement at 161,52 5x6
+          46: StaticText name="n" value="𝑛" at 161,50 5x8
+        47: MathElement at 161,34 5x8
+          48: StaticText name="k" value="𝑘" at 161,34 5x8
+      49: MathElement at 169,36 25x20
+        50: MathElement at 178,43 7x7
+          51: StaticText name="F" value="𝐹" at 178,42 7x10
+        52: MathElement at 184,48 8x8
+          53: StaticText name="1" value="1" at 184,48 8x7
+        54: MathElement at 184,36 8x8
+          55: StaticText name="2" value="2" at 184,36 8x7
+        56: MathElement at 171,48 8x8
+          57: StaticText name="3" value="3" at 171,48 8x7
+        58: MathElement at 171,36 8x8
+          59: StaticText name="4" value="4" at 171,36 8x7
+      60: MathElement at 193,42 51x10
+        61: StaticText name="words" value="words" at 193,42 51x10
+      62: MathElement at 253,42 11x10
+        63: StaticText name="(" value="(" at 253,42 11x10
+      64: MathElement at 263,45 6x5
+        65: StaticText name="z" value="𝑧" at 263,42 6x10
+      66: MathElement at 268,41 11x10
+        67: StaticText name=")" value=")" at 268,41 11x10
+    68: DocumentMath at 0,57 36x19
+      69: MathElement table=0x0 at 0,57 36x19
+        70: MathElement at 0,57 36x19
+          71: MathElement at 0,57 18x19
+            72: MathElement at 4,61 10x11
+              73: StaticText name="1" value="1" at 4,61 10x11
+          74: MathElement at 18,57 18x19
+            75: MathElement at 22,61 10x11
+              76: StaticText name="2" value="2" at 22,61 10x11
+    77: DocumentMath name="Named" at 36,65 6x9
+      78: MathElement at 36,65 6x9
+        79: StaticText name="q" value="𝑞" at 36,62 6x11
+y=5: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=25: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=45: 24 24 24 24 24 24 27 37 44 49 61 61 24 65 24 24 24 24 24 24
+y=65: 73 76 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=85: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=105: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=125: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=145: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=165: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=185: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=205: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=225: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=245: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=265: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=285: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=305: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=325: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=345: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=365: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=385: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=405: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=425: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=445: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=465: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=485: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=505: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=525: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=545: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=565: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+y=585: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1

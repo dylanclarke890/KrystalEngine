@@ -1,7 +1,7 @@
 ﻿#include "Krystal.Web/Rendering/MathML/RenderMathMLToken.hpp"
 #include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
-#include "Krystal.Web.Tests/Layout/LayoutTestUtils.hpp"
+#include "Krystal.Web.Tests/BoxLayout/LayoutTestUtils.hpp"
 #include "Krystal.Web/MathML/Elements/MathMLTokenElement.hpp"
 
 namespace krys::web::tests
@@ -12,7 +12,7 @@ namespace krys::web::tests
   {
     KRYS_NODISCARD RenderMathMLToken &TokenById(ResolverFixture &fixture, DOMStringView id) noexcept
     {
-      (void)fixture.Document->UpdateLayout();
+      layout::tests::CheckDocumentLayoutMatchesRenderTree(*fixture.Document);
       auto *renderer = fixture.ById(id).Renderer();
       REQUIRE(renderer);
       return Downcast<RenderMathMLToken>(*renderer);

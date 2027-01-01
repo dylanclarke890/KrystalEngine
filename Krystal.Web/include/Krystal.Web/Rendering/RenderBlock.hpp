@@ -28,6 +28,7 @@
 #include "Krystal.Core/Macros.hpp"
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Pair.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/ConstructTextRun.hpp"
 #include "Krystal.Web/Graphics/TextRuns/TextRun.hpp"
 #include "Krystal.Web/Rendering/Painting/GapRects.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
@@ -52,13 +53,6 @@ namespace krys::web
   class LogicalSelectionOffsetCaches;
   class RenderText;
   struct TextRun;
-
-  /// @brief What a text run built from a style takes from it besides the visual order override.
-  enum class TextRunFlag : uint8
-  {
-    RespectDirection = 1 << 0,
-    RespectDirectionOverride = 1 << 1,
-  };
 
   /// @brief A box that contains other boxes: a block container, flex, grid or table.
   KRYS_NODISCARD LayoutUnit BlockDirectionOffset(const RenderBlock &rootBlock,

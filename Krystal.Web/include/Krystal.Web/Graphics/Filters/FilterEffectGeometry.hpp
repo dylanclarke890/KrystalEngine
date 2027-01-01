@@ -84,5 +84,12 @@ namespace krys::web
     {
       return _flags.contains(Flags::HasHeight) ? Maybe<float> {_boundaries.Height()} : null;
     }
+
+    /// @brief @p subregion, what the primitive has if none are given, with the parts that are.
+    KRYS_NODISCARD RectF AppliedTo(RectF subregion) const noexcept
+    {
+      return {X().value_or(subregion.X()), Y().value_or(subregion.Y()), Width().value_or(subregion.Width()),
+              Height().value_or(subregion.Height())};
+    }
   };
 }

@@ -31,6 +31,7 @@
 #include "Krystal.Web/Editing/Selection/RenderedPosition.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/InlineRunAndOffset.hpp"
 #include "Krystal.Web/Editing/Selection/VisiblePosition.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
@@ -39,17 +40,18 @@ namespace krys::web
 {
   namespace
   {
-    KRYS_NODISCARD inline const RenderObject *RendererFromPosition(const Position &position) noexcept
+    /// @brief The node that @p position, on no line, is rendered in.
+    KRYS_NODISCARD Node *RenderedNodeAt(const Position &position) noexcept
     {
       krys_debug_assert(position.IsNotNull());
-      Node *rendererNode = nullptr;
+      Node *node = nullptr;
       switch (position.GetAnchorType())
       {
         case Position::AnchorType::PositionIsOffsetInAnchor:
-          rendererNode = position.ComputeNodeAfterPosition();
-          if (!rendererNode || !rendererNode->Renderer())
+          node = position.ComputeNodeAfterPosition();
+          if (!node || !RenderedStyleOf(*node))
           {
-            rendererNode = position.AnchorNode()->LastChild();
+            node = position.AnchorNode()->LastChild();
           }
           break;
 
@@ -57,25 +59,28 @@ namespace krys::web
         case Position::AnchorType::PositionIsAfterAnchor:  break;
 
         case Position::AnchorType::PositionIsBeforeChildren:
-          rendererNode = position.AnchorNode()->FirstChild();
+          node = position.AnchorNode()->FirstChild();
           break;
-        case Position::AnchorType::PositionIsAfterChildren:
-          rendererNode = position.AnchorNode()->LastChild();
-          break;
+        case Position::AnchorType::PositionIsAfterChildren: node = position.AnchorNode()->LastChild(); break;
       }
-      if (!rendererNode || !rendererNode->Renderer())
+      if (!node || !RenderedStyleOf(*node))
       {
-        rendererNode = position.AnchorNode();
+        node = position.AnchorNode();
       }
-      return rendererNode->Renderer();
+      return node && RenderedStyleOf(*node) ? node : nullptr;
+    }
+
+    KRYS_NODISCARD const RenderObject *RendererFromPosition(const Position &position) noexcept
+    {
+      auto *node = RenderedNodeAt(position);
+      return node ? node->Renderer() : nullptr;
     }
   }
 
   RenderedPosition::RenderedPosition() noexcept = default;
 
-  RenderedPosition::RenderedPosition(const RenderObject *renderer, inline_iterator::LeafBoxIterator box,
-                                     uint32 offset) noexcept
-      : _renderer(CreateWeakPtr(renderer)), _box(krys::move(box)), _offset(offset)
+  RenderedPosition::RenderedPosition(RenderedLeaf leaf, uint32 offset) noexcept
+      : _node(ShareRefPtr(leaf.GetNode())), _leaf(krys::move(leaf)), _offset(offset)
   {
   }
 
@@ -85,77 +90,62 @@ namespace krys::web
   }
 
   RenderedPosition::RenderedPosition(const Position &position, Affinity affinity) noexcept
+      : _position(position), _affinity(affinity)
   {
     if (position.IsNull())
     {
       return;
     }
-
-    auto boxAndOffset = position.GetInlineBoxAndOffset(affinity);
-    _box = boxAndOffset.Box;
-    _offset = boxAndOffset.Offset;
-    if (_box)
-    {
-      _renderer = CreateWeakPtr(&_box->Renderer());
-    }
-    else
-    {
-      _renderer = CreateWeakPtr(RendererFromPosition(position));
-    }
+    auto [leaf, offset] = RenderedLeafAt(position, affinity);
+    _node = ShareRefPtr(leaf ? leaf.GetNode() : RenderedNodeAt(position));
+    _leaf = krys::move(leaf);
+    _offset = offset;
   }
 
-  inline_iterator::LeafBoxIterator RenderedPosition::PreviousLeafOnLine() const noexcept
+  RenderedLeaf RenderedPosition::PreviousLeafOnLine() const noexcept
   {
-    if (!_previousLeafOnLine)
-    {
-      _previousLeafOnLine = _box->NextLineLeftwardOnLineIgnoringLineBreak();
-    }
-    return *_previousLeafOnLine;
+    return _leaf.LeftwardIgnoringLineBreaks();
   }
 
-  inline_iterator::LeafBoxIterator RenderedPosition::NextLeafOnLine() const noexcept
+  RenderedLeaf RenderedPosition::NextLeafOnLine() const noexcept
   {
-    if (!_nextLeafOnLine)
-    {
-      _nextLeafOnLine = _box->NextLineRightwardOnLineIgnoringLineBreak();
-    }
-    return *_nextLeafOnLine;
+    return _leaf.RightwardIgnoringLineBreaks();
   }
 
   bool RenderedPosition::IsEquivalent(const RenderedPosition &other) const noexcept
   {
-    return (_renderer.get() == other._renderer.get() && _box == other._box && _offset == other._offset)
+    return (_node == other._node && _leaf == other._leaf && _offset == other._offset)
            || (AtLeftmostOffsetInBox() && other.AtRightmostOffsetInBox()
-               && PreviousLeafOnLine() == other._box)
-           || (AtRightmostOffsetInBox() && other.AtLeftmostOffsetInBox() && NextLeafOnLine() == other._box);
+               && PreviousLeafOnLine() == other._leaf)
+           || (AtRightmostOffsetInBox() && other.AtLeftmostOffsetInBox() && NextLeafOnLine() == other._leaf);
   }
 
   uint8 RenderedPosition::BidiLevelOnLeft() const noexcept
   {
-    auto box = AtLeftmostOffsetInBox() ? PreviousLeafOnLine() : _box;
-    return box ? box->BidiLevel() : 0;
+    auto box = AtLeftmostOffsetInBox() ? PreviousLeafOnLine() : _leaf;
+    return box ? box.BidiLevel() : 0;
   }
 
   uint8 RenderedPosition::BidiLevelOnRight() const noexcept
   {
-    auto box = AtRightmostOffsetInBox() ? NextLeafOnLine() : _box;
-    return box ? box->BidiLevel() : 0;
+    auto box = AtRightmostOffsetInBox() ? NextLeafOnLine() : _leaf;
+    return box ? box.BidiLevel() : 0;
   }
 
   RenderedPosition RenderedPosition::LeftBoundaryOfBidiRun(uint8 bidiLevelOfRun) const noexcept
   {
-    if (!_box || bidiLevelOfRun > _box->BidiLevel())
+    if (!_leaf || bidiLevelOfRun > _leaf.BidiLevel())
     {
       return RenderedPosition();
     }
 
-    auto box = _box;
+    auto box = _leaf;
     do
     {
-      auto prev = box->NextLineLeftwardOnLineIgnoringLineBreak();
-      if (!prev || prev->BidiLevel() < bidiLevelOfRun)
+      auto prev = box.LeftwardIgnoringLineBreaks();
+      if (!prev || prev.BidiLevel() < bidiLevelOfRun)
       {
-        return RenderedPosition(&box->Renderer(), box, box->LeftmostCaretOffset());
+        return RenderedPosition(box, box.LeftmostOffset());
       }
       box = prev;
     } while (box);
@@ -165,18 +155,18 @@ namespace krys::web
 
   RenderedPosition RenderedPosition::RightBoundaryOfBidiRun(uint8 bidiLevelOfRun) const noexcept
   {
-    if (!_box || bidiLevelOfRun > _box->BidiLevel())
+    if (!_leaf || bidiLevelOfRun > _leaf.BidiLevel())
     {
       return RenderedPosition();
     }
 
-    auto box = _box;
+    auto box = _leaf;
     do
     {
-      auto next = box->NextLineRightwardOnLineIgnoringLineBreak();
-      if (!next || next->BidiLevel() < bidiLevelOfRun)
+      auto next = box.RightwardIgnoringLineBreaks();
+      if (!next || next.BidiLevel() < bidiLevelOfRun)
       {
-        return RenderedPosition(&box->Renderer(), box, box->RightmostCaretOffset());
+        return RenderedPosition(box, box.RightmostOffset());
       }
       box = next;
     } while (box);
@@ -187,7 +177,7 @@ namespace krys::web
   bool RenderedPosition::AtLeftBoundaryOfBidiRun(ShouldMatchBidiLevel shouldMatchBidiLevel,
                                                  uint8 bidiLevelOfRun) const noexcept
   {
-    if (!_box)
+    if (!_leaf)
     {
       return false;
     }
@@ -196,20 +186,20 @@ namespace krys::web
     {
       if (shouldMatchBidiLevel == ShouldMatchBidiLevel::IgnoreBidiLevel)
       {
-        return !PreviousLeafOnLine() || PreviousLeafOnLine()->BidiLevel() < _box->BidiLevel();
+        return !PreviousLeafOnLine() || PreviousLeafOnLine().BidiLevel() < _leaf.BidiLevel();
       }
-      return _box->BidiLevel() >= bidiLevelOfRun
-             && (!PreviousLeafOnLine() || PreviousLeafOnLine()->BidiLevel() < bidiLevelOfRun);
+      return _leaf.BidiLevel() >= bidiLevelOfRun
+             && (!PreviousLeafOnLine() || PreviousLeafOnLine().BidiLevel() < bidiLevelOfRun);
     }
 
     if (AtRightmostOffsetInBox())
     {
       if (shouldMatchBidiLevel == ShouldMatchBidiLevel::IgnoreBidiLevel)
       {
-        return NextLeafOnLine() && _box->BidiLevel() < NextLeafOnLine()->BidiLevel();
+        return NextLeafOnLine() && _leaf.BidiLevel() < NextLeafOnLine().BidiLevel();
       }
-      return NextLeafOnLine() && _box->BidiLevel() < bidiLevelOfRun
-             && NextLeafOnLine()->BidiLevel() >= bidiLevelOfRun;
+      return NextLeafOnLine() && _leaf.BidiLevel() < bidiLevelOfRun
+             && NextLeafOnLine().BidiLevel() >= bidiLevelOfRun;
     }
 
     return false;
@@ -218,7 +208,7 @@ namespace krys::web
   bool RenderedPosition::AtRightBoundaryOfBidiRun(ShouldMatchBidiLevel shouldMatchBidiLevel,
                                                   uint8 bidiLevelOfRun) const noexcept
   {
-    if (!_box)
+    if (!_leaf)
     {
       return false;
     }
@@ -227,20 +217,20 @@ namespace krys::web
     {
       if (shouldMatchBidiLevel == ShouldMatchBidiLevel::IgnoreBidiLevel)
       {
-        return !NextLeafOnLine() || NextLeafOnLine()->BidiLevel() < _box->BidiLevel();
+        return !NextLeafOnLine() || NextLeafOnLine().BidiLevel() < _leaf.BidiLevel();
       }
-      return _box->BidiLevel() >= bidiLevelOfRun
-             && (!NextLeafOnLine() || NextLeafOnLine()->BidiLevel() < bidiLevelOfRun);
+      return _leaf.BidiLevel() >= bidiLevelOfRun
+             && (!NextLeafOnLine() || NextLeafOnLine().BidiLevel() < bidiLevelOfRun);
     }
 
     if (AtLeftmostOffsetInBox())
     {
       if (shouldMatchBidiLevel == ShouldMatchBidiLevel::IgnoreBidiLevel)
       {
-        return PreviousLeafOnLine() && _box->BidiLevel() < PreviousLeafOnLine()->BidiLevel();
+        return PreviousLeafOnLine() && _leaf.BidiLevel() < PreviousLeafOnLine().BidiLevel();
       }
-      return PreviousLeafOnLine() && _box->BidiLevel() < bidiLevelOfRun
-             && PreviousLeafOnLine()->BidiLevel() >= bidiLevelOfRun;
+      return PreviousLeafOnLine() && _leaf.BidiLevel() < bidiLevelOfRun
+             && PreviousLeafOnLine().BidiLevel() >= bidiLevelOfRun;
     }
 
     return false;
@@ -252,11 +242,11 @@ namespace krys::web
 
     if (AtLeftmostOffsetInBox())
     {
-      return CreateDeprecatedLegacyPosition(ShareRefPtr(_renderer->GetNode()), _offset);
+      return CreateDeprecatedLegacyPosition(RefPtr<Node>(_node), _offset);
     }
 
-    return CreateDeprecatedLegacyPosition(ShareRefPtr(NextLeafOnLine()->Renderer().GetNode()),
-                                          NextLeafOnLine()->LeftmostCaretOffset());
+    return CreateDeprecatedLegacyPosition(ShareRefPtr(NextLeafOnLine().GetNode()),
+                                          NextLeafOnLine().LeftmostOffset());
   }
 
   Position RenderedPosition::PositionAtRightBoundaryOfBiDiRun() const noexcept
@@ -265,34 +255,40 @@ namespace krys::web
 
     if (AtRightmostOffsetInBox())
     {
-      return CreateDeprecatedLegacyPosition(ShareRefPtr(_renderer->GetNode()), _offset);
+      return CreateDeprecatedLegacyPosition(RefPtr<Node>(_node), _offset);
     }
 
-    return CreateDeprecatedLegacyPosition(ShareRefPtr(PreviousLeafOnLine()->Renderer().GetNode()),
-                                          PreviousLeafOnLine()->RightmostCaretOffset());
+    return CreateDeprecatedLegacyPosition(ShareRefPtr(PreviousLeafOnLine().GetNode()),
+                                          PreviousLeafOnLine().RightmostOffset());
   }
 
   RectI RenderedPosition::AbsoluteRect(CaretRectMode caretRectMode) const noexcept
   {
-    if (IsNull())
+    // FIXME: This is from the render tree whatever lays the page out.
+    if (_position.IsNull())
     {
       return RectI();
     }
-
-    RectI localRect = SnappedRectI(ComputeLocalCaretRect(*_renderer, {_box, _offset}, caretRectMode));
+    auto boxAndOffset = _position.GetInlineBoxAndOffset(_affinity);
+    const auto *renderer = boxAndOffset.Box ? &boxAndOffset.Box->Renderer() : RendererFromPosition(_position);
+    if (!renderer)
+    {
+      return RectI();
+    }
+    auto localRect = SnappedRectI(ComputeLocalCaretRect(*renderer, boxAndOffset, caretRectMode));
     return localRect == RectI()
              ? RectI()
-             : _renderer->LocalToAbsoluteQuad(QuadF(RectF(localRect))).EnclosingBoundingBox();
+             : renderer->LocalToAbsoluteQuad(QuadF(RectF(localRect))).EnclosingBoundingBox();
   }
 
   Maybe<dom::BoundaryPoint> RenderedPosition::BoundaryPoint() const noexcept
   {
-    if (!_box)
+    if (!_leaf)
     {
       return null;
     }
 
-    auto *node = _box->Renderer().GetNode();
+    auto *node = _leaf.GetNode();
     if (!node)
     {
       return null;

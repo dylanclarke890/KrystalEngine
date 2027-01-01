@@ -25,13 +25,11 @@
  */
 
 #include "Krystal.Web/Rendering/MathML/RenderMathMLMenclose.hpp"
-#include "Krystal.Maths/Geometry/AffineTransform.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Display/Used/Visibility.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
-#include "Krystal.Web/Graphics/Geometry/LayoutRoundedRect.hpp"
-#include "Krystal.Web/Graphics/Path.hpp"
+#include "Krystal.Web/Painting/Math/MathPainter.hpp"
 #include "Krystal.Web/Rendering/Painting/PaintInfo.hpp"
 #include <algorithm>
 #include <numbers>
@@ -227,21 +225,7 @@ namespace krys::web
     AdjustLayoutForBorderAndPadding();
     _contentRect.MoveBy(LayoutPoint(BorderLeft() + PaddingLeft(), BorderAndPaddingBefore()));
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
-  }
-
-  namespace
-  {
-    // GraphicsContext::DrawLine does not seem appropriate to draw menclose lines.
-    // To avoid unexpected behaviors and inconsistency with other notations, we just use StrokePath.
-    void DrawLine(PaintInfo &info, LayoutUnit xStart, LayoutUnit yStart, LayoutUnit xEnd,
-                  LayoutUnit yEnd) noexcept
-    {
-      Path line;
-      line.MoveTo(LayoutPoint(xStart, yStart));
-      line.AddLineTo(LayoutPoint(xEnd, yEnd));
-      info.Context().StrokePath(line);
-    }
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 
   void RenderMathMLMenclose::Paint(PaintInfo &info, const LayoutPoint &paintOffset) noexcept
@@ -254,150 +238,9 @@ namespace krys::web
       return;
     }
 
-    LayoutUnit thickness = RuleThickness();
-
-    // Make a copy of the PaintInfo because ApplyTransform will modify its rect.
-    PaintInfo paintInfo(info);
-    GraphicsContextStateSaver stateSaver(paintInfo.Context());
-
-    paintInfo.Context().SetStrokeThickness(thickness);
-    paintInfo.Context().SetLineStyle(LineStyle::Solid);
-    paintInfo.Context().SetStrokeColor(Style().ColorResolvingCurrentColor(css::PropertyId::Color));
-    paintInfo.Context().SetFillColor(Colour::transparentBlack);
-    paintInfo.ApplyTransform(AffineTransform().Translate(PointF(paintOffset + Location())));
-
-    // In the MathML in HTML5 implementation note, the "left" notation is described as follows:
-    // - center of the left vertical bar is at 3\xi_8 padding + \xi_8 border/2 = 7\xi_8/2
-    // - top space is Overbar Vertical Gap + Overbar Rule Thickness = 3\xi_8 + \xi_8 = 4\xi_8
-    // - bottom space is Underbar Vertical Gap + Underbar Rule Thickness = 3\xi_8 + \xi_8 = 4\xi_8
-    if (HasNotation(Notation::Left))
-    {
-      LayoutUnit x = _contentRect.X() - 7 * thickness / 2;
-      LayoutUnit yStart = _contentRect.Y() - 4 * thickness;
-      LayoutUnit yEnd = _contentRect.MaxY() + 4 * thickness;
-      DrawLine(paintInfo, x, yStart, x, yEnd);
-    }
-
-    // In the MathML in HTML5 implementation note, the "right" notation is described as follows:
-    // - center of the right vertical bar is at 3\xi_8 padding + \xi_8 border/2 = 7\xi_8/2
-    // - top space is Overbar Vertical Gap + Overbar Rule Thickness = 3\xi_8 + \xi_8 = 4\xi_8
-    // - bottom space is Underbar Vertical Gap + Underbar Rule Thickness = 3\xi_8 + \xi_8 = 4\xi_8
-    if (HasNotation(Notation::Right))
-    {
-      LayoutUnit x = _contentRect.MaxX() + 7 * thickness / 2;
-      LayoutUnit yStart = _contentRect.Y() - 4 * thickness;
-      LayoutUnit yEnd = _contentRect.MaxY() + 4 * thickness;
-      DrawLine(paintInfo, x, yStart, x, yEnd);
-    }
-
-    // In the MathML in HTML5 implementation note, the "vertical" notation is horizontally centered.
-    if (HasNotation(Notation::VerticalStrike))
-    {
-      LayoutUnit x = _contentRect.X() + (_contentRect.Width() - thickness) / 2;
-      LayoutUnit yStart = _contentRect.Y();
-      LayoutUnit yEnd = _contentRect.MaxY();
-      DrawLine(paintInfo, x, yStart, x, yEnd);
-    }
-
-    // In the MathML in HTML5 implementation note, the "top" notation is described as follows:
-    // - middle of the top horizontal bar is at Vertical Gap + Rule Thickness / 2 = 7\xi_8/2
-    // - left and right spaces have size 4\xi_8
-    if (HasNotation(Notation::Top))
-    {
-      LayoutUnit y = _contentRect.Y() - 7 * thickness / 2;
-      LayoutUnit xStart = _contentRect.X() - 4 * thickness;
-      LayoutUnit xEnd = _contentRect.MaxX() + 4 * thickness;
-      DrawLine(paintInfo, xStart, y, xEnd, y);
-    }
-
-    // In the MathML in HTML5 implementation note, the "bottom" notation is described as follows:
-    // - middle of the bottom horizontal bar is at Vertical Gap + Rule Thickness / 2 = 7\xi_8/2
-    // - left and right spaces have size 4\xi_8
-    if (HasNotation(Notation::Bottom))
-    {
-      LayoutUnit y = _contentRect.MaxY() + 7 * thickness / 2;
-      LayoutUnit xStart = _contentRect.X() - 4 * thickness;
-      LayoutUnit xEnd = _contentRect.MaxX() + 4 * thickness;
-      DrawLine(paintInfo, xStart, y, xEnd, y);
-    }
-
-    // In the MathML in HTML5 implementation note, the "vertical" notation is vertically centered.
-    if (HasNotation(Notation::HorizontalStrike))
-    {
-      LayoutUnit y = _contentRect.Y() + (_contentRect.Height() - thickness) / 2;
-      LayoutUnit xStart = _contentRect.X();
-      LayoutUnit xEnd = _contentRect.MaxX();
-      DrawLine(paintInfo, xStart, y, xEnd, y);
-    }
-
-    // In the MathML in HTML5 implementation note, the "updiagonalstrike" goes from the bottom left corner
-    // to the top right corner.
-    if (HasNotation(Notation::UpDiagonalStrike))
-    {
-      DrawLine(paintInfo, _contentRect.X(), _contentRect.MaxY(), _contentRect.MaxX(), _contentRect.Y());
-    }
-
-    // In the MathML in HTML5 implementation note, the "downdiagonalstrike" goes from the top left corner
-    // to the bottom right corner.
-    if (HasNotation(Notation::DownDiagonalStrike))
-    {
-      DrawLine(paintInfo, _contentRect.X(), _contentRect.Y(), _contentRect.MaxX(), _contentRect.MaxY());
-    }
-
-    // In the MathML in HTML5 implementation note, the "roundedbox" has radii size 3\xi_8 and is obtained
-    // by inflating the content box by 3\xi_8 + \xi_8/2 = 7\xi_8/2
-    if (HasNotation(Notation::RoundedBox))
-    {
-      LayoutSize radiiSize(3 * thickness, 3 * thickness);
-      LayoutRoundedRect::Radii radii(radiiSize, radiiSize, radiiSize, radiiSize);
-      LayoutRoundedRect roundedRect(_contentRect, radii);
-      roundedRect.Inflate(7 * thickness / 2);
-      Path path;
-      path.AddRoundedRect(roundedRect);
-      paintInfo.Context().StrokePath(path);
-    }
-
-    // For longdiv, we use our own rules for now:
-    // - top space is like "top" notation
-    // - bottom space is like "bottom" notation
-    // - right space is like "right" notation
-    // - left space is longDivLeftSpace * \xi_8
-    // - We subtract half of the thickness from these spaces to obtain "top", "bottom", "left"
-    //   and "right" coordinates.
-    // - The top bar is drawn from "right" to "left" and positioned at vertical offset "top".
-    // - The left part is draw as a quadratic Bezier curve with end points going from "top" to
-    //   "bottom" and positioned at horizontal offset "left".
-    // - In order to force the curvature of the left part, we use a middle point that is vertically
-    //   centered and shifted towards the right by longDivLeftSpace * \xi_8
-    if (HasNotation(Notation::LongDiv))
-    {
-      LayoutUnit top = _contentRect.Y() - 7 * thickness / 2;
-      LayoutUnit bottom = _contentRect.MaxY() + 7 * thickness / 2;
-      LayoutUnit left = _contentRect.X() - LongDivLeftSpace * thickness + thickness / 2;
-      LayoutUnit right = _contentRect.MaxX() + 4 * thickness;
-      LayoutUnit midX = left + LongDivLeftSpace * thickness;
-      LayoutUnit midY = (top + bottom) / 2;
-      Path path;
-      path.MoveTo(LayoutPoint(right, top));
-      path.AddLineTo(LayoutPoint(left, top));
-      path.AddQuadCurveTo(LayoutPoint(midX, midY), LayoutPoint(left, bottom));
-      paintInfo.Context().StrokePath(path);
-    }
-
-    // In the MathML in HTML5 implementation note, the "circle" notation is described as follows:
-    // - The center and axes are the same as the content bounding box.
-    // - The width of the bounding box is \xi_8/2 + contentWidth * \sqrt{2} + \xi_8/2
-    // - The height is \xi_8/2 + contentHeight * \sqrt{2} + \xi_8/2
-    if (HasNotation(Notation::Circle))
-    {
-      LayoutRect ellipseRect;
-      ellipseRect.SetWidth(LayoutUnit(_contentRect.Width() * std::numbers::sqrt2_v<float> + thickness));
-      ellipseRect.SetHeight(LayoutUnit(_contentRect.Height() * std::numbers::sqrt2_v<float> + thickness));
-      ellipseRect.SetX(_contentRect.X() - (ellipseRect.Width() - _contentRect.Width()) / 2);
-      ellipseRect.SetY(_contentRect.Y() - (ellipseRect.Height() - _contentRect.Height()) / 2);
-      Path path;
-      path.AddEllipseInRect(ellipseRect);
-      paintInfo.Context().StrokePath(path);
-    }
+    auto content = _contentRect;
+    content.MoveBy(paintOffset + Location());
+    painting::PaintMencloseNotations(info.Context(), Downcast<MathMLMencloseElement>(GetElement()), Style(),
+                                     content);
   }
 }

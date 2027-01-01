@@ -223,8 +223,14 @@ namespace krys::web
     /// @brief @p glyph's advance; zero for the zero width space glyph.
     KRYS_NODISCARD float WidthForGlyph(text::Glyph glyph) const noexcept;
 
-    /// @brief @p glyph's ink bounds, from its origin on the baseline with y pointing down.
+    /// @brief @p glyph's ink bounds, from its origin on the baseline, with x running along the line and y
+    /// towards its under side: down, or in a vertical font to the left.
     KRYS_NODISCARD RectF BoundsForGlyph(text::Glyph glyph) const noexcept;
+
+    /// @brief Where @p glyph's origin goes from the pen as it's drawn upright on a line running down, as a
+    /// vertical font's are: how far to the right and down, so that it's in the middle of the line, which is
+    /// as far from the baseline as the middle of the font's ascent and descent.
+    KRYS_NODISCARD PointF UprightGlyphOrigin(text::Glyph glyph) const noexcept;
 
     /// @brief @p glyph's outline at the font's size, with its origin on the baseline and y pointing down.
     KRYS_NODISCARD Path PathForGlyph(text::Glyph glyph) const noexcept;

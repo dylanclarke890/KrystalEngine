@@ -15,7 +15,7 @@
 #include "Krystal.Web/DOM/Nodes/XMLDocument.hpp"
 #include "Krystal.Web/HTML/Window.hpp"
 #include "Krystal.Web/Infra/Namespaces.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 
 namespace krys::web::css::tests
 {
@@ -307,5 +307,36 @@ namespace krys::web::css::tests
     CHECK(computed(quirks, u8"left", u8"margin-right") == "3px");
     CHECK(computed(quirks, u8"right", u8"margin-left") == "3px");
     CHECK(computed(standards, u8"left", u8"margin-right") == "0px");
+  }
+
+  TEST_CASE("UserAgentRules: xml:space", "[Style][UserAgentRules]")
+  {
+    ResolverFixture fixture {
+      u8"<!DOCTYPE html><div style='white-space: pre'><svg id=svg><text id=plain></text></svg></div>"
+      u8"<svg><g xml:space=preserve><text id=inherited><tspan id=reset xml:space=default></tspan></text></g>"
+      u8"<text id=text xml:space=preserve style='white-space: pre-line'><a id=link "
+      u8"xml:space=preserve></a></text>"
+      u8"<rect id=other xml:space=other /></svg><p id=html xml:space=preserve></p>"};
+    auto whiteSpace = [&](DOMStringView id)
+    {
+      auto style = fixture.Document->Window()->GetComputedStyle(fixture.ById(id));
+      return ToNarrow(style->GetPropertyValue(u8"white-space"));
+    };
+
+    // SVG text's white space is that of what it's in, unless xml:space says otherwise.
+    CHECK(whiteSpace(u8"plain") == "pre");
+    CHECK(whiteSpace(u8"inherited") == "preserve-spaces");
+    CHECK(whiteSpace(u8"reset") == "normal");
+    // The author's white-space overrides it.
+    CHECK(whiteSpace(u8"text") == "pre-line");
+    CHECK(whiteSpace(u8"link") == "preserve-spaces");
+    CHECK(whiteSpace(u8"other") == "normal");
+    // It's no attribute of HTML's.
+    CHECK(whiteSpace(u8"html") == "normal");
+
+    REQUIRE_FALSE(fixture.ById(u8"svg")
+                    .SetAttributeNS(infra::namespaces::XML, u8"xml:space", u8"preserve")
+                    .HasException());
+    CHECK(whiteSpace(u8"plain") == "preserve-spaces nowrap");
   }
 }

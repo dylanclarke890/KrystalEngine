@@ -30,6 +30,7 @@
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Web/CSS/CSSOM/MutableStyleProperties.hpp"
 #include "Krystal.Web/DOM/Nodes/Algorithms/ElementAlgorithms.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include "Krystal.Web/HTML/Interaction/Focus/FocusAlgorithms.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/Infra/StringAlgorithms.hpp"
@@ -106,6 +107,7 @@ namespace krys::web
       if (auto *cell = DynamicDowncast<RenderTableCell>(Renderer()); cell && HasTagName(TagName::mtd))
       {
         cell->ColSpanOrRowSpanChanged();
+        MarkForLayout(dom::LayoutMark::NeedsBoxes);
       }
     }
 

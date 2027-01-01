@@ -27,6 +27,7 @@ namespace krys::boo
   public:
     /// @brief Where a draw is, as it goes down the tree.
     struct DrawState;
+    struct LayerPlane;
 
   private:
     UniquePtr<LayerBackingStore> _backingStore;
@@ -44,7 +45,8 @@ namespace krys::boo
     /// @brief Whether it's asked its client for a flush that hasn't happened yet.
     bool _flushRequested {false};
     bool _needsDisplay {false};
-    RectF _needsDisplayRect;
+    /// @brief What of it needs painting, if not all of it: a few apart, so that what's between isn't.
+    List<RectF> _needsDisplayRects;
 
     LayerAnimations _animations;
     /// @brief Its animations of `backdrop-filter`, which filter its backdrop.
@@ -183,7 +185,8 @@ namespace krys::boo
     KRYS_NODISCARD bool HasPlayingAnimations() const noexcept;
 
     /// @brief Paints what's dirty of its and its descendants' tiles.
-    void UpdateBackingStores(TextureMapper &textureMapper) noexcept;
+    /// @param isFiltered Whether what it's in is, so that more than what's visible of it may show.
+    void UpdateBackingStores(TextureMapper &textureMapper, bool isFiltered = false) noexcept;
 
     /// @brief Draws it and its descendants, as the root of the tree.
     void Draw(TextureMapper &textureMapper) noexcept;
@@ -249,6 +252,20 @@ namespace krys::boo
     void DrawGroup(DrawState &state) noexcept;
 
     void DrawSelfAndChildren(DrawState &state) noexcept;
+
+    /// @brief Draws the 3D rendering context that this layer, which preserves 3D, establishes: itself and
+    /// what's in it by how near they are.
+    void DrawInDepthOrder(DrawState &state) noexcept;
+
+    /// @brief Adds what's in this layer's 3D rendering context to @p planes: it, and each of its children
+    /// that doesn't preserve 3D with all that's in that. @p opacity is what it's drawn at.
+    void CollectPlanes(List<LayerPlane> &planes, float opacity) noexcept;
+
+    /// @brief The bounds of what's drawn of this layer and what's in it, in its coordinates.
+    KRYS_NODISCARD RectF DrawnBounds() const noexcept;
+
+    /// @brief Adds where this layer and what's in it are in the view to @p bounds.
+    void AddDrawnQuads(List<QuadF> &quads) const noexcept;
 
     void DrawSelf(DrawState &state) noexcept;
 

@@ -3,10 +3,12 @@
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/PositionFallbackSelection.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
+#include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
+#include <utility>
 
 namespace krys::web::css
 {
@@ -80,6 +82,7 @@ namespace krys::web::css
       auto *renderer = element->Renderer();
       if (renderer && IsLayoutTimeAnchorPositioned(renderer->Style()))
       {
+        element->MarkForLayout(dom::LayoutMark::NeedsLayout);
         renderer->SetNeedsLayout();
       }
       element->InvalidateForAnchorRectChange();
@@ -109,6 +112,92 @@ namespace krys::web::css
       }
     }
     return didInvalidate;
+  }
+
+  void AnchorPositioningTracker::NoteAnchorPlaces(const Element &anchored) noexcept
+  {
+    const auto it = _anchorPositionedToAnchorMap.find(&anchored);
+    if (it == _anchorPositionedToAnchorMap.end())
+    {
+      return;
+    }
+    for (const auto &anchor : it->second.Anchors)
+    {
+      const auto *element = anchor.Element.get();
+      const auto known = element ? _anchorPlaces.find(element) : _anchorPlaces.end();
+      if (!element || (known != _anchorPlaces.end() && known->second.first))
+      {
+        continue;
+      }
+      if (auto place = AnchorPlaceOf(*element))
+      {
+        _anchorPlaces.insert_or_assign(
+          element, Pair<WeakPtr<const Element>, AnchorPlace> {CreateWeakPtr(element), krys::move(*place)});
+      }
+    }
+  }
+
+  bool AnchorPositioningTracker::InvalidateAnchored(const Document &document,
+                                                    HashSet<const Element *> &invalidated) noexcept
+  {
+    const auto previous = std::exchange(_anchorPlaces, {});
+    List<Ref<Element>> toInvalidate;
+    const auto invalidate = [&](Element &element)
+    {
+      if (invalidated.insert(&element).second)
+      {
+        toInvalidate.push_back(ShareRef(element));
+      }
+    };
+    HashSet<const Element *> moved;
+    for (const auto &[address, entry] : _anchorPositionedToAnchorMap)
+    {
+      auto *anchored = entry.Element.get();
+      for (const auto &anchor : entry.Anchors)
+      {
+        const auto *element = anchor.Element.get();
+        if (!anchored || !element)
+        {
+          continue;
+        }
+        if (!_anchorPlaces.contains(element))
+        {
+          auto place = AnchorPlaceOf(*element);
+          const auto was = previous.find(element);
+          if (!place || was == previous.end() || !was->second.first || was->second.second != *place)
+          {
+            moved.insert(element);
+          }
+          _anchorPlaces.emplace(
+            element, Pair<WeakPtr<const Element>, AnchorPlace> {CreateWeakPtr(element),
+                                                                krys::move(place).value_or(AnchorPlace {})});
+        }
+        if (moved.contains(element))
+        {
+          invalidate(*anchored);
+        }
+      }
+    }
+    for (const auto &element : document.PositionTryElements())
+    {
+      if (OverflowsItsArea(*element))
+      {
+        auto *pseudoElement = DynamicDowncast<PseudoElement>(*element);
+        if (auto *host = pseudoElement ? pseudoElement->HostElement() : element.get())
+        {
+          invalidate(*host);
+        }
+      }
+    }
+    for (const auto &element : toInvalidate)
+    {
+      if (const auto *style = element->BoxStyle(); style && IsLayoutTimeAnchorPositioned(*style))
+      {
+        element->MarkForLayout(dom::LayoutMark::NeedsLayout);
+      }
+      element->InvalidateForAnchorRectChange();
+    }
+    return !toInvalidate.empty();
   }
 
   void AnchorPositioningTracker::DidResolveStyle(RenderView *renderView) noexcept

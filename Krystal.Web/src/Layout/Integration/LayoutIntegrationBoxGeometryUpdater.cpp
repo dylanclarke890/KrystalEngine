@@ -24,15 +24,16 @@
  */
 
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationBoxGeometryUpdater.hpp"
+#include "Krystal.Web/BoxLayout/LayoutState.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutElementBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Overflow/Computed/OverflowQueries.hpp"
 #include "Krystal.Web/CSS/Scrollbars/Computed/ScrollbarsQueries.hpp"
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLFormControlElement.hpp"
 #include "Krystal.Web/Layout/Integration/Inline/LayoutIntegrationLineLayout.hpp"
-#include "Krystal.Web/Layout/LayoutState.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutBoxInlines.hpp"
-#include "Krystal.Web/Layout/LayoutTree/LayoutElementBox.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderButton.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderFileUploadControl.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
@@ -51,7 +52,6 @@
 #include "Krystal.Web/Rendering/RenderInline.hpp"
 #include "Krystal.Web/Rendering/RenderLineBreak.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderHTMLCanvas.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include "Krystal.Web/Rendering/Replaced/RenderReplaced.hpp"
@@ -246,7 +246,8 @@ namespace krys::web::layout_integration
       auto *lastInFlowChild = blockContainer.LastInFlowChildBox();
       for (auto *inflowBox = lastInFlowChild; inflowBox; inflowBox = inflowBox->PreviousInFlowSiblingBox())
       {
-        if (inflowBox->IsWritingModeRoot())
+        // A fieldset's legend isn't part of its content.
+        if (inflowBox->IsWritingModeRoot() || inflowBox->IsExcludedAndPlacedInBorder())
         {
           continue;
         }
@@ -305,7 +306,7 @@ namespace krys::web::layout_integration
         return null;
       }
 
-      auto borderBoxBottom = renderBox.Height();
+      auto borderBoxBottom = renderBox.LogicalHeight();
       auto marginBoxBottom = renderBox.MarginBoxLogicalHeight(writingMode)
                              - (writingMode.IsHorizontal() ? renderBox.MarginTop() : renderBox.MarginRight());
 
@@ -360,9 +361,10 @@ namespace krys::web::layout_integration
       {
         if (auto *inlineLayout = fileUpload->InlineLayout())
         {
-          return std::min(marginBoxBottom, inlineLayout->LastLineBaseline().value_or(0_lu));
+          return inlineLayout->LastLineBaseline();
         }
-        return null;
+        // Its button is a block or a float, or has no box.
+        return LastInflowBoxBaseline(*fileUpload);
       }
 
       if (Is<RenderSlider>(renderBox))
@@ -416,44 +418,6 @@ namespace krys::web::layout_integration
             && !theme.IsControlContainer(renderBox.Style().UsedAppearance()))
         {
           return LayoutUnit(theme.BaselinePosition(renderBox));
-        }
-
-        // Non-RenderTextControlSingleLine input type like input type color.
-        if (auto *container = DynamicDowncast<RenderBox>(renderBox.FirstInFlowChild()))
-        {
-          if (auto baseline = container->FirstLineBaseline())
-          {
-            return container->LogicalTop() + *baseline;
-          }
-        }
-        // e.g. leaf theme objects with no appearance (none) and empty content (e.g. before pseudo and
-        // content:
-        // "").
-        return null;
-      }
-
-      if (auto *element = renderBox.GetElement())
-      {
-        if (Is<HTMLFormControlElement>(dom::TreeTraversal::ShadowHost(*element)))
-        {
-          // Inside RenderTextControl's shadow DOM (e.g. strong-password text)
-          auto lastBaseline = Maybe<LayoutUnit> {};
-          if (auto *blockFlow = DynamicDowncast<RenderBlockFlow>(renderBox))
-          {
-            if (auto *inlineLayout = blockFlow->InlineLayout())
-            {
-              lastBaseline = inlineLayout->LastLineBaseline().value_or(0_lu);
-            }
-          }
-          if (!lastBaseline)
-          {
-            lastBaseline =
-              SnapToInt(FontMetricsBasedBaseline(renderBox)
-                          + (writingMode.IsHorizontal() ? renderBox.BorderTop() + renderBox.PaddingTop()
-                                                        : renderBox.BorderRight() + renderBox.PaddingRight()),
-                        SnapDirection::Floor);
-          }
-          return std::min(marginBoxBottom, *lastBaseline);
         }
       }
 
@@ -1018,9 +982,8 @@ namespace krys::web::layout_integration
         {
           SetListMarkerOffsetForMarkerOutside(*renderListMarker);
         }
-        auto layoutBounds = renderListMarker->LayoutBounds();
         const_cast<layout::ElementBox &>(layoutBox).SetListMarkerLayoutBounds(
-          {static_cast<int32>(layoutBounds.first), static_cast<int32>(layoutBounds.second)});
+          renderListMarker->LayoutBounds());
       }
 
       if (Is<RenderTable>(*renderBox))

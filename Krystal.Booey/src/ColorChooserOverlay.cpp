@@ -6,7 +6,6 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Platform/Choosers/ColorChooserClient.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <charconv>
 #include <format>
@@ -170,12 +169,9 @@ namespace krys::boo
     }
 
     SizeI contentSize(1, 1);
-    if (auto *root = _view->Document().DocumentElement().get())
+    if (const auto size = ContentSizeOf(*_view); !size.IsEmpty())
     {
-      if (auto *box = DynamicDowncast<web::RenderBox>(root->Renderer()))
-      {
-        contentSize = SizeI(box->Width().ToInt(), box->Height().ToInt());
-      }
+      contentSize = size;
     }
     _rect = Place(_client->ElementRectRelativeToRootView(), contentSize, viewport, _rightToLeft);
     SizeContentView(*_view, *_owner, _rect.Size());

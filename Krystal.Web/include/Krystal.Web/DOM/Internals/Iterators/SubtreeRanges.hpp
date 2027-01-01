@@ -498,38 +498,11 @@ namespace krys::web::dom
     return std::ranges::find_if(range, krys::move(pred));
   }
 
-  /// @brief Returns an iterator to the last node of a range that satisfies a predicate.
-  template <std::ranges::forward_range TRange, typename Predicate>
-  // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): iterated in place, never forwarded.
-  constexpr auto Last(TRange &&range, Predicate pred) noexcept
-  {
-    auto it = std::ranges::begin(range);
-    auto end = std::ranges::end(range);
-    auto last = end;
-
-    for (; it != end; ++it)
-    {
-      if (pred(*it))
-      {
-        last = it;
-      }
-    }
-
-    return last;
-  }
-
   template <DerivedFrom<Node> TNode, std::ranges::forward_range TRange>
   // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): iterated in place, never forwarded.
   constexpr auto FirstOfType(TRange &&range) noexcept
   {
     return First(range, [](auto &&node) { return Is<TNode>(node); });
-  }
-
-  template <DerivedFrom<Node> TNode, std::ranges::forward_range TRange>
-  // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward): iterated in place, never forwarded.
-  constexpr auto LastOfType(TRange &&range) noexcept
-  {
-    return Last(range, [](auto &&node) { return Is<TNode>(node); });
   }
 
   template <DerivedFrom<Node> TNode, std::ranges::forward_range TRange>

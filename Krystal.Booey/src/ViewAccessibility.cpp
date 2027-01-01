@@ -9,6 +9,7 @@
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/VisibleUnits.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeDescription.hpp"
@@ -161,10 +162,10 @@ namespace krys::boo
              | b;
     }
 
-    /// @brief How the text @p renderer draws looks, for assistive technology.
-    KRYS_NODISCARD pal::AccessibilityTextStyle TextStyleOf(const web::RenderObject &renderer) noexcept
+    /// @brief How the text in @p node, styled @p style, looks, for assistive technology.
+    KRYS_NODISCARD pal::AccessibilityTextStyle TextStyleOf(const web::Node &node,
+                                                           const web::css::ComputedStyle &style) noexcept
     {
-      const auto &style = renderer.Style();
       const auto &font = style.GetFontDescription();
       pal::AccessibilityTextStyle result;
       // The face used, rather than the family asked for (which may be a generic family).
@@ -181,9 +182,11 @@ namespace krys::boo
       result.Strikethrough = decorations.HasLineThrough();
       result.ForegroundColor = ToARGB(style.ColorResolvingCurrentColor(web::css::PropertyId::Color));
       // The background is the nearest one drawn behind the text.
-      for (auto *ancestor = &renderer; ancestor; ancestor = ancestor->Parent())
+      for (const auto *ancestor = &node; ancestor; ancestor = ancestor->ParentInComposedTree())
       {
-        auto background = ancestor->Style().ColorResolvingCurrentColor(web::css::PropertyId::BackgroundColor);
+        const auto *behind = web::RenderedStyleOf(*ancestor);
+        auto background =
+          behind ? behind->ColorResolvingCurrentColor(web::css::PropertyId::BackgroundColor) : Colour {};
         if (background.IsVisible())
         {
           result.BackgroundColor = ToARGB(background);
@@ -941,16 +944,17 @@ namespace krys::boo
     // The character at the offset is the one before the position after it, in the text node it's in.
     auto position = object->VisiblePositionForIndex(static_cast<int32>(offset + 1)).DeepEquivalent();
     auto *container = position.GetContainerNode();
-    const web::RenderObject *renderer = nullptr;
-    for (auto *ancestor = container; ancestor && !renderer; ancestor = ancestor->ParentNode())
+    const web::Node *rendered = container;
+    while (rendered && !web::IsRendered(*rendered))
     {
-      renderer = ancestor->Renderer();
+      rendered = rendered->ParentNode();
     }
-    if (!renderer)
+    if (!rendered)
     {
       return null;
     }
-    pal::AccessibilityTextRun run {offset, offset + 1, TextStyleOf(*renderer)};
+    pal::AccessibilityTextRun run {offset, offset + 1,
+                                   TextStyleOf(*rendered, *web::RenderedStyleOf(*rendered))};
     // A text node is drawn alike throughout.
     if (auto *textNode = DynamicDowncast<web::Text>(container))
     {

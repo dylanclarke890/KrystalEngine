@@ -709,6 +709,34 @@ namespace krys::boo::tests
       CHECK(replayed[4][3] == 0u);
     }
 
+    SECTION("Part of an oriented image is taken from where the orientation shows it")
+    {
+      // Every pixel has a colour of its own.
+      auto colours = makeImage({4, 2},
+                               {0xFF'FF'00'00u, 0xFF'00'FF'00u, 0xFF'00'00'FFu, 0xFF'FF'FF'00u,
+                                0xFF'FF'00'FFu, 0xFF'00'FF'FFu, 0xFF'FF'FF'FFu, 0xFF'00'00'00u},
+                               true);
+      auto draw = [&](web::NativeImage &drawn, const RectF &part, img::ImageOrientation orientation)
+      {
+        return Replayed(
+          [&](web::GraphicsContext &context)
+          {
+            context.SetImageInterpolationQuality(InterpolationQuality::DoNotInterpolate);
+            context.DrawNativeImage(drawn, {0, 0, part.Width() * 2, part.Height() * 2}, part,
+                                    web::ImagePaintingOptions {orientation});
+          });
+      };
+      for (auto value = 1; value <= 8; ++value)
+      {
+        CAPTURE(value);
+        auto orientation = img::ImageOrientation(img::ImageOrientation::FromEXIFValue(value));
+        auto part = orientation.UsesWidthAsHeight() ? RectF {1, 0, 1, 3} : RectF {0, 1, 3, 1};
+        auto shown = web::NativeImage::Create(img::OrientedBitmap(*colours->Bitmap(), orientation));
+        CHECK((draw(*colours, part, orientation)
+               == draw(*shown, part, img::ImageOrientation::Orientation::None)));
+      }
+    }
+
     SECTION("Unpremultiplied pixels are premultiplied")
     {
       auto translucent = makeImage({2, 1}, {0x80'FF'FF'FFu, argbRed}, false);

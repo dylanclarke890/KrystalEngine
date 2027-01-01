@@ -414,7 +414,7 @@ namespace krys::web
       }
       else
       {
-        LayoutUnit overAscent = AscentForChild(Over()) + Over().MarginBefore();
+        LayoutUnit overAscent = AscentForChild(Over());
         verticalOffset += std::max(Over().LogicalHeight() + Over().MarginAfter() + parameters.OverGapMin,
                                    overAscent + parameters.OverShiftMin);
       }
@@ -452,6 +452,6 @@ namespace krys::web
 
     AdjustLayoutForBorderAndPadding();
 
-    LayoutOutOfFlowBoxes(relayoutChildren);
+    LayoutOutOfFlowBoxesAndOverflow(relayoutChildren);
   }
 }

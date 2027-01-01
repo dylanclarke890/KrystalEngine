@@ -30,6 +30,7 @@
 #include "Krystal.Core/TypeCast.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
+#include "Krystal.Web/BoxLayout/Inline/Text/TextTransform.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleDifference.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
 #include "Krystal.Web/Rendering/RenderObject.hpp"
@@ -375,14 +376,6 @@ namespace krys::web
       float xPos, bool currentCharacterIsSpace, WordTrailingSpace &wordTrailingSpace,
       HashSet<RefPtr<const Font>> &fallbackFonts, GlyphOverflow &glyphOverflow) const noexcept;
   };
-
-  /// @brief Capitalizes the first letter of each word of @p string, which follows @p previousCharacter.
-  KRYS_NODISCARD utf8_string Capitalize(utf8_stringview string,
-                                        utf8_stringview previousCharacter = u8" ") noexcept;
-
-  /// @brief Applies @p style's text transform to @p text, which follows @p previousCharacter.
-  KRYS_NODISCARD utf8_string ApplyTextTransform(const css::ComputedStyle &style, utf8_string text,
-                                                utf8_stringview previousCharacter = u8" ") noexcept;
 }
 
 KRYS_SPECIALIZE_TYPE_CAST_TRAITS_BEGIN(krys::web::RenderText)

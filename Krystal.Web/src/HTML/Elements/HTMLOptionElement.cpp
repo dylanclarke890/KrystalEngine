@@ -521,10 +521,10 @@ namespace krys::web
           *this, {{css::SelectorPseudoClass::Disabled, newDisabled},
                   {css::SelectorPseudoClass::Enabled, !newDisabled}});
         _disabled = newDisabled;
-        if (auto *renderer = Renderer();
-            renderer && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
+        if (const auto *style = BoxStyle();
+            style && css::computed::IsNativeAppearance(style->UsedAppearance()))
         {
-          renderer->Repaint();
+          ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
         }
 
         // https://html.spec.whatwg.org/multipage/form-elements.html#concept-option-disabled

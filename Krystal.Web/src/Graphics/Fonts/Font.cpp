@@ -93,14 +93,8 @@ namespace krys::web
         {
           return *fromTable * scale;
         }
-        const auto orientation = GlyphOrientationFor(instance.Orientation);
-        const auto bounds = face.GlyphBounds(face.GlyphIndex(letter), orientation);
-        if (!bounds)
-        {
-          return 0.f;
-        }
-        return (orientation == text::GlyphOrientation::Horizontal ? bounds->Height() : bounds->Width())
-               * scale;
+        const auto bounds = face.GlyphBounds(face.GlyphIndex(letter));
+        return bounds ? bounds->Height() * scale : 0.f;
       };
       metrics.CapHeight = measuredHeight(faceMetrics.CapHeight, U'T');
       metrics.XHeight = measuredHeight(faceMetrics.XHeight, U'x');
@@ -341,16 +335,34 @@ namespace krys::web
     {
       return RectF();
     }
-    const auto bounds =
-      _instance.Face->GlyphBounds(glyph, GlyphOrientationFor(_instance.Orientation), _instance.Synthetic);
+    const auto bounds = _instance.Face->GlyphBounds(glyph, _instance.Synthetic);
     if (!bounds)
     {
       return RectF();
     }
     // Font units have y pointing up.
     const float scale = FontUnitScale(_instance);
-    return RectF(bounds->X() * scale, -bounds->Y() * scale, bounds->Width() * scale,
-                 bounds->Height() * scale);
+    const auto upright =
+      RectF(bounds->X() * scale, -bounds->Y() * scale, bounds->Width() * scale, bounds->Height() * scale);
+    if (_instance.Orientation == FontOrientation::Horizontal)
+    {
+      return upright;
+    }
+    // The line runs down the glyph, its over side on the right.
+    const auto origin = UprightGlyphOrigin(glyph);
+    return RectF(origin.Y() + upright.Y(), -(origin.X() + upright.MaxX()), upright.Height(), upright.Width());
+  }
+
+  PointF Font::UprightGlyphOrigin(text::Glyph glyph) const noexcept
+  {
+    if (!_instance.Face)
+    {
+      return PointF();
+    }
+    const float scale = FontUnitScale(_instance);
+    const auto origin = _instance.Face->VerticalOrigin(glyph).value_or(PointF());
+    const float middle = (_metrics.Ascent - _metrics.Descent) / 2;
+    return PointF(middle - origin.X() * scale, origin.Y() * scale);
   }
 
   Path Font::MeasureGlyphPath(text::Glyph glyph) const noexcept

@@ -3,6 +3,9 @@
 #include "Krystal.Text/CharacterProperties.hpp"
 #include "Krystal.Web/Graphics/Context/GraphicsContext.hpp"
 #include "Krystal.Web/Graphics/Fonts/Cascade/FontCascade.hpp"
+#include "Krystal.Web/Graphics/Fonts/Cascade/FontCascadeFonts.hpp"
+#include "Krystal.Web/Graphics/TextRuns/GlyphRun.hpp"
+#include "Krystal.Web/Graphics/TextRuns/ShapedTextCache.hpp"
 #include <algorithm>
 
 namespace krys::web
@@ -17,22 +20,33 @@ namespace krys::web
              || action == FontCascade::CustomFontNotReadyAction::UseFallbackIfFontNotReady;
     }
 
-    /// @brief How far @p glyph's middle is from its origin: its ink's middle, or half its advance in a
-    /// vertical font.
+    /// @brief How far the middle of @p glyph's ink is along the line from its origin.
     KRYS_NODISCARD float GlyphMiddle(const Font &font, text::Glyph glyph) noexcept
     {
-      if (font.Instance().Orientation == FontOrientation::Horizontal)
-      {
-        const RectF bounds = font.BoundsForGlyph(glyph);
-        return bounds.X() + bounds.Width() / 2;
-      }
-      // FIXME: Glyph bounds, once they make sense for vertical fonts.
-      return font.WidthForGlyph(glyph) / 2;
+      const RectF bounds = font.BoundsForGlyph(glyph);
+      return bounds.X() + bounds.Width() / 2;
     }
 
     KRYS_NODISCARD float GlyphMiddleAt(const GlyphBuffer &glyphs, uint32 index) noexcept
     {
       return GlyphMiddle(glyphs.FontAt(index), glyphs.GlyphAt(index));
+    }
+
+    /// @brief Calls @p visit with the font of each of @p glyphs that's drawn, it, and where that is when
+    /// they're drawn at @p pen.
+    void ForEachDrawnGlyph(GlyphBuffer glyphs, PointF pen, auto &&visit) noexcept
+    {
+      glyphs.Flatten();
+      pen += glyphs.InitialAdvance();
+      for (uint32 i = 0; i < glyphs.Size(); ++i)
+      {
+        const auto &font = glyphs.FontAt(i);
+        if (IsDrawn(font, FontCascade::CustomFontNotReadyAction::DoNotPaintIfFontNotReady))
+        {
+          visit(font, glyphs.GlyphAt(i), pen);
+        }
+        pen += glyphs.AdvanceAt(i);
+      }
     }
 
     /// @brief Whether a decoration line is drawn through the glyph at @p index rather than around its ink:
@@ -135,15 +149,39 @@ namespace krys::web
                               Maybe<uint32> to,
                               CustomFontNotReadyAction customFontNotReadyAction) const noexcept
   {
-    auto glyphs = LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length()));
-    glyphs.Flatten();
-    if (glyphs.IsEmpty())
+    auto key = ShapedTextCache::Key {run, from, to.value_or(run.Length()), _letterSpacing, _wordSpacing};
+    if (!run.AllowTabs())
+    {
+      // Only tabs depend on it.
+      key.Run.XPos = 0;
+    }
+    auto &cache = EnsureFonts().ShapedText();
+    const auto *shaped = cache.Find(key);
+    if (!shaped)
+    {
+      auto glyphs = LayoutText(GetCodePath(run, from, to), run, from, key.To);
+      glyphs.Flatten();
+      shaped = &cache.Add(key, glyphs);
+    }
+    if (shaped->Runs.empty())
     {
       return SizeF();
     }
-    PointF start = point + glyphs.InitialAdvance();
-    DrawGlyphBuffer(context, glyphs, start, customFontNotReadyAction);
-    return start - point;
+    // Each run of glyphs in one font is drawn from where its first glyph is.
+    auto pen = point + shaped->InitialAdvance;
+    const auto start = pen;
+    for (const auto &glyphs : shaped->Runs)
+    {
+      if (IsDrawn(*glyphs->GetFont(), customFontNotReadyAction))
+      {
+        context.DrawGlyphRun(*glyphs, pen);
+      }
+      for (const auto &advance : glyphs->Advances())
+      {
+        pen += advance;
+      }
+    }
+    return {pen.X() - point.X(), start.Y() - point.Y()};
   }
 
   void FontCascade::DrawGlyphBuffer(GraphicsContext &context, const GlyphBuffer &glyphs, PointF &point,
@@ -182,6 +220,39 @@ namespace krys::web
     }
     drawRun(glyphs.Size());
     point.SetX(x);
+  }
+
+  Path FontCascade::OutlineOf(const TextRun &run, const PointF &point, uint32 from,
+                              Maybe<uint32> to) const noexcept
+  {
+    Path outline;
+    ForEachDrawnGlyph(LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length())), point,
+                      [&](const Font &font, text::Glyph glyph, PointF pen)
+                      {
+                        auto transform = AffineTransform::CreateTranslation(ToSizeF(pen));
+                        if (font.Instance().Orientation == FontOrientation::Vertical)
+                        {
+                          // It's upright on a line that runs down.
+                          transform.Rotate(-90);
+                          transform.Translate(ToSizeF(font.UprightGlyphOrigin(glyph)));
+                        }
+                        outline.AddPath(font.PathForGlyph(glyph), transform);
+                      });
+    return outline;
+  }
+
+  RectF FontCascade::InkBoundsOf(const TextRun &run, const PointF &point, uint32 from,
+                                 Maybe<uint32> to) const noexcept
+  {
+    RectF bounds;
+    ForEachDrawnGlyph(LayoutText(GetCodePath(run, from, to), run, from, to.value_or(run.Length())), point,
+                      [&](const Font &font, text::Glyph glyph, PointF pen)
+                      {
+                        auto ink = font.BoundsForGlyph(glyph);
+                        ink.MoveBy(pen);
+                        bounds.Unite(ink);
+                      });
+    return bounds;
   }
 
   void FontCascade::DrawEmphasisMarks(GraphicsContext &context, const TextRun &run, const StringAtom &mark,
@@ -227,6 +298,21 @@ namespace krys::web
     PointF markStart(start.X() + GlyphMiddleAt(glyphs, 0) - GlyphMiddle(markFont, markGlyph->Glyph),
                      start.Y());
     DrawGlyphBuffer(context, marks, markStart, CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
+  }
+
+  void FontCascade::DrawEmphasisMark(GraphicsContext &context, const StringAtom &mark,
+                                     const PointF &point) const noexcept
+  {
+    const auto markGlyph = IsLoadingCustomFonts() ? null : EmphasisMarkGlyph(mark);
+    if (!markGlyph || !markGlyph->Font)
+    {
+      return;
+    }
+    const Font &markFont = *markGlyph->Font;
+    GlyphBuffer marks;
+    marks.Add(markGlyph->Glyph, markFont, 0);
+    auto start = point - SizeF(GlyphMiddle(markFont, markGlyph->Glyph), 0);
+    DrawGlyphBuffer(context, marks, start, CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
   }
 
   List<SegmentF> FontCascade::LineSegmentsForIntersectionsWithRect(const TextRun &run,

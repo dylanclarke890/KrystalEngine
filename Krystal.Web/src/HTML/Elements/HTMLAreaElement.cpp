@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Web/HTML/Elements/HTMLAreaElement.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/AffineTransform.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Selectors/SelectorCheckerTestFunctions.hpp"
 #include "Krystal.Web/DOM/Collections/DOMTokenList.hpp"
@@ -15,9 +16,11 @@
 #include "Krystal.Web/HTML/Microsyntaxes/Numbers.hpp"
 #include "Krystal.Web/HTML/Mixins/HyperlinkElementUtils.hpp"
 #include "Krystal.Web/Input/PointerEvents/MouseEvent.hpp"
+#include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/HitTesting/HitTestResult.hpp"
+#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderText.hpp"
-#include "Krystal.Web/Rendering/Replaced/RenderImage.hpp"
 #include <utility>
 
 namespace krys::web
@@ -311,6 +314,39 @@ namespace krys::web
     return GetRegion(IsDefault() ? elementSize : _lastSize);
   }
 
+  LayoutRect HTMLAreaElement::RectInDocument() const noexcept
+  {
+    auto image = ImageElement();
+    if (!image)
+    {
+      return {};
+    }
+    const auto *placement = painting::PlacementOf(*image);
+    if (!placement)
+    {
+      return ComputeRect(image->Renderer());
+    }
+    auto fragments = placement->FragmentsOf(*image);
+    if (fragments.empty())
+    {
+      return {};
+    }
+    // The default area covers the whole image. Coordinates are in CSS pixels, so they're zoomed.
+    const auto &placed = fragments.front();
+    auto path = GetRegion(IsDefault() ? LayoutSize(placed.Rect.Size()) : _lastSize);
+    if (auto zoom = placed.GeneratingBox().Style().UsedZoom(); zoom != 1.f)
+    {
+      AffineTransform zoomTransform;
+      zoomTransform.Scale(zoom);
+      path.Transform(zoomTransform);
+    }
+    auto rect = path.FastBoundingRect();
+    rect.MoveBy(placed.Rect.Location());
+    auto bounds = placement->ToView(placed, rect).BoundingBox();
+    bounds.MoveBy(PointF(image->NodeDocument().View()->GetScrollPosition()));
+    return EnclosingLayoutRect(bounds);
+  }
+
   LayoutRect HTMLAreaElement::ComputeRect(const RenderObject *renderer) const noexcept
   {
     if (!renderer)
@@ -442,16 +478,14 @@ namespace krys::web
     }
 
     HTMLElement::SetFocus(value, visibility);
+    RepaintFocusRing();
+  }
 
-    auto imageElement = ImageElement();
-    if (!imageElement)
+  void HTMLAreaElement::RepaintFocusRing() noexcept
+  {
+    if (auto image = ImageElement())
     {
-      return;
-    }
-
-    if (auto *renderer = DynamicDowncast<RenderImage>(imageElement->Renderer()))
-    {
-      renderer->AreaElementFocusChanged(*this);
+      image->ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 

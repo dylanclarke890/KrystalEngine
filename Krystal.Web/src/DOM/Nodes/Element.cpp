@@ -1,4 +1,6 @@
 ﻿#include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Core/Containers/SmallList.hpp"
+#include "Krystal.Core/Containers/Span.hpp"
 #include "Krystal.Core/Move.hpp"
 #include "Krystal.Core/Strings/ASCII.hpp"
 #include "Krystal.Maths/Geometry/Quad.hpp"
@@ -7,14 +9,18 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+SettersInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/Inheritance.hpp"
+#include "Krystal.Web/CSS/Images/ElementImages.hpp"
 #include "Krystal.Web/CSS/Pseudo/PseudoElementType.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/ChildChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/PseudoClassChangeInvalidation.hpp"
 #include "Krystal.Web/CSS/Resolution/Invalidation/StyleInvalidator.hpp"
+#include "Krystal.Web/CSS/Resolution/PendingResources.hpp"
 #include "Krystal.Web/CSS/Resolution/PostResolutionCallbacks.hpp"
 #include "Krystal.Web/CSS/Resolution/ResolvedStyle.hpp"
 #include "Krystal.Web/CSS/Resolution/StyleChange.hpp"
@@ -60,6 +66,7 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElement.hpp"
@@ -97,7 +104,13 @@
 #include "Krystal.Web/IntersectionObserver/IntersectionObserver.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
+#include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollBehavior.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
+#include "Krystal.Web/Painting/FormControls/RenderTheme.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
+#include "Krystal.Web/Painting/Placement/ListBoxRows.hpp"
 #include "Krystal.Web/Platform/Events/PlatformMouseEvent.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollableArea.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
@@ -108,7 +121,6 @@
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderBoxModelObject.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
-#include "Krystal.Web/Rendering/RenderTheme.hpp"
 #include "Krystal.Web/Rendering/RenderView.hpp"
 #include "Krystal.Web/ResizeObserver/ResizeObserver.hpp"
 #include "Krystal.Web/SVG/Elements/SVGElement.hpp"
@@ -766,6 +778,15 @@ namespace krys::web
 
   namespace
   {
+    /// @brief Where fragments are in @p element's view, or null if its box layout isn't in use, or it's drawn
+    /// by a list box.
+    // FIXME: List boxes' options, once the render tree's list box goes.
+    KRYS_NODISCARD const painting::FragmentPlacement *PlacementFor(const Element &element) noexcept
+    {
+      auto *view = element.NodeDocument().View();
+      return view ? view->PlacementFor(element) : nullptr;
+    }
+
     /// @brief The select element whose list box draws @p element, an option or optgroup.
     KRYS_NODISCARD HTMLSelectElement *OwningSelectElementOfListBoxItem(const Element &element) noexcept
     {
@@ -778,6 +799,79 @@ namespace krys::web
         return optGroupElement->OwnerSelectElement();
       }
       return nullptr;
+    }
+
+    /// @brief @p element's boxes in the view, in its CSS pixels.
+    KRYS_NODISCARD SmallList<QuadF, 1> PlacedClientQuads(const painting::FragmentPlacement &placement,
+                                                         const Element &element) noexcept
+    {
+      auto quads = placement.QuadsOf(element);
+      const auto *drawn = &element;
+      if (const auto *select = quads.empty() ? OwningSelectElementOfListBoxItem(element) : nullptr)
+      {
+        // It's a row of a list box.
+        auto rows = painting::ListBoxRows::Of(placement, *select);
+        if (auto rect = rows ? rows->RectOf(element) : null)
+        {
+          const auto &placed = placement.FragmentsOf(*select).front();
+          auto inSpace = RectF(*rect);
+          inSpace.MoveBy(placed.Rect.Location());
+          quads.push_back(placement.ToView(placed, inSpace));
+          drawn = select;
+        }
+      }
+      if (!quads.empty())
+      {
+        const auto &style = placement.FragmentsOf(*drawn).front().GeneratingBox().Style();
+        auto scale = element.NodeDocument().View()->AbsoluteToDocumentScaleFactor(style.UsedZoom());
+        for (auto &quad : quads)
+        {
+          quad.Scale(scale);
+        }
+      }
+      return quads;
+    }
+
+    /// @brief What scrolls @p element in its box layout, or null if that isn't in use.
+    KRYS_NODISCARD ElementScroller *ScrollerFor(Element &element) noexcept
+    {
+      auto *view = element.NodeDocument().View();
+      return view ? view->ScrollerOf(element) : nullptr;
+    }
+
+    /// @brief @p value, a length of @p element's box, in its CSS pixels, rounded.
+    KRYS_NODISCARD int32 PlacedMetric(const painting::FragmentPlacement &placement, const Element &element,
+                                      LayoutUnit value) noexcept
+    {
+      const auto &style = placement.FragmentsOf(element).front().GeneratingBox().Style();
+      return ConvertToNonSubpixelValue(
+        css::used::AdjustLayoutUnitForAbsoluteZoom(LayoutUnit(RoundToInt(value)), style).ToDouble());
+    }
+
+    /// @brief What's around those of @p quads that have an area, or else the first.
+    /// @see https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+    KRYS_NODISCARD RectF BoundsOf(Span<const QuadF> quads) noexcept
+    {
+      RectF bounds;
+      bool hasArea = false;
+      for (const auto &quad : quads)
+      {
+        auto box = quad.BoundingBox();
+        if (box.IsEmpty())
+        {
+          continue;
+        }
+        if (hasArea)
+        {
+          bounds.Unite(box);
+        }
+        else
+        {
+          bounds = box;
+          hasArea = true;
+        }
+      }
+      return hasArea ? bounds : quads.front().BoundingBox();
     }
 
     /// @brief The list box that draws @p element, an option or optgroup, and its bounds in the list box.
@@ -813,37 +907,25 @@ namespace krys::web
       return Pair<RenderListBox *, LayoutRect> {listBoxRenderer, *boundingBox};
     }
 
-    /// @brief Scrolls the list box that draws @p element, an option or optgroup, to it.
-    /// @return The list box and the item's bounds in it.
-    KRYS_NODISCARD Maybe<Pair<RenderListBox *, LayoutRect>>
-      ListBoxElementScrollIntoView(const Element &element) noexcept
+    /// @brief Scrolls @p select, whose list box draws @p element, an option or optgroup, to it.
+    /// @return The item's bounds in the list box.
+    KRYS_NODISCARD LayoutRect RevealInListBox(HTMLSelectElement &select, const Element &element) noexcept
     {
-      auto *selectElement = OwningSelectElementOfListBoxItem(element);
-      if (!selectElement)
+      const auto &items = select.ListItems();
+      const auto item =
+        std::ranges::find_if(items, [&](const auto &other) { return other.get() == &element; });
+      const auto index = item != items.end() ? static_cast<int32>(item - items.begin()) : 0;
+      if (item != items.end())
       {
-        return null;
+        (void)select.RevealListItem(index, ScrollIsAnimated::No);
       }
-
-      auto *listBoxRenderer = DynamicDowncast<RenderListBox>(selectElement->Renderer());
-      if (!listBoxRenderer)
+      if (const auto *placement = PlacementFor(select))
       {
-        return null;
+        const auto rows = painting::ListBoxRows::Of(*placement, select);
+        return rows ? rows->RectOf(index) : LayoutRect {};
       }
-
-      int32 itemIndex = 0;
-      auto &listItems = selectElement->ListItems();
-      for (size_t i = 0; i < listItems.size(); ++i)
-      {
-        if (listItems[i].get() == &element)
-        {
-          itemIndex = static_cast<int32>(i);
-          (void)listBoxRenderer->ScrollToRevealElementAtListIndex(itemIndex);
-          break;
-        }
-      }
-
-      return Pair<RenderListBox *, LayoutRect> {listBoxRenderer,
-                                                listBoxRenderer->ItemBoundingBoxRect({}, itemIndex)};
+      const auto *listBox = DynamicDowncast<RenderListBox>(select.Renderer());
+      return listBox ? listBox->ItemBoundingBoxRect({}, index) : LayoutRect {};
     }
   }
 
@@ -853,6 +935,11 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      return DOMRectList::Create(PlacedClientQuads(*placement, *this));
+    }
 
     auto *renderer = Renderer();
 
@@ -898,29 +985,24 @@ namespace krys::web
 
     document.UpdateLayoutIgnorePendingStylesheets();
 
-    RenderElement *renderer = nullptr;
-    bool insideFixed = false;
-    LayoutRect absoluteBounds;
-    if (auto listBoxScrollResult = ListBoxElementScrollIntoView(*this))
+    // An option or group in a list box is one of its rows.
+    auto *select = OwningSelectElementOfListBoxItem(*this);
+    select = layout::ListBoxOf(select) ? select : nullptr;
+    const auto &revealed = select ? static_cast<const Element &>(*select) : *this;
+    const auto area = RevealedAreaOf(revealed);
+    if (!area)
     {
-      renderer = listBoxScrollResult->first;
-      absoluteBounds = listBoxScrollResult->second;
-
-      auto listBoxAbsoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
-      absoluteBounds.MoveBy(listBoxAbsoluteBounds.Location());
+      return;
     }
-    else
+    auto absoluteBounds = area->WithScrollMargin;
+    if (select)
     {
-      renderer = Renderer();
-      if (!renderer)
-      {
-        return;
-      }
-
-      absoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
+      const auto location = absoluteBounds.Location();
+      absoluteBounds = RevealInListBox(*select, *this);
+      absoluteBounds.MoveBy(location);
     }
 
-    auto writingMode = renderer->GetWritingMode();
+    auto writingMode = RenderedStyleOf(revealed)->GetWritingMode();
     auto alignX = ToScrollAlignmentForInlineDirection(options.InlinePosition, writingMode);
     auto alignY = ToScrollAlignmentForBlockDirection(options.BlockPosition, writingMode);
     alignX.DisableLegacyHorizontalVisibilityThreshold();
@@ -931,7 +1013,7 @@ namespace krys::web
     visibleOptions.AlignX = isHorizontal ? alignX : alignY;
     visibleOptions.AlignY = isHorizontal ? alignY : alignX;
     visibleOptions.Behavior = options.Behavior.value_or(ScrollBehavior::Auto);
-    FrameView::ScrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+    FrameView::ScrollRectToVisible(absoluteBounds, revealed, area->IsFixed, visibleOptions);
   }
 
   void Element::ScrollIntoView(bool alignToTop) noexcept
@@ -992,8 +1074,13 @@ namespace krys::web
       {
         return false;
       }
+      const auto *scroller = ExistingScroller();
+      if (scroller && scroller->GetScrollAnimationStatus() == ScrollAnimationStatus::Animating)
+      {
+        return false;
+      }
 
-      return SavedLayerScrollPosition().IsZero();
+      return BoxScrollPosition().IsZero();
     };
 
     if (canShortCircuitScroll())
@@ -1049,8 +1136,14 @@ namespace krys::web
     auto animated = UseSmoothScrolling(scrollToOptions.Behavior.value_or(ScrollBehavior::Auto), this)
                       ? ScrollIsAnimated::Yes
                       : ScrollIsAnimated::No;
-    renderer->SetScrollPosition(scrollPosition, ScrollPositionChangeOptions::CreateProgrammaticWithOptions(
-                                                  animated, snapPointSelectionMethod));
+    auto positionOptions =
+      ScrollPositionChangeOptions::CreateProgrammaticWithOptions(animated, snapPointSelectionMethod);
+    if (auto *scroller = ScrollerFor(*this))
+    {
+      scroller->ScrollToPosition(scrollPosition, positionOptions);
+      return;
+    }
+    renderer->SetScrollPosition(scrollPosition, positionOptions);
   }
 
   void Element::ScrollTo(double x, double y) noexcept
@@ -1088,6 +1181,11 @@ namespace krys::web
       return 0;
     }
 
+    if (const auto *scroller = ScrollerFor(*this))
+    {
+      return css::used::AdjustForAbsoluteZoom(scroller->GetScrollPosition().Y(), *ExistingComputedStyle());
+    }
+
     if (auto *renderer = RenderBoxOf(*this))
     {
       return css::used::AdjustForAbsoluteZoom(renderer->ScrollTop(), renderer->Style());
@@ -1120,6 +1218,12 @@ namespace krys::web
     if (auto *renderer = RenderBoxOf(*this))
     {
       int32 clampedTop = ClampToInteger(newTop * renderer->Style().UsedZoom());
+      if (auto *scroller = ScrollerFor(*this))
+      {
+        scroller->ScrollToPosition(ScrollPosition(scroller->GetScrollPosition().X(), clampedTop), options);
+        scroller->SetScrollShouldClearLatchedState(true);
+        return;
+      }
       renderer->SetScrollTop(clampedTop, options);
       if (auto *scrollableArea = renderer->HasLayer() ? renderer->Layer()->GetScrollableArea() : nullptr)
       {
@@ -1143,6 +1247,11 @@ namespace krys::web
         return AdjustContentsScrollPositionOrSizeForZoom(frame->View()->ContentsScrollPosition().X(), *frame);
       }
       return 0;
+    }
+
+    if (const auto *scroller = ScrollerFor(*this))
+    {
+      return css::used::AdjustForAbsoluteZoom(scroller->GetScrollPosition().X(), *ExistingComputedStyle());
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1177,6 +1286,12 @@ namespace krys::web
     if (auto *renderer = RenderBoxOf(*this))
     {
       int32 clampedLeft = ClampToInteger(newLeft * renderer->Style().UsedZoom());
+      if (auto *scroller = ScrollerFor(*this))
+      {
+        scroller->ScrollToPosition(ScrollPosition(clampedLeft, scroller->GetScrollPosition().Y()), options);
+        scroller->SetScrollShouldClearLatchedState(true);
+        return;
+      }
       renderer->SetScrollLeft(clampedLeft, options);
       if (auto *scrollableArea = renderer->HasLayer() ? renderer->Layer()->GetScrollableArea() : nullptr)
       {
@@ -1200,6 +1315,12 @@ namespace krys::web
         return AdjustContentsScrollPositionOrSizeForZoom(frame->View()->ContentsSize().Width(), *frame);
       }
       return 0;
+    }
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto size = painting::ScrollSizeOf(*placement, *this);
+      return size ? PlacedMetric(*placement, *this, size->Width()) : 0;
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1226,6 +1347,12 @@ namespace krys::web
       return 0;
     }
 
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto size = painting::ScrollSizeOf(*placement, *this);
+      return size ? PlacedMetric(*placement, *this, size->Height()) : 0;
+    }
+
     if (auto *renderer = RenderBoxOf(*this))
     {
       return css::used::AdjustForAbsoluteZoom(renderer->ScrollHeight(), renderer->Style());
@@ -1239,6 +1366,12 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto box = painting::ClientBoxOf(*placement, *this);
+      return box ? PlacedMetric(*placement, *this, box->Y()) : 0;
+    }
 
     if (auto *renderer = RenderBoxOf(*this))
     {
@@ -1259,6 +1392,12 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto box = painting::ClientBoxOf(*placement, *this);
+      return box ? PlacedMetric(*placement, *this, box->X()) : 0;
+    }
 
     if (auto *renderer = RenderBoxOf(*this))
     {
@@ -1301,6 +1440,12 @@ namespace krys::web
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
       return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutWidth(), renderView.Style());
+    }
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto box = painting::ClientBoxOf(*placement, *this);
+      return box ? PlacedMetric(*placement, *this, box->Width()) : 0;
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -1350,6 +1495,12 @@ namespace krys::web
         || (inQuirksMode && IsHTMLElement() && document.BodyOrFrameset() == this))
     {
       return css::used::AdjustForAbsoluteZoom(renderView.FrameView().LayoutHeight(), renderView.Style());
+    }
+
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto box = painting::ClientBoxOf(*placement, *this);
+      return box ? PlacedMetric(*placement, *this, box->Height()) : 0;
     }
 
     if (auto *renderer = RenderBoxOf(*this))
@@ -2052,6 +2203,13 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      // FIXME: The offset parents in shadow trees the element isn't in, as below.
+      return placement->FragmentsOf(*this).empty()
+               ? 0
+               : PlacedMetric(*placement, *this, painting::OffsetPositionOf(*placement, *this).Y());
+    }
     if (auto *renderer = DynamicDowncast<RenderBoxModelObject>(Renderer()))
     {
       offset = AdjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->OffsetTop());
@@ -2083,6 +2241,13 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      // FIXME: The offset parents in shadow trees the element isn't in, as below.
+      return placement->FragmentsOf(*this).empty()
+               ? 0
+               : PlacedMetric(*placement, *this, painting::OffsetPositionOf(*placement, *this).X());
+    }
     if (auto *renderer = DynamicDowncast<RenderBoxModelObject>(Renderer()))
     {
       offset = AdjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->OffsetLeft());
@@ -2113,6 +2278,12 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      return placement->FragmentsOf(*this).empty()
+               ? 0
+               : PlacedMetric(*placement, *this, painting::OffsetSizeOf(*placement, *this).Width());
+    }
     if (auto *renderer = DynamicDowncast<RenderBoxModelObject>(Renderer()))
     {
       auto offsetWidth = LayoutUnit(RoundToInt(renderer->OffsetWidth()));
@@ -2128,6 +2299,12 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      return placement->FragmentsOf(*this).empty()
+               ? 0
+               : PlacedMetric(*placement, *this, painting::OffsetSizeOf(*placement, *this).Height());
+    }
     if (auto *renderer = DynamicDowncast<RenderBoxModelObject>(Renderer()))
     {
       auto offsetHeight = LayoutUnit(RoundToInt(renderer->OffsetHeight()));
@@ -2487,6 +2664,62 @@ namespace krys::web
     return RenderOrDisplayContentsStyle();
   }
 
+  void Element::SetBoxStyle(css::ComputedStyle &&style) noexcept
+  {
+    css::LoadPendingResources(style, NodeDocument());
+    const auto isContainer = [](const css::ComputedStyle &boxStyle)
+    {
+      return boxStyle.ContainerType() != css::computed::ContainerType::Normal;
+    };
+    if (const auto is = isContainer(style); is != (_boxStyle && isContainer(*_boxStyle)))
+    {
+      NodeDocument().SetIsQueryContainer(*this, is);
+    }
+    if (const auto is = !style.AnchorNames().IsNone();
+        is != (_boxStyle && !_boxStyle->AnchorNames().IsNone()))
+    {
+      NodeDocument().SetIsNamedAnchor(*this, is);
+    }
+    const auto hasFallbacks = [](const css::ComputedStyle &boxStyle)
+    {
+      return !boxStyle.PositionTryFallbacks().IsNone() && css::computed::IsOutOfFlow(boxStyle.Position());
+    };
+    if (const auto has = hasFallbacks(style); has != (_boxStyle && hasFallbacks(*_boxStyle)))
+    {
+      NodeDocument().SetHasPositionTryFallbacks(*this, has);
+    }
+    if (_boxStyle)
+    {
+      *_boxStyle = krys::move(style);
+    }
+    else
+    {
+      _boxStyle = CreateUnique<css::ComputedStyle>(krys::move(style));
+    }
+    if (NodeDocument().GetSettings().UsesBoxLayout)
+    {
+      ElementImages::Update(_boxImages, *this, *_boxStyle);
+    }
+  }
+
+  void Element::ClearBoxStyle() noexcept
+  {
+    if (_boxStyle && _boxStyle->ContainerType() != css::computed::ContainerType::Normal)
+    {
+      NodeDocument().SetIsQueryContainer(*this, false);
+    }
+    if (_boxStyle && !_boxStyle->AnchorNames().IsNone())
+    {
+      NodeDocument().SetIsNamedAnchor(*this, false);
+    }
+    if (_boxStyle && !_boxStyle->PositionTryFallbacks().IsNone())
+    {
+      NodeDocument().SetHasPositionTryFallbacks(*this, false);
+    }
+    _boxImages = nullptr;
+    _boxStyle = nullptr;
+  }
+
   const css::ComputedStyle *Element::RenderOrDisplayContentsStyle() const noexcept
   {
     return RenderOrDisplayContentsStyle(null);
@@ -2811,18 +3044,28 @@ namespace krys::web
     return GetElementRareData() ? GetElementRareData()->BeforePseudoElement() : nullptr;
   }
 
-  PointI Element::SavedLayerScrollPosition() const noexcept
+  PointI Element::BoxScrollPosition() const noexcept
   {
-    return GetElementRareData() ? GetElementRareData()->SavedLayerScrollPosition() : PointI();
+    return GetElementRareData() ? GetElementRareData()->BoxScrollPosition() : PointI();
   }
 
-  void Element::SetSavedLayerScrollPosition(const PointI &position) noexcept
+  const ElementScroller *Element::ExistingScroller() const noexcept
+  {
+    return GetElementRareData() ? GetElementRareData()->Scroller() : nullptr;
+  }
+
+  ElementScroller &Element::EnsureScroller() noexcept
+  {
+    return EnsureElementRareData().EnsureScroller(*this);
+  }
+
+  void Element::SetBoxScrollPosition(const PointI &position) noexcept
   {
     if (position.IsZero() && !GetElementRareData())
     {
       return;
     }
-    EnsureElementRareData().SetSavedLayerScrollPosition(position);
+    EnsureElementRareData().SetBoxScrollPosition(position);
   }
 
   PseudoElement *Element::AfterPseudoElement() const noexcept
@@ -3492,7 +3735,7 @@ namespace krys::web
     // The default action: if we don't have a renderer, send the wheel event to the first node we find with a
     // renderer. This is needed for <option> and <optgroup> elements so that <select>s get a wheel scroll.
     Node *startNode = this;
-    while (startNode && !startNode->Renderer())
+    while (startNode && !startNode->BoxStyle())
     {
       startNode = dom::TreeTraversal::ParentOrShadowHostElement(*startNode);
     }
@@ -3616,6 +3859,8 @@ namespace krys::web
     Ref<Document> document = ShareRef(NodeDocument());
     document->AddTopLayerElement(*this);
     _eventTargetFlags.Add(dom::EventTargetFlag::IsInTopLayer);
+    // Its box goes in the initial containing block, whatever its style.
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
 
     document->ScheduleContentRelevancyUpdate(css::ContentRelevancy::IsInTopLayer);
 
@@ -3663,6 +3908,7 @@ namespace krys::web
     // The document isn't protected: it may already be being destroyed.
     NodeDocument().RemoveTopLayerElement(*this);
     _eventTargetFlags.Remove(dom::EventTargetFlag::IsInTopLayer);
+    MarkForLayout(dom::LayoutMark::NeedsBoxes);
 
     NodeDocument().ScheduleContentRelevancyUpdate(css::ContentRelevancy::IsInTopLayer);
 
@@ -4211,15 +4457,10 @@ namespace krys::web
       NodeDocument().UserActionElements().SetActive(*this, value);
     }
 
-    auto *renderer = Renderer();
-    if (!renderer)
+    if (const auto *style = BoxStyle();
+        style && !IsDisabledFormControl() && css::computed::IsNativeAppearance(style->UsedAppearance()))
     {
-      return;
-    }
-
-    if (!IsDisabledFormControl() && css::computed::IsNativeAppearance(renderer->Style().UsedAppearance()))
-    {
-      renderer->Repaint();
+      ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
     }
   }
 
@@ -4239,7 +4480,7 @@ namespace krys::web
     {
       if (auto *renderer = Renderer(); renderer && RenderTheme::Singleton().SupportsHover())
       {
-        renderer->Repaint();
+        ReportLayoutChange(dom::LayoutMark::NeedsRepaint);
       }
     }
   }
@@ -4435,6 +4676,11 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      auto quads = PlacedClientQuads(*placement, *this);
+      return quads.empty() ? RectF {} : BoundsOf(quads);
+    }
     auto pair = BoundingAbsoluteRectWithoutLayout();
     if (!pair)
     {
@@ -4448,13 +4694,12 @@ namespace krys::web
 
   RectI Element::ScreenRect() const noexcept
   {
-    auto *renderer = Renderer();
     auto *view = NodeDocument().View();
-    if (!renderer || !view)
+    if (!RenderedStyleOf(*this) || !view)
     {
       return {};
     }
-    return view->ContentsToScreen(renderer->AbsoluteBoundingBoxRect());
+    return view->ContentsToScreen(EnclosingRectI(RenderedBoundsInDocument(*this)));
   }
 
   Maybe<Pair<RenderElement *, RectF>> Element::BoundingAbsoluteRectWithoutLayout() const noexcept
@@ -4483,49 +4728,26 @@ namespace krys::web
       return null;
     }
 
-    // The union of the rects that have an area, or else the first.
-    // https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
-    RectF bounds;
-    bool hasArea = false;
-    for (const auto &quad : quads)
-    {
-      auto box = quad.BoundingBox();
-      if (box.IsEmpty())
-      {
-        continue;
-      }
-      if (hasArea)
-      {
-        bounds.Unite(box);
-      }
-      else
-      {
-        bounds = box;
-        hasArea = true;
-      }
-    }
-    return Pair<RenderElement *, RectF> {renderer, hasArea ? bounds : quads.front().BoundingBox()};
+    return Pair<RenderElement *, RectF> {renderer, BoundsOf(quads)};
   }
 
   void Element::ScrollIntoViewIfNotVisible(bool centerIfNotVisible) noexcept
   {
     NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    auto *renderer = Renderer();
-    if (!renderer)
+    const auto area = RevealedAreaOf(*this);
+    if (!area)
     {
       return;
     }
 
-    bool insideFixed = false;
-    auto absoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
     auto align = centerIfNotVisible ? ScrollAlignment::AlignCenterIfNotVisible
                                     : ScrollAlignment::AlignToEdgeIfNotVisible;
     ScrollRectToVisibleOptions options;
     options.RevealMode = SelectionRevealMode::Reveal;
     options.AlignX = align;
     options.AlignY = align;
-    FrameView::ScrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    FrameView::ScrollRectToVisible(area->WithScrollMargin, *this, area->IsFixed, options);
   }
 
   Element *Element::OffsetParentIgnoringShadowTrees() noexcept
@@ -4534,6 +4756,10 @@ namespace krys::web
       {layout::LayoutOptions::TreatContentVisibilityHiddenAsVisible,
        layout::LayoutOptions::TreatContentVisibilityAutoAsVisible},
       this);
+    if (const auto *placement = PlacementFor(*this))
+    {
+      return painting::OffsetParentOf(*placement, *this);
+    }
     auto *renderer = Renderer();
     if (!renderer)
     {
@@ -4575,15 +4801,15 @@ namespace krys::web
     return false;
   }
 
-  List<DOMStringAtom> Element::ClassNames() const noexcept
+  SmallList<DOMStringAtom, 4> Element::ClassNames() const noexcept
   {
     auto classes = GetAttribute(u8"class");
     return ClassNamesForValue(classes ? Maybe<DOMStringView>(*classes) : null);
   }
 
-  List<DOMStringAtom> Element::ClassNamesForValue(Maybe<DOMStringView> value) const noexcept
+  SmallList<DOMStringAtom, 4> Element::ClassNamesForValue(Maybe<DOMStringView> value) const noexcept
   {
-    List<DOMStringAtom> classNames;
+    SmallList<DOMStringAtom, 4> classNames;
     if (!value)
     {
       return classNames;

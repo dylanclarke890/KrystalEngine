@@ -9,7 +9,8 @@ namespace krys::web::css::used::detail
   {
     if (LogicalBoxAxis::Inline == axis)
     {
-      return writingMode.IsLogicalLeftInlineStart() == left;
+      // They're line-left and line-right there: in `sideways-lr`, whose lines run up, the bottom and the top.
+      return writingMode.IsBidiLTR() == left;
     }
     if (writingMode.IsVertical())
     {

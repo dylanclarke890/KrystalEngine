@@ -27,11 +27,11 @@
 
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Macros.hpp"
+#include "Krystal.Web/BoxLayout/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingConstraints.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexFormattingUtils.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexLayout.hpp"
 #include "Krystal.Web/Layout/FormattingContexts/Flex/FlexRect.hpp"
-#include "Krystal.Web/Layout/FormattingContexts/FormattingConstraints.hpp"
 #include "Krystal.Web/Layout/Integration/LayoutIntegrationUtils.hpp"
 
 namespace krys::web::layout

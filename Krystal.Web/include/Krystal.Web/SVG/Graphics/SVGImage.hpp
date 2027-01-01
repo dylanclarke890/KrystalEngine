@@ -32,6 +32,7 @@
 #include "Krystal.Maths/Geometry/Size.hpp"
 #include "Krystal.Net/Url.hpp"
 #include "Krystal.Web/Graphics/Images/Image.hpp"
+#include "Krystal.Web/SVG/PreserveAspectRatio.hpp"
 
 namespace krys::web
 {
@@ -105,6 +106,15 @@ namespace krys::web
 
     KRYS_NODISCARD RefPtr<SVGSvgElement> RootElement() const noexcept;
 
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensions() const noexcept final;
+
+    /// @brief Its natural dimensions showing the view that @p url's fragment names, if it names one.
+    KRYS_NODISCARD ImageNaturalDimensions NaturalDimensionsFor(const net::Url &url) noexcept;
+
+    /// @brief The view box of the view that @p url's fragment names, or of the whole image if it names none:
+    /// empty if it has none, and neither a width and a height.
+    KRYS_NODISCARD RectF ViewBoxFor(const net::Url &url) noexcept;
+
   private:
     explicit SVGImage(ImageObserver *) noexcept;
 
@@ -120,9 +130,6 @@ namespace krys::web
     {
       return true;
     }
-
-    void ComputeIntrinsicDimensions(float &intrinsicWidth, float &intrinsicHeight,
-                                    SizeF &intrinsicRatio) noexcept final;
 
     img::EncodedDataStatus DataChanged(bool allDataReceived) noexcept final;
 
@@ -141,13 +148,16 @@ namespace krys::web
                          ImagePaintingOptions = {}) noexcept final;
 
     ImageDrawResult DrawForContainer(GraphicsContext &, SizeF containerSize, float containerZoom,
-                                     const net::Url &initialFragmentUrl, const RectF &dstRect,
-                                     const RectF &srcRect, ImagePaintingOptions = {}) noexcept;
+                                     const net::Url &initialFragmentUrl,
+                                     const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
+                                     const RectF &dstRect, const RectF &srcRect,
+                                     ImagePaintingOptions = {}) noexcept;
 
     void DrawPatternForContainer(GraphicsContext &, const SizeF &containerSize, float containerZoom,
-                                 const net::Url &initialFragmentUrl, const RectF &srcRect,
-                                 const AffineTransform &, const PointF &phase, const SizeF &spacing,
-                                 const RectF &, ImagePaintingOptions = {}) noexcept;
+                                 const net::Url &initialFragmentUrl,
+                                 const Maybe<svg::PreserveAspectRatio> &preserveAspectRatio,
+                                 const RectF &srcRect, const AffineTransform &, const PointF &phase,
+                                 const SizeF &spacing, const RectF &, ImagePaintingOptions = {}) noexcept;
   };
 }
 

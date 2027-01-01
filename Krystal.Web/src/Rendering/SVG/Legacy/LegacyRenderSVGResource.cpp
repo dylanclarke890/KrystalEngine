@@ -70,8 +70,8 @@ namespace krys::web
 
       const auto &paint = applyToFill ? style.Fill() : style.Stroke();
 
-      // If we have no fill/stroke, return nullptr.
-      if (paint.IsNone())
+      // If we have no fill/stroke, or it's a context element's, which isn't supported, return nullptr.
+      if (paint.IsNone() || paint.IsContext())
       {
         return nullptr;
       }

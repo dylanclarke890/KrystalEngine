@@ -1,14 +1,14 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Web.Tests/Accessibility/AXTestUtils.hpp"
 #include "Krystal.Web/Accessibility/AXNodeObject.hpp"
-#include "Krystal.Web/Accessibility/AXTableColumn.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 
 namespace krys::web::ax::tests
 {
   namespace
   {
-    KRYS_NODISCARD bool TableContains(const AXObject::AXChildrenVector &objects, const AXObject &object) noexcept
+    KRYS_NODISCARD bool TableContains(const AXObject::AXChildrenVector &objects,
+                                      const AXObject &object) noexcept
     {
       return std::ranges::any_of(objects, [&](const auto &candidate) { return candidate.get() == &object; });
     }
@@ -27,7 +27,7 @@ namespace krys::web::ax::tests
     CHECK(table.RowCount() == 3);
     CHECK(table.ColumnCount() == 2);
 
-    // The table's children are its rows (after its caption); the columns aren't in the tree.
+    // The table's children are its rows (after its caption).
     auto rows = table.Rows();
     REQUIRE(rows.size() == 3);
     CHECK(rows[0].get() == &page.Object(u8"r0"));
@@ -38,9 +38,6 @@ namespace krys::web::ax::tests
       CHECK(row->ParentObjectUnignored() == &table);
       CHECK(TableContains(table.Children(), *row));
     }
-    REQUIRE(table.Columns().size() == 2);
-    CHECK(table.Columns()[0]->IsIgnored());
-    CHECK_FALSE(TableContains(table.Children(), *table.Columns()[0]));
 
     auto &c11 = page.Object(u8"c11");
     CHECK(c11.Role() == AXRole::Cell);
@@ -71,25 +68,8 @@ namespace krys::web::ax::tests
 
       auto tableHeaders = table.ColumnHeaders();
       REQUIRE(tableHeaders.size() == 2);
+      CHECK(tableHeaders[0].get() == &page.Object(u8"h0"));
       CHECK(tableHeaders[1].get() == &page.Object(u8"h1"));
-      auto *container = table.TableHeaderContainer();
-      REQUIRE(container);
-      CHECK(container->IsIgnored());
-      CHECK(container->Children().size() == 2);
-    }
-
-    SECTION("columns")
-    {
-      auto &column = *table.Columns()[0];
-      CHECK(Is<AXTableColumn>(column));
-      CHECK(column.ColumnIndex() == 0);
-      CHECK(column.ColumnHeader() == &page.Object(u8"h0"));
-      const auto &cells = column.Children();
-      REQUIRE(cells.size() == 3);
-      CHECK(cells[1].get() == &page.Object(u8"c10"));
-      // The column doesn't take the cells from their rows.
-      CHECK(cells[1]->IndexInParent() == 0);
-      CHECK(page.Object(u8"c11").IndexInParent() == 1);
     }
   }
 
@@ -177,7 +157,6 @@ namespace krys::web::ax::tests
       u8"<table id=table><caption>C</caption><tbody id=body><tr><td>A</td></tr></tbody></table>");
     auto &table = page.Object(u8"table");
     REQUIRE(table.RowCount() == 1);
-    auto oldColumn = ShareRef(*table.Columns()[0]);
 
     auto row = page.Document->CreateElement(u8"tr").ReleaseValue();
     auto cell = page.Document->CreateElement(u8"td").ReleaseValue();
@@ -188,9 +167,6 @@ namespace krys::web::ax::tests
     page.Cache().PerformDeferredCacheUpdate();
 
     CHECK(table.RowCount() == 2);
-    // The old columns went with the old children.
-    CHECK(oldColumn->IsDetached());
-    CHECK(table.Columns().size() == 1);
-    CHECK_FALSE(table.Columns()[0]->IsDetached());
+    CHECK(table.ColumnCount() == 1);
   }
 }

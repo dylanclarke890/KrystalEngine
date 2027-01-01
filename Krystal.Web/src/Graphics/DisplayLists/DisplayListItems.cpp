@@ -423,13 +423,16 @@ namespace krys::web::display_list
     }
   }
 
+  // There are many of them, and most hold little: what's larger goes on the heap.
+  static_assert(sizeof(Item) <= 88);
+
   SetState::SetState(GraphicsContextState state) noexcept : _state(krys::move(state))
   {
   }
 
   void SetState::Apply(GraphicsContext &context) const noexcept
   {
-    context.MergeLastChanges(_state);
+    context.MergeLastChanges(State());
   }
 
   void SetState::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
@@ -437,16 +440,14 @@ namespace krys::web::display_list
     ts << State();
   }
 
-  DrawGlyphs::DrawGlyphs(Ref<const web::Font> &&font, List<text::Glyph> &&glyphs, List<SizeF> &&advances,
-                         const PointF &localAnchor) noexcept
-      : _font(krys::move(font)), _glyphs(krys::move(glyphs)), _advances(krys::move(advances)),
-        _localAnchor(localAnchor)
+  DrawGlyphs::DrawGlyphs(Ref<const GlyphRun> run, const PointF &localAnchor) noexcept
+      : _run(krys::move(run)), _localAnchor(localAnchor)
   {
   }
 
   void DrawGlyphs::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawGlyphs(*_font, _glyphs, _advances, _localAnchor);
+    context.DrawGlyphRun(*_run, _localAnchor);
   }
 
   void DrawGlyphs::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept
@@ -562,7 +563,7 @@ namespace krys::web::display_list
 
   void DrawFilteredImageBuffer::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, _filter);
+    context.DrawFilteredImageBuffer(_sourceImage.get(), _sourceImageRect, *_filter);
   }
 
   void DrawFilteredImageBuffer::Dump(TextStream &ts, EnumSet<AsTextFlag> flags) const noexcept
@@ -676,7 +677,7 @@ namespace krys::web::display_list
 
   void DrawPatternNativeImage::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawPattern(*_image, _destination, _tileRect, _patternTransform, _phase, _spacing, _options);
+    context.DrawPattern(*_image, _destination, _tileRect, *_patternTransform, _phase, _spacing, _options);
   }
 
   void DrawPatternNativeImage::Dump(TextStream &ts, EnumSet<AsTextFlag> flags) const noexcept
@@ -719,7 +720,7 @@ namespace krys::web::display_list
 
   void DrawPatternImageBuffer::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawPattern(*_imageBuffer, _destination, _tileRect, _patternTransform, _phase, _spacing,
+    context.DrawPattern(*_imageBuffer, _destination, _tileRect, *_patternTransform, _phase, _spacing,
                         _options);
   }
 
@@ -738,7 +739,7 @@ namespace krys::web::display_list
 
   void DrawControlPart::Apply(GraphicsContext &context) const noexcept
   {
-    context.DrawControlPart(*_part, _borderRect, _deviceScaleFactor, _style);
+    context.DrawControlPart(*_part, _borderRect, _deviceScaleFactor, *_style);
   }
 
   void DrawControlPart::Dump(TextStream &ts, EnumSet<AsTextFlag>) const noexcept

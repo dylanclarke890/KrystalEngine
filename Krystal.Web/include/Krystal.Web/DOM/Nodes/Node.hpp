@@ -13,6 +13,7 @@
 #include "Krystal.Web/DOM/Nodes/NodeRareData.hpp"
 #include "Krystal.Web/DOM/Types/DOMString.hpp"
 #include "Krystal.Web/DOM/Types/ExceptionOr.hpp"
+#include "Krystal.Web/DOM/Types/LayoutMark.hpp"
 #include <compare>
 
 namespace krys::web::css
@@ -223,6 +224,7 @@ namespace krys::web
   protected:
     dom::NodeFlags _nodeFlags;
     dom::NodeStyleFlags _nodeStyleFlags;
+    dom::LayoutMarks _layoutMarks;
 
   private:
     dom::NodeType _nodeType : EnumBitWidth<dom::NodeType> {dom::NodeType::NONE};
@@ -512,6 +514,23 @@ namespace krys::web
       }
     }
 
+    /// @brief What has changed about it since the page was last laid out.
+    KRYS_NODISCARD dom::LayoutMarks LayoutMarks() const noexcept
+    {
+      return _layoutMarks;
+    }
+
+    /// @brief Marks it with @p mark, and those it's in as holding a change. A pseudo-element's boxes are its
+    /// host's.
+    void MarkForLayout(dom::LayoutMark mark) noexcept;
+
+    /// @brief `MarkForLayout`, telling its renderer too, if it has one.
+    // FIXME: Once there are no renderers, this is all `MarkForLayout` is.
+    void ReportLayoutChange(dom::LayoutMark mark) noexcept;
+
+    /// @brief Takes the marks off it and what's in it, now that the page is laid out.
+    void ClearLayoutMarks() noexcept;
+
     /// @brief Whether a descendant's style needs resolving again.
     KRYS_NODISCARD bool ChildNeedsStyleRecalc() const noexcept
     {
@@ -557,13 +576,11 @@ namespace krys::web
     /// @brief The node's renderer if it's a box, or null.
     KRYS_NODISCARD web::RenderBox *GetRenderBox() const noexcept;
 
-    void SetRenderer(RenderObject *renderer) noexcept
-    {
-      _renderer = renderer;
-    }
+    /// @brief Sets what it's rendered as. An element that isn't rendered any more loses its box's style.
+    void SetRenderer(RenderObject *renderer) noexcept;
 
-    /// @brief The style of the box the node generates, or null if it generates none. Unlike `ComputedStyle`,
-    /// this doesn't resolve a style for a node without a box.
+    /// @brief The style of the box the node generates, or null if it generates none; a text node's is that of
+    /// the element it's in. Unlike `ComputedStyle`, this doesn't resolve a style for a node without a box.
     KRYS_NODISCARD const css::ComputedStyle *BoxStyle() const noexcept;
 
     /// @brief The computed style of the node: an element's own, or else its parent element's in the composed
@@ -770,6 +787,9 @@ namespace krys::web
 
     /// @see https://dom.spec.whatwg.org/#registered-observer-list
     KRYS_NODISCARD List<Ref<dom::RegisteredObserver>> &RegisteredObservers() noexcept;
+
+    /// @brief Whether it has any, transient ones included, which most nodes don't have the data to hold.
+    KRYS_NODISCARD bool HasRegisteredObservers() const noexcept;
 
     /// @see https://dom.spec.whatwg.org/#registered-observer-list
     KRYS_NODISCARD List<Ref<dom::TransientRegisteredObserver>> &TransientRegisteredObservers() noexcept;

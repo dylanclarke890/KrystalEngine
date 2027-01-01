@@ -115,7 +115,7 @@ namespace krys::web::css
                                          ToLengthConversionData {*containerStyle, rootStyle,
                                                                  containerParentStyle,
                                                                  document.GetRenderView(), container.get()},
-                                         ShareCheckedPtr<const RenderElement>(container->Renderer())};
+                                         container.get()};
   }
 
   RefPtr<const Element>
@@ -131,7 +131,7 @@ namespace krys::web::css
     // @see https://drafts.csswg.org/css-conditional-5/#container-rule
 
     auto isValidContainerForRequiredAxes =
-      [&](computed::ContainerType containerType, const RenderElement *principalBox)
+      [&](computed::ContainerType containerType, const ComputedStyle *principalBoxStyle)
     {
       // Any container is valid for style queries.
       if (requiredAxes.empty())
@@ -144,12 +144,12 @@ namespace krys::web::css
         case computed::ContainerType::Size: return true;
         case computed::ContainerType::InlineSize:
           // Without a principal box the container matches but the query against it will evaluate to Unknown.
-          if (!principalBox)
+          if (!principalBoxStyle)
           {
             return true;
           }
-          return !requiredAxes.contains(principalBox->IsHorizontalWritingMode() ? cq::Axis::Height
-                                                                                : cq::Axis::Width);
+          return !requiredAxes.contains(principalBoxStyle->GetWritingMode().IsHorizontal() ? cq::Axis::Height
+                                                                                           : cq::Axis::Width);
         case computed::ContainerType::Normal: return false;
       }
       krys_unreachable();
@@ -163,7 +163,7 @@ namespace krys::web::css
       {
         return false;
       }
-      if (!isValidContainerForRequiredAxes(style->ContainerType(), candidateElement.Renderer()))
+      if (!isValidContainerForRequiredAxes(style->ContainerType(), candidateElement.BoxStyle()))
       {
         return false;
       }

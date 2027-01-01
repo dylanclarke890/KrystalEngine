@@ -421,13 +421,10 @@ namespace krys::web
     return axis == ScrollEventAxis::Horizontal ? horizontal : vertical;
   }
 
-  void UpdateSnapOffsetsForScrollableArea(ScrollableArea &scrollableArea,
-                                          const RenderBox &scrollingElementBox,
-                                          const LayoutRect &viewportRect) noexcept
+  void UpdateSnapOffsets(ScrollableArea &scrollableArea, const css::ComputedStyle &style,
+                         const LayoutRect &viewportRect, Span<const SnapBox> boxes) noexcept
   {
-    const auto &style = scrollingElementBox.Style();
     auto container = style.ScrollSnapType().TryContainer();
-    const auto &boxes = scrollingElementBox.View().BoxesWithScrollSnapPositions();
     if (!container || boxes.empty())
     {
       scrollableArea.ClearSnapOffsets();
@@ -455,7 +452,6 @@ namespace krys::web
 
     auto maxScrollOffset = scrollableArea.MaximumScrollOffset();
     maxScrollOffset.ClampNegativeToZero();
-    auto scrollPosition = LayoutPoint(scrollableArea.GetScrollPosition());
 
     // The scroll container's snapport, where the top left of its border box is the origin.
     auto scrollSnapPort = viewportRect;
@@ -465,37 +461,20 @@ namespace krys::web
     ScrollSnapOffsetsInfo info;
     info.Strictness = container->Strictness;
 
-    for (const auto *child : boxes)
+    for (const auto &box : boxes)
     {
-      if (child->EnclosingScrollableContainer() != &scrollingElementBox || !child->GetElement())
-      {
-        continue;
-      }
-
-      // The snap area is the bounding box of the element's border box, transformed.
-      auto scrollSnapArea = LayoutRect(
-        child
-          ->LocalToContainerQuad(QuadF(RectF(child->BorderBoundingBox())), &scrollingElementBox,
-                                 {MapCoordinatesMode::UseTransforms, MapCoordinatesMode::IgnoreStickyOffsets})
-          .BoundingBox());
-
-      // That moved it by the scroll position, except for a view's.
-      if (!scrollableArea.IsScrollView())
-      {
-        scrollSnapArea.MoveBy(scrollPosition);
-      }
-
-      Expand(scrollSnapArea, css::ExtentForRect(child->Style().GetScrollMarginBox(), scrollSnapArea,
-                                                child->Style().UsedZoomForLength()));
-      auto alignment = child->Style().ScrollSnapAlign();
-      auto stop = child->Style().ScrollSnapStop();
+      auto scrollSnapArea = box.Bounds;
+      Expand(scrollSnapArea, css::ExtentForRect(box.Style->GetScrollMarginBox(), scrollSnapArea,
+                                                box.Style->UsedZoomForLength()));
+      auto alignment = box.Style->ScrollSnapAlign();
+      auto stop = box.Style->ScrollSnapStop();
 
       // https://drafts.csswg.org/css-scroll-snap-1/#scroll-snap-align
       // Start and end are for the snap container's writing mode, unless the snap area is larger than the
       // snapport: then they're for the box's own.
       bool areaXAxisFlipped = scrollerXAxisFlipped;
       bool areaYAxisFlipped = scrollerYAxisFlipped;
-      auto childWritingMode = child->GetWritingMode();
+      auto childWritingMode = box.Style->GetWritingMode();
       if ((childWritingMode.IsVertical() && scrollSnapArea.Height() > scrollSnapPort.Height())
           || (!childWritingMode.IsVertical() && scrollSnapArea.Width() > scrollSnapPort.Width()))
       {
@@ -520,7 +499,7 @@ namespace krys::web
           LayoutPoint(areaOriginRelativeToSnapPort.Width(), areaOriginRelativeToSnapPort.Height())))),
         scrollSnapArea.Size());
       info.SnapAreas.push_back(areaAsOffsets);
-      info.SnapAreaTargets.push_back(CreateWeakPtr<web::Element>(child->GetElement()));
+      info.SnapAreaTargets.push_back(CreateWeakPtr<web::Element>(box.SnapElement));
       auto areaIndex = static_cast<uint32>(info.SnapAreas.size() - 1);
 
       if (snapsHorizontally)
@@ -558,5 +537,31 @@ namespace krys::web
       return;
     }
     scrollableArea.GetScrollAnimator().SetSnapOffsetsInfo(krys::move(info));
+  }
+
+  void UpdateSnapOffsetsForScrollableArea(ScrollableArea &scrollableArea,
+                                          const RenderBox &scrollingElementBox,
+                                          const LayoutRect &viewportRect) noexcept
+  {
+    List<SnapBox> boxes;
+    for (const auto *child : scrollingElementBox.View().BoxesWithScrollSnapPositions())
+    {
+      if (child->EnclosingScrollableContainer() != &scrollingElementBox || !child->GetElement())
+      {
+        continue;
+      }
+      auto bounds = LayoutRect(
+        child
+          ->LocalToContainerQuad(QuadF(RectF(child->BorderBoundingBox())), &scrollingElementBox,
+                                 {MapCoordinatesMode::UseTransforms, MapCoordinatesMode::IgnoreStickyOffsets})
+          .BoundingBox());
+      // That moved it by the scroll position, except for a view's.
+      if (!scrollableArea.IsScrollView())
+      {
+        bounds.MoveBy(LayoutPoint(scrollableArea.GetScrollPosition()));
+      }
+      boxes.push_back({child->GetElement(), &child->Style(), bounds});
+    }
+    UpdateSnapOffsets(scrollableArea, scrollingElementBox.Style(), viewportRect, boxes);
   }
 }

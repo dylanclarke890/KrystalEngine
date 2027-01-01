@@ -3,8 +3,8 @@
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <chrono>
 
@@ -48,15 +48,15 @@ namespace krys::boo
     // The bubble goes where the anchor is once focusing it has scrolled it into view.
     auto &document = anchor.NodeDocument();
     (void)document.UpdateLayout();
-    auto *renderer = anchor.Renderer();
+    const auto *style = web::RenderedStyleOf(anchor);
     auto *frameView = document.View();
-    if (!renderer || !frameView)
+    if (!style || !frameView)
     {
       Hide();
       return;
     }
-    auto anchorRect = frameView->ContentsToView(renderer->AbsoluteBoundingBoxRect());
-    bool rightToLeft = !renderer->Style().IsLeftToRightDirection();
+    auto anchorRect = frameView->ContentsToView(EnclosingRectI(web::RenderedBoundsInDocument(anchor)));
+    bool rightToLeft = !style->IsLeftToRightDirection();
 
     _anchor = CreateWeakPtr(&anchor);
     _message = utf8_string(message);
@@ -85,12 +85,9 @@ namespace krys::boo
     (void)_view->Document().UpdateLayout();
 
     SizeI contentSize(1, 1);
-    if (auto *root = _view->Document().DocumentElement().get())
+    if (const auto size = ContentSizeOf(*_view); !size.IsEmpty())
     {
-      if (auto *box = DynamicDowncast<web::RenderBox>(root->Renderer()))
-      {
-        contentSize = SizeI(std::max(box->Width().ToInt(), 1), std::max(box->Height().ToInt(), 1));
-      }
+      contentSize = size;
     }
     _rect = Place(anchorRect, contentSize, viewport, rightToLeft);
     SizeContentView(*_view, *_owner, _rect.Size());

@@ -92,16 +92,10 @@ namespace krys::web
     SVGFilterPrimitiveStandardAttributes::SVGAttributeChanged(attributeName);
   }
 
-  Maybe<FilterPrimitive::Effect>
-    SVGFESpecularLightingElement::CreateFilterPrimitive(const GraphicsContext &) const noexcept
+  FilterPrimitive::Effect SVGFESpecularLightingElement::CreateFilterPrimitive() const noexcept
   {
     auto *light = svg::LightSourceElement::FindLightElement(*this);
-    auto *renderer = Renderer();
-    if (!light || !renderer)
-    {
-      return null;
-    }
-    const auto &style = renderer->Style();
+    const auto &style = *PaintedStyle();
     return FilterPrimitive::Lighting {.Specular = true,
                                       .LightingColour =
                                         style.ColorResolvingCurrentColor(style.LightingColor()),
@@ -109,6 +103,6 @@ namespace krys::web
                                       .SpecularConstant = SpecularConstant(),
                                       .SpecularExponent = SpecularExponent(),
                                       .KernelUnitLength = {KernelUnitLengthX(), KernelUnitLengthY()},
-                                      .Light = light->Light()};
+                                      .Light = light ? Maybe {light->Light()} : null};
   }
 }

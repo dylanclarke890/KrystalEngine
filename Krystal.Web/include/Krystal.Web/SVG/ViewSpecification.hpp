@@ -24,6 +24,12 @@ namespace krys::web::svg
     /// @note The deprecated `zoomAndPan(...)` is parsed and ignored.
     KRYS_NODISCARD static Maybe<ViewSpecification> Parse(DOMStringView fragment) noexcept;
 
+    /// @brief Parses the spatial part of a media fragment, `xywh=` then maybe `pixel:` or `percent:` and four
+    /// numbers, as the view of an `<svg>` whose size is @p size: that rectangle, in user units or percent of
+    /// the size.
+    KRYS_NODISCARD static Maybe<ViewSpecification> ParseSpaceSegment(DOMStringView fragment,
+                                                                     SizeF size) noexcept;
+
     KRYS_NODISCARD bool operator==(const ViewSpecification &) const noexcept = default;
   };
 }

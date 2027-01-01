@@ -38,10 +38,10 @@ namespace krys::web
     return Downcast<SVGRadialGradientElement>(LegacyRenderSVGResourceGradient::GradientElement());
   }
 
-  bool LegacyRenderSVGResourceRadialGradient::CollectGradientAttributes() noexcept
+  void LegacyRenderSVGResourceRadialGradient::CollectGradientAttributes() noexcept
   {
     _attributes = svg::RadialGradientAttributes();
-    return RadialGradientElement().CollectGradientAttributes(_attributes);
+    RadialGradientElement().CollectGradientAttributes(_attributes);
   }
 
   PointF LegacyRenderSVGResourceRadialGradient::CenterPoint(
