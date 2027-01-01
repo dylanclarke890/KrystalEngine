@@ -59,7 +59,7 @@ namespace krys::web::tests
         {
           RunNetworkingTasks();
         }
-        (void)Page->Painted();
+        (void)Page->PaintedFromBoxes();
         for (const auto *url : {u8"file:///a.gif", u8"file:///a.png"})
         {
           auto *image = DynamicDowncast<CachedImage>(
@@ -123,7 +123,7 @@ namespace krys::web::tests
     CHECK_FALSE(page.Page->ById(u8"before").LayoutMarks().empty());
     CHECK(page.Page->ById(u8"none").LayoutMarks().empty());
 
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     CHECK(page.Page->ById(u8"img").GetBoundingClientRect()->Width() > 0);
   }
 
@@ -160,29 +160,29 @@ namespace krys::web::tests
     CHECK(image.CurrentFrameIndex() == 1u);
     CHECK(page.IsMarked(u8"in", dom::LayoutMark::NeedsRepaint));
     CHECK_FALSE(page.IsMarked(u8"in", dom::LayoutMark::NeedsBoxes));
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     CHECK(image.IsAnimating());
 
     // Out of view, its next frame is its last.
     page.Page->ById(u8"box").ScrollTo(0, 500);
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     loop.Run(start + 200ms);
     REQUIRE(view.ExistingPausedImages());
     CHECK(view.ExistingPausedImages()->Contains(page.Page->ById(u8"in")));
     CHECK_FALSE(page.IsMarked(u8"in", dom::LayoutMark::NeedsRepaint));
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     CHECK_FALSE(image.IsAnimating());
 
     // Back in view, it goes on.
     page.Page->ById(u8"box").ScrollTo(0, 0);
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     view.ResumeVisibleImageAnimations();
     CHECK_FALSE(view.ExistingPausedImages()->Contains(page.Page->ById(u8"in")));
     CHECK(image.IsAnimating());
 
     // Its element no longer has it.
     page.Page->ById(u8"box").ScrollTo(0, 500);
-    (void)page.Page->Painted();
+    (void)page.Page->PaintedFromBoxes();
     loop.Run(start + 400ms);
     CHECK(view.ExistingPausedImages()->Contains(page.Page->ById(u8"in")));
     page.ListenAgain();

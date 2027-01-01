@@ -2377,19 +2377,6 @@ namespace krys::web
     }
   }
 
-  void RenderObject::MarkNodeForLayout(dom::LayoutMark mark) const noexcept
-  {
-    for (const auto *renderer = this; renderer; renderer = renderer->Parent())
-    {
-      if (auto *node = renderer->GetNode())
-      {
-        // An anonymous one's node only knows that its boxes are different.
-        node->MarkForLayout(renderer == this ? mark : dom::LayoutMark::NeedsBoxes);
-        return;
-      }
-    }
-  }
-
   void RenderObject::SetNeedsLayout(MarkingBehavior markParents) noexcept
   {
     krys_debug_assert(!IsSetNeedsLayoutForbidden());

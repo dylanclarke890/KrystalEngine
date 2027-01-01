@@ -3349,6 +3349,10 @@ namespace krys::web
       return;
     }
 
+    if (element.BoxStyle())
+    {
+      element.MarkForLayout(dom::LayoutMark::NeedsLayout);
+    }
     EnsurePendingRenderTreeUpdate().AddSVGRendererUpdate(element);
   }
 

@@ -1,5 +1,4 @@
 ﻿#include "Krystal.Web/SVG/LightSourceElement.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFEDiffuseLightingElement.hpp"
 #include "Krystal.Web/SVG/Elements/SVGFESpecularLightingElement.hpp"
 #include "Krystal.Web/SVG/SVGFilterPrimitiveStandardAttributes.hpp"
@@ -29,11 +28,6 @@ namespace krys::web::svg
   {
     auto *parent = DynamicDowncast<SVGElement>(ParentElement());
     if (!parent)
-    {
-      return;
-    }
-    auto *renderer = parent->Renderer();
-    if (!renderer || !renderer->IsLegacyRenderSVGResourceFilterPrimitive())
     {
       return;
     }

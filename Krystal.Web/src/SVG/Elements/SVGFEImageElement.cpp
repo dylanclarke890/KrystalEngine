@@ -120,6 +120,9 @@ namespace krys::web
     if (auto *filterRenderer = filter->Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*filterRenderer);
+    }
+    if (filter->BoxStyle())
+    {
       filter->MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }

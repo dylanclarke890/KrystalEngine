@@ -106,7 +106,6 @@ namespace krys::web
     // FIXME: Ideally obtaining the repeat interval from Page is not RenderTheme-specific, but it
     // currently is as it also determines whether we animate at all.
     auto repeatInterval = RenderTheme::Singleton().AnimationRepeatIntervalForProgressBar(*this);
-    MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
     Repaint();
     if (!_animationTimer.IsActive() && _animating)
     {

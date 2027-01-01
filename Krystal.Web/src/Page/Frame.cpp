@@ -410,6 +410,10 @@ namespace krys::web
         {
           renderView->RepaintRootContents();
         }
+        if (auto *view = enabled ? document.View() : nullptr)
+        {
+          view->ResumeVisibleImageAnimations();
+        }
       });
   }
 

@@ -471,7 +471,7 @@ namespace krys::web
 
   void SVGSvgElement::CurrentTranslateDidChange() noexcept
   {
-    if (!Renderer())
+    if (!BoxStyle())
     {
       return;
     }
@@ -601,6 +601,9 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
+    if (BoxStyle())
+    {
       MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }
@@ -710,6 +713,9 @@ namespace krys::web
       if (renderer && (hadCurrentView || _currentView))
       {
         LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+      }
+      if (BoxStyle() && (hadCurrentView || _currentView))
+      {
         MarkForLayout(dom::LayoutMark::NeedsLayout);
       }
       return _currentView.has_value();
@@ -739,6 +745,9 @@ namespace krys::web
     if (auto *targetRenderer = target->Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*targetRenderer);
+    }
+    if (target->BoxStyle())
+    {
       target->MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
     _currentViewFragmentIdentifier = DOMString(fragmentIdentifier);
@@ -764,6 +773,9 @@ namespace krys::web
     if (auto *renderer = Renderer())
     {
       LegacyRenderSVGResource::MarkForLayoutAndParentResourceInvalidation(*renderer);
+    }
+    if (BoxStyle())
+    {
       MarkForLayout(dom::LayoutMark::NeedsLayout);
     }
   }

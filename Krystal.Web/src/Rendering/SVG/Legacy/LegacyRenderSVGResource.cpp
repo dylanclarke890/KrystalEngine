@@ -225,7 +225,6 @@ namespace krys::web
 
     if (needsLayout && !object.RenderTreeBeingDestroyed())
     {
-      object.MarkNodeForLayout(dom::LayoutMark::NeedsLayout);
       // If we are inside the layout of an LegacyRenderSVGRoot, do not cross the SVG boundary to
       // invalidate the ancestor renderer because it may have finished its layout already.
       if (auto *svgRoot = DynamicDowncast<LegacyRenderSVGRoot>(object); svgRoot && svgRoot->IsInLayout())

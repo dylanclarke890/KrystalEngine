@@ -894,6 +894,10 @@ namespace krys::web
         continue;
       }
       client->BuildPendingResource();
+      if (client->BoxStyle())
+      {
+        client->MarkForLayout(dom::LayoutMark::NeedsLayout);
+      }
       if (auto *renderer = client->Renderer())
       {
         for (auto &container : AncestorsOfType<LegacyRenderSVGResourceContainer>(*renderer))

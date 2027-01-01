@@ -6963,7 +6963,6 @@ namespace krys::web
 
   void RenderBox::ImageChanged(WrappedImagePtr image, const RectI *) noexcept
   {
-    MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
     if (auto source = Style().BorderImageSource().TryStyleImage(); source && source->Data() == image)
     {
       if (Parent())

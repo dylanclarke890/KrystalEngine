@@ -250,13 +250,6 @@ namespace krys::web
 
   void RenderImage::ImageChanged(WrappedImagePtr newImage, const RectI *rect) noexcept
   {
-    // Another frame of an image that's loaded only looks different.
-    const auto *cachedImage = ImageResource().GetCachedImage();
-    const auto isLoaded = cachedImage && !cachedImage->IsLoading() && !cachedImage->ErrorOccurred();
-    const auto loaded = isLoaded ? Maybe<LoadedImage>({newImage, ImageResource().IntrinsicSize(1.f)}) : null;
-    const auto isOtherFrame = loaded && loaded == _lastLoaded;
-    _lastLoaded = loaded;
-    MarkNodeForLayout(isOtherFrame ? dom::LayoutMark::NeedsRepaint : dom::LayoutMark::NeedsBoxes);
     if (RenderTreeBeingDestroyed())
     {
       return;

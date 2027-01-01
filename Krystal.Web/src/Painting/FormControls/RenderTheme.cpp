@@ -770,6 +770,10 @@ namespace krys::web
     {
       UpdateControlPart(*part, element, sliderTrackRect);
       DrawControlPart(context, *part, element, style, rect);
+      if (const auto *progress = DynamicDowncast<HTMLProgressElement>(element))
+      {
+        const_cast<HTMLProgressElement &>(*progress).ScheduleAnimationFrame();
+      }
     }
     return false;
   }

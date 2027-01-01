@@ -1,9 +1,16 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "Krystal.Core/Utils/ScopeExit.hpp"
 #include "Krystal.Web.Tests/Loader/PageInFrameFixture.hpp"
+#include "Krystal.Web/CSS/HighlightApi/Highlight.hpp"
+#include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Nodes/Text.hpp"
+#include "Krystal.Web/DOM/Ranges/Range.hpp"
 #include "Krystal.Web/DOM/Types/LayoutMark.hpp"
+#include "Krystal.Web/HTML/Canvas/CanvasRenderingContext.hpp"
+#include "Krystal.Web/HTML/Elements/HTMLCanvasElement.hpp"
+#include "Krystal.Web/HTML/EventLoop/EventLoop.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
@@ -167,5 +174,96 @@ namespace krys::web
       CHECK(fixture.Get(u8"around").LayoutMarks().contains(NeedsBoxes));
     }
     CHECK(fixture.Get(u8"around").LayoutMarks().contains(DescendantChanged));
+  }
+
+  TEST_CASE("Node: what's drawn differently is marked, whether or not it has a renderer", "[DOM][Node]")
+  {
+    using namespace std::chrono_literals;
+    auto &settings = Settings::Default();
+    auto restore = MakeScopeExit([&settings, was = settings.UsesBoxLayout] { settings.UsesBoxLayout = was; });
+    settings.UsesBoxLayout = true;
+    tests::PageInFrameFixture page(
+      u8"<style>body { margin: 0 } ::highlight(mark) { background: gold }</style><div id=box style='height: "
+      u8"60px; overflow: auto'><progress id=bar></progress><canvas id=canvas width=20 height=9></canvas><p "
+      u8"id=text>some text</p><svg id=svg width=20 height=20><filter id=filter><feDiffuseLighting id=lit>"
+      u8"<feDistantLight id=light azimuth=3 /></feDiffuseLighting></filter><rect width=9 height=9 "
+      u8"filter=url(#filter) /></svg><div style='height: 900px'></div></div>",
+      {300, 200});
+    auto &document = *page.Document;
+    auto &canvas = Downcast<HTMLCanvasElement>(Downcast<HTMLElement>(page.ById(u8"canvas")));
+    REQUIRE(canvas.GetContext(u8"2d"));
+    (void)page.PaintedFromBoxes();
+    document.ClearLayoutMarks();
+    const auto isMarked = [&](DOMStringView id, dom::LayoutMark mark)
+    {
+      return page.ById(id).LayoutMarks().contains(mark);
+    };
+
+    SECTION("An indeterminate progress bar's next frame, while it's painted")
+    {
+      auto &loop = html::EventLoop::Current();
+      auto &frame = *page.Frame;
+      auto now = loop.Now();
+      // Whether it has another frame, within a few of the host's.
+      const auto moves = [&]
+      {
+        (void)page.PaintedFromBoxes();
+        frame.UpdateRendering();
+        REQUIRE_FALSE(frame.IsRenderingUpdateScheduled());
+        REQUIRE(document.LayoutMarks().empty());
+        now += 60ms;
+        loop.Run(now);
+        // The renderer goes on scheduling updates, in view or not.
+        const auto isMoving = isMarked(u8"bar", dom::LayoutMark::NeedsRepaint);
+        CHECK((!isMoving || frame.IsRenderingUpdateScheduled()));
+        return isMoving;
+      };
+      CHECK(moves());
+      CHECK(moves());
+      // It isn't in view, where it isn't painted again.
+      page.ById(u8"box").ScrollTo(0, 500);
+      (void)moves();
+      CHECK_FALSE(moves());
+      page.ById(u8"box").ScrollTo(0, 0);
+      CHECK(moves());
+      // With a value it doesn't move.
+      (void)page.ById(u8"bar").SetAttribute(u8"value", u8"0.5");
+      CHECK(isMarked(u8"bar", dom::LayoutMark::NeedsRepaint));
+      (void)moves();
+      CHECK_FALSE(moves());
+    }
+
+    SECTION("What a custom highlight is over")
+    {
+      auto &text = *page.ById(u8"text").FirstChild();
+      auto range = document.CreateRange();
+      REQUIRE_FALSE(range->SetStart(text, 1).HasException());
+      REQUIRE_FALSE(range->SetEnd(text, 6).HasException());
+      auto &frame = *page.Frame;
+      frame.UpdateRendering();
+      REQUIRE_FALSE(frame.IsRenderingUpdateScheduled());
+      document.GetHighlightRegistry().Set(u8"mark", Highlight::Create({Ref<dom::AbstractRange>(range)}));
+      CHECK(frame.IsRenderingUpdateScheduled());
+      frame.UpdateRendering();
+      // It isn't painted again until it changes.
+      CHECK(document.LayoutMarks().empty());
+      REQUIRE_FALSE(frame.IsRenderingUpdateScheduled());
+      document.GetHighlightRegistry().Clear();
+      CHECK(frame.IsRenderingUpdateScheduled());
+    }
+
+    SECTION("A canvas that's reset")
+    {
+      canvas.Width(20);
+      CHECK_FALSE(isMarked(u8"canvas", dom::LayoutMark::NeedsBoxes));
+      canvas.Width(30);
+      CHECK(isMarked(u8"canvas", dom::LayoutMark::NeedsBoxes));
+    }
+
+    SECTION("A filter's light")
+    {
+      (void)page.ById(u8"light").SetAttribute(u8"azimuth", u8"60");
+      CHECK(isMarked(u8"lit", dom::LayoutMark::NeedsLayout));
+    }
   }
 }

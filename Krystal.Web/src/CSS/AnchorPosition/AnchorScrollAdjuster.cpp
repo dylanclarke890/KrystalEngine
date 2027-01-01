@@ -281,7 +281,6 @@ namespace krys::web
     }
     if (anchoredNeedsInvalidation)
     {
-      _anchored->MarkNodeForLayout(dom::LayoutMark::NeedsLayout);
       _anchored->SetNeedsLayout();
       krys_debug_assert(_anchored->GetElement());
       if (auto *element = _anchored->GetElement())
@@ -403,7 +402,6 @@ namespace krys::web::css
         {
           if (!anchored->Style().PositionTryFallbacks().IsNone())
           {
-            anchored->MarkNodeForLayout(dom::LayoutMark::NeedsLayout);
             anchored->SetNeedsLayout();
             needsInvalidation = true;
           }

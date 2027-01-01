@@ -327,7 +327,6 @@ namespace krys::web
 
   void LegacyRenderSVGImage::ImageChanged(WrappedImagePtr, const RectI *) noexcept
   {
-    MarkNodeForLayout(dom::LayoutMark::NeedsBoxes);
     if (!Parent())
     {
       return;

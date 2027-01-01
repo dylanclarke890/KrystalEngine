@@ -481,11 +481,14 @@ namespace krys::web
       context->Reshape();
     }
 
+    if (BoxStyle() && (oldSize != Size() || hadImageBuffer))
+    {
+      MarkForLayout(oldSize != Size() ? dom::LayoutMark::NeedsBoxes : dom::LayoutMark::NeedsRepaint);
+    }
     if (auto *canvasRenderer = DynamicDowncast<RenderHTMLCanvas>(Renderer()))
     {
       if (oldSize != Size())
       {
-        MarkForLayout(dom::LayoutMark::NeedsBoxes);
         canvasRenderer->CanvasSizeChanged();
         if (canvasRenderer->HasAcceleratedCompositing())
         {

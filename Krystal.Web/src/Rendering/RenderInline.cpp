@@ -797,7 +797,6 @@ namespace krys::web
 
   void RenderInline::ImageChanged(WrappedImagePtr, const RectI *) noexcept
   {
-    MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
     if (!Parent())
     {
       return;

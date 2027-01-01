@@ -6,6 +6,7 @@
 #include "Krystal.Web/HTML/Attributes/ReflectAttribute.hpp"
 #include "Krystal.Web/HTML/Forms/ShadowControlParts/ProgressShadowElement.hpp"
 #include "Krystal.Web/HTML/Microsyntaxes/ParserIdioms.hpp"
+#include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Rendering/FormControls/RenderProgress.hpp"
 #include <cmath>
 
@@ -13,7 +14,8 @@ namespace krys::web
 {
   HTMLProgressElement::HTMLProgressElement(Document &document) noexcept
       : HTMLElement(document, html::HTMLElementInterface::Progress, {},
-                    dom::NodeFlag::HasCustomStyleResolveCallbacks)
+                    dom::NodeFlag::HasCustomStyleResolveCallbacks),
+        _animationTimer(*this, &HTMLProgressElement::AnimationTimerFired)
   {
   }
 
@@ -87,6 +89,23 @@ namespace krys::web
     return renderer ? DynamicDowncast<RenderProgress>(*renderer) : nullptr;
   }
 
+  void HTMLProgressElement::ScheduleAnimationFrame() noexcept
+  {
+    const auto *frame = NodeDocument().Frame();
+    if (!_isDeterminate && frame && !_animationTimer.IsActive())
+    {
+      _animationTimer.StartOneShot(frame->PreferredRenderingUpdateInterval());
+    }
+  }
+
+  void HTMLProgressElement::AnimationTimerFired() noexcept
+  {
+    if (!_isDeterminate && BoxStyle())
+    {
+      MarkForLayout(dom::LayoutMark::NeedsRepaint);
+    }
+  }
+
   void HTMLProgressElement::OnAttributeChanged(const DOMStringAtom &localName, Maybe<DOMStringView> oldValue,
                                                Maybe<DOMStringView> value,
                                                const DOMStringAtom &namespaceURI) noexcept
@@ -150,9 +169,12 @@ namespace krys::web
     {
       valueElement->SetInlineSizePercentage(Position() * 100);
     }
-    if (auto *renderer = GetRenderProgress())
+    if (BoxStyle())
     {
       MarkForLayout(dom::LayoutMark::NeedsRepaint);
+    }
+    if (auto *renderer = GetRenderProgress())
+    {
       renderer->UpdateFromElement();
     }
     if (auto *cache = NodeDocument().ExistingAXObjectCache())

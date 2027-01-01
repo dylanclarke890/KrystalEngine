@@ -57,17 +57,6 @@ namespace krys::web
     bool _altTextIsFromAttribute {false};
     UniquePtr<RenderImageResource> _imageResource;
 
-    /// @brief The image that the box layout was last told of, and its natural size, if it had loaded.
-    struct LoadedImage
-    {
-      WrappedImagePtr Image;
-      LayoutSize Size;
-
-      KRYS_NODISCARD bool operator==(const LoadedImage &) const noexcept = default;
-    };
-
-    Maybe<LoadedImage> _lastLoaded;
-
     bool _needsToSetSizeForAltText {false};
     bool _isGeneratedContent {false};
     float _imageDevicePixelRatio {1};

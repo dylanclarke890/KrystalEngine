@@ -1949,8 +1949,6 @@ namespace krys::web
 
     /// @brief Marks its node, or if it's anonymous the nearest one it's in, with @p mark.
     // FIXME: What images are shown by should hear from them itself, once there are no renderers.
-    void MarkNodeForLayout(dom::LayoutMark mark) const noexcept;
-
     KRYS_NODISCARD bool NeedsPreferredLogicalWidthsUpdate() const noexcept
     {
       return _stateFlags.contains(StateFlag::PreferredLogicalWidthsNeedUpdate);

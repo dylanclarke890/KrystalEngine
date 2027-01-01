@@ -124,11 +124,12 @@ namespace krys::web
       std::swap(sortedRange.Start, sortedRange.End);
     }
 
+    // The box layout finds what's highlighted differently by itself, in the next frame.
+    sortedRange.Start.Container->NodeDocument().ScheduleRenderingUpdate({});
     for (auto &node : dom::IntersectingNodes(sortedRange))
     {
       if (auto *renderer = node.Renderer())
       {
-        renderer->MarkNodeForLayout(dom::LayoutMark::NeedsRepaint);
         renderer->Repaint();
       }
     }

@@ -77,6 +77,13 @@ namespace krys::web
     {
       return VisibleInViewportState::No;
     }
+    if (animatingState == ImageAnimatingState::Yes && !AllowsImageAnimation(element))
+    {
+      // It stops at this frame until they're allowed again.
+      document.View()->EnsurePausedImages().Add(element, image);
+      element.MarkForLayout(dom::LayoutMark::NeedsRepaint);
+      return VisibleInViewportState::No;
+    }
     if (!IsShown(element))
     {
       if (animatingState == ImageAnimatingState::Yes)

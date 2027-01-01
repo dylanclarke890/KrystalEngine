@@ -7,6 +7,7 @@
 #include "Krystal.Web/DOM/Traversal/TreeTraversal.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 
 namespace krys::web
@@ -20,6 +21,11 @@ namespace krys::web
         host->MarkForLayout(dom::LayoutMark::NeedsBoxes);
       }
       return;
+    }
+    // What's marked shows in the next frame.
+    if (!_layoutMarks.contains(mark) && NodeDocument().GetSettings().UsesBoxLayout)
+    {
+      NodeDocument().ScheduleRenderingUpdate({});
     }
     _layoutMarks.Add(mark);
     if (auto *view = mark == dom::LayoutMark::NeedsRepaint ? nullptr : NodeDocument().View())
