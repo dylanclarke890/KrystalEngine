@@ -6,7 +6,6 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Platform/Choosers/DateTimeChooserClient.hpp"
 #include "Krystal.Web/Platform/DateComponents.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -486,12 +485,9 @@ namespace krys::boo
     }
 
     SizeI contentSize(1, 1);
-    if (auto *root = _view->Document().DocumentElement().get())
+    if (const auto size = ContentSizeOf(*_view); !size.IsEmpty())
     {
-      if (auto *box = DynamicDowncast<web::RenderBox>(root->Renderer()))
-      {
-        contentSize = SizeI(box->Width().ToInt(), box->Height().ToInt());
-      }
+      contentSize = size;
     }
     _rect = Place(_parameters.AnchorRectInRootView, contentSize, viewport, rightToLeft);
     SizeContentView(*_view, *_owner, _rect.Size());

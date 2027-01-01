@@ -25,17 +25,23 @@
 
 #include "Krystal.Web/Page/Scrolling/ScrollAnchoringController.hpp"
 #include "Krystal.Core/Utils/SetForScope.hpp"
+#include "Krystal.Web/BoxLayout/Tree/BoxTree.hpp"
+#include "Krystal.Web/BoxLayout/Tree/LayoutBoxInlines.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Contain.hpp"
 #include "Krystal.Web/CSS/Resolution/Styleable.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/HTML/Elements/HTMLHtmlElement.hpp"
 #include "Krystal.Web/Page/Frame.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Page/Scrolling/ElementScroller.hpp"
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
+#include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
@@ -107,6 +113,53 @@ namespace krys::web
       return SnappedRectI(LayoutRect(*bounds));
     }
 
+    /// @brief @p element's box in the layout, or in the last one; null if the box layout isn't in use.
+    KRYS_NODISCARD const layout::Box *LaidOutBoxOf(const Element &element, bool goesByLastLayout) noexcept
+    {
+      auto *view = element.NodeDocument().View();
+      const auto *placement =
+        goesByLastLayout && view ? view->LastPlacement() : painting::PlacementOf(element);
+      return placement ? placement->Tree().BoxOf(element) : nullptr;
+    }
+
+    /// @brief Whether @p element is an inline box, which is on lines with what's around it.
+    KRYS_NODISCARD bool IsInlineInText(const Element &element, bool goesByLastLayout) noexcept
+    {
+      if (const auto *box = LaidOutBoxOf(element, goesByLastLayout))
+      {
+        return box->IsInlineLevelBox() && !box->IsAtomicInlineBox();
+      }
+      const auto *renderer = element.Renderer();
+      return renderer && renderer->IsInline() && !renderer->IsAtomicInlineLevelBox();
+    }
+
+    KRYS_NODISCARD bool IsScrollContainer(const Element &element, bool goesByLastLayout) noexcept
+    {
+      if (const auto *box = LaidOutBoxOf(element, goesByLastLayout))
+      {
+        return box->IsScrollContainer();
+      }
+      const auto *renderer = DynamicDowncast<RenderBox>(element.Renderer());
+      return renderer && renderer->HasPotentiallyScrollableOverflow();
+    }
+
+    /// @brief What keeps the anchor that @p element is in, if its scroller, or the one around that, has
+    /// chosen one; or else the view's.
+    KRYS_NODISCARD ScrollAnchoringController *AnchoringControllerAround(const Element &element) noexcept
+    {
+      for (const auto *around = &element; around; around = around->ParentElementInComposedTree())
+      {
+        const auto *scroller = around->ExistingScroller();
+        auto *controller = scroller ? scroller->GetScrollAnchoringController() : nullptr;
+        if (controller && controller->ChosenAnchorElement())
+        {
+          return controller;
+        }
+      }
+      auto *view = element.NodeDocument().View();
+      return view ? view->GetScrollAnchoringController() : nullptr;
+    }
+
     KRYS_NODISCARD bool ElementIsScrollableArea(const Element &element, const ScrollableArea &scrollableArea)
     {
       if (const auto *scroller = DynamicDowncast<ElementScroller>(scrollableArea))
@@ -150,16 +203,13 @@ namespace krys::web
     }
 
     /// @brief The element itself or its closest ancestor that's a box: what a priority candidate anchors to.
-    KRYS_NODISCARD RefPtr<Element> AnchorElementForPriorityCandidate(Element *element)
+    KRYS_NODISCARD RefPtr<Element> AnchorElementForPriorityCandidate(Element *element, bool goesByLastLayout)
     {
       while (element)
       {
-        if (auto *renderer = element->Renderer())
+        if (element->BoxStyle() && !IsInlineInText(*element, goesByLastLayout))
         {
-          if (!renderer->IsAnonymousBlock() && (!renderer->IsInline() || renderer->IsAtomicInlineLevelBox()))
-          {
-            return ShareRefPtr(element);
-          }
+          return ShareRefPtr(element);
         }
         element = element->ParentElement();
       }
@@ -199,26 +249,25 @@ namespace krys::web
         || (elementsController && elementsController->AnchorElement()));
     }
 
-    KRYS_NODISCARD bool AbsolutePositionedElementOutsideScroller(const RenderElement &renderer,
+    KRYS_NODISCARD bool AbsolutePositionedElementOutsideScroller(const Element &element,
                                                                  ScrollableArea &scroller)
     {
       if (const auto *elementScroller = DynamicDowncast<ElementScroller>(scroller))
       {
-        const auto *element = renderer.GetElement();
-        const auto *placement = element ? painting::PlacementOf(*element) : nullptr;
+        const auto *placement = painting::PlacementOf(element);
         auto fragments =
-          placement ? placement->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+          placement ? placement->FragmentsOf(element) : Span<const painting::PlacedFragment> {};
         if (fragments.empty())
         {
           return false;
         }
-        const auto *tree = element->NodeDocument().View()->ScrollContainers();
+        const auto *tree = element.NodeDocument().View()->ScrollContainers();
         return !std::ranges::contains(
           tree->ElementsFrom(tree->IndexAround(fragments.front().GeneratingBox())),
           &elementScroller->ScrolledElement());
       }
       auto *layerScrollableArea = DynamicDowncast<RenderLayerScrollableArea>(scroller);
-      auto *layerModelObject = DynamicDowncast<RenderLayerModelObject>(renderer);
+      auto *layerModelObject = DynamicDowncast<RenderLayerModelObject>(element.Renderer());
       if (layerScrollableArea && layerModelObject && layerModelObject->HasLayer())
       {
         return !layerModelObject->Layer()->AncestorLayerIsInContainingBlockChain(
@@ -271,7 +320,15 @@ namespace krys::web
     {
       if (auto *element = ElementForScrollableArea(_owningScrollableArea))
       {
-        if (auto *renderer = element->Renderer())
+        if (element->NodeDocument().GetSettings().UsesBoxLayout)
+        {
+          auto *controller = AnchoringControllerAround(*element);
+          if (controller && controller != this && controller->IsInAnchorChain(*element))
+          {
+            controller->InvalidateAnchorElement();
+          }
+        }
+        else if (auto *renderer = element->Renderer())
         {
           auto *controller = RenderObject::SearchParentChainForScrollAnchoringController(*renderer);
           if (controller && controller != this && controller->IsInScrollAnchoringAncestorChain(*renderer))
@@ -293,19 +350,31 @@ namespace krys::web
     FrameView().DequeueScrollableAreaForScrollAnchoringUpdate(_owningScrollableArea);
   }
 
-  PointF
-    ScrollAnchoringController::ComputeOffsetFromOwningScroller(const RenderObject &candidate) const noexcept
+  PointF ScrollAnchoringController::ComputeOffsetFromOwningScroller(const Element &candidate) const noexcept
   {
-    const auto *element = DynamicDowncast<Element>(candidate.GetNode());
-    auto bounds =
-      element ? AbsoluteBoundsOf(*element, _goesByLastLayout) : candidate.AbsoluteBoundingBoxRect();
-    return PointF(bounds.Location()
+    return PointF(AbsoluteBoundsOf(candidate, _goesByLastLayout).Location()
                   - BoundingRectForScrollableArea(_owningScrollableArea, _goesByLastLayout).Location());
   }
 
   void ScrollAnchoringController::NotifyChildHadSuppressingStyleChange() noexcept
   {
     _shouldSuppressScrollPositionUpdate = true;
+  }
+
+  bool ScrollAnchoringController::IsInAnchorChain(const Element &element) const noexcept
+  {
+    for (const auto *around = _anchorElement.get(); around; around = around->ParentElementInComposedTree())
+    {
+      if (around == &element)
+      {
+        return true;
+      }
+      if (ElementIsScrollableArea(*around, _owningScrollableArea))
+      {
+        break;
+      }
+    }
+    return false;
   }
 
   bool ScrollAnchoringController::IsInScrollAnchoringAncestorChain(const RenderObject &object) const noexcept
@@ -348,7 +417,7 @@ namespace krys::web
     auto *scrollerElement = ElementForScrollableArea(_owningScrollableArea);
     auto viablePriorityCandidateForElement = [&](Element *element) -> RefPtr<Element>
     {
-      RefPtr<Element> candidateElement = AnchorElementForPriorityCandidate(element);
+      RefPtr<Element> candidateElement = AnchorElementForPriorityCandidate(element, _goesByLastLayout);
       if (!candidateElement || candidateElement.get() == scrollerElement)
       {
         return nullptr;
@@ -381,7 +450,7 @@ namespace krys::web
     if (RefPtr<Element> priorityCandidate = viablePriorityCandidateForElement(focusedElement))
     {
       _anchorElement = CreateWeakPtr(priorityCandidate.get());
-      _lastOffsetForAnchorElement = ComputeOffsetFromOwningScroller(*priorityCandidate->Renderer());
+      _lastOffsetForAnchorElement = ComputeOffsetFromOwningScroller(*priorityCandidate);
       return true;
     }
     return false;
@@ -397,15 +466,16 @@ namespace krys::web
 
     // The scrollport, less its scroll padding.
     auto containingRect = BoundingRectForScrollableArea(_owningScrollableArea, _goesByLastLayout);
-    if (auto *box = scrollerElement ? scrollerElement->GetRenderBox() : nullptr)
+    if (const auto *scrollerStyle = scrollerElement ? scrollerElement->BoxStyle() : nullptr)
     {
       LayoutRect paddedLayerBounds(containingRect);
-      Contract(paddedLayerBounds, box->ScrollPaddingForViewportRect(paddedLayerBounds));
+      Contract(paddedLayerBounds, css::ExtentForRect(scrollerStyle->GetScrollPaddingBox(), paddedLayerBounds,
+                                                     scrollerStyle->UsedZoomForLength()));
       containingRect = SnappedRectI(paddedLayerBounds);
     }
 
-    auto *renderer = element.Renderer();
-    if (!renderer)
+    const auto *boxStyle = element.BoxStyle();
+    if (!boxStyle)
     {
       return CandidateExaminationResult::Skip;
     }
@@ -414,11 +484,12 @@ namespace krys::web
     bool intersects = containingRect.Intersects(boxRect);
 
     // The excluded subtrees.
-    const auto &style = renderer->Style();
-    if (style.OverflowAnchor() == css::computed::OverflowAnchor::None || renderer->IsStickilyPositioned()
-        || renderer->IsFixedPositioned() || renderer->IsPseudoElement() || renderer->IsAnonymousBlock()
-        || (renderer->IsAbsolutelyPositioned()
-            && AbsolutePositionedElementOutsideScroller(*renderer, _owningScrollableArea))
+    const auto &style = *boxStyle;
+    if (style.OverflowAnchor() == css::computed::OverflowAnchor::None
+        || style.Position() == css::computed::PositionType::Sticky
+        || style.Position() == css::computed::PositionType::Fixed || Is<PseudoElement>(element)
+        || (style.Position() == css::computed::PositionType::Absolute
+            && AbsolutePositionedElementOutsideScroller(element, _owningScrollableArea))
         || (!intersects && css::used::Contain(style).Contains(css::computed::ContainValue::Paint)))
     {
       return CandidateExaminationResult::Exclude;
@@ -426,7 +497,7 @@ namespace krys::web
 
     auto *document = FrameView().Frame().Document();
     if ((document && &element == document->BodyOrFrameset()) || Is<HTMLHtmlElement>(element)
-        || (renderer->IsInline() && !renderer->IsAtomicInlineLevelBox()))
+        || IsInlineInText(element, _goesByLastLayout))
     {
       return CandidateExaminationResult::Skip;
     }
@@ -438,8 +509,7 @@ namespace krys::web
     {
       return CandidateExaminationResult::Select;
     }
-    auto *renderBox = DynamicDowncast<RenderBox>(*renderer);
-    bool isScrollingNode = renderBox && renderBox->HasPotentiallyScrollableOverflow();
+    const auto isScrollingNode = IsScrollContainer(element, _goesByLastLayout);
     if (intersects)
     {
       return !isScrollingNode || CanDescendIntoElement(element) ? CandidateExaminationResult::Descend
@@ -483,9 +553,8 @@ namespace krys::web
   {
     // `overflow-anchor: none` on the scroller (the root, for the view) opts it out, as in Chrome.
     auto *scrollerElement = ElementForScrollableArea(_owningScrollableArea);
-    auto *scrollerRenderer = scrollerElement ? scrollerElement->Renderer() : nullptr;
-    if (!scrollerRenderer
-        || scrollerRenderer->Style().OverflowAnchor() == css::computed::OverflowAnchor::None)
+    const auto *scrollerStyle = scrollerElement ? scrollerElement->BoxStyle() : nullptr;
+    if (!scrollerStyle || scrollerStyle->OverflowAnchor() == css::computed::OverflowAnchor::None)
     {
       return;
     }
@@ -504,7 +573,7 @@ namespace krys::web
       return;
     }
     _anchorElement = CreateWeakPtr(anchorElement);
-    _lastOffsetForAnchorElement = ComputeOffsetFromOwningScroller(*anchorElement->Renderer());
+    _lastOffsetForAnchorElement = ComputeOffsetFromOwningScroller(*anchorElement);
   }
 
   void ScrollAnchoringController::UpdateAnchorElement() noexcept
@@ -559,14 +628,13 @@ namespace krys::web
     {
       return;
     }
-    auto *renderer = _anchorElement->Renderer();
-    if (!renderer || suppressed || IsAnchorMovedByLayer())
+    if (!_anchorElement->BoxStyle() || suppressed || IsAnchorMovedByLayer())
     {
       InvalidateAnchorElement();
       UpdateAnchorElement();
       return;
     }
-    SizeF adjustment = ComputeOffsetFromOwningScroller(*renderer) - _lastOffsetForAnchorElement;
+    SizeF adjustment = ComputeOffsetFromOwningScroller(*_anchorElement) - _lastOffsetForAnchorElement;
     if (adjustment.IsZero())
     {
       return;

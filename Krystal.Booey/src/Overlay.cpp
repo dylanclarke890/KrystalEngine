@@ -1,6 +1,7 @@
 ﻿#include "Krystal.Booey/Overlay.hpp"
 #include "Krystal.Booey/View.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/Geometry/DOMRect.hpp"
 #include <algorithm>
 
 namespace krys::boo
@@ -46,6 +47,18 @@ namespace krys::boo
     auto width = std::min(size.Width(), std::max(viewportSize.Width(), 1));
     auto x = AlignedLeft(controlRect, width, viewportSize.Width(), rightToLeft);
     return RectI(x, y, std::max(width, 1), std::max(height, 1));
+  }
+
+  SizeI Overlay::SizeOf(web::Element &element) noexcept
+  {
+    const auto rect = element.GetBoundingClientRect();
+    return {static_cast<int32>(rect->Width()), static_cast<int32>(rect->Height())};
+  }
+
+  SizeI Overlay::ContentSizeOf(const View &view) noexcept
+  {
+    const auto root = view.Document().DocumentElement();
+    return root ? SizeOf(*root) : SizeI {};
   }
 
   void Overlay::SizeContentView(View &view, const View &owner, const SizeI &size) noexcept

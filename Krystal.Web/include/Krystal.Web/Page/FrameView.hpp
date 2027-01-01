@@ -1044,6 +1044,12 @@ namespace krys::web
     KRYS_NODISCARD SizeF
       SizeForCSSDynamicViewportUnits(const css::ComputedStyle *rootStyle = nullptr) const noexcept;
 
+    /// @brief Scrolls what @p node is in, and its document's view, so @p absoluteRect is visible as asked.
+    /// @param insideFixed Whether scrolling the view leaves it where it is.
+    /// @return Whether anything was asked to scroll.
+    static bool ScrollRectToVisible(const LayoutRect &absoluteRect, const Node &node, bool insideFixed,
+                                    const ScrollRectToVisibleOptions &options) noexcept;
+
     /// @brief Scrolls the layers that contain @p renderer so @p absoluteRect is visible as asked.
     /// @return Whether anything was asked to scroll.
     static bool ScrollRectToVisible(const LayoutRect &absoluteRect, const RenderObject &renderer,

@@ -25,6 +25,7 @@
 #include "Krystal.Web/DOM/Internals/NameValidation.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/Editing/Editor.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Graphics/DisplayLists/DisplayListRecorder.hpp"
 #include "Krystal.Web/Graphics/Fonts/FontCache.hpp"
@@ -54,8 +55,6 @@
 #include "Krystal.Web/Platform/Pasteboard/DragData.hpp"
 #include "Krystal.Web/Platform/Pasteboard/Pasteboard.hpp"
 #include "Krystal.Web/Platform/PlatformStrategies.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
-#include "Krystal.Web/Rendering/RenderElement.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -1769,12 +1768,12 @@ namespace krys::boo
   EnumSet<web::TouchAction> View::TouchActionsAt(const PointD &point) noexcept
   {
     auto *element = HitTestInPage(FlooredPointI(point));
-    auto *renderer = element ? element->Renderer() : nullptr;
-    if (!renderer)
+    const auto *style = element ? web::RenderedStyleOf(*element) : nullptr;
+    if (!style)
     {
       return web::TouchAction::Auto;
     }
-    return web::css::ToPlatform<web::css::computed::TouchAction> {}(renderer->Style().UsedTouchAction());
+    return web::css::ToPlatform<web::css::computed::TouchAction> {}(style->UsedTouchAction());
   }
 
   void View::ResetGesture() noexcept
@@ -2471,10 +2470,7 @@ namespace krys::boo
       }
       auto scrollDirection = amount < 0 ? backward : forward;
       auto stepCount = static_cast<uint32>(std::abs(amount));
-      auto *element = document->FocusedElement();
-      auto *renderer = element ? element->Renderer() : nullptr;
-      if (renderer
-          && renderer->EnclosingBox().Scroll(scrollDirection, web::ScrollGranularity::Pixel, stepCount))
+      if (_frame->GetEventHandler().ScrollFocused(scrollDirection, web::ScrollGranularity::Pixel, stepCount))
       {
         return;
       }

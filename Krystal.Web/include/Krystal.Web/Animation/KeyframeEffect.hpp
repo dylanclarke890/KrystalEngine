@@ -305,6 +305,8 @@ namespace krys::web
 
     KRYS_NODISCARD RenderElement *Renderer() const noexcept final;
 
+    KRYS_NODISCARD LayoutSize BoxSize() const noexcept final;
+
     KRYS_NODISCARD const css::ComputedStyle &CurrentStyle() const noexcept final;
 
     KRYS_NODISCARD Maybe<uint32> TransformFunctionListPrefix() const noexcept override;

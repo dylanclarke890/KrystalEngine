@@ -28,6 +28,7 @@
 #include "Krystal.Core/Attributes.hpp"
 #include "Krystal.Core/Numeric.hpp"
 #include "Krystal.Core/Types/Maybe.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutSize.hpp"
 
 namespace krys::web::css
 {
@@ -52,6 +53,9 @@ namespace krys::web::css::lerp
     KRYS_NODISCARD virtual web::Document *Document() const noexcept = 0;
 
     KRYS_NODISCARD virtual RenderElement *Renderer() const noexcept = 0;
+
+    /// @brief The size of what's animated's border box as it was last laid out, or nothing if it has none.
+    KRYS_NODISCARD virtual LayoutSize BoxSize() const noexcept = 0;
 
     KRYS_NODISCARD virtual const ComputedStyle &CurrentStyle() const noexcept = 0;
 

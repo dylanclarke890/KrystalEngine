@@ -14,6 +14,7 @@
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Position.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Text/FragmentHighlights.hpp"
 #include "Krystal.Web/Painting/Text/LinePainting.hpp"
@@ -528,14 +529,6 @@ namespace krys::web::painting
 
   bool IsCaretFixed(const PlacedCaret &caret) noexcept
   {
-    for (const auto *box = &caret.Placed->GeneratingBox(); !Is<layout::InitialContainingBlock>(*box);
-         box = &box->Parent())
-    {
-      if (box->IsFixedPositioned())
-      {
-        return Is<layout::InitialContainingBlock>(box->OutOfFlowContainingBlock());
-      }
-    }
-    return false;
+    return IsInFixedBox(caret.Placed->GeneratingBox());
   }
 }

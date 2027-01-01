@@ -632,7 +632,7 @@ namespace krys::web
       // The computed values serve: once the root's overflow isn't visible, the body's doesn't propagate to
       // the viewport, so its computed value is its used one.
       auto documentElement = document.DocumentElement();
-      if (!body.Renderer() || !documentElement)
+      if (!body.BoxStyle() || !documentElement)
       {
         return false;
       }
@@ -1931,14 +1931,14 @@ namespace krys::web
       if (!oldActiveElement && newActiveElement && request.Active() && !request.TouchMove())
       {
         // The button went down: the chain above the element becomes active, and stays fixed while it's held.
-        for (RenderElement *current = newActiveElement->Renderer(); current; current = current->Parent())
+        for (auto *element = newActiveElement->BoxStyle() ? newActiveElement.get() : nullptr; element;
+             element = element->ParentElementInComposedTree())
         {
-          auto *element = current->GetElement();
-          if (!element || current->IsRenderTextOrLineBreak())
+          // What's `display: contents` has no box to press.
+          if (element->BoxStyle())
           {
-            continue;
+            _userActionElements->SetInActiveChain(*element, true);
           }
-          _userActionElements->SetInActiveChain(*element, true);
         }
 
         _activeElement = newActiveElement;
@@ -1962,7 +1962,7 @@ namespace krys::web
 
     // The hovered element is the nearest rendered one, from the target up.
     RefPtr<Element> newHoveredElement = innerElementInDocument;
-    while (newHoveredElement && !HasRenderer(*newHoveredElement))
+    while (newHoveredElement && !newHoveredElement->BoxStyle())
     {
       newHoveredElement = ShareRefPtr(newHoveredElement->ParentElementInComposedTree());
     }
@@ -4040,8 +4040,8 @@ namespace krys::web
         continue;
       }
 
-      auto *renderer = element->Renderer();
-      if (!renderer || renderer->Style().Overlay() == css::computed::Overlay::None)
+      const auto *style = element->BoxStyle();
+      if (!style || style->Overlay() == css::computed::Overlay::None)
       {
         element->RemoveFromTopLayer();
       }

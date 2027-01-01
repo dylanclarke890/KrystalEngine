@@ -9,6 +9,7 @@
 #include "Krystal.Web/Animation/KeyframeEffect.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
+#include "Krystal.Web/BoxLayout/FormControls/ListBoxLayout.hpp"
 #include "Krystal.Web/BoxLayout/Tree/LayoutBox.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
@@ -65,6 +66,7 @@
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
 #include "Krystal.Web/Editing/Editing.hpp"
 #include "Krystal.Web/Editing/Markup/Markup.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Editing/Selection/FrameSelection.hpp"
 #include "Krystal.Web/Geometry/DOMRectList.hpp"
 #include "Krystal.Web/HTML/CustomElements/CustomElement.hpp"
@@ -905,37 +907,25 @@ namespace krys::web
       return Pair<RenderListBox *, LayoutRect> {listBoxRenderer, *boundingBox};
     }
 
-    /// @brief Scrolls the list box that draws @p element, an option or optgroup, to it.
-    /// @return The list box and the item's bounds in it.
-    KRYS_NODISCARD Maybe<Pair<RenderListBox *, LayoutRect>>
-      ListBoxElementScrollIntoView(const Element &element) noexcept
+    /// @brief Scrolls @p select, whose list box draws @p element, an option or optgroup, to it.
+    /// @return The item's bounds in the list box.
+    KRYS_NODISCARD LayoutRect RevealInListBox(HTMLSelectElement &select, const Element &element) noexcept
     {
-      auto *selectElement = OwningSelectElementOfListBoxItem(element);
-      if (!selectElement)
+      const auto &items = select.ListItems();
+      const auto item =
+        std::ranges::find_if(items, [&](const auto &other) { return other.get() == &element; });
+      const auto index = item != items.end() ? static_cast<int32>(item - items.begin()) : 0;
+      if (item != items.end())
       {
-        return null;
+        (void)select.RevealListItem(index, ScrollIsAnimated::No);
       }
-
-      auto *listBoxRenderer = DynamicDowncast<RenderListBox>(selectElement->Renderer());
-      if (!listBoxRenderer)
+      if (const auto *placement = PlacementFor(select))
       {
-        return null;
+        const auto rows = painting::ListBoxRows::Of(*placement, select);
+        return rows ? rows->RectOf(index) : LayoutRect {};
       }
-
-      int32 itemIndex = 0;
-      auto &listItems = selectElement->ListItems();
-      for (size_t i = 0; i < listItems.size(); ++i)
-      {
-        if (listItems[i].get() == &element)
-        {
-          itemIndex = static_cast<int32>(i);
-          (void)selectElement->RevealListItem(itemIndex, ScrollIsAnimated::No);
-          break;
-        }
-      }
-
-      return Pair<RenderListBox *, LayoutRect> {listBoxRenderer,
-                                                listBoxRenderer->ItemBoundingBoxRect({}, itemIndex)};
+      const auto *listBox = DynamicDowncast<RenderListBox>(select.Renderer());
+      return listBox ? listBox->ItemBoundingBoxRect({}, index) : LayoutRect {};
     }
   }
 
@@ -995,29 +985,24 @@ namespace krys::web
 
     document.UpdateLayoutIgnorePendingStylesheets();
 
-    RenderElement *renderer = nullptr;
-    bool insideFixed = false;
-    LayoutRect absoluteBounds;
-    if (auto listBoxScrollResult = ListBoxElementScrollIntoView(*this))
+    // An option or group in a list box is one of its rows.
+    auto *select = OwningSelectElementOfListBoxItem(*this);
+    select = layout::ListBoxOf(select) ? select : nullptr;
+    const auto &revealed = select ? static_cast<const Element &>(*select) : *this;
+    const auto area = RevealedAreaOf(revealed);
+    if (!area)
     {
-      renderer = listBoxScrollResult->first;
-      absoluteBounds = listBoxScrollResult->second;
-
-      auto listBoxAbsoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
-      absoluteBounds.MoveBy(listBoxAbsoluteBounds.Location());
+      return;
     }
-    else
+    auto absoluteBounds = area->WithScrollMargin;
+    if (select)
     {
-      renderer = Renderer();
-      if (!renderer)
-      {
-        return;
-      }
-
-      absoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
+      const auto location = absoluteBounds.Location();
+      absoluteBounds = RevealInListBox(*select, *this);
+      absoluteBounds.MoveBy(location);
     }
 
-    auto writingMode = renderer->GetWritingMode();
+    auto writingMode = RenderedStyleOf(revealed)->GetWritingMode();
     auto alignX = ToScrollAlignmentForInlineDirection(options.InlinePosition, writingMode);
     auto alignY = ToScrollAlignmentForBlockDirection(options.BlockPosition, writingMode);
     alignX.DisableLegacyHorizontalVisibilityThreshold();
@@ -1028,7 +1013,7 @@ namespace krys::web
     visibleOptions.AlignX = isHorizontal ? alignX : alignY;
     visibleOptions.AlignY = isHorizontal ? alignY : alignX;
     visibleOptions.Behavior = options.Behavior.value_or(ScrollBehavior::Auto);
-    FrameView::ScrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+    FrameView::ScrollRectToVisible(absoluteBounds, revealed, area->IsFixed, visibleOptions);
   }
 
   void Element::ScrollIntoView(bool alignToTop) noexcept
@@ -3750,7 +3735,7 @@ namespace krys::web
     // The default action: if we don't have a renderer, send the wheel event to the first node we find with a
     // renderer. This is needed for <option> and <optgroup> elements so that <select>s get a wheel scroll.
     Node *startNode = this;
-    while (startNode && !startNode->Renderer())
+    while (startNode && !startNode->BoxStyle())
     {
       startNode = dom::TreeTraversal::ParentOrShadowHostElement(*startNode);
     }
@@ -4709,13 +4694,12 @@ namespace krys::web
 
   RectI Element::ScreenRect() const noexcept
   {
-    auto *renderer = Renderer();
     auto *view = NodeDocument().View();
-    if (!renderer || !view)
+    if (!RenderedStyleOf(*this) || !view)
     {
       return {};
     }
-    return view->ContentsToScreen(renderer->AbsoluteBoundingBoxRect());
+    return view->ContentsToScreen(EnclosingRectI(RenderedBoundsInDocument(*this)));
   }
 
   Maybe<Pair<RenderElement *, RectF>> Element::BoundingAbsoluteRectWithoutLayout() const noexcept
@@ -4751,21 +4735,19 @@ namespace krys::web
   {
     NodeDocument().UpdateLayoutIgnorePendingStylesheets();
 
-    auto *renderer = Renderer();
-    if (!renderer)
+    const auto area = RevealedAreaOf(*this);
+    if (!area)
     {
       return;
     }
 
-    bool insideFixed = false;
-    auto absoluteBounds = renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
     auto align = centerIfNotVisible ? ScrollAlignment::AlignCenterIfNotVisible
                                     : ScrollAlignment::AlignToEdgeIfNotVisible;
     ScrollRectToVisibleOptions options;
     options.RevealMode = SelectionRevealMode::Reveal;
     options.AlignX = align;
     options.AlignY = align;
-    FrameView::ScrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    FrameView::ScrollRectToVisible(area->WithScrollMargin, *this, area->IsFixed, options);
   }
 
   Element *Element::OffsetParentIgnoringShadowTrees() noexcept

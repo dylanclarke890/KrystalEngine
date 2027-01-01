@@ -104,6 +104,9 @@ namespace krys::web
     /// @see https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
     void NotifyChildHadSuppressingStyleChange() noexcept;
 
+    /// @brief Whether @p element is the anchor node or one of its ancestors within this scroller.
+    KRYS_NODISCARD bool IsInAnchorChain(const Element &element) const noexcept;
+
     /// @brief Whether @p object renders the anchor node or one of its ancestors within this scroller.
     KRYS_NODISCARD bool IsInScrollAnchoringAncestorChain(const RenderObject &object) const noexcept;
 
@@ -126,7 +129,7 @@ namespace krys::web
     /// @see https://drafts.csswg.org/css-scroll-anchoring/#priority-candidates
     KRYS_NODISCARD bool DidFindPriorityCandidate(Document &document) noexcept;
 
-    KRYS_NODISCARD PointF ComputeOffsetFromOwningScroller(const RenderObject &candidate) const noexcept;
+    KRYS_NODISCARD PointF ComputeOffsetFromOwningScroller(const Element &candidate) const noexcept;
 
     KRYS_NODISCARD web::FrameView &FrameView() const noexcept;
 

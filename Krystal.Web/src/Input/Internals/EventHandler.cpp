@@ -1738,6 +1738,23 @@ namespace krys::web
     return false;
   }
 
+  bool EventHandler::ScrollFocused(ScrollDirection direction, ScrollGranularity granularity,
+                                   uint32 stepCount) noexcept
+  {
+    RefPtr<Element> element = ShareRefPtr(_frame.Document()->FocusedElement());
+    if (!element)
+    {
+      return false;
+    }
+    if (const auto *view = _frame.View(); view && _frame.View()->ScrollContainers())
+    {
+      return std::ranges::any_of(ScrollableAreasEnclosing(element.get()), [&](ScrollableArea *area)
+                                 { return area != view && area->Scroll(direction, granularity, stepCount); });
+    }
+    auto *renderer = element->Renderer();
+    return renderer && renderer->EnclosingBox().Scroll(direction, granularity, stepCount);
+  }
+
   ScrollIsAnimated EventHandler::KeyboardScrollIsAnimated() const noexcept
   {
     return _frame.Document()->GetSettings().ScrollAnimatorEnabled ? ScrollIsAnimated::Yes

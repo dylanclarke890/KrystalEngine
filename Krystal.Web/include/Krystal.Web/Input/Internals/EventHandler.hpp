@@ -560,6 +560,10 @@ namespace krys::web
                                Node *startingNode = nullptr,
                                ScrollIsAnimated animated = ScrollIsAnimated::No) noexcept;
 
+    /// @brief Scrolls the focused element's box @p stepCount times, or else the nearest box around it that
+    /// can be. Layout must be up to date.
+    bool ScrollFocused(ScrollDirection direction, ScrollGranularity granularity, uint32 stepCount) noexcept;
+
     /// @brief As `ScrollOverflow`, or else scrolls the view.
     bool ScrollRecursively(ScrollDirection direction, ScrollGranularity granularity,
                            Node *startingNode = nullptr) noexcept;

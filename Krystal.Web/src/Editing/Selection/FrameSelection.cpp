@@ -638,7 +638,7 @@ namespace krys::web
 
     Position start = _selection.Start();
     krys_debug_assert(start.DeprecatedNode());
-    if (!start.DeprecatedNode() || !start.DeprecatedNode()->Renderer())
+    if (!start.DeprecatedNode() || !RenderedStyleOf(*start.DeprecatedNode()))
     {
       return;
     }
@@ -657,7 +657,7 @@ namespace krys::web
     options.AlignY = revealSelectionOptions.Alignment;
     options.Behavior = revealSelectionOptions.Behavior;
     options.OnlyAllowForward = revealSelectionOptions.OnlyAllowForward;
-    (void)FrameView::ScrollRectToVisible(rect, *start.DeprecatedNode()->Renderer(), insideFixed, options);
+    (void)FrameView::ScrollRectToVisible(rect, *start.DeprecatedNode(), insideFixed, options);
     UpdateAppearance();
   }
 

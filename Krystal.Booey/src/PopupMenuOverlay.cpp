@@ -3,9 +3,9 @@
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
 #include "Krystal.Web/DOM/Trees/TreeQueries.hpp"
+#include "Krystal.Web/Editing/RenderedContent.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Platform/Choosers/PopupMenuClient.hpp"
-#include "Krystal.Web/Rendering/RenderBox.hpp"
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -256,18 +256,15 @@ namespace krys::boo
 
     SizeI contentSize(width, 0);
     int32 itemHeight = 0;
-    if (auto *root = _view->Document().DocumentElement().get())
+    if (const auto size = ContentSizeOf(*_view); !size.IsEmpty())
     {
-      if (auto *box = DynamicDowncast<web::RenderBox>(root->Renderer()))
-      {
-        contentSize = SizeI(box->Width().ToInt(), box->Height().ToInt());
-      }
+      contentSize = size;
     }
     for (auto &element : _itemElements)
     {
-      if (auto *box = element ? DynamicDowncast<web::RenderBox>(element->Renderer()) : nullptr)
+      if (element)
       {
-        itemHeight = std::max(itemHeight, box->Height().ToInt());
+        itemHeight = std::max(itemHeight, SizeOf(*element).Height());
       }
     }
 
@@ -400,12 +397,12 @@ namespace krys::boo
       return;
     }
     (void)_view->Document().UpdateLayout();
-    auto *box = DynamicDowncast<web::RenderBox>(_itemElements[static_cast<size_t>(index)]->Renderer());
-    if (!box)
+    const auto itemRect =
+      EnclosingRectI(web::RenderedBoundsInDocument(*_itemElements[static_cast<size_t>(index)]));
+    if (itemRect.IsEmpty())
     {
       return;
     }
-    auto itemRect = box->AbsoluteBoundingBoxRect();
     auto scroll = _view->ScrollPosition();
     auto visibleHeight = _rect.Height();
     if (itemRect.Y() < scroll.Y())

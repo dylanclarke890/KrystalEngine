@@ -106,6 +106,18 @@ namespace krys::web::painting
     return box.IsFixedPositioned() && Is<layout::InitialContainingBlock>(box.OutOfFlowContainingBlock());
   }
 
+  bool IsInFixedBox(const layout::Box &box) noexcept
+  {
+    for (const auto *around = &box; around->HasParent(); around = &around->Parent())
+    {
+      if (IsFixedToViewport(*around))
+      {
+        return true;
+      }
+    }
+    return false;
+  }
+
   bool ClipsOverflowInFlow(const layout::BoxFragment &fragment) noexcept
   {
     return fragment.GeneratingBox->ClipsOverflow() && !IsLayerFragment(fragment);

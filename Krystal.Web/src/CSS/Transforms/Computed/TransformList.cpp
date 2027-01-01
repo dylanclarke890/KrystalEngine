@@ -119,8 +119,7 @@ namespace krys::web::css::traits
                                                                      const computed::TransformList &to,
                                                                      const lerp::Context &context) noexcept
   {
-    auto *renderBox = context.Client ? DynamicDowncast<RenderBox>(context.Client->Renderer()) : nullptr;
-    auto boxSize = renderBox ? renderBox->BorderBoxRect().Size() : LayoutSize();
+    auto boxSize = context.Client ? context.Client->BoxSize() : LayoutSize();
 
     // The precomputed prefix can't be used when accumulating, as the values accumulated may differ from those
     // of the keyframes, nor for properties other than `transform`, as it's only computed for that one.

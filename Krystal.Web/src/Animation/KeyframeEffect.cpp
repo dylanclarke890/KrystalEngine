@@ -29,6 +29,7 @@
 #include "Krystal.Web/Animation/Timelines/ViewTimeline.hpp"
 #include "Krystal.Web/Animation/WebAnimation.hpp"
 #include "Krystal.Web/Animation/WebAnimationUtilities.hpp"
+#include "Krystal.Web/BoxLayout/Fragments/BoxFragment.hpp"
 #include "Krystal.Web/CSS/Animations/AnimationsParsing.hpp"
 #include "Krystal.Web/CSS/Animations/CSSAnimation.hpp"
 #include "Krystal.Web/CSS/Animations/KeyframeRule.hpp"
@@ -65,6 +66,7 @@
 #include "Krystal.Web/CSS/WillChange/Computed/WillChange.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
 #include "Krystal.Web/DOM/Nodes/Element.hpp"
+#include "Krystal.Web/DOM/Nodes/PseudoElement.hpp"
 #include "Krystal.Web/DOM/Nodes/StyledElement.hpp"
 #include "Krystal.Web/Graphics/Layers/GraphicsLayerAnimation.hpp"
 #include "Krystal.Web/Graphics/Transforms/LayoutTransforms.hpp"
@@ -75,6 +77,8 @@
 #include "Krystal.Web/Page/FrameViewLayoutContext.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Painting/Effects/TransformOperationData.hpp"
+#include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
+#include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Rendering/RenderBox.hpp"
 #include "Krystal.Web/Rendering/RenderElement.hpp"
 #include "Krystal.Web/Rendering/RenderLayerModelObject.hpp"
@@ -3048,6 +3052,25 @@ namespace krys::web
       return target->Renderer();
     }
     return nullptr;
+  }
+
+  LayoutSize KeyframeEffect::BoxSize() const noexcept
+  {
+    const auto target = TargetStyleable();
+    const auto *element = target ? &target->Element : nullptr;
+    if (target && target->PseudoElementIdentifier)
+    {
+      element = element->PseudoElementIfExists(*target->PseudoElementIdentifier).get();
+    }
+    auto *view = element ? element->NodeDocument().View() : nullptr;
+    if (view && element->NodeDocument().GetSettings().UsesBoxLayout)
+    {
+      const auto *placement = view->LastPlacement();
+      const auto *fragment = placement ? painting::BoxFragmentOf(*placement, *element) : nullptr;
+      return fragment ? fragment->BorderBoxRect.Size() : LayoutSize {};
+    }
+    const auto *box = DynamicDowncast<RenderBox>(Renderer());
+    return box ? box->BorderBoxRect().Size() : LayoutSize {};
   }
 
   const css::ComputedStyle &KeyframeEffect::CurrentStyle() const noexcept

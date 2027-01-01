@@ -8,6 +8,8 @@
 #include "Krystal.Web/BoxLayout/Tree/LayoutInlineTextBox.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/Contain/Used/Containment.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollMargin.hpp"
+#include "Krystal.Web/CSS/ScrollSnap/Computed/ScrollPadding.hpp"
 #include "Krystal.Web/CSS/Text/Computed/TextQueries.hpp"
 #include "Krystal.Web/CSS/Text/Computed/WhiteSpaceCollapse.hpp"
 #include "Krystal.Web/DOM/Nodes/Document.hpp"
@@ -19,6 +21,7 @@
 #include "Krystal.Web/Layout/Integration/Inline/InlineIteratorTextBox.hpp"
 #include "Krystal.Web/Page/FrameView.hpp"
 #include "Krystal.Web/Painting/FragmentQueries.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Placement/ElementMetrics.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Painting/Placement/UsedValues.hpp"
@@ -955,6 +958,32 @@ namespace krys::web
                : BoundsInDocument(*placement, placement->FragmentsOf(node), node.NodeDocument());
     }
     return node.Renderer() ? RectF(node.Renderer()->AbsoluteBoundingBoxRect()) : RectF {};
+  }
+
+  Maybe<RevealedArea> RevealedAreaOf(const Element &element) noexcept
+  {
+    const auto *style = RenderedStyleOf(element);
+    if (!style)
+    {
+      return null;
+    }
+    auto area = RevealedArea {};
+    if (const auto *placement = painting::PlacementOf(element))
+    {
+      const auto fragments = placement->FragmentsOf(element);
+      area.Bounds = EnclosingLayoutRect(RenderedBoundsInDocument(element));
+      area.IsFixed = !fragments.empty() && painting::IsInFixedBox(fragments.front().GeneratingBox());
+      // It's around the bounding box of the transformed border box.
+      area.WithScrollMargin = area.Bounds;
+      Expand(area.WithScrollMargin,
+             css::ExtentForRect(style->GetScrollMarginBox(), area.Bounds, style->UsedZoomForLength()));
+    }
+    else if (const auto *renderer = element.Renderer())
+    {
+      std::tie(area.WithScrollMargin, area.Bounds) =
+        renderer->AbsoluteAnchorRectWithScrollMargin(&area.IsFixed);
+    }
+    return area;
   }
 
   bool IsRenderedIn(const Node &node, const LayoutRect &rect) noexcept

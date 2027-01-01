@@ -1739,10 +1739,9 @@ namespace krys::web
         parent->ScrollToMakeVisible();
       }
     }
-    auto *node = GetNode();
-    if (auto *renderer = node && IsRendered() ? node->Renderer() : nullptr)
+    if (const auto *node = GetNode(); node && IsRendered())
     {
-      (void)FrameView::ScrollRectToVisible(ElementRect(), *renderer, false, {});
+      (void)FrameView::ScrollRectToVisible(ElementRect(), *node, false, {});
     }
   }
 

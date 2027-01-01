@@ -7,8 +7,10 @@
 #include "Krystal.Net/UrlParser.hpp"
 #include "Krystal.Web/Accessibility/AXObjectCache.hpp"
 #include "Krystal.Web/Animation/KeyframeEffectStack.hpp"
+#include "Krystal.Web/BoxLayout/Positioned/AnchorScroll.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorResolution.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/AnchorScrollAdjuster.hpp"
+#include "Krystal.Web/CSS/AnchorPosition/DefaultAnchor.hpp"
 #include "Krystal.Web/CSS/AnchorPosition/RememberedAnchorScroll.hpp"
 #include "Krystal.Web/CSS/Cascade/ComputedStyle/ComputedStyle+GettersInlines.hpp"
 #include "Krystal.Web/CSS/HighlightApi/HighlightRegistry.hpp"
@@ -51,6 +53,7 @@
 #include "Krystal.Web/Page/Scrolling/ScrollTree.hpp"
 #include "Krystal.Web/Page/Settings.hpp"
 #include "Krystal.Web/Page/VisualViewport.hpp"
+#include "Krystal.Web/Painting/Layers/LayerQueries.hpp"
 #include "Krystal.Web/Painting/Placement/FragmentPlacement.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAlignment.hpp"
 #include "Krystal.Web/Platform/Scrolling/ScrollAnimator.hpp"
@@ -2493,6 +2496,86 @@ namespace krys::web
     }
   }
 
+  bool FrameView::ScrollRectToVisible(const LayoutRect &absoluteRect, const Node &node, bool insideFixed,
+                                      const ScrollRectToVisibleOptions &options) noexcept
+  {
+    RefPtr view = ShareRefPtr(node.NodeDocument().View());
+    const auto *tree = view ? view->ScrollContainers() : nullptr;
+    if (!tree)
+    {
+      return node.Renderer() && ScrollRectToVisible(absoluteRect, *node.Renderer(), insideFixed, options);
+    }
+    if (options.RevealMode == SelectionRevealMode::DoNotReveal || IsSkippedInRendering(node))
+    {
+      return false;
+    }
+
+    auto adjustedRect = absoluteRect;
+    auto adjustedOptions = options;
+    // The scroll containers around it, and its own, for what's in that.
+    const auto *nodeElement = DynamicDowncast<Element>(node);
+    const auto *element = nodeElement ? nodeElement : node.ParentElementInComposedTree();
+    // A list box has revealed its row by now, and isn't scrolled to its own box.
+    const auto *own = element && !Is<HTMLSelectElement>(*element) ? tree->NodeOf(*element) : nullptr;
+    auto fragments =
+      element ? view->Placement()->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
+    auto index = own ? Maybe<size_t>(static_cast<size_t>(own - tree->Nodes().data()))
+                     : (fragments.empty() ? null : tree->IndexAround(fragments.front().GeneratingBox()));
+    EnumSet<BoxAxis> isFixed;
+    if (insideFixed)
+    {
+      isFixed = {BoxAxis::Horizontal, BoxAxis::Vertical};
+      // One that follows an anchor which isn't moves as the page is scrolled.
+      const auto *box = fragments.empty() ? nullptr : &fragments.front().GeneratingBox();
+      for (; box && box->HasParent(); box = &box->Parent())
+      {
+        if (!painting::IsFixedToViewport(*box) || !layout::FollowsItsAnchor(*box))
+        {
+          continue;
+        }
+        const auto &boxes = view->Placement()->Tree();
+        const auto *anchored = boxes.GeneratingElement(*box);
+        const auto *anchor = anchored ? css::DefaultAnchorElementFor(*anchored, box->Style()) : nullptr;
+        const auto *anchorBox = anchor ? boxes.BoxOf(*anchor) : nullptr;
+        if (anchorBox && !painting::IsInFixedBox(*anchorBox))
+        {
+          for (const auto axis : css::ScrollCompensatedAxes(
+                 box->Style(), box->OutOfFlowContainingBlock().Style().GetWritingMode()))
+          {
+            isFixed.Remove(axis);
+          }
+        }
+      }
+    }
+
+    // (Scrolling can lay the page out, and place its boxes again.)
+    for (auto *scrolledElement : tree->ElementsFrom(index))
+    {
+      const auto &style = *scrolledElement->ExistingComputedStyle();
+      auto hides = style.OverflowX() == css::computed::Overflow::Hidden
+                   && style.OverflowY() == css::computed::Overflow::Hidden;
+      auto *scroller = view->ScrollerOf(*scrolledElement);
+      // Dragging a selection only scrolls what the user could, or could edit.
+      if (scroller && view->Frame().GetEventHandler().AutoscrollInProgress() && !scroller->CanAutoscroll())
+      {
+        continue;
+      }
+      if (!scroller || (hides && adjustedOptions.AllowOverflowHidden == AllowScrollingOverflowHidden::No))
+      {
+        continue;
+      }
+      AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, style);
+      adjustedRect = scroller->ScrollRectToVisible(adjustedRect, adjustedOptions);
+      if (adjustedOptions.VisibilityCheckRect)
+      {
+        adjustedOptions.VisibilityCheckRect->SetLocation(adjustedRect.Location());
+      }
+    }
+
+    view->ScrollRectToVisibleInTopLevelView(adjustedRect, isFixed, adjustedOptions);
+    return true;
+  }
+
   bool FrameView::ScrollRectToVisible(const LayoutRect &absoluteRect, const RenderObject &renderer,
                                       bool insideFixed, const ScrollRectToVisibleOptions &options) noexcept
   {
@@ -2519,49 +2602,9 @@ namespace krys::web
     EnumSet<BoxAxis> isFixed =
       insideFixed ? EnumSet<BoxAxis> {BoxAxis::Horizontal, BoxAxis::Vertical} : EnumSet<BoxAxis> {};
 
-    auto &view = renderer.View().FrameView();
-    const auto *tree = view.ScrollContainers();
-    if (tree)
-    {
-      // The scroll containers around it, and its own, for what's in that.
-      const Element *element = nullptr;
-      for (const auto *parent = &renderer; !element && parent; parent = parent->Parent())
-      {
-        element = DynamicDowncast<Element>(parent->GetNode());
-      }
-      // A list box has revealed its row by now, and isn't scrolled to its own box.
-      const auto *own = element && !Is<HTMLSelectElement>(*element) ? tree->NodeOf(*element) : nullptr;
-      auto fragments =
-        element ? view.Placement()->FragmentsOf(*element) : Span<const painting::PlacedFragment> {};
-      auto index = own ? Maybe<size_t>(static_cast<size_t>(own - tree->Nodes().data()))
-                       : (fragments.empty() ? null : tree->IndexAround(fragments.front().GeneratingBox()));
-      for (auto *scrolledElement : tree->ElementsFrom(index))
-      {
-        const auto &style = *scrolledElement->ExistingComputedStyle();
-        auto hides = style.OverflowX() == css::computed::Overflow::Hidden
-                     && style.OverflowY() == css::computed::Overflow::Hidden;
-        auto *scroller = view.ScrollerOf(*scrolledElement);
-        // Dragging a selection only scrolls what the user could, or could edit.
-        if (scroller && view.Frame().GetEventHandler().AutoscrollInProgress() && !scroller->CanAutoscroll())
-        {
-          continue;
-        }
-        if (!scroller || (hides && adjustedOptions.AllowOverflowHidden == AllowScrollingOverflowHidden::No))
-        {
-          continue;
-        }
-        AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, style);
-        adjustedRect = scroller->ScrollRectToVisible(adjustedRect, adjustedOptions);
-        if (adjustedOptions.VisibilityCheckRect)
-        {
-          adjustedOptions.VisibilityCheckRect->SetLocation(adjustedRect.Location());
-        }
-      }
-    }
-
     for (; layer; layer = layer->EnclosingContainingBlockLayer(CrossFrameBoundaries::No))
     {
-      if (!tree && layer->ShouldTryToScrollForScrollIntoView(adjustedOptions))
+      if (layer->ShouldTryToScrollForScrollIntoView(adjustedOptions))
       {
         AdjustScrollRectToVisibleOptionsForHiddenOverflow(adjustedOptions, layer->Renderer().Style());
         adjustedRect = layer->EnsureLayerScrollableArea()->ScrollRectToVisible(adjustedRect, adjustedOptions);
@@ -3795,28 +3838,23 @@ namespace krys::web
       return;
     }
 
-    if (!anchorNode->Renderer())
+    const auto *style = Is<Document>(*anchorNode) && anchorNode->NodeDocument().HasLivingRenderTree()
+                          ? &anchorNode->NodeDocument().RenderViewStyle()
+                          : RenderedStyleOf(*anchorNode);
+    if (!style)
     {
       return;
     }
 
     CancelScheduledScrolls();
 
-    LayoutRect rect;
-    bool insideFixed = false;
-    if (anchorNode != Frame().Document())
-    {
-      if (auto *renderElement = DynamicDowncast<RenderElement>(anchorNode->Renderer()))
-      {
-        rect = renderElement->AbsoluteAnchorRectWithScrollMargin(&insideFixed).first;
-      }
-    }
+    const auto *anchorElement = DynamicDowncast<Element>(*anchorNode);
+    const auto area = anchorElement ? RevealedAreaOf(*anchorElement) : null;
 
     // Every scroller up from the anchor scrolls to reveal it,
     // aligned to the top and to the nearest side, as the spec's block "start" and inline "nearest".
-    auto &renderer = *anchorNode->Renderer();
     ScrollRectToVisibleOptions options;
-    auto writingMode = renderer.GetWritingMode();
+    auto writingMode = style->GetWritingMode();
     if (writingMode.IsHorizontal())
     {
       options.AlignX = ScrollAlignment::AlignToEdgeIfNeeded;
@@ -3832,7 +3870,8 @@ namespace krys::web
       options.AlignX = ScrollAlignment::AlignLeftAlways;
       options.AlignY = ScrollAlignment::AlignToEdgeIfNeeded;
     }
-    ScrollRectToVisible(rect, renderer, insideFixed, options);
+    ScrollRectToVisible(area ? area->WithScrollMargin : LayoutRect {}, *anchorNode, area && area->IsFixed,
+                        options);
 
     if (auto *cache = Frame().Document() ? Frame().Document()->ExistingAXObjectCache() : nullptr)
     {
@@ -3884,19 +3923,16 @@ namespace krys::web
       updateTarget = ShareRefPtr(dom::TreeTraversal::ShadowHost(*updateTarget));
     }
 
-    auto *renderer = updateTarget->Renderer();
-    if (!renderer)
+    const auto area = RevealedAreaOf(*updateTarget);
+    if (!area)
     {
       return;
     }
 
-    bool insideFixed = false;
-    auto [anchorRectWithScrollMargin, anchorRect] =
-      renderer->AbsoluteAnchorRectWithScrollMargin(&insideFixed);
     ScrollRectToVisibleOptions options;
     options.RevealMode = _selectionRevealModeForFocusedElement;
-    options.VisibilityCheckRect = anchorRect;
-    ScrollRectToVisible(anchorRectWithScrollMargin, *renderer, insideFixed, options);
+    options.VisibilityCheckRect = area->Bounds;
+    ScrollRectToVisible(area->WithScrollMargin, *updateTarget, area->IsFixed, options);
   }
 
   float FrameView::FrameScaleFactor() const noexcept

@@ -31,6 +31,7 @@
 #include "Krystal.Web/Rendering/FormControls/RenderListBox.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayer.hpp"
 #include "Krystal.Web/Rendering/Layers/RenderLayerScrollableArea.hpp"
+#include <cmath>
 #include <string>
 
 namespace krys::web::tests
@@ -445,6 +446,40 @@ namespace krys::web::tests
       CHECK(rect->Y() >= 0);
       CHECK(rect->Y() + rect->Height() <= 100);
     }
+  }
+
+  TEST_CASE("FrameView: what's scrolled to for an element", "[Page][FrameView][Scrolling]")
+  {
+    ScrollFixture fixture(
+      u8"<!DOCTYPE html><style>body { margin: 0 } .gap { height: 300px }</style>"
+      u8"<div class=gap></div><div>before <span id=inline style='scroll-margin-top: 10px'>text</span></div>"
+      u8"<div class=gap></div><div><a id=empty></a>after</div>"
+      u8"<div class=gap id=turned style='width: 100px; height: 40px; transform: translateY(80px)'></div>"
+      u8"<div class=gap></div><div id=anchor style='anchor-name: --a; height: 20px'></div>"
+      u8"<div class=gap></div>"
+      u8"<div style='position: fixed; top: 20px'><b id=fixed>fixed</b></div>"
+      u8"<div id=follows style='position: fixed; position-anchor: --a; top: anchor(bottom); height: 10px'>"
+      u8"</div>");
+    const auto topAfterScrollingTo = [&](utf8_stringview id)
+    {
+      auto &element = fixture.ById(utf8_string(id));
+      fixture.View().SetScrollPosition({0, 0});
+      element.ScrollIntoView(true);
+      return element.GetBoundingClientRect()->Top();
+    };
+
+    CHECK(std::abs(topAfterScrollingTo(u8"inline") - 10) < 1);
+    CHECK(std::abs(topAfterScrollingTo(u8"empty")) < 1);
+    CHECK(std::abs(topAfterScrollingTo(u8"turned")) < 1);
+
+    // The page doesn't scroll to what stays where it is in the view.
+    const auto fixedTop = topAfterScrollingTo(u8"fixed");
+    CHECK(fixture.View().GetScrollPosition() == ScrollPosition(0, 0));
+    CHECK(fixedTop >= 20);
+
+    // It does to what follows something on the page.
+    (void)topAfterScrollingTo(u8"follows");
+    CHECK(fixture.View().GetScrollPosition().Y() > 300);
   }
 
   TEST_CASE("FrameView: revealing a selection only forward", "[Page][FrameView][Scrolling]")

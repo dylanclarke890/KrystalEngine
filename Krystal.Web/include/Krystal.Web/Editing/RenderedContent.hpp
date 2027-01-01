@@ -6,6 +6,7 @@
 #include "Krystal.Core/Strings/String.hpp"
 #include "Krystal.Maths/Geometry/Rect.hpp"
 #include "Krystal.Text/TextDirection.hpp"
+#include "Krystal.Web/Graphics/Geometry/LayoutRect.hpp"
 #include "Krystal.Web/Graphics/Geometry/LayoutUnit.hpp"
 #include "Krystal.Web/Graphics/Geometry/RectEdges.hpp"
 
@@ -131,6 +132,21 @@ namespace krys::web
 
   /// @brief The rectangle around @p node, from the top left of its document.
   KRYS_NODISCARD RectF RenderedBoundsInDocument(const Node &node) noexcept;
+
+  /// @brief What's scrolled to for an element, from the top left of its document.
+  struct RevealedArea
+  {
+    /// @brief The rectangle around it.
+    LayoutRect Bounds;
+    /// @brief That with its `scroll-margin` around it.
+    LayoutRect WithScrollMargin;
+    /// @brief Whether scrolling the page leaves it where it is in the view.
+    bool IsFixed {false};
+  };
+
+  /// @brief What's scrolled to for @p element, or null if it isn't rendered.
+  /// @see https://drafts.csswg.org/css-scroll-snap-1/#scroll-margin
+  KRYS_NODISCARD Maybe<RevealedArea> RevealedAreaOf(const Element &element) noexcept;
 
   /// @brief Whether @p node is rendered at all: it has a box, or one in an `<svg>`.
   KRYS_NODISCARD bool IsRendered(const Node &node) noexcept;
